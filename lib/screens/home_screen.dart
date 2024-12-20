@@ -10,12 +10,16 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _counter = 0;
+  final int _counter = 0;
 
   void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
+    Navigator.pushReplacementNamed(context, 'login');
+
+    // setState(() {
+    //
+    //   _counter++;
+    //
+    // });
   }
 
   @override
@@ -30,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
             const Text(
-              'You have pushed the button this many times:',
+               'You have pushed the button this many times:',
             ),
             Text(
               '$_counter',

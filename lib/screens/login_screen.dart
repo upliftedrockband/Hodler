@@ -3,10 +3,26 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:identity_demo/widgets/input_decoration.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
-
+  static var emailController = TextEditingController();
+  static var passwordController = TextEditingController();
   static const separatorBox = SizedBox(height: 20);
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _loginFormKey = GlobalKey<FormState>();
+  late bool _isButtonDisabled;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _isButtonDisabled = _loginFormKey.currentState?.validate() ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +67,19 @@ class LoginScreen extends StatelessWidget {
                   'Login',
                   style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                 ),
-                separatorBox,
+                LoginScreen.separatorBox,
                 Form(
+                  key: _loginFormKey,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
+                  onChanged: () {
+                    setState(() {
+                      _isButtonDisabled = !_loginFormKey.currentState!.validate();
+                    });
+                  },
                   child: Column(
                     children: [
                       TextFormField(
+                        controller: LoginScreen.emailController,
                         autocorrect: false,
                         keyboardType: TextInputType.emailAddress,
                         decoration:
@@ -67,8 +90,9 @@ class LoginScreen extends StatelessWidget {
                         ),
                         validator: validateEmail,
                       ),
-                      separatorBox,
+                      LoginScreen.separatorBox,
                       TextFormField(
+                        controller: LoginScreen.passwordController,
                         obscureText: true,
                         autocorrect: false,
                         decoration:
@@ -79,30 +103,30 @@ class LoginScreen extends StatelessWidget {
                         ),
                         validator: validatePassword,
                       ),
-                      separatorBox,
-                      MaterialButton(
-                        padding: const EdgeInsets.symmetric(horizontal: 50),
-                        color: Theme.of(context).colorScheme.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        textColor: Colors.white,
-                        onPressed: () {
-                          log('Login button pressed');
-                          // log form values
-                          Navigator.pushReplacementNamed(context, 'home');
-                        },
-                        child: const Text('Login'),
-                      ),
-                      separatorBox,
+                      LoginScreen.separatorBox,
                     ],
                   ),
                 ),
+                  SizedBox(
+                  child: MaterialButton(
+                    padding: const EdgeInsets.symmetric(horizontal: 50),
+                    //ac   color: Theme.of(context).colorScheme.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    //   textColor: _isButtonDisabled? Theme.of(context).colorScheme.primary: Colors.white,
+                    onPressed: _loginFormKey.currentState?.validate() ?? false
+                        ? () => login(context)
+                        : null,
+                    child: const Text('Login'),
+                  ),
+                ),
+                LoginScreen.separatorBox,
               ],
             ),
           ),
-          separatorBox,
-          separatorBox,
+          LoginScreen.separatorBox,
+          LoginScreen.separatorBox,
           Text(
             'Create new account',
             style: TextStyle(
@@ -183,5 +207,25 @@ class LoginScreen extends StatelessWidget {
     }
 
     return null;
+  }
+
+  login(BuildContext context) {
+    log('Login button pressed');
+    if (_loginFormKey.currentState!.validate()) {
+      var email = LoginScreen.emailController.text;
+      var password = LoginScreen.passwordController.text;
+      // TODO: implement login service
+      Navigator.pushReplacementNamed(context, 'home', arguments: {
+        'email': email,
+        'password': password,
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ups, am afraid this is not enough..'),
+        ),
+      );
+    }
+    // log form values
   }
 }
