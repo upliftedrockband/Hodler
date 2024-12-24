@@ -1,22 +1,26 @@
+import 'dart:developer';
+
 import 'package:http/http.dart' as http;
 import 'package:http/browser_client.dart';
+import 'package:http/http.dart';
 
 import '../../environment.dart';
 
 class AuthService {
   final client = BrowserClient()..withCredentials = true;
 
-  Future<bool> login(String username, String password) async {
+  Future<bool> login(String email, String password) async {
 
     final response = await client.post(
       Uri.parse('${Environment.apiUrl}/login'),
       body: {
-        'username': username,
+        'email': email,
         'password': password,
       },
     );
 
     if (response.statusCode == 200) {
+      log(response.body);
       // User is authenticated
       return true;
     } else {
@@ -24,6 +28,29 @@ class AuthService {
       return false;
     }
   }
+
+
+  Future<bool> register(String email, String password) async {
+
+    final response = await client.post(
+      Uri.parse('${Environment.apiUrl}/register'),
+      body: {
+        'email': email,
+        'password': password,
+      },
+    );
+
+    if (response.statusCode == 200) {
+      log(response.body);
+      // User is authenticated
+      return true;
+    } else {
+      // User is not authenticated
+      return false;
+    }
+  }
+
+
 }
 
 // import 'dart:developer';

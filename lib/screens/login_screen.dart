@@ -1,7 +1,10 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:identity_demo/widgets/input_decoration.dart';
+
+import '../features/auth/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,6 +17,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _authService = GetIt.I.get<AuthService>();
   final _loginFormKey = GlobalKey<FormState>();
   late bool _isButtonDisabled;
 
@@ -34,15 +38,15 @@ class _LoginScreenState extends State<LoginScreen> {
           height: double.infinity,
           child: Stack(
             children: [
-              buildBackground(context, size),
-              buildPersonIcon(size),
-              buildLoginForm(size, context),
+              background(context, size),
+              personIcon(size),
+              loginForm(size, context),
             ],
           )),
     );
   }
 
-  SingleChildScrollView buildLoginForm(Size size, BuildContext context) {
+  SingleChildScrollView loginForm(Size size, BuildContext context) {
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -108,17 +112,33 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                   SizedBox(
-                  child: MaterialButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 50),
-                    //ac   color: Theme.of(context).colorScheme.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    //   textColor: _isButtonDisabled? Theme.of(context).colorScheme.primary: Colors.white,
-                    onPressed: _loginFormKey.currentState?.validate() ?? false
-                        ? () => login(context)
-                        : null,
-                    child: const Text('Login'),
+                  child: Column(
+                    children: [
+                      MaterialButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 50),
+                        //ac   color: Theme.of(context).colorScheme.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        //   textColor: _isButtonDisabled? Theme.of(context).colorScheme.primary: Colors.white,
+                        onPressed: _loginFormKey.currentState?.validate() ?? false
+                            ? () => login(context)
+                            : null,
+                        child: const Text('Login'),
+                      ),
+                      MaterialButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 50),
+                        //ac   color: Theme.of(context).colorScheme.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        //   textColor: _isButtonDisabled? Theme.of(context).colorScheme.primary: Colors.white,
+                        onPressed: _loginFormKey.currentState?.validate() ?? false
+                            ? () => register(context)
+                            : null,
+                        child: const Text('Create New Account'),
+                      ),
+                    ],
                   ),
                 ),
                 LoginScreen.separatorBox,
@@ -127,19 +147,19 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           LoginScreen.separatorBox,
           LoginScreen.separatorBox,
-          Text(
-            'Create new account',
-            style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.secondary),
-          ),
+          // Text(
+          //   'Create new account',
+          //   style: TextStyle(
+          //       fontSize: 20,
+          //       fontWeight: FontWeight.bold,
+          //       color: Theme.of(context).colorScheme.secondary),
+          // ),
         ],
       ),
     );
   }
 
-  SafeArea buildPersonIcon(Size size) {
+  SafeArea personIcon(Size size) {
     return SafeArea(
       child: Container(
         width: double.infinity,
@@ -153,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Container buildBackground(BuildContext context, Size size) {
+  Container background(BuildContext context, Size size) {
     var backgroundCircle = Container(
       width: 100,
       height: 100,
@@ -209,16 +229,23 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  login(BuildContext context) {
+  login(BuildContext context) async {
     log('Login button pressed');
     if (_loginFormKey.currentState!.validate()) {
       var email = LoginScreen.emailController.text;
       var password = LoginScreen.passwordController.text;
       // TODO: implement login service
-      Navigator.pushReplacementNamed(context, 'home', arguments: {
-        'email': email,
-        'password': password,
-      });
+
+      var loggedIn = await _authService.login(email, password);
+
+      if (loggedIn) {
+
+        Navigator.pushReplacementNamed(context, 'home', arguments: {
+          'email': email,
+          'password': password,
+        });
+      }
+
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -228,4 +255,33 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     // log form values
   }
+
+  register(BuildContext context) async {
+    log('Login button pressed');
+    if (_loginFormKey.currentState!.validate()) {
+      var email = LoginScreen.emailController.text;
+      var password = LoginScreen.passwordController.text;
+      // TODO: implement login service
+
+      var loggedIn = await _authService.register(email, password);
+
+      if (loggedIn) {
+
+        Navigator.pushReplacementNamed(context, 'home', arguments: {
+          'email': email,
+          'password': password,
+        });
+      }
+
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ups, am afraid this is not enough..'),
+        ),
+      );
+    }
+    // log form values
+  }
+
+
 }
