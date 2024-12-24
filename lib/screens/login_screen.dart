@@ -8,6 +8,7 @@ import '../features/auth/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
   static var emailController = TextEditingController();
   static var passwordController = TextEditingController();
   static const separatorBox = SizedBox(height: 20);
@@ -77,7 +78,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   onChanged: () {
                     setState(() {
-                      _isButtonDisabled = !_loginFormKey.currentState!.validate();
+                      _isButtonDisabled =
+                          !_loginFormKey.currentState!.validate();
                     });
                   },
                   child: Column(
@@ -111,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ),
-                  SizedBox(
+                SizedBox(
                   child: Column(
                     children: [
                       MaterialButton(
@@ -121,9 +123,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         //   textColor: _isButtonDisabled? Theme.of(context).colorScheme.primary: Colors.white,
-                        onPressed: _loginFormKey.currentState?.validate() ?? false
-                            ? () => login(context)
-                            : null,
+                        onPressed:
+                            _loginFormKey.currentState?.validate() ?? false
+                                ? () => login()
+                                : null,
                         child: const Text('Login'),
                       ),
                       MaterialButton(
@@ -133,9 +136,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         //   textColor: _isButtonDisabled? Theme.of(context).colorScheme.primary: Colors.white,
-                        onPressed: _loginFormKey.currentState?.validate() ?? false
-                            ? () => register(context)
-                            : null,
+                        onPressed:
+                            _loginFormKey.currentState?.validate() ?? false
+                                ? () => register()
+                                : null,
                         child: const Text('Create New Account'),
                       ),
                     ],
@@ -229,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  login(BuildContext context) async {
+  login() async {
     log('Login button pressed');
     if (_loginFormKey.currentState!.validate()) {
       var email = LoginScreen.emailController.text;
@@ -239,13 +243,11 @@ class _LoginScreenState extends State<LoginScreen> {
       var loggedIn = await _authService.login(email, password);
 
       if (loggedIn) {
-
-        Navigator.pushReplacementNamed(context, 'home', arguments: {
-          'email': email,
-          'password': password,
-        });
+        // Navigator.pushReplacementNamed(context, 'home', arguments: {
+        //   'email': email,
+        //   'password': password,
+        // });
       }
-
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -256,7 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // log form values
   }
 
-  register(BuildContext context) async {
+  register() async {
     log('Login button pressed');
     if (_loginFormKey.currentState!.validate()) {
       var email = LoginScreen.emailController.text;
@@ -266,13 +268,12 @@ class _LoginScreenState extends State<LoginScreen> {
       var loggedIn = await _authService.register(email, password);
 
       if (loggedIn) {
-
-        Navigator.pushReplacementNamed(context, 'home', arguments: {
-          'email': email,
-          'password': password,
-        });
+        log('User registered successfully');
+        // Navigator.pushReplacementNamed(context, 'home', arguments: {
+        //   'email': email,
+        //   'password': password,
+        // });
       }
-
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -282,6 +283,4 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     // log form values
   }
-
-
 }

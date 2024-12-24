@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:identity_demo/screens/home_screen.dart';
 import 'package:identity_demo/screens/login_screen.dart';
+import 'package:identity_demo/utils/dependancy_injection.dart';
 
 void main() {
+  registerServices();
   runApp(const MyApp());
 }
 
