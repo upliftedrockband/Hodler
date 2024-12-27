@@ -1,7 +1,4 @@
-import 'dart:developer';
 import 'package:dio/dio.dart';
-import 'package:http/browser_client.dart';
-
 import '../../environment.dart';
 
 class AuthService {
