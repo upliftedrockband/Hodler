@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/screens/home_screen.dart';
+import 'package:identity_demo/screens/dashboard.dart';
 import 'package:identity_demo/screens/login_screen.dart';
 import 'package:identity_demo/utils/dependancy_injection.dart';
+import 'package:identity_demo/utils/theme.dart';
 
 void main() {
   registerServices();
@@ -17,18 +18,13 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       routes: {
         'login': (_) => const LoginScreen(),
-        'home': (_) => const HomeScreen(title: 'Flutter Demo Home Page'),
+        'home': (_) => const AltDashboardWidget(),
       },
       initialRoute: 'login',
       title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.black,
-          primary: Colors.green[900],
-          secondary: Colors.black,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppThemes.lightTheme, // Use Light Theme
+      darkTheme: AppThemes.darkTheme, // Use Dark Theme
+      themeMode: ThemeMode.dark, // Automatically switch between light and dark mode
       // home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
