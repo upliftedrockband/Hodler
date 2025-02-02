@@ -6,6 +6,7 @@ class AuthService {
 
   Future<bool> login(String email, String password) async {
     try {
+      return true; // todo: remove this line
       final response = await dio.post(
         '${Environment.apiUrl}/login',
         data: {

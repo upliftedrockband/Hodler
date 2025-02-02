@@ -6,18 +6,18 @@ import 'package:identity_demo/widgets/input_decoration.dart';
 
 import '../features/auth/auth_service.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
 
   static var emailController = TextEditingController();
   static var passwordController = TextEditingController();
   static const separatorBox = SizedBox(height: 20);
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginPageState extends State<LoginPage> {
   final _authService = GetIt.I.get<AuthService>();
   final _loginFormKey = GlobalKey<FormState>();
   late bool _isButtonDisabled;
@@ -72,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   'Login',
                   style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                 ),
-                LoginScreen.separatorBox,
+                LoginPage.separatorBox,
                 Form(
                   key: _loginFormKey,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     children: [
                       TextFormField(
-                        controller: LoginScreen.emailController,
+                        controller: LoginPage.emailController,
                         autocorrect: false,
                         keyboardType: TextInputType.emailAddress,
                         decoration:
@@ -96,9 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         validator: validateEmail,
                       ),
-                      LoginScreen.separatorBox,
+                      LoginPage.separatorBox,
                       TextFormField(
-                        controller: LoginScreen.passwordController,
+                        controller: LoginPage.passwordController,
                         obscureText: true,
                         autocorrect: false,
                         decoration:
@@ -109,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         validator: validatePassword,
                       ),
-                      LoginScreen.separatorBox,
+                      LoginPage.separatorBox,
                     ],
                   ),
                 ),
@@ -145,12 +145,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ),
-                LoginScreen.separatorBox,
+                LoginPage.separatorBox,
               ],
             ),
           ),
-          LoginScreen.separatorBox,
-          LoginScreen.separatorBox,
+          LoginPage.separatorBox,
+          LoginPage.separatorBox,
           // Text(
           //   'Create new account',
           //   style: TextStyle(
@@ -236,17 +236,18 @@ class _LoginScreenState extends State<LoginScreen> {
   login() async {
     log('Login button pressed');
     if (_loginFormKey.currentState!.validate()) {
-      var email = LoginScreen.emailController.text;
-      var password = LoginScreen.passwordController.text;
+      var email = LoginPage.emailController.text;
+      var password = LoginPage.passwordController.text;
       // TODO: implement login service
 
       var loggedIn = await _authService.login(email, password);
 
       if (loggedIn) {
-        // Navigator.pushReplacementNamed(context, 'home', arguments: {
-        //   'email': email,
-        //   'password': password,
-        // });
+        final args =  {
+    'email': email,
+    'password': password,
+    };
+        Navigator.pushReplacementNamed(context, 'home');
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -261,8 +262,8 @@ class _LoginScreenState extends State<LoginScreen> {
   register() async {
     log('Login button pressed');
     if (_loginFormKey.currentState!.validate()) {
-      var email = LoginScreen.emailController.text;
-      var password = LoginScreen.passwordController.text;
+      var email = LoginPage.emailController.text;
+      var password = LoginPage.passwordController.text;
       // TODO: implement login service
 
       var loggedIn = await _authService.register(email, password);
