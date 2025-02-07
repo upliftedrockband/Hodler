@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/utils/widget_extensions.dart';
-import 'package:identity_demo/widgets/content_wrapper.dart';
-import 'package:identity_demo/widgets/page_wrapper.dart';
-import 'package:identity_demo/widgets/section_header.dart';
+import 'package:identity_demo/core/extensions/widget_extensions.dart';
 
-import '../widgets/filter_choice_chip.dart';
+import '../../../core/widgets/content_wrapper.dart';
+import '../../../core/widgets/filter_choice_chip.dart';
+import '../../../core/widgets/page_wrapper.dart';
+import '../../../core/widgets/section_header.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -26,7 +26,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   void dispose() {
-    // _model.dispose();
     super.dispose();
   }
 

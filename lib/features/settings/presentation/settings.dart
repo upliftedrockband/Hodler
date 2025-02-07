@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/widgets/content_wrapper.dart';
-import '../widgets/page_wrapper.dart';
-import '../widgets/section_header.dart';
+import '../../../core/widgets/content_wrapper.dart';
+import '../../../core/widgets/page_wrapper.dart';
+import '../../../core/widgets/section_header.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});

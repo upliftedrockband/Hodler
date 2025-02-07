@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/utils/dependancy_injection.dart';
-import 'package:identity_demo/utils/theme.dart';
-import 'package:identity_demo/widgets/app_wrapper.dart';
+
+import 'core/utils/dependency_injection.dart';
+import 'core/utils/theme.dart';
+import 'core/widgets/app_wrapper.dart';
 
 void main() {
   registerServices();

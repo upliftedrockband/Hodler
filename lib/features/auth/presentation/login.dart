@@ -2,9 +2,9 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:identity_demo/widgets/input_decoration.dart';
 
-import '../features/auth/auth_service.dart';
+import '../../../core/widgets/input_decoration.dart';
+import '../application/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -243,10 +243,10 @@ class _LoginPageState extends State<LoginPage> {
       var loggedIn = await _authService.login(email, password);
 
       if (loggedIn) {
-        final args =  {
-    'email': email,
-    'password': password,
-    };
+        final args = {
+          'email': email,
+          'password': password,
+        };
         Navigator.pushReplacementNamed(context, 'home');
       }
     } else {

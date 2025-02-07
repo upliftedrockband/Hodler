@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../pages/dashboard.dart';
-import '../pages/settings.dart';
-import '../pages/transactions.dart';
+import '../../features/dashboard/presentation/dashboard.dart';
+import '../../features/settings/presentation/settings.dart';
+import '../../features/transactions/presentation/transactions.dart';
 
 class AppWrapper extends StatefulWidget {
   const AppWrapper({super.key});

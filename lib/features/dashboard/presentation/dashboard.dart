@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/utils/widget_extensions.dart';
-import 'package:identity_demo/widgets/content_wrapper.dart';
-import 'package:identity_demo/widgets/page_wrapper.dart';
+import 'package:identity_demo/core/extensions/widget_extensions.dart';
+import 'package:identity_demo/features/dashboard/presentation/portfolio_view.dart';
 
-import '../widgets/filter_choice_chip.dart';
-import '../widgets/section_header.dart';
+import '../../../core/widgets/content_wrapper.dart';
+import '../../../core/widgets/filter_choice_chip.dart';
+import '../../../core/widgets/page_wrapper.dart';
+import '../../../core/widgets/section_header.dart';
 // import 'package:fl_chart/fl_chart.dart'; // For the chart
 
 class DashboardPage extends StatefulWidget {
@@ -20,6 +21,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    const separator = SizedBox(height: 24);
     return PageWrapper(
       child: GestureDetector(
         onTap: () {
@@ -34,21 +36,16 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Portfolio Value Section
+                PortfolioView(),
+                separator,
                 _buildPortfolioValueSection(context),
-                const SizedBox(height: 24),
-
-                // Portfolio Overview Section
+                separator,
                 _buildPortfolioOverviewSection(context),
-                const SizedBox(height: 24),
-
-                // Connected Wallets Section
+                separator,
                 _buildConnectedWalletsSection(context),
-                const SizedBox(height: 24),
-
-                // Crypto Exchanges Section
+                separator,
                 _buildCryptoExchangesSection(context),
-                const SizedBox(height: 24),
+                separator,
               ],
             ),
           ),
@@ -63,6 +60,7 @@ class _DashboardPageState extends State<DashboardPage> {
     var portfolioValue = '\$247,892.45';
     var portfolioProfitLossPercent = '+15.4%';
     const lastUpdatedInfo = 'Last updated: Today, 2:30 PM';
+    const separator = SizedBox(height: 16);
 
     return ContentWrapper(
       backgroundColor: Theme.of(context).colorScheme.surfaceTint,
@@ -146,41 +144,45 @@ class _DashboardPageState extends State<DashboardPage> {
               ].divide(const SizedBox(height: 8)),
             ),
           ),
-          const SizedBox(height: 16),
-          Container(
-            width: 370,
-            height: 230,
-            // child: LineChart(
-            //   LineChartData(
-            //     lineBarsData: [
-            //       LineChartBarData(
-            //         spots: [
-            //           FlSpot(0, 1),
-            //           FlSpot(1, 3),
-            //           FlSpot(2, 2),
-            //           FlSpot(3, 5),
-            //           FlSpot(4, 4),
-            //         ],
-            //         isCurved: true,
-            //         color: Theme.of(context).colorScheme.secondary,
-            //         barWidth: 2,
-            //         belowBarData: BarAreaData(
-            //           show: true,
-            //           color: Theme.of(context).colorScheme.secondary.withOpacity(0.3),
-            //         ),
-            //         dotData: FlDotData(show: false),
-            //       ),
-            //     ],
-            //     borderData: FlBorderData(show: false),
-            //     titlesData: FlTitlesData(show: false),
-            //     gridData: FlGridData(show: false),
-            //   ),
-            // ),
-          ),
-          const SizedBox(height: 16),
+          separator,
+          _buildChart(context),
+          separator,
           FilterChoiceChip(values: timeIntervals),
         ],
       ),
+    );
+  }
+
+  Container _buildChart(BuildContext context) {
+    return Container(
+      width: 370,
+      height: 230,
+      // child: LineChart(
+      //   LineChartData(
+      //     lineBarsData: [
+      //       LineChartBarData(
+      //         spots: [
+      //           FlSpot(0, 1),
+      //           FlSpot(1, 3),
+      //           FlSpot(2, 2),
+      //           FlSpot(3, 5),
+      //           FlSpot(4, 4),
+      //         ],
+      //         isCurved: true,
+      //         color: Theme.of(context).colorScheme.secondary,
+      //         barWidth: 2,
+      //         belowBarData: BarAreaData(
+      //           show: true,
+      //           color: Theme.of(context).colorScheme.secondary.withOpacity(0.3),
+      //         ),
+      //         dotData: FlDotData(show: false),
+      //       ),
+      //     ],
+      //     borderData: FlBorderData(show: false),
+      //     titlesData: FlTitlesData(show: false),
+      //     gridData: FlGridData(show: false),
+      //   ),
+      // ),
     );
   }
 

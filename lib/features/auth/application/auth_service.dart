@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../../environment.dart';
+import '../../../environment.dart';
 
 class AuthService {
   final dio = Dio();
