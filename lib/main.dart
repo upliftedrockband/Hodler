@@ -5,7 +5,7 @@ import 'core/utils/dependency_injection.dart';
 import 'core/utils/theme.dart';
 import 'core/widgets/app_wrapper.dart';
 import 'features/auth/application/auth_bloc.dart';
-import 'features/auth/application/auth_events.dart';
+import 'features/auth/application/auth_event.dart';
 
 void main() {
   registerServices();

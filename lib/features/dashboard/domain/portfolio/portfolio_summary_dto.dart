@@ -64,4 +64,22 @@ class PortfolioSummaryDto extends Equatable {
       taxFreeFiatReturnOnInvestmentPercentage: 40.0,
     );
   }
+
+  factory PortfolioSummaryDto.fromJson(Map<String, dynamic> json) {
+    return PortfolioSummaryDto(
+      fiatNetInvested: FiatAmountDto.fromJson(json['fiatNetInvested']),
+      totalBitcoin: json['totalBitcoin'],
+      currentBitcoinPrice: FiatAmountDto.fromJson(json['currentBitcoinPrice']),
+      portfolioValue: FiatAmountDto.fromJson(json['portfolioValue']),
+      fiatReturnOnInvestment:
+          FiatAmountDto.fromJson(json['fiatReturnOnInvestment']),
+      fiatReturnOnInvestmentPercentage:
+          json['fiatReturnOnInvestmentPercentage'],
+      averageBitcoinPrice: FiatAmountDto.fromJson(json['averageBitcoinPrice']),
+      taxFreeFiatReturnOnInvestment:
+          FiatAmountDto.fromJson(json['taxFreeFiatReturnOnInvestment']),
+      taxFreeFiatReturnOnInvestmentPercentage:
+          json['taxFreeFiatReturnOnInvestmentPercentage'],
+    );
+  }
 }

@@ -7,11 +7,11 @@ abstract class PortfolioEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadPortfolio extends PortfolioEvent {
-  final String portfolioId;
+class LoadPortfolioSummary extends PortfolioEvent {
+  final String userId;
 
-  const LoadPortfolio({required this.portfolioId});
+  const LoadPortfolioSummary({required this.userId});
 
   @override
-  List<Object?> get props => [portfolioId];
+  List<Object?> get props => [userId];
 }

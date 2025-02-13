@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:signalr_core/signalr_core.dart';
+import '../../../environment.dart';
 import '../domain/portfolio/bitcoin_price_catalog.dart';
 import 'price_catalog_event.dart';
 import 'price_catalog_state.dart';
@@ -20,8 +21,7 @@ class PriceCatalogBloc extends Bloc<PriceCatalogEvent, PriceCatalogState> {
 
     try {
       _hubConnection = HubConnectionBuilder()
-          .withUrl(
-              'https://your-api-url/priceCatalogHub') // Replace with your actual API URL
+          .withUrl('${Environment.apiUrl}/priceCatalogHub')
           .build();
 
       await _hubConnection.start();

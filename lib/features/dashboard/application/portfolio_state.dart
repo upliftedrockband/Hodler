@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import '../domain/portfolio/portfolio_info_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 
 abstract class PortfolioState extends Equatable {
@@ -13,17 +12,17 @@ class PortfolioInitial extends PortfolioState {}
 
 class PortfolioLoading extends PortfolioState {}
 
-class PortfolioLoaded extends PortfolioState {
+class PortfolioSummaryLoaded extends PortfolioState {
   final PortfolioSummaryDto portfolioSummary;
-  final PortfolioInfoDto portfolioInfo;
 
-  const PortfolioLoaded({
+  const PortfolioSummaryLoaded({
     required this.portfolioSummary,
-    required this.portfolioInfo,
   });
 
   @override
-  List<Object?> get props => [portfolioSummary, portfolioInfo];
+  List<Object?> get props => [
+        portfolioSummary,
+      ];
 }
 
 class PortfolioError extends PortfolioState {

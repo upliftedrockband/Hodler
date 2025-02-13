@@ -11,7 +11,15 @@ class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
-class AuthAuthenticated extends AuthState {}
+class AuthAuthenticated extends AuthState {
+  final String userId;
+  final String email;
+
+  const AuthAuthenticated({required this.userId, required this.email});
+
+  @override
+  List<Object?> get props => [userId, email];
+}
 
 class AuthUnauthenticated extends AuthState {}
 

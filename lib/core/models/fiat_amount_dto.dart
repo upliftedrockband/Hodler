@@ -13,7 +13,6 @@ class FiatAmountDto extends Equatable {
   @override
   List<Object?> get props => [amount, fiatCurrency];
 
-  // Factory method to create a FiatAmountDto from JSON
   factory FiatAmountDto.fromJson(Map<String, dynamic> json) {
     return FiatAmountDto(
       amount: json['amount'].toDouble(),
