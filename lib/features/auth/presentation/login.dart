@@ -1,98 +1,9 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter_bloc/flutter_bloc.dart';
-//
-// import '../../../core/widgets/app_wrapper.dart';
-// import '../application/auth_bloc.dart';
-// import '../application/auth_events.dart';
-// import '../application/auth_state.dart';
-//
-// class LoginPage extends StatelessWidget {
-//   final TextEditingController emailController = TextEditingController();
-//   final TextEditingController passwordController = TextEditingController();
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: BlocListener<AuthBloc, AuthState>(
-//         listener: (context, state) {
-//           if (state is AuthAuthenticated) {
-//             Navigator.pushReplacement(
-//               context,
-//               MaterialPageRoute(builder: (context) => AppWrapper()),
-//             );
-//           } else if (state is AuthError) {
-//             ScaffoldMessenger.of(context).showSnackBar(
-//               SnackBar(content: Text(state.message)),
-//             );
-//           }
-//         },
-//         child: _LoginForm(
-//           emailController: emailController,
-//           passwordController: passwordController,
-//         ),
-//       ),
-//     );
-//   }
-// }
-//
-// class _LoginForm extends StatelessWidget {
-//   final TextEditingController emailController;
-//   final TextEditingController passwordController;
-//
-//   const _LoginForm({
-//     required this.emailController,
-//     required this.passwordController,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Center(
-//       child: Column(
-//         mainAxisAlignment: MainAxisAlignment.center,
-//         children: [
-//           TextFormField(
-//             controller: emailController,
-//             decoration: InputDecoration(labelText: 'Email'),
-//           ),
-//           TextFormField(
-//             controller: passwordController,
-//             obscureText: true,
-//             decoration: InputDecoration(labelText: 'Password'),
-//           ),
-//           ElevatedButton(
-//             onPressed: () {
-//               context.read<AuthBloc>().add(
-//                     LoginEvent(
-//                       email: emailController.text,
-//                       password: passwordController.text,
-//                     ),
-//                   );
-//             },
-//             child: Text('Login'),
-//           ),
-//           ElevatedButton(
-//             onPressed: () {
-//               context.read<AuthBloc>().add(
-//                     RegisterEvent(
-//                       email: emailController.text,
-//                       password: passwordController.text,
-//                     ),
-//                   );
-//             },
-//             child: Text('Register'),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/widgets/input_decoration.dart';
 import '../application/auth_bloc.dart';
-import '../application/auth_events.dart';
+import '../application/auth_event.dart';
+import '../application/auth_state.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -105,16 +16,27 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
-    return Scaffold(
-      body: SizedBox(
-        width: double.infinity,
-        height: double.infinity,
-        child: Stack(
-          children: [
-            _buildBackground(context, size),
-            _buildPersonIcon(size),
-            _buildLoginForm(size, context),
-          ],
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        body: SizedBox(
+          width: double.infinity,
+          height: double.infinity,
+          child: Stack(
+            children: [
+              _buildBackground(context, size),
+              _buildPersonIcon(size),
+              _buildLoginForm(size, context),
+            ],
+          ),
         ),
       ),
     );
@@ -289,6 +211,7 @@ class _LoginFormState extends State<_LoginForm> {
             children: [
               MaterialButton(
                 padding: const EdgeInsets.symmetric(horizontal: 50),
+                color: Theme.of(context).colorScheme.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
