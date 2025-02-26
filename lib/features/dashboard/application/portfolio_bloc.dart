@@ -19,7 +19,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     emit(PortfolioLoading());
 
     try {
-      final summary = await _portfolioService.getPortfolioSummary(event.userId);
+      final summary = await _portfolioService.getPortfolioSummary();
 
       emit(PortfolioSummaryLoaded(portfolioSummary: summary));
     } catch (e) {

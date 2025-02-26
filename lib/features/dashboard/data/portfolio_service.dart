@@ -8,13 +8,13 @@ import '../domain/portfolio/portfolio_summary_dto.dart';
 class PortfolioService {
   final dio = Dio();
 
-  FutureOr<PortfolioSummaryDto> getPortfolioSummary(String userId) async {
+  FutureOr<PortfolioSummaryDto> getPortfolioSummary() async {
     await Future.delayed(const Duration(seconds: 2));
     return PortfolioSummaryDto.createTestPortfolioSummary();
 
     // TODO: Actually fetch data from the server
     final response = await dio.get(
-      '${Environment.apiUrl}/portfolio/$userId/summary',
+      '${Environment.apiUrl}/portfolio/summary',
     );
 
     // TODO: Use dartz for error handling

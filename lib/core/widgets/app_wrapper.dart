@@ -16,10 +16,8 @@ class AppWrapper extends StatelessWidget {
       builder: (context, state) {
         if (state is AuthAuthenticated) {
           return _AppWrapperContent();
-        } else if (state is AuthUnauthenticated) {
+        } else if (state is AuthUnauthenticated || state is AuthError) {
           return LoginPage();
-        } else if (state is AuthError) {
-          return Center(child: Text('Error: ${state.message}'));
         } else {
           return Center(child: CircularProgressIndicator());
         }

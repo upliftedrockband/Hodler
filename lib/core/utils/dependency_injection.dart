@@ -22,6 +22,6 @@ void registerPortfolioServices() {
 void registerAuthServices() {
   getIt.registerSingleton<AuthService>(AuthService());
   getIt.registerFactory<AuthBloc>(
-    () => AuthBloc(authService: getIt<AuthService>()),
+    () => AuthBloc(),
   );
 }
