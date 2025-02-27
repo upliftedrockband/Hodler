@@ -6,9 +6,11 @@ import 'core/utils/theme.dart';
 import 'core/widgets/app_wrapper.dart';
 import 'features/auth/application/auth_bloc.dart';
 import 'features/auth/application/auth_event.dart';
+import 'features/dashboard/application/portfolio_bloc.dart';
 
-void main() {
-  registerServices();
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await registerServices();
   runApp(const HodlerApp());
 }
 
@@ -17,8 +19,15 @@ class HodlerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
+        ),
+        BlocProvider(
+          create: (context) => getIt<PortfolioBloc>(),
+        ),
+      ],
       child: MaterialApp(
         home: AppWrapper(),
         title: 'Hodler',

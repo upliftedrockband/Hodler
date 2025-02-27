@@ -4,11 +4,9 @@ import 'portfolio_event.dart';
 import 'portfolio_state.dart';
 
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
-  final _portfolioService;
+  final PortfolioService _portfolioService;
 
-  PortfolioBloc({required PortfolioService portfolioService})
-      : _portfolioService = portfolioService,
-        super(PortfolioInitial()) {
+  PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
   }
 
@@ -18,12 +16,11 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(PortfolioLoading());
 
-    try {
-      final summary = await _portfolioService.getPortfolioSummary();
+    final summary = await _portfolioService.getPortfolioSummary();
 
-      emit(PortfolioSummaryLoaded(portfolioSummary: summary));
-    } catch (e) {
-      emit(PortfolioError(message: e.toString()));
-    }
+    summary.fold(
+      (summary) => emit(PortfolioSummaryLoaded(portfolioSummary: summary)),
+      (error) => emit(PortfolioError(message: error)),
+    );
   }
 }

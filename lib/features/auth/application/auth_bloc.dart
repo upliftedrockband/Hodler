@@ -1,32 +1,20 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
-import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/dio_exception_extensions.dart';
 import '../../../environment.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
-import 'package:path_provider/path_provider.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  final Dio _dio = Dio();
-  late final PersistCookieJar _cookieJar;
+  final Dio _dio;
+  final PersistCookieJar _cookieJar;
 
-  AuthBloc() : super(AuthInitial()) {
-    _initializeCookieJar();
-
+  AuthBloc(this._dio, this._cookieJar) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
     on<RegisterEvent>(_onRegisterEvent);
     on<CheckAuthEvent>(_onCheckAuthEvent);
     on<LogoutEvent>(_onLogoutEvent);
-  }
-
-  Future<void> _initializeCookieJar() async {
-    final directory = await getApplicationDocumentsDirectory();
-    _cookieJar = PersistCookieJar(
-      storage: FileStorage('${directory.path}/cookies'),
-    );
-    _dio.interceptors.add(CookieManager(_cookieJar));
   }
 
   Future<void> _onLoginEvent(LoginEvent event, Emitter<AuthState> emit) async {

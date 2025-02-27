@@ -1,27 +1,27 @@
 import 'dart:async';
-
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-
 import '../../../environment.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 
 class PortfolioService {
-  final dio = Dio();
+  final Dio _dio;
 
-  FutureOr<PortfolioSummaryDto> getPortfolioSummary() async {
-    await Future.delayed(const Duration(seconds: 2));
-    return PortfolioSummaryDto.createTestPortfolioSummary();
+  PortfolioService(this._dio);
 
-    // TODO: Actually fetch data from the server
-    final response = await dio.get(
-      '${Environment.apiUrl}/portfolio/summary',
-    );
+  Future<Either<PortfolioSummaryDto, String>> getPortfolioSummary() async {
+    try {
+      final response = await _dio.get(
+        '${Environment.apiUrl}/api/Portfolio/summary',
+      );
 
-    // TODO: Use dartz for error handling
-    // if (response.statusCode != 200) {
-    //   return
-    // }
+      if (response.statusCode == 200) {
+        return Left(PortfolioSummaryDto.fromJson(response.data));
+      }
 
-    return PortfolioSummaryDto.fromJson(response.data);
+      return Right('Failed to load portfolio summary');
+    } on Exception {
+      return Right('Failed to load portfolio summary');
+    }
   }
 }
