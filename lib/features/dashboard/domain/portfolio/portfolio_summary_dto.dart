@@ -68,18 +68,18 @@ class PortfolioSummaryDto extends Equatable {
   factory PortfolioSummaryDto.fromJson(Map<String, dynamic> json) {
     return PortfolioSummaryDto(
       fiatNetInvested: FiatAmountDto.fromJson(json['fiatNetInvested']),
-      totalBitcoin: json['totalBitcoin'],
+      totalBitcoin: json['totalBitcoin'].toDouble(),
       currentBitcoinPrice: FiatAmountDto.fromJson(json['currentBitcoinPrice']),
       portfolioValue: FiatAmountDto.fromJson(json['portfolioValue']),
       fiatReturnOnInvestment:
           FiatAmountDto.fromJson(json['fiatReturnOnInvestment']),
       fiatReturnOnInvestmentPercentage:
-          json['fiatReturnOnInvestmentPercentage'],
+          json['fiatReturnOnInvestmentPercentage'].toDouble(),
       averageBitcoinPrice: FiatAmountDto.fromJson(json['averageBitcoinPrice']),
       taxFreeFiatReturnOnInvestment:
           FiatAmountDto.fromJson(json['taxFreeFiatReturnOnInvestment']),
       taxFreeFiatReturnOnInvestmentPercentage:
-          json['taxFreeFiatReturnOnInvestmentPercentage'],
+          json['taxFreeFiatReturnOnInvestmentPercentage'].toDouble(),
     );
   }
 }

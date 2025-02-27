@@ -1,4 +1,5 @@
 enum FiatCurrency {
+  none,
   euro,
   usDollar,
   swissFranc,
@@ -34,33 +35,12 @@ extension FiatCurrencyExtension on FiatCurrency {
         return 'SEK';
       case FiatCurrency.danishKrone:
         return 'DKK';
+      case FiatCurrency.none:
+        throw UnimplementedError();
     }
   }
 
-  static FiatCurrency fromValue(String value) {
-    switch (value) {
-      case 'EUR':
-        return FiatCurrency.euro;
-      case 'USD':
-        return FiatCurrency.usDollar;
-      case 'CHF':
-        return FiatCurrency.swissFranc;
-      case 'GBP':
-        return FiatCurrency.britishPound;
-      case 'TRY':
-        return FiatCurrency.turkishLira;
-      case 'PLN':
-        return FiatCurrency.polishZloty;
-      case 'HUF':
-        return FiatCurrency.hungarianForint;
-      case 'CZK':
-        return FiatCurrency.czechKoruna;
-      case 'SEK':
-        return FiatCurrency.swedishKrona;
-      case 'DKK':
-        return FiatCurrency.danishKrone;
-      default:
-        throw ArgumentError('Unknown FiatCurrency value: $value');
-    }
+  static FiatCurrency fromValue(int value) {
+    return FiatCurrency.values.firstWhere((element) => element.index == value);
   }
 }
