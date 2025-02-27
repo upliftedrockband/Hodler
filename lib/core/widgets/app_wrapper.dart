@@ -16,11 +16,9 @@ class AppWrapper extends StatelessWidget {
       builder: (context, state) {
         if (state is AuthAuthenticated) {
           return _AppWrapperContent();
-        } else if (state is AuthUnauthenticated || state is AuthError) {
-          return LoginPage();
-        } else {
-          return Center(child: CircularProgressIndicator());
         }
+
+        return LoginPage();
       },
     );
   }

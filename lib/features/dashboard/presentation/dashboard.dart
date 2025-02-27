@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_view.dart';
 
@@ -6,6 +7,8 @@ import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../auth/application/auth_bloc.dart';
+import '../../auth/application/auth_event.dart';
 // import 'package:fl_chart/fl_chart.dart'; // For the chart
 
 class DashboardPage extends StatefulWidget {
@@ -36,6 +39,10 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                TextButton(
+                    onPressed: () =>
+                        {context.read<AuthBloc>().add(LogoutEvent())},
+                    child: Text("logout")),
                 PortfolioView(),
                 separator,
                 _buildPortfolioValueSection(context),

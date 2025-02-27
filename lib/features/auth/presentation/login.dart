@@ -25,6 +25,13 @@ class LoginPage extends StatelessWidget {
             ),
           );
         }
+        if (state is AuthLoading) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Loading...'),
+            ),
+          );
+        }
       },
       child: Scaffold(
         body: SizedBox(

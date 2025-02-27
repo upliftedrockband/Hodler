@@ -1,6 +1,4 @@
 import 'package:get_it/get_it.dart';
-import 'package:identity_demo/features/auth/data/auth_service.dart';
-
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/dashboard/application/portfolio_bloc.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
@@ -20,8 +18,5 @@ void registerPortfolioServices() {
 }
 
 void registerAuthServices() {
-  getIt.registerSingleton<AuthService>(AuthService());
-  getIt.registerFactory<AuthBloc>(
-    () => AuthBloc(),
-  );
+  getIt.registerFactory<AuthBloc>(() => AuthBloc());
 }
