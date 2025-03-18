@@ -30,6 +30,7 @@ class HodlerApp extends StatelessWidget {
       ],
       child: MaterialApp(
         home: AppWrapper(),
+        debugShowCheckedModeBanner: false,
         title: 'Hodler',
         theme: AppThemes.lightTheme,
         darkTheme: AppThemes.darkTheme,
