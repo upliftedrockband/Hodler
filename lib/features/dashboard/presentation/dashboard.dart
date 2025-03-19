@@ -41,8 +41,9 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
                 PortfolioView(),
                 separator,
-                _buildCryptoExchangesSection(context),
-                separator,
+                // TODO: Uncomment and implement Connected Exchanges section
+                // _buildCryptoExchangesSection(context),
+                // separator,
               ],
             ),
           ),

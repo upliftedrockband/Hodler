@@ -15,16 +15,19 @@ class PortfolioValueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
-    var portfolioValue = NumberFormat.currency(
-      symbol: portfolioSummary.portfolioValue.fiatCurrency.symbol,
-      decimalDigits: 2,
-    ).format(portfolioSummary.portfolioValue.amount);
+    var portfolioValue = portfolioSummary.portfolioValue.amount > 99999999
+        ? portfolioSummary.portfolioValue.toString()
+        : NumberFormat.currency(
+            symbol: portfolioSummary.portfolioValue.fiatCurrency.symbol,
+            decimalDigits: 2,
+          ).format(portfolioSummary.portfolioValue.amount);
 
-    var isRoiPercentageNegative =
-        portfolioSummary.fiatReturnOnInvestmentPercentage < 0;
-    var portfolioProfitLossPercent = isRoiPercentageNegative
-        ? '- ${portfolioSummary.fiatReturnOnInvestmentPercentage.toString()}'
-        : '+ ${portfolioSummary.fiatReturnOnInvestmentPercentage.toString()}';
+    var roiPercentage = portfolioSummary.fiatReturnOnInvestmentPercentage;
+    var isRoiPercentageNegative = roiPercentage < 0;
+    var roiValue = NumberFormat.decimalPercentPattern(decimalDigits: 2)
+        .format(roiPercentage / 100);
+    var portfolioProfitLossPercent =
+        isRoiPercentageNegative ? '- $roiValue' : '+ $roiValue';
 
     var lastUpdatedInfo =
         'Last updated: Today, ${DateFormat('h:mm a').format(DateTime.now())}';
