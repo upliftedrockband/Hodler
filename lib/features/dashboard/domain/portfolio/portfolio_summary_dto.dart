@@ -40,28 +40,28 @@ class PortfolioSummaryDto extends Equatable {
 
   static PortfolioSummaryDto createTestPortfolioSummary() {
     final fiatNetInvested =
-        FiatAmountDto(amount: 10000.0, fiatCurrency: FiatCurrency.euro);
+        FiatAmountDto(amount: 232349.7823, fiatCurrency: FiatCurrency.euro);
     final currentBitcoinPrice =
-        FiatAmountDto(amount: 50000.0, fiatCurrency: FiatCurrency.euro);
+        FiatAmountDto(amount: 823498.3425, fiatCurrency: FiatCurrency.euro);
     final portfolioValue =
-        FiatAmountDto(amount: 15000.0, fiatCurrency: FiatCurrency.euro);
-    final fiatReturnOnInvestment =
-        FiatAmountDto(amount: 5000.0, fiatCurrency: FiatCurrency.euro);
+        FiatAmountDto(amount: 982434.234, fiatCurrency: FiatCurrency.euro);
+    final fiatReturnOnInvestment = FiatAmountDto(
+        amount: 523434.234 - 234234.7823, fiatCurrency: FiatCurrency.euro);
     final averageBitcoinPrice =
-        FiatAmountDto(amount: 45000.0, fiatCurrency: FiatCurrency.euro);
+        FiatAmountDto(amount: 84848.5235, fiatCurrency: FiatCurrency.euro);
     final taxFreeFiatReturnOnInvestment =
-        FiatAmountDto(amount: 4000.0, fiatCurrency: FiatCurrency.euro);
+        FiatAmountDto(amount: 144245.523, fiatCurrency: FiatCurrency.euro);
 
     return PortfolioSummaryDto(
       fiatNetInvested: fiatNetInvested,
-      totalBitcoin: 0.3,
+      totalBitcoin: 0.3892323462,
       currentBitcoinPrice: currentBitcoinPrice,
       portfolioValue: portfolioValue,
       fiatReturnOnInvestment: fiatReturnOnInvestment,
-      fiatReturnOnInvestmentPercentage: 50.0,
+      fiatReturnOnInvestmentPercentage: 4124.9223,
       averageBitcoinPrice: averageBitcoinPrice,
       taxFreeFiatReturnOnInvestment: taxFreeFiatReturnOnInvestment,
-      taxFreeFiatReturnOnInvestmentPercentage: 40.0,
+      taxFreeFiatReturnOnInvestmentPercentage: 23.768,
     );
   }
 
