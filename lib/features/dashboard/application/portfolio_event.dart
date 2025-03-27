@@ -13,3 +13,10 @@ class LoadPortfolioSummary extends PortfolioEvent {
   @override
   List<Object?> get props => [];
 }
+
+class LoadPortfolioChart extends PortfolioEvent {
+  const LoadPortfolioChart();
+
+  @override
+  List<Object?> get props => [];
+}

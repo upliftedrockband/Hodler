@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:identity_demo/features/dashboard/domain/portfolio/chart_candle_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 
 abstract class PortfolioState extends Equatable {
@@ -12,6 +13,8 @@ class PortfolioInitial extends PortfolioState {}
 
 class PortfolioLoading extends PortfolioState {}
 
+class PortfolioChartLoading extends PortfolioState {}
+
 class PortfolioSummaryLoaded extends PortfolioState {
   final PortfolioSummaryDto portfolioSummary;
 
@@ -22,6 +25,19 @@ class PortfolioSummaryLoaded extends PortfolioState {
   @override
   List<Object?> get props => [
         portfolioSummary,
+      ];
+}
+
+class PortfolioChartLoaded extends PortfolioState {
+  final List<ChartCandleDto> spots;
+
+  const PortfolioChartLoaded({
+    required this.spots,
+  });
+
+  @override
+  List<Object?> get props => [
+        spots,
       ];
 }
 

@@ -19,4 +19,24 @@ class TransactionInfoDto extends Equatable {
   @override
   List<Object?> get props =>
       [type, fiatAmount, btcAmount, marketPrice, timestamp];
+
+  factory TransactionInfoDto.fromJson(Map<String, dynamic> json) {
+    return TransactionInfoDto(
+      type: json['type'],
+      fiatAmount: json['fiatAmount'],
+      btcAmount: json['btcAmount'],
+      marketPrice: json['marketPrice'],
+      timestamp: DateTime.parse(json['timestamp']),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'type': type,
+      'fiatAmount': fiatAmount,
+      'btcAmount': btcAmount,
+      'marketPrice': marketPrice,
+      'timestamp': timestamp.toIso8601String(),
+    };
+  }
 }

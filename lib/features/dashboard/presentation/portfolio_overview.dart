@@ -1,10 +1,13 @@
+// ignore_for_file: unused_import
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_chart.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/content_wrapper.dart';
+import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
 import '../application/portfolio_bloc.dart';
@@ -12,9 +15,14 @@ import '../application/portfolio_event.dart';
 import '../application/portfolio_state.dart';
 import 'package:intl/intl.dart';
 
-class PortfolioView extends StatelessWidget {
-  const PortfolioView({super.key});
+class PortfolioOverview extends StatefulWidget {
+  const PortfolioOverview({super.key});
 
+  @override
+  State<PortfolioOverview> createState() => _PortfolioValueViewState();
+}
+
+class _PortfolioValueViewState extends State<PortfolioOverview> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -28,8 +36,6 @@ class PortfolioView extends StatelessWidget {
   }
 
   Widget _buildPortfolioBloc(context, state) {
-    const separator = SizedBox(height: 24);
-
     if (state is PortfolioLoading) {
       return LoadingIndicator();
     } else if (state is PortfolioSummaryLoaded) {
@@ -37,8 +43,6 @@ class PortfolioView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildPortfolioValueSection(context, state),
-            separator,
             _buildPortfolioOverviewSection(context, state),
           ],
         ),
@@ -50,28 +54,8 @@ class PortfolioView extends StatelessWidget {
     }
   }
 
-  Widget _buildPortfolioValueSection(
-    BuildContext context,
-    PortfolioSummaryLoaded state,
-  ) {
-    var summary = state.portfolioSummary;
-    const separator = SizedBox(height: 16);
-    var theme = Theme.of(context);
+  String? selectedTimeInterval;
 
-    return ContentWrapper(
-      backgroundColor: theme.colorScheme.surfaceTint,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PortfolioValueCard(portfolioSummary: summary),
-          separator,
-          PortfolioValueChart(),
-        ],
-      ),
-    );
-  }
-
-  // Portfolio Overview Section
   Widget _buildPortfolioOverviewSection(
     BuildContext context,
     PortfolioSummaryLoaded state,
