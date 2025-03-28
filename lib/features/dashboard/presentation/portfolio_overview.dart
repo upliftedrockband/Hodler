@@ -4,7 +4,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_value_chart.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';

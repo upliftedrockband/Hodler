@@ -1,9 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_value_chart.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
@@ -94,7 +94,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
     );
   }
 
-  String? selectedTimeInterval;
+  String? selectedTimeInterval = 'Max';
 
   Widget _buildPortfolioValueChart(BuildContext context, PortfolioState state) {
     const timeIntervals = ['1D', '1M', '6M', '1Y', '3Y', 'Max'];
@@ -148,55 +148,100 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
   LineChart buildChart(BuildContext context, PortfolioChartLoaded state) {
     var spots = List<FlSpot>.empty(growable: true);
+    var data = state.spots;
 
-    for (var element in state.spots) {
+    for (var element in data) {
       spots.add(FlSpot(
         element.date.millisecondsSinceEpoch.toDouble(),
-        element.portfolioValue,
+        element.portfolioValue.amount,
       ));
     }
+
+    var theme = Theme.of(context);
+    var chartColor =
+        data.last.portfolioValue.amount - data.first.portfolioValue.amount >= 0
+            ? theme.colorScheme.primary
+            : theme.colorScheme.error;
 
     return LineChart(
       LineChartData(
         lineBarsData: [
           LineChartBarData(
             spots: spots,
-            isCurved: false,
-            color: Theme.of(context).colorScheme.primary,
+            isCurved: true,
+            color: chartColor,
             barWidth: 2,
             belowBarData: BarAreaData(
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  Theme.of(context).colorScheme.primary.withAlpha(90),
-                  Theme.of(context).colorScheme.primary.withAlpha(80),
-                  Theme.of(context).colorScheme.primary.withAlpha(70),
-                  Theme.of(context).colorScheme.primary.withAlpha(60),
-                  Theme.of(context).colorScheme.primary.withAlpha(50),
-                  Theme.of(context).colorScheme.primary.withAlpha(40),
-                  Theme.of(context).colorScheme.primary.withAlpha(30),
-                  Theme.of(context).colorScheme.primary.withAlpha(20),
-                  Theme.of(context).colorScheme.primary.withAlpha(10),
-                  Theme.of(context).colorScheme.primary.withAlpha(0),
+                  chartColor.withAlpha(30),
+                  chartColor.withAlpha(0),
                 ],
+                stops: const [0.5, 1.0],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
-              // color: Theme.of(context).colorScheme.secondary.withOpacity(0.3),
             ),
             dotData: FlDotData(show: true),
           ),
         ],
         borderData: FlBorderData(show: false),
-        titlesData: FlTitlesData(
-          show: true,
-          topTitles: AxisTitles(),
-          rightTitles: AxisTitles(),
-          bottomTitles: AxisTitles(
-            drawBelowEverything: false,
+        titlesData: FlTitlesData(show: false),
+        gridData: FlGridData(show: false),
+        lineTouchData: LineTouchData(
+          touchSpotThreshold: 5,
+          getTouchLineStart: (_, __) => -double.infinity,
+          getTouchLineEnd: (_, __) => double.infinity,
+          getTouchedSpotIndicator:
+              (LineChartBarData barData, List<int> spotIndexes) {
+            return spotIndexes.map((spotIndex) {
+              return TouchedSpotIndicatorData(
+                FlLine(
+                  color: chartColor,
+                  strokeWidth: 1.5,
+                  dashArray: const [8, 2],
+                ),
+                FlDotData(
+                  show: true,
+                  getDotPainter: (spot, percent, barData, index) {
+                    return FlDotCirclePainter(
+                      radius: 6,
+                      color: chartColor,
+                      strokeWidth: 0,
+                      strokeColor: chartColor,
+                    );
+                  },
+                ),
+              );
+            }).toList();
+          },
+          touchTooltipData: LineTouchTooltipData(
+            getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+              return touchedBarSpots.map((barSpot) {
+                final spot = data[barSpot.spotIndex];
+                return LineTooltipItem(
+                  '',
+                  theme.textTheme.bodyMedium!,
+                  children: [
+                    TextSpan(
+                      text: '${NumberFormat.simpleCurrency(
+                        name: spot.portfolioValue.fiatCurrency.symbol,
+                        decimalDigits: 2,
+                      ).format(spot.portfolioValue.amount)}\n',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    TextSpan(
+                      text: DateFormat('MMM d, y').format(spot.date),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                );
+              }).toList();
+            },
+            getTooltipColor: (LineBarSpot barSpot) => theme.colorScheme.surface,
           ),
         ),
-        gridData: FlGridData(show: false),
       ),
     );
   }
