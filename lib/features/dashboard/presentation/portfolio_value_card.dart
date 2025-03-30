@@ -1,33 +1,42 @@
+// ignore_for_file: unused_import
+
 import 'package:flutter/material.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/models/fiat_amount_dto.dart';
 import '../../../core/widgets/content_wrapper.dart';
+import '../domain/portfolio/portfolio_info_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 
 class PortfolioValueCard extends StatelessWidget {
-  final PortfolioSummaryDto portfolioSummary;
+  final FiatAmountDto portfolioValueInFiat;
+  final double fiatReturnOnInvestmentPercentage;
 
-  const PortfolioValueCard({super.key, required this.portfolioSummary});
+  isRoiPercentageNegative() => fiatReturnOnInvestmentPercentage < 0;
+
+  const PortfolioValueCard({
+    super.key,
+    required this.portfolioValueInFiat,
+    required this.fiatReturnOnInvestmentPercentage,
+  });
 
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
-    var portfolioValue = portfolioSummary.portfolioValue.amount > 99999999
-        ? portfolioSummary.portfolioValue.toString()
+    var portfolioValue = portfolioValueInFiat.amount > 99999999
+        ? portfolioValueInFiat.toString()
         : NumberFormat.currency(
-            symbol: portfolioSummary.portfolioValue.fiatCurrency.symbol,
+            symbol: portfolioValueInFiat.fiatCurrency.symbol,
             decimalDigits: 2,
-          ).format(portfolioSummary.portfolioValue.amount);
+          ).format(portfolioValueInFiat.amount);
 
-    var roiPercentage = portfolioSummary.fiatReturnOnInvestmentPercentage;
-    var isRoiPercentageNegative = roiPercentage < 0;
     var roiValue = NumberFormat.decimalPercentPattern(decimalDigits: 2)
-        .format(roiPercentage / 100);
+        .format(fiatReturnOnInvestmentPercentage / 100);
     var portfolioProfitLossPercent =
-        isRoiPercentageNegative ? '- $roiValue' : '+ $roiValue';
+        isRoiPercentageNegative() ? '- $roiValue' : '+ $roiValue';
 
     var lastUpdatedInfo =
         'Last updated: Today, ${DateFormat('h:mm a').format(DateTime.now())}';
@@ -63,7 +72,7 @@ class PortfolioValueCard extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 8),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: isRoiPercentageNegative
+                    color: isRoiPercentageNegative()
                         ? const Color(0x1AC52222)
                         : const Color(0x1A22C55E),
                     borderRadius: BorderRadius.circular(20),
@@ -74,10 +83,10 @@ class PortfolioValueCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.max,
                       children: [
                         Icon(
-                          isRoiPercentageNegative
+                          isRoiPercentageNegative()
                               ? Icons.trending_down_rounded
                               : Icons.trending_up_rounded,
-                          color: isRoiPercentageNegative
+                          color: isRoiPercentageNegative()
                               ? theme.colorScheme.error
                               : theme.colorScheme.primary,
                           size: 16,
@@ -86,7 +95,7 @@ class PortfolioValueCard extends StatelessWidget {
                           portfolioProfitLossPercent,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontFamily: 'Inter',
-                            color: isRoiPercentageNegative
+                            color: isRoiPercentageNegative()
                                 ? Colors.red
                                 : Colors.green,
                             letterSpacing: 0.0,

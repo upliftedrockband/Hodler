@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/dashboard/data/portfolio_service.dart';
 import 'portfolio_event.dart';
@@ -8,6 +10,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
 
   PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
+    on<LoadPortfolioChart>(_onLoadPortfolioChart);
   }
 
   Future<void> _onLoadPortfolioSummary(
@@ -19,7 +22,28 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     final summary = await _portfolioService.getPortfolioSummary();
 
     summary.fold(
-      (summary) => emit(PortfolioSummaryLoaded(portfolioSummary: summary)),
+      (result) => emit(PortfolioSummaryLoaded(portfolioSummary: result)),
+      (error) => emit(PortfolioError(message: error)),
+    );
+  }
+
+  Future<void> _onLoadPortfolioChart(
+    LoadPortfolioChart event,
+    Emitter<PortfolioState> emit,
+  ) async {
+    emit(PortfolioChartLoading());
+
+    final portfolioInfo = await _portfolioService.getPortfolioValueChart();
+
+    portfolioInfo.fold(
+      (result) => emit(
+        PortfolioChartLoaded(
+          spots: result.spots,
+          portfolioValueInFiat: result.portfolioValueInFiat,
+          fiatReturnOnInvestmentPercentage:
+              result.fiatReturnOnInvestmentPercentage,
+        ),
+      ),
       (error) => emit(PortfolioError(message: error)),
     );
   }

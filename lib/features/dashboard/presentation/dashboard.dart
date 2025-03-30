@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_view.dart';
+import 'package:identity_demo/features/dashboard/presentation/portfolio_overview.dart';
+import 'package:identity_demo/features/dashboard/presentation/portfolio_value.dart';
 
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
@@ -39,8 +40,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   onPressed: () => context.read<AuthBloc>().add(LogoutEvent()),
                   icon: Icon(Icons.logout),
                 ),
-                PortfolioView(),
+                PortfolioValue(),
                 separator,
+                PortfolioOverview(),
                 // TODO: Uncomment and implement Connected Exchanges section
                 // _buildCryptoExchangesSection(context),
                 // separator,
