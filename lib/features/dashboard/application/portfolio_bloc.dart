@@ -36,7 +36,14 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     final portfolioInfo = await _portfolioService.getPortfolioValueChart();
 
     portfolioInfo.fold(
-      (result) => emit(PortfolioChartLoaded(spots: result)),
+      (result) => emit(
+        PortfolioChartLoaded(
+          spots: result.spots,
+          portfolioValueInFiat: result.portfolioValueInFiat,
+          fiatReturnOnInvestmentPercentage:
+              result.fiatReturnOnInvestmentPercentage,
+        ),
+      ),
       (error) => emit(PortfolioError(message: error)),
     );
   }

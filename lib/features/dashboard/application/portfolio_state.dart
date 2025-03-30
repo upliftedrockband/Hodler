@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 
@@ -30,14 +31,20 @@ class PortfolioSummaryLoaded extends PortfolioState {
 
 class PortfolioChartLoaded extends PortfolioState {
   final List<ChartSpotDto> spots;
+  final FiatAmountDto portfolioValueInFiat;
+  final double fiatReturnOnInvestmentPercentage;
 
   const PortfolioChartLoaded({
     required this.spots,
+    required this.portfolioValueInFiat,
+    required this.fiatReturnOnInvestmentPercentage,
   });
 
   @override
   List<Object?> get props => [
         spots,
+        portfolioValueInFiat,
+        fiatReturnOnInvestmentPercentage,
       ];
 }
 
