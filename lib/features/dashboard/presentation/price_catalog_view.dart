@@ -6,6 +6,8 @@ import '../application/price_catalog_event.dart';
 import '../application/price_catalog_state.dart';
 
 class PriceCatalogScreen extends StatelessWidget {
+  const PriceCatalogScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(

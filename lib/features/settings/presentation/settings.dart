@@ -353,7 +353,6 @@ class _SettingsPageState extends State<SettingsPage> {
     required String text,
     IconData? icon,
     required VoidCallback onPressed,
-    bool isSecondary = false,
     bool isDestructive = false,
   }) {
     return ElevatedButton(

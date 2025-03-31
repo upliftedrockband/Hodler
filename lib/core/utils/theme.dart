@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 class AppThemes {
   static const _primary = Color(0xFF19DB8A);
 
-  // static const _primary = Color(0xFF06d5cd);
-
   // Dark Mode Theme
   static final ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
@@ -26,8 +24,6 @@ class AppThemes {
       onSecondary: Color(0xFF95a1ac),
       // Secondary Text
       onSurface: Colors.white,
-      // Primary Text
-      onBackground: Color(0xFF95a1ac),
       // Secondary Text
       error: Color(0xFFc4454d), // Error
     ),
@@ -87,16 +83,12 @@ class AppThemes {
       tertiary: Color(0xb725a2ea),
       // Tertiary
       surface: Color(0xFFf5fbfb),
-      // Primary Background
-      background: Colors.white,
       // Secondary Background
       onPrimary: Color(0xFF101518),
       // Primary Text
       onSecondary: Color(0xFF4d5155),
       // Secondary Text
       onSurface: Color(0xFF101518),
-      // Primary Text
-      onBackground: Color(0xFF4d5155),
       // Secondary Text
       error: Color(0xFFc4454d), // Error
     ),

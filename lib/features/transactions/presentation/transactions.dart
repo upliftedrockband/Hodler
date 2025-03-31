@@ -412,7 +412,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           SectionHeader(
               title: 'Recent Transactions', icon: Icons.monetization_on),
           const SizedBox(height: 12),
-          Container(
+          SizedBox(
             height: 400,
             child: ListView(
               padding: EdgeInsets.zero,
