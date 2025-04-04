@@ -15,6 +15,7 @@ class TransactionsPage extends StatefulWidget {
 
 class _TransactionsPageState extends State<TransactionsPage> {
   late TransactionsOverviewModel _model;
+  bool _filterExpanded = false;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -22,6 +23,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void initState() {
     super.initState();
     _model = TransactionsOverviewModel();
+    _filterExpanded = false;
   }
 
   @override
@@ -90,7 +92,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
             IconButton(
               onPressed: () {
-                print('Filter Icon Pressed');
+                setState(() {
+                  _filterExpanded = !_filterExpanded;
+                });
               },
               icon: const Icon(
                 Icons.filter_list,
@@ -189,9 +193,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
   // Filter Section
   Widget _buildFilterSection(BuildContext context) {
     const sizedBox = SizedBox(height: 16);
+
+    if (!_filterExpanded) {
+      return const SizedBox.shrink();
+    }
+
     return ContentWrapper(
       child: Column(
         children: [
+          sizedBox,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -205,7 +215,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
               IconButton(
                 onPressed: () {
-                  print('Close Filter Pressed');
+                  setState(() {
+                    _filterExpanded = false;
+                  });
                 },
                 icon: const Icon(
                   Icons.close_rounded,
