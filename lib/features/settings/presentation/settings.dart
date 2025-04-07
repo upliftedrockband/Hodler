@@ -68,8 +68,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 24),
                 _buildDisplayPreferencesSection(context),
                 const SizedBox(height: 24),
-                _buildAccountSettingsSection(context),
-                const SizedBox(height: 24),
+                // TODO: Implement Account Security Settings
+                // _buildAccountSettingsSection(context),
+                // const SizedBox(height: 24),
               ],
             ),
           ),

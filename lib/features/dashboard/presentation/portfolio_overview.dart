@@ -3,15 +3,15 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
-import '../application/portfolio_bloc.dart';
-import '../application/portfolio_event.dart';
-import '../application/portfolio_state.dart';
+import '../application/portfolio/portfolio_bloc.dart';
+import '../application/portfolio/portfolio_event.dart';
 import 'package:intl/intl.dart';
 
 class PortfolioOverview extends StatefulWidget {

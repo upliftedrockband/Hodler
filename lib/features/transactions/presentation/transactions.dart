@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
+import '../application/transaction_bloc.dart';
+import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -52,7 +55,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 const SizedBox(height: 24),
                 _buildRecentTransactionsSection(context),
                 const SizedBox(height: 24),
-                _buildNoTransactionsSection(context),
+                // TODO: Add Graphics if empty
+                // _buildNoTransactionsSection(context),
               ],
             ),
           ),
@@ -416,13 +420,108 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   // Recent Transactions Section
   Widget _buildRecentTransactionsSection(BuildContext context) {
+    var transactions = [
+      _buildTransactionItem(
+        context,
+        icon: Icons.arrow_upward,
+        title: 'Sent Bitcoin',
+        amount: '0.0234 BTC',
+        fiatAmount: '-\$1,234.56',
+        marketPrice: '\$52,750',
+        color: const Color(0xFF19DB8A),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.arrow_downward,
+        title: 'Received Bitcoin',
+        amount: '0.0158 BTC',
+        fiatAmount: '+\$832.45',
+        marketPrice: '\$52,687',
+        color: const Color(0xFF36B4FF),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+      _buildTransactionItem(
+        context,
+        icon: Icons.swap_horiz,
+        title: 'Converted to ETH',
+        amount: '0.0089 BTC',
+        fiatAmount: '-\$469.23',
+        marketPrice: '\$52,722',
+        color: const Color(0xFFFFA130),
+      ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-              title: 'Recent Transactions', icon: Icons.monetization_on),
+            title: 'Recent Transactions',
+            icon: Icons.monetization_on,
+          ),
           const SizedBox(height: 12),
           SizedBox(
             height: 400,
@@ -430,98 +529,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               padding: EdgeInsets.zero,
               primary: false,
               shrinkWrap: true,
-              children: [
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.arrow_upward,
-                  title: 'Sent Bitcoin',
-                  amount: '0.0234 BTC',
-                  fiatAmount: '-\$1,234.56',
-                  marketPrice: '\$52,750',
-                  color: const Color(0xFF19DB8A),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.arrow_downward,
-                  title: 'Received Bitcoin',
-                  amount: '0.0158 BTC',
-                  fiatAmount: '+\$832.45',
-                  marketPrice: '\$52,687',
-                  color: const Color(0xFF36B4FF),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-              ].divide(const SizedBox(height: 8)),
+              children: transactions.divide(const SizedBox(height: 8)),
             ),
           ),
         ],
@@ -539,78 +547,124 @@ class _TransactionsPageState extends State<TransactionsPage> {
     required String marketPrice,
     required Color color,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.tertiary,
-          width: 1,
+    return Dismissible(
+      key: Key(title + amount),
+      background: Container(
+        color: Theme.of(context).colorScheme.error,
+        alignment: Alignment.centerLeft,
+        child: const Padding(
+          padding: EdgeInsets.only(left: 20),
+          child: Icon(Icons.delete, color: Colors.white),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(20),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          bool? confirmDelete = await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: Text('Confirm Deletion'),
+                content:
+                    Text('Are you sure you want to delete this transaction?'),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(false);
+                    },
+                    child: Text('Cancel'),
                   ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 24,
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop(true);
+                    },
+                    child: Text('Delete'),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            // color: const Color(0xFF14181B),
-                            fontSize: 16,
-                          ),
+                ],
+              );
+            },
+          );
+
+          if (confirmDelete == true) {
+            context.read<TransactionBloc>().add(DeleteTransaction(title));
+            return true;
+          }
+        }
+
+        return false;
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.tertiary,
+            width: 1,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: color.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    Text(
-                      amount,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            // color: const Color(0xFF57636C),
-                            fontSize: 12,
-                          ),
+                    child: Icon(
+                      icon,
+                      color: color,
+                      size: 24,
                     ),
-                  ],
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  fiatAmount,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: fiatAmount.startsWith('-')
-                            ? Theme.of(context).colorScheme.error
-                            : Theme.of(context).colorScheme.primary,
-                        fontSize: 16,
+                  ),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                              // color: const Color(0xFF14181B),
+                              fontSize: 16,
+                            ),
                       ),
-                ),
-                Text(
-                  'Market: $marketPrice',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF57636C),
-                        fontSize: 12,
+                      Text(
+                        amount,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              // color: const Color(0xFF57636C),
+                              fontSize: 12,
+                            ),
                       ),
-                ),
-              ],
-            ),
-          ],
+                    ],
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    fiatAmount,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: fiatAmount.startsWith('-')
+                              ? Theme.of(context).colorScheme.error
+                              : Theme.of(context).colorScheme.primary,
+                          fontSize: 16,
+                        ),
+                  ),
+                  Text(
+                    'Market: $marketPrice',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFF57636C),
+                          fontSize: 12,
+                        ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -630,8 +684,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Image.network(
-                'https://images.unsplash.com/photo-1580715911143-b1539cf48046?w=500&h=500',
+              Image.asset(
+                'assets/empty_states/astronaut_confused..svg',
                 width: 200,
                 height: 200,
                 fit: BoxFit.contain,
@@ -666,6 +720,16 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showAddTransactionModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => BlocProvider.value(
+        value: context.read<TransactionBloc>(),
+        child: AddTransactionForm(),
       ),
     );
   }
@@ -709,35 +773,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 }
-//         shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(8),
-//         ),
-//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-//       ),
-//
-//       child: Row(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           if (icon != null) ...[
-//             Icon(
-//               icon,
-//               color: isSecondary ? const Color(0xFF19DB8A) : Colors.white,
-//               size: 20,
-//             ),
-//             const SizedBox(width: 8),
-//           ],
-//           Text(
-//             text,
-//             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-//               color: isSecondary ? const Color(0xFF19DB8A) : Colors.white,
-//               fontSize: 14,
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
 
 class TransactionsOverviewModel {
   String? choiceChipsValue;
