@@ -1,0 +1,40 @@
+class TransactionDto {
+  final String id;
+  final DateTime date;
+  final double bitcoinAmount;
+  final String type;
+  final String exchange;
+
+  TransactionDto({
+    required this.id,
+    required this.date,
+    required this.bitcoinAmount,
+    required this.type,
+    required this.exchange,
+  });
+
+  factory TransactionDto.fromJson(Map<String, dynamic> json) => TransactionDto(
+        id: json['id'],
+        date: DateTime.parse(json['date']),
+        bitcoinAmount: json['bitcoinAmount'],
+        type: json['type'],
+        exchange: json['exchange'],
+      );
+}
+
+class AddTransactionRequestDto {
+  final DateTime date;
+  final double bitcoinAmount;
+  final String type;
+  final String exchange;
+
+  AddTransactionRequestDto(
+      this.date, this.bitcoinAmount, this.type, this.exchange);
+
+  Map<String, dynamic> toJson() => {
+        'date': date.toIso8601String(),
+        'bitcoinAmount': bitcoinAmount,
+        'type': type,
+        'cryptoExchange': exchange,
+      };
+}
