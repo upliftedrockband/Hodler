@@ -1,11 +1,12 @@
 import 'package:equatable/equatable.dart';
+import '../../../core/models/fiat_amount_dto.dart';
 import 'transaction_type.dart';
 
 class TransactionInfoDto extends Equatable {
   final TransactionType type;
-  final double fiatAmount;
+  final FiatAmountDto fiatAmount;
   final double btcAmount;
-  final double marketPrice;
+  final FiatAmountDto marketPrice;
   final DateTime timestamp;
 
   const TransactionInfoDto({
@@ -22,10 +23,10 @@ class TransactionInfoDto extends Equatable {
 
   factory TransactionInfoDto.fromJson(Map<String, dynamic> json) {
     return TransactionInfoDto(
-      type: json['type'],
-      fiatAmount: json['fiatAmount'],
+      type: TransactionType.values[json['type']],
+      fiatAmount: FiatAmountDto.fromJson(json['fiatAmount']),
       btcAmount: json['btcAmount'],
-      marketPrice: json['marketPrice'],
+      marketPrice: FiatAmountDto.fromJson(json['marketPrice']),
       timestamp: DateTime.parse(json['timestamp']),
     );
   }

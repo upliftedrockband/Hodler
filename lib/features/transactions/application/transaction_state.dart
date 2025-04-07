@@ -9,13 +9,14 @@ class TransactionInitial extends TransactionState {}
 class TransactionLoading extends TransactionState {}
 
 class TransactionsLoaded extends TransactionState {
-  final List<TransactionDto> transactions;
+  final String portfolioId;
+  final List<TransactionInfoDto> transactions;
 
-  TransactionsLoaded(this.transactions);
+  TransactionsLoaded(this.portfolioId, this.transactions);
 }
 
 class TransactionError extends TransactionState {
-  final String failure;
+  final String message;
 
-  TransactionError(this.failure);
+  TransactionError(this.message);
 }

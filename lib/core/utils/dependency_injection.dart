@@ -10,6 +10,7 @@ import '../../features/dashboard/data/portfolio_service.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../features/settings/application/settings_bloc.dart';
+import '../../features/transactions/data/transaction_service.dart';
 
 final getIt = GetIt.instance;
 
@@ -26,16 +27,30 @@ Future<void> registerServices() async {
 
   registerAuthServices();
   registerPortfolioServices();
+  registerTransactionServices();
+  registerSettingsServices();
 }
 
 void registerPortfolioServices() {
   getIt.registerSingleton<PortfolioService>(PortfolioService(getIt<Dio>()));
-  getIt.registerSingleton<TransactionBloc>(TransactionBloc(getIt<Dio>()));
-  getIt.registerSingleton<ExchangeBloc>(ExchangeBloc(getIt<Dio>()));
-  getIt.registerSingleton<SettingsBloc>(SettingsBloc());
+
   getIt.registerFactory<PortfolioBloc>(
     () => PortfolioBloc(getIt<PortfolioService>()),
   );
+
+  getIt.registerSingleton<ExchangeBloc>(ExchangeBloc(getIt<Dio>()));
+}
+
+void registerTransactionServices() {
+  getIt.registerSingleton<TransactionService>(TransactionService(getIt<Dio>()));
+
+  getIt.registerFactory<TransactionBloc>(
+    () => TransactionBloc(getIt<TransactionService>()),
+  );
+}
+
+void registerSettingsServices() {
+  getIt.registerSingleton<SettingsBloc>(SettingsBloc());
 }
 
 void registerAuthServices() {

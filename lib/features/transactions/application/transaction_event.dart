@@ -13,7 +13,7 @@ class AddTransaction extends TransactionEvent {
 }
 
 class DeleteTransaction extends TransactionEvent {
-  final String transactionId;
+  final TransactionInfoDto transaction;
 
-  DeleteTransaction(this.transactionId);
+  DeleteTransaction(this.transaction);
 }

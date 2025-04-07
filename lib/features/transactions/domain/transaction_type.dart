@@ -1,9 +1,10 @@
 enum TransactionType {
+  unknown,
   buy,
   sell,
   sent,
   received,
-  unknown,
+  converted,
 }
 
 extension TransactionTypeExtension on TransactionType {
@@ -19,6 +20,8 @@ extension TransactionTypeExtension on TransactionType {
         return 'Sent';
       case TransactionType.received:
         return 'Received';
+      case TransactionType.converted:
+        return 'Converted';
     }
   }
 }

@@ -1,6 +1,7 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 
+import '../data/transaction_service.dart';
 import '../domain/transaction_dto.dart';
 
 part 'transaction_event.dart';
@@ -8,9 +9,9 @@ part 'transaction_event.dart';
 part 'transaction_state.dart';
 
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
-  final Dio _dio;
+  final TransactionService _transactionService;
 
-  TransactionBloc(this._dio) : super(TransactionInitial()) {
+  TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
     on<AddTransaction>(_onAddTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
@@ -22,11 +23,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) async {
     emit(TransactionLoading());
     try {
-      final response = await _dio.get('/portfolio');
-      final transactions = (response.data['transactions'] as List)
-          .map((json) => TransactionDto.fromJson(json))
-          .toList();
-      emit(TransactionsLoaded(transactions));
+      final response = await _transactionService.getPortfolioTransactions();
+
+      response.fold(
+        (result) => emit(TransactionsLoaded(result.id, result.transactions)),
+        (error) => emit(TransactionError(error)),
+      );
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
@@ -37,10 +39,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) async {
     try {
-      await _dio.post(
-        '/portfolio/transaction',
-        data: event.request.toJson(),
-      );
+      await _transactionService.addTransaction(event.request);
+
       add(LoadTransactions());
     } catch (e) {
       emit(TransactionError(e.toString()));
@@ -52,7 +52,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) async {
     try {
-      await _dio.delete('/portfolio/transaction/${event.transactionId}');
+      await _transactionService.deleteTransaction(event.transaction);
+
       add(LoadTransactions());
     } catch (e) {
       emit(TransactionError(e.toString()));
