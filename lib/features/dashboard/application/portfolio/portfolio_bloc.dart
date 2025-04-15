@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/data/portfolio_service.dart';
 import 'portfolio_event.dart';
-import 'portfolio_state.dart';
 
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   final PortfolioService _portfolioService;

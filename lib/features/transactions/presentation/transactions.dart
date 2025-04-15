@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:identity_demo/features/transactions/presentation/transactions_list.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
+import '../application/transaction_bloc.dart';
+import '../domain/transaction_info_dto.dart';
+import '../domain/transaction_type.dart';
+import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -41,18 +48,18 @@ class _TransactionsPageState extends State<TransactionsPage> {
         },
         child: Scaffold(
           key: scaffoldKey,
-          // backgroundColor: Colors.white,
           body: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildTotalBalanceSection(context),
-                const SizedBox(height: 24),
-                _buildFilterSection(context),
-                const SizedBox(height: 24),
-                _buildRecentTransactionsSection(context),
-                const SizedBox(height: 24),
-                _buildNoTransactionsSection(context),
+                // TODO: IMPLEMENT FILTERS
+                // _buildTotalBalanceSection(context),
+                // const SizedBox(height: 24),
+                // _buildFilterSection(context),
+                TransactionsList(),
+                // const SizedBox(height: 24),
+                // TODO: Add Graphics if empty
+                // _buildNoTransactionsSection(context),
               ],
             ),
           ),
@@ -414,258 +421,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Recent Transactions Section
-  Widget _buildRecentTransactionsSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(
-              title: 'Recent Transactions', icon: Icons.monetization_on),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 400,
-            child: ListView(
-              padding: EdgeInsets.zero,
-              primary: false,
-              shrinkWrap: true,
-              children: [
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.arrow_upward,
-                  title: 'Sent Bitcoin',
-                  amount: '0.0234 BTC',
-                  fiatAmount: '-\$1,234.56',
-                  marketPrice: '\$52,750',
-                  color: const Color(0xFF19DB8A),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.arrow_downward,
-                  title: 'Received Bitcoin',
-                  amount: '0.0158 BTC',
-                  fiatAmount: '+\$832.45',
-                  marketPrice: '\$52,687',
-                  color: const Color(0xFF36B4FF),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-                _buildTransactionItem(
-                  context,
-                  icon: Icons.swap_horiz,
-                  title: 'Converted to ETH',
-                  amount: '0.0089 BTC',
-                  fiatAmount: '-\$469.23',
-                  marketPrice: '\$52,722',
-                  color: const Color(0xFFFFA130),
-                ),
-              ].divide(const SizedBox(height: 8)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Transaction Item Widget
-  Widget _buildTransactionItem(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String amount,
-    required String fiatAmount,
-    required String marketPrice,
-    required Color color,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.tertiary,
-          width: 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            // color: const Color(0xFF14181B),
-                            fontSize: 16,
-                          ),
-                    ),
-                    Text(
-                      amount,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            // color: const Color(0xFF57636C),
-                            fontSize: 12,
-                          ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  fiatAmount,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: fiatAmount.startsWith('-')
-                            ? Theme.of(context).colorScheme.error
-                            : Theme.of(context).colorScheme.primary,
-                        fontSize: 16,
-                      ),
-                ),
-                Text(
-                  'Market: $marketPrice',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF57636C),
-                        fontSize: 12,
-                      ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // No Transactions Section
-  Widget _buildNoTransactionsSection(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Image.network(
-                'https://images.unsplash.com/photo-1580715911143-b1539cf48046?w=500&h=500',
-                width: 200,
-                height: 200,
-                fit: BoxFit.contain,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'No Transactions Found',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: const Color(0xFF14181B),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'We couldn\'t find any transactions matching your current filters. Try adjusting your search criteria or date range to see more results.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF57636C),
-                      fontSize: 14,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              _buildButton(
-                context,
-                text: 'Modify Filters',
-                icon: Icons.filter_list,
-                onPressed: () {
-                  print('Modify Filters Pressed');
-                },
-              ),
-            ],
-          ),
-        ),
+  void _showAddTransactionModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => BlocProvider.value(
+        value: context.read<TransactionBloc>(),
+        child: AddTransactionForm(),
       ),
     );
   }
@@ -709,35 +470,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 }
-//         shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(8),
-//         ),
-//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-//       ),
-//
-//       child: Row(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           if (icon != null) ...[
-//             Icon(
-//               icon,
-//               color: isSecondary ? const Color(0xFF19DB8A) : Colors.white,
-//               size: 20,
-//             ),
-//             const SizedBox(width: 8),
-//           ],
-//           Text(
-//             text,
-//             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-//               color: isSecondary ? const Color(0xFF19DB8A) : Colors.white,
-//               fontSize: 14,
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
 
 class TransactionsOverviewModel {
   String? choiceChipsValue;

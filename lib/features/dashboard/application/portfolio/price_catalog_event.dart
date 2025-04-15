@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../domain/portfolio/bitcoin_price_catalog.dart';
+import '../../domain/portfolio/bitcoin_price_catalog.dart';
 
 abstract class PriceCatalogEvent extends Equatable {
   const PriceCatalogEvent();

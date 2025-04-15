@@ -1,0 +1,19 @@
+<svg width="300" height="300" viewBox="0 0 300 300" fill="none">
+    <!-- Dog Body -->
+    <circle cx="150" cy="180" r="60" fill="#2E2E2E" stroke="#19DB8A" stroke-width="3"/>
+    <!-- Dog Head -->
+    <circle cx="150" cy="120" r="40" fill="#2E2E2E" stroke="#19DB8A" stroke-width="3"/>
+    <!-- Ears -->
+    <path d="M120 100 L130 80 L140 100" stroke="#19DB8A" stroke-width="3" fill="#2E2E2E"/>
+    <path d="M160 100 L170 80 L180 100" stroke="#19DB8A" stroke-width="3" fill="#2E2E2E"/>
+    <!-- Zzz -->
+    <text x="180" y="110" fill="#19DB8A" font-family="Arial" font-size="24">Zzz</text>
+    <!-- Bitcoin Bones -->
+    <circle cx="80" cy="220" r="15" fill="none" stroke="#19DB8A" stroke-width="2"/>
+    <text x="80" y="225" text-anchor="middle" fill="#19DB8A" font-family="Arial" font-size="16">₿</text>
+    <circle cx="220" cy="220" r="15" fill="none" stroke="#19DB8A" stroke-width="2"/>
+    <text x="220" y="225" text-anchor="middle" fill="#19DB8A" font-family="Arial" font-size="16">₿</text>
+    <!-- Text -->
+    <text x="150" y="270" text-anchor="middle" fill="white" font-family="Inter" font-size="18">No activity to show</text>
+    <text x="150" y="290" text-anchor="middle" fill="#AAAAAA" font-family="Inter" font-size="14">Your first transaction will wake things up!</text>
+</svg>

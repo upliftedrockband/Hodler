@@ -1,0 +1,22 @@
+<svg fill="none" height="300" viewBox="0 0 300 300" width="300">
+    <!-- Astronaut Helmet -->
+    <circle cx="150" cy="120" fill="#2E2E2E" r="60" stroke="#19DB8A" stroke-width="3" />
+    <!-- Visor -->
+    <path d="M120 110 Q150 150 180 110" fill="none" stroke="#19DB8A" stroke-width="3" />
+    <!-- Bitcoin Planet -->
+    <circle cx="50" cy="50" fill="none" r="30" stroke="#19DB8A" stroke-width="3" />
+    <text fill="#19DB8A" font-family="Arial" font-size="36" text-anchor="middle" x="50" y="58">₿
+    </text>
+    <!-- Floating Lines -->
+    <line stroke="#19DB8A" stroke-dasharray="5,5" stroke-width="2" x1="200" x2="230" y1="80"
+        y2="60" />
+    <line stroke="#19DB8A" stroke-dasharray="5,5" stroke-width="2" x1="70" x2="40" y1="180"
+        y2="200" />
+    <!-- Text -->
+    <text fill="#19DB8A" font-family="Inter" font-size="24" font-weight="bold" text-anchor="middle"
+        x="150" y="240">404 Crypto Not Found
+    </text>
+    <text fill="white" font-family="Inter" font-size="16" text-anchor="middle" x="150" y="270">Even
+        Satoshi would be confused
+    </text>
+</svg>
