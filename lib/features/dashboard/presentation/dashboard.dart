@@ -1,3 +1,5 @@
+// ignore_for_file: unused_import
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
@@ -8,8 +10,6 @@ import 'package:identity_demo/features/dashboard/presentation/portfolio_overview
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value.dart';
 
 import '../../../core/widgets/page_wrapper.dart';
-import '../../auth/application/auth_bloc.dart';
-import '../../auth/application/auth_event.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -39,10 +39,6 @@ class _DashboardPageState extends State<DashboardPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  onPressed: () => context.read<AuthBloc>().add(LogoutEvent()),
-                  icon: Icon(Icons.logout),
-                ),
                 PortfolioValue(),
                 separator,
                 PortfolioOverview(),

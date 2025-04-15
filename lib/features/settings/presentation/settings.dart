@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../auth/application/auth_bloc.dart';
+import '../../auth/application/auth_event.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -70,7 +73,30 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 24),
                 // TODO: Implement Account Security Settings
                 // _buildAccountSettingsSection(context),
-                // const SizedBox(height: 24),
+                const SizedBox(height: 24),
+                _buildButton(
+                  context,
+                  text: 'Logout',
+                  icon: Icons.logout,
+                  onPressed: () => context.read<AuthBloc>().add(LogoutEvent()),
+                ),
+                _buildButton(
+                  context,
+                  text: 'Change Password',
+                  icon: Icons.lock_outlined,
+                  onPressed: () {
+                    print('Change Password Pressed');
+                  },
+                ),
+                _buildButton(
+                  context,
+                  text: 'Delete Account',
+                  icon: Icons.delete_outline,
+                  onPressed: () {
+                    print('Delete Account Pressed');
+                  },
+                  isDestructive: true,
+                ),
               ],
             ),
           ),
@@ -149,21 +175,21 @@ class _SettingsPageState extends State<SettingsPage> {
             icon: Icons.display_settings,
           ),
           const SizedBox(height: 16),
-          _buildSettingItem(
+          _buildSettingDropDownItem(
             context,
             icon: Icons.attach_money,
             title: 'Currency',
             value: 'USD',
           ),
           const SizedBox(height: 16),
-          _buildSettingItem(
+          _buildSettingDropDownItem(
             context,
             icon: Icons.language,
             title: 'Language',
             value: 'English (US)',
           ),
           const SizedBox(height: 16),
-          _buildSettingItem(
+          _buildSettingDropDownItem(
             context,
             icon: Icons.public,
             title: 'Country/Region',
@@ -219,32 +245,13 @@ class _SettingsPageState extends State<SettingsPage> {
             },
             icon: Icons.fingerprint,
           ),
-          const SizedBox(height: 16),
-          _buildButton(
-            context,
-            text: 'Change Password',
-            icon: Icons.lock_outlined,
-            onPressed: () {
-              print('Change Password Pressed');
-            },
-          ),
-          const SizedBox(height: 16),
-          _buildButton(
-            context,
-            text: 'Delete Account',
-            icon: Icons.delete_outline,
-            onPressed: () {
-              print('Delete Account Pressed');
-            },
-            isDestructive: true,
-          ),
         ],
       ),
     );
   }
 
   // Reusable Widgets
-  Widget _buildSettingItem(
+  Widget _buildSettingDropDownItem(
     BuildContext context, {
     required IconData icon,
     required String title,
@@ -356,44 +363,52 @@ class _SettingsPageState extends State<SettingsPage> {
     required VoidCallback onPressed,
     bool isDestructive = false,
   }) {
+    // return Row(
+    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    //   children: [
+    //     Row(
+    //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    //       children: [
+    //         if (icon != null)
+    //           Padding(
+    //             padding: const EdgeInsets.symmetric(horizontal: 5),
+    //             child: Icon(icon, size: 24),
+    //           ),
+    //         Padding(
+    //           padding: const EdgeInsets.symmetric(horizontal: 5),
+    //           child: Column(
+    //             crossAxisAlignment: CrossAxisAlignment.start,
+    //             children: [
+    //               Text(
+    //                 text,
+    //                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+    //                       fontSize: 16,
+    //                     ),
+    //               ),
+    //             ],
+    //           ),
+    //         ),
+    //       ],
+    //     ),
+    //   ],
+    // );
+    var theme = Theme.of(context);
     return ElevatedButton(
       onPressed: onPressed,
-      // style: ElevatedButton.styleFrom(
-      //   backgroundColor: isSecondary
-      //       ? Colors.white
-      //       : isDestructive
-      //       ? const Color(0xFFF5FBFB)
-      //       : const Color(0xFF06D5CD),
-      //   foregroundColor: isDestructive
-      //       ? const Color(0xFFC4454D)
-      //       : isSecondary
-      //       ? const Color(0xFFC4454D)
-      //       : Colors.white,
-      //   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      //   shape: RoundedRectangleBorder(
-      //     borderRadius: BorderRadius.circular(20),
-      //     side: isSecondary
-      //         ? const BorderSide(
-      //       color: Color(0xFFC4454D),
-      //       width: 1,
-      //     )
-      //         : BorderSide.none,
-      //   ),
-      // ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null)
-            Icon(
-              icon,
-              size: 15,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Icon(icon, color: Colors.white, size: 24),
             ),
           if (icon != null) const SizedBox(width: 8),
           Text(
             text,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: 14,
-                ),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 16,
+            ),
           ),
         ],
       ),

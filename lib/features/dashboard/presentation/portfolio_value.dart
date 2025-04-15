@@ -4,11 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
-import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../application/portfolio/portfolio_bloc.dart';
-import '../application/portfolio/portfolio_event.dart';
 import 'package:intl/intl.dart';
 
 class PortfolioValue extends StatefulWidget {
@@ -44,13 +42,20 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        return getIt<PortfolioBloc>()..add(LoadPortfolioChart());
+    return BlocListener<PortfolioBloc, PortfolioState>(
+      listener: (BuildContext context, PortfolioState state) {
+        if (state is PortfolioLoading) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Loading...')));
+        } else if (state is PortfolioError) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Error: ${state.message}')));
+        } else {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          setState(() {});
+        }
       },
-      child: BlocBuilder<PortfolioBloc, PortfolioState>(
-        builder: _buildPortfolioBloc,
-      ),
+      child: _buildPortfolioBloc(context, context.read<PortfolioBloc>().state),
     );
   }
 
@@ -79,12 +84,8 @@ class _PortfolioValueState extends State<PortfolioValue> {
           ],
         ),
       );
-    } else if (state is PortfolioError) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error: ${state.message}')));
-      return Center();
     } else {
-      return Center();
+      return SizedBox.shrink();
     }
   }
 

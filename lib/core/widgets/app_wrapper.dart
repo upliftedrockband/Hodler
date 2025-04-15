@@ -68,9 +68,9 @@ class _AppWrapperContentState extends State<_AppWrapperContent> {
           label: 'Dashboard',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.settings_outlined),
-          activeIcon: Icon(Icons.settings),
-          label: 'Settings',
+          icon: Icon(Icons.account_circle_outlined),
+          activeIcon: Icon(Icons.account_circle),
+          label: 'Account',
         ),
       ],
     );
