@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
-import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
 
@@ -10,7 +9,9 @@ import '../domain/transaction_info_dto.dart';
 import '../domain/transaction_type.dart';
 
 class TransactionsList extends StatefulWidget {
-  const TransactionsList({super.key});
+  TransactionsList({super.key});
+
+  var currentTransactions = <TransactionInfoDto>[];
 
   @override
   State<TransactionsList> createState() => _PortfolioValueViewState();
@@ -19,12 +20,34 @@ class TransactionsList extends StatefulWidget {
 class _PortfolioValueViewState extends State<TransactionsList> {
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        return getIt<TransactionBloc>()..add(LoadTransactions());
+    return BlocListener<TransactionBloc, TransactionState>(
+      listener: (context, state) {
+        if (state is TransactionError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: ${state.message}')),
+          );
+        } else if (state is TransactionLoading) {
+          if (!ScaffoldMessenger.of(context).mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Loading...')),
+            );
+          }
+        } else if (state is TransactionAdded) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Transaction added successfully!')),
+          );
+        } else if (state is TransactionDeleted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Transaction deleted successfully!')),
+          );
+        } else {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          setState(() {});
+        }
       },
-      child: BlocBuilder<TransactionBloc, TransactionState>(
-        builder: _buildTransactionBloc,
+      child: _buildTransactionBloc(
+        context,
+        context.watch<TransactionBloc>().state,
       ),
     );
   }
@@ -33,27 +56,29 @@ class _PortfolioValueViewState extends State<TransactionsList> {
     if (state is TransactionLoading) {
       return LoadingIndicator();
     } else if (state is TransactionsLoaded) {
+      widget.currentTransactions = state.transactions;
+
+      if (widget.currentTransactions.isEmpty) {
+        return _buildNoTransactionsSection(context);
+      }
+
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildTransactionsListSection(context, state),
+            _buildTransactionsListSection(context),
           ],
         ),
       );
-    } else if (state is TransactionError) {
-      return Center(child: Text('Error: ${state.message}'));
     } else {
-      return Center(child: Text('Initial State'));
+      return SizedBox.shrink();
     }
   }
 
   Widget _buildTransactionsListSection(
     BuildContext context,
-    TransactionsLoaded state,
   ) {
-    var theme = Theme.of(context);
-    var transactions = state.transactions
+    var transactions = widget.currentTransactions
         .map(
           (transaction) => _buildTransactionItem(context, transaction),
         )
@@ -70,7 +95,7 @@ class _PortfolioValueViewState extends State<TransactionsList> {
           ),
           const SizedBox(height: 16),
           SizedBox(
-            height: 400,
+            height: MediaQuery.of(context).size.height,
             child: ListView(
               padding: EdgeInsets.zero,
               primary: false,
@@ -93,12 +118,10 @@ class _PortfolioValueViewState extends State<TransactionsList> {
     switch (transaction.type) {
       case TransactionType.sent:
         icon = Icons.arrow_upward;
-        // color = const Color(0xFF19DB8A);
         color = theme.colorScheme.error;
         break;
       case TransactionType.received:
         icon = Icons.arrow_downward;
-        // color = const Color(0xFF36B4FF);
         color = theme.colorScheme.primary;
         break;
       case TransactionType.buy:
@@ -183,7 +206,7 @@ class _PortfolioValueViewState extends State<TransactionsList> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.3),
+                      color: color.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Icon(

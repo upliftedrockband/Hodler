@@ -1,3 +1,5 @@
+import 'package:identity_demo/core/models/fiat_amount_dto.dart';
+
 class TransactionDto {
   final String id;
   final DateTime date;
@@ -25,16 +27,23 @@ class TransactionDto {
 class AddTransactionRequestDto {
   final DateTime date;
   final double bitcoinAmount;
-  final String type;
-  final String exchange;
+  final FiatAmountDto fiatAmount;
+  final int type;
+  final int? cryptoExchange;
 
-  AddTransactionRequestDto(
-      this.date, this.bitcoinAmount, this.type, this.exchange);
+  AddTransactionRequestDto({
+    required this.date,
+    required this.bitcoinAmount,
+    required this.fiatAmount,
+    required this.type,
+    this.cryptoExchange,
+  });
 
   Map<String, dynamic> toJson() => {
         'date': date.toIso8601String(),
         'bitcoinAmount': bitcoinAmount,
+        'fiatAmount': fiatAmount.toJson(),
         'type': type,
-        'cryptoExchange': exchange,
+        'cryptoExchange': cryptoExchange,
       };
 }

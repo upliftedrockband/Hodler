@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/extensions/widget_extensions.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_list.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/page_wrapper.dart';
-import '../../../core/widgets/section_header.dart';
 import '../application/transaction_bloc.dart';
-import '../domain/transaction_info_dto.dart';
-import '../domain/transaction_type.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -34,11 +29,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return PageWrapper(
       child: GestureDetector(
@@ -57,11 +47,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 // const SizedBox(height: 24),
                 // _buildFilterSection(context),
                 TransactionsList(),
-                // const SizedBox(height: 24),
-                // TODO: Add Graphics if empty
-                // _buildNoTransactionsSection(context),
+                const SizedBox(height: 24),
               ],
             ),
+          ),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            child: const Icon(Icons.add, size: 30),
+            onPressed: () => _showAddTransactionModal(context),
           ),
         ),
       ),
@@ -439,12 +432,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
     required VoidCallback onPressed,
     bool isSecondary = false,
   }) {
+    var theme = Theme.of(context);
+
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: isSecondary
-            ? Theme.of(context).colorScheme.secondary
-            : Theme.of(context).colorScheme.primary,
+            ? theme.colorScheme.secondary
+            : theme.colorScheme.primary,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -453,17 +448,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null)
-            Icon(
-              icon,
-              size: 15,
-            ),
+          if (icon != null) Icon(icon, size: 15),
           if (icon != null) const SizedBox(width: 8),
           Text(
             text,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontSize: 14,
-                ),
+            style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
           ),
         ],
       ),

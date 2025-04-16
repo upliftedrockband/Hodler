@@ -39,9 +39,19 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) async {
     try {
-      await _transactionService.addTransaction(event.request);
+      var result = await _transactionService.addTransaction(event.request);
 
-      add(LoadTransactions());
+      result.fold(
+        (success) {
+          if (success) {
+            emit(TransactionAdded());
+            add(LoadTransactions());
+          } else {
+            emit(TransactionError('Failed to add transaction'));
+          }
+        },
+        (error) => emit(TransactionError(error)),
+      );
     } catch (e) {
       emit(TransactionError(e.toString()));
     }

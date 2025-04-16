@@ -8,6 +8,10 @@ class TransactionInitial extends TransactionState {}
 
 class TransactionLoading extends TransactionState {}
 
+class TransactionAdded extends TransactionState {}
+
+class TransactionDeleted extends TransactionState {}
+
 class TransactionsLoaded extends TransactionState {
   final String portfolioId;
   final List<TransactionInfoDto> transactions;
