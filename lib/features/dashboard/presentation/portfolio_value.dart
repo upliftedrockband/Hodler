@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/utils/global_constants.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
@@ -17,10 +18,8 @@ class PortfolioValue extends StatefulWidget {
 }
 
 class _PortfolioValueState extends State<PortfolioValue> {
-  static DateTime bitcoinWhitePaperPublicationDate = DateTime(2008, 10, 31);
-
   List<ChartSpotDto> _spotsData = [];
-  DateTime _intervalStart = bitcoinWhitePaperPublicationDate;
+  DateTime _intervalStart = GlobalConstants.bitcoinWhitePaperPublicationDate;
   Duration? selectedTimeInterval = timeIntervals['Max'];
 
   get portfolioValueDelta => _spotsData.isEmpty
@@ -37,7 +36,8 @@ class _PortfolioValueState extends State<PortfolioValue> {
     '6M': Duration(days: 180),
     '1Y': Duration(days: 365),
     '3Y': Duration(days: 1095),
-    'Max': DateTime.now().difference(bitcoinWhitePaperPublicationDate),
+    'Max': DateTime.now()
+        .difference(GlobalConstants.bitcoinWhitePaperPublicationDate),
   };
 
   @override

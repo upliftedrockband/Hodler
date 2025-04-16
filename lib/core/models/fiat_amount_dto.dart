@@ -21,6 +21,13 @@ class FiatAmountDto extends Equatable {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'amount': amount,
+      'fiatCurrency': fiatCurrency.index,
+    };
+  }
+
   @override
   String toString() {
     return formatAmount(amount, fiatCurrency.symbol);

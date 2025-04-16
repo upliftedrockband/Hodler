@@ -29,24 +29,18 @@ class TransactionService {
     }
   }
 
-  Future<Either<PortfolioTransactionsDto, String>> addTransaction(
+  Future<Either<bool, String>> addTransaction(
     AddTransactionRequestDto request,
   ) async {
-    const errorMessage = 'Failed to add transaction';
-
     try {
       final response = await _dio.post(
         '${Environment.apiUrl}/api/Portfolio/transaction',
         data: request.toJson(),
       );
 
-      if (response.statusCode == 200) {
-        return Left(PortfolioTransactionsDto.fromJson(response.data));
-      }
-
-      return Right(errorMessage);
-    } on Exception {
-      return Right(errorMessage);
+      return Left(response.statusCode == 200);
+    } catch (ex) {
+      return Right(ex.toString());
     }
   }
 
