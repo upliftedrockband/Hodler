@@ -11,6 +11,15 @@ class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
+class AuthUserCreated extends AuthState {
+  static const message = 'User registered successfully!';
+
+  const AuthUserCreated();
+
+  @override
+  List<Object?> get props => [message];
+}
+
 class AuthAuthenticated extends AuthState {
   const AuthAuthenticated();
 

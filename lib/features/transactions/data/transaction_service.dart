@@ -34,7 +34,7 @@ class TransactionService {
   ) async {
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/transaction',
+        '${Environment.apiUrl}/api/Portfolio/transactions',
         data: request.toJson(),
       );
 
@@ -44,9 +44,15 @@ class TransactionService {
     }
   }
 
-  deleteTransaction(request) {
-    // TODO : Implement deleteTransaction
-    // await _transactionService
-    //     .delete('/portfolio/transaction/${event.transaction}');
+  deleteTransaction(String transactionId) async {
+    try {
+      final response = await _dio.delete(
+        '${Environment.apiUrl}/api/Portfolio/transactions/$transactionId',
+      );
+
+      return Left(response.statusCode == 204);
+    } catch (ex) {
+      return Right(ex.toString());
+    }
   }
 }

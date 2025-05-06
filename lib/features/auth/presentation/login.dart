@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/input_decoration.dart';
 import '../application/auth_bloc.dart';
 import '../application/auth_event.dart';
 import '../application/auth_state.dart';
 
 class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
+  final notificationService = getIt<NotificationService>();
+
+  LoginPage({super.key});
 
   static var emailController = TextEditingController();
   static var passwordController = TextEditingController();
@@ -19,18 +23,13 @@ class LoginPage extends StatelessWidget {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-            ),
-          );
+          notificationService.error(context, state.message);
+        }
+        if (state is AuthUserCreated) {
+          notificationService.success(context, AuthUserCreated.message);
         }
         if (state is AuthLoading) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Loading...'),
-            ),
-          );
+          notificationService.showSnackBar(context, 'Loading...');
         }
       },
       child: Scaffold(

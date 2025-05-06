@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/transactions/data/transaction_service.dart';
+import '../services/notification_service.dart';
 
 final getIt = GetIt.instance;
 
@@ -24,6 +25,8 @@ Future<void> registerServices() async {
 
   getIt.registerSingleton<Dio>(dio);
   getIt.registerSingleton<PersistCookieJar>(cookieJar);
+
+  getIt.registerSingleton<NotificationService>(NotificationService());
 
   registerAuthServices();
   registerPortfolioServices();

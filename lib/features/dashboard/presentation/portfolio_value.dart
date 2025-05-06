@@ -5,6 +5,8 @@ import 'package:identity_demo/core/utils/global_constants.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../application/portfolio/portfolio_bloc.dart';
@@ -18,6 +20,8 @@ class PortfolioValue extends StatefulWidget {
 }
 
 class _PortfolioValueState extends State<PortfolioValue> {
+  final notificationService = getIt<NotificationService>();
+
   List<ChartSpotDto> _spotsData = [];
   DateTime _intervalStart = GlobalConstants.bitcoinWhitePaperPublicationDate;
   Duration? selectedTimeInterval = timeIntervals['Max'];
@@ -45,13 +49,11 @@ class _PortfolioValueState extends State<PortfolioValue> {
     return BlocListener<PortfolioBloc, PortfolioState>(
       listener: (BuildContext context, PortfolioState state) {
         if (state is PortfolioLoading) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Loading...')));
+          notificationService.showSnackBar(context, 'Loading...');
         } else if (state is PortfolioError) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Error: ${state.message}')));
+          notificationService.error(context, state.message);
         } else {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          notificationService.hideCurrentSnackBar(context);
           setState(() {});
         }
       },
@@ -163,23 +165,13 @@ class _PortfolioValueState extends State<PortfolioValue> {
     );
   }
 
+  // todo: test with empty data
   LineChart buildChart(BuildContext context, PortfolioChartLoaded state) {
     var spots = List<FlSpot>.empty(growable: true);
     var timeNow = DateTime.now();
     _intervalStart = timeNow.subtract(selectedTimeInterval!);
     _spotsData =
         state.spots.where((x) => x.date.isAfter(_intervalStart)).toList();
-
-    if (_spotsData.length <= 1) {
-      var portfolioValueOnIntervalStart = state.spots
-          .firstWhere((x) => x.date.isBefore(_intervalStart))
-          .portfolioValue;
-
-      _spotsData.add(ChartSpotDto(
-        date: _intervalStart,
-        portfolioValue: portfolioValueOnIntervalStart,
-      ));
-    }
 
     _spotsData.sort((a, b) => a.date.compareTo(b.date));
 

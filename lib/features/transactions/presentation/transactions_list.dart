@@ -277,6 +277,7 @@ class _PortfolioValueViewState extends State<TransactionsList> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Image.asset(
+                //todo: fix. image not shown
                 'assets/empty_states/astronaut_confused..svg',
                 width: 200,
                 height: 200,
@@ -293,6 +294,7 @@ class _PortfolioValueViewState extends State<TransactionsList> {
               ),
               const SizedBox(height: 16),
               Text(
+                // todo: fix. shouldn't appear when empty
                 'We couldn\'t find any transactions matching your current filters. Try adjusting your search criteria or date range to see more results.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
