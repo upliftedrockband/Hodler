@@ -49,7 +49,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       if (response.statusCode == 200) {
-        return emit(AuthAuthenticated());
+        return emit(AuthUserCreated());
       }
       emit(AuthError(message: 'Registration failed. Please try again.'));
     } on DioException catch (dioError) {

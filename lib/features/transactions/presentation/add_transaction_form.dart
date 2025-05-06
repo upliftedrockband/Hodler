@@ -121,8 +121,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                   _selectedCryptoExchange = value;
                 });
               },
-              validator: (value) =>
-                  value == null ? 'Please select a crypto exchange' : null,
             ),
 
             // Submit Button

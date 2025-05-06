@@ -62,7 +62,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) async {
     try {
-      await _transactionService.deleteTransaction(event.transaction);
+      await _transactionService.deleteTransaction(event.transaction.id);
 
       add(LoadTransactions());
     } catch (e) {

@@ -20,7 +20,7 @@ class PortfolioValueChartDto {
       portfolioValueInFiat:
           FiatAmountDto.fromJson(json['portfolioValueInFiat']),
       fiatReturnOnInvestmentPercentage:
-          json['fiatReturnOnInvestmentPercentage'],
+          json['fiatReturnOnInvestmentPercentage'].toDouble(),
     );
   }
 }
