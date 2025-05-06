@@ -220,7 +220,7 @@ class _PortfolioValueViewState extends State<TransactionsList> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        transaction.type.toString().split('.').last,
+                        transaction.type.value,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               fontSize: 16,
                             ),
