@@ -47,7 +47,7 @@ extension FiatCurrencyExtension on FiatCurrency {
       case FiatCurrency.usDollar:
         return '\$';
       case FiatCurrency.swissFranc:
-        return 'CHF';
+        return '₣';
       case FiatCurrency.britishPound:
         return '£';
       case FiatCurrency.turkishLira:

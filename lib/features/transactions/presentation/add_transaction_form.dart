@@ -116,39 +116,41 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                 DropdownMenuItem(value: 1, child: Text('BitPanda')),
                 DropdownMenuItem(value: 2, child: Text('Kraken')),
               ],
-              onChanged: (value) {
-                setState(() {
-                  _selectedCryptoExchange = value;
-                });
-              },
+              onChanged: (value) =>
+                  setState(() => _selectedCryptoExchange = value),
             ),
 
             // Submit Button
-            ElevatedButton(
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  final fiatAmount = FiatAmountDto(
-                    amount: double.parse(_fiatAmountController.text),
-                    fiatCurrency: _selectedFiatCurrency!,
-                  );
-
-                  final request = AddTransactionRequestDto(
-                    date: _selectedDate!,
-                    bitcoinAmount: double.parse(_btcAmountController.text),
-                    fiatAmount: fiatAmount,
-                    type: _selectedTransactionType!,
-                    cryptoExchange: _selectedCryptoExchange,
-                  );
-
-                  context.read<TransactionBloc>().add(AddTransaction(request));
-                  Navigator.of(context).pop();
-                }
-              },
-              child: const Text('Add Transaction'),
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: ElevatedButton(
+                onPressed: _addTransaction,
+                child: const Text('Add Transaction'),
+              ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  void _addTransaction() {
+    if (_formKey.currentState!.validate()) {
+      final fiatAmount = FiatAmountDto(
+        amount: double.parse(_fiatAmountController.text),
+        fiatCurrency: _selectedFiatCurrency!,
+      );
+
+      final request = AddTransactionRequestDto(
+        date: _selectedDate!,
+        bitcoinAmount: double.parse(_btcAmountController.text),
+        fiatAmount: fiatAmount,
+        type: _selectedTransactionType!,
+        cryptoExchange: _selectedCryptoExchange,
+      );
+
+      context.read<TransactionBloc>().add(AddTransaction(request));
+      Navigator.of(context).pop();
+    }
   }
 }

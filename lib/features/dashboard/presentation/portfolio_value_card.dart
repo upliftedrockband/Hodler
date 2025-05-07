@@ -36,7 +36,7 @@ class PortfolioValueCard extends StatelessWidget {
     var roiValue = NumberFormat.decimalPercentPattern(decimalDigits: 2)
         .format(fiatReturnOnInvestmentPercentage / 100);
     var portfolioProfitLossPercent =
-        isRoiPercentageNegative() ? '- $roiValue' : '+ $roiValue';
+        isRoiPercentageNegative() ? roiValue : '+ $roiValue';
 
     var lastUpdatedInfo =
         'Last updated: Today, ${DateFormat('h:mm a').format(DateTime.now())}';
