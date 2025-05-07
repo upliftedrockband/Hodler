@@ -10,6 +10,8 @@ import 'package:identity_demo/features/dashboard/presentation/portfolio_overview
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value.dart';
 
 import '../../../core/widgets/page_wrapper.dart';
+import '../application/portfolio/portfolio_bloc.dart';
+import '../application/portfolio/portfolio_event.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -34,18 +36,23 @@ class _DashboardPageState extends State<DashboardPage> {
         child: Scaffold(
           key: scaffoldKey,
           backgroundColor: Theme.of(context).colorScheme.surfaceTint,
-          body: SingleChildScrollView(
-            primary: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                PortfolioValue(),
-                separator,
-                PortfolioOverview(),
-                // TODO: Uncomment and implement Connected Exchanges section
-                _buildCryptoExchangesSection(context),
-                separator,
-              ],
+          body: RefreshIndicator(
+            onRefresh: () async {
+              context.read<PortfolioBloc>().add(LoadPortfolioChart());
+            },
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PortfolioValue(),
+                  separator,
+                  PortfolioOverview(),
+                  // TODO: Uncomment and implement Connected Exchanges section
+                  _buildCryptoExchangesSection(context),
+                  separator,
+                ],
+              ),
             ),
           ),
         ),

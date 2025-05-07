@@ -165,7 +165,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
     );
   }
 
-  // todo: test with empty data
   LineChart buildChart(BuildContext context, PortfolioChartLoaded state) {
     var spots = List<FlSpot>.empty(growable: true);
     var timeNow = DateTime.now();
@@ -212,7 +211,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
                 end: Alignment.bottomCenter,
               ),
             ),
-            dotData: FlDotData(show: true),
+            dotData: FlDotData(show: false),
           ),
         ],
         borderData: FlBorderData(show: false),
