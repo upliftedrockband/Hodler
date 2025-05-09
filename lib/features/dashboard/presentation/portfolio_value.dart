@@ -117,11 +117,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
     return Column(
       children: [
-        SizedBox(
-          width: 370,
-          height: 230,
-          child: content,
-        ),
+        SizedBox(width: 370, height: 230, child: content),
         SizedBox(height: 16),
         Wrap(
           spacing: 8,

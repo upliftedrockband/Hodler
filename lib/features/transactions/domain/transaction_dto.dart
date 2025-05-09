@@ -1,4 +1,5 @@
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
+import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 
 class TransactionDto {
   final String id;
@@ -28,7 +29,7 @@ class AddTransactionRequestDto {
   final DateTime date;
   final double bitcoinAmount;
   final FiatAmountDto fiatAmount;
-  final int type;
+  final TransactionType type;
   final int? cryptoExchange;
 
   AddTransactionRequestDto({
@@ -43,7 +44,7 @@ class AddTransactionRequestDto {
         'date': date.toIso8601String(),
         'bitcoinAmount': bitcoinAmount,
         'fiatAmount': fiatAmount.toJson(),
-        'type': type,
+        'type': type.index,
         'cryptoExchange': cryptoExchange,
       };
 }

@@ -13,6 +13,8 @@ enum FiatCurrency {
 }
 
 extension FiatCurrencyExtension on FiatCurrency {
+  String get displayText => '$value − $name';
+
   String get value {
     switch (this) {
       case FiatCurrency.euro:
@@ -62,6 +64,33 @@ extension FiatCurrencyExtension on FiatCurrency {
         return 'SEK';
       case FiatCurrency.danishKrone:
         return 'DKK';
+      case FiatCurrency.none:
+        throw UnimplementedError();
+    }
+  }
+
+  String get name {
+    switch (this) {
+      case FiatCurrency.euro:
+        return 'Euro';
+      case FiatCurrency.usDollar:
+        return 'US Dollar';
+      case FiatCurrency.swissFranc:
+        return 'Swiss Franc';
+      case FiatCurrency.britishPound:
+        return 'British Pound';
+      case FiatCurrency.turkishLira:
+        return 'Turkish Lira';
+      case FiatCurrency.polishZloty:
+        return 'Polish Zloty';
+      case FiatCurrency.hungarianForint:
+        return 'Hungarian Forint';
+      case FiatCurrency.czechKoruna:
+        return 'Czech Koruna';
+      case FiatCurrency.swedishKrona:
+        return 'Swedish Krona';
+      case FiatCurrency.danishKrone:
+        return 'Danish Krone';
       case FiatCurrency.none:
         throw UnimplementedError();
     }

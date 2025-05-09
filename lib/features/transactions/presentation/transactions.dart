@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_list.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/page_wrapper.dart';
-import '../application/transaction_bloc.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -415,11 +413,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   void _showAddTransactionModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => BlocProvider.value(
-        value: context.read<TransactionBloc>(),
-        child: AddTransactionForm(),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddTransactionForm(),
       ),
     );
   }
