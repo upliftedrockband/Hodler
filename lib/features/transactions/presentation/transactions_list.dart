@@ -9,7 +9,6 @@ import '../../../core/widgets/section_header.dart';
 
 import '../application/transaction_bloc.dart';
 import '../domain/transaction_info_dto.dart';
-import '../domain/transaction_type.dart';
 
 class TransactionsList extends StatefulWidget {
   TransactionsList({super.key});
