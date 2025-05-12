@@ -12,7 +12,7 @@ extension CryptoExchangeNamesExtension on CryptoExchangeNames {
       case CryptoExchangeNames.kraken:
         return 'Kraken';
       case CryptoExchangeNames.unknown:
-        throw UnimplementedError();
+        return 'Unknown';
     }
   }
 }
