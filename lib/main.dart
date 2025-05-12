@@ -28,8 +28,9 @@ class HodlerApp extends StatelessWidget {
           create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
         ),
         BlocProvider(
-          create: (context) =>
-              getIt<PortfolioBloc>()..add(LoadPortfolioChart()),
+          create: (context) => getIt<PortfolioBloc>()
+            ..add(LoadPortfolioChart())
+            ..add(LoadPortfolioSummary()),
         ),
         BlocProvider(
           create: (context) => getIt<ExchangeBloc>(),

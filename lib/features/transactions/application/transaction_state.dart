@@ -8,7 +8,9 @@ class TransactionInitial extends TransactionState {}
 
 class TransactionLoading extends TransactionState {}
 
-class TransactionAdded extends TransactionState {}
+class TransactionAdded extends TransactionState {
+  final String message = 'Transaction added successfully';
+}
 
 class TransactionDeleted extends TransactionState {}
 

@@ -27,11 +27,11 @@ class TransactionView extends StatelessWidget {
         color = theme.colorScheme.primary;
         break;
       case TransactionType.buy:
-        icon = Icons.arrow_upward;
+        icon = Icons.add;
         color = theme.colorScheme.primary;
         break;
       case TransactionType.sell:
-        icon = Icons.arrow_downward;
+        icon = Icons.remove;
         color = theme.colorScheme.error;
         break;
       case TransactionType.converted:
@@ -79,11 +79,9 @@ class TransactionView extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: theme.colorScheme.tertiary,
-            width: 1,
-          ),
+          border: Border.all(color: theme.colorScheme.surface, width: 2),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -96,7 +94,7 @@ class TransactionView extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.3),
+                      color: color.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Icon(icon, color: color, size: 24),
@@ -106,11 +104,11 @@ class TransactionView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        transaction.type.value,
+                        currencyFormat.format(transaction.fiatAmount.amount),
                         style: textTheme.bodyLarge?.copyWith(fontSize: 16),
                       ),
                       Text(
-                        '${transaction.btcAmount} BTC',
+                        'Price: ${currencyFormat.format(transaction.marketPrice.amount)}',
                         style: textTheme.bodySmall?.copyWith(fontSize: 12),
                       ),
                     ],
@@ -121,19 +119,17 @@ class TransactionView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    currencyFormat.format(transaction.fiatAmount.amount),
+                    '${transaction.btcAmount} BTC',
                     style: textTheme.bodyLarge?.copyWith(
-                      color: transaction.fiatAmount.amount < 0
+                      color: transaction.type == TransactionType.sell
                           ? theme.colorScheme.error
                           : theme.colorScheme.primary,
-                      fontSize: 16,
                     ),
                   ),
                   Text(
-                    'Market: ${currencyFormat.format(transaction.marketPrice.amount)}',
+                    "${transaction.timestamp.toLocal().toString().split(' ')[0]}",
                     style: textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF57636C),
-                      fontSize: 12,
+                      color: const Color(0xFF8AAABF),
                     ),
                   ),
                 ],
