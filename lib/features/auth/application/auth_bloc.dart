@@ -66,15 +66,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
 
-    final userInfoResponse = await _dio.get(
-      '${Environment.apiUrl}/manage/info',
-    );
+    try {
+      final userInfoResponse = await _dio.get(
+        '${Environment.apiUrl}/manage/info',
+      );
 
-    if (userInfoResponse.statusCode == 200) {
-      return emit(AuthAuthenticated());
+      if (userInfoResponse.statusCode == 200) {
+        return emit(AuthAuthenticated());
+      }
+
+      return emit(AuthUnauthenticated());
+    } on Exception {
+      return emit(AuthUnauthenticated());
     }
-
-    return emit(AuthUnauthenticated());
   }
 
   Future<void> _onLogoutEvent(

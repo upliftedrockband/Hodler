@@ -3,7 +3,7 @@ import 'package:identity_demo/core/models/log_level.dart';
 
 class NotificationService {
   void showSnackBar(BuildContext context, String message, [LogLevel? level]) {
-    if (message.isEmpty) return;
+    if (message.isEmpty) message = 'Something went wrong. Please try again.';
     if (ScaffoldMessenger.of(context).mounted) return;
 
     level ??= LogLevel.info;

@@ -363,54 +363,36 @@ class _SettingsPageState extends State<SettingsPage> {
     required VoidCallback onPressed,
     bool isDestructive = false,
   }) {
-    // return Row(
-    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    //   children: [
-    //     Row(
-    //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    //       children: [
-    //         if (icon != null)
-    //           Padding(
-    //             padding: const EdgeInsets.symmetric(horizontal: 5),
-    //             child: Icon(icon, size: 24),
-    //           ),
-    //         Padding(
-    //           padding: const EdgeInsets.symmetric(horizontal: 5),
-    //           child: Column(
-    //             crossAxisAlignment: CrossAxisAlignment.start,
-    //             children: [
-    //               Text(
-    //                 text,
-    //                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-    //                       fontSize: 16,
-    //                     ),
-    //               ),
-    //             ],
-    //           ),
-    //         ),
-    //       ],
-    //     ),
-    //   ],
-    // );
     var theme = Theme.of(context);
-    return ElevatedButton(
-      onPressed: onPressed,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              child: Icon(icon, color: Colors.white, size: 24),
+    return Container(
+      margin: const EdgeInsets.all(5.0),
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isDestructive
+              ? theme.colorScheme.error
+              : theme.colorScheme.surface,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Icon(
+                  icon,
+                  color: Colors.white,
+                  size: 24,
+                  weight: 100,
+                ),
+              ),
+            if (icon != null) const SizedBox(width: 8),
+            Text(
+              text,
+              style: theme.textTheme.bodyLarge,
             ),
-          if (icon != null) const SizedBox(width: 8),
-          Text(
-            text,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: 16,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/services/notification_service.dart';
+import 'package:identity_demo/core/utils/dependency_injection.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_list.dart';
+import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
+import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/page_wrapper.dart';
+import '../application/transaction_bloc.dart';
+import '../domain/transaction_info_dto.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -14,10 +21,13 @@ class TransactionsPage extends StatefulWidget {
 }
 
 class _TransactionsPageState extends State<TransactionsPage> {
+  final notificationService = getIt<NotificationService>();
   late TransactionsOverviewModel _model;
   bool _filterExpanded = false;
-
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  List<TransactionInfoDto> _transactions = [];
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -28,31 +38,73 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PageWrapper(
-      child: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-          FocusManager.instance.primaryFocus?.unfocus();
-        },
-        child: Scaffold(
-          key: scaffoldKey,
-          body: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // TODO: IMPLEMENT FILTERS
-                // _buildTotalBalanceSection(context),
-                // const SizedBox(height: 24),
-                // _buildFilterSection(context),
-                TransactionsList(),
-                const SizedBox(height: 24),
-              ],
+    var viewContent = _isLoading
+        ? const LoadingIndicator()
+        : _transactions.isEmpty
+            ? EmptyTransactionsView(
+                onConnectCryptoWallet: () => {},
+                onConnectCryptoExchange: () => {},
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // TODO: Add total balance section
+                  // _buildTotalBalanceSection(context),
+                  // const SizedBox(height: 24),
+                  // _buildFilterSection(context),
+                  // const SizedBox(height: 24),
+                  TransactionsList(transactions: _transactions),
+                  const SizedBox(height: 24),
+                ],
+              );
+    return BlocListener<TransactionBloc, TransactionState>(
+      listener: (context, state) {
+        if (state is TransactionError) {
+          notificationService.error(context, state.message);
+        } else if (state is TransactionLoading) {
+          notificationService.showSnackBar(context, 'Loading transactions...');
+        } else if (state is TransactionsLoaded) {
+          setState(() {
+            _isLoading = false;
+            _transactions = state.transactions;
+          });
+        } else if (state is TransactionAdded) {
+          notificationService.success(
+              context, 'Transactions updated successfully');
+        } else if (state is TransactionUpdated) {
+          notificationService.success(
+              context, 'Transaction updated successfully');
+        } else if (state is TransactionDeleted) {
+          notificationService.success(
+              context, 'Transaction deleted successfully');
+        }
+
+        setState(() {
+          _isLoading = false;
+        });
+      },
+      child: PageWrapper(
+        child: GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            FocusManager.instance.primaryFocus?.unfocus();
+          },
+          child: Scaffold(
+            key: scaffoldKey,
+            body: RefreshIndicator(
+              onRefresh: () async {
+                context.read<TransactionBloc>().add(LoadTransactions());
+              },
+              child: SingleChildScrollView(
+                primary: false,
+                child: viewContent,
+              ),
             ),
-          ),
-          floatingActionButton: FloatingActionButton(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            child: const Icon(Icons.add, size: 30),
-            onPressed: () => _showAddTransactionModal(context),
+            floatingActionButton: FloatingActionButton(
+              backgroundColor: Theme.of(context).colorScheme.secondary,
+              child: const Icon(Icons.add, size: 30),
+              onPressed: () => _showAddTransactionModal(context),
+            ),
           ),
         ),
       ),

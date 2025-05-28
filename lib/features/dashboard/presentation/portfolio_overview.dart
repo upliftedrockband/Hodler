@@ -1,66 +1,45 @@
-// ignore_for_file: unused_import
-
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
-import '../../../core/widgets/content_wrapper.dart';
-import '../../../core/widgets/filter_choice_chip.dart';
-import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
-import '../application/portfolio/portfolio_bloc.dart';
-import '../application/portfolio/portfolio_event.dart';
 import 'package:intl/intl.dart';
 
 class PortfolioOverview extends StatefulWidget {
-  const PortfolioOverview({super.key});
+  final PortfolioSummaryDto summaryData;
+
+  const PortfolioOverview({super.key, required this.summaryData});
 
   @override
   State<PortfolioOverview> createState() => _PortfolioValueViewState();
 }
 
 class _PortfolioValueViewState extends State<PortfolioOverview> {
+  final notificationService = getIt<NotificationService>();
+
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        return getIt<PortfolioBloc>()..add(LoadPortfolioSummary());
-      },
-      child: BlocBuilder<PortfolioBloc, PortfolioState>(
-        builder: _buildPortfolioBloc,
-      ),
-    );
-  }
-
-  Widget _buildPortfolioBloc(context, state) {
-    if (state is PortfolioLoading) {
-      return LoadingIndicator();
-    } else if (state is PortfolioSummaryLoaded) {
-      return Center(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildPortfolioOverviewSection(context, state),
+            _buildPortfolioOverviewSection(context, widget.summaryData),
           ],
         ),
-      );
-    } else if (state is PortfolioError) {
-      return Center(child: Text('Error: ${state.message}'));
-    } else {
-      return Center(child: Text('Initial State'));
-    }
+      ),
+    );
   }
 
   String? selectedTimeInterval;
 
   Widget _buildPortfolioOverviewSection(
     BuildContext context,
-    PortfolioSummaryLoaded state,
+    PortfolioSummaryDto summary,
   ) {
     var theme = Theme.of(context);
-    var summary = state.portfolioSummary;
 
     var isRoiPercentageNegative = summary.fiatReturnOnInvestmentPercentage < 0;
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)

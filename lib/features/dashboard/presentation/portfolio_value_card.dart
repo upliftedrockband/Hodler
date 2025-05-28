@@ -1,14 +1,9 @@
-// ignore_for_file: unused_import
-
 import 'package:flutter/material.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:intl/intl.dart';
-
 import '../../../core/models/fiat_amount_dto.dart';
 import '../../../core/widgets/content_wrapper.dart';
-import '../domain/portfolio/portfolio_info_dto.dart';
-import '../domain/portfolio/portfolio_summary_dto.dart';
 
 class PortfolioValueCard extends StatelessWidget {
   final FiatAmountDto portfolioValueInFiat;

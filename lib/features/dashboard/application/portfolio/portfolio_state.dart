@@ -12,7 +12,7 @@ abstract class PortfolioState extends Equatable {
 
 class PortfolioInitial extends PortfolioState {}
 
-class PortfolioLoading extends PortfolioState {}
+class PortfolioSummaryLoading extends PortfolioState {}
 
 class PortfolioChartLoading extends PortfolioState {}
 

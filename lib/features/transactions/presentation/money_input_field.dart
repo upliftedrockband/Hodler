@@ -1,51 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class MoneyInputField extends StatefulWidget {
-  final String hintText;
-  final String validationMessage;
-  final Icon suffixIcon;
+class MoneyInputField extends StatelessWidget {
+  final TextEditingController controller;
   final String labelText;
+  final Widget suffixIcon;
+  final String? validationMessage;
 
-  MoneyInputField({
+  final Null Function(dynamic value)? onChanged;
+
+  const MoneyInputField({
     super.key,
-    this.labelText = 'Amount',
-    this.hintText = '0.00',
-    this.suffixIcon = const Icon(Icons.monetization_on),
-    this.validationMessage = 'Please enter a valid amount',
+    required this.controller,
+    required this.labelText,
+    required this.suffixIcon,
+    required this.validationMessage,
+    this.onChanged,
   });
 
-  final TextEditingController _fieldController = TextEditingController();
-
-  String get inputValue => _fieldController.text;
-
-  @override
-  State<MoneyInputField> createState() => _MoneyInputFieldState();
-}
-
-class _MoneyInputFieldState extends State<MoneyInputField> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.all(10.0),
+      padding: const EdgeInsets.all(10.0),
       child: TextFormField(
-        controller: widget._fieldController,
-        decoration: InputDecoration(
-          border: OutlineInputBorder(),
-          labelText: widget.labelText,
-          hintText: widget.hintText,
-          hintStyle: TextStyle(color: Colors.grey),
-          suffixIcon: widget.suffixIcon,
-        ),
+        onChanged: onChanged,
+        controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))
-        ],
-        validator: (value) {
-          if (value == null || value.isEmpty) return widget.validationMessage;
-          if (double.tryParse(value) == null) return 'Invalid number';
-          return null;
-        },
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          labelText: labelText,
+          suffixIcon: suffixIcon,
+        ),
+        validator: validationMessage == null
+            ? null
+            : (value) {
+                if (value == null || value.isEmpty) {
+                  return validationMessage;
+                }
+                if (double.tryParse(value) == null) {
+                  return 'Please enter a valid number';
+                }
+                return null;
+              },
       ),
     );
   }

@@ -1,7 +1,6 @@
-// ignore_for_file: unused_import
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/widgets/loading_indicator.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_state.dart';
@@ -9,9 +8,13 @@ import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_
 import 'package:identity_demo/features/dashboard/presentation/portfolio_overview.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value.dart';
 
+import '../../../core/services/notification_service.dart';
+import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
+import '../application/portfolio/portfolio_state.dart';
+import '../domain/portfolio/portfolio_summary_dto.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -21,12 +24,54 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  PortfolioSummaryDto? _portfolioSummary;
+  PortfolioChartLoaded? _portfolioChartData;
+
+  final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String? selectedTimeInterval;
 
   @override
   Widget build(BuildContext context) {
-    const separator = SizedBox(height: 24);
+    return BlocListener<PortfolioBloc, PortfolioState>(
+      listener: (BuildContext context, PortfolioState state) {
+        if (state is PortfolioChartLoaded) {
+          setState(() {
+            _portfolioChartData = state;
+          });
+        }
+        if (state is PortfolioSummaryLoaded) {
+          setState(() => _portfolioSummary = state.portfolioSummary);
+        }
+        if (state is PortfolioSummaryLoading ||
+            state is PortfolioChartLoading) {
+          notificationService.showSnackBar(context, 'Loading...');
+        } else if (state is PortfolioError) {
+          notificationService.error(context, state.message);
+        } else {
+          notificationService.hideCurrentSnackBar(context);
+          setState(() {});
+        }
+      },
+      child: buildDashboardPage(context, context.read<PortfolioBloc>().state),
+    );
+  }
+
+  PageWrapper buildDashboardPage(
+    BuildContext context,
+    PortfolioState state,
+  ) {
+    final sections = [
+      _portfolioChartData != null
+          ? PortfolioValue(chartData: _portfolioChartData!)
+          : const PortfolioValuePlaceholder(),
+      _portfolioSummary != null
+          ? PortfolioOverview(summaryData: _portfolioSummary!)
+          : const PortfolioOverviewPlaceholder(),
+      // TODO: Uncomment and implement Connected Exchanges section
+      // _buildCryptoExchangesSection(context),
+    ];
+
     return PageWrapper(
       child: GestureDetector(
         onTap: () {
@@ -38,21 +83,13 @@ class _DashboardPageState extends State<DashboardPage> {
           backgroundColor: Theme.of(context).colorScheme.surfaceTint,
           body: RefreshIndicator(
             onRefresh: () async {
-              context.read<PortfolioBloc>().add(LoadPortfolioChart());
+              context.read<PortfolioBloc>()
+                ..add(LoadPortfolioChart())
+                ..add(LoadPortfolioSummary());
             },
             child: SingleChildScrollView(
               primary: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PortfolioValue(),
-                  separator,
-                  PortfolioOverview(),
-                  // TODO: Uncomment and implement Connected Exchanges section
-                  _buildCryptoExchangesSection(context),
-                  separator,
-                ],
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: sections),
             ),
           ),
         ),
@@ -268,4 +305,22 @@ class _DashboardPageState extends State<DashboardPage> {
 // }
 //
 //
+}
+
+class PortfolioValuePlaceholder extends StatelessWidget {
+  const PortfolioValuePlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const LoadingIndicator();
+  }
+}
+
+class PortfolioOverviewPlaceholder extends StatelessWidget {
+  const PortfolioOverviewPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const LoadingIndicator();
+  }
 }

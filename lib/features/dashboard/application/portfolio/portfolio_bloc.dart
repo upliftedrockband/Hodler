@@ -17,7 +17,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     LoadPortfolioSummary event,
     Emitter<PortfolioState> emit,
   ) async {
-    emit(PortfolioLoading());
+    emit(PortfolioSummaryLoading());
 
     final summary = await _portfolioService.getPortfolioSummary();
 
