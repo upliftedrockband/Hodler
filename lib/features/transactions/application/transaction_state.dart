@@ -1,16 +1,10 @@
 part of 'transaction_bloc.dart';
 
-sealed class TransactionState {
-  const TransactionState();
-}
+abstract class TransactionState {}
 
 class TransactionInitial extends TransactionState {}
 
 class TransactionLoading extends TransactionState {}
-
-class TransactionAdded extends TransactionState {}
-
-class TransactionDeleted extends TransactionState {}
 
 class TransactionsLoaded extends TransactionState {
   final String portfolioId;
@@ -18,6 +12,12 @@ class TransactionsLoaded extends TransactionState {
 
   TransactionsLoaded(this.portfolioId, this.transactions);
 }
+
+class TransactionAdded extends TransactionState {}
+
+class TransactionUpdated extends TransactionState {}
+
+class TransactionDeleted extends TransactionState {}
 
 class TransactionError extends TransactionState {
   final String message;

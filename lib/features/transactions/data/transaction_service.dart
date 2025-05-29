@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
 import '../../../environment.dart';
+import '../../dashboard/domain/portfolio/portfolio_transactions_dto.dart';
 
 class TransactionService {
   final Dio _dio;
@@ -24,7 +24,7 @@ class TransactionService {
       }
 
       return Right(errorMessage);
-    } on Exception {
+    } on Exception catch (ex) {
       return Right(errorMessage);
     }
   }
@@ -40,11 +40,29 @@ class TransactionService {
 
       return Left(response.statusCode == 200);
     } catch (ex) {
-      return Right(ex.toString());
+      var msg = (ex as DioException).response?.data['title'] ??
+          "Something went wrong while adding the transaction";
+      return Right(msg);
     }
   }
 
-  deleteTransaction(String transactionId) async {
+  Future<Either<bool, String>> updateTransaction(
+    String transactionId,
+    ModifyTransactionRequestDto request,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '${Environment.apiUrl}/api/Portfolio/transactions/$transactionId',
+        data: request.toJson(),
+      );
+
+      return Left(response.statusCode == 200);
+    } catch (ex) {
+      return Right("Something went wrong while updating the transaction");
+    }
+  }
+
+  Future<Either<bool, String>> deleteTransaction(String transactionId) async {
     try {
       final response = await _dio.delete(
         '${Environment.apiUrl}/api/Portfolio/transactions/$transactionId',

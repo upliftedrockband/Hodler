@@ -14,6 +14,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
     on<AddTransaction>(_onAddTransaction);
+    on<UpdateTransaction>(_onUpdateTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
   }
 
@@ -48,6 +49,32 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
             add(LoadTransactions());
           } else {
             emit(TransactionError('Failed to add transaction'));
+          }
+        },
+        (error) => emit(TransactionError(error)),
+      );
+    } catch (e) {
+      emit(TransactionError(e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateTransaction(
+    UpdateTransaction event,
+    Emitter<TransactionState> emit,
+  ) async {
+    try {
+      var result = await _transactionService.updateTransaction(
+        event.transactionId,
+        event.request,
+      );
+
+      result.fold(
+        (success) {
+          if (success) {
+            emit(TransactionUpdated());
+            add(LoadTransactions());
+          } else {
+            emit(TransactionError('Failed to update transaction'));
           }
         },
         (error) => emit(TransactionError(error)),

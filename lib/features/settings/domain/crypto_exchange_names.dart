@@ -1,4 +1,5 @@
 enum CryptoExchangeNames {
+  unknown,
   bitPanda,
   kraken,
 }
@@ -10,6 +11,8 @@ extension CryptoExchangeNamesExtension on CryptoExchangeNames {
         return 'BitPanda';
       case CryptoExchangeNames.kraken:
         return 'Kraken';
+      case CryptoExchangeNames.unknown:
+        return 'Unknown';
     }
   }
 }

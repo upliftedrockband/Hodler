@@ -6,7 +6,7 @@ import 'package:identity_demo/core/models/fiat_currency.dart';
 class FiatCurrencyAutocompleteField extends StatefulWidget {
   FiatCurrencyAutocompleteField({super.key});
 
-  late FiatCurrency? selectedFiatCurrency;
+  FiatCurrency selectedFiatCurrency = FiatCurrency.usDollar;
 
   @override
   State<FiatCurrencyAutocompleteField> createState() =>
@@ -41,6 +41,7 @@ class _FiatCurrencyAutocompleteFieldState
     return Autocomplete<FiatCurrency>(
       optionsBuilder: _searchCurrency,
       onSelected: _onCurrencySelected,
+      initialValue: TextEditingValue(text: widget.selectedFiatCurrency.value),
       displayStringForOption: (FiatCurrency option) => option.displayText,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
         return Padding(
@@ -54,13 +55,6 @@ class _FiatCurrencyAutocompleteFieldState
               suffixIcon: const Icon(Icons.search),
               hintText: 'Search currency...',
             ),
-            onChanged: (String value) {
-              if (value.isEmpty || widget.selectedFiatCurrency != null) {
-                setState(() {
-                  widget.selectedFiatCurrency = null; // Reset selection
-                });
-              }
-            },
             validator: (value) => widget.selectedFiatCurrency == null
                 ? 'start typing for the currency'
                 : null,
