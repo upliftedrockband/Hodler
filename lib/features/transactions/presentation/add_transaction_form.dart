@@ -9,7 +9,7 @@ import 'package:identity_demo/features/settings/domain/crypto_exchange_names.dar
 import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
-import 'package:identity_demo/features/transactions/presentation/crpto_exchange_autocomplete_field.dart';
+import 'package:identity_demo/features/transactions/presentation/crypto_exchange_autocomplete_field.dart';
 import 'package:identity_demo/features/transactions/presentation/fiat_currency_autocomplete_field.dart';
 import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
 import 'package:intl/intl.dart';
@@ -20,7 +20,10 @@ import 'money_input_field.dart';
 class AddTransactionForm extends StatefulWidget {
   final TransactionInfoDto? transaction;
 
-  const AddTransactionForm({super.key, this.transaction});
+  // TODO: Add connected wallets from API
+  List<dynamic> connectedWallets = [];
+
+  AddTransactionForm({super.key, this.transaction});
 
   @override
   State<AddTransactionForm> createState() => _AddTransactionFormState();
@@ -70,6 +73,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       _bitcoinAmountController.text = widget.transaction!.btcAmount.toString();
       _fiatAmountController.text =
           widget.transaction!.fiatAmount.amount.toString();
+
       _fiatCurrencyField.selectedFiatCurrency =
           widget.transaction!.fiatAmount.fiatCurrency;
 
@@ -83,6 +87,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           widget.transaction!.source?.type == TransactionSourceType.wallet
               ? TransactionSourceType.wallet
               : TransactionSourceType.cryptoExchange;
+
+      _walletNameController.text = widget.transaction!.source?.name ?? '';
+      _walletIdController.text = widget.transaction!.source?.identifier ?? '';
     }
     _updateDateTimeController();
     _validateForm();
@@ -111,15 +118,13 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   void _validateForm() {
     setState(() {
-      _isFormValid = _selectedDateTime != null &&
-          _bitcoinAmountController.text.isNotEmpty &&
+      _isFormValid = _bitcoinAmountController.text.isNotEmpty &&
           double.tryParse(_bitcoinAmountController.text) != null &&
           (_selectedSourceType != null) &&
           (_selectedTransactionType != null) &&
           (_selectedSourceType == TransactionSourceType.cryptoExchange
               ? _fiatAmountController.text.isNotEmpty &&
-                  double.tryParse(_fiatAmountController.text) != null &&
-                  _fiatCurrencyField.selectedFiatCurrency != null
+                  double.tryParse(_fiatAmountController.text) != null
               : true);
     });
   }
@@ -225,9 +230,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   }
 
   Widget _buildWalletFields() {
-    // TODO: Add connected wallets from API
-    var connectedWallets = [];
-
     return Column(
       children: [
         _buildTransactionTypeSegmentedControl([
@@ -248,7 +250,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
             },
           ),
         ),
-        if (connectedWallets.isNotEmpty)
+        if (widget.connectedWallets.isNotEmpty)
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: DropdownButtonFormField<String>(
@@ -259,7 +261,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                 border: OutlineInputBorder(),
                 labelText: 'Connected Wallet (Optional)',
               ),
-              items: connectedWallets.map((wallet) {
+              items: widget.connectedWallets.map((wallet) {
                 return DropdownMenuItem<String>(
                   value: wallet.id,
                   child: Text(wallet.name),
@@ -273,30 +275,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               },
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.all(10.0),
-          child: DropdownButtonFormField<String>(
-            value: _walletIdController.text.isEmpty
-                ? null
-                : _walletIdController.text,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              labelText: 'Connected Wallet',
-            ),
-            items: connectedWallets.map((wallet) {
-              return DropdownMenuItem<String>(
-                value: wallet.id,
-                child: Text(wallet.name),
-              );
-            }).toList(),
-            onChanged: (value) {
-              setState(() {
-                _walletIdController.text = value ?? '';
-                _validateForm();
-              });
-            },
-          ),
-        ),
       ],
     );
   }
@@ -450,7 +428,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           ? FiatAmountDto(amount: 0, fiatCurrency: FiatCurrency.usDollar)
           : FiatAmountDto(
               amount: double.parse(_fiatAmountController.text),
-              fiatCurrency: _fiatCurrencyField.selectedFiatCurrency!,
+              fiatCurrency: _fiatCurrencyField.selectedFiatCurrency,
             );
 
       final bitcoinAmount = double.parse(_bitcoinAmountController.text);

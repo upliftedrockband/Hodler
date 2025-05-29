@@ -42,10 +42,6 @@ class _DashboardPageState extends State<DashboardPage> {
         }
         if (state is PortfolioSummaryLoaded) {
           setState(() => _portfolioSummary = state.portfolioSummary);
-        }
-        if (state is PortfolioSummaryLoading ||
-            state is PortfolioChartLoading) {
-          notificationService.showSnackBar(context, 'Loading...');
         } else if (state is PortfolioError) {
           notificationService.error(context, state.message);
         } else {

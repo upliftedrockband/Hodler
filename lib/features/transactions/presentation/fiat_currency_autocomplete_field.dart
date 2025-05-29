@@ -41,6 +41,7 @@ class _FiatCurrencyAutocompleteFieldState
     return Autocomplete<FiatCurrency>(
       optionsBuilder: _searchCurrency,
       onSelected: _onCurrencySelected,
+      initialValue: TextEditingValue(text: widget.selectedFiatCurrency.value),
       displayStringForOption: (FiatCurrency option) => option.displayText,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
         return Padding(

@@ -61,8 +61,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
       listener: (context, state) {
         if (state is TransactionError) {
           notificationService.error(context, state.message);
-        } else if (state is TransactionLoading) {
-          notificationService.showSnackBar(context, 'Loading transactions...');
         } else if (state is TransactionsLoaded) {
           setState(() {
             _isLoading = false;
@@ -70,18 +68,23 @@ class _TransactionsPageState extends State<TransactionsPage> {
           });
         } else if (state is TransactionAdded) {
           notificationService.success(
-              context, 'Transactions updated successfully');
+              context, 'Transactions added successfully');
+          setState(() {
+            _isLoading = false;
+          });
         } else if (state is TransactionUpdated) {
           notificationService.success(
               context, 'Transaction updated successfully');
+          setState(() {
+            _isLoading = false;
+          });
         } else if (state is TransactionDeleted) {
           notificationService.success(
               context, 'Transaction deleted successfully');
+          setState(() {
+            _isLoading = false;
+          });
         }
-
-        setState(() {
-          _isLoading = false;
-        });
       },
       child: PageWrapper(
         child: GestureDetector(
@@ -467,9 +470,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void _showAddTransactionModal(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AddTransactionForm(),
-      ),
+      MaterialPageRoute(builder: (context) => AddTransactionForm()),
     );
   }
 

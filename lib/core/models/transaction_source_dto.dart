@@ -10,11 +10,15 @@ class TransactionSourceDto {
   });
 
   factory TransactionSourceDto.fromJson(Map<String, dynamic> json) {
-    return TransactionSourceDto(
-      identifier: json['identifier'] as String,
-      name: json['name'] as String,
-      type: json['type'] as TransactionSourceType,
+    var type = TransactionSourceType.values.firstWhere(
+      (e) => e.value == (json['type'] as int),
+      orElse: () => TransactionSourceType.cryptoExchange,
     );
+
+    var identifier = json['identifier'] as String?;
+    var name = json['name'] as String?;
+
+    return TransactionSourceDto(identifier: identifier, name: name, type: type);
   }
 
   Map<String, dynamic> toJson() {

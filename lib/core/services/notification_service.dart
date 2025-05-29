@@ -4,7 +4,6 @@ import 'package:identity_demo/core/models/log_level.dart';
 class NotificationService {
   void showSnackBar(BuildContext context, String message, [LogLevel? level]) {
     if (message.isEmpty) message = 'Something went wrong. Please try again.';
-    if (ScaffoldMessenger.of(context).mounted) return;
 
     level ??= LogLevel.info;
     var textColor = level == LogLevel.info
@@ -15,6 +14,7 @@ class NotificationService {
       SnackBar(
         content: Text(message, style: TextStyle(color: textColor)),
         backgroundColor: getColorForLogLevel(context, level),
+        duration: Duration(seconds: 2),
       ),
     );
   }
