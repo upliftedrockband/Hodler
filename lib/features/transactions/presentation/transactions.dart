@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
-import 'package:identity_demo/features/transactions/presentation/transactions_list.dart';
+import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
 import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
@@ -53,10 +53,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   // const SizedBox(height: 24),
                   // _buildFilterSection(context),
                   // const SizedBox(height: 24),
-                  TransactionsList(transactions: _transactions),
+                  TransactionsView(transactions: _transactions),
                   const SizedBox(height: 24),
                 ],
               );
+
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
         if (state is TransactionError) {
@@ -99,7 +100,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 context.read<TransactionBloc>().add(LoadTransactions());
               },
               child: SingleChildScrollView(
-                primary: false,
+                physics: const AlwaysScrollableScrollPhysics(),
                 child: viewContent,
               ),
             ),

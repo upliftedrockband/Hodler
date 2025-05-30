@@ -4,10 +4,10 @@ import 'package:identity_demo/features/transactions/presentation/transaction_vie
 import '../../../core/widgets/section_header.dart';
 import '../domain/transaction_info_dto.dart';
 
-class TransactionsList extends StatelessWidget {
+class TransactionsView extends StatelessWidget {
   final List<TransactionInfoDto> transactions;
 
-  const TransactionsList({super.key, required this.transactions});
+  const TransactionsView({super.key, required this.transactions});
 
   @override
   Widget build(BuildContext context) {
@@ -21,17 +21,14 @@ class TransactionsList extends StatelessWidget {
             icon: Icons.monetization_on,
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: ListView(
-              padding: EdgeInsets.zero,
-              primary: false,
-              shrinkWrap: true,
-              children: transactions
-                  .map((transaction) => TransactionView(transaction))
-                  .toList()
-                  .divide(const SizedBox(height: 8)),
-            ),
+          ListView(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: transactions
+                .map((transaction) => TransactionView(transaction))
+                .toList()
+                .divide(const SizedBox(height: 8)),
           ),
         ],
       ),
