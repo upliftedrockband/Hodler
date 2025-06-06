@@ -152,7 +152,7 @@ class _DashboardPageState extends State<DashboardPage> {
       String btcAmount, String usdAmount, String lastTransaction) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceTint,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: Theme.of(context).colorScheme.tertiary,
