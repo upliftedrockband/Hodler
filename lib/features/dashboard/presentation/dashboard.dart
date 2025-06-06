@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/core/widgets/loading_indicator.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
@@ -11,6 +12,7 @@ import 'package:identity_demo/features/dashboard/presentation/portfolio_value.da
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/page_wrapper.dart';
+import '../../../core/widgets/section_header.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
 import '../application/portfolio/portfolio_state.dart';
@@ -64,8 +66,7 @@ class _DashboardPageState extends State<DashboardPage> {
       _portfolioSummary != null
           ? PortfolioOverview(summaryData: _portfolioSummary!)
           : const PortfolioOverviewPlaceholder(),
-      // TODO: Uncomment and implement Connected Exchanges section
-      // _buildCryptoExchangesSection(context),
+      _buildConnectedWalletsSection(context),
     ];
 
     return PageWrapper(
@@ -93,214 +94,145 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  // Crypto Exchange Section
-  Widget _buildCryptoExchangesSection(BuildContext context) {
-    return BlocBuilder<ExchangeBloc, ExchangeState>(
-      builder: (context, state) {
-        if (state is ExchangeLoading) {
-          return Center(child: CircularProgressIndicator());
-        } else if (state is ExchangeError) {
-          return Center(child: Text('Error: ${state.message}'));
-        } else if (state is ExchangesLoaded) {
-          return Column(
-            children: [
-              ListTile(
-                title: Text('+ Connect Exchange',
-                    style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary)),
-                leading: Icon(Icons.qr_code_scanner,
-                    color: Theme.of(context).colorScheme.primary),
-                onTap: () => _showConnectExchangeModal(context),
-              ),
-              ListView.separated(
-                separatorBuilder: (_, __) => const SizedBox(height: 5),
-                itemCount: state.exchanges.length,
-                itemBuilder: (ctx, i) => Dismissible(
-                  key: Key(state.exchanges[i].name),
-                  background: Container(color: Colors.red),
-                  onDismissed: (d) => context
-                      .read<ExchangeBloc>()
-                      .add(RemoveExchange(state.exchanges[i].id)),
-                  child: ExchangeItem(
-                    exchange: state.exchanges[i],
-                    onDelete: () {},
+// Connected Wallets Section
+  Widget _buildConnectedWalletsSection(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.transparent,
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const SectionHeader(
+                  title: 'Connected Wallets',
+                  icon: Icons.wallet,
+                ),
+                IconButton(
+                  onPressed: _onConnectWallet,
+                  icon: Icon(Icons.add_rounded),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.secondary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        }
-
-        return SizedBox.shrink();
-      },
-    );
-  }
-
-  void _showConnectExchangeModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => BlocProvider.value(
-        value: context.read<ExchangeBloc>(),
-        child: Container(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Text('Scan Exchange QR Code',
-                  style: Theme.of(context).textTheme.headlineSmall),
-              // todo
-              // IconButton(
-              //   icon: Icon(Icons.qr_code_scanner),
-              //   onPressed: () => context.read<ExchangeBloc>().add(
-              //       ScanExchangeQR(qrData: 'data', exchangeName: 'exname')),
-              // ),
-              // Exchange list implementation
-            ],
-          ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                _buildWalletCard(context, 'Primary Wallet', 'bc1q....3vx8k9',
+                    '₿ 0.2845', '\$11,234.50', '2 hours ago'),
+                _buildWalletCard(context, 'Savings Wallet', 'bc1q....7m2n4',
+                    '₿ 1.5000', '\$59,025.00', '5 days ago'),
+                _buildWalletCard(context, 'Trading Wallet', 'bc1q....9p6k2',
+                    '₿ 0.7523', '\$29,645.85', '1 day ago'),
+              ].divide(const SizedBox(height: 12)),
+            ),
+          ],
         ),
       ),
     );
   }
 
-// Widget _buildCryptoExchangesSection(BuildContext context) {
-//   final exchange = [
-//     {
-//       'name': 'Binance',
-//       'connectedSince': 'Dec 2023',
-//     },
-//     {
-//       'name': 'Coinbase Pro',
-//       'connectedSince': 'Nov 2023',
-//     },
-//     {
-//       'name': 'Kraken',
-//       'connectedSince': 'Jan 2024',
-//     },
-//     {
-//       'name': 'Kraken',
-//       'connectedSince': 'Jan 2024',
-//     },
-//     {
-//       'name': 'Kraken',
-//       'connectedSince': 'Jan 2024',
-//     },
-//     {
-//       'name': 'Kraken',
-//       'connectedSince': 'Jan 2024',
-//     },
-//     {
-//       'name': 'Kraken',
-//       'connectedSince': 'Jan 2024',
-//     },
-//   ];
-//
-//   return Container(
-//     width: double.infinity,
-//     decoration: BoxDecoration(
-//       color: Theme.of(context).colorScheme.surfaceTint,
-//       boxShadow: [
-//         BoxShadow(
-//           blurRadius: 4,
-//           color: Colors.black.withOpacity(0.1),
-//           offset: const Offset(0, 2),
-//           spreadRadius: 0,
-//         ),
-//       ],
-//       borderRadius: BorderRadius.circular(12),
-//     ),
-//     child: Padding(
-//       padding: const EdgeInsets.all(16),
-//       child: Column(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [
-//               const SectionHeader(
-//                 title: 'Connected Exchanges',
-//                 icon: Icons.currency_exchange,
-//               ),
-//               IconButton(
-//                 onPressed: () {
-//                   print('Add Exchange Pressed');
-//                 },
-//                 icon: Icon(Icons.add_rounded),
-//                 style: IconButton.styleFrom(
-//                   backgroundColor: Theme.of(context).colorScheme.secondary,
-//                   shape: RoundedRectangleBorder(
-//                     borderRadius: BorderRadius.circular(15),
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//           const SizedBox(height: 16),
-//           ListView.separated(
-//             shrinkWrap: true,
-//             physics: const NeverScrollableScrollPhysics(),
-//             itemCount: 3,
-//             separatorBuilder: (context, index) => const SizedBox(height: 12),
-//             itemBuilder: (context, index) {
-//               final exchange = exchange[index];
-//
-//               return Container(
-//                 decoration: BoxDecoration(
-//                   color: Theme.of(context).colorScheme.surfaceTint,
-//                   borderRadius: BorderRadius.circular(12),
-//                   border: Border.all(
-//                     color: Theme.of(context).colorScheme.tertiary,
-//                     width: 1,
-//                   ),
-//                 ),
-//                 child: Padding(
-//                   padding: const EdgeInsets.all(12),
-//                   child: Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       Expanded(
-//                         child: Column(
-//                           crossAxisAlignment: CrossAxisAlignment.start,
-//                           children: [
-//                             Text(
-//                               exchange['name']!,
-//                               style: Theme.of(context)
-//                                   .textTheme
-//                                   .bodyLarge
-//                                   ?.copyWith(
-//                                     fontFamily: 'Inter',
-//                                     fontWeight: FontWeight.w600,
-//                                     letterSpacing: 0.0,
-//                                   ),
-//                             ),
-//                             const SizedBox(height: 4),
-//                             Text(
-//                               'Connected since ${exchange['connectedSince']}',
-//                               style: Theme.of(context)
-//                                   .textTheme
-//                                   .bodyMedium
-//                                   ?.copyWith(
-//                                     color: Theme.of(context)
-//                                         .colorScheme
-//                                         .onSecondary,
-//                                     letterSpacing: 0.0,
-//                                   ),
-//                             ),
-//                             const SizedBox(height: 4),
-//                           ],
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ),
-//               );
-//             },
-//           ),
-//         ],
-//       ),
-//     ),
-//   );
-// }
-//
-//
+  void _onConnectWallet() {
+    print('Add Wallet Pressed');
+  }
+
+  // Wallet Card Widget
+  Widget _buildWalletCard(BuildContext context, String name, String address,
+      String btcAmount, String usdAmount, String lastTransaction) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceTint,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.tertiary,
+          width: 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.0,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    address,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSecondary,
+                          letterSpacing: 0.0,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        'Last transaction:',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              fontFamily: 'Inter',
+                              letterSpacing: 0.0,
+                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        lastTransaction,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.secondary,
+                              letterSpacing: 0.0,
+                            ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  btcAmount,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Inter Tight',
+                        color: Theme.of(context).colorScheme.primary,
+                        letterSpacing: 0.0,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  usdAmount,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        // color: Theme.of(context).colorScheme.secondaryText,
+                        letterSpacing: 0.0,
+                      ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class PortfolioValuePlaceholder extends StatelessWidget {
