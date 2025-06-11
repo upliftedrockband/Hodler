@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/core/widgets/loading_indicator.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_state.dart';
-import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_item.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_overview.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value.dart';
+import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_details_page.dart';
 
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
@@ -16,7 +13,9 @@ import '../../../core/widgets/section_header.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
 import '../application/portfolio/portfolio_state.dart';
+import '../domain/portfolio/bitcoin_wallet_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
+import 'package:intl/intl.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -32,6 +31,15 @@ class _DashboardPageState extends State<DashboardPage> {
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String? selectedTimeInterval;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<PortfolioBloc>()
+      ..add(LoadPortfolioChart())
+      ..add(LoadPortfolioSummary())
+      ..add(const LoadConnectedWallets());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,55 +104,180 @@ class _DashboardPageState extends State<DashboardPage> {
 
 // Connected Wallets Section
   Widget _buildConnectedWalletsSection(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.transparent,
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return BlocBuilder<PortfolioBloc, PortfolioState>(
+      buildWhen: (prev, curr) =>
+          curr is WalletsLoading ||
+          curr is WalletsLoaded ||
+          curr is WalletsError,
+      builder: (context, state) {
+        if (state is WalletsLoading) {
+          return const LoadingIndicator();
+        } else if (state is WalletsError) {
+          return Column(
+            children: [
+              const SectionHeader(
+                  title: 'Connected Wallets', icon: Icons.wallet),
+              const SizedBox(height: 16),
+              Text(state.message, style: TextStyle(color: Colors.red)),
+              const SizedBox(height: 16),
+              _buildConnectWalletButton(context),
+            ],
+          );
+        } else if (state is WalletsLoaded) {
+          final wallets = state.wallets;
+          if (wallets.isEmpty) {
+            return Column(
               children: [
                 const SectionHeader(
-                  title: 'Connected Wallets',
-                  icon: Icons.wallet,
-                ),
-                IconButton(
-                  onPressed: _onConnectWallet,
-                  icon: Icon(Icons.add_rounded),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.secondary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                ),
+                    title: 'Connected Wallets', icon: Icons.wallet),
+                const SizedBox(height: 16),
+                Image.asset('assets/images/empty_wallet.png',
+                    width: 120, height: 120),
+                const SizedBox(height: 16),
+                const Text('No wallets connected yet.',
+                    style: TextStyle(fontSize: 18)),
+                const SizedBox(height: 8),
+                const Text('Connect your first wallet to get started!'),
+                const SizedBox(height: 16),
+                _buildConnectWalletButton(context),
               ],
-            ),
-            const SizedBox(height: 16),
-            ListView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                _buildWalletCard(context, 'Primary Wallet', 'bc1q....3vx8k9',
-                    '₿ 0.2845', '\$11,234.50', '2 hours ago'),
-                _buildWalletCard(context, 'Savings Wallet', 'bc1q....7m2n4',
-                    '₿ 1.5000', '\$59,025.00', '5 days ago'),
-                _buildWalletCard(context, 'Trading Wallet', 'bc1q....9p6k2',
-                    '₿ 0.7523', '\$29,645.85', '1 day ago'),
-              ].divide(const SizedBox(height: 12)),
-            ),
-          ],
+            );
+          }
+          return Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const SectionHeader(
+                      title: 'Connected Wallets', icon: Icons.wallet),
+                  _buildConnectWalletButton(context),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: wallets.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, i) {
+                  final wallet = wallets[i];
+                  return GestureDetector(
+                    onTap: _onConnectedWalletTap(context, wallet),
+                    child: Dismissible(
+                      key: Key(wallet.id),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: Alignment.centerRight,
+                        color: Colors.red,
+                        child: const Padding(
+                          padding: EdgeInsets.only(right: 20),
+                          child: Icon(Icons.delete, color: Colors.white),
+                        ),
+                      ),
+                      confirmDismiss: (_) async {
+                        return await showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Disconnect Wallet'),
+                            content: const Text(
+                                'Are you sure you want to disconnect this wallet?'),
+                            actions: [
+                              TextButton(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: const Text('Cancel')),
+                              TextButton(
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  child: const Text('Disconnect',
+                                      style: TextStyle(color: Colors.red))),
+                            ],
+                          ),
+                        );
+                      },
+                      onDismissed: (_) {
+                        context
+                            .read<PortfolioBloc>()
+                            .add(DisconnectWallet(wallet.id));
+                      },
+                      child: _buildWalletCard(
+                        context,
+                        wallet.walletName,
+                        wallet.address,
+                        '₿ ${wallet.balance.toStringAsFixed(4)}',
+                        '\$1000,23',
+                        // Optionally format fiat value if available
+                        wallet.transactions.isNotEmpty
+                            ? DateFormat.yMMMd()
+                                .add_Hm()
+                                .format(wallet.transactions.last.timestamp)
+                            : 'No transactions',
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        }
+        // Default fallback
+        return const SizedBox.shrink();
+      },
+    );
+  }
+
+  // Handle wallet tap
+  VoidCallback _onConnectedWalletTap(
+    BuildContext context,
+    BitcoinWalletDto wallet,
+  ) {
+    return () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => WalletDetailsPage(wallet: wallet),
+        ),
+      );
+    };
+  }
+
+  Widget _buildConnectWalletButton(BuildContext context) {
+    return IconButton(
+      onPressed: _onConnectWallet,
+      icon: Icon(Icons.add_rounded),
+      style: IconButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.secondary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
         ),
       ),
     );
   }
 
-  void _onConnectWallet() {
-    print('Add Wallet Pressed');
+  void _onConnectWallet() async {
+    try {
+      final result = await showDialog<bool>(
+        context: context,
+        builder: (context) => WalletConnectionForm(
+          onSubmit: (address, name, emoji, color) {
+            final avatarColor =
+                '#${color.toARGB32().toRadixString(16).substring(2)}';
+
+            context.read<PortfolioBloc>().add(
+                  ConnectWallet(
+                    address,
+                    name,
+                    emoji,
+                    avatarColor,
+                  ),
+                );
+          },
+        ),
+      );
+
+      // todo: reown appkit integration
+    } catch (e) {
+      debugPrint('Wallet connection error: $e');
+      notificationService.error(context, 'Wallet connection failed: $e');
+    }
   }
 
   // Wallet Card Widget

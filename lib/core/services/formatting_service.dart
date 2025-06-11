@@ -1,0 +1,14 @@
+import 'package:flutter/services.dart';
+
+class FormattingService {
+  /// Shortens a string (e.g., address or hash) to the format: start...end
+  static String shorten(String value, {int start = 6, int end = 4}) {
+    if (value.length <= start + end + 3) return value;
+    return '${value.substring(0, start)}...${value.substring(value.length - end)}';
+  }
+
+  /// Copies the given text to the clipboard
+  static Future<void> copyToClipboard(String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+  }
+}

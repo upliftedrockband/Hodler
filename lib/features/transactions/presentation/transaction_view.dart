@@ -5,7 +5,10 @@ import 'package:identity_demo/features/transactions/application/transaction_bloc
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 import 'package:identity_demo/features/transactions/presentation/add_transaction_form.dart';
+import 'package:identity_demo/features/transactions/presentation/transaction_detail_view.dart';
 import 'package:intl/intl.dart';
+
+import '../domain/blockchain_transaction_dto.dart';
 
 class TransactionView extends StatelessWidget {
   final TransactionInfoDto transaction;
@@ -175,6 +178,22 @@ class TransactionView extends StatelessWidget {
           child: const Text('Delete'),
         ),
       ],
+    );
+  }
+
+  void _showBlockchainTransactionDetails(
+    BuildContext context,
+    BlockchainTransactionDto transaction,
+    String walletAddress,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TransactionDetailView(
+          transaction: transaction,
+          walletAddress: walletAddress,
+        ),
+      ),
     );
   }
 }
