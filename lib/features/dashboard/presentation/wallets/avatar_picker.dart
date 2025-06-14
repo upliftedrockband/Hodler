@@ -22,6 +22,51 @@ class _AvatarPickerState extends State<AvatarPicker> {
   late String _selectedEmoji;
   late Color _selectedColor;
 
+  static const List<String> emojis = [
+    '🐻',
+    '🦊',
+    '🐯',
+    '🐮',
+    '🐰',
+    '🐶',
+    '🦄',
+    '👑',
+    '🍕',
+    '🍔',
+    '🍟',
+    '🍩',
+    '🍦',
+    '🍉',
+    '🍎',
+    '🍋',
+    '💎',
+    '🚀',
+    '❤️',
+    '🔥',
+    '⚡',
+    '🏦',
+    '💰',
+    '👛',
+    '🔑',
+    '🔒',
+    '🔔',
+    '💳',
+    '🏅',
+    '🌈',
+    '🤖',
+    '🌙',
+  ];
+
+  static const List<Color> colors = [
+    Color(0xFF4F8CFF), // blue
+    Color(0xFF3DD598), // green
+    Color(0xFFFFC542), // yellow
+    Color(0xFFFF6B6B), // red
+    Color(0xFF7D5FFF), // purple
+    Color(0xFF00B8D9), // teal
+    Color(0xFFBDBDBD), // gray
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -31,109 +76,103 @@ class _AvatarPickerState extends State<AvatarPicker> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Choose Wallet Avatar'),
-      content: Column(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.background,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Preview
           CircleAvatar(
             radius: 40,
             backgroundColor: _selectedColor,
-            child: Text(_selectedEmoji, style: TextStyle(fontSize: 30)),
+            child: Text(_selectedEmoji, style: const TextStyle(fontSize: 36)),
           ),
-          const SizedBox(height: 20),
-
-          // Emoji Picker
-          Text('Select Emoji', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 24),
+          // Color row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: colors.map((color) {
+              return GestureDetector(
+                onTap: () => setState(() => _selectedColor = color),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: _selectedColor == color
+                        ? Border.all(color: Colors.white, width: 3)
+                        : null,
+                  ),
+                  child: _selectedColor == color
+                      ? const Icon(Icons.check, color: Colors.white, size: 18)
+                      : null,
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 24),
+          // Emoji grid
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: emojis.map((emoji) {
+              return GestureDetector(
+                onTap: () => setState(() => _selectedEmoji = emoji),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _selectedEmoji == emoji
+                        ? Theme.of(context)
+                            .colorScheme
+                            .secondary
+                            .withOpacity(0.2)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    emoji,
+                    style: TextStyle(
+                      fontSize: 28,
+                      color: _selectedEmoji == emoji
+                          ? Theme.of(context).colorScheme.secondary
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 32),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                widget.onEmojiSelected(_selectedEmoji);
+                widget.onColorSelected(_selectedColor);
+                Navigator.pop(context, {
+                  'emoji': _selectedEmoji,
+                  'color': _selectedColor,
+                });
+              },
+              child: const Text('Save'),
+            ),
+          ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 60, // Adjust as needed for your emoji grid
-            child: _buildEmojiGrid(),
-          ),
-          const SizedBox(height: 20),
-          // Color Picker
-          Text('Background Color',
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 60, // Adjust as needed for your color grid
-            child: _buildColorGrid(),
+            width: double.infinity,
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () {
-            widget.onEmojiSelected(_selectedEmoji);
-            widget.onColorSelected(_selectedColor);
-            Navigator.pop(context);
-          },
-          child: Text('Confirm'),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEmojiGrid() {
-    const emojis = ['👛', '💰', '💳', '🏦', '🔐', '🗝️', '💎', '🪙'];
-    return GridView.count(
-      shrinkWrap: true,
-      crossAxisCount: 4,
-      childAspectRatio: 1,
-      physics: const NeverScrollableScrollPhysics(),
-      children: emojis.map((emoji) {
-        return GestureDetector(
-          onTap: () => setState(() => _selectedEmoji = emoji),
-          child: Center(
-            child: Text(
-              emoji,
-              style: TextStyle(
-                fontSize: 30,
-                color: _selectedEmoji == emoji ? Colors.blue : Colors.black,
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildColorGrid() {
-    final colors = [
-      Colors.blue,
-      Colors.green,
-      Colors.purple,
-      Colors.orange,
-      Colors.teal,
-      Colors.red,
-      Colors.indigo,
-      Colors.amber,
-    ];
-
-    return GridView.count(
-      shrinkWrap: true,
-      crossAxisCount: 4,
-      childAspectRatio: 1,
-      physics: const NeverScrollableScrollPhysics(),
-      children: colors.map((color) {
-        return GestureDetector(
-          onTap: () => setState(() => _selectedColor = color),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: CircleAvatar(
-              backgroundColor: color,
-              child: _selectedColor == color
-                  ? const Icon(Icons.check, color: Colors.white)
-                  : null,
-            ),
-          ),
-        );
-      }).toList(),
     );
   }
 }
