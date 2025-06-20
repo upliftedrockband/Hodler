@@ -1,11 +1,15 @@
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
+import 'package:identity_demo/features/dashboard/domain/portfolio/blockchain_transaction_status.dart';
+import 'package:identity_demo/features/transactions/domain/transaction_details.dart';
 import 'transaction_type.dart';
 
-class BlockchainTransactionDto {
+class BlockchainTransactionDto implements TransactionDetails {
   final double amount;
   final String transactionHash;
+  @override
   final FiatAmountDto marketPrice;
   final FiatAmountDto fiatValue;
+  @override
   final DateTime timestamp;
   final BlockchainTransactionStatus status;
   final String fromAddress;
@@ -13,6 +17,7 @@ class BlockchainTransactionDto {
   final double networkFee;
   final FiatAmountDto fiatFee;
   final String? note;
+  @override
   final TransactionType transactionType;
   final String bitcoinWalletId;
 
@@ -34,41 +39,28 @@ class BlockchainTransactionDto {
 
   factory BlockchainTransactionDto.fromJson(Map<String, dynamic> json) {
     return BlockchainTransactionDto(
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      amount: json['amount'].toDouble(),
-      transactionHash: json['transactionHash'] as String,
-      marketPrice:
-          FiatAmountDto.fromJson(json['marketPrice'] as Map<String, dynamic>),
-      fiatValue:
-          FiatAmountDto.fromJson(json['fiatValue'] as Map<String, dynamic>),
-      status: BlockchainTransactionStatus.fromValue(json['status'] as int),
-      fromAddress: json['fromAddress'] as String,
-      toAddress: json['toAddress'] as String,
-      networkFee: json['networkFee'].toDouble(),
-      fiatFee: FiatAmountDto.fromJson(json['fiatFee'] as Map<String, dynamic>),
-      note: json['note'] as String?,
-      transactionType:
-          TransactionTypeExtension.fromValue(json['transactionType'] as String),
-      bitcoinWalletId: json['bitcoinWalletId'] as String,
+      amount: (json['amount']).toDouble(),
+      transactionHash: json['transactionHash'],
+      marketPrice: FiatAmountDto.fromJson(json['marketPrice']),
+      fiatValue: FiatAmountDto.fromJson(json['fiatValue']),
+      timestamp: DateTime.parse(json['timestamp']),
+      status: BlockchainTransactionStatus.fromValue(json['status']),
+      fromAddress: json['fromAddress'],
+      toAddress: json['toAddress'],
+      networkFee: (json['networkFee'] ?? 0).toDouble(),
+      fiatFee: FiatAmountDto.fromJson(json['fiatFee']),
+      note: json['note'],
+      transactionType: TransactionType.values[json['transactionType'] as int],
+      bitcoinWalletId: json['bitcoinWalletId'].toString(),
     );
   }
-}
 
-enum BlockchainTransactionStatus {
-  pending(0, "Pending"),
-  confirmed(1, "Confirmed"),
-  failed(2, "Failed"),
-  ;
+  @override
+  String get identifier => transactionHash;
 
-  final int value;
-  final String label;
+  @override
+  double get btcAmount => amount;
 
-  const BlockchainTransactionStatus(this.value, this.label);
-
-  factory BlockchainTransactionStatus.fromValue(int value) {
-    return values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => BlockchainTransactionStatus.pending,
-    );
-  }
+  @override
+  FiatAmountDto get fiatAmountOrValue => fiatValue;
 }

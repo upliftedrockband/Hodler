@@ -85,7 +85,8 @@ class _DashboardPageState extends State<DashboardPage> {
             onRefresh: () async {
               context.read<PortfolioBloc>()
                 ..add(const LoadPortfolioChart())
-                ..add(const LoadPortfolioSummary());
+                ..add(const LoadPortfolioSummary())
+                ..add(const LoadConnectedWallets());
             },
             child: SingleChildScrollView(
               primary: false,

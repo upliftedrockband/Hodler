@@ -11,4 +11,7 @@ class FormattingService {
   static Future<void> copyToClipboard(String value) async {
     await Clipboard.setData(ClipboardData(text: value));
   }
+  
+  static String bitcoinAmount(double amount) =>
+      '₿ ${amount.toStringAsFixed(8)}';
 }

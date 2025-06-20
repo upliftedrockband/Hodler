@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
+import 'package:identity_demo/core/widgets/section_header.dart';
+import 'package:identity_demo/features/transactions/presentation/blockchain_transaction_card_view.dart';
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:intl/intl.dart';
+import 'package:identity_demo/features/transactions/presentation/transaction_detail_view.dart';
 
 class WalletDetailsPage extends StatelessWidget {
   final BitcoinWalletDto wallet;
@@ -12,108 +14,51 @@ class WalletDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    Color avatarColor;
+
+    try {
+      avatarColor = Color(int.parse(wallet.color.replaceFirst('#', '0xff')));
+    } catch (_) {
+      avatarColor = theme.colorScheme.primary.withOpacity(0.15);
+    }
     return Scaffold(
-      appBar: AppBar(
-        title: Text(wallet.walletName),
-      ),
+      appBar: AppBar(title: Text(wallet.walletName)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SectionHeader(
+              title: 'Wallet Details',
+              icon: Icons.monetization_on,
+            ),
             _buildWalletSummary(context),
             const SizedBox(height: 24),
-            Text('Transactions', style: theme.textTheme.titleMedium),
+            SectionHeader(
+              title: 'Recent Transactions',
+              icon: Icons.monetization_on,
+            ),
             const SizedBox(height: 8),
             Expanded(
               child: wallet.transactions.isEmpty
                   ? const Center(child: Text('No transactions'))
                   : ListView.separated(
                       itemCount: wallet.transactions.length,
-                      separatorBuilder: (_, __) => const Divider(),
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
                       itemBuilder: (context, i) {
                         final tx = wallet.transactions[i];
-                        return ListTile(
-                          title: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  tx.transactionType.name,
-                                  style: theme.textTheme.bodyLarge,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.copy, size: 18),
-                                tooltip: 'Copy Tx Hash',
-                                onPressed: () {
-                                  FormattingService.copyToClipboard(
-                                      tx.transactionHash);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content:
-                                            Text('Transaction hash copied!')),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(DateFormat.yMMMd()
-                                  .add_Hm()
-                                  .format(tx.timestamp)),
-                              Row(
-                                children: [
-                                  Text(
-                                    FormattingService.shorten(tx.fromAddress),
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.copy, size: 16),
-                                    tooltip: 'Copy From Address',
-                                    onPressed: () {
-                                      FormattingService.copyToClipboard(
-                                          tx.fromAddress);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        const SnackBar(
-                                            content: Text('Address copied!')),
-                                      );
-                                    },
-                                  ),
-                                  const Text(' → '),
-                                  Text(
-                                    FormattingService.shorten(tx.toAddress),
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.copy, size: 16),
-                                    tooltip: 'Copy To Address',
-                                    onPressed: () {
-                                      FormattingService.copyToClipboard(
-                                          tx.toAddress);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        const SnackBar(
-                                            content: Text('Address copied!')),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          trailing: Text(
-                            '₿ ${tx.amount.toStringAsFixed(8)}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: tx.transactionType.isReceive
-                                  ? Colors.green
-                                  : Colors.red,
-                            ),
-                          ),
+                        return BlockchainTransactionCardView(
+                          tx,
                           onTap: () {
-                            // Optionally show transaction details
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (context) => TransactionDetailView(
+                                transaction: tx,
+                                onEdit: null, // Blockchain tx, no edit
+                              ),
+                            );
                           },
                         );
                       },
@@ -133,30 +78,35 @@ class WalletDetailsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(wallet.walletName, style: theme.textTheme.titleLarge),
+            Text('Name: ${wallet.walletName}',
+                style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    FormattingService.shorten(wallet.address),
-                    style: theme.textTheme.bodyMedium,
+                  child: Row(
+                    children: [
+                      Text(
+                        'Address: ${FormattingService.shorten(wallet.address)}',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.copy, size: 18),
+                        tooltip: 'Copy Address',
+                        onPressed: () {
+                          FormattingService.copyToClipboard(wallet.address);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Address copied!')),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.copy, size: 18),
-                  tooltip: 'Copy Address',
-                  onPressed: () {
-                    FormattingService.copyToClipboard(wallet.address);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Address copied!')),
-                    );
-                  },
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text('Balance: ₿ ${wallet.balance.toStringAsFixed(8)}',
+            Text('Balance: ${FormattingService.bitcoinAmount(wallet.balance)}',
                 style: theme.textTheme.bodyLarge),
             if (wallet.lastSynced != null)
               Text(
@@ -167,8 +117,4 @@ class WalletDetailsPage extends StatelessWidget {
       ),
     );
   }
-}
-
-extension on TransactionType {
-  bool get isReceive => this.toString().toLowerCase().contains('receive');
 }

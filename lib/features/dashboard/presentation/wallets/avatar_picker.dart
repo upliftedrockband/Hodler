@@ -79,7 +79,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.background,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -160,7 +160,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
                   'color': _selectedColor,
                 });
               },
-              child: const Text('Save'),
+              child: const Text('Save Avatar'),
             ),
           ),
           const SizedBox(height: 8),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/widgets/hodler_action_button.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
@@ -74,27 +75,20 @@ class _SettingsPageState extends State<SettingsPage> {
                 // TODO: Implement Account Security Settings
                 // _buildAccountSettingsSection(context),
                 const SizedBox(height: 24),
-                _buildButton(
-                  context,
+                HodlerActionButton(
                   text: 'Logout',
                   icon: Icons.logout,
-                  onPressed: () => context.read<AuthBloc>().add(LogoutEvent()),
+                  onPressed: _onLogout,
                 ),
-                _buildButton(
-                  context,
+                HodlerActionButton(
                   text: 'Change Password',
                   icon: Icons.lock_outlined,
-                  onPressed: () {
-                    print('Change Password Pressed');
-                  },
+                  onPressed: _onChangePassword,
                 ),
-                _buildButton(
-                  context,
+                HodlerActionButton(
                   text: 'Delete Account',
                   icon: Icons.delete_outline,
-                  onPressed: () {
-                    print('Delete Account Pressed');
-                  },
+                  onPressed: _onDeleteAccount,
                   isDestructive: true,
                 ),
               ],
@@ -104,6 +98,12 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+
+  void _onLogout() => context.read<AuthBloc>().add(LogoutEvent());
+
+  void _onDeleteAccount() => print('Delete Account Pressed');
+
+  void _onChangePassword() => print('Change Password Pressed');
 
   // User Profile Section
   Widget _buildUserProfileSection(BuildContext context) {
@@ -353,47 +353,6 @@ class _SettingsPageState extends State<SettingsPage> {
           inactiveThumbColor: Theme.of(context).chipTheme.disabledColor,
         ),
       ],
-    );
-  }
-
-  Widget _buildButton(
-    BuildContext context, {
-    required String text,
-    IconData? icon,
-    required VoidCallback onPressed,
-    bool isDestructive = false,
-  }) {
-    var theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.all(5.0),
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isDestructive
-              ? theme.colorScheme.error
-              : theme.colorScheme.surface,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Icon(
-                  icon,
-                  color: Colors.white,
-                  size: 24,
-                  weight: 100,
-                ),
-              ),
-            if (icon != null) const SizedBox(width: 8),
-            Text(
-              text,
-              style: theme.textTheme.bodyLarge,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

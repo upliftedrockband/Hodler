@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
+import 'package:identity_demo/core/widgets/hodler_action_button.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:identity_demo/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
@@ -34,16 +35,14 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
 
   @override
   Widget build(BuildContext context) {
+    var theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Connect Bitcoin Wallet'),
-      ),
+      appBar: AppBar(title: Text('Connect Bitcoin Wallet')),
       body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Avatar picker
-            // Todo: Replace with actual avatar picker
+            const SizedBox(height: 16),
             GestureDetector(
               onTap: _showAvatarPicker,
               child: CircleAvatar(
@@ -55,11 +54,9 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Wallet Avatar',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            const SizedBox(height: 16),
+            Text('Tap to choose a wallet avatar',
+                style: theme.textTheme.titleSmall),
             const SizedBox(height: 16),
 
             // Address input
@@ -73,6 +70,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
+                border: OutlineInputBorder(),
                 labelText: 'Wallet Name',
                 hintText: 'Enter your wallet name',
                 suffixText: '${_nameController.text.length}/24',
@@ -81,19 +79,14 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
               onChanged: (_) => setState(() {}), // Update char count
             ),
             const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _submitForm,
-              style: ElevatedButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              ),
-              child: Text('Connect Wallet'),
+            HodlerActionButton(
+              onPressed: _onConnectWallet,
+              text: 'Connect Wallet',
+              isPrimary: true,
             ),
-            TextButton(
+            HodlerActionButton(
               onPressed: () => Navigator.pop(context),
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-              child: Text('Cancel'),
+              text: 'Cancel',
             ),
           ],
         ),
@@ -132,7 +125,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     }
   }
 
-  void _submitForm() {
+  void _onConnectWallet() {
     final address = _addressController.text.trim();
     final name = _nameController.text.trim();
 

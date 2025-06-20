@@ -5,43 +5,19 @@ import 'package:identity_demo/features/transactions/application/transaction_bloc
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 import 'package:identity_demo/features/transactions/presentation/add_transaction_form.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_detail_view.dart';
 import 'package:intl/intl.dart';
 
-import '../domain/blockchain_transaction_dto.dart';
-
-class TransactionView extends StatelessWidget {
+class ManualTransactionView extends StatelessWidget {
   final TransactionInfoDto transaction;
 
-  const TransactionView(this.transaction, {super.key});
+  const ManualTransactionView(this.transaction, {super.key});
 
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
-    IconData icon;
-    Color color;
-    switch (transaction.type) {
-      case TransactionType.sent:
-        icon = Icons.arrow_upward;
-        color = theme.colorScheme.error;
-        break;
-      case TransactionType.received:
-        icon = Icons.arrow_downward;
-        color = theme.colorScheme.primary;
-        break;
-      case TransactionType.buy:
-        icon = Icons.add;
-        color = theme.colorScheme.primary;
-        break;
-      case TransactionType.sell:
-        icon = Icons.remove;
-        color = theme.colorScheme.error;
-        break;
-      default:
-        icon = Icons.help_outline;
-        color = Colors.grey;
-    }
+    IconData icon = transaction.type.icon;
+    Color color = transaction.type.color;
 
     var currencyFormat = NumberFormat.currency(
       symbol: transaction.fiatAmount.fiatCurrency.symbol,
@@ -178,22 +154,6 @@ class TransactionView extends StatelessWidget {
           child: const Text('Delete'),
         ),
       ],
-    );
-  }
-
-  void _showBlockchainTransactionDetails(
-    BuildContext context,
-    BlockchainTransactionDto transaction,
-    String walletAddress,
-  ) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TransactionDetailView(
-          transaction: transaction,
-          walletAddress: walletAddress,
-        ),
-      ),
     );
   }
 }

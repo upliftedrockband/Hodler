@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_view.dart';
+import 'package:identity_demo/features/transactions/presentation/manual_transaction_view.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/transaction_info_dto.dart';
 
@@ -26,7 +26,7 @@ class TransactionsView extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: transactions
-                .map((transaction) => TransactionView(transaction))
+                .map((transaction) => ManualTransactionView(transaction))
                 .toList()
                 .divide(const SizedBox(height: 8)),
           ),

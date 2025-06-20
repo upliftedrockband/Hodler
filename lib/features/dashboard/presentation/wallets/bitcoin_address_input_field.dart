@@ -16,6 +16,7 @@ class BitcoinAddressInputField extends StatelessWidget {
     return TextField(
       controller: controller,
       decoration: InputDecoration(
+        border: OutlineInputBorder(),
         labelText: 'Wallet Address',
         hintText: 'Enter Bitcoin wallet address',
         suffixIcon: IconButton(

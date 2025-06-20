@@ -1,256 +1,179 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:identity_demo/core/models/fiat_currency.dart';
+import 'package:identity_demo/core/services/formatting_service.dart';
+import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/blockchain_transaction_dto.dart';
+import '../domain/transaction_details.dart';
 import '../domain/transaction_type.dart';
 
 class TransactionDetailView extends StatelessWidget {
-  final BlockchainTransactionDto transaction;
-  final String walletAddress;
+  final TransactionDetails transaction;
+  final VoidCallback? onEdit;
 
-  const TransactionDetailView({
-    super.key,
-    required this.transaction,
-    required this.walletAddress,
-  });
+  const TransactionDetailView({super.key, required this.transaction, this.onEdit});
 
   @override
   Widget build(BuildContext context) {
-    final isReceive = transaction.transactionType == TransactionType.received;
-    final amountColor = isReceive ? Colors.green : Colors.red;
+    final theme = Theme.of(context);
+    final isBlockchain = transaction is BlockchainTransactionDto;
+    final isManual = transaction is TransactionInfoDto;
+    final tx = transaction;
+    final btcAmount = tx.btcAmount;
+    final fiat = tx.fiatAmountOrValue;
+    final marketPrice = tx.marketPrice;
+    final dateString = DateFormat('MMM d, yyyy hh:mm a').format(tx.timestamp);
+    final type = tx.transactionType;
+    final isReceive =
+        type == TransactionType.received || type == TransactionType.buy;
+    final amountColor =
+        isReceive ? theme.colorScheme.primary : theme.colorScheme.error;
+    final fiatString =
+        NumberFormat.simpleCurrency(name: fiat.fiatCurrency.symbol)
+            .format(fiat.amount);
+    final pricePerCoin =
+        NumberFormat.simpleCurrency(name: marketPrice.fiatCurrency.symbol)
+            .format(marketPrice.amount);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Transaction Details'),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.copy),
-            onPressed: () => _copyToClipboard(context, walletAddress),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Address header
-            _buildAddressHeader(context),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: amountColor.withOpacity(0.15),
+                  child: Icon(Icons.currency_bitcoin, color: amountColor),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(type.label, style: theme.textTheme.titleLarge),
+                    Text(fiatString, style: theme.textTheme.bodyMedium),
+                  ],
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
-
-            // Value and status row
-            _buildValueStatusRow(amountColor),
+            Text(
+              '${isReceive ? '+' : '-'}${btcAmount.toStringAsFixed(5)} BTC',
+              style: theme.textTheme.titleLarge?.copyWith(color: amountColor),
+            ),
+            const SizedBox(height: 8),
+            Divider(),
+            _detailRow(context, 'Date', dateString),
+            if (isBlockchain) ...[
+              _detailRow(context, 'Chain', 'BTC'),
+              _detailRow(context, 'Status',
+                  (transaction as BlockchainTransactionDto).status.label),
+              _detailRow(context, 'From',
+                  (transaction as BlockchainTransactionDto).fromAddress,
+                  copy: true),
+              _detailRow(context, 'To',
+                  (transaction as BlockchainTransactionDto).toAddress,
+                  copy: true),
+              _detailRow(context, 'Transaction hash',
+                  (transaction as BlockchainTransactionDto).transactionHash,
+                  copy: true),
+            ],
+            if (isManual) ...[
+              _detailRow(context, 'Price per Coin', pricePerCoin),
+              if ((transaction as TransactionInfoDto).source != null)
+                _detailRow(
+                    context,
+                    'Source',
+                    (transaction as TransactionInfoDto).source!.identifier ??
+                        '',
+                    copy: true),
+            ],
+            _detailRow(
+                context,
+                'Fee',
+                isBlockchain
+                    ? ((transaction as BlockchainTransactionDto).networkFee == 0
+                        ? 'No fee'
+                        : (transaction as BlockchainTransactionDto)
+                            .networkFee
+                            .toString())
+                    : 'No fee'),
             const SizedBox(height: 24),
-
-            // Tabs
-            _buildDetailTabs(context),
-            const SizedBox(height: 16),
-
-            // Transaction details
-            _buildTransactionDetails(amountColor, context),
+            if (isManual && onEdit != null)
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit),
+                      label: const Text('Edit'),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {},
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      label: const Text('Remove'),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAddressHeader(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _shortenAddress(walletAddress),
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-        Text(
-          'Updated ${DateFormat('d MMM, y').format(DateTime.now())} at ${DateFormat('HH:mm').format(DateTime.now())}',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
+  Widget _detailRow(BuildContext context, String label, String value,
+      {bool copy = false}) {
+    final shortened = (label.toLowerCase().contains('address') ||
+            label.toLowerCase().contains('hash') ||
+            label.toLowerCase().contains('id'))
+        ? FormattingService.shorten(value)
+        : value;
 
-  Widget _buildValueStatusRow(Color amountColor) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              transaction.fiatValue.toString(),
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: amountColor,
-              ),
-            ),
-            Text(
-              '${transaction.amount} ₿',
-              style: TextStyle(color: amountColor),
-            ),
-          ],
-        ),
-        Chip(
-          label: Text(transaction.status.name),
-          backgroundColor:
-              transaction.status == BlockchainTransactionStatus.confirmed
-                  ? Colors.green.withOpacity(0.2)
-                  : Colors.orange.withOpacity(0.2),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetailTabs(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Column(
-        children: [
-          TabBar(
-            tabs: [
-              Tab(text: 'Overview'),
-              Tab(text: 'Transactions'),
-              Tab(text: 'Earn'),
-            ],
-            labelColor: Colors.blue,
-            unselectedLabelColor: Colors.grey,
-            indicatorColor: Colors.blue,
-          ),
-          SizedBox(
-            height: 300, // Adjust based on content
-            child: TabBarView(
-              children: [
-                _buildOverviewTab(context),
-                Center(child: Text('Transactions content')),
-                Center(child: Text('Earn content')),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOverviewTab(BuildContext context) {
-    return ListView(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      children: [
-        ListTile(
-          title: Text('Transaction Type'),
-          subtitle: Text(transaction.transactionType.label),
-        ),
-        ListTile(
-          title: Text('Amount'),
-          subtitle: Text(
-              '${transaction.amount} ₿ (${transaction.fiatValue.toString()})'),
-        ),
-        ListTile(
-          title: Text('Date'),
-          subtitle:
-              Text(DateFormat.yMMMd().add_jm().format(transaction.timestamp)),
-        ),
-        ListTile(
-          title: Text('Network'),
-          subtitle: Text('Bitcoin'),
-        ),
-        ListTile(
-          title: Text('Status'),
-          subtitle: Text(transaction.status.label),
-        ),
-        ListTile(
-          title: Text('Transaction Hash'),
-          subtitle: Row(
-            children: [
-              Text(_shortenHash(transaction.transactionHash)),
-              IconButton(
-                icon: Icon(Icons.copy, size: 16),
-                onPressed: () =>
-                    _copyToClipboard(context, transaction.transactionHash),
-              ),
-            ],
-          ),
-        ),
-        ListTile(
-          title: Text('Network Fee'),
-          subtitle: Text(
-              '${transaction.networkFee} ₿ (${transaction.fiatFee.toString()})'),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTransactionDetails(Color amountColor, BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Transaction Details',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                _buildDetailRow(context, 'From', transaction.fromAddress),
-                const Divider(),
-                _buildDetailRow(context, 'To', transaction.toAddress),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetailRow(BuildContext context, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              label,
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              _shortenAddress(value),
-              softWrap: true,
-            ),
-          ),
-          IconButton(
-            icon: Icon(Icons.copy, size: 16),
-            onPressed: () => _copyToClipboard(context, value),
+          Text(label, style: const TextStyle(color: Colors.white70)),
+          Row(
+            children: [
+              Text(shortened, style: const TextStyle(color: Colors.white)),
+              if (copy)
+                IconButton(
+                  icon: const Icon(Icons.copy, size: 16, color: Colors.white38),
+                  onPressed: () {
+                    FormattingService.copyToClipboard(value);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('$label copied!')),
+                    );
+                  },
+                ),
+            ],
           ),
         ],
       ),
-    );
-  }
-
-  String _shortenAddress(String address) {
-    if (address.length <= 10) return address;
-    return '${address.substring(0, 6)}...${address.substring(address.length - 4)}';
-  }
-
-  String _shortenHash(String hash) {
-    if (hash.length <= 10) return hash;
-    return '${hash.substring(0, 6)}...${hash.substring(hash.length - 4)}';
-  }
-
-  void _copyToClipboard(BuildContext context, String text) {
-    Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Copied to clipboard')),
     );
   }
 }

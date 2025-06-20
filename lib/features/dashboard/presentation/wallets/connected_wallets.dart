@@ -7,10 +7,8 @@ import 'package:identity_demo/core/widgets/section_header.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_card_view.dart';
 import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_details_page.dart';
-import 'package:intl/intl.dart';
 
 class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
@@ -79,61 +77,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: wallets.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, i) {
-                  final wallet = wallets[i];
-                  return GestureDetector(
-                    onTap: _onConnectedWalletTap(context, wallet),
-                    child: Dismissible(
-                      key: Key(wallet.id),
-                      direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        color: Colors.red,
-                        child: const Padding(
-                          padding: EdgeInsets.only(right: 20),
-                          child: Icon(Icons.delete, color: Colors.white),
-                        ),
-                      ),
-                      confirmDismiss: (_) async {
-                        return await showDialog(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('Disconnect Wallet'),
-                            content: const Text(
-                                'Are you sure you want to disconnect this wallet?'),
-                            actions: [
-                              TextButton(
-                                  onPressed: () => Navigator.pop(ctx, false),
-                                  child: const Text('Cancel')),
-                              TextButton(
-                                  onPressed: () => Navigator.pop(ctx, true),
-                                  child: const Text('Disconnect',
-                                      style: TextStyle(color: Colors.red))),
-                            ],
-                          ),
-                        );
-                      },
-                      onDismissed: (_) {
-                        context
-                            .read<PortfolioBloc>()
-                            .add(DisconnectWallet(wallet.id));
-                      },
-                      child: _buildWalletCard(
-                        context,
-                        wallet.walletName,
-                        wallet.address,
-                        '₿ ${wallet.balance.toStringAsFixed(4)}',
-                        '\$1000,23',
-                        // Optionally format fiat value if available
-                        wallet.transactions.isNotEmpty
-                            ? DateFormat.yMMMd()
-                                .add_Hm()
-                                .format(wallet.transactions.last.timestamp)
-                            : 'No transactions',
-                      ),
-                    ),
-                  );
-                },
+                itemBuilder: (context, i) => WalletCardView(wallet: wallets[i]),
               ),
             ],
           );
@@ -142,21 +86,6 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
         return const SizedBox.shrink();
       },
     );
-  }
-
-  // Handle wallet tap
-  VoidCallback _onConnectedWalletTap(
-    BuildContext context,
-    BitcoinWalletDto wallet,
-  ) {
-    return () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => WalletDetailsPage(wallet: wallet),
-        ),
-      );
-    };
   }
 
   Widget _buildConnectWalletButton(BuildContext context) {
@@ -186,113 +115,6 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                       .add(ConnectWallet(address, name, emoji, avatarColor));
                 },
               )),
-    );
-    // try {
-    //   final result = await showDialog<bool>(
-    //     context: context,
-    //     builder: (context) => ConnectWalletForm(
-    //       onSubmit: (address, name, emoji, color) {
-    //         final avatarColor =
-    //             '#${color.toARGB32().toRadixString(16).substring(2)}';
-    //
-    //         context
-    //             .read<PortfolioBloc>()
-    //             .add(ConnectWallet(address, name, emoji, avatarColor));
-    //       },
-    //     ),
-    //   );
-    //
-    //   // todo: reown appkit integration
-    // } catch (e) {
-    //   debugPrint('Wallet connection error: $e');
-    //   notificationService.error(context, 'Wallet connection failed: $e');
-    // }
-  }
-
-  // Wallet Card Widget
-  Widget _buildWalletCard(BuildContext context, String name, String address,
-      String btcAmount, String usdAmount, String lastTransaction) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.tertiary,
-          width: 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.0,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    address,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondary,
-                          letterSpacing: 0.0,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        'Last transaction:',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              fontFamily: 'Inter',
-                              letterSpacing: 0.0,
-                            ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        lastTransaction,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: Theme.of(context).colorScheme.secondary,
-                              letterSpacing: 0.0,
-                            ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  btcAmount,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontFamily: 'Inter Tight',
-                        color: Theme.of(context).colorScheme.primary,
-                        letterSpacing: 0.0,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  usdAmount,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        // color: Theme.of(context).colorScheme.secondaryText,
-                        letterSpacing: 0.0,
-                      ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
