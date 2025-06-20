@@ -34,6 +34,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     super.initState();
     _model = TransactionsOverviewModel();
     _filterExpanded = false;
+    context.read<TransactionBloc>().add(LoadTransactions());
   }
 
   @override

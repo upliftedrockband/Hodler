@@ -33,8 +33,7 @@ class HodlerApp extends StatelessWidget {
           create: (context) => getIt<ExchangeBloc>(),
         ),
         BlocProvider(
-          create: (context) =>
-              getIt<TransactionBloc>()..add(LoadTransactions()),
+          create: (context) => getIt<TransactionBloc>(),
         ),
       ],
       child: MaterialApp(
