@@ -22,26 +22,52 @@ public static class WebApplicationBuilderExtensions
                 options.DefaultAuthenticateScheme = IdentityConstants.BearerScheme;
                 options.DefaultChallengeScheme = IdentityConstants.BearerScheme;
             })
-            .AddCookie(IdentityConstants.BearerScheme, options =>
-            {
-                options.Cookie.SameSite = SameSiteMode.None;
-                options.Cookie.HttpOnly = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-                options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
-                options.SlidingExpiration = true;
-            });
+            .AddCookie(
+                IdentityConstants.BearerScheme,
+                options =>
+                {
+                    options.Cookie.SameSite = SameSiteMode.None;
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+                    options.SlidingExpiration = true;
+                });
 
         builder.Services.AddAuthorizationBuilder();
 
         builder.Services.AddCors(options =>
         {
-            options.AddPolicy("AllowAll", policy =>
-            {
-                policy
-                    .AllowAnyHeader()
-                    .AllowAnyMethod()
-                    .AllowCredentials(); // Allow credentials (cookies)
-            });
+            options.AddPolicy(
+                ServiceConstants.CorsPolicyAllowAll,
+                policy =>
+                {
+                    policy
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials(); // Allow credentials (cookies)
+
+                    var env = builder.Services
+                        .BuildServiceProvider()
+                        .GetService<IWebHostEnvironment>();
+
+                    Console.WriteLine(env.EnvironmentName);
+
+                    // For development only
+                    if (env!.IsDevelopment())
+                    {
+                        policy.SetIsOriginAllowed(origin =>
+                            origin.StartsWith("http://localhost:")
+                            || origin.StartsWith("https://localhost:")
+                            || origin.StartsWith("http://127.0.0.1:")
+                            || origin.StartsWith("https://127.0.0.1:")
+                            || origin.StartsWith("http://10.0.2.2:"));
+                    }
+                    else
+                    {
+                        // Production configuration
+                        policy.WithOrigins("cloudhodlerinstance");
+                    }
+                });
         });
 
         builder.Services.AddDbContext<UserDbContext>(options =>
@@ -83,7 +109,7 @@ public static class WebApplicationBuilderExtensions
             .AddSwaggerGen(options =>
             {
                 options.SwaggerDoc(
-                    ServiceConstants.SwaggerDocumentName,
+                    ServiceConstants.ApiVersionShort,
                     new OpenApiInfo
                     {
                         Title = ServiceConstants.Title,

@@ -42,14 +42,6 @@ builder.Services.AddResponseCompression(opts =>
 {
     opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/octet-stream"]);
 });
-builder.Services.AddCors(x => x.AddPolicy(
-        "AllowAll",
-        p => p
-            .AllowAnyOrigin()
-            .AllowAnyMethod()
-            .AllowAnyHeader()
-    )
-);
 
 var app = builder.Build();
 // SignalR
@@ -63,15 +55,15 @@ app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint(
         "/swagger/v1/swagger.json",
-        $"Hodler API {ServiceConstants.SwaggerDocumentName}");
-    c.RoutePrefix = "hodler"; // To serve the Swagger UI at the app's root
+        ServiceConstants.SwaggerDocumentName
+    );
 });
 
 
 app.MapDefaultEndpoints();
 app.MapControllers();
 app.MapIdentityApi<User>();
-app.UseCors("AllowAll");
+app.UseCors(ServiceConstants.CorsPolicyAllowAll);
 app.UseAuthentication();
 app.UseAuthorization();
 // TODO: NEED A RETRY POLICY
