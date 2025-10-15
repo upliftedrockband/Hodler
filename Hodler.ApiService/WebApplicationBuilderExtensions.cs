@@ -28,7 +28,7 @@ public static class WebApplicationBuilderExtensions
                 {
                     options.Cookie.SameSite = SameSiteMode.None;
                     options.Cookie.HttpOnly = true;
-                    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
                     options.SlidingExpiration = true;
                 });
