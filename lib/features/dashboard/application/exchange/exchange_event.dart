@@ -6,22 +6,26 @@ class LoadExchanges extends ExchangeEvent {
   const LoadExchanges();
 }
 
-class AddExchange extends ExchangeEvent {
-  final String exchangeName;
-  final String? apiKey;
+class ConnectExchange extends ExchangeEvent {
+  final int cryptoExchangeId;
+  final String apiKey;
   final String? secret;
-  final bool isApiKeyBased;
 
-  const AddExchange({
-    required this.exchangeName,
-    this.apiKey,
+  const ConnectExchange({
+    required this.cryptoExchangeId,
+    required this.apiKey,
     this.secret,
-    required this.isApiKeyBased,
   });
 }
 
-class RemoveExchange extends ExchangeEvent {
+class DisconnectExchange extends ExchangeEvent {
   final String exchangeId;
 
-  const RemoveExchange(this.exchangeId);
+  const DisconnectExchange(this.exchangeId);
+}
+
+class SyncExchange extends ExchangeEvent {
+  final String exchangeId;
+
+  const SyncExchange(this.exchangeId);
 }
