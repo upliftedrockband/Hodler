@@ -2,13 +2,14 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/dio_exception_extensions.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../environment.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Dio _dio;
-  final PersistCookieJar _cookieJar;
+  final CookieJar? _cookieJar;
 
   AuthBloc(this._dio, this._cookieJar) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
@@ -29,8 +30,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return emit(AuthAuthenticated());
       }
     } on DioException catch (dioError) {
+      print('[Auth] Login failed - DioException: ${dioError.message}');
       emit(AuthError(message: dioError.getDioErrorMessage()));
-    } on Exception {
+    } on Exception catch (e) {
+      print('[Auth] Login failed - Exception: $e');
       emit(AuthError(
           message: 'An unexpected error occurred. Please try again.'));
     }
@@ -86,9 +89,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      await _cookieJar.deleteAll();
+      // Only delete cookies on mobile (web handles cookies automatically)
+      if (!kIsWeb && _cookieJar != null) {
+        await _cookieJar!.deleteAll();
+      } else if (kIsWeb) {
+        try {
+          await _dio.post('${Environment.apiUrl}/logout');
+        } catch (e) {
+          print('[Auth] Logout endpoint error (may not exist): $e');
+        }
+      }
       emit(AuthUnauthenticated());
-    } on Exception {
+    } on Exception catch (e) {
+      print('[Auth] Logout failed: $e');
       emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }
