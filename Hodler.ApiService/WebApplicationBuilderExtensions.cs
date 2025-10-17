@@ -16,6 +16,10 @@ public static class WebApplicationBuilderExtensions
         IConfiguration configuration
     )
     {
+        var env = builder.Services
+            .BuildServiceProvider()
+            .GetService<IWebHostEnvironment>();
+
         builder.Services
             .AddAuthentication(options =>
             {
@@ -28,9 +32,28 @@ public static class WebApplicationBuilderExtensions
                 {
                     options.Cookie.SameSite = SameSiteMode.None;
                     options.Cookie.HttpOnly = true;
-                    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                    options.Cookie.SecurePolicy = env.IsDevelopment()
+                        ? CookieSecurePolicy.SameAsRequest // Allow HTTP in dev
+                        : CookieSecurePolicy.Always; // Require HTTPS in prod
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
                     options.SlidingExpiration = true;
+
+                    options.Events.OnRedirectToLogin = context =>
+                    {
+                        // Return 401 instead of redirecting to login page
+                        context.Response.StatusCode = 401;
+                        return Task.CompletedTask;
+                    };
+
+                    options.Events.OnRedirectToAccessDenied = context =>
+                    {
+                        // Return 403 instead of redirecting to access denied page
+                        context.Response.StatusCode = 403;
+                        return Task.CompletedTask;
+                    };
+
+                    options.Cookie.Name = ".AspNetCore.Identity.Application";
+                    options.Cookie.Path = "/";
                 });
 
         builder.Services.AddAuthorizationBuilder();
@@ -44,15 +67,8 @@ public static class WebApplicationBuilderExtensions
                     policy
                         .AllowAnyMethod()
                         .AllowAnyHeader()
-                        .AllowCredentials(); // Allow credentials (cookies)
+                        .AllowCredentials(); // cookies
 
-                    var env = builder.Services
-                        .BuildServiceProvider()
-                        .GetService<IWebHostEnvironment>();
-
-                    Console.WriteLine(env.EnvironmentName);
-
-                    // For development only
                     if (env!.IsDevelopment())
                     {
                         policy.SetIsOriginAllowed(origin =>

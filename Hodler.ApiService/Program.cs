@@ -59,13 +59,12 @@ app.UseSwaggerUI(c =>
     );
 });
 
-
-app.MapDefaultEndpoints();
-app.MapControllers();
-app.MapIdentityApi<User>();
 app.UseCors(ServiceConstants.CorsPolicyAllowAll);
+app.MapDefaultEndpoints();
+app.MapIdentityApi<User>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapControllers();
 // TODO: NEED A RETRY POLICY
 // app.MapHub<PriceCatalogHub>("/priceCatalog");
 app.Run();
