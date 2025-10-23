@@ -52,7 +52,9 @@ class ExchangeCardView extends StatelessWidget {
         );
       },
       onDismissed: (_) {
-        context.read<ExchangeBloc>().add(DisconnectExchange(exchange.id));
+        context
+            .read<ExchangeBloc>()
+            .add(DisconnectExchange(exchange.cryptoExchangeId));
       },
       child: Container(
         decoration: BoxDecoration(
@@ -132,7 +134,9 @@ class ExchangeCardView extends StatelessWidget {
               // Sync button
               IconButton(
                 onPressed: () {
-                  context.read<ExchangeBloc>().add(SyncExchange(exchange.id));
+                  context
+                      .read<ExchangeBloc>()
+                      .add(SyncExchange(exchange.cryptoExchangeId));
                 },
                 icon: const Icon(Icons.sync),
                 tooltip: 'Sync transactions',

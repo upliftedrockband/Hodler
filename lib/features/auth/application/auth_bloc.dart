@@ -30,10 +30,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return emit(AuthAuthenticated());
       }
     } on DioException catch (dioError) {
-      print('[Auth] Login failed - DioException: ${dioError.message}');
       emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception catch (e) {
-      print('[Auth] Login failed - Exception: $e');
       emit(AuthError(
           message: 'An unexpected error occurred. Please try again.'));
     }
@@ -93,15 +91,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (!kIsWeb && _cookieJar != null) {
         await _cookieJar!.deleteAll();
       } else if (kIsWeb) {
-        try {
-          await _dio.post('${Environment.apiUrl}/logout');
-        } catch (e) {
-          print('[Auth] Logout endpoint error (may not exist): $e');
-        }
+        await _dio.post('${Environment.apiUrl}/logout');
       }
       emit(AuthUnauthenticated());
     } on Exception catch (e) {
-      print('[Auth] Logout failed: $e');
       emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }

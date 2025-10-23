@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/environment.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/exchange_dto.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
 
@@ -9,8 +11,10 @@ import 'exchange_state.dart';
 
 class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   final Dio _dio;
+  final PortfolioBloc _portfolioBloc;
 
-  ExchangeBloc(this._dio) : super(const ExchangeInitial()) {
+  ExchangeBloc(this._dio, this._portfolioBloc)
+      : super(const ExchangeInitial()) {
     on<LoadExchanges>(_onLoadExchanges);
     on<ConnectExchange>(_onConnectExchange);
     on<DisconnectExchange>(_onDisconnectExchange);
@@ -57,11 +61,11 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
 
       // Then sync transactions
       await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/sync/${event.cryptoExchangeId}',
+        '${Environment.apiUrl}/api/Portfolio/sync/${event.cryptoExchangeId.index}',
       );
 
       emit(ExchangeConnected());
-      add(const LoadExchanges());
+      reloadPortfolio();
     } catch (e) {
       emit(ExchangeError('Failed to connect exchange: ${e.toString()}'));
     }
@@ -73,8 +77,9 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   ) async {
     emit(ExchangesLoading());
     try {
+      // todo: implement api to remove saved api keys and exchange
       await _dio.delete(
-        '${Environment.apiUrl}/api/Portfolio/exchange/${event.exchangeId}',
+        '${Environment.apiUrl}/api/Portfolio/exchange/${event.exchangeId.index}',
       );
 
       add(const LoadExchanges());
@@ -91,19 +96,26 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     emit(ExchangeSyncing());
     try {
       await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/sync/${event.exchangeId}',
+        '${Environment.apiUrl}/api/Portfolio/sync/${event.exchangeId.index}',
       );
 
       // Restore the current exchanges list while syncing
       if (currentState is ExchangesLoaded) {
         emit(currentState);
       }
-      add(const LoadExchanges());
+
+      reloadPortfolio();
     } catch (e) {
       if (currentState is ExchangesLoaded) {
         emit(currentState);
       }
       emit(ExchangeError('Failed to sync exchange: ${e.toString()}'));
     }
+  }
+
+  void reloadPortfolio() {
+    add(const LoadExchanges());
+    _portfolioBloc.add(const LoadPortfolioChart());
+    _portfolioBloc.add(const LoadPortfolioSummary());
   }
 }

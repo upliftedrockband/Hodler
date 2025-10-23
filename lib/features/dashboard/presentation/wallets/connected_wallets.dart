@@ -28,17 +28,23 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
           curr is WalletsLoaded ||
           curr is WalletsError,
       builder: (context, state) {
+        const separator = const SizedBox(height: 16);
+        const sectionHeader = const SectionHeader(
+          title: 'Connected Wallets',
+          icon: Icons.wallet,
+        );
+
         if (state is WalletsLoading) {
           return const LoadingIndicator();
         } else if (state is WalletsError) {
           return Column(
             children: [
-              const SectionHeader(
-                  title: 'Connected Wallets', icon: Icons.wallet),
-              const SizedBox(height: 16),
+              sectionHeader,
+              separator,
               Text(state.message, style: TextStyle(color: Colors.red)),
-              const SizedBox(height: 16),
+              separator,
               _buildConnectWalletButton(context),
+              separator,
             ],
           );
         } else if (state is WalletsLoaded) {
@@ -46,18 +52,18 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
           if (wallets.isEmpty) {
             return Column(
               children: [
-                const SectionHeader(
-                    title: 'Connected Wallets', icon: Icons.wallet),
-                const SizedBox(height: 16),
+                sectionHeader,
+                separator,
                 Image.asset('assets/images/empty_wallet.png',
                     width: 120, height: 120),
-                const SizedBox(height: 16),
+                separator,
                 const Text('No wallets connected yet.',
                     style: TextStyle(fontSize: 18)),
                 const SizedBox(height: 8),
                 const Text('Connect your first wallet to get started!'),
-                const SizedBox(height: 16),
+                separator,
                 _buildConnectWalletButton(context),
+                separator,
               ],
             );
           }
@@ -71,7 +77,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                   _buildConnectWalletButton(context),
                 ],
               ),
-              const SizedBox(height: 16),
+              separator,
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

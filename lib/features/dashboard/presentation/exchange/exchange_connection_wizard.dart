@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
 
+import '../../domain/exchange/crypto_exchange_names.dart';
+
 class ExchangeConnectionWizard extends StatefulWidget {
-  final Function(int exchangeType, String apiKey, String? secret) onConnect;
+  final Function(CryptoExchangeId exchangeType, String apiKey, String? secret)
+      onConnect;
 
   const ExchangeConnectionWizard({
     super.key,
@@ -16,7 +19,7 @@ class ExchangeConnectionWizard extends StatefulWidget {
 
 class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   int _currentStep = 0;
-  int? _selectedExchangeId;
+  CryptoExchangeId? _selectedExchangeId;
   final _apiKeyController = TextEditingController();
   final _secretController = TextEditingController();
   final _formKey = GlobalKey<FormState>();

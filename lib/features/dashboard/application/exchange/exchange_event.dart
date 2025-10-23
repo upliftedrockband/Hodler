@@ -1,3 +1,5 @@
+import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+
 abstract class ExchangeEvent {
   const ExchangeEvent();
 }
@@ -7,7 +9,7 @@ class LoadExchanges extends ExchangeEvent {
 }
 
 class ConnectExchange extends ExchangeEvent {
-  final int cryptoExchangeId;
+  final CryptoExchangeId cryptoExchangeId;
   final String apiKey;
   final String? secret;
 
@@ -19,13 +21,13 @@ class ConnectExchange extends ExchangeEvent {
 }
 
 class DisconnectExchange extends ExchangeEvent {
-  final String exchangeId;
+  final CryptoExchangeId exchangeId;
 
   const DisconnectExchange(this.exchangeId);
 }
 
 class SyncExchange extends ExchangeEvent {
-  final String exchangeId;
+  final CryptoExchangeId exchangeId;
 
   const SyncExchange(this.exchangeId);
 }

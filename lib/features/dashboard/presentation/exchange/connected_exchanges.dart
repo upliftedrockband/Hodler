@@ -22,6 +22,27 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
 
   @override
   Widget build(BuildContext context) {
+    final emptyExchangesView = Column(
+      children: [
+        const SectionHeader(
+            title: 'Connected Exchanges', icon: Icons.swap_horiz),
+        const SizedBox(height: 16),
+        Icon(Icons.account_balance,
+            size: 80, color: Theme.of(context).colorScheme.tertiary),
+        const SizedBox(height: 16),
+        const Text('No exchanges connected yet.',
+            style: TextStyle(fontSize: 18)),
+        const SizedBox(height: 8),
+        const Text(
+          'Connect an exchange to automatically sync your transactions!',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: Colors.grey),
+        ),
+        const SizedBox(height: 16),
+        _buildConnectExchangeButton(context),
+      ],
+    );
+
     return BlocConsumer<ExchangeBloc, ExchangeState>(
       listener: (context, state) {
         if (state is ExchangeError) {
@@ -40,40 +61,10 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
       builder: (context, state) {
         if (state is ExchangesLoading) {
           return const LoadingIndicator();
-        } else if (state is ExchangeError && state is! ExchangesLoaded) {
-          return Column(
-            children: [
-              const SectionHeader(
-                  title: 'Connected Exchanges', icon: Icons.swap_horiz),
-              const SizedBox(height: 16),
-              Text(state.message, style: const TextStyle(color: Colors.red)),
-              const SizedBox(height: 16),
-              _buildConnectExchangeButton(context),
-            ],
-          );
         } else if (state is ExchangesLoaded) {
           final exchanges = state.exchanges;
           if (exchanges.isEmpty) {
-            return Column(
-              children: [
-                const SectionHeader(
-                    title: 'Connected Exchanges', icon: Icons.swap_horiz),
-                const SizedBox(height: 16),
-                Icon(Icons.account_balance,
-                    size: 80, color: Theme.of(context).colorScheme.tertiary),
-                const SizedBox(height: 16),
-                const Text('No exchanges connected yet.',
-                    style: TextStyle(fontSize: 18)),
-                const SizedBox(height: 8),
-                const Text(
-                  'Connect an exchange to automatically sync your transactions!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
-                const SizedBox(height: 16),
-                _buildConnectExchangeButton(context),
-              ],
-            );
+            return emptyExchangesView;
           }
           return Column(
             children: [
