@@ -1,3 +1,4 @@
+using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.Transactions;
@@ -10,6 +11,7 @@ namespace Hodler.Application.Portfolios.Services.SyncWithExchange;
 
 public class KrakenPortfolioSyncService : IPortfolioSyncService
 {
+    private const CryptoExchangeName ExchangeName = CryptoExchangeName.Kraken;
     private readonly IKrakenApiClient _krakenApiClient;
     private readonly IPortfolioQueryService _portfolioQueryService;
     private readonly IPortfolioRepository _portfolioRepository;
@@ -31,17 +33,24 @@ public class KrakenPortfolioSyncService : IPortfolioSyncService
     )
     {
         var transactionInfos = await _krakenApiClient.GetTransactionsAsync(userId, cancellationToken);
+        var portfolio = await _portfolioQueryService.FindPortfolioAsync(userId, cancellationToken);
 
-        var portfolio = await _portfolioQueryService.FindOrCreatePortfolioAsync(userId, cancellationToken);
+        if (portfolio == null)
+        {
+            throw new InvalidOperationException("No portfolio found");
+        }
 
-        var transactions = transactionInfos
-            .Select(info => (portfolio.Id, info).Adapt<Transaction>());
+        if (!portfolio.IsConnectedExchangesConnected(ExchangeName))
+        {
+            portfolio = portfolio.ConnectExchange(ExchangeName);
+        }
 
-        var syncResult = portfolio.SyncTransactions(transactions);
+        var transactions = transactionInfos.Select(info => (portfolio.Id, info).Adapt<Transaction>());
+        var syncResult = portfolio.SyncTransactions(transactions, ExchangeName);
 
         if (syncResult.Changed)
         {
-            await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
+            await _portfolioRepository.StoreAsync(syncResult.CurrentState, cancellationToken);
         }
 
         return syncResult.CurrentState;

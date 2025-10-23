@@ -64,7 +64,8 @@ public class BitPandaSpotApiClient : IBitPandaSpotApiClient
 
         if (userApiKey is null)
             throw DomainException.CreateFrom(
-                new NoApiKeyProvidedFailure(CryptoExchangeName.BitPanda.GetDescription()));
+                new NoApiKeyProvidedFailure(CryptoExchangeName.BitPanda.GetDescription())
+            );
 
         _httpClient.DefaultRequestHeaders.Add(ApiKeyHeaderName, userApiKey.Value);
         var tradesClient = new TradesClient(_httpClient);

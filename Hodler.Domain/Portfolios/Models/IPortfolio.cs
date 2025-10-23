@@ -1,5 +1,7 @@
 using Hodler.Domain.BitcoinPrices.Ports;
+using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Aggregate;
@@ -16,8 +18,9 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
     UserId UserId { get; }
     IManualTransactions ManualTransactions { get; }
     IBitcoinWallets BitcoinWallets { get; }
+    IConnectedExchanges ConnectedExchanges { get; }
 
-    SyncResult<IPortfolio> SyncTransactions(IEnumerable<Transaction> transactions);
+    SyncResult<IPortfolio> SyncTransactions(IEnumerable<Transaction> transactions, CryptoExchangeName exchangeName);
 
     Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -70,4 +73,7 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default
     );
+
+    bool IsConnectedExchangesConnected(CryptoExchangeName exchangeName);
+    IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
 }
