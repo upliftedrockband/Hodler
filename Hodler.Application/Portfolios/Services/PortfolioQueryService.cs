@@ -1,6 +1,7 @@
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Users.Models;
@@ -38,6 +39,7 @@ internal class PortfolioQueryService : IPortfolioQueryService
         ArgumentNullException.ThrowIfNull(userId);
 
         var portfolio = await FindOrCreatePortfolioAsync(userId, cancellationToken);
+
         var userSettings = await _userSettingsService.GetUserSettingsAsync(userId, cancellationToken);
 
         var summary = await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, userSettings.DisplayCurrency, cancellationToken);
@@ -52,7 +54,13 @@ internal class PortfolioQueryService : IPortfolioQueryService
     {
         ArgumentNullException.ThrowIfNull(userId);
 
-        var portfolio = await FindOrCreatePortfolioAsync(userId, cancellationToken);
+        var portfolio = await FindPortfolioAsync(userId, cancellationToken);
+
+        if (portfolio == null)
+        {
+            throw new InvalidOperationException("No portfolio found");
+        }
+
         var userSettings = await _userSettingsService.GetUserSettingsAsync(userId, cancellationToken);
 
         var chart = await portfolio
@@ -63,7 +71,7 @@ internal class PortfolioQueryService : IPortfolioQueryService
                 cancellationToken
             );
 
-        var portfolioValue = await portfolio
+        var portfolioSummaryInfo = await portfolio
             .GetSummaryReportAsync(
                 _currentBitcoinPriceProvider,
                 userSettings.DisplayCurrency,
@@ -72,8 +80,8 @@ internal class PortfolioQueryService : IPortfolioQueryService
 
         var chartInfo = new PortfolioValueChartInfo(
             chart,
-            portfolioValue.PortfolioValue,
-            portfolioValue.FiatReturnOnInvestmentPercentage
+            portfolioSummaryInfo.PortfolioValue,
+            portfolioSummaryInfo.FiatReturnOnInvestmentPercentage
         );
 
         return chartInfo;
@@ -114,5 +122,16 @@ internal class PortfolioQueryService : IPortfolioQueryService
 
         var portfolio = await _portfolioRepository.FindByAsync(userId, cancellationToken);
         return portfolio?.BitcoinWallets ?? new BitcoinWallets([]);
+    }
+
+    public async Task<IReadOnlyCollection<IConnectedExchange>> RetrieveConnectedExchangesAsync(
+        UserId userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(userId);
+
+        var portfolio = await _portfolioRepository.FindByAsync(userId, cancellationToken);
+        return portfolio?.ConnectedExchanges ?? new ConnectedExchanges([]);
     }
 }

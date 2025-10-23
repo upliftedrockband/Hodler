@@ -2,10 +2,12 @@ using Hodler.Application.Portfolios.Commands.AddTransaction;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
 using Hodler.Application.Portfolios.Commands.SyncWithExchange;
+using Hodler.Application.Portfolios.Queries.ConnectedExchanges;
 using Hodler.Application.Portfolios.Queries.PortfolioInfo;
 using Hodler.Application.Portfolios.Queries.PortfolioSummary;
 using Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 using Hodler.Contracts.Portfolios.AddTransaction;
+using Hodler.Contracts.Portfolios.ConnectedExchanges;
 using Hodler.Contracts.Portfolios.ModifyTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Portfolios.PortfolioValueChart;
@@ -195,6 +197,26 @@ public class PortfolioController(IMediator mediator) : ApiController
         return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
     }
 
+
+    /// <summary>
+    /// Retrieves a list of connected exchanges for the authenticated user's portfolio.
+    /// </summary>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> containing a list of connected exchanges encapsulated in <see cref="ExchangeDto"/> objects.
+    /// </returns>
+    [HttpGet("connectedExchanges")]
+    [ProducesResponseType(typeof(List<ExchangeDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetConnectedExchangesAsync(CancellationToken cancellationToken)
+    {
+        var request = new ConnectedExchangesQuery(UserId);
+        var response = await mediator.Send(request, cancellationToken);
+        var dtos = response.Select(x => x.Adapt<ExchangeDto>()).ToList();
+
+        return Ok(dtos);
+    }
 
     [HttpPost("sync/{exchangeNamesName}")]
     [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]

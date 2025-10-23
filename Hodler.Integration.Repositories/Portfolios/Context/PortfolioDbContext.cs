@@ -9,6 +9,7 @@ public class PortfolioDbContext(DbContextOptions options) : DbContext(options)
     public DbSet<ManualTransaction> Transactions => Set<ManualTransaction>();
     public DbSet<BitcoinWallet> BitcoinWallets => Set<BitcoinWallet>();
     public DbSet<BlockchainTransaction> BlockchainTransactions => Set<BlockchainTransaction>();
+    public DbSet<ConnectedExchange> ConnectedExchanges => Set<ConnectedExchange>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,5 +19,6 @@ public class PortfolioDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.ApplyConfiguration(new ManualTransactionConfiguration());
         modelBuilder.ApplyConfiguration(new BitcoinWalletConfiguration());
         modelBuilder.ApplyConfiguration(new BlockchainTransactionConfiguration());
+        modelBuilder.ApplyConfiguration(new ConnectedExchangeConfiguration());
     }
 }

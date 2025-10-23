@@ -2,9 +2,9 @@ namespace Hodler.Integration.Repositories.Users.Entities;
 
 public class ApiKey : Entity
 {
-    public Guid ApiKeyId { get; init; }
-    public string UserId { get; init; }
-    public string ApiKeyName { get; init; }
-    public string Value { get; init; }
-    public string? Secret { get; init; }
+    public Guid ApiKeyId { get; set; }
+    public string UserId { get; set; }
+    public string ApiKeyName { get; set; }
+    public string Value { get; set; }
+    public string? Secret { get; set; }
 }

@@ -24,13 +24,14 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         var changed = false;
         newTransactions = newTransactions
             .OrderBy(x => x.Timestamp)
+            .Where(transaction => !AlreadyExists(transaction))
             .ToList();
 
         var currentTransactions = Items
             .OrderBy(x => x.Timestamp)
             .ToList();
 
-        foreach (var transaction in newTransactions.Where(transaction => !AlreadyExists(transaction)))
+        foreach (var transaction in newTransactions)
         {
             currentTransactions.Add(transaction);
             changed = true;
@@ -98,11 +99,10 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
     public bool AlreadyExists(Transaction newTransaction) =>
         Items.Any(x => x.Timestamp == newTransaction.Timestamp
-                       && x.FiatAmount == newTransaction.FiatAmount
-                       && x.BtcAmount == newTransaction.BtcAmount
+                       && x.FiatAmount.Equals(newTransaction.FiatAmount)
+                       && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
                        && x.Type == newTransaction.Type
                        && x.TransactionSource == newTransaction.TransactionSource
-                       && x.TransactionFee == newTransaction.TransactionFee
         );
 
     private static IList<Transaction> EnsureIsValid(IEnumerable<Transaction> transactions)

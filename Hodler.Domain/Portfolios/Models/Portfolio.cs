@@ -2,8 +2,10 @@ using Corz.Extensions.DateTime;
 using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
+using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Aggregate;
@@ -21,7 +23,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         PortfolioId portfolioId,
         IManualTransactions manualTransactions,
         UserId userId,
-        IBitcoinWallets? bitcoinWallets = null
+        IBitcoinWallets? bitcoinWallets = null,
+        IConnectedExchanges? connectedExchanges = null
     )
     {
         ArgumentNullException.ThrowIfNull(manualTransactions);
@@ -29,6 +32,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         ManualTransactions = manualTransactions;
         BitcoinWallets = bitcoinWallets ?? new BitcoinWallets.BitcoinWallets([]);
+        ConnectedExchanges = connectedExchanges ?? new ConnectedExchanges.ConnectedExchanges([]);
         UserId = userId;
         Id = portfolioId;
     }
@@ -37,16 +41,24 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     public UserId UserId { get; }
     public IManualTransactions ManualTransactions { get; private set; }
     public IBitcoinWallets BitcoinWallets { get; private set; }
+    public IConnectedExchanges ConnectedExchanges { get; private set; }
 
-
-    public SyncResult<IPortfolio> SyncTransactions(IEnumerable<Transaction> transactions)
+    public SyncResult<IPortfolio> SyncTransactions(IEnumerable<Transaction> transactions, CryptoExchangeName exchangeName)
     {
         ArgumentNullException.ThrowIfNull(transactions);
 
+        if (!ConnectedExchanges.IsConnected(exchangeName))
+        {
+            ConnectedExchanges = ConnectedExchanges.ConnectExchange(Id, exchangeName);
+        }
+
         var syncResult = ManualTransactions.Sync(transactions.ToList());
 
-        if (syncResult.Changed)
-            ManualTransactions = syncResult.CurrentState;
+        if (!syncResult.Changed)
+            return new SyncResult<IPortfolio>(syncResult.Changed, this);
+
+        ManualTransactions = syncResult.CurrentState;
+        ConnectedExchanges = ConnectedExchanges.UpdateLastSynced(exchangeName, DateTimeOffset.UtcNow);
 
         return new SyncResult<IPortfolio>(syncResult.Changed, this);
     }
@@ -249,6 +261,17 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             return new SyncResult<IPortfolio>(false, this);
         }
     }
+
+    public bool IsConnectedExchangesConnected(CryptoExchangeName exchangeName) => ConnectedExchanges.IsConnected(exchangeName);
+
+    public IPortfolio ConnectExchange(CryptoExchangeName exchangeName) =>
+        new Portfolio(
+            Id,
+            ManualTransactions,
+            UserId,
+            BitcoinWallets,
+            ConnectedExchanges.ConnectExchange(Id, exchangeName)
+        );
 
     private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)
     {
