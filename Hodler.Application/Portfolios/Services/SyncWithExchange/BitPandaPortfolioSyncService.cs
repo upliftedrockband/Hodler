@@ -37,7 +37,7 @@ public class BitPandaPortfolioSyncService : IPortfolioSyncService
 
         if (portfolio == null)
         {
-            throw new InvalidOperationException("No portfolio found");
+            throw new InvalidOperationException($"No portfolio found for user {userId}");
         }
 
         if (!portfolio.IsConnectedExchangesConnected(ExchangeName))
