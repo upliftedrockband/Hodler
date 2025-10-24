@@ -219,14 +219,14 @@ public class PortfolioController(IMediator mediator) : ApiController
         return Ok(dtos);
     }
 
-    [HttpPost("sync/{exchangeNamesName}")]
+    [HttpPost("sync/{exchangeName}")]
     [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SyncWithExchangeAsync(
-        CryptoExchangeNames exchangeNamesName,
+        Contracts.Shared.CryptoExchangeName exchangeName,
         CancellationToken cancellationToken
     )
     {
-        var request = new SyncWithExchangeCommand(UserId, (CryptoExchangeName)exchangeNamesName);
+        var request = new SyncWithExchangeCommand(UserId, (Domain.CryptoExchanges.Models.CryptoExchangeName)exchangeName);
         var result = await mediator.Send(request, cancellationToken);
         var dto = result.Adapt<PortfolioTransactionsDto>();
 
@@ -250,11 +250,11 @@ public class PortfolioController(IMediator mediator) : ApiController
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DisconnectExchangeAsync(
-        [FromRoute] CryptoExchangeNames exchangeName,
+        [FromRoute] Contracts.Shared.CryptoExchangeName exchangeName,
         CancellationToken cancellationToken
     )
     {
-        var command = new DisconnectExchangeCommand(UserId, (CryptoExchangeName)exchangeName);
+        var command = new DisconnectExchangeCommand(UserId, (Domain.CryptoExchanges.Models.CryptoExchangeName)exchangeName);
         var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
