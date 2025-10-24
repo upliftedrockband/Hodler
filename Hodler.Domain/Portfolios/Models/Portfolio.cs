@@ -110,7 +110,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         DateTimeOffset timestamp,
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
-        ITransactionSource? newSource,
+        ITransactionSource newSource,
         CancellationToken cancellationToken = default
     )
     {
@@ -252,11 +252,17 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         try
         {
-            BitcoinWallets = await BitcoinWallets.SyncWalletAsync(walletId, blockchainService, cancellationToken);
+            var syncResult = await BitcoinWallets.SyncWalletAsync(walletId, blockchainService, cancellationToken);
 
+            if (!syncResult.Changed)
+            {
+                return new SyncResult<IPortfolio>(false, this);
+            }
+
+            BitcoinWallets = syncResult.CurrentState;
             return new SyncResult<IPortfolio>(true, this);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return new SyncResult<IPortfolio>(false, this);
         }

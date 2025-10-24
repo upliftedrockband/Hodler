@@ -71,7 +71,7 @@ public class BitPandaSpotApiClient : IBitPandaSpotApiClient
         var tradesClient = new TradesClient(_httpClient);
         var tradeResult = await tradesClient.GetAsync(page_size: 100, cancellationToken: cancellationToken);
 
-        CacheTradesAsync(tradeResult, userId, cancellationToken);
+        await CacheTradesAsync(tradeResult, userId, cancellationToken);
         return RetrieveBitcoinTrades(tradeResult);
     }
 

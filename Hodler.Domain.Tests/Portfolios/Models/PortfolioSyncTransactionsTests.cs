@@ -21,7 +21,7 @@ public class PortfolioSyncTransactionsTests
         var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
 
         // Act
-        var result = portfolio.SyncTransactions(new[] { transaction1, transaction2 }, CryptoExchangeName.BitPanda);
+        var result = portfolio.SyncTransactions([transaction1, transaction2], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result.Changed);
@@ -34,10 +34,10 @@ public class PortfolioSyncTransactionsTests
     {
         // Arrange
         var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var portfolio = CreatePortfolio(new[] { transaction1 });
+        var portfolio = CreatePortfolio([transaction1]);
 
         // Act
-        var result = portfolio.SyncTransactions(new[] { transaction1 }, CryptoExchangeName.BitPanda);
+        var result = portfolio.SyncTransactions([transaction1], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result.Changed);
@@ -103,7 +103,7 @@ public class PortfolioSyncTransactionsTests
         var portfolio = CreatePortfolio();
 
         // Act
-        var result = portfolio.SyncTransactions(Array.Empty<Transaction>(), CryptoExchangeName.BitPanda);
+        var result = portfolio.SyncTransactions([], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result.Changed);
@@ -118,10 +118,10 @@ public class PortfolioSyncTransactionsTests
         var portfolio = CreatePortfolio();
 
         // Act - First sync with empty list
-        var result1 = portfolio.SyncTransactions(Array.Empty<Transaction>(), CryptoExchangeName.BitPanda);
+        var result1 = portfolio.SyncTransactions([], CryptoExchangeName.BitPanda);
 
         // Act - Second sync with empty list
-        var result2 = result1.CurrentState.SyncTransactions(Array.Empty<Transaction>(), CryptoExchangeName.BitPanda);
+        var result2 = result1.CurrentState.SyncTransactions([], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result1.Changed);
@@ -139,11 +139,11 @@ public class PortfolioSyncTransactionsTests
         var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
         var transaction3 = CreateTransaction(3000m, 1.5m, _timestamp.AddDays(2));
 
-        var portfolio = CreatePortfolio(new[] { transaction1 });
+        var portfolio = CreatePortfolio([transaction1]);
 
         // Act
         var result = portfolio.SyncTransactions(
-            new[] { transaction1, transaction2, transaction3 },
+            [transaction1, transaction2, transaction3],
             CryptoExchangeName.BitPanda
         );
 
@@ -161,8 +161,8 @@ public class PortfolioSyncTransactionsTests
         var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
 
         // Act
-        var result1 = portfolio.SyncTransactions(new[] { transaction1 }, CryptoExchangeName.BitPanda);
-        var result2 = result1.CurrentState.SyncTransactions(new[] { transaction2 }, CryptoExchangeName.Kraken);
+        var result1 = portfolio.SyncTransactions([transaction1], CryptoExchangeName.BitPanda);
+        var result2 = result1.CurrentState.SyncTransactions([transaction2], CryptoExchangeName.Kraken);
 
         // Assert
         Assert.True(result1.Changed);
@@ -181,8 +181,8 @@ public class PortfolioSyncTransactionsTests
         var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
 
         // Act
-        var result1 = portfolio.SyncTransactions(new[] { transaction1 }, CryptoExchangeName.BitPanda);
-        var result2 = result1.CurrentState.SyncTransactions(new[] { transaction2 }, CryptoExchangeName.BitPanda);
+        var result1 = portfolio.SyncTransactions([transaction1], CryptoExchangeName.BitPanda);
+        var result2 = result1.CurrentState.SyncTransactions([transaction2], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result1.Changed);
@@ -199,7 +199,7 @@ public class PortfolioSyncTransactionsTests
         var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
         var transaction3 = CreateTransaction(3000m, 1.5m, _timestamp.AddDays(2));
 
-        var portfolio = CreatePortfolio(new[] { transaction1 });
+        var portfolio = CreatePortfolio([transaction1]);
         var allTransactions = new[] { transaction1, transaction2, transaction3 };
 
         // Act - First sync with all transactions
@@ -237,10 +237,10 @@ public class PortfolioSyncTransactionsTests
     {
         // Arrange
         var transaction = CreateTransaction(1000m, 0.5m, _timestamp);
-        var portfolio = CreatePortfolio(new[] { transaction });
+        var portfolio = CreatePortfolio([transaction]);
 
         // Act
-        var result = portfolio.SyncTransactions(new[] { transaction }, CryptoExchangeName.BitPanda);
+        var result = portfolio.SyncTransactions([transaction], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result.Changed);
@@ -254,7 +254,7 @@ public class PortfolioSyncTransactionsTests
         var transaction = CreateTransaction(1000m, 0.5m, _timestamp);
 
         // Act
-        var result = portfolio.SyncTransactions(new[] { transaction }, CryptoExchangeName.BitPanda);
+        var result = portfolio.SyncTransactions([transaction], CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result.Changed);
@@ -271,13 +271,13 @@ public class PortfolioSyncTransactionsTests
 
         // Act - First sync with one order
         var result1 = portfolio.SyncTransactions(
-            new[] { transaction1, transaction2, transaction3 },
+            [transaction1, transaction2, transaction3],
             CryptoExchangeName.BitPanda
         );
 
         // Act - Second sync with different order (should detect duplicates)
         var result2 = result1.CurrentState.SyncTransactions(
-            new[] { transaction3, transaction1, transaction2 },
+            [transaction3, transaction1, transaction2],
             CryptoExchangeName.BitPanda
         );
 
@@ -289,7 +289,7 @@ public class PortfolioSyncTransactionsTests
 
     private Portfolio CreatePortfolio(IEnumerable<Transaction>? initialTransactions = null)
     {
-        var transactions = initialTransactions ?? Array.Empty<Transaction>();
+        var transactions = initialTransactions ?? [];
         return new Portfolio(
             _portfolioId,
             new ManualTransactions(transactions),
@@ -316,7 +316,7 @@ public class PortfolioSyncTransactionsTests
             BtcAmount: new BitcoinAmount(btcAmount),
             Timestamp: timestamp,
             MarketPrice: new FiatAmount(marketPrice, currency),
-            TransactionSource: null,
+            TransactionSource: TransactionSource.FromExchange(CryptoExchangeName.BitPanda),
             TransactionFee: null
         );
     }
