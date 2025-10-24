@@ -1,4 +1,5 @@
 using Hodler.Application.Portfolios.Commands.AddTransaction;
+using Hodler.Application.Portfolios.Commands.DisconnectExchange;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
 using Hodler.Application.Portfolios.Commands.SyncWithExchange;
@@ -230,5 +231,32 @@ public class PortfolioController(IMediator mediator) : ApiController
         var dto = result.Adapt<PortfolioTransactionsDto>();
 
         return Ok(dto);
+    }
+
+    /// <summary>
+    /// Disconnects a crypto exchange from the user's portfolio.
+    /// </summary>
+    /// <param name="exchangeName">
+    /// The name of the crypto exchange to disconnect from the portfolio.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> indicating the result of the operation. Returns No Content (204) on success
+    /// or Bad Request (400) if the operation fails.
+    /// </returns>
+    [HttpDelete("exchange/{exchangeName}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DisconnectExchangeAsync(
+        [FromRoute] CryptoExchangeNames exchangeName,
+        CancellationToken cancellationToken
+    )
+    {
+        var command = new DisconnectExchangeCommand(UserId, (CryptoExchangeName)exchangeName);
+        var result = await mediator.Send(command, cancellationToken);
+
+        return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
     }
 }

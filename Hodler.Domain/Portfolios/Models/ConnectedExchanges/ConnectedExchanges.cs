@@ -22,6 +22,18 @@ public class ConnectedExchanges : ReadOnlyCollection<IConnectedExchange>, IConne
         return new ConnectedExchanges(updatedExchanges);
     }
 
+    public IConnectedExchanges DisconnectExchange(CryptoExchangeName exchangeName)
+    {
+        if (!IsConnected(exchangeName))
+            return this;
+
+        var updatedExchanges = Items
+            .Where(e => e.ExchangeName != exchangeName)
+            .ToList();
+
+        return new ConnectedExchanges(updatedExchanges);
+    }
+
     public IConnectedExchanges UpdateLastSynced(CryptoExchangeName exchangeName, DateTimeOffset syncedAt)
     {
         var exchange = FindByExchangeName(exchangeName);

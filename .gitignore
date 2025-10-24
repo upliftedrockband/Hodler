@@ -29,4 +29,7 @@
 /Hodler.Contracts/bin/*
 /Hodler.Contracts/obj/*
 
+/Hodler.Domain.Tests/bin/*
+/Hodler.Domain.Tests/obj/*
+
 obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets

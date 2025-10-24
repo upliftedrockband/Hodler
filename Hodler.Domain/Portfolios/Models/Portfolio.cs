@@ -279,6 +279,18 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             ConnectedExchanges.ConnectExchange(Id, exchangeName)
         );
 
+    public IResult DisconnectExchange(CryptoExchangeName exchangeName)
+    {
+        ArgumentNullException.ThrowIfNull(exchangeName);
+
+        if (!ConnectedExchanges.IsConnected(exchangeName))
+            return new FailureResult(new ExchangeIsNotConnectedFailure(exchangeName));
+
+        ConnectedExchanges = ConnectedExchanges.DisconnectExchange(exchangeName);
+
+        return new SuccessResult();
+    }
+
     private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)
     {
         var transactionsTillDate = ManualTransactions
