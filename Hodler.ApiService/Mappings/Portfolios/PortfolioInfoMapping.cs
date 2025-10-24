@@ -49,7 +49,7 @@ public class PortfolioInfoMapping : IRegister
                         : new BitcoinWalletId(Guid.Parse(src.Identifier)), src.Name)
                     : TransactionSource.FromExchange(string.IsNullOrWhiteSpace(src.Identifier)
                         ? null
-                        : (Domain.CryptoExchanges.Models.CryptoExchangeName)int.Parse(src.Identifier), src.Name)
+                        : (CryptoExchangeName)int.Parse(src.Identifier), src.Name)
             );
     }
 }

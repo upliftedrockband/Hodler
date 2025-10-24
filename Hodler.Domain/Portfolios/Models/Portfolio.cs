@@ -277,25 +277,22 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false)
     {
-        ArgumentNullException.ThrowIfNull(exchangeName);
-
         if (ConnectedExchanges.IsConnected(exchangeName))
         {
             ConnectedExchanges = ConnectedExchanges.DisconnectExchange(exchangeName);
         }
 
-        if (removeTransactions)
-        {
-            var transactionIdsToRemove = ManualTransactions
-                .Where(t => t.TransactionSource.Type == TransactionSourceType.CryptoExchange 
-                            && t.TransactionSource.Identifier == $"{(int)exchangeName}")
-                .Select(t => t.Id)
-                .ToList();
+        if (!removeTransactions)
+            return new SuccessResult();
 
-            if (transactionIdsToRemove.Count > 0)
-            {
-                ManualTransactions = ManualTransactions.Remove(transactionIdsToRemove);
-            }
+        var transactionIdsToRemove = ManualTransactions
+            .Where(t => t.TransactionSource.Is(exchangeName))
+            .Select(t => t.Id)
+            .ToList();
+
+        if (transactionIdsToRemove.Count > 0)
+        {
+            ManualTransactions = ManualTransactions.Remove(transactionIdsToRemove);
         }
 
         return new SuccessResult();

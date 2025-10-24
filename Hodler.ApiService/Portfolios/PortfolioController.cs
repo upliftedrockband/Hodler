@@ -252,7 +252,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DisconnectExchangeAsync(
-        [FromRoute] Domain.CryptoExchanges.Models.CryptoExchangeName exchangeName,
+        [FromRoute] CryptoExchangeName exchangeName,
         [FromQuery] bool removeTransactions = false,
         CancellationToken cancellationToken = default
     )
