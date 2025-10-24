@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Hodler.Domain.Portfolios.Services;
+using Hodler.Domain.Shared.Models;
 using ZLinq;
 
 namespace Hodler.Domain.Portfolios.Models.BitcoinWallets;
@@ -48,7 +49,7 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
                 .ToList()
         );
 
-    public async Task<IBitcoinWallets> SyncWalletAsync(
+    public async Task<SyncResult<IBitcoinWallets>> SyncWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default
@@ -60,22 +61,24 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
         var wallet = FindById(walletId);
 
         if (wallet == null)
-            return this;
+            return new SyncResult<IBitcoinWallets>(false, this);
 
         try
         {
             var updatedWallet = await wallet.SyncAsync(blockchainService, cancellationToken);
 
-            return new BitcoinWallets(this
+            var syncedWallet = new BitcoinWallets(this
                 .AsValueEnumerable()
                 .Where(x => x.Id.Value != walletId.Value)
                 .Append(updatedWallet)
                 .ToList()
             );
+
+            return new SyncResult<IBitcoinWallets>(true, syncedWallet);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return this;
+            return new SyncResult<IBitcoinWallets>(false, this);
         }
 
     }

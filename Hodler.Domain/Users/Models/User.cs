@@ -17,12 +17,12 @@ public class User : AggregateRoot<User>, IUser
 
         Id = userId;
         UserSettings = userSettings ?? new UserSettings(Guid.NewGuid(), userId);
-        ApiKeys = apiKeys;
+        ApiKeys = apiKeys ?? [];
     }
 
     public UserId Id { get; }
     public UserSettings UserSettings { get; private set; }
-    public IReadOnlyCollection<ApiKey>? ApiKeys { get; private set; }
+    public IReadOnlyCollection<ApiKey> ApiKeys { get; private set; }
 
     public bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret)
     {

@@ -193,6 +193,9 @@ internal class PortfolioRepository : IPortfolioRepository
 
             if (existingEntity is not null && existingEntity != newEntity)
             {
+                newEntity.TransactionId = existingEntity.TransactionId;
+                newEntity.CreatedAt = existingEntity.CreatedAt;
+                newEntity.CreatedBy = existingEntity.CreatedBy;
                 newEntity.UpdatedAt = changeTimeStamp;
                 newEntity.UpdatedBy = entityChanger;
                 _context.Entry(existingEntity).CurrentValues.SetValues(newEntity);
@@ -287,14 +290,12 @@ internal class PortfolioRepository : IPortfolioRepository
             await _context.AddRangeAsync(toAdd, cancellationToken);
     }
 
-    private IQueryable<Portfolio> IncludeAggregate()
-    {
-        return _context.Portfolios
+    private IQueryable<Portfolio> IncludeAggregate() =>
+        _context.Portfolios
             .AsNoTracking()
             .AsSplitQuery()
             .Include(x => x.ManualTransactions)
             .Include(x => x.BitcoinWallets)
             .ThenInclude(x => x.BlockchainTransactions)
             .Include(x => x.ConnectedExchanges);
-    }
 }

@@ -32,7 +32,7 @@ public static class WebApplicationBuilderExtensions
                 {
                     options.Cookie.SameSite = SameSiteMode.None;
                     options.Cookie.HttpOnly = true;
-                    options.Cookie.SecurePolicy = env.IsDevelopment()
+                    options.Cookie.SecurePolicy = env!.IsDevelopment()
                         ? CookieSecurePolicy.SameAsRequest // Allow HTTP in dev
                         : CookieSecurePolicy.Always; // Require HTTPS in prod
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);

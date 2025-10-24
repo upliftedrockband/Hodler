@@ -102,7 +102,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
                        && x.FiatAmount.Equals(newTransaction.FiatAmount)
                        && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
                        && x.Type == newTransaction.Type
-                       && x.TransactionSource == newTransaction.TransactionSource
+                       && x.TransactionSource.Equals(newTransaction.TransactionSource)
         );
 
     private static IList<Transaction> EnsureIsValid(IEnumerable<Transaction> transactions)
