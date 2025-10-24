@@ -11,12 +11,12 @@ using Hodler.Contracts.Portfolios.ConnectedExchanges;
 using Hodler.Contracts.Portfolios.ModifyTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Portfolios.PortfolioValueChart;
+using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using CryptoExchangeName = Hodler.Contracts.Shared.CryptoExchangeName;
 
 namespace Hodler.ApiService.Portfolios;
 
@@ -224,7 +224,7 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
-        var request = new SyncWithExchangeCommand(UserId, (Domain.CryptoExchanges.Models.CryptoExchangeName)exchangeName);
+        var request = new SyncWithExchangeCommand(UserId, exchangeName);
         var result = await mediator.Send(request, cancellationToken);
         var dto = result.Adapt<PortfolioTransactionsDto>();
 
