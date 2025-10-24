@@ -23,6 +23,10 @@ public record TransactionSource : ITransactionSource
     public string? Identifier { get; }
     public string? Name { get; }
 
+    public bool Is(CryptoExchangeName exchangeName) =>
+        Type == TransactionSourceType.CryptoExchange
+        && Identifier == $"{(int)exchangeName}";
+
 
     public static TransactionSource FromWallet(BitcoinWalletId? walletId, string? name = null) =>
         new(

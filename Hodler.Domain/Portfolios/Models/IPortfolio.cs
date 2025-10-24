@@ -76,4 +76,5 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
 
     bool IsConnectedExchangesConnected(CryptoExchangeName exchangeName);
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
+    IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
 }

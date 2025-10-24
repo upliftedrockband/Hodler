@@ -13,6 +13,8 @@ public interface IManualTransactions : IReadOnlyCollection<Transaction>
     SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions);
 
     IManualTransactions Remove(TransactionId transactionId);
+    
+    IManualTransactions Remove(IEnumerable<TransactionId> transactionIds);
 
     bool AlreadyExists(Transaction newTransaction);
 }

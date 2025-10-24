@@ -275,6 +275,29 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             ConnectedExchanges.ConnectExchange(Id, exchangeName)
         );
 
+    public IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false)
+    {
+        if (ConnectedExchanges.IsConnected(exchangeName))
+        {
+            ConnectedExchanges = ConnectedExchanges.DisconnectExchange(exchangeName);
+        }
+
+        if (!removeTransactions)
+            return new SuccessResult();
+
+        var transactionIdsToRemove = ManualTransactions
+            .Where(t => t.TransactionSource.Is(exchangeName))
+            .Select(t => t.Id)
+            .ToList();
+
+        if (transactionIdsToRemove.Count > 0)
+        {
+            ManualTransactions = ManualTransactions.Remove(transactionIdsToRemove);
+        }
+
+        return new SuccessResult();
+    }
+
     private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)
     {
         var transactionsTillDate = ManualTransactions
