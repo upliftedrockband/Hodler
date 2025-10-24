@@ -42,6 +42,12 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
     public IManualTransactions Remove(TransactionId transactionId) => new ManualTransactions(Items.Where(x => x.Id != transactionId));
 
+    public IManualTransactions Remove(IEnumerable<TransactionId> transactionIds)
+    {
+        var idsToRemove = transactionIds.ToHashSet();
+        return new ManualTransactions(Items.Where(x => !idsToRemove.Contains(x.Id)));
+    }
+
     public async Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken
