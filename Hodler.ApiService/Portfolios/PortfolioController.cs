@@ -12,7 +12,6 @@ using Hodler.Contracts.Portfolios.ConnectedExchanges;
 using Hodler.Contracts.Portfolios.ModifyTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Portfolios.PortfolioValueChart;
-using Hodler.Contracts.Shared;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
@@ -222,7 +221,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     [HttpPost("sync/{exchangeName}")]
     [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SyncWithExchangeAsync(
-        Domain.CryptoExchanges.Models.CryptoExchangeName exchangeName,
+        CryptoExchangeName exchangeName,
         CancellationToken cancellationToken
     )
     {
