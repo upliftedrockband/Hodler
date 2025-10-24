@@ -53,14 +53,10 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         }
 
         var syncResult = ManualTransactions.Sync(transactions.ToList());
-
-        if (!syncResult.Changed)
-            return new SyncResult<IPortfolio>(syncResult.Changed, this);
-
         ManualTransactions = syncResult.CurrentState;
         ConnectedExchanges = ConnectedExchanges.UpdateLastSynced(exchangeName, DateTimeOffset.UtcNow);
 
-        return new SyncResult<IPortfolio>(syncResult.Changed, this);
+        return new SyncResult<IPortfolio>(true, this);
     }
 
     public async Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(

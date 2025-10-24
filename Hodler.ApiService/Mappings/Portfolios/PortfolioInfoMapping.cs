@@ -1,11 +1,11 @@
 using Hodler.Contracts.Portfolios.AddTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Shared;
-using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Mapster;
+using CryptoExchangeName = Hodler.Domain.CryptoExchanges.Models.CryptoExchangeName;
 
 namespace Hodler.ApiService.Mappings.Portfolios;
 
