@@ -22,7 +22,7 @@ public class TradeAttributesRegistration : IRegister
                 new BitcoinAmount(src.Amount_cryptocoin),
                 DateTimeOffset.FromUnixTimeMilliseconds(Convert.ToInt64(src.Time.Unix)).ToUniversalTime(),
                 new FiatAmount(src.Price, FiatCurrency.GetById(int.Parse(src.Fiat_id))),
-                TransactionSource.FromExchange(CryptoExchangeName.BitPanda, null),
+                TransactionSource.FromExchange(CryptoExchangeName.BitPanda, src.Wallet_id.ToString()),
                 null
             ));
 

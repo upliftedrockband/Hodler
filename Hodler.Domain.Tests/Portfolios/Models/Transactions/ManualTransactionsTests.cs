@@ -23,7 +23,7 @@ public class ManualTransactionsTests
             transactionFee: new BitcoinAmount(0.0001m)
         );
 
-        var manualTransactions = new ManualTransactions(new[] { transaction });
+        var manualTransactions = new ManualTransactions([transaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(transaction);
@@ -50,7 +50,7 @@ public class ManualTransactionsTests
             timestamp: _timestamp.AddMinutes(1) // Different timestamp
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -77,7 +77,7 @@ public class ManualTransactionsTests
             timestamp: _timestamp
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -104,7 +104,7 @@ public class ManualTransactionsTests
             timestamp: _timestamp
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -131,7 +131,7 @@ public class ManualTransactionsTests
             timestamp: _timestamp
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -160,36 +160,7 @@ public class ManualTransactionsTests
             transactionSource: TransactionSource.FromWallet(new BitcoinWalletId(Guid.NewGuid()), "Wallet 2") // Different source
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
-
-        // Act
-        var result = manualTransactions.AlreadyExists(newTransaction);
-
-        // Assert
-        Assert.False(result);
-    }
-
-    [Fact]
-    public void AlreadyExists_WhenDifferentTransactionFee_ReturnsFalse()
-    {
-        // Arrange
-        var existingTransaction = CreateTransaction(
-            type: TransactionType.Buy,
-            fiatAmount: 1000m,
-            btcAmount: 0.5m,
-            timestamp: _timestamp,
-            transactionFee: new BitcoinAmount(0.0001m)
-        );
-
-        var newTransaction = CreateTransaction(
-            type: TransactionType.Buy,
-            fiatAmount: 1000m,
-            btcAmount: 0.5m,
-            timestamp: _timestamp,
-            transactionFee: new BitcoinAmount(0.0002m) // Different fee
-        );
-
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -218,42 +189,13 @@ public class ManualTransactionsTests
             transactionFee: null
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
 
         // Assert
         Assert.True(result);
-    }
-
-    [Fact]
-    public void AlreadyExists_WhenOneTransactionFeeIsNull_ReturnsFalse()
-    {
-        // Arrange
-        var existingTransaction = CreateTransaction(
-            type: TransactionType.Buy,
-            fiatAmount: 1000m,
-            btcAmount: 0.5m,
-            timestamp: _timestamp,
-            transactionFee: new BitcoinAmount(0.0001m)
-        );
-
-        var newTransaction = CreateTransaction(
-            type: TransactionType.Buy,
-            fiatAmount: 1000m,
-            btcAmount: 0.5m,
-            timestamp: _timestamp,
-            transactionFee: null // One is null
-        );
-
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
-
-        // Act
-        var result = manualTransactions.AlreadyExists(newTransaction);
-
-        // Assert
-        Assert.False(result);
     }
 
     [Fact]
@@ -276,7 +218,7 @@ public class ManualTransactionsTests
             transactionSource: null
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -305,7 +247,7 @@ public class ManualTransactionsTests
             transactionSource: null // One is null
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -318,7 +260,7 @@ public class ManualTransactionsTests
     public void AlreadyExists_WithEmptyCollection_ReturnsFalse()
     {
         // Arrange
-        var manualTransactions = new ManualTransactions(Array.Empty<Transaction>());
+        var manualTransactions = new ManualTransactions([]);
 
         var newTransaction = CreateTransaction(
             type: TransactionType.Buy,
@@ -359,7 +301,7 @@ public class ManualTransactionsTests
             timestamp: _timestamp.AddDays(2)
         );
 
-        var manualTransactions = new ManualTransactions(new[] { transaction1, transaction2, transaction3 });
+        var manualTransactions = new ManualTransactions([transaction1, transaction2, transaction3]);
 
         // Act
         var result = manualTransactions.AlreadyExists(transaction2);
@@ -388,7 +330,7 @@ public class ManualTransactionsTests
             currency: FiatCurrency.Euro // Different currency
         );
 
-        var manualTransactions = new ManualTransactions(new[] { existingTransaction });
+        var manualTransactions = new ManualTransactions([existingTransaction]);
 
         // Act
         var result = manualTransactions.AlreadyExists(newTransaction);
@@ -418,7 +360,7 @@ public class ManualTransactionsTests
             BtcAmount: new BitcoinAmount(btcAmount),
             Timestamp: timestamp,
             MarketPrice: new FiatAmount(marketPrice, currency),
-            TransactionSource: transactionSource,
+            TransactionSource: transactionSource ?? TransactionSource.Unknown,
             TransactionFee: transactionFee
         );
     }

@@ -6,6 +6,8 @@ namespace Hodler.Domain.Portfolios.Models.Transactions;
 
 public record TransactionSource : ITransactionSource
 {
+    public static readonly ITransactionSource Unknown = new TransactionSource(TransactionSourceType.Unknown);
+
     private TransactionSource(
         TransactionSourceType type,
         string? identifier = null,

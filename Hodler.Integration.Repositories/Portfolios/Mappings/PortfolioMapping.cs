@@ -65,7 +65,7 @@ public class PortfolioMapping : IRegister
                 transaction.Timestamp.ToUniversalTime(),
                 new FiatAmount(transaction.MarketPrice, FiatCurrency.GetById(transaction.FiatCurrency)),
                 transaction.SourceType == null
-                    ? null
+                    ? TransactionSource.Unknown
                     : transaction.SourceType == (int)TransactionSourceType.Wallet
                         ? TransactionSource.FromWallet(
                             transaction.SourceIdentifier == null ? null : new BitcoinWalletId(Guid.Parse(transaction.SourceIdentifier)),

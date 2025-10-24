@@ -89,6 +89,9 @@
     &lt;TestId&gt;xUnit::548D9642-EA90-4E60-A329-A796807CF933::net9.0::Hodler.Domain.Tests.Portfolios.Models.PortfolioSyncTransactionsTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=8d35e588_002Db8a7_002D40d1_002D9653_002D2a752ae1f211/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="All tests from &amp;lt;02_Domain&amp;gt;\&amp;lt;Hodler.Domain.Tests&amp;gt;" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;Project Location="D:\DEV\Repos\Hodler\Hodler.Domain.Tests" Presentation="&amp;lt;02_Domain&amp;gt;\&amp;lt;Hodler.Domain.Tests&amp;gt;" /&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_005FDomain_002FHodler_002EDomain_002FBitcoinPrices_002FFailures_002Ffailures/@EntryIndexedValue">False</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_005FDomain_002FHodler_002EDomain_002FPortfolios_002FFailures_002Ffailures/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_005FDomain_002FHodler_002EDomain_002FShared_002FFailures_002FFailure/@EntryIndexedValue">True</s:Boolean>
