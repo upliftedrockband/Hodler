@@ -22,8 +22,9 @@ class ConnectExchange extends ExchangeEvent {
 
 class DisconnectExchange extends ExchangeEvent {
   final CryptoExchangeId exchangeId;
+  final bool removeTransactions;
 
-  const DisconnectExchange(this.exchangeId);
+  const DisconnectExchange(this.exchangeId, this.removeTransactions);
 }
 
 class SyncExchange extends ExchangeEvent {

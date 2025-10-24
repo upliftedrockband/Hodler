@@ -45,6 +45,8 @@ Future<void> registerServices() async {
     logPrint: (obj) => print('[DIO] $obj'),
   ));
 
+  // todo: redirect to login on unauthorized interceptor
+
   if (kIsWeb) {
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {

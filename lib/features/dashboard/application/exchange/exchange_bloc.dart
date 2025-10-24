@@ -79,8 +79,8 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     try {
       // todo: implement api to remove saved api keys and exchange
       await _dio.delete(
-        '${Environment.apiUrl}/api/Portfolio/exchange/${event.exchangeId.index}',
-      );
+          '${Environment.apiUrl}/api/Portfolio/exchange/${event.exchangeId.index}',
+          queryParameters: {'removeTransactions': event.removeTransactions});
 
       add(const LoadExchanges());
     } catch (e) {
