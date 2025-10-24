@@ -5,4 +5,4 @@ using MediatR;
 
 namespace Hodler.Application.Portfolios.Commands.DisconnectExchange;
 
-public record DisconnectExchangeCommand(UserId UserId, CryptoExchangeName ExchangeName) : IRequest<IResult>;
+public record DisconnectExchangeCommand(UserId UserId, CryptoExchangeName ExchangeName, bool RemoveTransactions = false) : IRequest<IResult>;

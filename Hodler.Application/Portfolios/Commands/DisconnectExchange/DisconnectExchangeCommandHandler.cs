@@ -19,7 +19,7 @@ public class DisconnectExchangeCommandHandler(IServiceScopeFactory serviceScopeF
         if (portfolio == null)
             return new FailureResult(new NoPortfolioFoundForUserFailure(command.UserId));
 
-        var result = portfolio.DisconnectExchange(command.ExchangeName);
+        var result = portfolio.DisconnectExchange(command.ExchangeName, command.RemoveTransactions);
 
         if (result.IsSuccess)
             await portfolioRepository.StoreAsync(portfolio, cancellationToken);

@@ -222,11 +222,11 @@ public class PortfolioController(IMediator mediator) : ApiController
     [HttpPost("sync/{exchangeName}")]
     [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SyncWithExchangeAsync(
-        Contracts.Shared.CryptoExchangeName exchangeName,
+        Domain.CryptoExchanges.Models.CryptoExchangeName exchangeName,
         CancellationToken cancellationToken
     )
     {
-        var request = new SyncWithExchangeCommand(UserId, (Domain.CryptoExchanges.Models.CryptoExchangeName)exchangeName);
+        var request = new SyncWithExchangeCommand(UserId, exchangeName);
         var result = await mediator.Send(request, cancellationToken);
         var dto = result.Adapt<PortfolioTransactionsDto>();
 
@@ -239,6 +239,9 @@ public class PortfolioController(IMediator mediator) : ApiController
     /// <param name="exchangeName">
     /// The name of the crypto exchange to disconnect from the portfolio.
     /// </param>
+    /// <param name="removeTransactions">
+    /// Optional flag to remove all transactions associated with this exchange.
+    /// </param>
     /// <param name="cancellationToken">
     /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
     /// </param>
@@ -250,11 +253,12 @@ public class PortfolioController(IMediator mediator) : ApiController
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DisconnectExchangeAsync(
-        [FromRoute] Contracts.Shared.CryptoExchangeName exchangeName,
-        CancellationToken cancellationToken
+        [FromRoute] Domain.CryptoExchanges.Models.CryptoExchangeName exchangeName,
+        [FromQuery] bool removeTransactions = false,
+        CancellationToken cancellationToken = default
     )
     {
-        var command = new DisconnectExchangeCommand(UserId, (Domain.CryptoExchanges.Models.CryptoExchangeName)exchangeName);
+        var command = new DisconnectExchangeCommand(UserId, exchangeName, removeTransactions);
         var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
