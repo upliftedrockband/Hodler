@@ -32,9 +32,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
   bool _isLoading = false;
 
   // Filter state
+  static const double _maxAmountLimit = 10000;
   String? _selectedTransactionType;
   double _minAmount = 0;
-  double _maxAmount = 10000;
+  double _maxAmount = _maxAmountLimit;
   DateTime? _startDate;
   DateTime? _endDate;
   String? _selectedSource;
@@ -356,7 +357,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
         RangeSlider(
           values: RangeValues(_minAmount, _maxAmount),
           min: 0,
-          max: 10000,
+          max: _maxAmountLimit,
           divisions: 100,
           activeColor: Theme.of(context).colorScheme.primary,
           inactiveColor: Theme.of(context).colorScheme.primary.withOpacity(0.3),
@@ -535,7 +536,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             setState(() {
               _selectedTransactionType = null;
               _minAmount = 0;
-              _maxAmount = 10000;
+              _maxAmount = _maxAmountLimit;
               _startDate = null;
               _endDate = null;
               _selectedSource = null;
@@ -561,13 +562,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void _applyFilters() {
     TransactionType? type;
     if (_selectedTransactionType != null) {
-      type = TransactionTypeExtension.fromValue(_selectedTransactionType!);
+      type = TransactionTypeExtension.fromValue(
+        _selectedTransactionType!.toLowerCase(),
+      );
     }
 
     final filter = TransactionFilter(
       type: type,
       minAmount: _minAmount > 0 ? _minAmount : null,
-      maxAmount: _maxAmount < 10000 ? _maxAmount : null,
+      maxAmount: _maxAmount < _maxAmountLimit ? _maxAmount : null,
       startDate: _startDate,
       endDate: _endDate,
       source: _selectedSource,

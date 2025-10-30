@@ -80,13 +80,28 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       }
 
       // Filter by date range
-      if (_currentFilter.startDate != null &&
-          transaction.timestamp.isBefore(_currentFilter.startDate!)) {
-        return false;
+      if (_currentFilter.startDate != null) {
+        final startOfDay = DateTime(
+          _currentFilter.startDate!.year,
+          _currentFilter.startDate!.month,
+          _currentFilter.startDate!.day,
+        );
+        if (transaction.timestamp.isBefore(startOfDay)) {
+          return false;
+        }
       }
-      if (_currentFilter.endDate != null &&
-          transaction.timestamp.isAfter(_currentFilter.endDate!)) {
-        return false;
+      if (_currentFilter.endDate != null) {
+        final endOfDay = DateTime(
+          _currentFilter.endDate!.year,
+          _currentFilter.endDate!.month,
+          _currentFilter.endDate!.day,
+          23,
+          59,
+          59,
+        );
+        if (transaction.timestamp.isAfter(endOfDay)) {
+          return false;
+        }
       }
 
       // Filter by source
