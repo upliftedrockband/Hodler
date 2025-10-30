@@ -11,6 +11,8 @@ import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../application/transaction_bloc.dart';
 import '../domain/transaction_info_dto.dart';
+import '../domain/transaction_filter.dart';
+import '../domain/transaction_type.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -28,6 +30,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   List<TransactionInfoDto> _transactions = [];
   bool _isLoading = false;
+
+  // Filter state
+  String? _selectedTransactionType;
+  double _minAmount = 0;
+  double _maxAmount = 10000;
+  DateTime? _startDate;
+  DateTime? _endDate;
+  String? _selectedSource;
 
   @override
   void initState() {
@@ -48,11 +58,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // TODO: Add total balance section
-                  // _buildTotalBalanceSection(context),
-                  // const SizedBox(height: 24),
-                  // _buildFilterSection(context),
-                  // const SizedBox(height: 24),
+                  _buildTotalBalanceSection(context),
+                  const SizedBox(height: 24),
+                  _buildFilterSection(context),
+                  const SizedBox(height: 24),
                   TransactionsView(transactions: _transactions),
                   const SizedBox(height: 24),
                 ],
@@ -297,7 +306,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   // Transaction Type Filter
   Widget _buildTransactionTypeFilter(BuildContext context) {
-    var transactionTypes = ['Sent', 'Received', 'Failed', 'Pending'];
+    var transactionTypes = ['Buy', 'Sell', 'Sent', 'Received'];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -308,7 +317,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
         ),
         const SizedBox(height: 8),
-        FilterChoiceChip(values: transactionTypes),
+        FilterChoiceChip(
+          values: transactionTypes,
+          selectedValue: _selectedTransactionType,
+          onSelectionChanged: (value) {
+            setState(() {
+              _selectedTransactionType = value;
+            });
+          },
+        ),
       ],
     );
   }
@@ -318,23 +335,35 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Amount Range',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                // color: const Color(0xFF14181B),
-                fontSize: 14,
-              ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Amount Range',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 14,
+                  ),
+            ),
+            Text(
+              '\$${_minAmount.toStringAsFixed(0)} - \$${_maxAmount.toStringAsFixed(0)}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 12,
+                  ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
-        Slider(
-          value: _model.sliderValue ?? 500,
+        RangeSlider(
+          values: RangeValues(_minAmount, _maxAmount),
           min: 0,
-          max: 1000,
-          activeColor: const Color(0xFF19DB8A),
-          inactiveColor: const Color(0x1A4B39EF),
-          onChanged: (value) {
+          max: 10000,
+          divisions: 100,
+          activeColor: Theme.of(context).colorScheme.primary,
+          inactiveColor: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+          onChanged: (values) {
             setState(() {
-              // _model.sliderValue = value;
+              _minAmount = values.start;
+              _maxAmount = values.end;
             });
           },
         ),
@@ -350,7 +379,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         Text(
           'Date Range',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                // color: const Color(0xFF14181B),
                 fontSize: 14,
               ),
         ),
@@ -358,11 +386,29 @@ class _TransactionsPageState extends State<TransactionsPage> {
         Row(
           children: [
             Expanded(
-              child: _buildDatePicker(context, label: 'Start Date'),
+              child: _buildDatePicker(
+                context,
+                label: 'Start Date',
+                selectedDate: _startDate,
+                onDateSelected: (date) {
+                  setState(() {
+                    _startDate = date;
+                  });
+                },
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildDatePicker(context, label: 'End Date'),
+              child: _buildDatePicker(
+                context,
+                label: 'End Date',
+                selectedDate: _endDate,
+                onDateSelected: (date) {
+                  setState(() {
+                    _endDate = date;
+                  });
+                },
+              ),
             ),
           ],
         ),
@@ -371,31 +417,50 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   // Date Picker Widget
-  Widget _buildDatePicker(BuildContext context, {required String label}) {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          width: 1,
+  Widget _buildDatePicker(BuildContext context,
+      {required String label, DateTime? selectedDate, Function(DateTime)? onDateSelected}) {
+    return InkWell(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: selectedDate ?? DateTime.now(),
+          firstDate: DateTime(2020),
+          lastDate: DateTime.now(),
+        );
+        if (picked != null && onDateSelected != null) {
+          onDateSelected(picked);
+        }
+      },
+      child: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            width: 1,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.calendar_today,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                  ),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.calendar_today,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  selectedDate != null
+                      ? '${selectedDate.month}/${selectedDate.day}/${selectedDate.year}'
+                      : label,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 14,
+                      ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -403,6 +468,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   // Transaction Source Filter
   Widget _buildTransactionSourceFilter(BuildContext context) {
+    final sources = ['All Sources', 'Wallet', 'Crypto Exchange'];
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -413,29 +480,42 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
         ),
         const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          height: 50,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(width: 1),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'All Sources',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 14,
-                      ),
-                ),
-                const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 24,
-                ),
-              ],
+        PopupMenuButton<String>(
+          onSelected: (value) {
+            setState(() {
+              _selectedSource = value;
+            });
+          },
+          itemBuilder: (context) => sources
+              .map((source) => PopupMenuItem<String>(
+                    value: source,
+                    child: Text(source),
+                  ))
+              .toList(),
+          child: Container(
+            width: double.infinity,
+            height: 50,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(width: 1),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _selectedSource ?? 'All Sources',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontSize: 14,
+                        ),
+                  ),
+                  const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 24,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -452,7 +532,17 @@ class _TransactionsPageState extends State<TransactionsPage> {
           context,
           text: 'Reset',
           onPressed: () {
-            print('Reset Filters Pressed');
+            setState(() {
+              _selectedTransactionType = null;
+              _minAmount = 0;
+              _maxAmount = 10000;
+              _startDate = null;
+              _endDate = null;
+              _selectedSource = null;
+            });
+            context.read<TransactionBloc>().add(
+                  FilterTransactions(TransactionFilter.empty),
+                );
           },
           isSecondary: true,
         ),
@@ -461,11 +551,33 @@ class _TransactionsPageState extends State<TransactionsPage> {
           context,
           text: 'Apply Filters',
           onPressed: () {
-            print('Apply Filters Pressed');
+            _applyFilters();
           },
         ),
       ],
     );
+  }
+
+  void _applyFilters() {
+    TransactionType? type;
+    if (_selectedTransactionType != null) {
+      type = TransactionTypeExtension.fromValue(_selectedTransactionType!);
+    }
+
+    final filter = TransactionFilter(
+      type: type,
+      minAmount: _minAmount > 0 ? _minAmount : null,
+      maxAmount: _maxAmount < 10000 ? _maxAmount : null,
+      startDate: _startDate,
+      endDate: _endDate,
+      source: _selectedSource,
+    );
+
+    context.read<TransactionBloc>().add(FilterTransactions(filter));
+    
+    setState(() {
+      _filterExpanded = false;
+    });
   }
 
   void _showAddTransactionModal(BuildContext context) {

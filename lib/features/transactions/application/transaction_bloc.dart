@@ -3,6 +3,7 @@ import 'package:identity_demo/features/transactions/domain/transaction_info_dto.
 
 import '../data/transaction_service.dart';
 import '../domain/transaction_dto.dart';
+import '../domain/transaction_filter.dart';
 
 part 'transaction_event.dart';
 
@@ -10,9 +11,12 @@ part 'transaction_state.dart';
 
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   final TransactionService _transactionService;
+  List<TransactionInfoDto> _allTransactions = [];
+  TransactionFilter _currentFilter = TransactionFilter.empty;
 
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
+    on<FilterTransactions>(_onFilterTransactions);
     on<AddTransaction>(_onAddTransaction);
     on<UpdateTransaction>(_onUpdateTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
@@ -27,12 +31,78 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       final response = await _transactionService.getPortfolioTransactions();
 
       response.fold(
-        (result) => emit(TransactionsLoaded(result.id, result.transactions)),
+        (result) {
+          _allTransactions = result.transactions;
+          final filteredTransactions = _applyFilter(_allTransactions);
+          emit(TransactionsLoaded(result.id, filteredTransactions));
+        },
         (error) => emit(TransactionError(error)),
       );
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
+  }
+
+  void _onFilterTransactions(
+    FilterTransactions event,
+    Emitter<TransactionState> emit,
+  ) {
+    _currentFilter = event.filter;
+    final filteredTransactions = _applyFilter(_allTransactions);
+    
+    if (state is TransactionsLoaded) {
+      final currentState = state as TransactionsLoaded;
+      emit(TransactionsLoaded(currentState.portfolioId, filteredTransactions));
+    }
+  }
+
+  List<TransactionInfoDto> _applyFilter(List<TransactionInfoDto> transactions) {
+    if (_currentFilter.isEmpty) {
+      return transactions;
+    }
+
+    return transactions.where((transaction) {
+      // Filter by type
+      if (_currentFilter.type != null &&
+          transaction.type != _currentFilter.type) {
+        return false;
+      }
+
+      // Filter by amount range
+      final amount = transaction.fiatAmount.amount.abs();
+      if (_currentFilter.minAmount != null &&
+          amount < _currentFilter.minAmount!) {
+        return false;
+      }
+      if (_currentFilter.maxAmount != null &&
+          amount > _currentFilter.maxAmount!) {
+        return false;
+      }
+
+      // Filter by date range
+      if (_currentFilter.startDate != null &&
+          transaction.timestamp.isBefore(_currentFilter.startDate!)) {
+        return false;
+      }
+      if (_currentFilter.endDate != null &&
+          transaction.timestamp.isAfter(_currentFilter.endDate!)) {
+        return false;
+      }
+
+      // Filter by source
+      if (_currentFilter.source != null &&
+          _currentFilter.source!.isNotEmpty &&
+          _currentFilter.source != 'All Sources') {
+        if (transaction.source == null) {
+          return false;
+        }
+        if (transaction.source!.name != _currentFilter.source) {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
   }
 
   Future<void> _onAddTransaction(
