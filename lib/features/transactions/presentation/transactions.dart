@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
+import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
+import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
 import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
 import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
@@ -39,7 +42,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   List<TransactionInfoDto> _transactions = [];
   bool _isLoading = false;
   bool _hasActiveFilter = false;
-  
+
   // Sorting state
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
@@ -324,7 +327,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
       },
       style: ButtonStyle(
         textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11)),
-        padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 8)),
+        padding:
+            WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 8)),
       ),
     );
   }
@@ -400,19 +404,26 @@ class _TransactionsPageState extends State<TransactionsPage> {
         case SortOption.date:
           _transactions.sort((a, b) {
             final comparison = a.timestamp.compareTo(b.timestamp);
-            return _sortOrder == SortOrder.descending ? -comparison : comparison;
+            return _sortOrder == SortOrder.descending
+                ? -comparison
+                : comparison;
           });
           break;
         case SortOption.amount:
           _transactions.sort((a, b) {
-            final comparison = a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
-            return _sortOrder == SortOrder.descending ? -comparison : comparison;
+            final comparison =
+                a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+            return _sortOrder == SortOrder.descending
+                ? -comparison
+                : comparison;
           });
           break;
         case SortOption.type:
           _transactions.sort((a, b) {
             final comparison = a.type.label.compareTo(b.type.label);
-            return _sortOrder == SortOrder.descending ? -comparison : comparison;
+            return _sortOrder == SortOrder.descending
+                ? -comparison
+                : comparison;
           });
           break;
       }
@@ -775,7 +786,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
         builder: (context) => ConnectWalletForm(
           onSubmit: (address, name, emoji, color) {
             context.read<PortfolioBloc>().add(
-                  ConnectBitcoinWallet(address, name, emoji, color),
+                  ConnectWallet(
+                    address,
+                    name,
+                    emoji,
+                    FormattingService.colorToHex(color),
+                  ),
                 );
             Navigator.pop(context);
             context.read<TransactionBloc>().add(LoadTransactions());
@@ -791,8 +807,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
       isScrollControlled: true,
       builder: (context) => ExchangeConnectionWizard(
         onConnect: (exchangeType, apiKey, secret) {
-          context.read<PortfolioBloc>().add(
-                ConnectExchange(exchangeType, apiKey, secret),
+          context.read<ExchangeBloc>().add(
+                ConnectExchange(
+                  cryptoExchangeId: exchangeType,
+                  apiKey: apiKey,
+                  secret: secret,
+                ),
               );
           Navigator.pop(context);
           context.read<TransactionBloc>().add(LoadTransactions());

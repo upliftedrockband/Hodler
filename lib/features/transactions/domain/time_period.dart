@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum TimePeriod {
   day('Last 24 hours', Duration(days: 1)),
   week('Last 7 Days', Duration(days: 7)),
