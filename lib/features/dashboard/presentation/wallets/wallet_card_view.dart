@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_details_page.dart';
-import 'package:intl/intl.dart';
 
 import '../../application/portfolio/portfolio_bloc.dart';
 import '../../application/portfolio/portfolio_event.dart';
@@ -15,9 +14,7 @@ class WalletCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var lastSynced = wallet.lastSynced != null
-        ? 'Last Synced: ${DateFormat.yMMMd().add_Hm().format(wallet.lastSynced!)}'
-        : 'Last Synced: Never';
+    var lastSynced = FormattingService.formatLastSynced(wallet.lastSynced);
 
     // TODO: Calculate actual USD value from wallet.balance * current BTC price
     var usdAmount = '\$--';

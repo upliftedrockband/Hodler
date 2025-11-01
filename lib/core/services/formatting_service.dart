@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 class FormattingService {
   /// Shortens a string (e.g., address or hash) to the format: start...end
@@ -19,5 +20,13 @@ class FormattingService {
   /// Converts a Color to a hex string (e.g., #RRGGBB)
   static String colorToHex(Color color) {
     return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+  }
+
+  /// Formats a nullable DateTime as 'Last Synced: <formatted date>' or 'Last Synced: Never'
+  static String formatLastSynced(DateTime? lastSynced) {
+    if (lastSynced == null) {
+      return 'Last Synced: Never';
+    }
+    return 'Last Synced: ${DateFormat.yMMMd().add_Hm().format(lastSynced)}';
   }
 }
