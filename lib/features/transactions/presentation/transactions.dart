@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
+import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
 import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
+import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/filter_choice_chip.dart';
@@ -14,6 +19,8 @@ import '../application/transaction_bloc.dart';
 import '../domain/transaction_info_dto.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
+import '../domain/sort_option.dart';
+import '../domain/time_period.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -32,18 +39,22 @@ class _TransactionsPageState extends State<TransactionsPage> {
   List<TransactionInfoDto> _transactions = [];
   bool _isLoading = false;
   bool _hasActiveFilter = false;
-  String _sortBy = 'Date';
+  
+  // Sorting state
+  SortOption _sortOption = SortOption.date;
+  SortOrder _sortOrder = SortOrder.descending;
 
   // Filter state
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
-  String? _selectedTransactionType;
+  TransactionType? _selectedTransactionType;
   double _minFiatAmount = 0;
   double _maxFiatAmount = _maxFiatAmountLimit;
   double _minBtcAmount = 0;
   double _maxBtcAmount = _maxBtcAmountLimit;
+  TimePeriod? _selectedPeriod;
   DateTimeRange? _selectedDateRange;
-  String? _selectedSource;
+  TransactionSourceType? _selectedSourceType;
 
   @override
   void initState() {
@@ -61,8 +72,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
       viewContent = const LoadingIndicator();
     } else if (_transactions.isEmpty && !_hasActiveFilter) {
       viewContent = EmptyTransactionsView(
-        onConnectCryptoWallet: () => {},
-        onConnectCryptoExchange: () => {},
+        onConnectCryptoWallet: _navigateToConnectWallet,
+        onConnectCryptoExchange: _navigateToConnectExchange,
       );
     } else {
       viewContent = Column(
@@ -147,7 +158,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Total Balance Section
   Widget _buildTotalBalanceSection(BuildContext context) {
     final totalBalance = _calculateTotalBalance();
 
@@ -223,9 +233,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return '${currencySymbol}${balance.toStringAsFixed(2)}';
   }
 
-  // Period Summary Widget
   Widget _buildPeriodSummary(BuildContext context) {
-    final weekBalance = _calculateWeekBalance();
+    final periodBalance = _calculatePeriodBalance();
+    final periodLabel = _selectedPeriod?.label ?? TimePeriod.week.label;
 
     return Container(
       width: double.infinity,
@@ -246,51 +256,30 @@ class _TransactionsPageState extends State<TransactionsPage> {
                         fontSize: 14,
                       ),
                 ),
-                PopupMenuButton<String>(
-                  onSelected: (value) {
-                    setState(() {
-                      _sortBy = value;
-                      _sortTransactions();
-                    });
-                  },
-                  itemBuilder: (context) => ['Date', 'Amount', 'Type']
-                      .map((sort) => PopupMenuItem<String>(
-                            value: sort,
-                            child: Text(sort),
-                          ))
-                      .toList(),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Sort by: $_sortBy',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
-                            ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 20,
-                      ),
-                    ],
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildSortButton(context),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            _buildPeriodFilter(context),
+            const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'This Week',
+                  periodLabel,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontSize: 16,
                       ),
                 ),
                 Text(
-                  weekBalance,
+                  periodBalance,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: weekBalance.startsWith('+')
+                        color: periodBalance.startsWith('+')
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.error,
                         fontSize: 16,
@@ -305,17 +294,93 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  String _calculateWeekBalance() {
+  Widget _buildSortButton(BuildContext context) {
+    return SegmentedButton<SortOption>(
+      segments: SortOption.values.map((option) {
+        return ButtonSegment<SortOption>(
+          value: option,
+          label: Text(option.label, style: const TextStyle(fontSize: 12)),
+          icon: _sortOption == option
+              ? Icon(
+                  _sortOrder == SortOrder.descending
+                      ? Icons.arrow_downward
+                      : Icons.arrow_upward,
+                  size: 16,
+                )
+              : null,
+        );
+      }).toList(),
+      selected: {_sortOption},
+      onSelectionChanged: (Set<SortOption> newSelection) {
+        setState(() {
+          if (_sortOption == newSelection.first) {
+            _sortOrder = _sortOrder.toggle();
+          } else {
+            _sortOption = newSelection.first;
+            _sortOrder = SortOrder.descending;
+          }
+          _sortTransactions();
+        });
+      },
+      style: ButtonStyle(
+        textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11)),
+        padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 8)),
+      ),
+    );
+  }
+
+  Widget _buildPeriodFilter(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: TimePeriod.values.map((period) {
+        return ChoiceChip(
+          showCheckmark: false,
+          label: Text(period.label),
+          selected: _selectedPeriod == period,
+          onSelected: (selected) {
+            setState(() {
+              _selectedPeriod = selected ? period : null;
+              _selectedDateRange = _selectedPeriod?.getDateRange();
+            });
+            _applyFilters();
+          },
+          selectedColor: Theme.of(context).colorScheme.secondary,
+          labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontFamily: 'Inter',
+                color: Theme.of(context).colorScheme.onPrimary,
+                fontSize: 12,
+                letterSpacing: 0.0,
+              ),
+          backgroundColor: const Color(0x1A4CAF50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  String _calculatePeriodBalance() {
     if (_transactions.isEmpty) {
       return '\$0.00';
     }
 
+    final period = _selectedPeriod ?? TimePeriod.week;
     final now = DateTime.now();
-    final weekAgo = now.subtract(const Duration(days: 7));
 
     double balance = 0.0;
     for (var transaction in _transactions) {
-      if (transaction.timestamp.isAfter(weekAgo)) {
+      bool includeTransaction = false;
+
+      if (period.duration != null) {
+        final periodStart = now.subtract(period.duration!);
+        includeTransaction = transaction.timestamp.isAfter(periodStart);
+      } else {
+        includeTransaction = true; // All time
+      }
+
+      if (includeTransaction) {
         if (transaction.type.isReceiveOrBuy) {
           balance += transaction.fiatAmount.amount;
         } else if (transaction.type.isSendOrSell) {
@@ -331,22 +396,29 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   void _sortTransactions() {
     setState(() {
-      switch (_sortBy) {
-        case 'Date':
-          _transactions.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      switch (_sortOption) {
+        case SortOption.date:
+          _transactions.sort((a, b) {
+            final comparison = a.timestamp.compareTo(b.timestamp);
+            return _sortOrder == SortOrder.descending ? -comparison : comparison;
+          });
           break;
-        case 'Amount':
-          _transactions.sort((a, b) =>
-              b.fiatAmount.amount.abs().compareTo(a.fiatAmount.amount.abs()));
+        case SortOption.amount:
+          _transactions.sort((a, b) {
+            final comparison = a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+            return _sortOrder == SortOrder.descending ? -comparison : comparison;
+          });
           break;
-        case 'Type':
-          _transactions.sort((a, b) => a.type.label.compareTo(b.type.label));
+        case SortOption.type:
+          _transactions.sort((a, b) {
+            final comparison = a.type.label.compareTo(b.type.label);
+            return _sortOrder == SortOrder.descending ? -comparison : comparison;
+          });
           break;
       }
     });
   }
 
-  // Filter Section
   Widget _buildFilterSection(BuildContext context) {
     const sizedBox = SizedBox(height: 16);
 
@@ -397,7 +469,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Transaction Type Filter
   Widget _buildTransactionTypeFilter(BuildContext context) {
     final transactionTypes = TransactionType.values
         .where((type) => type != TransactionType.unknown)
@@ -416,10 +487,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
         const SizedBox(height: 8),
         FilterChoiceChip(
           values: transactionTypes,
-          selectedValue: _selectedTransactionType,
+          selectedValue: _selectedTransactionType?.label,
           onSelectionChanged: (value) {
             setState(() {
-              _selectedTransactionType = value;
+              _selectedTransactionType = value != null
+                  ? TransactionType.values.firstWhere((t) => t.label == value)
+                  : null;
             });
             _applyFilters();
           },
@@ -428,60 +501,66 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Fiat Amount Range Filter
   Widget _buildAmountRangeFilter(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Fiat Amount Range
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Fiat Amount Range',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                  ),
-            ),
-            Text(
-              '\$${_minFiatAmount.toStringAsFixed(0)} - \$${_maxFiatAmount.toStringAsFixed(0)}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 12,
-                  ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        RangeSlider(
-          values: RangeValues(_minFiatAmount, _maxFiatAmount),
-          min: 0,
-          max: _maxFiatAmountLimit,
-          divisions: 100,
-          activeColor: Theme.of(context).colorScheme.primary,
-          inactiveColor: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+        _buildRangeSlider(
+          context: context,
+          label: 'Fiat Amount Range',
+          minValue: _minFiatAmount,
+          maxValue: _maxFiatAmount,
+          maxLimit: _maxFiatAmountLimit,
           onChanged: (values) {
             setState(() {
               _minFiatAmount = values.start;
               _maxFiatAmount = values.end;
             });
           },
-          onChangeEnd: (values) {
-            _applyFilters();
-          },
+          valueFormatter: (value) => '\$${value.toStringAsFixed(0)}',
         ),
         const SizedBox(height: 16),
-        // Bitcoin Amount Range
+        _buildRangeSlider(
+          context: context,
+          label: 'Bitcoin Amount Range',
+          minValue: _minBtcAmount,
+          maxValue: _maxBtcAmount,
+          maxLimit: _maxBtcAmountLimit,
+          onChanged: (values) {
+            setState(() {
+              _minBtcAmount = values.start;
+              _maxBtcAmount = values.end;
+            });
+          },
+          valueFormatter: (value) => '${value.toStringAsFixed(4)} BTC',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRangeSlider({
+    required BuildContext context,
+    required String label,
+    required double minValue,
+    required double maxValue,
+    required double maxLimit,
+    required Function(RangeValues) onChanged,
+    required String Function(double) valueFormatter,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Bitcoin Amount Range',
+              label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontSize: 14,
                   ),
             ),
             Text(
-              '${_minBtcAmount.toStringAsFixed(4)} - ${_maxBtcAmount.toStringAsFixed(4)} BTC',
+              '${valueFormatter(minValue)} - ${valueFormatter(maxValue)}',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontSize: 12,
                   ),
@@ -490,27 +569,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ),
         const SizedBox(height: 8),
         RangeSlider(
-          values: RangeValues(_minBtcAmount, _maxBtcAmount),
+          values: RangeValues(minValue, maxValue),
           min: 0,
-          max: _maxBtcAmountLimit,
+          max: maxLimit,
           divisions: 100,
           activeColor: Theme.of(context).colorScheme.primary,
           inactiveColor: Theme.of(context).colorScheme.primary.withOpacity(0.3),
-          onChanged: (values) {
-            setState(() {
-              _minBtcAmount = values.start;
-              _maxBtcAmount = values.end;
-            });
-          },
-          onChangeEnd: (values) {
-            _applyFilters();
-          },
+          onChanged: onChanged,
+          onChangeEnd: (_) => _applyFilters(),
         ),
       ],
     );
   }
 
-  // Date Range Filter
   Widget _buildDateRangeFilter(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,10 +647,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Transaction Source Filter
   Widget _buildTransactionSourceFilter(BuildContext context) {
-    final sources = ['All Sources', 'Wallet', 'Crypto Exchange'];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -590,51 +658,38 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
         ),
         const SizedBox(height: 8),
-        PopupMenuButton<String>(
-          onSelected: (value) {
-            setState(() {
-              _selectedSource = value;
-            });
-            _applyFilters();
-          },
-          itemBuilder: (context) => sources
-              .map((source) => PopupMenuItem<String>(
-                    value: source,
-                    child: Text(source),
-                  ))
-              .toList(),
-          child: Container(
-            width: double.infinity,
-            height: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(width: 1),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    _selectedSource ?? 'All Sources',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontSize: 14,
-                        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: TransactionSourceType.values.map((sourceType) {
+            return ChoiceChip(
+              showCheckmark: false,
+              label: Text(sourceType.name),
+              selected: _selectedSourceType == sourceType,
+              onSelected: (selected) {
+                setState(() {
+                  _selectedSourceType = selected ? sourceType : null;
+                });
+                _applyFilters();
+              },
+              selectedColor: Theme.of(context).colorScheme.secondary,
+              labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontFamily: 'Inter',
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    fontSize: 12,
+                    letterSpacing: 0.0,
                   ),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 24,
-                  ),
-                ],
+              backgroundColor: const Color(0x1A4CAF50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
               ),
-            ),
-          ),
+            );
+          }).toList(),
         ),
       ],
     );
   }
 
-  // No Results Message
   Widget _buildNoResultsMessage(BuildContext context) {
     return ContentWrapper(
       child: Padding(
@@ -667,7 +722,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Filter Buttons
   Widget _buildFilterButtons(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
@@ -675,36 +729,32 @@ class _TransactionsPageState extends State<TransactionsPage> {
         _buildButton(
           context,
           text: 'Reset Filters',
-          onPressed: () {
-            setState(() {
-              _selectedTransactionType = null;
-              _minFiatAmount = 0;
-              _maxFiatAmount = _maxFiatAmountLimit;
-              _minBtcAmount = 0;
-              _maxBtcAmount = _maxBtcAmountLimit;
-              _selectedDateRange = null;
-              _selectedSource = null;
-            });
-            context.read<TransactionBloc>().add(
-                  FilterTransactions(TransactionFilter.empty),
-                );
-          },
+          onPressed: _resetFilters,
           isSecondary: true,
         ),
       ],
     );
   }
 
-  void _applyFilters() {
-    TransactionType? type;
-    if (_selectedTransactionType != null) {
-      type = TransactionTypeExtension.fromValue(
-        _selectedTransactionType!.toLowerCase(),
-      );
-    }
+  void _resetFilters() {
+    setState(() {
+      _selectedTransactionType = null;
+      _minFiatAmount = 0;
+      _maxFiatAmount = _maxFiatAmountLimit;
+      _minBtcAmount = 0;
+      _maxBtcAmount = _maxBtcAmountLimit;
+      _selectedPeriod = null;
+      _selectedDateRange = null;
+      _selectedSourceType = null;
+    });
+    context.read<TransactionBloc>().add(
+          FilterTransactions(TransactionFilter.empty),
+        );
+  }
 
+  void _applyFilters() {
     final filter = TransactionFilter(
-      type: type,
+      type: _selectedTransactionType,
       minFiatAmount: _minFiatAmount > 0 ? _minFiatAmount : null,
       maxFiatAmount:
           _maxFiatAmount < _maxFiatAmountLimit ? _maxFiatAmount : null,
@@ -712,10 +762,43 @@ class _TransactionsPageState extends State<TransactionsPage> {
       maxBtcAmount: _maxBtcAmount < _maxBtcAmountLimit ? _maxBtcAmount : null,
       startDate: _selectedDateRange?.start,
       endDate: _selectedDateRange?.end,
-      source: _selectedSource,
+      sourceType: _selectedSourceType,
     );
 
     context.read<TransactionBloc>().add(FilterTransactions(filter));
+  }
+
+  void _navigateToConnectWallet() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ConnectWalletForm(
+          onSubmit: (address, name, emoji, color) {
+            context.read<PortfolioBloc>().add(
+                  ConnectBitcoinWallet(address, name, emoji, color),
+                );
+            Navigator.pop(context);
+            context.read<TransactionBloc>().add(LoadTransactions());
+          },
+        ),
+      ),
+    );
+  }
+
+  void _navigateToConnectExchange() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => ExchangeConnectionWizard(
+        onConnect: (exchangeType, apiKey, secret) {
+          context.read<PortfolioBloc>().add(
+                ConnectExchange(exchangeType, apiKey, secret),
+              );
+          Navigator.pop(context);
+          context.read<TransactionBloc>().add(LoadTransactions());
+        },
+      ),
+    );
   }
 
   void _onAddTransaction(BuildContext context) {
@@ -725,7 +808,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Reusable Button Widget
   Widget _buildButton(
     BuildContext context, {
     required String text,

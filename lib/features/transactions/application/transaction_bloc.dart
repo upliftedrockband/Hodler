@@ -125,14 +125,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         }
       }
 
-      // Filter by source
-      if (_currentFilter.source != null &&
-          _currentFilter.source!.isNotEmpty &&
-          _currentFilter.source != 'All Sources') {
+      // Filter by source type
+      if (_currentFilter.sourceType != null) {
         if (transaction.source == null) {
           return false;
         }
-        if (transaction.source!.name != _currentFilter.source) {
+        if (transaction.source!.type != _currentFilter.sourceType) {
           return false;
         }
       }

@@ -1,3 +1,4 @@
+import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 
 class TransactionFilter {
@@ -8,7 +9,7 @@ class TransactionFilter {
   final double? maxBtcAmount;
   final DateTime? startDate;
   final DateTime? endDate;
-  final String? source;
+  final TransactionSourceType? sourceType;
 
   const TransactionFilter({
     this.type,
@@ -18,7 +19,7 @@ class TransactionFilter {
     this.maxBtcAmount,
     this.startDate,
     this.endDate,
-    this.source,
+    this.sourceType,
   });
 
   TransactionFilter copyWith({
@@ -29,7 +30,7 @@ class TransactionFilter {
     double? maxBtcAmount,
     DateTime? startDate,
     DateTime? endDate,
-    String? source,
+    TransactionSourceType? sourceType,
     bool clearType = false,
     bool clearMinFiatAmount = false,
     bool clearMaxFiatAmount = false,
@@ -37,7 +38,7 @@ class TransactionFilter {
     bool clearMaxBtcAmount = false,
     bool clearStartDate = false,
     bool clearEndDate = false,
-    bool clearSource = false,
+    bool clearSourceType = false,
   }) {
     return TransactionFilter(
       type: clearType ? null : type ?? this.type,
@@ -47,7 +48,7 @@ class TransactionFilter {
       maxBtcAmount: clearMaxBtcAmount ? null : maxBtcAmount ?? this.maxBtcAmount,
       startDate: clearStartDate ? null : startDate ?? this.startDate,
       endDate: clearEndDate ? null : endDate ?? this.endDate,
-      source: clearSource ? null : source ?? this.source,
+      sourceType: clearSourceType ? null : sourceType ?? this.sourceType,
     );
   }
 
@@ -59,7 +60,8 @@ class TransactionFilter {
       maxBtcAmount == null &&
       startDate == null &&
       endDate == null &&
-      source == null;
+      sourceType == null;
 
   static const empty = TransactionFilter();
 }
+
