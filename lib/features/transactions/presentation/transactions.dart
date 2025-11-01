@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
@@ -55,7 +56,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   @override
   Widget build(BuildContext context) {
     Widget viewContent;
-    
+
     if (_isLoading) {
       viewContent = const LoadingIndicator();
     } else if (_transactions.isEmpty && !_hasActiveFilter) {
@@ -149,7 +150,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   // Total Balance Section
   Widget _buildTotalBalanceSection(BuildContext context) {
     final totalBalance = _calculateTotalBalance();
-    
+
     var content = Column(
       children: [
         Row(
@@ -225,7 +226,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   // Period Summary Widget
   Widget _buildPeriodSummary(BuildContext context) {
     final weekBalance = _calculateWeekBalance();
-    
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -311,7 +312,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
     final now = DateTime.now();
     final weekAgo = now.subtract(const Duration(days: 7));
-    
+
     double balance = 0.0;
     for (var transaction in _transactions) {
       if (transaction.timestamp.isAfter(weekAgo)) {
@@ -335,12 +336,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
           _transactions.sort((a, b) => b.timestamp.compareTo(a.timestamp));
           break;
         case 'Amount':
-          _transactions.sort((a, b) => 
+          _transactions.sort((a, b) =>
               b.fiatAmount.amount.abs().compareTo(a.fiatAmount.amount.abs()));
           break;
         case 'Type':
-          _transactions.sort((a, b) => 
-              a.type.label.compareTo(b.type.label));
+          _transactions.sort((a, b) => a.type.label.compareTo(b.type.label));
           break;
       }
     });
@@ -403,7 +403,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
         .where((type) => type != TransactionType.unknown)
         .map((type) => type.label)
         .toList();
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -706,7 +706,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final filter = TransactionFilter(
       type: type,
       minFiatAmount: _minFiatAmount > 0 ? _minFiatAmount : null,
-      maxFiatAmount: _maxFiatAmount < _maxFiatAmountLimit ? _maxFiatAmount : null,
+      maxFiatAmount:
+          _maxFiatAmount < _maxFiatAmountLimit ? _maxFiatAmount : null,
       minBtcAmount: _minBtcAmount > 0 ? _minBtcAmount : null,
       maxBtcAmount: _maxBtcAmount < _maxBtcAmountLimit ? _maxBtcAmount : null,
       startDate: _selectedDateRange?.start,
