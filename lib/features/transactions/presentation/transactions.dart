@@ -31,6 +31,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   List<TransactionInfoDto> _transactions = [];
   bool _isLoading = false;
   bool _hasActiveFilter = false;
+  String _sortBy = 'Date';
 
   // Filter state
   static const double _maxFiatAmountLimit = 10000;
@@ -88,12 +89,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
             _isLoading = false;
             _transactions = state.transactions;
             _hasActiveFilter = false;
+            _sortTransactions();
           });
         } else if (state is TransactionsFiltered) {
           setState(() {
             _isLoading = false;
             _transactions = state.transactions;
             _hasActiveFilter = state.hasActiveFilter;
+            _sortTransactions();
           });
         } else if (state is TransactionAdded) {
           notificationService.success(
@@ -145,6 +148,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   // Total Balance Section
   Widget _buildTotalBalanceSection(BuildContext context) {
+    final totalBalance = _calculateTotalBalance();
+    
     var content = Column(
       children: [
         Row(
@@ -156,16 +161,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 Text(
                   'Total Balance',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        // color: const Color(0xFF57636C),
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '\$12,458.00',
+                  totalBalance,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        // color: const Color(0xFF14181B),
                         fontSize: 30,
                         fontWeight: FontWeight.bold,
                       ),
@@ -180,15 +183,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
               },
               icon: const Icon(
                 Icons.filter_list,
-                // color: Color(0xFF14181B),
                 size: 24,
               ),
               style: IconButton.styleFrom(
-                // backgroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: const BorderSide(
-                    // color: Color(0xFFE0E3E7),
                     width: 1,
                   ),
                 ),
@@ -204,8 +204,28 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return ContentWrapper(child: content);
   }
 
+  String _calculateTotalBalance() {
+    if (_transactions.isEmpty) {
+      return '\$0.00';
+    }
+
+    double balance = 0.0;
+    for (var transaction in _transactions) {
+      if (transaction.type.isReceiveOrBuy) {
+        balance += transaction.fiatAmount.amount;
+      } else if (transaction.type.isSendOrSell) {
+        balance -= transaction.fiatAmount.amount;
+      }
+    }
+
+    final currencySymbol = _transactions.first.fiatAmount.fiatCurrency.symbol;
+    return '${currencySymbol}${balance.toStringAsFixed(2)}';
+  }
+
   // Period Summary Widget
   Widget _buildPeriodSummary(BuildContext context) {
+    final weekBalance = _calculateWeekBalance();
+    
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -222,26 +242,37 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 Text(
                   'Period Summary',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        // color: const Color(0xFF14181B),
                         fontSize: 14,
                       ),
                 ),
-                Row(
-                  children: [
-                    Text(
-                      'Sort by: Date',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            // color: const Color(0xFF57636C),
-                            fontSize: 12,
-                          ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      // color: Color(0xFF57636C),
-                      size: 20,
-                    ),
-                  ],
+                PopupMenuButton<String>(
+                  onSelected: (value) {
+                    setState(() {
+                      _sortBy = value;
+                      _sortTransactions();
+                    });
+                  },
+                  itemBuilder: (context) => ['Date', 'Amount', 'Type']
+                      .map((sort) => PopupMenuItem<String>(
+                            value: sort,
+                            child: Text(sort),
+                          ))
+                      .toList(),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Sort by: $_sortBy',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                            ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 20,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -252,14 +283,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 Text(
                   'This Week',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        // color: const Color(0xFF14181B),
                         fontSize: 16,
                       ),
                 ),
                 Text(
-                  '+\$2,145.00',
+                  weekBalance,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
+                        color: weekBalance.startsWith('+')
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.error,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -270,6 +302,48 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ),
       ),
     );
+  }
+
+  String _calculateWeekBalance() {
+    if (_transactions.isEmpty) {
+      return '\$0.00';
+    }
+
+    final now = DateTime.now();
+    final weekAgo = now.subtract(const Duration(days: 7));
+    
+    double balance = 0.0;
+    for (var transaction in _transactions) {
+      if (transaction.timestamp.isAfter(weekAgo)) {
+        if (transaction.type.isReceiveOrBuy) {
+          balance += transaction.fiatAmount.amount;
+        } else if (transaction.type.isSendOrSell) {
+          balance -= transaction.fiatAmount.amount;
+        }
+      }
+    }
+
+    final currencySymbol = _transactions.first.fiatAmount.fiatCurrency.symbol;
+    final sign = balance >= 0 ? '+' : '';
+    return '$sign$currencySymbol${balance.toStringAsFixed(2)}';
+  }
+
+  void _sortTransactions() {
+    setState(() {
+      switch (_sortBy) {
+        case 'Date':
+          _transactions.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+          break;
+        case 'Amount':
+          _transactions.sort((a, b) => 
+              b.fiatAmount.amount.abs().compareTo(a.fiatAmount.amount.abs()));
+          break;
+        case 'Type':
+          _transactions.sort((a, b) => 
+              a.type.label.compareTo(b.type.label));
+          break;
+      }
+    });
   }
 
   // Filter Section
