@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
+import 'package:identity_demo/core/widgets/field_label.dart';
+import 'package:identity_demo/core/widgets/section_header.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
+import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
 import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
 import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
@@ -15,7 +19,6 @@ import 'package:identity_demo/features/dashboard/application/portfolio/portfolio
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
-import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../application/transaction_bloc.dart';
@@ -35,7 +38,6 @@ class TransactionsPage extends StatefulWidget {
 
 class _TransactionsPageState extends State<TransactionsPage> {
   final notificationService = getIt<NotificationService>();
-  late TransactionsOverviewModel _model;
   bool _filterExpanded = false;
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -50,7 +52,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   // Filter state
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
-  TransactionType? _selectedTransactionType;
+  Set<TransactionType>? _selectedTransactionType;
   double _minFiatAmount = 0;
   double _maxFiatAmount = _maxFiatAmountLimit;
   double _minBtcAmount = 0;
@@ -62,7 +64,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
   @override
   void initState() {
     super.initState();
-    _model = TransactionsOverviewModel();
     _filterExpanded = false;
     context.read<TransactionBloc>().add(LoadTransactions());
   }
@@ -104,14 +105,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
             _isLoading = false;
             _transactions = state.transactions;
             _hasActiveFilter = false;
-            _sortTransactions();
           });
         } else if (state is TransactionsFiltered) {
           setState(() {
             _isLoading = false;
             _transactions = state.transactions;
             _hasActiveFilter = state.hasActiveFilter;
-            _sortTransactions();
           });
         } else if (state is TransactionAdded) {
           notificationService.success(
@@ -172,13 +171,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Total Balance',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                ),
+                FieldLabel('Net Fiat Value'),
                 const SizedBox(height: 4),
                 Text(
                   totalBalance,
@@ -188,26 +181,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       ),
                 ),
               ],
-            ),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  _filterExpanded = !_filterExpanded;
-                });
-              },
-              icon: const Icon(
-                Icons.filter_list,
-                size: 24,
-              ),
-              style: IconButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(
-                    width: 1,
-                  ),
-                ),
-                padding: const EdgeInsets.all(12),
-              ),
             ),
           ],
         ),
@@ -219,11 +192,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   String _calculateTotalBalance() {
+    double balance = 0.0;
     if (_transactions.isEmpty) {
-      return '\$0.00';
+      return '-';
     }
 
-    double balance = 0.0;
     for (var transaction in _transactions) {
       if (transaction.type.isReceiveOrBuy) {
         balance += transaction.fiatAmount.amount;
@@ -232,13 +205,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
       }
     }
 
-    final currencySymbol = _transactions.first.fiatAmount.fiatCurrency.symbol;
-    return '${currencySymbol}${balance.toStringAsFixed(2)}';
+    final currency = _transactions.first.fiatAmount.fiatCurrency;
+    return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
   }
 
   Widget _buildPeriodSummary(BuildContext context) {
-    final periodBalance = _calculatePeriodBalance();
-    final periodLabel = _selectedPeriod?.label ?? TimePeriod.week.label;
+    var theme = Theme.of(context);
 
     return Container(
       width: double.infinity,
@@ -249,185 +221,123 @@ class _TransactionsPageState extends State<TransactionsPage> {
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Top label aligned with other FieldLabel usages in the page
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Period Summary',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 14,
-                      ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildSortButton(context),
-                  ],
+                Expanded(
+                  child: FieldLabel('Sort by'),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            _buildPeriodFilter(context),
-            const SizedBox(height: 12),
+
+            // Row containing segmented sort buttons and the expand-filters button
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  periodLabel,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontSize: 16,
+                Expanded(
+                  flex: 5,
+                  child: Stack(
+                    children: [
+                      // visual segmented control
+                      SegmentedButton<SortOption>(
+                        segments: SortOption.values.map((option) {
+                          return ButtonSegment<SortOption>(
+                            value: option,
+                            label: Text(option.label,
+                                style: const TextStyle(fontSize: 12)),
+                          );
+                        }).toList(),
+                        selected: {_sortOption},
+                        showSelectedIcon: false,
+                        onSelectionChanged: (newSelection) {
+                          // keep behavior for selection changes (user selecting a different option)
+                          final sel = newSelection.isNotEmpty
+                              ? newSelection.first
+                              : _sortOption;
+                          if (sel != _sortOption) {
+                            setState(() {
+                              _sortOption = sel;
+                              _sortOrder = SortOrder.descending;
+                            });
+                            context
+                                .read<TransactionBloc>()
+                                .add(SortTransactions(_sortOption, _sortOrder));
+                          }
+                        },
+                        style: SegmentedButton.styleFrom(
+                          backgroundColor: theme.colorScheme.surface,
+                          selectedBackgroundColor: theme.colorScheme.secondary,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
                       ),
+
+                      // transparent tap overlay per-segment so tapping the already-selected segment toggles order
+                      Positioned.fill(
+                        child: Row(
+                          children: SortOption.values.map((option) {
+                            return Expanded(
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  highlightColor: Colors.transparent,
+                                  splashColor: Colors.transparent,
+                                  onTap: () {
+                                    setState(() {
+                                      if (_sortOption == option) {
+                                        _sortOrder = _sortOrder.toggle();
+                                      } else {
+                                        _sortOption = option;
+                                        _sortOrder = SortOrder.descending;
+                                      }
+                                    });
+                                    context.read<TransactionBloc>().add(
+                                        SortTransactions(
+                                            _sortOption, _sortOrder));
+                                  },
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Text(
-                  periodBalance,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: periodBalance.startsWith('+')
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.error,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    height: 40,
+                    child: ElevatedButton(
+                      onPressed: () =>
+                          setState(() => _filterExpanded = !_filterExpanded),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _filterExpanded
+                            ? theme.colorScheme.secondary
+                            : theme.colorScheme.surface,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
+                      child: Icon(
+                        _filterExpanded ? Icons.expand_less : Icons.filter_list,
+                        color: _filterExpanded
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
+
+            const SizedBox(height: 12),
           ],
         ),
       ),
     );
-  }
-
-  Widget _buildSortButton(BuildContext context) {
-    return SegmentedButton<SortOption>(
-      segments: SortOption.values.map((option) {
-        return ButtonSegment<SortOption>(
-          value: option,
-          label: Text(option.label, style: const TextStyle(fontSize: 12)),
-          icon: _sortOption == option
-              ? Icon(
-                  _sortOrder == SortOrder.descending
-                      ? Icons.arrow_downward
-                      : Icons.arrow_upward,
-                  size: 16,
-                )
-              : null,
-        );
-      }).toList(),
-      selected: {_sortOption},
-      onSelectionChanged: (Set<SortOption> newSelection) {
-        setState(() {
-          if (_sortOption == newSelection.first) {
-            _sortOrder = _sortOrder.toggle();
-          } else {
-            _sortOption = newSelection.first;
-            _sortOrder = SortOrder.descending;
-          }
-          _sortTransactions();
-        });
-      },
-      style: ButtonStyle(
-        textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11)),
-        padding:
-            WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 8)),
-      ),
-    );
-  }
-
-  Widget _buildPeriodFilter(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: TimePeriod.values.map((period) {
-        return ChoiceChip(
-          showCheckmark: false,
-          label: Text(period.label),
-          selected: _selectedPeriod == period,
-          onSelected: (selected) {
-            setState(() {
-              _selectedPeriod = selected ? period : null;
-              _selectedDateRange = _selectedPeriod?.getDateRange();
-            });
-            _applyFilters();
-          },
-          selectedColor: Theme.of(context).colorScheme.secondary,
-          labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onPrimary,
-                fontSize: 12,
-                letterSpacing: 0.0,
-              ),
-          backgroundColor: const Color(0x1A4CAF50),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  String _calculatePeriodBalance() {
-    if (_transactions.isEmpty) {
-      return '\$0.00';
-    }
-
-    final period = _selectedPeriod ?? TimePeriod.week;
-    final now = DateTime.now();
-
-    double balance = 0.0;
-    for (var transaction in _transactions) {
-      bool includeTransaction = false;
-
-      if (period.duration != null) {
-        final periodStart = now.subtract(period.duration!);
-        includeTransaction = transaction.timestamp.isAfter(periodStart);
-      } else {
-        includeTransaction = true; // All time
-      }
-
-      if (includeTransaction) {
-        if (transaction.type.isReceiveOrBuy) {
-          balance += transaction.fiatAmount.amount;
-        } else if (transaction.type.isSendOrSell) {
-          balance -= transaction.fiatAmount.amount;
-        }
-      }
-    }
-
-    final currencySymbol = _transactions.first.fiatAmount.fiatCurrency.symbol;
-    final sign = balance >= 0 ? '+' : '';
-    return '$sign$currencySymbol${balance.toStringAsFixed(2)}';
-  }
-
-  void _sortTransactions() {
-    setState(() {
-      switch (_sortOption) {
-        case SortOption.date:
-          _transactions.sort((a, b) {
-            final comparison = a.timestamp.compareTo(b.timestamp);
-            return _sortOrder == SortOrder.descending
-                ? -comparison
-                : comparison;
-          });
-          break;
-        case SortOption.amount:
-          _transactions.sort((a, b) {
-            final comparison =
-                a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
-            return _sortOrder == SortOrder.descending
-                ? -comparison
-                : comparison;
-          });
-          break;
-        case SortOption.type:
-          _transactions.sort((a, b) {
-            final comparison = a.type.label.compareTo(b.type.label);
-            return _sortOrder == SortOrder.descending
-                ? -comparison
-                : comparison;
-          });
-          break;
-      }
-    });
   }
 
   Widget _buildFilterSection(BuildContext context) {
@@ -444,24 +354,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Filter Transactions',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      // color: const Color(0xFF14181B),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                    ),
+              SectionHeader(
+                title: 'Filter Transactions',
+                icon: Icons.filter_alt_rounded,
               ),
               IconButton(
-                onPressed: () {
-                  setState(() {
-                    _filterExpanded = false;
-                  });
-                },
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 24,
-                ),
+                onPressed: () => setState(() => _filterExpanded = false),
+                icon: const Icon(Icons.close_rounded, size: 24),
               ),
             ],
           ),
@@ -481,34 +380,58 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Widget _buildTransactionTypeFilter(BuildContext context) {
-    final transactionTypes = TransactionType.values
-        .where((type) => type != TransactionType.unknown)
-        .map((type) => type.label)
-        .toList();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Transaction Type',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
-        FilterChoiceChip(
-          values: transactionTypes,
-          selectedValue: _selectedTransactionType?.label,
-          onSelectionChanged: (value) {
+        FieldLabel('Transaction Type'),
+        _buildTransactionTypeSegmentedControl(),
+      ],
+    );
+  }
+
+  Widget _buildTransactionTypeSegmentedControl() {
+    var theme = Theme.of(context);
+    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontFamily: 'Inter',
+      color: theme.colorScheme.onPrimary,
+      letterSpacing: 0.0,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<TransactionType>(
+          multiSelectionEnabled: true,
+          emptySelectionAllowed: true,
+          style: SegmentedButton.styleFrom(
+            backgroundColor: theme.colorScheme.surface,
+            selectedBackgroundColor: theme.colorScheme.secondary,
+          ),
+          showSelectedIcon: false,
+          segments: TransactionType.values
+              .where((type) => type != TransactionType.unknown)
+              .map(
+                (type) => ButtonSegment(
+                  value: type,
+                  label: Text(
+                    type.label,
+                    style: optionTextStyle,
+                  ),
+                ),
+              )
+              .toList(),
+          selected:
+              _selectedTransactionType != null ? _selectedTransactionType! : {},
+          onSelectionChanged: (Set<TransactionType> selectedTypes) {
             setState(() {
-              _selectedTransactionType = value != null
-                  ? TransactionType.values.firstWhere((t) => t.label == value)
-                  : null;
+              _selectedTransactionType =
+                  selectedTypes.isNotEmpty ? selectedTypes : null;
             });
             _applyFilters();
           },
         ),
-      ],
+      ),
     );
   }
 
@@ -528,7 +451,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               _maxFiatAmount = values.end;
             });
           },
-          valueFormatter: (value) => '\$${value.toStringAsFixed(0)}',
+          valueFormatter: (value) => value.toStringAsFixed(0),
         ),
         const SizedBox(height: 16),
         _buildRangeSlider(
@@ -543,7 +466,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               _maxBtcAmount = values.end;
             });
           },
-          valueFormatter: (value) => '${value.toStringAsFixed(4)} BTC',
+          valueFormatter: (value) => FormattingService.bitcoinAmount(value),
         ),
       ],
     );
@@ -564,15 +487,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                  ),
-            ),
+            FieldLabel(label),
             Text(
               '${valueFormatter(minValue)} - ${valueFormatter(maxValue)}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontSize: 12,
                   ),
             ),
@@ -585,7 +503,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
           max: maxLimit,
           divisions: 100,
           activeColor: Theme.of(context).colorScheme.primary,
-          inactiveColor: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+          inactiveColor: Theme.of(context)
+              .colorScheme
+              .primary
+              .withAlpha((0.3 * 255).round()),
           onChanged: onChanged,
           onChangeEnd: (_) => _applyFilters(),
         ),
@@ -597,13 +518,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Date Range',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
+        FieldLabel('Time Period'),
         InkWell(
           onTap: () async {
             final picked = await showDateRangePicker(
@@ -654,7 +569,42 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
           ),
         ),
+        SizedBox(height: 16),
+        _buildPeriodFilter(context)
       ],
+    );
+  }
+
+  // Recreate the period filter control (choice chips) used elsewhere
+  Widget _buildPeriodFilter(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: TimePeriod.values.map((period) {
+        return ChoiceChip(
+          showCheckmark: false,
+          label: Text(period.label),
+          selected: _selectedPeriod == period,
+          onSelected: (selected) {
+            setState(() {
+              _selectedPeriod = selected ? period : null;
+              _selectedDateRange = _selectedPeriod?.getDateRange();
+            });
+            _applyFilters();
+          },
+          selectedColor: Theme.of(context).colorScheme.secondary,
+          labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontFamily: 'Inter',
+                color: Theme.of(context).colorScheme.onPrimary,
+                fontSize: 12,
+                letterSpacing: 0.0,
+              ),
+          backgroundColor: const Color(0x1A4CAF50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -662,40 +612,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Transaction Source',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: TransactionSourceType.values.map((sourceType) {
-            return ChoiceChip(
-              showCheckmark: false,
-              label: Text(sourceType.name),
-              selected: _selectedSourceType == sourceType,
-              onSelected: (selected) {
-                setState(() {
-                  _selectedSourceType = selected ? sourceType : null;
-                });
-                _applyFilters();
-              },
-              selectedColor: Theme.of(context).colorScheme.secondary,
-              labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontFamily: 'Inter',
-                    color: Theme.of(context).colorScheme.onPrimary,
-                    fontSize: 12,
-                    letterSpacing: 0.0,
-                  ),
-              backgroundColor: const Color(0x1A4CAF50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-            );
-          }).toList(),
+        FieldLabel('Transaction Source'),
+        TransactionSourceTypeSelector(
+          selectedType: _selectedSourceType,
+          onTypeSelected: (selected) {
+            setState(() {
+              _selectedSourceType = selected;
+            });
+            _applyFilters();
+          },
         ),
       ],
     );
@@ -711,7 +636,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
             Icon(
               Icons.filter_alt_off,
               size: 64,
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+              color: Theme.of(context)
+                  .colorScheme
+                  .primary
+                  .withAlpha((0.5 * 255).round()),
             ),
             const SizedBox(height: 16),
             Text(
@@ -861,9 +789,4 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
-}
-
-class TransactionsOverviewModel {
-  String? choiceChipsValue;
-  double? sliderValue;
 }

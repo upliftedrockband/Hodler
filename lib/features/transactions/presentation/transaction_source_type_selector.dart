@@ -28,6 +28,7 @@ class TransactionSourceTypeSelector extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: SegmentedButton<TransactionSourceType>(
+          showSelectedIcon: false,
           emptySelectionAllowed: true,
           style: SegmentedButton.styleFrom(
             backgroundColor: theme.colorScheme.surface,

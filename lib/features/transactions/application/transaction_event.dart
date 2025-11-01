@@ -28,3 +28,10 @@ class DeleteTransaction extends TransactionEvent {
 
   DeleteTransaction(this.transaction);
 }
+
+class SortTransactions extends TransactionEvent {
+  final SortOption option;
+  final SortOrder order;
+
+  SortTransactions(this.option, this.order);
+}

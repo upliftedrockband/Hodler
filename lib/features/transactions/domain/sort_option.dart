@@ -1,7 +1,6 @@
 enum SortOption {
   date('Date'),
-  amount('Amount'),
-  type('Type');
+  amount('Amount');
 
   final String label;
 

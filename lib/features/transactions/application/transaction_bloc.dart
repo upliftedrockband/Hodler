@@ -4,6 +4,7 @@ import 'package:identity_demo/features/transactions/domain/transaction_info_dto.
 import '../data/transaction_service.dart';
 import '../domain/transaction_dto.dart';
 import '../domain/transaction_filter.dart';
+import '../domain/sort_option.dart';
 
 part 'transaction_event.dart';
 
@@ -13,6 +14,9 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   final TransactionService _transactionService;
   List<TransactionInfoDto> _allTransactions = [];
   TransactionFilter _currentFilter = TransactionFilter.empty;
+  SortOption _currentSortOption = SortOption.date;
+  SortOrder _currentSortOrder = SortOrder.descending;
+  String? _portfolioId;
 
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
@@ -20,6 +24,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     on<AddTransaction>(_onAddTransaction);
     on<UpdateTransaction>(_onUpdateTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
+    on<SortTransactions>(_onSortTransactions);
   }
 
   Future<void> _onLoadTransactions(
@@ -33,8 +38,10 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       response.fold(
         (result) {
           _allTransactions = result.transactions;
-          final filteredTransactions = _applyFilter(_allTransactions);
-          emit(TransactionsLoaded(result.id, filteredTransactions));
+          _portfolioId = result.id;
+          final filtered = _applyFilter(_allTransactions);
+          final sorted = _applySort(filtered);
+          emit(TransactionsLoaded(_portfolioId!, sorted));
         },
         (error) => emit(TransactionError(error)),
       );
@@ -48,21 +55,102 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) {
     _currentFilter = event.filter;
-    final filteredTransactions = _applyFilter(_allTransactions);
-    
-    if (state is TransactionsLoaded || state is TransactionsFiltered) {
-      String portfolioId;
-      if (state is TransactionsLoaded) {
-        portfolioId = (state as TransactionsLoaded).portfolioId;
-      } else {
-        portfolioId = (state as TransactionsFiltered).portfolioId;
-      }
-      
-      emit(TransactionsFiltered(
-        portfolioId,
-        filteredTransactions,
-        !_currentFilter.isEmpty,
-      ));
+
+    if (_portfolioId == null || _allTransactions.isEmpty) {
+      return;
+    }
+    final filtered = _applyFilter(_allTransactions);
+    final sorted = _applySort(filtered);
+    emit(TransactionsFiltered(
+      _portfolioId!,
+      sorted,
+      !_currentFilter.isEmpty,
+    ));
+  }
+
+  Future<void> _onAddTransaction(
+    AddTransaction event,
+    Emitter<TransactionState> emit,
+  ) async {
+    try {
+      var result = await _transactionService.addTransaction(event.request);
+
+      result.fold(
+        (success) {
+          if (success) {
+            emit(TransactionAdded());
+            add(LoadTransactions());
+          } else {
+            emit(TransactionError('Failed to add transaction'));
+          }
+        },
+        (error) => emit(TransactionError(error)),
+      );
+    } catch (e) {
+      emit(TransactionError(e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateTransaction(
+    UpdateTransaction event,
+    Emitter<TransactionState> emit,
+  ) async {
+    try {
+      var result = await _transactionService.updateTransaction(
+        event.transactionId,
+        event.request,
+      );
+
+      result.fold(
+        (success) {
+          if (success) {
+            emit(TransactionUpdated());
+            add(LoadTransactions());
+          } else {
+            emit(TransactionError('Failed to update transaction'));
+          }
+        },
+        (error) => emit(TransactionError(error)),
+      );
+    } catch (e) {
+      emit(TransactionError(e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteTransaction(
+    DeleteTransaction event,
+    Emitter<TransactionState> emit,
+  ) async {
+    try {
+      await _transactionService.deleteTransaction(event.transaction.id);
+
+      add(LoadTransactions());
+    } catch (e) {
+      emit(TransactionError(e.toString()));
+    }
+  }
+
+  void _onSortTransactions(
+    SortTransactions event,
+    Emitter<TransactionState> emit,
+  ) {
+    _currentSortOption = event.option;
+    _currentSortOrder = event.order;
+
+    final filtered = _applyFilter(_allTransactions);
+    final sorted = _applySort(filtered);
+
+    if (_portfolioId == null) {
+      emit(TransactionError('Portfolio id unknown'));
+      return;
+    }
+
+    // Emit appropriate state depending on whether a filter is active
+    if (_currentFilter.isEmpty) {
+      emit(TransactionsLoaded(_portfolioId!, sorted));
+    } else {
+      emit(
+          TransactionsFiltered(_portfolioId!, sorted, !_currentFilter.isEmpty));
     }
   }
 
@@ -74,7 +162,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     return transactions.where((transaction) {
       // Filter by type
       if (_currentFilter.type != null &&
-          transaction.type != _currentFilter.type) {
+          !_currentFilter.type!.contains(transaction.type)) {
         return false;
       }
 
@@ -139,65 +227,28 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     }).toList();
   }
 
-  Future<void> _onAddTransaction(
-    AddTransaction event,
-    Emitter<TransactionState> emit,
-  ) async {
-    try {
-      var result = await _transactionService.addTransaction(event.request);
-
-      result.fold(
-        (success) {
-          if (success) {
-            emit(TransactionAdded());
-            add(LoadTransactions());
-          } else {
-            emit(TransactionError('Failed to add transaction'));
-          }
-        },
-        (error) => emit(TransactionError(error)),
-      );
-    } catch (e) {
-      emit(TransactionError(e.toString()));
+  List<TransactionInfoDto> _applySort(List<TransactionInfoDto> transactions) {
+    // return a new list instance to avoid mutating original
+    final list = List<TransactionInfoDto>.of(transactions);
+    switch (_currentSortOption) {
+      case SortOption.date:
+        list.sort((a, b) {
+          final comparison = a.timestamp.compareTo(b.timestamp);
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
+      case SortOption.amount:
+        list.sort((a, b) {
+          final comparison =
+              a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
     }
-  }
-
-  Future<void> _onUpdateTransaction(
-    UpdateTransaction event,
-    Emitter<TransactionState> emit,
-  ) async {
-    try {
-      var result = await _transactionService.updateTransaction(
-        event.transactionId,
-        event.request,
-      );
-
-      result.fold(
-        (success) {
-          if (success) {
-            emit(TransactionUpdated());
-            add(LoadTransactions());
-          } else {
-            emit(TransactionError('Failed to update transaction'));
-          }
-        },
-        (error) => emit(TransactionError(error)),
-      );
-    } catch (e) {
-      emit(TransactionError(e.toString()));
-    }
-  }
-
-  Future<void> _onDeleteTransaction(
-    DeleteTransaction event,
-    Emitter<TransactionState> emit,
-  ) async {
-    try {
-      await _transactionService.deleteTransaction(event.transaction.id);
-
-      add(LoadTransactions());
-    } catch (e) {
-      emit(TransactionError(e.toString()));
-    }
+    return list;
   }
 }
