@@ -34,6 +34,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     super.initState();
     _model = TransactionsOverviewModel();
     _filterExpanded = false;
+    context.read<TransactionBloc>().add(LoadTransactions());
   }
 
   @override
@@ -107,7 +108,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             floatingActionButton: FloatingActionButton(
               backgroundColor: Theme.of(context).colorScheme.secondary,
               child: const Icon(Icons.add, size: 30),
-              onPressed: () => _showAddTransactionModal(context),
+              onPressed: () => _onAddTransaction(context),
             ),
           ),
         ),
@@ -468,7 +469,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  void _showAddTransactionModal(BuildContext context) {
+  void _onAddTransaction(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => AddTransactionForm()),

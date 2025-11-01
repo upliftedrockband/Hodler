@@ -1,18 +1,29 @@
+import 'crypto_exchange_names.dart';
+
 class ExchangeDto {
   final String id;
+  final CryptoExchangeId cryptoExchangeId;
   final String name;
   final DateTime connectedSince;
+  final DateTime? lastSynced;
 
   ExchangeDto({
     required this.id,
+    required this.cryptoExchangeId,
     required this.name,
     required this.connectedSince,
+    this.lastSynced,
   });
 
   factory ExchangeDto.fromJson(Map<String, dynamic> json) => ExchangeDto(
         id: json['id'],
+        cryptoExchangeId: CryptoExchangeId.values.firstWhere(
+            (e) => e.index == json['cryptoExchangeId'],
+            orElse: () => CryptoExchangeId.unknown),
         name: json['name'],
         connectedSince: DateTime.parse(json['connectedSince']),
+        lastSynced: json['lastSynced'] != null
+            ? DateTime.parse(json['lastSynced'])
+            : null,
       );
 }
-// todo: implement endpoint RetrieveConnectedExchanges => List<ExchangeDto> and add to contract

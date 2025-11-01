@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:identity_demo/features/settings/domain/crypto_exchange_names.dart';
+import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
 
 class CryptoExchangeAutocompleteField extends StatefulWidget {
   CryptoExchangeAutocompleteField({super.key});
 
-  CryptoExchangeNames? selectedCryptoExchange;
+  CryptoExchangeId? selectedCryptoExchange;
 
   @override
   State<CryptoExchangeAutocompleteField> createState() =>
@@ -15,8 +15,8 @@ class CryptoExchangeAutocompleteField extends StatefulWidget {
 
 class _CryptoExchangeAutocompleteFieldState
     extends State<CryptoExchangeAutocompleteField> {
-  List<CryptoExchangeNames> _filteredExchanges =
-      CryptoExchangeNames.values.skip(1).toList();
+  List<CryptoExchangeId> _filteredExchanges =
+      CryptoExchangeId.values.skip(1).toList();
 
   final TextEditingController _cryptoExchangeSearchController =
       TextEditingController();
@@ -30,7 +30,7 @@ class _CryptoExchangeAutocompleteFieldState
   void _filterExchanges() {
     final query = _cryptoExchangeSearchController.text.toLowerCase();
     setState(() {
-      _filteredExchanges = CryptoExchangeNames.values.skip(1).where(
+      _filteredExchanges = CryptoExchangeId.values.skip(1).where(
         (currency) {
           return currency.value.toLowerCase().contains(query) ||
               currency.name.toLowerCase().contains(query);
@@ -41,10 +41,10 @@ class _CryptoExchangeAutocompleteFieldState
 
   @override
   Widget build(BuildContext context) {
-    return Autocomplete<CryptoExchangeNames>(
+    return Autocomplete<CryptoExchangeId>(
       optionsBuilder: _searchCryptoExchange,
       onSelected: _onCurrencySelected,
-      displayStringForOption: (CryptoExchangeNames option) => option.value,
+      displayStringForOption: (CryptoExchangeId option) => option.value,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
         return Padding(
           padding: const EdgeInsets.all(10.0),
@@ -88,7 +88,7 @@ class _CryptoExchangeAutocompleteFieldState
     );
   }
 
-  void _onCurrencySelected(CryptoExchangeNames exchangeName) {
+  void _onCurrencySelected(CryptoExchangeId exchangeName) {
     setState(() {
       widget.selectedCryptoExchange = exchangeName;
     });
@@ -96,7 +96,7 @@ class _CryptoExchangeAutocompleteFieldState
     FocusScope.of(context).unfocus();
   }
 
-  FutureOr<Iterable<CryptoExchangeNames>> _searchCryptoExchange(
+  FutureOr<Iterable<CryptoExchangeId>> _searchCryptoExchange(
           TextEditingValue value) =>
       _filteredExchanges.where((x) =>
           x.value.toLowerCase().contains(value.text.toLowerCase()) ||
