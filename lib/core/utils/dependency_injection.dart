@@ -16,7 +16,7 @@ import '../../environment.dart';
 
 // Conditional import for path_provider (not available on web)
 import 'package:path_provider/path_provider.dart'
-    if (dart.library.html) 'package:path_provider/path_provider.dart';
+    if (dart.library.html) 'path_provider_stub.dart';
 
 final getIt = GetIt.instance;
 
@@ -84,8 +84,8 @@ Future<void> registerServices() async {
 void registerPortfolioServices() {
   getIt.registerSingleton<PortfolioService>(PortfolioService(getIt<Dio>()));
 
-  getIt.registerSingleton<PortfolioBloc>(
-    PortfolioBloc(getIt<PortfolioService>()),
+  getIt.registerFactory<PortfolioBloc>(
+    () => PortfolioBloc(getIt<PortfolioService>()),
   );
 
   getIt.registerSingleton<ExchangeBloc>(

@@ -15,10 +15,12 @@ class WalletCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var lastSynced =
-        'Last Synced: ${DateFormat.yMMMd().add_Hm().format(wallet.lastSynced!)}';
+    var lastSynced = wallet.lastSynced != null
+        ? 'Last Synced: ${DateFormat.yMMMd().add_Hm().format(wallet.lastSynced!)}'
+        : 'Last Synced: Never';
 
-    var usdAmount = '\$1000,23';
+    // TODO: Calculate actual USD value from wallet.balance * current BTC price
+    var usdAmount = '\$--';
 
     return GestureDetector(
         onTap: _onConnectedWalletTap(context, wallet),

@@ -9,6 +9,7 @@ import 'core/widgets/app_wrapper.dart';
 import 'features/auth/application/auth_bloc.dart';
 import 'features/auth/application/auth_event.dart';
 import 'features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'features/dashboard/application/portfolio/portfolio_event.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +28,10 @@ class HodlerApp extends StatelessWidget {
           create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
         ),
         BlocProvider(
-          create: (context) => getIt<PortfolioBloc>(),
+          create: (context) => getIt<PortfolioBloc>()
+            ..add(const LoadPortfolioChart())
+            ..add(const LoadPortfolioSummary())
+            ..add(const LoadConnectedWallets()),
         ),
         BlocProvider(
           create: (context) => getIt<ExchangeBloc>(),

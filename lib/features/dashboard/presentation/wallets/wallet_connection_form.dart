@@ -138,8 +138,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       return;
     }
 
-    final avatarColor =
-        '#${_avatarColor.toARGB32().toRadixString(16).substring(2)}';
+    final avatarColor = FormattingService.colorToHex(_avatarColor);
 
     context
         .read<PortfolioBloc>()

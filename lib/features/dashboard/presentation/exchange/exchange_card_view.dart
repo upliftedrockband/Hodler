@@ -20,7 +20,6 @@ class ExchangeCardView extends StatelessWidget {
     final lastSynced = exchange.lastSynced != null
         ? 'Last Synced: ${DateFormat.yMMMd().add_Hm().format(exchange.lastSynced!)}'
         : 'Not synced yet';
-    var removeTransactions = false;
 
     return Dismissible(
       key: Key(exchange.id),
@@ -34,50 +33,10 @@ class ExchangeCardView extends StatelessWidget {
         ),
       ),
       confirmDismiss: (_) async {
-        return await showDialog<bool>(
-          context: context,
-          builder: (ctx) => StatefulBuilder(
-            builder: (ctx, setState) => AlertDialog(
-              title: const Text('Disconnect Exchange'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                      'Are you sure you want to disconnect this exchange?'),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Checkbox(
-                        value: removeTransactions,
-                        onChanged: (val) =>
-                            setState(() => removeTransactions = val ?? false),
-                      ),
-                      const Expanded(
-                        child: Text('Remove all transactions from this source'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Cancel')),
-                TextButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Disconnect',
-                        style: TextStyle(color: Colors.red))),
-              ],
-            ),
-          ),
-        );
+        return await _showDisconnectDialog(context);
       },
       onDismissed: (_) {
-        context.read<ExchangeBloc>().add(DisconnectExchange(
-              exchange.cryptoExchangeId,
-              removeTransactions,
-            ));
+        // This won't be called since we handle it in the dialog
       },
       child: Container(
         decoration: BoxDecoration(
@@ -172,6 +131,55 @@ class ExchangeCardView extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _showDisconnectDialog(BuildContext context) async {
+    bool removeTransactions = false;
+    
+    return await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (builderContext, setState) => AlertDialog(
+          title: const Text('Disconnect Exchange'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                  'Are you sure you want to disconnect this exchange?'),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Checkbox(
+                    value: removeTransactions,
+                    onChanged: (val) =>
+                        setState(() => removeTransactions = val ?? false),
+                  ),
+                  const Expanded(
+                    child: Text('Remove all transactions from this source'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () {
+                  context.read<ExchangeBloc>().add(DisconnectExchange(
+                        exchange.cryptoExchangeId,
+                        removeTransactions,
+                      ));
+                  Navigator.pop(dialogContext, true);
+                },
+                child: const Text('Disconnect',
+                    style: TextStyle(color: Colors.red))),
+          ],
         ),
       ),
     );

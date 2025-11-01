@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class FormattingService {
@@ -14,4 +15,9 @@ class FormattingService {
   
   static String bitcoinAmount(double amount) =>
       '₿ ${amount.toStringAsFixed(8)}';
+
+  /// Converts a Color to a hex string (e.g., #RRGGBB)
+  static String colorToHex(Color color) {
+    return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+  }
 }
