@@ -11,8 +11,14 @@ import '../domain/transaction_type.dart';
 class TransactionDetailView extends StatelessWidget {
   final TransactionDetails transaction;
   final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
 
-  const TransactionDetailView({super.key, required this.transaction, this.onEdit});
+  const TransactionDetailView({
+    super.key,
+    required this.transaction,
+    this.onEdit,
+    this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -117,24 +123,27 @@ class TransactionDetailView extends StatelessWidget {
                             .toString())
                     : 'No fee'),
             const SizedBox(height: 24),
-            if (isManual && onEdit != null)
+            if (isManual && (onEdit != null || onRemove != null))
               Row(
                 children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: onEdit,
-                      icon: const Icon(Icons.edit),
-                      label: const Text('Edit'),
+                  if (onEdit != null)
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: onEdit,
+                        icon: const Icon(Icons.edit),
+                        label: const Text('Edit'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {},
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      label: const Text('Remove'),
+                  if (onEdit != null && onRemove != null)
+                    const SizedBox(width: 16),
+                  if (onRemove != null)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: onRemove,
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        label: const Text('Remove'),
+                      ),
                     ),
-                  ),
                 ],
               ),
           ],

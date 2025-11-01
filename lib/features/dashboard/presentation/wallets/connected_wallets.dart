@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
 import 'package:identity_demo/core/widgets/loading_indicator.dart';
@@ -113,8 +114,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
       MaterialPageRoute(
           builder: (context) => ConnectWalletForm(
                 onSubmit: (address, name, emoji, color) {
-                  final avatarColor =
-                      '#${color.toARGB32().toRadixString(16).substring(2)}';
+                  final avatarColor = FormattingService.colorToHex(color);
 
                   context
                       .read<PortfolioBloc>()

@@ -2,7 +2,7 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/extensions/dio_exception_extensions.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import '../../../environment.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -32,6 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception catch (e) {
+      debugPrint('Login error: $e');
       emit(AuthError(
           message: 'An unexpected error occurred. Please try again.'));
     }
@@ -95,6 +96,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       emit(AuthUnauthenticated());
     } on Exception catch (e) {
+      debugPrint('Logout error: $e');
       emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../../environment.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 import '../domain/portfolio/portfolio_value_chart_dto.dart';
@@ -24,7 +25,8 @@ class PortfolioService {
       }
 
       return Right(errorMessage);
-    } on Exception {
+    } on Exception catch (e) {
+      debugPrint('Error loading portfolio summary: $e');
       return Right(errorMessage);
     }
   }
@@ -43,7 +45,8 @@ class PortfolioService {
       }
 
       return Right(errorMessage);
-    } on Exception {
+    } on Exception catch (e) {
+      debugPrint('Error loading portfolio chart: $e');
       return Right(errorMessage);
     }
   }
@@ -64,7 +67,8 @@ class PortfolioService {
         return Left(wallets);
       }
       return Right(errorMessage);
-    } on Exception {
+    } on Exception catch (e) {
+      debugPrint('Error loading connected wallets: $e');
       return Right(errorMessage);
     }
   }
@@ -79,7 +83,8 @@ class PortfolioService {
         return const Left(true);
       }
       return Right(errorMessage);
-    } on Exception {
+    } on Exception catch (e) {
+      debugPrint('Error disconnecting wallet: $e');
       return Right(errorMessage);
     }
   }
@@ -106,7 +111,8 @@ class PortfolioService {
         return const Left(true);
       }
       return Right(errorMessage);
-    } on Exception {
+    } on Exception catch (e) {
+      debugPrint('Error connecting wallet: $e');
       return Right(errorMessage);
     }
   }

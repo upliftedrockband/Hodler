@@ -99,11 +99,6 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
         '${Environment.apiUrl}/api/Portfolio/sync/${event.exchangeId.index}',
       );
 
-      // Restore the current exchanges list while syncing
-      if (currentState is ExchangesLoaded) {
-        emit(currentState);
-      }
-
       reloadPortfolio();
     } catch (e) {
       if (currentState is ExchangesLoaded) {
