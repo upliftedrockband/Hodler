@@ -12,4 +12,7 @@ import 'package:identity_demo/main.dart';
 
 void main() {
   // TODO: Add widget tests
+  test('Sample test', () {
+    expect(1 + 1, 2);
+  });
 }
