@@ -53,7 +53,7 @@ class AppThemes {
     iconTheme: const IconThemeData(
       color: Colors.white, // Primary Text
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: const Color(0xFF132121), // Primary Background
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -117,7 +117,7 @@ class AppThemes {
     ),
     iconTheme: const IconThemeData(color: Color(0xFF101518) // Primary Text
         ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: const Color(0xFFf5fbfb), // Primary Background
       elevation: 2,
       shape: RoundedRectangleBorder(
