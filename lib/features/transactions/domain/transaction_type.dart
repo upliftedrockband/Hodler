@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 enum TransactionType {
   unknown,
   buy,
@@ -19,6 +21,42 @@ extension TransactionTypeExtension on TransactionType {
         return 'Sent';
       case TransactionType.received:
         return 'Received';
+    }
+  }
+
+  bool get isReceiveOrBuy =>
+      this == TransactionType.received || this == TransactionType.buy;
+
+  bool get isSendOrSell =>
+      this == TransactionType.sent || this == TransactionType.sell;
+
+  bool get isWalletTransaction =>
+      this == TransactionType.sent || this == TransactionType.received;
+
+  IconData get icon {
+    switch (this) {
+      case TransactionType.buy:
+        return Icons.add;
+      case TransactionType.sell:
+        return Icons.remove;
+      case TransactionType.sent:
+        return Icons.arrow_upward;
+      case TransactionType.received:
+        return Icons.arrow_downward;
+      default:
+        return Icons.help_outline;
+    }
+  }
+
+  Color get color {
+    switch (this) {
+      case TransactionType.sell:
+      case TransactionType.sent:
+        return Color(0xFFc4454d);
+      case TransactionType.buy:
+      case TransactionType.received:
+      default:
+        return Color(0xFF19DB8A);
     }
   }
 

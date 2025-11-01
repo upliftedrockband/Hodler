@@ -45,6 +45,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     super.initState();
     _model = TransactionsOverviewModel();
     _filterExpanded = false;
+    context.read<TransactionBloc>().add(LoadTransactions());
   }
 
   @override
@@ -117,7 +118,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             floatingActionButton: FloatingActionButton(
               backgroundColor: Theme.of(context).colorScheme.secondary,
               child: const Icon(Icons.add, size: 30),
-              onPressed: () => _showAddTransactionModal(context),
+              onPressed: () => _onAddTransaction(context),
             ),
           ),
         ),
@@ -470,7 +471,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   // Transaction Source Filter
   Widget _buildTransactionSourceFilter(BuildContext context) {
     final sources = ['All Sources', 'Wallet', 'Crypto Exchange'];
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -577,13 +578,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
 
     context.read<TransactionBloc>().add(FilterTransactions(filter));
-    
+
     setState(() {
       _filterExpanded = false;
     });
   }
 
-  void _showAddTransactionModal(BuildContext context) {
+  void _onAddTransaction(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => AddTransactionForm()),

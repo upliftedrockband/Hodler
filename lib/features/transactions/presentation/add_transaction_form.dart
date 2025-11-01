@@ -5,7 +5,7 @@ import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/utils/global_constants.dart';
-import 'package:identity_demo/features/settings/domain/crypto_exchange_names.dart';
+import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
 import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
@@ -78,9 +78,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           widget.transaction!.fiatAmount.fiatCurrency;
 
       _cryptoExchangeField.selectedCryptoExchange =
-          CryptoExchangeNames.values.firstWhere(
+          CryptoExchangeId.values.firstWhere(
         (exchange) => exchange.value == widget.transaction!.source?.identifier,
-        orElse: () => CryptoExchangeNames.unknown,
+        orElse: () => CryptoExchangeId.unknown,
       );
 
       _selectedSourceType =

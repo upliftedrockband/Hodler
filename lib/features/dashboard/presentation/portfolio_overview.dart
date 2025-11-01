@@ -3,11 +3,12 @@ import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_summ
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
+import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
 import 'package:intl/intl.dart';
 
 class PortfolioOverview extends StatefulWidget {
-  final PortfolioSummaryDto summaryData;
+  final PortfolioSummaryDto? summaryData;
 
   const PortfolioOverview({super.key, required this.summaryData});
 
@@ -37,10 +38,13 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
 
   Widget _buildPortfolioOverviewSection(
     BuildContext context,
-    PortfolioSummaryDto summary,
+    PortfolioSummaryDto? summary,
   ) {
-    var theme = Theme.of(context);
+    if (summary == null) {
+      return const PortfolioOverviewPlaceholder();
+    }
 
+    var theme = Theme.of(context);
     var isRoiPercentageNegative = summary.fiatReturnOnInvestmentPercentage < 0;
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)
         .format(summary.totalBitcoin);
@@ -123,5 +127,14 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
         ),
       ),
     );
+  }
+}
+
+class PortfolioOverviewPlaceholder extends StatelessWidget {
+  const PortfolioOverviewPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const LoadingIndicator();
   }
 }

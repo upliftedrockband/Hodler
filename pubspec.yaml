@@ -77,6 +77,8 @@ flutter:
   assets:
     - assets/images/empty_wallet.png
     - assets/images/no_portfolio_data.png
+    - assets/images/exchanges/bitpanda.png
+    - assets/images/exchanges/kraken.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

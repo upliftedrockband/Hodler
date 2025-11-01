@@ -1,15 +1,28 @@
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
+import 'package:identity_demo/features/transactions/domain/transaction_details.dart';
 import 'transaction_type.dart';
 
-class TransactionInfoDto {
+class TransactionInfoDto implements TransactionDetails {
   final String id;
+  @override
   final DateTime timestamp;
+  @override
   final double btcAmount;
   final FiatAmountDto fiatAmount;
+  @override
   final FiatAmountDto marketPrice;
   final TransactionType type;
   final TransactionSourceDto? source;
+
+  @override
+  String get identifier => id;
+
+  @override
+  FiatAmountDto get fiatAmountOrValue => fiatAmount;
+
+  @override
+  TransactionType get transactionType => type;
 
   TransactionInfoDto({
     required this.id,

@@ -8,7 +8,7 @@ class ExchangeInitial extends ExchangeState {
   const ExchangeInitial();
 }
 
-class ExchangeLoading extends ExchangeState {}
+class ExchangesLoading extends ExchangeState {}
 
 class ExchangesLoaded extends ExchangeState {
   final List<ExchangeDto> exchanges;
@@ -22,6 +22,8 @@ class ExchangeError extends ExchangeState {
   const ExchangeError(this.message);
 }
 
-class ExchangeAddInProgress extends ExchangeState {}
+class ExchangeConnecting extends ExchangeState {}
 
-class ExchangeAddSuccess extends ExchangeState {}
+class ExchangeConnected extends ExchangeState {}
+
+class ExchangeSyncing extends ExchangeState {}
