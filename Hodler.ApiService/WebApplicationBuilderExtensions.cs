@@ -20,21 +20,6 @@ public static class WebApplicationBuilderExtensions
         IConfiguration configuration
     )
     {
-        //builder.Services
-        //    .AddAuthentication(options =>
-        //    {
-        //        options.DefaultAuthenticateScheme = IdentityConstants.BearerScheme;
-        //        options.DefaultChallengeScheme = IdentityConstants.BearerScheme;
-        //    })
-        //    .AddCookie(IdentityConstants.BearerScheme, options =>
-        //    {
-        //        options.Cookie.SameSite = SameSiteMode.None;
-        //        options.Cookie.HttpOnly = true;
-        //        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        //        options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
-        //        options.SlidingExpiration = true;
-        //    });
-        //JWT
         builder.Services.AddIdentity<User, IdentityRole>(options =>
         {
             options.User.RequireUniqueEmail = true;
@@ -69,13 +54,6 @@ public static class WebApplicationBuilderExtensions
             options.UseNpgsql(connectionString);
         });
 
-        /*
-        builder.Services
-            .AddIdentityCore<User>()
-            .AddEntityFrameworkStores<UserDbContext>()
-            .AddDefaultTokenProviders()
-            .AddApiEndpoints();
-            */
         builder.Services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

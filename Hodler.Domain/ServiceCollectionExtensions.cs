@@ -30,7 +30,6 @@ public static class ServiceCollectionExtensions
 
         services
             .AddSingleton<ISystemClock, SystemClock>();
-        //services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<ITokenService, TokenService>();
         return services;
     }

@@ -23,7 +23,7 @@ namespace Hodler.Domain.Token.Services
 
         public string GenerateJwtToken(IUser user)
         {
-            var tokenHnadler = new JwtSecurityTokenHandler();
+            var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.UTF8.GetBytes(_jwtSettings.Secret);
             var claims = new List<Claim>
             {
@@ -47,8 +47,8 @@ namespace Hodler.Domain.Token.Services
                     )
             };
 
-            var token = tokenHnadler.CreateToken(tokenDescriptor);
-            return tokenHnadler.WriteToken(token);
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
         }
 
         public async Task<ClaimsPrincipal> ValidateTokenAsync(string token)
