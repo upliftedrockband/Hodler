@@ -2,16 +2,20 @@ import 'package:identity_demo/features/transactions/domain/transaction_type.dart
 
 class TransactionFilter {
   final TransactionType? type;
-  final double? minAmount;
-  final double? maxAmount;
+  final double? minFiatAmount;
+  final double? maxFiatAmount;
+  final double? minBtcAmount;
+  final double? maxBtcAmount;
   final DateTime? startDate;
   final DateTime? endDate;
   final String? source;
 
   const TransactionFilter({
     this.type,
-    this.minAmount,
-    this.maxAmount,
+    this.minFiatAmount,
+    this.maxFiatAmount,
+    this.minBtcAmount,
+    this.maxBtcAmount,
     this.startDate,
     this.endDate,
     this.source,
@@ -19,22 +23,28 @@ class TransactionFilter {
 
   TransactionFilter copyWith({
     TransactionType? type,
-    double? minAmount,
-    double? maxAmount,
+    double? minFiatAmount,
+    double? maxFiatAmount,
+    double? minBtcAmount,
+    double? maxBtcAmount,
     DateTime? startDate,
     DateTime? endDate,
     String? source,
     bool clearType = false,
-    bool clearMinAmount = false,
-    bool clearMaxAmount = false,
+    bool clearMinFiatAmount = false,
+    bool clearMaxFiatAmount = false,
+    bool clearMinBtcAmount = false,
+    bool clearMaxBtcAmount = false,
     bool clearStartDate = false,
     bool clearEndDate = false,
     bool clearSource = false,
   }) {
     return TransactionFilter(
       type: clearType ? null : type ?? this.type,
-      minAmount: clearMinAmount ? null : minAmount ?? this.minAmount,
-      maxAmount: clearMaxAmount ? null : maxAmount ?? this.maxAmount,
+      minFiatAmount: clearMinFiatAmount ? null : minFiatAmount ?? this.minFiatAmount,
+      maxFiatAmount: clearMaxFiatAmount ? null : maxFiatAmount ?? this.maxFiatAmount,
+      minBtcAmount: clearMinBtcAmount ? null : minBtcAmount ?? this.minBtcAmount,
+      maxBtcAmount: clearMaxBtcAmount ? null : maxBtcAmount ?? this.maxBtcAmount,
       startDate: clearStartDate ? null : startDate ?? this.startDate,
       endDate: clearEndDate ? null : endDate ?? this.endDate,
       source: clearSource ? null : source ?? this.source,
@@ -43,8 +53,10 @@ class TransactionFilter {
 
   bool get isEmpty =>
       type == null &&
-      minAmount == null &&
-      maxAmount == null &&
+      minFiatAmount == null &&
+      maxFiatAmount == null &&
+      minBtcAmount == null &&
+      maxBtcAmount == null &&
       startDate == null &&
       endDate == null &&
       source == null;

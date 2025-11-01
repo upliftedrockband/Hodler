@@ -13,6 +13,14 @@ class TransactionsLoaded extends TransactionState {
   TransactionsLoaded(this.portfolioId, this.transactions);
 }
 
+class TransactionsFiltered extends TransactionState {
+  final String portfolioId;
+  final List<TransactionInfoDto> transactions;
+  final bool hasActiveFilter;
+
+  TransactionsFiltered(this.portfolioId, this.transactions, this.hasActiveFilter);
+}
+
 class TransactionAdded extends TransactionState {}
 
 class TransactionUpdated extends TransactionState {}

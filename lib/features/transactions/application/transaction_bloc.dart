@@ -50,9 +50,19 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     _currentFilter = event.filter;
     final filteredTransactions = _applyFilter(_allTransactions);
     
-    if (state is TransactionsLoaded) {
-      final currentState = state as TransactionsLoaded;
-      emit(TransactionsLoaded(currentState.portfolioId, filteredTransactions));
+    if (state is TransactionsLoaded || state is TransactionsFiltered) {
+      String portfolioId;
+      if (state is TransactionsLoaded) {
+        portfolioId = (state as TransactionsLoaded).portfolioId;
+      } else {
+        portfolioId = (state as TransactionsFiltered).portfolioId;
+      }
+      
+      emit(TransactionsFiltered(
+        portfolioId,
+        filteredTransactions,
+        !_currentFilter.isEmpty,
+      ));
     }
   }
 
@@ -68,14 +78,25 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         return false;
       }
 
-      // Filter by amount range
-      final amount = transaction.fiatAmount.amount.abs();
-      if (_currentFilter.minAmount != null &&
-          amount < _currentFilter.minAmount!) {
+      // Filter by fiat amount range
+      final fiatAmount = transaction.fiatAmount.amount.abs();
+      if (_currentFilter.minFiatAmount != null &&
+          fiatAmount < _currentFilter.minFiatAmount!) {
         return false;
       }
-      if (_currentFilter.maxAmount != null &&
-          amount > _currentFilter.maxAmount!) {
+      if (_currentFilter.maxFiatAmount != null &&
+          fiatAmount > _currentFilter.maxFiatAmount!) {
+        return false;
+      }
+
+      // Filter by BTC amount range
+      final btcAmount = transaction.btcAmount.abs();
+      if (_currentFilter.minBtcAmount != null &&
+          btcAmount < _currentFilter.minBtcAmount!) {
+        return false;
+      }
+      if (_currentFilter.maxBtcAmount != null &&
+          btcAmount > _currentFilter.maxBtcAmount!) {
         return false;
       }
 
