@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/extensions/transaction_type_extensions.dart';
+import 'package:identity_demo/core/widgets/transaction_type_icon.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
@@ -10,38 +12,9 @@ class TransactionDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
-    var textTheme = theme.textTheme;
-
-    IconData icon;
-    Color color;
-    switch (transaction.type) {
-      case TransactionType.sent:
-        icon = Icons.arrow_upward;
-        color = theme.colorScheme.error;
-        break;
-      case TransactionType.received:
-        icon = Icons.arrow_downward;
-        color = theme.colorScheme.primary;
-        break;
-      case TransactionType.buy:
-        icon = Icons.add;
-        color = theme.colorScheme.primary;
-        break;
-      case TransactionType.sell:
-        icon = Icons.remove;
-        color = theme.colorScheme.error;
-        break;
-      case TransactionType.unknown:
-        icon = Icons.help_outline;
-        color = theme.colorScheme.onSurface.withValues(alpha: 0.6);
-        break;
-    }
-
-    var currencyFormat = NumberFormat.currency(
-      symbol: transaction.fiatAmount.fiatCurrency.symbol,
-      decimalDigits: 2,
-    );
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final typeStyle = transaction.type.getStyle(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -61,14 +34,10 @@ class TransactionDetailsPage extends StatelessWidget {
               Center(
                 child: Column(
                   children: [
-                    Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(40),
-                      ),
-                      child: Icon(icon, color: color, size: 40),
+                    TransactionTypeIcon(
+                      type: transaction.type,
+                      size: 80,
+                      iconSize: 40,
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -102,21 +71,19 @@ class TransactionDetailsPage extends StatelessWidget {
                         context,
                         label: 'Bitcoin Amount',
                         value: '${transaction.btcAmount} ₿',
-                        valueColor: transaction.type == TransactionType.sell
-                            ? theme.colorScheme.error
-                            : theme.colorScheme.primary,
+                        valueColor: typeStyle.color,
                       ),
                       const SizedBox(height: 16),
                       _buildDetailRow(
                         context,
                         label: 'Fiat Amount',
-                        value: currencyFormat.format(transaction.fiatAmount.amount),
+                        value: transaction.fiatAmount.toString(),
                       ),
                       const SizedBox(height: 16),
                       _buildDetailRow(
                         context,
                         label: 'Market Price',
-                        value: currencyFormat.format(transaction.marketPrice.amount),
+                        value: transaction.marketPrice.toString(),
                       ),
                       const SizedBox(height: 16),
                       _buildDetailRow(
@@ -162,8 +129,8 @@ class TransactionDetailsPage extends StatelessWidget {
     required String value,
     Color? valueColor,
   }) {
-    var theme = Theme.of(context);
-    var textTheme = theme.textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
