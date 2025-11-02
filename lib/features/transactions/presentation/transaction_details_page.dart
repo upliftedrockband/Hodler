@@ -34,7 +34,7 @@ class TransactionDetailsPage extends StatelessWidget {
         break;
       default:
         icon = Icons.help_outline;
-        color = Colors.grey;
+        color = theme.colorScheme.onSurface.withValues(alpha: 0.6);
     }
 
     var currencyFormat = NumberFormat.currency(
@@ -171,7 +171,7 @@ class TransactionDetailsPage extends StatelessWidget {
         Text(
           label,
           style: textTheme.bodyMedium?.copyWith(
-            color: Colors.grey,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
         const SizedBox(width: 16),
