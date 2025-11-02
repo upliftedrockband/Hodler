@@ -5,6 +5,7 @@ import 'package:identity_demo/features/transactions/application/transaction_bloc
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 import 'package:identity_demo/features/transactions/presentation/add_transaction_form.dart';
+import 'package:identity_demo/features/transactions/presentation/transaction_details_page.dart';
 import 'package:intl/intl.dart';
 
 class TransactionView extends StatelessWidget {
@@ -91,65 +92,75 @@ class TransactionView extends StatelessWidget {
 
         return false;
       },
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: theme.colorScheme.surface, width: 2),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Icon(icon, color: color, size: 24),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        transaction.type.label,
-                        style: textTheme.bodyLarge,
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => TransactionDetailsPage(transaction: transaction),
+            ),
+          );
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: theme.colorScheme.surface, width: 2),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      Text(
-                        'Fiat Price: ${currencyFormat.format(transaction.marketPrice.amount)}',
-                        style: textTheme.bodySmall,
+                      child: Icon(icon, color: color, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          transaction.type.label,
+                          style: textTheme.bodyLarge,
+                        ),
+                        Text(
+                          'Fiat Price: ${currencyFormat.format(transaction.marketPrice.amount)}',
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${transaction.btcAmount} ₿',
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: transaction.type == TransactionType.sell
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.primary,
                       ),
-                    ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${transaction.btcAmount} ₿',
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: transaction.type == TransactionType.sell
-                          ? theme.colorScheme.error
-                          : theme.colorScheme.primary,
                     ),
-                  ),
-                  Text(
-                    DateFormat('yyyy-MM-dd HH:mm')
-                        .format(transaction.timestamp),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF8AAABF),
+                    Text(
+                      DateFormat('yyyy-MM-dd HH:mm')
+                          .format(transaction.timestamp),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF8AAABF),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
