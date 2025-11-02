@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
 import 'package:identity_demo/core/widgets/loading_indicator.dart';
+import 'package:identity_demo/core/widgets/responsive_max_width.dart';
 import 'package:identity_demo/core/widgets/section_header.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
@@ -29,8 +31,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
           curr is WalletsLoaded ||
           curr is WalletsError,
       builder: (context, state) {
-        const separator = const SizedBox(height: 16);
-        const sectionHeader = const SectionHeader(
+        const sectionHeader = SectionHeader(
           title: 'Connected Wallets',
           icon: Icons.wallet,
         );
@@ -38,55 +39,65 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
         if (state is WalletsLoading) {
           return const LoadingIndicator();
         } else if (state is WalletsError) {
-          return Column(
-            children: [
-              sectionHeader,
-              separator,
-              Text(state.message, style: TextStyle(color: Colors.red)),
-              separator,
-              _buildConnectWalletButton(context),
-              separator,
-            ],
+          return ResponsiveMaxWidth(
+            child: Column(
+              children: [
+                sectionHeader,
+                Gaps.gap16,
+                Text(state.message, style: const TextStyle(color: Colors.red)),
+                Gaps.gap16,
+                _buildConnectWalletButton(context),
+                Gaps.gap16,
+              ],
+            ),
           );
         } else if (state is WalletsLoaded) {
           final wallets = state.wallets;
           if (wallets.isEmpty) {
-            return Column(
-              children: [
-                sectionHeader,
-                separator,
-                Image.asset('assets/images/empty_wallet.png',
-                    width: 120, height: 120),
-                separator,
-                const Text('No wallets connected yet.',
-                    style: TextStyle(fontSize: 18)),
-                const SizedBox(height: 8),
-                const Text('Connect your first wallet to get started!'),
-                separator,
-                _buildConnectWalletButton(context),
-                separator,
-              ],
-            );
-          }
-          return Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            return ResponsiveMaxWidth(
+              child: Column(
                 children: [
-                  const SectionHeader(
-                      title: 'Connected Wallets', icon: Icons.wallet),
+                  sectionHeader,
+                  Gaps.gap16,
+                  Image.asset(
+                    'assets/images/empty_wallet.png',
+                    width: 120,
+                    height: 120,
+                  ),
+                  Gaps.gap16,
+                  const Text('No wallets connected yet.',
+                      style: TextStyle(fontSize: 18)),
+                  Gaps.gap8,
+                  const Text('Connect your first wallet to get started!'),
+                  Gaps.gap16,
                   _buildConnectWalletButton(context),
+                  Gaps.gap16,
                 ],
               ),
-              separator,
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: wallets.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, i) => WalletCardView(wallet: wallets[i]),
-              ),
-            ],
+            );
+          }
+          return ResponsiveMaxWidth(
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SectionHeader(
+                        title: 'Connected Wallets', icon: Icons.wallet),
+                    _buildConnectWalletButton(context),
+                  ],
+                ),
+                Gaps.gap16,
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: wallets.length,
+                  separatorBuilder: (_, __) => Gaps.gap12,
+                  itemBuilder: (context, i) =>
+                      WalletCardView(wallet: wallets[i]),
+                ),
+              ],
+            ),
           );
         }
         // Default fallback
@@ -98,11 +109,11 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
   Widget _buildConnectWalletButton(BuildContext context) {
     return IconButton(
       onPressed: _onConnectWallet,
-      icon: Icon(Icons.add_rounded),
+      icon: const Icon(Icons.add_rounded),
       style: IconButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.secondary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
         ),
       ),
     );
@@ -112,15 +123,16 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (context) => ConnectWalletForm(
-                onSubmit: (address, name, emoji, color) {
-                  final avatarColor = FormattingService.colorToHex(color);
+        builder: (context) => ConnectWalletForm(
+          onSubmit: (address, name, emoji, color) {
+            final avatarColor = FormattingService.colorToHex(color);
 
-                  context
-                      .read<PortfolioBloc>()
-                      .add(ConnectWallet(address, name, emoji, avatarColor));
-                },
-              )),
+            context
+                .read<PortfolioBloc>()
+                .add(ConnectWallet(address, name, emoji, avatarColor));
+          },
+        ),
+      ),
     );
   }
 }

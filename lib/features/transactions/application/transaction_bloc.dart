@@ -3,6 +3,8 @@ import 'package:identity_demo/features/transactions/domain/transaction_info_dto.
 
 import '../data/transaction_service.dart';
 import '../domain/transaction_dto.dart';
+import '../domain/transaction_filter.dart';
+import '../domain/sort_option.dart';
 
 part 'transaction_event.dart';
 
@@ -10,12 +12,19 @@ part 'transaction_state.dart';
 
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   final TransactionService _transactionService;
+  List<TransactionInfoDto> _allTransactions = [];
+  TransactionFilter _currentFilter = TransactionFilter.empty;
+  SortOption _currentSortOption = SortOption.date;
+  SortOrder _currentSortOrder = SortOrder.descending;
+  String? _portfolioId;
 
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
+    on<FilterTransactions>(_onFilterTransactions);
     on<AddTransaction>(_onAddTransaction);
     on<UpdateTransaction>(_onUpdateTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
+    on<SortTransactions>(_onSortTransactions);
   }
 
   Future<void> _onLoadTransactions(
@@ -27,12 +36,45 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       final response = await _transactionService.getPortfolioTransactions();
 
       response.fold(
-        (result) => emit(TransactionsLoaded(result.id, result.transactions)),
+        (result) {
+          _allTransactions = result.transactions;
+          _portfolioId = result.id;
+          final filtered = _applyFilter(_allTransactions);
+          final sorted = _applySort(filtered);
+          emit(TransactionsLoaded(
+            _portfolioId!,
+            sorted,
+            _currentFilter,
+            _currentSortOption,
+            _currentSortOrder,
+          ));
+        },
         (error) => emit(TransactionError(error)),
       );
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
+  }
+
+  void _onFilterTransactions(
+    FilterTransactions event,
+    Emitter<TransactionState> emit,
+  ) {
+    _currentFilter = event.filter;
+
+    if (_portfolioId == null || _allTransactions.isEmpty) {
+      return;
+    }
+    final filtered = _applyFilter(_allTransactions);
+    final sorted = _applySort(filtered);
+    emit(TransactionsFiltered(
+      _portfolioId!,
+      sorted,
+      !_currentFilter.isEmpty,
+      _currentFilter,
+      _currentSortOption,
+      _currentSortOrder,
+    ));
   }
 
   Future<void> _onAddTransaction(
@@ -95,5 +137,156 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
+  }
+
+  void _onSortTransactions(
+    SortTransactions event,
+    Emitter<TransactionState> emit,
+  ) {
+    _currentSortOption = event.option;
+    _currentSortOrder = event.order;
+
+    final filtered = _applyFilter(_allTransactions);
+    final sorted = _applySort(filtered);
+
+    if (_portfolioId == null) {
+      emit(TransactionError('Portfolio id unknown'));
+      return;
+    }
+
+    // Emit appropriate state depending on whether a filter is active
+    if (_currentFilter.isEmpty) {
+      emit(TransactionsLoaded(
+        _portfolioId!,
+        sorted,
+        _currentFilter,
+        _currentSortOption,
+        _currentSortOrder,
+      ));
+    } else {
+      emit(TransactionsFiltered(
+        _portfolioId!,
+        sorted,
+        !_currentFilter.isEmpty,
+        _currentFilter,
+        _currentSortOption,
+        _currentSortOrder,
+      ));
+    }
+  }
+
+  List<TransactionInfoDto> _applyFilter(List<TransactionInfoDto> transactions) {
+    if (_currentFilter.isEmpty) {
+      return transactions;
+    }
+
+    return transactions.where((transaction) {
+      // Filter by type
+      if (_currentFilter.type != null &&
+          !_currentFilter.type!.contains(transaction.type)) {
+        return false;
+      }
+
+      // Filter by fiat amount range
+      final fiatAmount = transaction.fiatAmount.amount.abs();
+      if (_currentFilter.minFiatAmount != null &&
+          fiatAmount < _currentFilter.minFiatAmount!) {
+        return false;
+      }
+      if (_currentFilter.maxFiatAmount != null &&
+          fiatAmount > _currentFilter.maxFiatAmount!) {
+        return false;
+      }
+
+      // Filter by BTC amount range
+      final btcAmount = transaction.btcAmount.abs();
+      if (_currentFilter.minBtcAmount != null &&
+          btcAmount < _currentFilter.minBtcAmount!) {
+        return false;
+      }
+      if (_currentFilter.maxBtcAmount != null &&
+          btcAmount > _currentFilter.maxBtcAmount!) {
+        return false;
+      }
+
+      // Filter by date range
+      if (_currentFilter.startDate != null) {
+        final startOfDay = DateTime(
+          _currentFilter.startDate!.year,
+          _currentFilter.startDate!.month,
+          _currentFilter.startDate!.day,
+        );
+        if (transaction.timestamp.isBefore(startOfDay)) {
+          return false;
+        }
+      }
+      if (_currentFilter.endDate != null) {
+        final endOfDay = DateTime(
+          _currentFilter.endDate!.year,
+          _currentFilter.endDate!.month,
+          _currentFilter.endDate!.day,
+          23,
+          59,
+          59,
+        );
+        if (transaction.timestamp.isAfter(endOfDay)) {
+          return false;
+        }
+      }
+
+      // Filter by source type
+      if (_currentFilter.sourceType != null) {
+        if (transaction.source == null) {
+          return false;
+        }
+        if (transaction.source!.type != _currentFilter.sourceType) {
+          return false;
+        }
+      }
+
+      return true;
+    }).toList();
+  }
+
+  List<TransactionInfoDto> _applySort(List<TransactionInfoDto> transactions) {
+    // return a new list instance to avoid mutating original
+    final list = List<TransactionInfoDto>.of(transactions);
+    switch (_currentSortOption) {
+      case SortOption.date:
+        list.sort((a, b) {
+          final comparison = a.timestamp.compareTo(b.timestamp);
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
+      case SortOption.fiatAmount:
+        list.sort((a, b) {
+          final comparison =
+              a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
+      case SortOption.btcAmount:
+        list.sort((a, b) {
+          final comparison = a.btcAmount.abs().compareTo(b.btcAmount.abs());
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
+      case SortOption.marketPrice:
+        list.sort((a, b) {
+          final comparison =
+              a.marketPrice.amount.compareTo(b.marketPrice.amount);
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
+    }
+    return list;
   }
 }

@@ -5,6 +5,7 @@ import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/utils/global_constants.dart';
+import 'package:identity_demo/core/widgets/field_label.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
 import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
@@ -167,7 +168,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionHeader('Transaction Details'),
+                FieldLabel('Transaction Details'),
                 Padding(
                   padding: fieldPadding,
                   child: TextFormField(
@@ -201,7 +202,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                     _validateForm();
                   },
                 ),
-                _buildSectionHeader('Transaction Source'),
+                FieldLabel('Transaction Source'),
                 TransactionSourceTypeSelector(
                   selectedType: _selectedSourceType,
                   onTypeSelected: (type) {
@@ -302,11 +303,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       ],
     );
   }
-
-  Widget _buildSectionHeader(String text) => Padding(
-        padding: EdgeInsets.all(10.0),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      );
 
   Widget _buildTransactionTypeSegmentedControl(
       List<TransactionType> allowedTypes) {

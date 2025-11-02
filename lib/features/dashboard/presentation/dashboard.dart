@@ -97,7 +97,10 @@ class _DashboardPageState extends State<DashboardPage> {
             },
             child: SingleChildScrollView(
               primary: false,
-              child: Column(mainAxisSize: MainAxisSize.min, children: sections),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: sections,
+              ),
             ),
           ),
         ),
