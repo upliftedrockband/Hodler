@@ -38,6 +38,7 @@ class TransactionsPage extends StatefulWidget {
 class _TransactionsPageState extends State<TransactionsPage> {
   final notificationService = getIt<NotificationService>();
   bool _filterExpanded = false;
+  bool _sortExpanded = false;
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   List<TransactionInfoDto> _transactions = [];
@@ -84,8 +85,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
         children: [
           _buildTotalBalanceSection(context),
           const SizedBox(height: 24),
-          _buildFilterSection(context),
+          _buildSortSection(context),
           const SizedBox(height: 24),
+          _buildFilterSection(context),
           if (_transactions.isEmpty && _hasActiveFilter)
             _buildNoResultsMessage(context)
           else
@@ -180,23 +182,40 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 ),
               ],
             ),
-            _buildSortingButton(context),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  width: 1,
+            Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      width: 1,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: IconButton(
+                    onPressed: () => setState(
+                      () => _sortExpanded = !_sortExpanded,
+                    ),
+                    icon: Icon(Icons.swap_vert_outlined),
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: IconButton(
-                onPressed: () => setState(
-                  () => _filterExpanded = !_filterExpanded,
+                const SizedBox(width: 8),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      width: 1,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: IconButton(
+                    onPressed: () => setState(
+                      () => _filterExpanded = !_filterExpanded,
+                    ),
+                    icon: Icon(Icons.filter_alt),
+                  ),
                 ),
-                icon: Icon(
-                  _filterExpanded ? Icons.expand_less : Icons.filter_list,
-                ),
-              ),
+              ],
             ),
           ],
         ),
@@ -221,6 +240,37 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
     final currency = _transactions.first.fiatAmount.fiatCurrency;
     return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
+  }
+
+  Widget _buildSortSection(BuildContext context) {
+    const sizedBox = SizedBox(height: 16);
+
+    if (!_sortExpanded) {
+      return const SizedBox.shrink();
+    }
+
+    return ContentWrapper(
+      child: Column(
+        children: [
+          sizedBox,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SectionHeader(
+                title: 'Sort Transactions',
+                icon: Icons.swap_vert,
+              ),
+              IconButton(
+                onPressed: () => setState(() => _sortExpanded = false),
+                icon: const Icon(Icons.close_rounded, size: 24),
+              ),
+            ],
+          ),
+          sizedBox,
+          _buildSortingButton(context),
+        ],
+      ),
+    );
   }
 
   Widget _buildSortingButton(BuildContext context) {
@@ -249,41 +299,36 @@ class _TransactionsPageState extends State<TransactionsPage> {
             .read<TransactionBloc>()
             .add(SortTransactions(_sortOption, _sortOrder));
       },
-      borderRadius: BorderRadius.circular(8),
-      selectedColor: theme.colorScheme.onPrimary,
-      fillColor: theme.colorScheme.secondary,
-      color: theme.textTheme.bodyMedium?.color,
-      constraints: const BoxConstraints(minHeight: 40),
+      borderRadius: BorderRadius.circular(25),
+      borderWidth: 1,
       children: options.map((option) {
         final selected = option == _sortOption;
-        return Container(
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: selected
-              ? BoxDecoration(
-                  color: theme.colorScheme.secondary,
-                  borderRadius: BorderRadius.circular(8),
-                )
-              : null,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Text(option.label,
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Text(
+                  option.label,
                   style: optionTextStyle?.copyWith(
-                      color: selected
-                          ? theme.colorScheme.onPrimary
-                          : theme.textTheme.bodyMedium?.color)),
-              if (selected) const SizedBox(width: 6),
-              if (selected)
-                Icon(
-                  _sortOrder == SortOrder.descending
-                      ? Icons.arrow_downward
-                      : Icons.arrow_upward,
-                  size: 14,
-                  color: theme.colorScheme.onPrimary,
+                    color: selected
+                        ? theme.colorScheme.onPrimary
+                        : theme.textTheme.bodyMedium?.color,
+                  ),
                 ),
-            ],
+                if (selected) const SizedBox(width: 6),
+                if (selected)
+                  Icon(
+                    _sortOrder == SortOrder.descending
+                        ? Icons.arrow_downward
+                        : Icons.arrow_upward,
+                    size: 14,
+                    color: theme.colorScheme.onPrimary,
+                  ),
+              ],
+            ),
           ),
         );
       }).toList(),

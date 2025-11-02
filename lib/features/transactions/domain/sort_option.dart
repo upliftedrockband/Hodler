@@ -1,6 +1,7 @@
 enum SortOption {
   date('Date'),
-  amount('Amount');
+  fiatAmount('Fiat Amount'),
+  btcAmount('BTC Amount');
 
   final String label;
 

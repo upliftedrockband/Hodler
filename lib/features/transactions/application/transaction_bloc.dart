@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 
@@ -239,10 +240,18 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
               : comparison;
         });
         break;
-      case SortOption.amount:
+      case SortOption.fiatAmount:
         list.sort((a, b) {
           final comparison =
               a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
+      case SortOption.btcAmount:
+        list.sort((a, b) {
+          final comparison = a.btcAmount.abs().compareTo(b.btcAmount.abs());
           return _currentSortOrder == SortOrder.descending
               ? -comparison
               : comparison;
