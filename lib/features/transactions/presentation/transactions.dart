@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
@@ -171,21 +170,36 @@ class _TransactionsPageState extends State<TransactionsPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FieldLabel('Net Fiat Value'),
-                const SizedBox(height: 4),
+                Text(
+                  'Net Fiat Value',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
                 Text(
                   totalBalance,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ],
             ),
+            _buildSortingButton(context),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  width: 1,
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: IconButton(
+                onPressed: () => setState(
+                  () => _filterExpanded = !_filterExpanded,
+                ),
+                icon: Icon(
+                  _filterExpanded ? Icons.expand_less : Icons.filter_list,
+                ),
+              ),
+            ),
           ],
         ),
-        const SizedBox(height: 16),
-        _buildPeriodSummary(context),
       ],
     );
     return ContentWrapper(child: content);
@@ -209,134 +223,70 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
   }
 
-  Widget _buildPeriodSummary(BuildContext context) {
+  Widget _buildSortingButton(BuildContext context) {
     var theme = Theme.of(context);
+    final options = SortOption.values;
+    final isSelected = options.map((o) => o == _sortOption).toList();
+    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontFamily: 'Inter',
+      color: theme.colorScheme.onPrimary,
+      letterSpacing: 0.0,
+    );
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top label aligned with other FieldLabel usages in the page
-            Row(
-              children: [
-                Expanded(
-                  child: FieldLabel('Sort by'),
+    return ToggleButtons(
+      isSelected: isSelected,
+      onPressed: (index) {
+        final selectedOption = options[index];
+        setState(() {
+          if (_sortOption == selectedOption) {
+            _sortOrder = _sortOrder.toggle();
+          } else {
+            _sortOption = selectedOption;
+            _sortOrder = SortOrder.descending;
+          }
+        });
+        context
+            .read<TransactionBloc>()
+            .add(SortTransactions(_sortOption, _sortOrder));
+      },
+      borderRadius: BorderRadius.circular(8),
+      selectedColor: theme.colorScheme.onPrimary,
+      fillColor: theme.colorScheme.secondary,
+      color: theme.textTheme.bodyMedium?.color,
+      constraints: const BoxConstraints(minHeight: 40),
+      children: options.map((option) {
+        final selected = option == _sortOption;
+        return Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: selected
+              ? BoxDecoration(
+                  color: theme.colorScheme.secondary,
+                  borderRadius: BorderRadius.circular(8),
+                )
+              : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Text(option.label,
+                  style: optionTextStyle?.copyWith(
+                      color: selected
+                          ? theme.colorScheme.onPrimary
+                          : theme.textTheme.bodyMedium?.color)),
+              if (selected) const SizedBox(width: 6),
+              if (selected)
+                Icon(
+                  _sortOrder == SortOrder.descending
+                      ? Icons.arrow_downward
+                      : Icons.arrow_upward,
+                  size: 14,
+                  color: theme.colorScheme.onPrimary,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Row containing segmented sort buttons and the expand-filters button
-            Row(
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: Stack(
-                    children: [
-                      // visual segmented control
-                      SegmentedButton<SortOption>(
-                        segments: SortOption.values.map((option) {
-                          return ButtonSegment<SortOption>(
-                            value: option,
-                            label: Text(option.label,
-                                style: const TextStyle(fontSize: 12)),
-                          );
-                        }).toList(),
-                        selected: {_sortOption},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (newSelection) {
-                          // keep behavior for selection changes (user selecting a different option)
-                          final sel = newSelection.isNotEmpty
-                              ? newSelection.first
-                              : _sortOption;
-                          if (sel != _sortOption) {
-                            setState(() {
-                              _sortOption = sel;
-                              _sortOrder = SortOrder.descending;
-                            });
-                            context
-                                .read<TransactionBloc>()
-                                .add(SortTransactions(_sortOption, _sortOrder));
-                          }
-                        },
-                        style: SegmentedButton.styleFrom(
-                          backgroundColor: theme.colorScheme.surface,
-                          selectedBackgroundColor: theme.colorScheme.secondary,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                      ),
-
-                      // transparent tap overlay per-segment so tapping the already-selected segment toggles order
-                      Positioned.fill(
-                        child: Row(
-                          children: SortOption.values.map((option) {
-                            return Expanded(
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  highlightColor: Colors.transparent,
-                                  splashColor: Colors.transparent,
-                                  onTap: () {
-                                    setState(() {
-                                      if (_sortOption == option) {
-                                        _sortOrder = _sortOrder.toggle();
-                                      } else {
-                                        _sortOption = option;
-                                        _sortOrder = SortOrder.descending;
-                                      }
-                                    });
-                                    context.read<TransactionBloc>().add(
-                                        SortTransactions(
-                                            _sortOption, _sortOrder));
-                                  },
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 1,
-                  child: SizedBox(
-                    height: 40,
-                    child: ElevatedButton(
-                      onPressed: () =>
-                          setState(() => _filterExpanded = !_filterExpanded),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _filterExpanded
-                            ? theme.colorScheme.secondary
-                            : theme.colorScheme.surface,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: Icon(
-                        _filterExpanded ? Icons.expand_less : Icons.filter_list,
-                        color: _filterExpanded
-                            ? theme.colorScheme.onPrimary
-                            : theme.colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 
