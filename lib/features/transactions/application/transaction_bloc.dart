@@ -277,6 +277,15 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
               : comparison;
         });
         break;
+      case SortOption.marketPrice:
+        list.sort((a, b) {
+          final comparison =
+              a.marketPrice.amount.compareTo(b.marketPrice.amount);
+          return _currentSortOrder == SortOrder.descending
+              ? -comparison
+              : comparison;
+        });
+        break;
     }
     return list;
   }

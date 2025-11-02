@@ -101,7 +101,7 @@ class ManualTransactionView extends StatelessWidget {
                         style: textTheme.bodyLarge,
                       ),
                       Text(
-                        'Fiat Price: ${currencyFormat.format(transaction.marketPrice.amount)}',
+                        'Market Price: ${currencyFormat.format(transaction.marketPrice.amount)}',
                         style: textTheme.bodySmall,
                       ),
                     ],

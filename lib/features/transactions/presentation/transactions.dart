@@ -90,6 +90,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           _buildSortSection(context),
           if (_sortExpanded) Gaps.gap24,
           _buildFilterSection(context),
+          if (_transactions.isEmpty && _hasActiveFilter) Gaps.gap24,
           if (_transactions.isEmpty && _hasActiveFilter)
             _buildNoResultsMessage(context)
           else
@@ -172,7 +173,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Widget _buildTotalBalanceSection(BuildContext context) {
-    final totalBalance = _calculateTotalBalance();
+    final netFiatSpent = _calculateNetFiatSpent();
+    // TODO: USE CURRENT BTC PRICE TO CALCULATE CURRENT FIAT VALUE
+    final currentFiatValue = _transactions.isNotEmpty
+        ? _transactions
+            .map((t) => t.fiatAmount.amount)
+            .reduce((a, b) => a + b)
+            .toStringAsFixed(2)
+        : '-';
 
     var content = Column(
       children: [
@@ -183,13 +191,21 @@ class _TransactionsPageState extends State<TransactionsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Net Fiat Value',
+                  'Net Fiat Spent',
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
                 Text(
-                  totalBalance,
+                  netFiatSpent,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
+                // Text(
+                //   'Current Fiat Value',
+                //   style: Theme.of(context).textTheme.labelLarge,
+                // ),
+                // Text(
+                //   currentFiatValue,
+                //   style: Theme.of(context).textTheme.headlineSmall,
+                // ),
               ],
             ),
             Row(
@@ -377,7 +393,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  String _calculateTotalBalance() {
+  String _calculateNetFiatSpent() {
     double balance = 0.0;
     if (_transactions.isEmpty) {
       return '-';

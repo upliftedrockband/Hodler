@@ -1,14 +1,20 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/utils/global_constants.dart';
+import 'package:identity_demo/core/widgets/content_wrapper.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
-import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import 'package:intl/intl.dart';
+
+// Chart layout constants to avoid magic numbers
+const double _chartWidthRatio = 0.92; // occupy ~92% of screen width
+const double _chartMaxWidth = 720; // cap width on very large screens
+const double _chartAspect = 370 / 230; // keep original visual ratio
 
 class PortfolioValue extends StatefulWidget {
   final PortfolioChartLoaded chartData;
@@ -98,11 +104,25 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
     return Column(
       children: [
-        SizedBox(width: 370, height: 230, child: content),
-        SizedBox(height: 16),
+        // Responsive chart area: occupy majority of width with a max cap, preserve aspect ratio
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final screenWidth = MediaQuery.of(context).size.width;
+            double width = screenWidth * _chartWidthRatio;
+            if (width > _chartMaxWidth) width = _chartMaxWidth;
+            return SizedBox(
+              width: width,
+              child: AspectRatio(
+                aspectRatio: _chartAspect,
+                child: content,
+              ),
+            );
+          },
+        ),
+        Gaps.gap16,
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: UiConstants.spacingSm,
+          runSpacing: UiConstants.spacingSm,
           children: timeIntervals.values.map((value) {
             var theme = Theme.of(context);
 
@@ -134,7 +154,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
               ),
               backgroundColor: const Color(0x1A4CAF50),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(UiConstants.radiusLg)),
             );
           }).toList(),
         ),
@@ -168,82 +188,78 @@ class _PortfolioValueState extends State<PortfolioValue> {
         ? theme.colorScheme.primary
         : theme.colorScheme.error;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: LineChart(
-        LineChartData(
-          lineBarsData: [
-            LineChartBarData(
-              spots: spots,
-              isCurved: false,
-              color: chartColor,
-              barWidth: 2,
-              belowBarData: BarAreaData(
-                show: true,
-                gradient: LinearGradient(
-                  colors: [
-                    chartColor.withAlpha(30),
-                    chartColor.withAlpha(0),
-                  ],
-                  stops: const [0.5, 1.0],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
+    return LineChart(
+      LineChartData(
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: false,
+            color: chartColor,
+            barWidth: 2,
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                colors: [
+                  chartColor.withAlpha(30),
+                  chartColor.withAlpha(0),
+                ],
+                stops: const [0.5, 1.0],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
               ),
-              dotData: FlDotData(show: false),
             ),
-          ],
-          borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(show: false),
-          gridData: FlGridData(show: false),
-          lineTouchData: LineTouchData(
-            touchSpotThreshold: 5,
-            getTouchLineStart: (_, __) => -double.infinity,
-            getTouchLineEnd: (_, __) => double.infinity,
-            getTouchedSpotIndicator:
-                (LineChartBarData barData, List<int> spotIndexes) {
-              return spotIndexes.map((spotIndex) {
-                return TouchedSpotIndicatorData(
-                  FlLine(
-                    color: chartColor,
-                    strokeWidth: 1.5,
-                    dashArray: const [8, 2],
-                  ),
-                  FlDotData(
-                    show: true,
-                    getDotPainter: (spot, percent, barData, index) {
-                      return FlDotCirclePainter(
-                        radius: 6,
-                        color: chartColor,
-                        strokeWidth: 0,
-                        strokeColor: chartColor,
-                      );
-                    },
-                  ),
+            dotData: FlDotData(show: false),
+          ),
+        ],
+        borderData: FlBorderData(show: false),
+        titlesData: FlTitlesData(show: false),
+        gridData: FlGridData(show: false),
+        lineTouchData: LineTouchData(
+          touchSpotThreshold: 5,
+          getTouchLineStart: (_, __) => -double.infinity,
+          getTouchLineEnd: (_, __) => double.infinity,
+          getTouchedSpotIndicator:
+              (LineChartBarData barData, List<int> spotIndexes) {
+            return spotIndexes.map((spotIndex) {
+              return TouchedSpotIndicatorData(
+                FlLine(
+                  color: chartColor,
+                  strokeWidth: 1.5,
+                  dashArray: const [8, 2],
+                ),
+                FlDotData(
+                  show: true,
+                  getDotPainter: (spot, percent, barData, index) {
+                    return FlDotCirclePainter(
+                      radius: 6,
+                      color: chartColor,
+                      strokeWidth: 0,
+                      strokeColor: chartColor,
+                    );
+                  },
+                ),
+              );
+            }).toList();
+          },
+          touchTooltipData: LineTouchTooltipData(
+            fitInsideHorizontally: true,
+            fitInsideVertically: true,
+            getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+              return touchedBarSpots.map((barSpot) {
+                final spot = _spotsData[barSpot.spotIndex];
+                return LineTooltipItem(
+                  '${spot.portfolioValue.toString()}\n',
+                  theme.textTheme.titleMedium!,
+                  children: [
+                    TextSpan(
+                      text: DateFormat('MMM d, y').format(spot.date),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
                 );
               }).toList();
             },
-            touchTooltipData: LineTouchTooltipData(
-              fitInsideHorizontally: true,
-              fitInsideVertically: true,
-              getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
-                return touchedBarSpots.map((barSpot) {
-                  final spot = _spotsData[barSpot.spotIndex];
-                  return LineTooltipItem(
-                    '${spot.portfolioValue.toString()}\n',
-                    theme.textTheme.titleMedium!,
-                    children: [
-                      TextSpan(
-                        text: DateFormat('MMM d, y').format(spot.date),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ],
-                  );
-                }).toList();
-              },
-              getTooltipColor: (LineBarSpot barSpot) =>
-                  theme.colorScheme.surface,
-            ),
+            getTooltipColor: (LineBarSpot barSpot) => theme.colorScheme.surface,
           ),
         ),
       ),
