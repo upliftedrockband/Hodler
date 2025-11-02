@@ -36,15 +36,6 @@ Future<void> registerServices() async {
     extra: kIsWeb ? {'withCredentials': true} : {},
   ));
 
-  // logging interceptor for debugging
-  dio.interceptors.add(LogInterceptor(
-    requestBody: true,
-    responseBody: true,
-    requestHeader: true,
-    responseHeader: true,
-    logPrint: (obj) => print('[DIO] $obj'),
-  ));
-
   // todo: redirect to login on unauthorized interceptor
 
   if (kIsWeb) {

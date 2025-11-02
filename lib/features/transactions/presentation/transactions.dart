@@ -175,12 +175,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
   Widget _buildTotalBalanceSection(BuildContext context) {
     final netFiatSpent = _calculateNetFiatSpent();
     // TODO: USE CURRENT BTC PRICE TO CALCULATE CURRENT FIAT VALUE
-    final currentFiatValue = _transactions.isNotEmpty
-        ? _transactions
-            .map((t) => t.fiatAmount.amount)
-            .reduce((a, b) => a + b)
-            .toStringAsFixed(2)
-        : '-';
+    // final currentFiatValue = _transactions.isNotEmpty
+    //     ? _transactions
+    //         .map((t) => t.fiatAmount.amount)
+    //         .reduce((a, b) => a + b)
+    //         .toStringAsFixed(2)
+    //     : '-';
 
     var content = Column(
       children: [
@@ -450,55 +450,80 @@ class _TransactionsPageState extends State<TransactionsPage> {
       letterSpacing: 0.0,
     );
 
-    return ToggleButtons(
-      isSelected: isSelected,
-      onPressed: (index) {
-        final selectedOption = options[index];
-        setState(() {
-          if (_sortOption == selectedOption) {
-            _sortOrder = _sortOrder.toggle();
-          } else {
-            _sortOption = selectedOption;
-            _sortOrder = SortOrder.descending;
-          }
-        });
-        context
-            .read<TransactionBloc>()
-            .add(SortTransactions(_sortOption, _sortOrder));
-      },
-      borderRadius: BorderRadius.circular(UiConstants.radiusLg),
-      borderWidth: 1,
-      children: options.map((option) {
-        final selected = option == _sortOption;
-        return Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Text(
-                  option.label,
-                  style: optionTextStyle?.copyWith(
-                    color: selected
-                        ? theme.colorScheme.onPrimary
-                        : theme.textTheme.bodyMedium?.color,
-                  ),
-                ),
-                if (selected) Gaps.gapW8,
-                if (selected)
-                  Icon(
-                    _sortOrder == SortOrder.descending
-                        ? Icons.arrow_downward
-                        : Icons.arrow_upward,
-                    size: 14,
-                    color: theme.colorScheme.onPrimary,
-                  ),
-              ],
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Make each toggle the same width by dividing available width
+        final int count = options.length;
+        final double totalWidth = constraints.maxWidth;
+        const double borderW = 1.0; // matches ToggleButtons.borderWidth
+        // Account for outer borders (left+right) and internal separators between buttons
+        final double reservedForBorders =
+            count > 0 ? borderW * (count + 1) : 0.0;
+        const double safety = 2.0; // prevent fractional rounding overflow
+        final double contentWidth =
+            (totalWidth - reservedForBorders - safety).clamp(0.0, totalWidth);
+        final double buttonWidth =
+            count > 0 ? (contentWidth / count).floorToDouble() : 0.0;
+
+        return ToggleButtons(
+          isSelected: isSelected,
+          onPressed: (index) {
+            final selectedOption = options[index];
+            setState(() {
+              if (_sortOption == selectedOption) {
+                _sortOrder = _sortOrder.toggle();
+              } else {
+                _sortOption = selectedOption;
+                _sortOrder = SortOrder.descending;
+              }
+            });
+            context
+                .read<TransactionBloc>()
+                .add(SortTransactions(_sortOption, _sortOrder));
+          },
+          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+          borderWidth: borderW,
+          // Tight width ensures children cannot grow beyond available space
+          constraints: BoxConstraints.tightFor(
+            width: buttonWidth,
+            height: 40,
           ),
+          children: options.map((option) {
+            final selected = option == _sortOption;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Flexible(
+                    child: Text(
+                      option.label,
+                      style: optionTextStyle?.copyWith(
+                        color: selected
+                            ? theme.colorScheme.onPrimary
+                            : theme.textTheme.bodyMedium?.color,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                    ),
+                  ),
+                  if (selected) Gaps.gapW8,
+                  if (selected)
+                    Icon(
+                      _sortOrder == SortOrder.descending
+                          ? Icons.arrow_downward
+                          : Icons.arrow_upward,
+                      size: 14,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                ],
+              ),
+            );
+          }).toList(),
         );
-      }).toList(),
+      },
     );
   }
 
