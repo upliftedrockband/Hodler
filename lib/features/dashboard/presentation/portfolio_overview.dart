@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
+import 'package:identity_demo/core/widgets/responsive_max_width.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
 import '../../../core/services/notification_service.dart';
@@ -22,13 +24,15 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: UiConstants.spacingXl),
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildPortfolioOverviewSection(context, widget.summaryData),
-          ],
+        child: ResponsiveMaxWidth(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildPortfolioOverviewSection(context, widget.summaryData),
+            ],
+          ),
         ),
       ),
     );
@@ -60,7 +64,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
         color: Colors.transparent,
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
+        padding: const EdgeInsets.all(UiConstants.spacingLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -69,16 +73,17 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
               title: 'Portfolio Overview',
               icon: Icons.bar_chart,
             ),
-            const SizedBox(height: 16),
+            Gaps.gap16,
             GridView(
               padding: EdgeInsets.zero,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                crossAxisSpacing: UiConstants.spacingMd,
+                mainAxisSpacing: UiConstants.spacingMd,
                 childAspectRatio: 1.4,
               ),
               shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               scrollDirection: Axis.vertical,
               children: [
                 MetricCard(

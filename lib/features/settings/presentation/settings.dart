@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/widgets/hodler_action_button.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/responsive_max_width.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
 
@@ -65,33 +67,37 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Scaffold(
           key: scaffoldKey,
           body: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                _buildUserProfileSection(context),
-                const SizedBox(height: 24),
-                _buildDisplayPreferencesSection(context),
-                const SizedBox(height: 24),
-                // TODO: Implement Account Security Settings
-                // _buildAccountSettingsSection(context),
-                const SizedBox(height: 24),
-                HodlerActionButton(
-                  text: 'Logout',
-                  icon: Icons.logout,
-                  onPressed: _onLogout,
+            child: Center(
+              child: ResponsiveMaxWidth(
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    _buildUserProfileSection(context),
+                    Gaps.gap24,
+                    _buildDisplayPreferencesSection(context),
+                    Gaps.gap24,
+                    // TODO: Implement Account Security Settings
+                    // _buildAccountSettingsSection(context),
+                    Gaps.gap24,
+                    HodlerActionButton(
+                      text: 'Logout',
+                      icon: Icons.logout,
+                      onPressed: _onLogout,
+                    ),
+                    HodlerActionButton(
+                      text: 'Change Password',
+                      icon: Icons.lock_outlined,
+                      onPressed: _onChangePassword,
+                    ),
+                    HodlerActionButton(
+                      text: 'Delete Account',
+                      icon: Icons.delete_outline,
+                      onPressed: _onDeleteAccount,
+                      isDestructive: true,
+                    ),
+                  ],
                 ),
-                HodlerActionButton(
-                  text: 'Change Password',
-                  icon: Icons.lock_outlined,
-                  onPressed: _onChangePassword,
-                ),
-                HodlerActionButton(
-                  text: 'Delete Account',
-                  icon: Icons.delete_outline,
-                  onPressed: _onDeleteAccount,
-                  isDestructive: true,
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -108,15 +114,15 @@ class _SettingsPageState extends State<SettingsPage> {
   // User Profile Section
   Widget _buildUserProfileSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: UiConstants.spacingLg),
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
           // color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(UiConstants.radiusMd),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(UiConstants.spacingLg),
           child: Row(
             children: [
               Container(
@@ -136,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              Gaps.gapW16,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +155,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                 fontWeight: FontWeight.normal,
                               ),
                     ),
-                    const SizedBox(height: 4),
+                    Gaps.gap8,
                     Text(
                       'sarah.anderson@email.com',
                       style: Theme.of(context).textTheme.bodyMedium,
@@ -174,28 +180,28 @@ class _SettingsPageState extends State<SettingsPage> {
             title: 'Display Preferences',
             icon: Icons.display_settings,
           ),
-          const SizedBox(height: 16),
+          Gaps.gap16,
           _buildSettingDropDownItem(
             context,
             icon: Icons.attach_money,
             title: 'Currency',
             value: 'USD',
           ),
-          const SizedBox(height: 16),
+          Gaps.gap16,
           _buildSettingDropDownItem(
             context,
             icon: Icons.language,
             title: 'Language',
             value: 'English (US)',
           ),
-          const SizedBox(height: 16),
+          Gaps.gap16,
           _buildSettingDropDownItem(
             context,
             icon: Icons.public,
             title: 'Country/Region',
             value: 'United States',
           ),
-          const SizedBox(height: 16),
+          Gaps.gap16,
           _buildSwitchSetting(
             context,
             title: 'Dark Mode',
@@ -219,7 +225,7 @@ class _SettingsPageState extends State<SettingsPage> {
         children: [
           const SectionHeader(
               title: 'Account Settings', icon: Icons.manage_accounts),
-          const SizedBox(height: 16),
+          Gaps.gap16,
           _buildSwitchSetting(
             context,
             title: 'Two-Factor Authentication',
@@ -232,7 +238,7 @@ class _SettingsPageState extends State<SettingsPage> {
             },
             icon: Icons.lock_outline,
           ),
-          const SizedBox(height: 16),
+          Gaps.gap16,
           _buildSwitchSetting(
             context,
             title: 'Use Biometrics Lock',
@@ -259,9 +265,9 @@ class _SettingsPageState extends State<SettingsPage> {
   }) {
     return Container(
       width: double.infinity,
-      height: 60,
+      height: UiConstants.inputHeight + 10, // keep slightly taller than inputs
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(UiConstants.radiusSm),
         border: Border.all(
           color: Theme.of(context).colorScheme.tertiary,
           width: 1,
@@ -276,7 +282,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Icon(
                   icon,
-                  size: 24,
+                  size: UiConstants.iconSizeLg,
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -292,9 +298,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: 24,
+                  size: UiConstants.iconSizeLg,
                 ),
               ],
             ),
@@ -320,11 +326,13 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             if (icon != null)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Icon(icon, size: 24),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: UiConstants.spacingSm),
+                child: Icon(icon, size: UiConstants.iconSizeLg),
               ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: UiConstants.spacingSm),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

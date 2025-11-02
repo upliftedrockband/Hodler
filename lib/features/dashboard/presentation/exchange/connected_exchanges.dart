@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
 import 'package:identity_demo/core/widgets/loading_indicator.dart';
+import 'package:identity_demo/core/widgets/responsive_max_width.dart';
 import 'package:identity_demo/core/widgets/section_header.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
@@ -22,25 +24,27 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
 
   @override
   Widget build(BuildContext context) {
-    final emptyExchangesView = Column(
-      children: [
-        const SectionHeader(
-            title: 'Connected Exchanges', icon: Icons.swap_horiz),
-        const SizedBox(height: 16),
-        Icon(Icons.account_balance,
-            size: 80, color: Theme.of(context).colorScheme.tertiary),
-        const SizedBox(height: 16),
-        const Text('No exchanges connected yet.',
-            style: TextStyle(fontSize: 18)),
-        const SizedBox(height: 8),
-        const Text(
-          'Connect an exchange to automatically sync your transactions!',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: Colors.grey),
-        ),
-        const SizedBox(height: 16),
-        _buildConnectExchangeButton(context),
-      ],
+    final emptyExchangesView = ResponsiveMaxWidth(
+      child: Column(
+        children: [
+          const SectionHeader(
+              title: 'Connected Exchanges', icon: Icons.swap_horiz),
+          Gaps.gap16,
+          Icon(Icons.account_balance,
+              size: 80, color: Theme.of(context).colorScheme.tertiary),
+          Gaps.gap16,
+          const Text('No exchanges connected yet.',
+              style: TextStyle(fontSize: 18)),
+          Gaps.gap8,
+          const Text(
+            'Connect an exchange to automatically sync your transactions!',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, color: Colors.grey),
+          ),
+          Gaps.gap16,
+          _buildConnectExchangeButton(context),
+        ],
+      ),
     );
 
     return BlocConsumer<ExchangeBloc, ExchangeState>(
@@ -66,28 +70,30 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
           if (exchanges.isEmpty) {
             return emptyExchangesView;
           }
-          return Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SectionHeader(
-                    title: 'Connected Exchanges',
-                    icon: Icons.swap_horiz,
-                  ),
-                  _buildConnectExchangeButton(context),
-                ],
-              ),
-              const SizedBox(height: 16),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: exchanges.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (context, i) =>
-                    ExchangeCardView(exchange: exchanges[i]),
-              ),
-            ],
+          return ResponsiveMaxWidth(
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SectionHeader(
+                      title: 'Connected Exchanges',
+                      icon: Icons.swap_horiz,
+                    ),
+                    _buildConnectExchangeButton(context),
+                  ],
+                ),
+                Gaps.gap16,
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: exchanges.length,
+                  separatorBuilder: (_, __) => Gaps.gap12,
+                  itemBuilder: (context, i) =>
+                      ExchangeCardView(exchange: exchanges[i]),
+                ),
+              ],
+            ),
           );
         }
         // Default fallback
@@ -103,7 +109,7 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
       style: IconButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.secondary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
         ),
       ),
     );
