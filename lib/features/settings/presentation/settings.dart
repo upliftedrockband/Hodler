@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/widgets/hodler_action_button.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/section_header.dart';
@@ -114,15 +115,15 @@ class _SettingsPageState extends State<SettingsPage> {
   // User Profile Section
   Widget _buildUserProfileSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: UiConstants.spacingLg),
+      padding: context.insets.hLg,
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
           // color: Colors.white,
-          borderRadius: BorderRadius.circular(UiConstants.radiusMd),
+          borderRadius: BorderRadius.circular(context.radii.md),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(UiConstants.spacingLg),
+          padding: context.insets.lg,
           child: Row(
             children: [
               Container(
@@ -265,9 +266,10 @@ class _SettingsPageState extends State<SettingsPage> {
   }) {
     return Container(
       width: double.infinity,
-      height: UiConstants.inputHeight + 10, // keep slightly taller than inputs
+      height: context.sizes.inputHeight + 10,
+      // keep slightly taller than inputs
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(UiConstants.radiusSm),
+        borderRadius: BorderRadius.circular(context.radii.sm),
         border: Border.all(
           color: Theme.of(context).colorScheme.tertiary,
           width: 1,
@@ -282,7 +284,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Icon(
                   icon,
-                  size: UiConstants.iconSizeLg,
+                  size: context.sizes.iconLg,
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -300,7 +302,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(width: 8),
                 Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  size: UiConstants.iconSizeLg,
+                  size: context.sizes.iconLg,
                 ),
               ],
             ),
@@ -326,13 +328,11 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             if (icon != null)
               Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: UiConstants.spacingSm),
-                child: Icon(icon, size: UiConstants.iconSizeLg),
+                padding: context.insets.hSm,
+                child: Icon(icon, size: context.sizes.iconLg),
               ),
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: UiConstants.spacingSm),
+              padding: context.insets.hSm,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

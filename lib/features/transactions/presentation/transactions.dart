@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
@@ -19,6 +18,7 @@ import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:intl/intl.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
@@ -86,16 +86,16 @@ class _TransactionsPageState extends State<TransactionsPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildTotalBalanceSection(context),
-          if (_filterExpanded || _sortExpanded) Gaps.gap24,
+          if (_filterExpanded || _sortExpanded) context.spacing.gapXl,
           _buildSortSection(context),
-          if (_sortExpanded) Gaps.gap24,
+          if (_sortExpanded) context.spacing.gapXl,
           _buildFilterSection(context),
-          if (_transactions.isEmpty && _hasActiveFilter) Gaps.gap24,
+          if (_transactions.isEmpty && _hasActiveFilter) context.spacing.gapXl,
           if (_transactions.isEmpty && _hasActiveFilter)
             _buildNoResultsMessage(context)
           else
             TransactionsView(transactions: _transactions),
-          Gaps.gap24,
+          context.spacing.gapXl,
         ],
       );
     }
@@ -174,13 +174,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   Widget _buildTotalBalanceSection(BuildContext context) {
     final netFiatSpent = _calculateNetFiatSpent();
-    // TODO: USE CURRENT BTC PRICE TO CALCULATE CURRENT FIAT VALUE
-    // final currentFiatValue = _transactions.isNotEmpty
-    //     ? _transactions
-    //         .map((t) => t.fiatAmount.amount)
-    //         .reduce((a, b) => a + b)
-    //         .toStringAsFixed(2)
-    //     : '-';
 
     var content = Column(
       children: [
@@ -198,14 +191,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   netFiatSpent,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                // Text(
-                //   'Current Fiat Value',
-                //   style: Theme.of(context).textTheme.labelLarge,
-                // ),
-                // Text(
-                //   currentFiatValue,
-                //   style: Theme.of(context).textTheme.headlineSmall,
-                // ),
               ],
             ),
             Row(
@@ -216,7 +201,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       color: Theme.of(context).colorScheme.onSurface,
                       width: 1,
                     ),
-                    borderRadius: BorderRadius.circular(UiConstants.radiusMd),
+                    borderRadius: BorderRadius.circular(context.radii.md),
                   ),
                   child: IconButton(
                     onPressed: () => setState(
@@ -225,14 +210,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     icon: const Icon(Icons.swap_vert_outlined),
                   ),
                 ),
-                Gaps.gapW8,
+                context.spacing.gapWSm,
                 DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: Theme.of(context).colorScheme.onSurface,
                       width: 1,
                     ),
-                    borderRadius: BorderRadius.circular(UiConstants.radiusMd),
+                    borderRadius: BorderRadius.circular(context.radii.md),
                   ),
                   child: IconButton(
                     onPressed: () => setState(
@@ -247,7 +232,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ),
         // Active filter chips
         if (!_currentFilter.isEmpty) ...[
-          Gaps.gap12,
+          context.spacing.gapMd,
           Align(
             alignment: Alignment.centerLeft,
             child: _buildActiveFilterChips(context, _currentFilter),
@@ -428,12 +413,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
               IconButton(
                 onPressed: () => setState(() => _sortExpanded = false),
-                icon: const Icon(Icons.close_rounded,
-                    size: UiConstants.iconSizeLg),
+                icon: Icon(Icons.close_rounded, size: context.sizes.iconLg),
               ),
             ],
           ),
-          Gaps.gap16,
+          context.spacing.gapLg,
           _buildSortingButton(context),
         ],
       ),
@@ -481,7 +465,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 .read<TransactionBloc>()
                 .add(SortTransactions(_sortOption, _sortOrder));
           },
-          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+          borderRadius: BorderRadius.circular(context.radii.lg),
           borderWidth: borderW,
           // Tight width ensures children cannot grow beyond available space
           constraints: BoxConstraints.tightFor(
@@ -509,7 +493,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                       softWrap: false,
                     ),
                   ),
-                  if (selected) Gaps.gapW8,
+                  if (selected) context.spacing.gapWSm,
                   if (selected)
                     Icon(
                       _sortOrder == SortOrder.descending
@@ -544,20 +528,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
               IconButton(
                 onPressed: () => setState(() => _filterExpanded = false),
-                icon: const Icon(Icons.close_rounded,
-                    size: UiConstants.iconSizeLg),
+                icon: Icon(Icons.close_rounded, size: context.sizes.iconLg),
               ),
             ],
           ),
-          Gaps.gap16,
+          context.spacing.gapLg,
           _buildTransactionTypeFilter(context),
-          Gaps.gap16,
+          context.spacing.gapLg,
           _buildAmountRangeFilter(context),
-          Gaps.gap16,
+          context.spacing.gapLg,
           _buildDateRangeFilter(context),
-          Gaps.gap16,
+          context.spacing.gapLg,
           _buildTransactionSourceFilter(context),
-          Gaps.gap16,
+          context.spacing.gapLg,
           _buildFilterButtons(context),
         ],
       ),
@@ -638,7 +621,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           },
           valueFormatter: (value) => value.toStringAsFixed(0),
         ),
-        Gaps.gap16,
+        context.spacing.gapLg,
         _buildRangeSlider(
           context: context,
           label: 'Bitcoin Amount Range',
@@ -681,12 +664,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
           ],
         ),
-        Gaps.gap8,
+        context.spacing.gapSm,
         RangeSlider(
           values: RangeValues(minValue, maxValue),
           min: 0,
           max: maxLimit,
-          divisions: UiConstants.sliderDivisions,
+          divisions: context.sizes.sliderDivisions,
           activeColor: Theme.of(context).colorScheme.primary,
           inactiveColor: Theme.of(context)
               .colorScheme
@@ -724,20 +707,20 @@ class _TransactionsPageState extends State<TransactionsPage> {
           },
           child: Container(
             width: double.infinity,
-            height: UiConstants.inputHeight,
+            height: context.sizes.inputHeight,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(UiConstants.radiusSm),
+              borderRadius: BorderRadius.circular(context.radii.sm),
               border: Border.all(width: 1),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.date_range,
-                    size: UiConstants.iconSizeMd,
+                    size: context.sizes.iconMd,
                   ),
-                  Gaps.gapW8,
+                  context.spacing.gapWSm,
                   Expanded(
                     child: Text(
                       _selectedDateRange != null
@@ -786,7 +769,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               ),
           backgroundColor: const Color(0x1A4CAF50),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+            borderRadius: BorderRadius.circular(context.radii.lg),
           ),
         );
       }).toList(),
@@ -826,7 +809,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   .primary
                   .withAlpha((0.5 * 255).round()),
             ),
-            Gaps.gap16,
+            context.spacing.gapLg,
             Text(
               'No transactions match your filters',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -834,7 +817,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   ),
               textAlign: TextAlign.center,
             ),
-            Gaps.gap8,
+            context.spacing.gapSm,
             Text(
               'Try adjusting your filter criteria',
               style: Theme.of(context).textTheme.bodyMedium,
@@ -958,14 +941,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
             : theme.colorScheme.primary,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+          borderRadius: BorderRadius.circular(context.radii.lg),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) Icon(icon, size: 15),
-          if (icon != null) Gaps.gapW8,
+          if (icon != null) context.spacing.gapWSm,
           Text(
             text,
             style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
