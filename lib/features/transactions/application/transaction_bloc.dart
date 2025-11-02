@@ -1,4 +1,3 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 
@@ -42,7 +41,13 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           _portfolioId = result.id;
           final filtered = _applyFilter(_allTransactions);
           final sorted = _applySort(filtered);
-          emit(TransactionsLoaded(_portfolioId!, sorted));
+          emit(TransactionsLoaded(
+            _portfolioId!,
+            sorted,
+            _currentFilter,
+            _currentSortOption,
+            _currentSortOrder,
+          ));
         },
         (error) => emit(TransactionError(error)),
       );
@@ -66,6 +71,9 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       _portfolioId!,
       sorted,
       !_currentFilter.isEmpty,
+      _currentFilter,
+      _currentSortOption,
+      _currentSortOrder,
     ));
   }
 
@@ -148,10 +156,22 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
 
     // Emit appropriate state depending on whether a filter is active
     if (_currentFilter.isEmpty) {
-      emit(TransactionsLoaded(_portfolioId!, sorted));
+      emit(TransactionsLoaded(
+        _portfolioId!,
+        sorted,
+        _currentFilter,
+        _currentSortOption,
+        _currentSortOrder,
+      ));
     } else {
-      emit(
-          TransactionsFiltered(_portfolioId!, sorted, !_currentFilter.isEmpty));
+      emit(TransactionsFiltered(
+        _portfolioId!,
+        sorted,
+        !_currentFilter.isEmpty,
+        _currentFilter,
+        _currentSortOption,
+        _currentSortOrder,
+      ));
     }
   }
 

@@ -9,16 +9,35 @@ class TransactionLoading extends TransactionState {}
 class TransactionsLoaded extends TransactionState {
   final String portfolioId;
   final List<TransactionInfoDto> transactions;
+  final TransactionFilter filter;
+  final SortOption sortOption;
+  final SortOrder sortOrder;
 
-  TransactionsLoaded(this.portfolioId, this.transactions);
+  TransactionsLoaded(
+    this.portfolioId,
+    this.transactions,
+    this.filter,
+    this.sortOption,
+    this.sortOrder,
+  );
 }
 
 class TransactionsFiltered extends TransactionState {
   final String portfolioId;
   final List<TransactionInfoDto> transactions;
   final bool hasActiveFilter;
+  final TransactionFilter filter;
+  final SortOption sortOption;
+  final SortOrder sortOrder;
 
-  TransactionsFiltered(this.portfolioId, this.transactions, this.hasActiveFilter);
+  TransactionsFiltered(
+    this.portfolioId,
+    this.transactions,
+    this.hasActiveFilter,
+    this.filter,
+    this.sortOption,
+    this.sortOrder,
+  );
 }
 
 class TransactionAdded extends TransactionState {}
