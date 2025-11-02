@@ -24,6 +24,16 @@ class UiConstants {
   static const double spacingMd = 12;
   static const double spacingLg = 16;
   static const double spacingXl = 24;
+
+  // Charts (responsive defaults)
+  /// Occupy ~92% of screen width for charts that should take majority of view
+  static const double chartWidthRatio = 0.92;
+
+  /// Cap chart width on very large screens
+  static const double chartMaxWidth = 1080;
+
+  /// Default aspect ratio for the portfolio chart (keeps visual parity with prior 370x230)
+  static const double portfolioChartAspect = 370 / 230;
 }
 
 /// Common gaps to use as vertical/horizontal spacers

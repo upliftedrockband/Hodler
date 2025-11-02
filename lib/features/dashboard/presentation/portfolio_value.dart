@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/utils/global_constants.dart';
 import 'package:identity_demo/core/widgets/content_wrapper.dart';
+import 'package:identity_demo/core/services/media_query_service.dart';
 import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
@@ -10,11 +11,6 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import 'package:intl/intl.dart';
-
-// Chart layout constants to avoid magic numbers
-const double _chartWidthRatio = 0.92; // occupy ~92% of screen width
-const double _chartMaxWidth = 720; // cap width on very large screens
-const double _chartAspect = 370 / 230; // keep original visual ratio
 
 class PortfolioValue extends StatefulWidget {
   final PortfolioChartLoaded chartData;
@@ -104,16 +100,17 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
     return Column(
       children: [
-        // Responsive chart area: occupy majority of width with a max cap, preserve aspect ratio
         LayoutBuilder(
           builder: (context, constraints) {
-            final screenWidth = MediaQuery.of(context).size.width;
-            double width = screenWidth * _chartWidthRatio;
-            if (width > _chartMaxWidth) width = _chartMaxWidth;
+            final width = MediaQueryService.contentMaxWidth(
+              context,
+              ratio: UiConstants.chartWidthRatio,
+              maxWidth: UiConstants.chartMaxWidth,
+            );
             return SizedBox(
               width: width,
               child: AspectRatio(
-                aspectRatio: _chartAspect,
+                aspectRatio: UiConstants.portfolioChartAspect,
                 child: content,
               ),
             );
