@@ -2,7 +2,7 @@
 
 namespace Hodler.Domain.Users.ValueObjects
 {
-    public sealed class PhoneNumber
+    public sealed class PhoneNumber : IEquatable<PhoneNumber>
     {
         private static readonly Regex PhoneRegex = new Regex(
             @"^\+?[1-9]\d{1,14}$",
@@ -85,5 +85,35 @@ namespace Hodler.Domain.Users.ValueObjects
                        digitsOnly.Substring(countryCodeLength));
             }
         }
+
+        public bool Equals(PhoneNumber? other)
+        {
+            if (other is null) return false;
+            if (ReferenceEquals(this, other)) return true;
+            return Value == other.Value;
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is PhoneNumber other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Value.GetHashCode();
+        }
+
+        public static bool operator ==(PhoneNumber? left, PhoneNumber? right)
+        {
+            if (left is null) return right is null;
+            return left.Equals(right);
+        }
+
+        public static bool operator !=(PhoneNumber? left, PhoneNumber? right)
+        {
+            return !(left == right);
+        }
+
+        public override string ToString() => Value;
     }
 }

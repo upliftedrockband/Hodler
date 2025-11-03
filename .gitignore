@@ -30,3 +30,9 @@
 /Hodler.Contracts/obj/*
 
 /.vs
+*.csproj.user
+*.sln.DotSettings.user
+
+# Test build artifacts
+**/bin/
+**/obj/

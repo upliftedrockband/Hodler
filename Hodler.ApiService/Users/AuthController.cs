@@ -14,7 +14,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Hodler.ApiService.Users
 {
-    [AllowAnonymous]
     public class AuthController : ApiController
     {
         private readonly IMediator _mediator;
@@ -25,31 +24,39 @@ namespace Hodler.ApiService.Users
         }
 
         [HttpPost("Register")]
+        [AllowAnonymous]
         public async Task<IActionResult> RegisterAsync(RegisterModel registerModel, CancellationToken cancellationToken)
         {
             var request = registerModel.Adapt<RegisterCommand>();
             var result = await _mediator.Send(request, cancellationToken);
             if (result.Succeeded)
                 return CreatedAtAction("Login", null);
+            
+            // Check if user already exists
+            if (result.Errors.Any(e => e.Code == "DuplicateUserName" || e.Code == "DuplicateEmail"))
+                return Conflict(new { message = "User already exists", errors = result.Errors });
+            
             return BadRequest(result);
         }
         [HttpPost("Login")]
+        [AllowAnonymous]
         public async Task<IActionResult> LoginAsync(LoginModel loginModel, CancellationToken cancellationToken)
         {
             var request = new LoginCommand { UserNameOrEmail = loginModel.EmailOrUserName, Password = loginModel.Password };
             var result = await _mediator.Send(request, cancellationToken);
             if (result is null)
-                return Unauthorized("Invalid Credentials");
+                return Unauthorized(new { message = "Invalid Credentials" });
+            
             Response.Cookies.Append(
                 "jwt",
                 result.Token,
                 new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = true, // Ensure this is true in production (HTTPS only)
-                    SameSite = SameSiteMode.Strict, // or Lax if needed for cross-site
-                    Expires = DateTime.UtcNow.AddMinutes(result.TokenExpiresInByMinutes), // Short expiration
-                    Path = "/" // Accessible across the entire site
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(result.TokenExpiresInByMinutes),
+                    Path = "/"
                 });
             Response.Cookies.Append(
                 "RefreshToken",
@@ -57,10 +64,10 @@ namespace Hodler.ApiService.Users
                 new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = true, // Ensure this is true in production (HTTPS only)
-                    SameSite = SameSiteMode.Strict, // or Lax if needed for cross-site
-                    Expires = DateTime.UtcNow.AddDays(result.RefreshTokenExpiresInByDays), // Short expiration
-                    Path = "/" // Accessible across the entire site
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddDays(result.RefreshTokenExpiresInByDays),
+                    Path = "/"
                 });
             var authResult = new AuthResult
             {
@@ -71,6 +78,7 @@ namespace Hodler.ApiService.Users
             return Ok(authResult);
         }
         [HttpPost("ResetPasswordRequest")]
+        [AllowAnonymous]
         public async Task<IActionResult> ResetPasswordRequest(RestPasswordRequestCommand request, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(request, cancellationToken);
@@ -79,6 +87,7 @@ namespace Hodler.ApiService.Users
             return NotFound("Invalid Email");
         }
         [HttpPost("ResetPassword")]
+        [AllowAnonymous]
         public async Task<IActionResult> ResetPassword(ResetPasswordCommand resetPassword, CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(resetPassword, cancellationToken);
@@ -87,6 +96,7 @@ namespace Hodler.ApiService.Users
             return BadRequest("Invalid Email Or Token");
         }
         [HttpPost("ConfirmEmailRequest")]
+        [AllowAnonymous]
         public async Task<IActionResult> ConfirmEmailRequest(string email, CancellationToken cancellationToken)
         {
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
@@ -99,6 +109,7 @@ namespace Hodler.ApiService.Users
             return NotFound("Invalid Email");
         }
         [HttpGet("ConfirmEmail")]
+        [AllowAnonymous]
         public async Task<IActionResult> ConfirmEmail(string email, string token, CancellationToken cancellationToken)
         {
             var confirmEmailRequest = new ConfirmEmailCommand { Email = email, Token = token };
@@ -118,26 +129,28 @@ namespace Hodler.ApiService.Users
             return Ok();
         }
         [HttpPost("RefreshToken/{userId}")]
-        // [ValidateAntiForgeryToken]
+        [AllowAnonymous]
         public async Task<IActionResult> RefreshTokenAsync(string userId, CancellationToken cancellationToken)
         {
             var refreshToken = Request.Cookies["RefreshToken"];
             if (refreshToken is null)
-                return Unauthorized();
+                return Unauthorized(new { message = "Refresh token is missing" });
+            
             var request = new RefreshTokenCommand { RefreshToken = refreshToken, UserId = userId };
             var result = await _mediator.Send(request, cancellationToken);
             if (result is null)
-                return Unauthorized("Invalid Credentials");
+                return Unauthorized(new { message = "Invalid Credentials" });
+            
             Response.Cookies.Append(
                 "jwt",
                 result.Token,
                 new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = true, // Ensure this is true in production (HTTPS only)
-                    SameSite = SameSiteMode.Strict, // or Lax if needed for cross-site
-                    Expires = DateTime.UtcNow.AddMinutes(result.TokenExpiresInByMinutes), // Short expiration
-                    Path = "/" // Accessible across the entire site
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(result.TokenExpiresInByMinutes),
+                    Path = "/"
                 });
             Response.Cookies.Append(
                 "RefreshToken",
@@ -145,10 +158,10 @@ namespace Hodler.ApiService.Users
                 new CookieOptions
                 {
                     HttpOnly = true,
-                    Secure = true, // Ensure this is true in production (HTTPS only)
-                    SameSite = SameSiteMode.Strict, // or Lax if needed for cross-site
-                    Expires = DateTime.UtcNow.AddDays(result.RefreshTokenExpiresInByDays), // Short expiration
-                    Path = "/" // Accessible across the entire site
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddDays(result.RefreshTokenExpiresInByDays),
+                    Path = "/"
                 });
             var authResult = new AuthResult
             {

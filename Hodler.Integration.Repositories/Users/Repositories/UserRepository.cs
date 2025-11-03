@@ -57,15 +57,6 @@ internal class UserRepository : IUserRepository
                 .FirstOrDefaultAsync(t => t.Id == aggregateRoot.Id.Value.ToString(), cancellationToken);
 
             var newEntity = aggregateRoot.Adapt<IUser, Entities.User>();
-            //if (existingEntity is null)
-            //{
-            //    await _dbContext.AddAsync(newEntity, cancellationToken);
-            //}
-            //else
-            //{
-            //    _dbContext.Entry(existingEntity).CurrentValues.SetValues(newEntity);
-            //    _dbContext.Entry(existingEntity).State = EntityState.Modified;
-            //}
 
             await ChangeUserSettings(aggregateRoot, newEntity, cancellationToken);
             await ChangeUserApiKeys(aggregateRoot, newEntity, cancellationToken);
