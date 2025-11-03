@@ -24,7 +24,7 @@ class TransactionService {
       }
 
       return Right(errorMessage);
-    } on Exception catch (ex) {
+    } on Exception {
       return Right(errorMessage);
     }
   }

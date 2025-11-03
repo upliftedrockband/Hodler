@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 class AppThemes {
   static const _primary = Color(0xFF19DB8A);
@@ -27,6 +28,17 @@ class AppThemes {
       // Secondary Text
       error: Color(0xFFc4454d), // Error
     ),
+    // Register design tokens as ThemeExtensions
+    extensions: const <ThemeExtension<dynamic>>[
+      AppSpacing.defaults(),
+      AppRadii.defaults(),
+      AppSizes.defaults(),
+    ],
+    // Provide Insets derived from spacing
+    // Note: we append here using copyWith via ThemeData later if needed; for now,
+    // we can construct AppInsets from defaults (values identical across light/dark).
+    // There's no direct way to add non-const factory here, so we'll merge below.
+    // A small workaround is to use ThemeData.copyWith with extensions combined.
     scaffoldBackgroundColor: const Color(0xFF101818),
     // Secondary Background
     appBarTheme: const AppBarTheme(
@@ -53,7 +65,7 @@ class AppThemes {
     iconTheme: const IconThemeData(
       color: Colors.white, // Primary Text
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: const Color(0xFF132121), // Primary Background
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -68,6 +80,14 @@ class AppThemes {
       backgroundColor: Color(0xFF06d5cd), // Primary
     ),
     dividerColor: const Color(0xFF293d3e), // Alternate
+  ).copyWith(
+    // Merge AppInsets derived from the spacing extension
+    extensions: <ThemeExtension<dynamic>>[
+      const AppSpacing.defaults(),
+      const AppRadii.defaults(),
+      const AppSizes.defaults(),
+      AppInsets.fromSpacing(const AppSpacing.defaults()),
+    ],
   );
 
   // Light Mode Theme
@@ -92,6 +112,12 @@ class AppThemes {
       // Secondary Text
       error: Color(0xFFc4454d), // Error
     ),
+    // Register design tokens as ThemeExtensions
+    extensions: const <ThemeExtension<dynamic>>[
+      AppSpacing.defaults(),
+      AppRadii.defaults(),
+      AppSizes.defaults(),
+    ],
     scaffoldBackgroundColor: Colors.white,
     // Secondary Background
     appBarTheme: const AppBarTheme(
@@ -117,7 +143,7 @@ class AppThemes {
     ),
     iconTheme: const IconThemeData(color: Color(0xFF101518) // Primary Text
         ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: const Color(0xFFf5fbfb), // Primary Background
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -139,5 +165,13 @@ class AppThemes {
       showSelectedLabels: true,
       showUnselectedLabels: true,
     ),
+  ).copyWith(
+    // Merge AppInsets derived from the spacing extension
+    extensions: <ThemeExtension<dynamic>>[
+      const AppSpacing.defaults(),
+      const AppRadii.defaults(),
+      const AppSizes.defaults(),
+      AppInsets.fromSpacing(const AppSpacing.defaults()),
+    ],
   );
 }
