@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:identity_demo/core/extensions/transaction_type_extensions.dart';
+import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/widgets/transaction_type_icon.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
@@ -70,7 +71,8 @@ class TransactionDetailsPage extends StatelessWidget {
                       _buildDetailRow(
                         context,
                         label: 'Bitcoin Amount',
-                        value: '${transaction.btcAmount} ₿',
+                        value: FormattingService.bitcoinAmount(
+                            transaction.btcAmount),
                         valueColor: typeStyle.color,
                       ),
                       const SizedBox(height: 16),
@@ -103,7 +105,8 @@ class TransactionDetailsPage extends StatelessWidget {
                         _buildDetailRow(
                           context,
                           label: 'Source',
-                          value: transaction.source!.name,
+                          value: transaction.source!.name ??
+                              transaction.source!.type.name,
                         ),
                       ],
                       const SizedBox(height: 16),
