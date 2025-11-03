@@ -5,6 +5,8 @@ import 'package:identity_demo/core/widgets/transaction_type_icon.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
+import 'package:identity_demo/features/transactions/presentation/widgets/detail_row.dart';
+import 'package:identity_demo/features/transactions/presentation/widgets/surface_card.dart';
 
 class TransactionDetailsPage extends StatelessWidget {
   final TransactionInfoDto transaction;
@@ -53,110 +55,55 @@ class TransactionDetailsPage extends StatelessWidget {
               const SizedBox(height: 32),
 
               // Transaction details card
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: theme.colorScheme.surface,
-                    width: 2,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildDetailRow(
-                        context,
-                        label: 'Bitcoin Amount',
-                        value: FormattingService.bitcoinAmount(
-                            transaction.btcAmount),
-                        valueColor: typeStyle.color,
-                      ),
-                      const SizedBox(height: 16),
-                      _buildDetailRow(
-                        context,
+              SurfaceCard(
+                padding: const EdgeInsets.all(16),
+                borderRadius: 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DetailRow(
+                      label: 'Bitcoin Amount',
+                      value: FormattingService.bitcoinAmount(
+                          transaction.btcAmount),
+                      valueColor: typeStyle.color,
+                    ),
+                    const SizedBox(height: 16),
+                    DetailRow(
                         label: 'Fiat Amount',
-                        value: transaction.fiatAmount.toString(),
-                      ),
-                      const SizedBox(height: 16),
-                      _buildDetailRow(
-                        context,
+                        value: transaction.fiatAmount.toString()),
+                    const SizedBox(height: 16),
+                    DetailRow(
                         label: 'Market Price',
-                        value: transaction.marketPrice.toString(),
-                      ),
-                      const SizedBox(height: 16),
-                      _buildDetailRow(
-                        context,
+                        value: transaction.marketPrice.toString()),
+                    const SizedBox(height: 16),
+                    DetailRow(
                         label: 'Currency',
-                        value: transaction.fiatAmount.fiatCurrency.name,
-                      ),
-                      const SizedBox(height: 16),
-                      _buildDetailRow(
-                        context,
+                        value: transaction.fiatAmount.fiatCurrency.name),
+                    const SizedBox(height: 16),
+                    DetailRow(
                         label: 'Date & Time',
                         value: DateFormat('yyyy-MM-dd HH:mm:ss')
-                            .format(transaction.timestamp),
-                      ),
-                      if (transaction.source != null) ...[
-                        const SizedBox(height: 16),
-                        _buildDetailRow(
-                          context,
+                            .format(transaction.timestamp)),
+                    if (transaction.source != null) ...[
+                      const SizedBox(height: 16),
+                      DetailRow(
                           label: 'Source',
                           value: transaction.source!.name ??
-                              transaction.source!.type.name,
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      _buildDetailRow(
-                        context,
-                        label: 'Transaction ID',
-                        value: transaction.id,
-                      ),
+                              transaction.source!.type.name),
                     ],
-                  ),
+                    const SizedBox(height: 16),
+                    DetailRow(
+                      label: 'Transaction ID',
+                      value: transaction.id,
+                      copyPostfix: true,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDetailRow(
-    BuildContext context, {
-    required String label,
-    required String value,
-    Color? valueColor,
-  }) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(
-            value,
-            style: textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: valueColor,
-            ),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
     );
   }
 }

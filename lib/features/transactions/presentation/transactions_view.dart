@@ -20,7 +20,7 @@ class TransactionsView extends StatelessWidget {
           title: 'Recent Transactions',
           icon: Icons.monetization_on,
         ),
-        const SizedBox(height: 16),
+        Gaps.gap16,
         ListView(
           padding: EdgeInsets.zero,
           shrinkWrap: true,

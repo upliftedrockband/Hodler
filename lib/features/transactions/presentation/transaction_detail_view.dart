@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../domain/blockchain_transaction_dto.dart';
 import '../domain/transaction_details.dart';
 import '../domain/transaction_type.dart';
+import 'package:identity_demo/features/transactions/presentation/widgets/detail_row.dart';
 
 class TransactionDetailView extends StatelessWidget {
   final TransactionDetails transaction;
@@ -67,7 +68,7 @@ class TransactionDetailView extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: amountColor.withOpacity(0.15),
+                  backgroundColor: amountColor.withValues(alpha: 0.15),
                   child: Icon(Icons.currency_bitcoin, color: amountColor),
                 ),
                 const SizedBox(width: 12),
@@ -82,40 +83,46 @@ class TransactionDetailView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '${isReceive ? '+' : '-'}${btcAmount.toStringAsFixed(5)} BTC',
+              '${isReceive ? '+' : '-'}${FormattingService.bitcoinAmount(btcAmount)}',
               style: theme.textTheme.titleLarge?.copyWith(color: amountColor),
             ),
             const SizedBox(height: 8),
             Divider(),
-            _detailRow(context, 'Date', dateString),
+            DetailRow(label: 'Date', value: dateString),
             if (isBlockchain) ...[
-              _detailRow(context, 'Chain', 'BTC'),
-              _detailRow(context, 'Status',
-                  (transaction as BlockchainTransactionDto).status.label),
-              _detailRow(context, 'From',
-                  (transaction as BlockchainTransactionDto).fromAddress,
+              DetailRow(label: 'Chain', value: 'BTC'),
+              DetailRow(
+                  label: 'Status',
+                  value:
+                      (transaction as BlockchainTransactionDto).status.label),
+              DetailRow(
+                  label: 'From',
+                  value: (transaction as BlockchainTransactionDto).fromAddress,
                   copyPostfix: true),
-              _detailRow(context, 'To',
-                  (transaction as BlockchainTransactionDto).toAddress,
+              DetailRow(
+                  label: 'To',
+                  value: (transaction as BlockchainTransactionDto).toAddress,
                   copyPostfix: true),
-              _detailRow(context, 'Transaction hash',
-                  (transaction as BlockchainTransactionDto).transactionHash,
+              DetailRow(
+                  label: 'Transaction hash',
+                  value:
+                      (transaction as BlockchainTransactionDto).transactionHash,
                   copyPostfix: true),
             ],
             if (isManual) ...[
-              _detailRow(context, 'Price per Coin', pricePerCoin),
+              DetailRow(label: 'Price per Coin', value: pricePerCoin),
               if ((transaction as TransactionInfoDto).source != null)
-                _detailRow(
-                    context,
-                    'Source',
-                    (transaction as TransactionInfoDto).source!.identifier ??
+                DetailRow(
+                    label: 'Source',
+                    value: (transaction as TransactionInfoDto)
+                            .source!
+                            .identifier ??
                         '',
                     copyPostfix: true),
             ],
-            _detailRow(
-                context,
-                'Fee',
-                isBlockchain
+            DetailRow(
+                label: 'Fee',
+                value: isBlockchain
                     ? ((transaction as BlockchainTransactionDto).networkFee == 0
                         ? 'No fee'
                         : (transaction as BlockchainTransactionDto)
@@ -148,40 +155,6 @@ class TransactionDetailView extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _detailRow(BuildContext context, String label, String value,
-      {bool copyPostfix = false}) {
-    final shortened = (label.toLowerCase().contains('address') ||
-            label.toLowerCase().contains('hash') ||
-            label.toLowerCase().contains('id'))
-        ? FormattingService.shorten(value)
-        : value;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(color: Colors.white70)),
-          Row(
-            children: [
-              Text(shortened, style: const TextStyle(color: Colors.white)),
-              if (copyPostfix)
-                IconButton(
-                  icon: const Icon(Icons.copy, size: 16, color: Colors.white38),
-                  onPressed: () {
-                    FormattingService.copyToClipboard(value);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('$label copied!')),
-                    );
-                  },
-                ),
-            ],
-          ),
-        ],
       ),
     );
   }

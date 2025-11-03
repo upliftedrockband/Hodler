@@ -19,7 +19,7 @@ class WalletDetailsPage extends StatelessWidget {
     try {
       avatarColor = Color(int.parse(wallet.color.replaceFirst('#', '0xff')));
     } catch (_) {
-      avatarColor = theme.colorScheme.primary.withOpacity(0.15);
+      avatarColor = theme.colorScheme.primary.withValues(alpha: 0.15);
     }
     return Scaffold(
       appBar: AppBar(title: Text(wallet.walletName)),
@@ -32,7 +32,7 @@ class WalletDetailsPage extends StatelessWidget {
               title: 'Wallet Details',
               icon: Icons.monetization_on,
             ),
-            _buildWalletSummary(context),
+            _buildWalletSummary(context, avatarColor),
             const SizedBox(height: 24),
             SectionHeader(
               title: 'Recent Transactions',
@@ -70,7 +70,7 @@ class WalletDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildWalletSummary(BuildContext context) {
+  Widget _buildWalletSummary(BuildContext context, Color avatarColor) {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
@@ -78,8 +78,22 @@ class WalletDetailsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Name: ${wallet.walletName}',
-                style: theme.textTheme.titleLarge),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: avatarColor,
+                  child: const Icon(Icons.account_balance_wallet,
+                      size: 18, color: Colors.white),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text('Name: ${wallet.walletName}',
+                      style: theme.textTheme.titleLarge),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
