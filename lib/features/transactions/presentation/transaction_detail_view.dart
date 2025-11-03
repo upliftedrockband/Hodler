@@ -94,13 +94,13 @@ class TransactionDetailView extends StatelessWidget {
                   (transaction as BlockchainTransactionDto).status.label),
               _detailRow(context, 'From',
                   (transaction as BlockchainTransactionDto).fromAddress,
-                  copy: true),
+                  copyPostfix: true),
               _detailRow(context, 'To',
                   (transaction as BlockchainTransactionDto).toAddress,
-                  copy: true),
+                  copyPostfix: true),
               _detailRow(context, 'Transaction hash',
                   (transaction as BlockchainTransactionDto).transactionHash,
-                  copy: true),
+                  copyPostfix: true),
             ],
             if (isManual) ...[
               _detailRow(context, 'Price per Coin', pricePerCoin),
@@ -110,7 +110,7 @@ class TransactionDetailView extends StatelessWidget {
                     'Source',
                     (transaction as TransactionInfoDto).source!.identifier ??
                         '',
-                    copy: true),
+                    copyPostfix: true),
             ],
             _detailRow(
                 context,
@@ -153,7 +153,7 @@ class TransactionDetailView extends StatelessWidget {
   }
 
   Widget _detailRow(BuildContext context, String label, String value,
-      {bool copy = false}) {
+      {bool copyPostfix = false}) {
     final shortened = (label.toLowerCase().contains('address') ||
             label.toLowerCase().contains('hash') ||
             label.toLowerCase().contains('id'))
@@ -169,7 +169,7 @@ class TransactionDetailView extends StatelessWidget {
           Row(
             children: [
               Text(shortened, style: const TextStyle(color: Colors.white)),
-              if (copy)
+              if (copyPostfix)
                 IconButton(
                   icon: const Icon(Icons.copy, size: 16, color: Colors.white38),
                   onPressed: () {
