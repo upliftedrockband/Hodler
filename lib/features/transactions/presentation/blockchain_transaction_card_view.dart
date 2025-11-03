@@ -10,7 +10,8 @@ class BlockchainTransactionCardView extends StatelessWidget {
   final BlockchainTransactionDto transaction;
   final VoidCallback? onTap;
 
-  const BlockchainTransactionCardView(this.transaction, {super.key, this.onTap});
+  const BlockchainTransactionCardView(this.transaction,
+      {super.key, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +54,7 @@ class BlockchainTransactionCardView extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: amountColor.withOpacity(0.2),
+                      color: amountColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Icon(type.icon, color: amountColor, size: 24),
