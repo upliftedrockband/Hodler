@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 
 import '../domain/add_api_key_request.dart';
 
@@ -25,4 +26,45 @@ class AddApiKey extends SettingsEvent {
 
   @override
   List<Object?> get props => [request];
+}
+
+class ChangeThemeMode extends SettingsEvent {
+  final ThemeMode themeMode;
+
+  const ChangeThemeMode({required this.themeMode});
+
+  @override
+  List<Object?> get props => [themeMode];
+}
+
+class ChangeLanguage extends SettingsEvent {
+  final String languageCode;
+
+  const ChangeLanguage({required this.languageCode});
+
+  @override
+  List<Object?> get props => [languageCode];
+}
+
+class UpdateProfile extends SettingsEvent {
+  final String displayName;
+  final String email;
+
+  const UpdateProfile({required this.displayName, required this.email});
+
+  @override
+  List<Object?> get props => [displayName, email];
+}
+
+class ChangePassword extends SettingsEvent {
+  final String currentPassword;
+  final String newPassword;
+
+  const ChangePassword({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  @override
+  List<Object?> get props => [currentPassword, newPassword];
 }
