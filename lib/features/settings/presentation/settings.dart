@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 import 'package:identity_demo/core/widgets/settings_list_item.dart';
 import 'package:identity_demo/core/widgets/settings_section_header.dart';
@@ -37,15 +38,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(context),
-                  const SizedBox(height: 16),
+                  Gaps.gap16,
                   _buildProfileSection(context),
-                  const SizedBox(height: 16),
+                  Gaps.gap16,
                   _buildPersonalInformationSection(context),
-                  const SizedBox(height: 16),
+                  Gaps.gap16,
                   _buildSecuritySection(context),
-                  const SizedBox(height: 16),
+                  Gaps.gap16,
                   _buildAppPreferencesSection(context),
-                  const SizedBox(height: 16),
+                  Gaps.gap16,
                   _buildSupportAndLegalSection(context),
                   const SizedBox(height: 32),
                   _buildLogoutButton(context),
@@ -61,7 +62,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: context.insets.hLg.copyWith(top: context.spacing.lg),
       child: Text(
         'Account & Settings',
         style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -74,7 +75,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildProfileSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: context.insets.hLg,
       child: Row(
         children: [
           Container(
@@ -90,7 +91,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          Gaps.gapW16,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +103,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         color: Theme.of(context).colorScheme.onPrimary,
                       ),
                 ),
-                const SizedBox(height: 4),
+                Gaps.gap4,
                 Text(
                   'satoshi.nakamoto@email.com',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -119,7 +120,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildPersonalInformationSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: context.insets.hLg,
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -132,7 +133,7 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: Icons.person,
               title: 'Personal Information',
             ),
-            const SizedBox(height: 4),
+            Gaps.gap4,
             SettingsListItem(
               icon: Icons.person,
               title: 'Profile Details',
@@ -153,7 +154,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSecuritySection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: context.insets.hLg,
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -166,7 +167,7 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: Icons.security,
               title: 'Security',
             ),
-            const SizedBox(height: 4),
+            Gaps.gap4,
             SettingsListItem(
               icon: Icons.lock,
               title: 'Change Password',
@@ -209,7 +210,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppPreferencesSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: context.insets.hLg,
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -222,7 +223,7 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: Icons.tune,
               title: 'App Preferences',
             ),
-            const SizedBox(height: 4),
+            Gaps.gap4,
             SettingsListItem(
               icon: Icons.contrast,
               title: 'Appearance',
@@ -257,7 +258,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSupportAndLegalSection(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: context.insets.hLg,
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -270,7 +271,7 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: Icons.help,
               title: 'Support & Legal',
             ),
-            const SizedBox(height: 4),
+            Gaps.gap4,
             SettingsListItem(
               icon: Icons.help,
               title: 'Help Center',
@@ -295,54 +296,58 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Icon(
-                      Icons.info,
-                      color: Theme.of(context).colorScheme.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      'App Version',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                    ),
-                  ),
-                  Text(
-                    '1.2.3',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondary,
-                        ),
-                  ),
-                ],
-              ),
-            ),
+            _buildAppVersionItem(context),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildAppVersionItem(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spacing.md,
+        vertical: context.spacing.sm,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              Icons.info,
+              color: Theme.of(context).colorScheme.primary,
+              size: UiConstants.iconSizeMd,
+            ),
+          ),
+          Gaps.gapW16,
+          Expanded(
+            child: Text(
+              'App Version',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    fontWeight: FontWeight.w500,
+                  ),
+            ),
+          ),
+          Text(
+            '1.2.3',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSecondary,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildLogoutButton(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: context.insets.hXl,
       child: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
@@ -350,7 +355,7 @@ class _SettingsPageState extends State<SettingsPage> {
           style: ElevatedButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error.withOpacity(0.2),
             foregroundColor: Theme.of(context).colorScheme.error,
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: context.insets.vMd,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(context.radii.md),
             ),

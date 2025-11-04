@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 /// A list item widget for settings with a switch toggle
 class SettingsSwitchItem extends StatelessWidget {
@@ -18,7 +20,10 @@ class SettingsSwitchItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spacing.md,
+        vertical: context.spacing.sm,
+      ),
       child: Row(
         children: [
           Container(
@@ -31,10 +36,10 @@ class SettingsSwitchItem extends StatelessWidget {
             child: Icon(
               icon,
               color: Theme.of(context).colorScheme.primary,
-              size: 20,
+              size: UiConstants.iconSizeMd,
             ),
           ),
-          const SizedBox(width: 16),
+          Gaps.gapW16,
           Expanded(
             child: Text(
               title,

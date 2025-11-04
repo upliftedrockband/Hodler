@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 /// A header widget for settings sections with an icon and title
 class SettingsSectionHeader extends StatelessWidget {
@@ -14,7 +16,12 @@ class SettingsSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: EdgeInsets.fromLTRB(
+        context.spacing.md,
+        context.spacing.sm,
+        context.spacing.md,
+        context.spacing.xs,
+      ),
       child: Text(
         title.toUpperCase(),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(

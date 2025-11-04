@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 /// A list item widget for settings with an icon, title, optional trailing value, and chevron
@@ -24,7 +25,7 @@ class SettingsListItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(context.radii.sm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: context.insets.md,
         child: Row(
           children: [
             Container(
@@ -38,10 +39,10 @@ class SettingsListItem extends StatelessWidget {
               child: Icon(
                 icon,
                 color: iconColor ?? Theme.of(context).colorScheme.primary,
-                size: 20,
+                size: UiConstants.iconSizeMd,
               ),
             ),
-            const SizedBox(width: 16),
+            Gaps.gapW16,
             Expanded(
               child: Text(
                 title,
@@ -58,12 +59,12 @@ class SettingsListItem extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSecondary,
                     ),
               ),
-              const SizedBox(width: 4),
+              Gaps.gapW4,
             ],
             Icon(
               Icons.chevron_right,
               color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.5),
-              size: 20,
+              size: UiConstants.iconSizeMd,
             ),
           ],
         ),
