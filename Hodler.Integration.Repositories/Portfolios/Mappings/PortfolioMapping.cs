@@ -75,7 +75,8 @@ public class PortfolioMapping : IRegister
                             transaction.SourceIdentifier == null ? null : (CryptoExchangeName)int.Parse(transaction.SourceIdentifier),
                             transaction.SourceName
                         ),
-                transaction.Fee == null ? null : new BitcoinAmount(transaction.Fee.Value))
+                transaction.Fee == null ? null : new BitcoinAmount(transaction.Fee.Value),
+                transaction.IsRemoved)
             );
 
         config
@@ -93,7 +94,8 @@ public class PortfolioMapping : IRegister
                 Fee = x.TransactionFee == null ? null : x.TransactionFee.Amount,
                 SourceType = x.TransactionSource == null ? null : (int)x.TransactionSource.Type,
                 SourceIdentifier = x.TransactionSource == null ? null : x.TransactionSource.Identifier,
-                SourceName = x.TransactionSource == null ? null : x.TransactionSource.Name
+                SourceName = x.TransactionSource == null ? null : x.TransactionSource.Name,
+                IsRemoved = x.IsRemoved
             });
 
         config

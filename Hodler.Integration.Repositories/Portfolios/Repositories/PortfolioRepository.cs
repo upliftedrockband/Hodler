@@ -172,15 +172,9 @@ internal class PortfolioRepository : IPortfolioRepository
     {
         var entityChanger = Guid.Parse(entity.UserId);
         var changeTimeStamp = DateTimeOffset.UtcNow;
-        var allTransactions = _context.Transactions
+        var existingEntities = _context.Transactions
             .Where(x => x.PortfolioId == entity.PortfolioId)
             .ToList();
-
-        var existingEntities = allTransactions.Where(x => !x.IsRemoved).ToList();
-        var removedEntitiesSet = allTransactions
-            .Where(x => x.IsRemoved)
-            .Select(x => x.TransactionId)
-            .ToHashSet();
 
         var newEntities = aggregateRoot.ManualTransactions
             .Select(x => x.Adapt<Transaction, ManualTransaction>())
@@ -189,15 +183,7 @@ internal class PortfolioRepository : IPortfolioRepository
         var toRemove = existingEntities.Except(newEntities).ToList();
 
         if (toRemove.Count > 0)
-        {
-            foreach (var transactionToRemove in toRemove)
-            {
-                transactionToRemove.IsRemoved = true;
-                transactionToRemove.UpdatedAt = changeTimeStamp;
-                transactionToRemove.UpdatedBy = entityChanger;
-                _context.Entry(transactionToRemove).State = EntityState.Modified;
-            }
-        }
+            _context.RemoveRange(toRemove);
 
         var toAdd = new List<ManualTransaction>();
         foreach (var newEntity in newEntities)
@@ -214,11 +200,6 @@ internal class PortfolioRepository : IPortfolioRepository
                 newEntity.UpdatedBy = entityChanger;
                 _context.Entry(existingEntity).CurrentValues.SetValues(newEntity);
                 _context.Entry(existingEntity).State = EntityState.Modified;
-                continue;
-            }
-
-            if (removedEntitiesSet.Contains(newEntity.TransactionId))
-            {
                 continue;
             }
 
@@ -313,7 +294,7 @@ internal class PortfolioRepository : IPortfolioRepository
         _context.Portfolios
             .AsNoTracking()
             .AsSplitQuery()
-            .Include(x => x.ManualTransactions.Where(t => !t.IsRemoved))
+            .Include(x => x.ManualTransactions)
             .Include(x => x.BitcoinWallets)
             .ThenInclude(x => x.BlockchainTransactions)
             .Include(x => x.ConnectedExchanges);

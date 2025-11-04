@@ -27,7 +27,8 @@ public class PortfolioInfoMapping : IRegister
                 src.transactionInfo.Timestamp,
                 src.transactionInfo.MarketPrice,
                 src.transactionInfo.TransactionSource,
-                null
+                null,
+                false
             ));
 
         config

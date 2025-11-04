@@ -79,6 +79,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         var startDate = ManualTransactions
             .AsValueEnumerable()
+            .Where(x => !x.IsRemoved)
             .Select(x => x.Timestamp.ToDate())
             .Min();
 
@@ -302,7 +303,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     {
         var transactionsTillDate = ManualTransactions
             .AsValueEnumerable()
-            .Where(x => x.Timestamp.ToDate() <= btcPriceOnDate.Date)
+            .Where(x => !x.IsRemoved && x.Timestamp.ToDate() <= btcPriceOnDate.Date)
             .OrderBy(x => x.Timestamp)
             .ToList();
 
