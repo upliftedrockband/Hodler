@@ -24,11 +24,16 @@ class _LanguagePageState extends State<LanguagePage> {
     {'code': 'fr', 'name': 'French', 'nativeName': 'Français', 'flag': '🇫🇷'},
     {'code': 'de', 'name': 'German', 'nativeName': 'Deutsch', 'flag': '🇩🇪'},
     {'code': 'it', 'name': 'Italian', 'nativeName': 'Italiano', 'flag': '🇮🇹'},
-    {'code': 'pt', 'name': 'Portuguese', 'nativeName': 'Português', 'flag': '🇵🇹'},
+    {
+      'code': 'pt',
+      'name': 'Portuguese',
+      'nativeName': 'Português',
+      'flag': '🇵🇹'
+    },
     {'code': 'ja', 'name': 'Japanese', 'nativeName': '日本語', 'flag': '🇯🇵'},
     {'code': 'ko', 'name': 'Korean', 'nativeName': '한국어', 'flag': '🇰🇷'},
     {'code': 'zh', 'name': 'Chinese', 'nativeName': '中文', 'flag': '🇨🇳'},
-    {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية', 'flag': '🇸🇦'},
+    {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية', 'flag': '🇪🇬'},
   ];
 
   List<Map<String, String>> get _filteredLanguages {
@@ -127,8 +132,12 @@ class _LanguagePageState extends State<LanguagePage> {
                     ? Center(
                         child: Text(
                           'No languages found',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSecondary,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                color:
+                                    Theme.of(context).colorScheme.onSecondary,
                               ),
                         ),
                       )
@@ -140,7 +149,8 @@ class _LanguagePageState extends State<LanguagePage> {
                         separatorBuilder: (context, index) => Gaps.gap8,
                         itemBuilder: (context, index) {
                           final language = _filteredLanguages[index];
-                          final isSelected = _selectedLanguage == language['code'];
+                          final isSelected =
+                              _selectedLanguage == language['code'];
 
                           return InkWell(
                             onTap: () {
@@ -148,10 +158,12 @@ class _LanguagePageState extends State<LanguagePage> {
                                 _selectedLanguage = language['code']!;
                               });
                               context.read<SettingsBloc>().add(
-                                    ChangeLanguage(languageCode: language['code']!),
+                                    ChangeLanguage(
+                                        languageCode: language['code']!),
                                   );
                             },
-                            borderRadius: BorderRadius.circular(context.radii.md),
+                            borderRadius:
+                                BorderRadius.circular(context.radii.md),
                             child: Container(
                               padding: context.insets.lg,
                               decoration: BoxDecoration(
@@ -162,7 +174,8 @@ class _LanguagePageState extends State<LanguagePage> {
                                       : Theme.of(context).colorScheme.tertiary,
                                   width: isSelected ? 2 : 1,
                                 ),
-                                borderRadius: BorderRadius.circular(context.radii.md),
+                                borderRadius:
+                                    BorderRadius.circular(context.radii.md),
                               ),
                               child: Row(
                                 children: [
@@ -173,7 +186,8 @@ class _LanguagePageState extends State<LanguagePage> {
                                   Gaps.gapW16,
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           language['name']!,
@@ -202,7 +216,8 @@ class _LanguagePageState extends State<LanguagePage> {
                                   if (isSelected)
                                     Icon(
                                       Icons.check_circle,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       size: UiConstants.iconSizeLg,
                                     ),
                                 ],
