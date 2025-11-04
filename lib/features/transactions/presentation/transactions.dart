@@ -67,6 +67,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void initState() {
     super.initState();
     _filterExpanded = false;
+    _isLoading = true;
     context.read<TransactionBloc>().add(LoadTransactions());
   }
 

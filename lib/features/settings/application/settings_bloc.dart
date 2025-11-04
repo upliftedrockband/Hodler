@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/domain/user.dart';
 import 'settings_event.dart';
@@ -7,6 +8,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   SettingsBloc() : super(SettingsInitial()) {
     on<LoadSettings>(_onLoadSettings);
     on<AddApiKey>(_onAddApiKey);
+    on<ChangeThemeMode>(_onChangeThemeMode);
+    on<ChangeLanguage>(_onChangeLanguage);
+    on<UpdateProfile>(_onUpdateProfile);
+    on<ChangePassword>(_onChangePassword);
   }
 
   Future<void> _onLoadSettings(
@@ -39,6 +44,58 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       // Here you would typically send the request to your backend
       // For now, we just emit a success state
       emit(ApiKeyAdded());
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onChangeThemeMode(
+      ChangeThemeMode event, Emitter<SettingsState> emit) async {
+    try {
+      // In a real app, you would save this to local storage or backend
+      await Future.delayed(const Duration(milliseconds: 300));
+      
+      emit(ThemeModeChanged(themeMode: event.themeMode));
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onChangeLanguage(
+      ChangeLanguage event, Emitter<SettingsState> emit) async {
+    try {
+      // In a real app, you would save this to local storage or backend
+      await Future.delayed(const Duration(milliseconds: 300));
+      
+      emit(LanguageChanged(languageCode: event.languageCode));
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateProfile(
+      UpdateProfile event, Emitter<SettingsState> emit) async {
+    emit(SettingsLoading());
+
+    try {
+      // Simulate API call to update profile
+      await Future.delayed(const Duration(seconds: 1));
+      
+      emit(ProfileUpdated());
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onChangePassword(
+      ChangePassword event, Emitter<SettingsState> emit) async {
+    emit(SettingsLoading());
+
+    try {
+      // Simulate API call to change password
+      await Future.delayed(const Duration(seconds: 1));
+      
+      emit(PasswordChanged());
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
