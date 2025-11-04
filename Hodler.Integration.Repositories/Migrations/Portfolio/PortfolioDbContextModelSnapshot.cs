@@ -212,6 +212,11 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<int>("FiatCurrency")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IsRemoved")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<decimal>("MarketPrice")
                         .HasColumnType("numeric");
 
