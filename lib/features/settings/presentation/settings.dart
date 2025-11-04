@@ -37,7 +37,6 @@ class _SettingsPageState extends State<SettingsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(context),
                   Gaps.gap16,
                   _buildProfileSection(context),
                   Gaps.gap16,
@@ -56,19 +55,6 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: context.insets.hLg.copyWith(top: context.spacing.lg),
-      child: Text(
-        'Account & Settings',
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
       ),
     );
   }
