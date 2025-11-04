@@ -347,13 +347,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLogoutButton(BuildContext context) {
     return Padding(
-      padding: context.insets.hXl,
+      padding: context.insets.xl,
       child: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
           onPressed: () => context.read<AuthBloc>().add(LogoutEvent()),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.error.withOpacity(0.2),
+            backgroundColor:
+                Theme.of(context).colorScheme.error.withOpacity(0.2),
             foregroundColor: Theme.of(context).colorScheme.error,
             padding: context.insets.vMd,
             shape: RoundedRectangleBorder(
