@@ -11,6 +11,9 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
     on<LoadPortfolioChart>(_onLoadPortfolioChart);
+    on<LoadConnectedWallets>(_onLoadConnectedWallets);
+    on<DisconnectWallet>(_onDisconnectWallet);
+    on<ConnectWallet>(_onConnectWallet);
   }
 
   Future<void> _onLoadPortfolioSummary(
@@ -45,6 +48,48 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
         ),
       ),
       (error) => emit(PortfolioError(message: error)),
+    );
+  }
+
+  Future<void> _onLoadConnectedWallets(
+    LoadConnectedWallets event,
+    Emitter<PortfolioState> emit,
+  ) async {
+    emit(WalletsLoading());
+    final result = await _portfolioService.getConnectedWallets();
+    result.fold(
+      (wallets) => emit(WalletsLoaded(wallets)),
+      (error) => emit(WalletsError(error)),
+    );
+  }
+
+  Future<void> _onDisconnectWallet(
+    DisconnectWallet event,
+    Emitter<PortfolioState> emit,
+  ) async {
+    emit(WalletsLoading());
+    final result = await _portfolioService.disconnectWallet(event.walletId);
+    result.fold(
+      (_) => add(const LoadConnectedWallets()),
+      (error) => emit(WalletsError(error)),
+    );
+  }
+
+  Future<void> _onConnectWallet(
+    ConnectWallet event,
+    Emitter<PortfolioState> emit,
+  ) async {
+    emit(WalletsLoading());
+    final result = await _portfolioService.connectWallet(
+      address: event.walletAddress,
+      name: event.name,
+      emoji: event.emoji,
+      color: event.color,
+    );
+
+    result.fold(
+      (_) => add(const LoadConnectedWallets()),
+      (error) => emit(WalletsError(error)),
     );
   }
 }

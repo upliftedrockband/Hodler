@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import '../../auth/domain/user.dart';
 
 abstract class SettingsState extends Equatable {
@@ -14,14 +15,54 @@ class SettingsLoading extends SettingsState {}
 
 class SettingsLoaded extends SettingsState {
   final UserModel user;
+  final ThemeMode themeMode;
+  final String languageCode;
 
-  const SettingsLoaded({required this.user});
+  const SettingsLoaded({
+    required this.user,
+    this.themeMode = ThemeMode.dark,
+    this.languageCode = 'en',
+  });
+
+  SettingsLoaded copyWith({
+    UserModel? user,
+    ThemeMode? themeMode,
+    String? languageCode,
+  }) {
+    return SettingsLoaded(
+      user: user ?? this.user,
+      themeMode: themeMode ?? this.themeMode,
+      languageCode: languageCode ?? this.languageCode,
+    );
+  }
 
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user, themeMode, languageCode];
 }
 
 class ApiKeyAdded extends SettingsState {}
+
+class ThemeModeChanged extends SettingsState {
+  final ThemeMode themeMode;
+
+  const ThemeModeChanged({required this.themeMode});
+
+  @override
+  List<Object?> get props => [themeMode];
+}
+
+class LanguageChanged extends SettingsState {
+  final String languageCode;
+
+  const LanguageChanged({required this.languageCode});
+
+  @override
+  List<Object?> get props => [languageCode];
+}
+
+class ProfileUpdated extends SettingsState {}
+
+class PasswordChanged extends SettingsState {}
 
 class SettingsError extends SettingsState {
   final String message;

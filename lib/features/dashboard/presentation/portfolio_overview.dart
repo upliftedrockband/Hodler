@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
+import 'package:identity_demo/core/widgets/responsive_max_width.dart';
 import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
+import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
 import 'package:intl/intl.dart';
 
 class PortfolioOverview extends StatefulWidget {
-  final PortfolioSummaryDto summaryData;
+  final PortfolioSummaryDto? summaryData;
 
   const PortfolioOverview({super.key, required this.summaryData});
 
@@ -21,13 +24,15 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: UiConstants.spacingXl),
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildPortfolioOverviewSection(context, widget.summaryData),
-          ],
+        child: ResponsiveMaxWidth(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildPortfolioOverviewSection(context, widget.summaryData),
+            ],
+          ),
         ),
       ),
     );
@@ -37,10 +42,13 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
 
   Widget _buildPortfolioOverviewSection(
     BuildContext context,
-    PortfolioSummaryDto summary,
+    PortfolioSummaryDto? summary,
   ) {
-    var theme = Theme.of(context);
+    if (summary == null) {
+      return const PortfolioOverviewPlaceholder();
+    }
 
+    var theme = Theme.of(context);
     var isRoiPercentageNegative = summary.fiatReturnOnInvestmentPercentage < 0;
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)
         .format(summary.totalBitcoin);
@@ -56,7 +64,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
         color: Colors.transparent,
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
+        padding: const EdgeInsets.all(UiConstants.spacingLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -65,16 +73,17 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
               title: 'Portfolio Overview',
               icon: Icons.bar_chart,
             ),
-            const SizedBox(height: 16),
+            Gaps.gap16,
             GridView(
               padding: EdgeInsets.zero,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                crossAxisSpacing: UiConstants.spacingMd,
+                mainAxisSpacing: UiConstants.spacingMd,
                 childAspectRatio: 1.4,
               ),
               shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               scrollDirection: Axis.vertical,
               children: [
                 MetricCard(
@@ -123,5 +132,14 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
         ),
       ),
     );
+  }
+}
+
+class PortfolioOverviewPlaceholder extends StatelessWidget {
+  const PortfolioOverviewPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const LoadingIndicator();
   }
 }

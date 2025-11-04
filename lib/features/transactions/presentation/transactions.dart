@@ -1,16 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:identity_demo/core/models/fiat_amount_dto.dart';
+import 'package:identity_demo/core/models/transaction_source_dto.dart';
+import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
+import 'package:identity_demo/core/widgets/field_label.dart';
+import 'package:identity_demo/core/widgets/removable_chip.dart';
+import 'package:identity_demo/core/widgets/section_header.dart';
+import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
+import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
 import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
 import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
+import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:intl/intl.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
-import '../../../core/widgets/filter_choice_chip.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../application/transaction_bloc.dart';
 import '../domain/transaction_info_dto.dart';
+import '../domain/transaction_filter.dart';
+import '../domain/transaction_type.dart';
+import '../domain/sort_option.dart';
+import '../domain/time_period.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
@@ -22,41 +40,66 @@ class TransactionsPage extends StatefulWidget {
 
 class _TransactionsPageState extends State<TransactionsPage> {
   final notificationService = getIt<NotificationService>();
-  late TransactionsOverviewModel _model;
   bool _filterExpanded = false;
+  bool _sortExpanded = false;
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   List<TransactionInfoDto> _transactions = [];
   bool _isLoading = false;
+  bool _hasActiveFilter = false;
+
+  TransactionFilter _currentFilter = TransactionFilter.empty;
+  SortOption _sortOption = SortOption.date;
+  SortOrder _sortOrder = SortOrder.descending;
+
+  static const double _maxFiatAmountLimit = 10000;
+  static const double _maxBtcAmountLimit = 1.0;
+  Set<TransactionType>? _selectedTransactionType;
+  double _minFiatAmount = 0;
+  double _maxFiatAmount = _maxFiatAmountLimit;
+  double _minBtcAmount = 0;
+  double _maxBtcAmount = _maxBtcAmountLimit;
+  TimePeriod? _selectedPeriod;
+  DateTimeRange? _selectedDateRange;
+  TransactionSourceType? _selectedSourceType;
 
   @override
   void initState() {
     super.initState();
-    _model = TransactionsOverviewModel();
     _filterExpanded = false;
+    _isLoading = true;
+    context.read<TransactionBloc>().add(LoadTransactions());
   }
 
   @override
   Widget build(BuildContext context) {
-    var viewContent = _isLoading
-        ? const LoadingIndicator()
-        : _transactions.isEmpty
-            ? EmptyTransactionsView(
-                onConnectCryptoWallet: () => {},
-                onConnectCryptoExchange: () => {},
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // TODO: Add total balance section
-                  // _buildTotalBalanceSection(context),
-                  // const SizedBox(height: 24),
-                  // _buildFilterSection(context),
-                  // const SizedBox(height: 24),
-                  TransactionsView(transactions: _transactions),
-                  const SizedBox(height: 24),
-                ],
-              );
+    Widget viewContent;
+
+    if (_isLoading) {
+      viewContent = const LoadingIndicator();
+    } else if (_transactions.isEmpty && !_hasActiveFilter) {
+      viewContent = EmptyTransactionsView(
+        onConnectCryptoWallet: _navigateToConnectWallet,
+        onConnectCryptoExchange: _navigateToConnectExchange,
+      );
+    } else {
+      viewContent = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildTotalBalanceSection(context),
+          if (_filterExpanded || _sortExpanded) context.spacing.gapXl,
+          _buildSortSection(context),
+          if (_sortExpanded) context.spacing.gapXl,
+          _buildFilterSection(context),
+          if (_transactions.isEmpty && _hasActiveFilter) context.spacing.gapXl,
+          if (_transactions.isEmpty && _hasActiveFilter)
+            _buildNoResultsMessage(context)
+          else
+            TransactionsView(transactions: _transactions),
+          context.spacing.gapXl,
+        ],
+      );
+    }
 
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
@@ -66,6 +109,21 @@ class _TransactionsPageState extends State<TransactionsPage> {
           setState(() {
             _isLoading = false;
             _transactions = state.transactions;
+            _hasActiveFilter = false;
+            _currentFilter = state.filter;
+            _sortOption = state.sortOption;
+            _sortOrder = state.sortOrder;
+            _syncFilterControlsFromFilter(state.filter);
+          });
+        } else if (state is TransactionsFiltered) {
+          setState(() {
+            _isLoading = false;
+            _transactions = state.transactions;
+            _hasActiveFilter = state.hasActiveFilter;
+            _currentFilter = state.filter;
+            _sortOption = state.sortOption;
+            _sortOrder = state.sortOrder;
+            _syncFilterControlsFromFilter(state.filter);
           });
         } else if (state is TransactionAdded) {
           notificationService.success(
@@ -107,7 +165,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             floatingActionButton: FloatingActionButton(
               backgroundColor: Theme.of(context).colorScheme.secondary,
               child: const Icon(Icons.add, size: 30),
-              onPressed: () => _showAddTransactionModal(context),
+              onPressed: () => _onAddTransaction(context),
             ),
           ),
         ),
@@ -115,8 +173,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Total Balance Section
   Widget _buildTotalBalanceSection(BuildContext context) {
+    final netFiatSpent = _calculateNetFiatSpent();
+
     var content = Column(
       children: [
         Row(
@@ -126,128 +185,334 @@ class _TransactionsPageState extends State<TransactionsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Total Balance',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        // color: const Color(0xFF57636C),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
+                  'Net Fiat Spent',
+                  style: Theme.of(context).textTheme.labelLarge,
                 ),
-                const SizedBox(height: 4),
                 Text(
-                  '\$12,458.00',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        // color: const Color(0xFF14181B),
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  netFiatSpent,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ],
             ),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  _filterExpanded = !_filterExpanded;
-                });
-              },
-              icon: const Icon(
-                Icons.filter_list,
-                // color: Color(0xFF14181B),
-                size: 24,
-              ),
-              style: IconButton.styleFrom(
-                // backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(
-                    // color: Color(0xFFE0E3E7),
-                    width: 1,
+            Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      width: 1,
+                    ),
+                    borderRadius: BorderRadius.circular(context.radii.md),
+                  ),
+                  child: IconButton(
+                    onPressed: () => setState(
+                      () => _sortExpanded = !_sortExpanded,
+                    ),
+                    icon: const Icon(Icons.swap_vert_outlined),
                   ),
                 ),
-                padding: const EdgeInsets.all(12),
-              ),
+                context.spacing.gapWSm,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.onSurface,
+                      width: 1,
+                    ),
+                    borderRadius: BorderRadius.circular(context.radii.md),
+                  ),
+                  child: IconButton(
+                    onPressed: () => setState(
+                      () => _filterExpanded = !_filterExpanded,
+                    ),
+                    icon: const Icon(Icons.filter_alt),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        _buildPeriodSummary(context),
+        // Active filter chips
+        if (!_currentFilter.isEmpty) ...[
+          context.spacing.gapMd,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _buildActiveFilterChips(context, _currentFilter),
+          ),
+        ],
       ],
     );
     return ContentWrapper(child: content);
   }
 
-  // Period Summary Widget
-  Widget _buildPeriodSummary(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Period Summary',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        // color: const Color(0xFF14181B),
-                        fontSize: 14,
-                      ),
-                ),
-                Row(
-                  children: [
-                    Text(
-                      'Sort by: Date',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            // color: const Color(0xFF57636C),
-                            fontSize: 12,
-                          ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      // color: Color(0xFF57636C),
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'This Week',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        // color: const Color(0xFF14181B),
-                        fontSize: 16,
-                      ),
-                ),
-                Text(
-                  '+\$2,145.00',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
-          ],
-        ),
+  // Build chips for active filters with ability to clear each filter independently
+  Widget _buildActiveFilterChips(
+      BuildContext context, TransactionFilter filter) {
+    final chips = <Widget>[];
+
+    // Transaction types - one chip per type
+    if (filter.type != null && filter.type!.isNotEmpty) {
+      for (final t in filter.type!) {
+        chips.add(RemovableChip(
+          label: t.label,
+          onDeleted: () {
+            final newSet = {...filter.type!}..remove(t);
+            setState(() {
+              // sync local UI selection
+              if (_selectedTransactionType != null) {
+                _selectedTransactionType = {..._selectedTransactionType!}
+                  ..remove(t);
+                if (_selectedTransactionType!.isEmpty) {
+                  _selectedTransactionType = null;
+                }
+              }
+            });
+            final updated = filter.copyWith(
+              type: newSet.isEmpty ? null : newSet,
+              clearType: newSet.isEmpty,
+            );
+            context.read<TransactionBloc>().add(FilterTransactions(updated));
+          },
+        ));
+      }
+    }
+
+    // Fiat amount min/max
+    if (filter.minFiatAmount != null) {
+      chips.add(RemovableChip(
+        label: 'Fiat ≥ ${filter.minFiatAmount!.toStringAsFixed(0)}',
+        onDeleted: () {
+          setState(() {
+            _minFiatAmount = 0;
+          });
+          final updated = filter.copyWith(clearMinFiatAmount: true);
+          context.read<TransactionBloc>().add(FilterTransactions(updated));
+        },
+      ));
+    }
+    if (filter.maxFiatAmount != null) {
+      chips.add(RemovableChip(
+        label: 'Fiat ≤ ${filter.maxFiatAmount!.toStringAsFixed(0)}',
+        onDeleted: () {
+          setState(() {
+            _maxFiatAmount = _maxFiatAmountLimit;
+          });
+          final updated = filter.copyWith(clearMaxFiatAmount: true);
+          context.read<TransactionBloc>().add(FilterTransactions(updated));
+        },
+      ));
+    }
+
+    // BTC amount min/max
+    if (filter.minBtcAmount != null) {
+      chips.add(RemovableChip(
+        label: 'BTC ≥ ${FormattingService.bitcoinAmount(filter.minBtcAmount!)}',
+        onDeleted: () {
+          setState(() {
+            _minBtcAmount = 0;
+          });
+          final updated = filter.copyWith(clearMinBtcAmount: true);
+          context.read<TransactionBloc>().add(FilterTransactions(updated));
+        },
+      ));
+    }
+    if (filter.maxBtcAmount != null) {
+      chips.add(RemovableChip(
+        label: 'BTC ≤ ${FormattingService.bitcoinAmount(filter.maxBtcAmount!)}',
+        onDeleted: () {
+          setState(() {
+            _maxBtcAmount = _maxBtcAmountLimit;
+          });
+          final updated = filter.copyWith(clearMaxBtcAmount: true);
+          context.read<TransactionBloc>().add(FilterTransactions(updated));
+        },
+      ));
+    }
+
+    // Date range (single chip clears both start and end)
+    if (filter.startDate != null || filter.endDate != null) {
+      final df = DateFormat.Md().add_y();
+      final start =
+          filter.startDate != null ? df.format(filter.startDate!) : '';
+      final end = filter.endDate != null ? df.format(filter.endDate!) : '';
+      final label = (start.isNotEmpty && end.isNotEmpty)
+          ? 'Date: $start - $end'
+          : (start.isNotEmpty)
+              ? 'Date: since $start'
+              : 'Date: until $end';
+      chips.add(RemovableChip(
+        label: label,
+        onDeleted: () {
+          setState(() {
+            _selectedDateRange = null;
+            _selectedPeriod = null;
+          });
+          final updated = filter.copyWith(
+            clearStartDate: true,
+            clearEndDate: true,
+          );
+          context.read<TransactionBloc>().add(FilterTransactions(updated));
+        },
+      ));
+    }
+
+    // Source type
+    if (filter.sourceType != null) {
+      final label = 'Source: ${filter.sourceType!.name}';
+      chips.add(RemovableChip(
+        label: label,
+        onDeleted: () {
+          setState(() {
+            _selectedSourceType = null;
+          });
+          final updated = filter.copyWith(clearSourceType: true);
+          context.read<TransactionBloc>().add(FilterTransactions(updated));
+        },
+      ));
+    }
+
+    if (chips.isEmpty) return const SizedBox.shrink();
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: chips,
+    );
+  }
+
+  String _calculateNetFiatSpent() {
+    double balance = 0.0;
+    if (_transactions.isEmpty) {
+      return '-';
+    }
+
+    for (var transaction in _transactions) {
+      if (transaction.type.isReceiveOrBuy) {
+        balance += transaction.fiatAmount.amount;
+      } else if (transaction.type.isSendOrSell) {
+        balance -= transaction.fiatAmount.amount;
+      }
+    }
+
+    final currency = _transactions.first.fiatAmount.fiatCurrency;
+    return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
+  }
+
+  Widget _buildSortSection(BuildContext context) {
+    if (!_sortExpanded) {
+      return const SizedBox.shrink();
+    }
+
+    return ContentWrapper(
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const SectionHeader(
+                title: 'Sort Transactions',
+                icon: Icons.swap_vert,
+              ),
+              IconButton(
+                onPressed: () => setState(() => _sortExpanded = false),
+                icon: Icon(Icons.close_rounded, size: context.sizes.iconLg),
+              ),
+            ],
+          ),
+          context.spacing.gapLg,
+          _buildSortingButton(context),
+        ],
       ),
     );
   }
 
-  // Filter Section
-  Widget _buildFilterSection(BuildContext context) {
-    const sizedBox = SizedBox(height: 16);
+  Widget _buildSortingButton(BuildContext context) {
+    var theme = Theme.of(context);
+    final options = SortOption.values;
+    final isSelected = options.map((o) => o == _sortOption).toList();
+    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontFamily: 'Inter',
+      color: theme.colorScheme.onPrimary,
+      letterSpacing: 0.0,
+    );
 
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Make each toggle the same width by dividing available width
+        final int count = options.length;
+        final double totalWidth = constraints.maxWidth;
+        const double borderW = 1.0; // matches ToggleButtons.borderWidth
+        // Account for outer borders (left+right) and internal separators between buttons
+        final double reservedForBorders =
+            count > 0 ? borderW * (count + 1) : 0.0;
+        const double safety = 2.0; // prevent fractional rounding overflow
+        final double contentWidth =
+            (totalWidth - reservedForBorders - safety).clamp(0.0, totalWidth);
+        final double buttonWidth =
+            count > 0 ? (contentWidth / count).floorToDouble() : 0.0;
+
+        return ToggleButtons(
+          isSelected: isSelected,
+          onPressed: (index) {
+            final selectedOption = options[index];
+            setState(() {
+              if (_sortOption == selectedOption) {
+                _sortOrder = _sortOrder.toggle();
+              } else {
+                _sortOption = selectedOption;
+                _sortOrder = SortOrder.descending;
+              }
+            });
+            context
+                .read<TransactionBloc>()
+                .add(SortTransactions(_sortOption, _sortOrder));
+          },
+          borderRadius: BorderRadius.circular(context.radii.lg),
+          borderWidth: borderW,
+          // Tight width ensures children cannot grow beyond available space
+          constraints: BoxConstraints.tightFor(
+            width: buttonWidth,
+            height: 40,
+          ),
+          children: options.map((option) {
+            final selected = option == _sortOption;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Flexible(
+                    child: Text(
+                      option.label,
+                      style: optionTextStyle?.copyWith(
+                        color: selected
+                            ? theme.colorScheme.onPrimary
+                            : theme.textTheme.bodyMedium?.color,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                    ),
+                  ),
+                  if (selected) context.spacing.gapWSm,
+                  if (selected)
+                    Icon(
+                      _sortOrder == SortOrder.descending
+                          ? Icons.arrow_downward
+                          : Icons.arrow_upward,
+                      size: 14,
+                      color: theme.colorScheme.onPrimary,
+                    ),
+                ],
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildFilterSection(BuildContext context) {
     if (!_filterExpanded) {
       return const SizedBox.shrink();
     }
@@ -255,145 +520,309 @@ class _TransactionsPageState extends State<TransactionsPage> {
     return ContentWrapper(
       child: Column(
         children: [
-          sizedBox,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Filter Transactions',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      // color: const Color(0xFF14181B),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                    ),
+              const SectionHeader(
+                title: 'Filter Transactions',
+                icon: Icons.filter_alt_rounded,
               ),
               IconButton(
-                onPressed: () {
-                  setState(() {
-                    _filterExpanded = false;
-                  });
-                },
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 24,
-                ),
+                onPressed: () => setState(() => _filterExpanded = false),
+                icon: Icon(Icons.close_rounded, size: context.sizes.iconLg),
               ),
             ],
           ),
-          sizedBox,
+          context.spacing.gapLg,
           _buildTransactionTypeFilter(context),
-          sizedBox,
+          context.spacing.gapLg,
           _buildAmountRangeFilter(context),
-          sizedBox,
+          context.spacing.gapLg,
           _buildDateRangeFilter(context),
-          sizedBox,
+          context.spacing.gapLg,
           _buildTransactionSourceFilter(context),
-          sizedBox,
+          context.spacing.gapLg,
           _buildFilterButtons(context),
         ],
       ),
     );
   }
 
-  // Transaction Type Filter
   Widget _buildTransactionTypeFilter(BuildContext context) {
-    var transactionTypes = ['Sent', 'Received', 'Failed', 'Pending'];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Transaction Type',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
-        FilterChoiceChip(values: transactionTypes),
+        const FieldLabel('Transaction Type'),
+        _buildTransactionTypeSegmentedControl(),
       ],
     );
   }
 
-  // Amount Range Filter
+  Widget _buildTransactionTypeSegmentedControl() {
+    var theme = Theme.of(context);
+    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontFamily: 'Inter',
+      color: theme.colorScheme.onPrimary,
+      letterSpacing: 0.0,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<TransactionType>(
+          multiSelectionEnabled: true,
+          emptySelectionAllowed: true,
+          style: SegmentedButton.styleFrom(
+            backgroundColor: theme.colorScheme.surface,
+            selectedBackgroundColor: theme.colorScheme.secondary,
+          ),
+          showSelectedIcon: false,
+          segments: TransactionType.values
+              .where((type) => type != TransactionType.unknown)
+              .map(
+                (type) => ButtonSegment(
+                  value: type,
+                  label: Text(
+                    type.label,
+                    style: optionTextStyle,
+                  ),
+                ),
+              )
+              .toList(),
+          selected:
+              _selectedTransactionType != null ? _selectedTransactionType! : {},
+          onSelectionChanged: (Set<TransactionType> selectedTypes) {
+            setState(() {
+              _selectedTransactionType =
+                  selectedTypes.isNotEmpty ? selectedTypes : null;
+            });
+            _applyFilters();
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _buildAmountRangeFilter(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Amount Range',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                // color: const Color(0xFF14181B),
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Slider(
-          value: _model.sliderValue ?? 500,
-          min: 0,
-          max: 1000,
-          activeColor: const Color(0xFF19DB8A),
-          inactiveColor: const Color(0x1A4B39EF),
-          onChanged: (value) {
+        _buildRangeSlider(
+          context: context,
+          label: 'Fiat Amount Range',
+          minValue: _minFiatAmount,
+          maxValue: _maxFiatAmount,
+          maxLimit: _maxFiatAmountLimit,
+          onChanged: (values) {
             setState(() {
-              // _model.sliderValue = value;
+              _minFiatAmount = values.start;
+              _maxFiatAmount = values.end;
             });
+          },
+          valueFormatter: (value) => value.toStringAsFixed(0),
+        ),
+        context.spacing.gapLg,
+        _buildRangeSlider(
+          context: context,
+          label: 'Bitcoin Amount Range',
+          minValue: _minBtcAmount,
+          maxValue: _maxBtcAmount,
+          maxLimit: _maxBtcAmountLimit,
+          onChanged: (values) {
+            setState(() {
+              _minBtcAmount = values.start;
+              _maxBtcAmount = values.end;
+            });
+          },
+          valueFormatter: (value) => FormattingService.bitcoinAmount(value),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRangeSlider({
+    required BuildContext context,
+    required String label,
+    required double minValue,
+    required double maxValue,
+    required double maxLimit,
+    required Function(RangeValues) onChanged,
+    required String Function(double) valueFormatter,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            FieldLabel(label),
+            Text(
+              '${valueFormatter(minValue)} - ${valueFormatter(maxValue)}',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontSize: 12,
+                  ),
+            ),
+          ],
+        ),
+        context.spacing.gapSm,
+        RangeSlider(
+          values: RangeValues(minValue, maxValue),
+          min: 0,
+          max: maxLimit,
+          divisions: context.sizes.sliderDivisions,
+          activeColor: Theme.of(context).colorScheme.primary,
+          inactiveColor: Theme.of(context)
+              .colorScheme
+              .primary
+              .withAlpha((0.3 * 255).round()),
+          onChanged: onChanged,
+          onChangeEnd: (_) => _applyFilters(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDateRangeFilter(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const FieldLabel('Time Period'),
+        InkWell(
+          onTap: () async {
+            final picked = await showDateRangePicker(
+              context: context,
+              firstDate: DateTime(2020),
+              lastDate: DateTime.now(),
+              initialDateRange: _selectedDateRange,
+              builder: (context, child) {
+                return child ?? const SizedBox();
+              },
+            );
+            if (picked != null) {
+              setState(() {
+                _selectedDateRange = picked;
+              });
+              _applyFilters();
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            height: context.sizes.inputHeight,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(context.radii.sm),
+              border: Border.all(width: 1),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.date_range,
+                    size: context.sizes.iconMd,
+                  ),
+                  context.spacing.gapWSm,
+                  Expanded(
+                    child: Text(
+                      _selectedDateRange != null
+                          ? '${_selectedDateRange!.start.month}/${_selectedDateRange!.start.day}/${_selectedDateRange!.start.year} - ${_selectedDateRange!.end.month}/${_selectedDateRange!.end.day}/${_selectedDateRange!.end.year}'
+                          : 'Select Date Range',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontSize: 14,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _buildPeriodFilter(context)
+      ],
+    );
+  }
+
+  // Recreate the period filter control (choice chips) used elsewhere
+  Widget _buildPeriodFilter(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: TimePeriod.values.map((period) {
+        return ChoiceChip(
+          showCheckmark: false,
+          label: Text(period.label),
+          selected: _selectedPeriod == period,
+          onSelected: (selected) {
+            setState(() {
+              _selectedPeriod = selected ? period : null;
+              _selectedDateRange = _selectedPeriod?.getDateRange();
+            });
+            _applyFilters();
+          },
+          selectedColor: Theme.of(context).colorScheme.secondary,
+          labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontFamily: 'Inter',
+                color: Theme.of(context).colorScheme.onPrimary,
+                fontSize: 12,
+                letterSpacing: 0.0,
+              ),
+          backgroundColor: const Color(0x1A4CAF50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(context.radii.lg),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildTransactionSourceFilter(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const FieldLabel('Transaction Source'),
+        TransactionSourceTypeSelector(
+          selectedType: _selectedSourceType,
+          onTypeSelected: (selected) {
+            setState(() {
+              _selectedSourceType = selected;
+            });
+            _applyFilters();
           },
         ),
       ],
     );
   }
 
-  // Date Range Filter
-  Widget _buildDateRangeFilter(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Date Range',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                // color: const Color(0xFF14181B),
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: _buildDatePicker(context, label: 'Start Date'),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildDatePicker(context, label: 'End Date'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // Date Picker Widget
-  Widget _buildDatePicker(BuildContext context, {required String label}) {
-    return Container(
-      height: 50,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          width: 1,
-        ),
-      ),
+  Widget _buildNoResultsMessage(BuildContext context) {
+    return ContentWrapper(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Row(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.calendar_today,
-              size: 20,
+            Icon(
+              Icons.filter_alt_off,
+              size: 64,
+              color: Theme.of(context)
+                  .colorScheme
+                  .primary
+                  .withAlpha((0.5 * 255).round()),
             ),
-            const SizedBox(width: 8),
+            context.spacing.gapLg,
             Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
+              'No transactions match your filters',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
+              textAlign: TextAlign.center,
+            ),
+            context.spacing.gapSm,
+            Text(
+              'Try adjusting your filter criteria',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
             ),
           ],
         ),
@@ -401,81 +830,101 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  // Transaction Source Filter
-  Widget _buildTransactionSourceFilter(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Transaction Source',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          height: 50,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(width: 1),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'All Sources',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 14,
-                      ),
-                ),
-                const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 24,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Filter Buttons
   Widget _buildFilterButtons(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         _buildButton(
           context,
-          text: 'Reset',
-          onPressed: () {
-            print('Reset Filters Pressed');
-          },
+          text: 'Reset Filters',
+          onPressed: _resetFilters,
           isSecondary: true,
-        ),
-        const SizedBox(width: 12),
-        _buildButton(
-          context,
-          text: 'Apply Filters',
-          onPressed: () {
-            print('Apply Filters Pressed');
-          },
         ),
       ],
     );
   }
 
-  void _showAddTransactionModal(BuildContext context) {
+  void _resetFilters() {
+    setState(() {
+      _selectedTransactionType = null;
+      _minFiatAmount = 0;
+      _maxFiatAmount = _maxFiatAmountLimit;
+      _minBtcAmount = 0;
+      _maxBtcAmount = _maxBtcAmountLimit;
+      _selectedPeriod = null;
+      _selectedDateRange = null;
+      _selectedSourceType = null;
+    });
+    context.read<TransactionBloc>().add(
+          FilterTransactions(TransactionFilter.empty),
+        );
+  }
+
+  void _applyFilters() {
+    final filter = TransactionFilter(
+      type: _selectedTransactionType,
+      minFiatAmount: _minFiatAmount > 0 ? _minFiatAmount : null,
+      maxFiatAmount:
+          _maxFiatAmount < _maxFiatAmountLimit ? _maxFiatAmount : null,
+      minBtcAmount: _minBtcAmount > 0 ? _minBtcAmount : null,
+      maxBtcAmount: _maxBtcAmount < _maxBtcAmountLimit ? _maxBtcAmount : null,
+      startDate: _selectedDateRange?.start,
+      endDate: _selectedDateRange?.end,
+      sourceType: _selectedSourceType,
+    );
+
+    context.read<TransactionBloc>().add(FilterTransactions(filter));
+  }
+
+  void _navigateToConnectWallet() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ConnectWalletForm(
+          onSubmit: (address, name, emoji, color) {
+            context.read<PortfolioBloc>().add(
+                  ConnectWallet(
+                    address,
+                    name,
+                    emoji,
+                    FormattingService.colorToHex(color),
+                  ),
+                );
+            Navigator.pop(context);
+            context.read<TransactionBloc>().add(LoadTransactions());
+          },
+        ),
+      ),
+    );
+  }
+
+  void _navigateToConnectExchange() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => ExchangeConnectionWizard(
+        onConnect: (exchangeType, apiKey, secret) {
+          context.read<ExchangeBloc>().add(
+                ConnectExchange(
+                  cryptoExchangeId: exchangeType,
+                  apiKey: apiKey,
+                  secret: secret,
+                ),
+              );
+          Navigator.pop(context);
+          context.read<TransactionBloc>().add(LoadTransactions());
+        },
+      ),
+    );
+  }
+
+  void _onAddTransaction(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => AddTransactionForm()),
     );
   }
 
-  // Reusable Button Widget
   Widget _buildButton(
     BuildContext context, {
     required String text,
@@ -493,14 +942,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
             : theme.colorScheme.primary,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(context.radii.lg),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) Icon(icon, size: 15),
-          if (icon != null) const SizedBox(width: 8),
+          if (icon != null) context.spacing.gapWSm,
           Text(
             text,
             style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
@@ -509,9 +958,23 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
-}
 
-class TransactionsOverviewModel {
-  String? choiceChipsValue;
-  double? sliderValue;
+  // Keep filter UI in sync with Bloc filter state
+  void _syncFilterControlsFromFilter(TransactionFilter filter) {
+    _selectedTransactionType = filter.type;
+    _minFiatAmount = filter.minFiatAmount ?? 0;
+    _maxFiatAmount = filter.maxFiatAmount ?? _maxFiatAmountLimit;
+    _minBtcAmount = filter.minBtcAmount ?? 0;
+    _maxBtcAmount = filter.maxBtcAmount ?? _maxBtcAmountLimit;
+    _selectedSourceType = filter.sourceType;
+    if (filter.startDate != null || filter.endDate != null) {
+      final start = filter.startDate ?? filter.endDate!;
+      final end = filter.endDate ?? filter.startDate!;
+      _selectedDateRange = DateTimeRange(start: start, end: end);
+      _selectedPeriod = null; // custom selection overrides quick periods
+    } else {
+      _selectedDateRange = null;
+      // don't force a period automatically
+    }
+  }
 }

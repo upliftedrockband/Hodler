@@ -4,6 +4,12 @@ abstract class TransactionEvent {}
 
 class LoadTransactions extends TransactionEvent {}
 
+class FilterTransactions extends TransactionEvent {
+  final TransactionFilter filter;
+
+  FilterTransactions(this.filter);
+}
+
 class AddTransaction extends TransactionEvent {
   final AddTransactionRequestDto request;
 
@@ -21,4 +27,11 @@ class DeleteTransaction extends TransactionEvent {
   final TransactionInfoDto transaction;
 
   DeleteTransaction(this.transaction);
+}
+
+class SortTransactions extends TransactionEvent {
+  final SortOption option;
+  final SortOrder order;
+
+  SortTransactions(this.option, this.order);
 }

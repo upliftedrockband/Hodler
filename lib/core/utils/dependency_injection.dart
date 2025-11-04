@@ -7,24 +7,62 @@ import 'package:identity_demo/features/transactions/application/transaction_bloc
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/dashboard/application/portfolio/portfolio_bloc.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../services/notification_service.dart';
+import '../../environment.dart';
+
+// Conditional import for path_provider (not available on web)
+import 'package:path_provider/path_provider.dart'
+    if (dart.library.html) 'path_provider_stub.dart';
 
 final getIt = GetIt.instance;
 
 Future<void> registerServices() async {
-  // Register Dio and CookieJar
-  final directory = await getApplicationDocumentsDirectory();
-  final cookieJar = PersistCookieJar(
-    storage: FileStorage('${directory.path}/cookies'),
-  );
-  final dio = Dio()..interceptors.add(CookieManager(cookieJar));
+  CookieJar? cookieJar;
+
+  // Base Dio configuration
+  final dio = Dio(BaseOptions(
+    baseUrl: Environment.apiUrl,
+    connectTimeout: const Duration(seconds: 30),
+    receiveTimeout: const Duration(seconds: 30),
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+    // CRITICAL: This enables credentials (cookies) for web
+    extra: kIsWeb ? {'withCredentials': true} : {},
+  ));
+
+  // todo: redirect to login on unauthorized interceptor
+
+  if (kIsWeb) {
+    dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) {
+        // Ensure credentials are sent with EVERY request
+        options.extra['withCredentials'] = true;
+        return handler.next(options);
+      },
+      onResponse: (response, handler) => handler.next(response),
+      onError: (error, handler) => handler.next(error),
+    ));
+  } else {
+    // Mobile configuration with persistent cookies
+    final directory = await getApplicationDocumentsDirectory();
+    cookieJar = PersistCookieJar(
+      storage: FileStorage('${directory.path}/cookies'),
+      ignoreExpires: false, // Respect cookie expiration
+    );
+
+    dio.interceptors.add(CookieManager(cookieJar));
+  }
 
   getIt.registerSingleton<Dio>(dio);
-  getIt.registerSingleton<PersistCookieJar>(cookieJar);
+  if (!kIsWeb && cookieJar != null) {
+    getIt.registerSingleton<CookieJar>(cookieJar);
+  }
 
   getIt.registerSingleton<NotificationService>(NotificationService());
 
@@ -41,7 +79,9 @@ void registerPortfolioServices() {
     () => PortfolioBloc(getIt<PortfolioService>()),
   );
 
-  getIt.registerSingleton<ExchangeBloc>(ExchangeBloc(getIt<Dio>()));
+  getIt.registerSingleton<ExchangeBloc>(
+    ExchangeBloc(getIt<Dio>(), getIt<PortfolioBloc>()),
+  );
 }
 
 void registerTransactionServices() {
@@ -57,7 +97,10 @@ void registerSettingsServices() {
 }
 
 void registerAuthServices() {
-  getIt.registerFactory<AuthBloc>(
-    () => AuthBloc(getIt<Dio>(), getIt<PersistCookieJar>()),
+  getIt.registerSingleton<AuthBloc>(
+    AuthBloc(
+      getIt<Dio>(),
+      kIsWeb ? null : getIt<CookieJar>(),
+    ),
   );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:intl/intl.dart';
@@ -41,16 +42,9 @@ class PortfolioValueCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Align(
+          Align(
             alignment: AlignmentDirectional(-1, 0),
-            child: Text(
-              'Portfolio Value',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                color: Colors.grey,
-                letterSpacing: 0.0,
-              ),
-            ),
+            child: Text('Portfolio Value'),
           ),
           Row(
             mainAxisSize: MainAxisSize.max,
@@ -101,20 +95,16 @@ class PortfolioValueCard extends StatelessWidget {
                   ),
                 ),
               ),
-            ].divide(const SizedBox(width: 8)),
+            ].divide(Gaps.gap4),
           ),
           Align(
             alignment: AlignmentDirectional(-1, 0),
             child: Text(
               lastUpdatedInfo,
               textAlign: TextAlign.start,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                letterSpacing: 0.0,
-              ),
             ),
           ),
-        ].divide(const SizedBox(height: 8)),
+        ].divide(Gaps.gap4),
       ),
     );
   }

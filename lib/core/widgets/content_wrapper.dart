@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 
 class ContentWrapper extends StatelessWidget {
   final Widget child;
@@ -12,10 +13,10 @@ class ContentWrapper extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: backgroundColor ?? Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.radii.md),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.insets.lg,
         child: child,
       ),
     );
