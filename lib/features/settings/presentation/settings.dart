@@ -11,6 +11,7 @@ import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
 import 'pages/appearance_page.dart';
 import 'pages/change_password_page.dart';
+import 'pages/currency_page.dart';
 import 'pages/help_center_page.dart';
 import 'pages/language_page.dart';
 import 'pages/privacy_policy_page.dart';
@@ -232,6 +233,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => const LanguagePage(),
+                  ),
+                );
+              },
+            ),
+            SettingsListItem(
+              icon: Icons.attach_money,
+              title: 'Display Currency',
+              trailingValue: 'USD',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CurrencyPage(),
                   ),
                 );
               },
