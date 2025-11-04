@@ -172,13 +172,15 @@ internal class PortfolioRepository : IPortfolioRepository
     {
         var entityChanger = Guid.Parse(entity.UserId);
         var changeTimeStamp = DateTimeOffset.UtcNow;
-        var existingEntities = _context.Transactions
-            .Where(x => x.PortfolioId == entity.PortfolioId && !x.IsRemoved)
+        var allTransactions = _context.Transactions
+            .Where(x => x.PortfolioId == entity.PortfolioId)
             .ToList();
 
-        var removedEntities = _context.Transactions
-            .Where(x => x.PortfolioId == entity.PortfolioId && x.IsRemoved)
-            .ToList();
+        var existingEntities = allTransactions.Where(x => !x.IsRemoved).ToList();
+        var removedEntitiesSet = allTransactions
+            .Where(x => x.IsRemoved)
+            .Select(x => x.TransactionId)
+            .ToHashSet();
 
         var newEntities = aggregateRoot.ManualTransactions
             .Select(x => x.Adapt<Transaction, ManualTransaction>())
@@ -215,10 +217,7 @@ internal class PortfolioRepository : IPortfolioRepository
                 continue;
             }
 
-            var removedEntity = removedEntities
-                .FirstOrDefault(x => x.TransactionId == newEntity.TransactionId);
-
-            if (removedEntity is not null)
+            if (removedEntitiesSet.Contains(newEntity.TransactionId))
             {
                 continue;
             }
