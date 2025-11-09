@@ -16,6 +16,10 @@ public class ManualTransactionConfiguration : IEntityTypeConfiguration<ManualTra
             .HasDefaultValueSql(SqlFunctions.NewId);
 
         builder
+            .Property(x => x.IsRemoved)
+            .HasDefaultValue(false);
+
+        builder
             .HasIndex(
                 nameof(ManualTransaction.Timestamp),
                 nameof(ManualTransaction.PortfolioId),

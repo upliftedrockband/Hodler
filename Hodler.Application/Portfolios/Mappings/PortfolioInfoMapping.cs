@@ -13,7 +13,9 @@ public class PortfolioInfoMapping : IRegister
             .NewConfig<IPortfolio, PortfolioInfo>()
             .MapWith(src => new PortfolioInfo(
                 src.Id,
-                src.ManualTransactions.Select(x => x.Adapt<TransactionInfo>()).ToList()
+                src.ManualTransactions
+                    .Where(x => !x.IsRemoved)
+                    .Select(x => x.Adapt<TransactionInfo>()).ToList()
             ));
 
         config
@@ -27,7 +29,8 @@ public class PortfolioInfoMapping : IRegister
                 src.transactionInfo.Timestamp,
                 src.transactionInfo.MarketPrice,
                 src.transactionInfo.TransactionSource,
-                null
+                null,
+                false
             ));
 
         config

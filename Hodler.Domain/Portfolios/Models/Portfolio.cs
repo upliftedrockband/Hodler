@@ -77,7 +77,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             ];
         }
 
-        var startDate = ManualTransactions
+        var startDate = ManualTransactions.NonRemovedTransactions
             .AsValueEnumerable()
             .Select(x => x.Timestamp.ToDate())
             .Min();
@@ -300,7 +300,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)
     {
-        var transactionsTillDate = ManualTransactions
+        var transactionsTillDate = ManualTransactions.NonRemovedTransactions
             .AsValueEnumerable()
             .Where(x => x.Timestamp.ToDate() <= btcPriceOnDate.Date)
             .OrderBy(x => x.Timestamp)

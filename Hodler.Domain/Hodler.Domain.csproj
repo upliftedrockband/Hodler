@@ -31,9 +31,4 @@
             <LastGenOutput>failures.en.Designer.cs</LastGenOutput>
         </EmbeddedResource>
     </ItemGroup>
-
-    <ItemGroup>
-        <Folder Include="CryptoExchanges\Ports\"/>
-    </ItemGroup>
-
 </Project>
