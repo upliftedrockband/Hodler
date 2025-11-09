@@ -131,6 +131,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
           },
           child: Scaffold(
             key: scaffoldKey,
+            appBar: AppBar(
+              title: const Text('Transactions'),
+              centerTitle: true,
+            ),
             body: RefreshIndicator(
               onRefresh: () async {
                 context.read<TransactionBloc>().add(LoadTransactions());
@@ -153,6 +157,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   Widget _buildTotalBalanceSection(BuildContext context) {
     final netFiatSpent = _calculateNetFiatSpent();
+    final activeFilterCount = _getActiveFilterCount();
 
     var content = Column(
       children: [
@@ -172,36 +177,48 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 ),
               ],
             ),
-            Row(
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1,
-                    ),
+          ],
+        ),
+        context.spacing.gapMd,
+        // Filter and Sort buttons
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _showFilterBottomSheet(context),
+                icon: const Icon(Icons.filter_list, size: 20),
+                label: Text(
+                  activeFilterCount > 0 ? 'Filter ($activeFilterCount)' : 'Filter',
+                ),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1,
+                  ),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(context.radii.md),
                   ),
-                  child: IconButton(
-                    onPressed: () => _showSortBottomSheet(context),
-                    icon: const Icon(Icons.swap_vert_outlined),
-                  ),
                 ),
-                context.spacing.gapWSm,
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: 1,
-                    ),
+              ),
+            ),
+            context.spacing.gapWSm,
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _showSortBottomSheet(context),
+                icon: const Icon(Icons.swap_vert, size: 20),
+                label: const Text('Sort'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.primary,
+                    width: 1,
+                  ),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(context.radii.md),
                   ),
-                  child: IconButton(
-                    onPressed: () => _showFilterBottomSheet(context),
-                    icon: const Icon(Icons.filter_alt),
-                  ),
                 ),
-              ],
+              ),
             ),
           ],
         ),
@@ -216,6 +233,20 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ],
     );
     return ContentWrapper(child: content);
+  }
+
+  int _getActiveFilterCount() {
+    int count = 0;
+    if (_currentFilter.type != null && _currentFilter.type!.isNotEmpty) {
+      count += _currentFilter.type!.length;
+    }
+    if (_currentFilter.minFiatAmount != null) count++;
+    if (_currentFilter.maxFiatAmount != null) count++;
+    if (_currentFilter.minBtcAmount != null) count++;
+    if (_currentFilter.maxBtcAmount != null) count++;
+    if (_currentFilter.startDate != null || _currentFilter.endDate != null) count++;
+    if (_currentFilter.sourceType != null) count++;
+    return count;
   }
 
   // Build chips for active filters with ability to clear each filter independently

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/extensions/widget_extensions.dart';
 import 'package:identity_demo/features/transactions/presentation/transaction_view.dart';
-import '../../../core/widgets/section_header.dart';
 import '../domain/transaction_info_dto.dart';
 
 class TransactionsView extends StatelessWidget {
@@ -16,11 +15,6 @@ class TransactionsView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Gaps.gap24,
-        SectionHeader(
-          title: 'Recent Transactions',
-          icon: Icons.monetization_on,
-        ),
-        Gaps.gap16,
         ListView(
           padding: EdgeInsets.zero,
           shrinkWrap: true,
