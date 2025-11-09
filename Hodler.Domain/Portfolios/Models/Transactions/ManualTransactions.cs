@@ -6,20 +6,20 @@ namespace Hodler.Domain.Portfolios.Models.Transactions;
 
 public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransactions
 {
-    public IEnumerable<Transaction> NonRemovedTransactions => Items.Where(x => !x.IsRemoved);
+    public ManualTransactions(IEnumerable<Transaction> transactions)
+        : base(EnsureIsValid(transactions))
+    {
+    }
+
+    public IManualTransactions NonRemovedTransactions => new ManualTransactions(Items.Where(x => !x.IsRemoved));
 
     public IManualTransactions BuyTransactions => new ManualTransactions(NonRemovedTransactions.Where(x => x.Type == TransactionType.Buy));
+
     public IManualTransactions SellTransactions => new ManualTransactions(NonRemovedTransactions.Where(x => x.Type == TransactionType.Sell));
 
     public BitcoinAmount NetBitcoinAmount =>
         BuyTransactions.Sum(x => x.BtcAmount)
         - SellTransactions.Sum(x => x.BtcAmount);
-
-
-    public ManualTransactions(IEnumerable<Transaction> transactions)
-        : base(EnsureIsValid(transactions))
-    {
-    }
 
     public SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions)
     {
@@ -44,7 +44,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
     public IManualTransactions Remove(TransactionId transactionId)
     {
-        var updatedTransactions = Items.Select(x => 
+        var updatedTransactions = Items.Select(x =>
             x.Id == transactionId ? x with { IsRemoved = true } : x
         );
         return new ManualTransactions(updatedTransactions);
@@ -53,7 +53,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     public IManualTransactions Remove(IEnumerable<TransactionId> transactionIds)
     {
         var idsToRemove = transactionIds.ToHashSet();
-        var updatedTransactions = Items.Select(x => 
+        var updatedTransactions = Items.Select(x =>
             idsToRemove.Contains(x.Id) ? x with { IsRemoved = true } : x
         );
         return new ManualTransactions(updatedTransactions);
@@ -117,12 +117,12 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     }
 
     public bool AlreadyExists(Transaction newTransaction) =>
-        NonRemovedTransactions.Any(x => 
-                       x.Timestamp == newTransaction.Timestamp
-                       && x.FiatAmount.Equals(newTransaction.FiatAmount)
-                       && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
-                       && x.Type == newTransaction.Type
-                       && x.TransactionSource.Equals(newTransaction.TransactionSource)
+        Items.Any(x =>
+            x.Timestamp == newTransaction.Timestamp
+            && x.FiatAmount.Equals(newTransaction.FiatAmount)
+            && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
+            && x.Type == newTransaction.Type
+            && x.TransactionSource.Equals(newTransaction.TransactionSource)
         );
 
     private static IList<Transaction> EnsureIsValid(IEnumerable<Transaction> transactions)
