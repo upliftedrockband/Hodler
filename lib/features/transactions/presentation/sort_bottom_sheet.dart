@@ -36,7 +36,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.radii.xl),
+          top: Radius.circular(context.radii.lg),
         ),
       ),
       child: SafeArea(
@@ -50,7 +50,8 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),

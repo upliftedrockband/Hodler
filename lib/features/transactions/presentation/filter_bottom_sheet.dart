@@ -29,7 +29,7 @@ class FilterBottomSheet extends StatefulWidget {
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
-  
+
   Set<TransactionType>? _selectedTransactionType;
   double _minFiatAmount = 0;
   double _maxFiatAmount = _maxFiatAmountLimit;
@@ -68,7 +68,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.radii.xl),
+          top: Radius.circular(context.radii.lg),
         ),
       ),
       child: SafeArea(
@@ -90,7 +90,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -105,7 +108,8 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.close_rounded, size: context.sizes.iconLg),
+                          icon: Icon(Icons.close_rounded,
+                              size: context.sizes.iconLg),
                         ),
                       ],
                     ),
