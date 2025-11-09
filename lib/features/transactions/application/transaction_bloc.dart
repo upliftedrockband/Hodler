@@ -249,7 +249,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   }
 
   List<TransactionInfoDto> _applySort(List<TransactionInfoDto> transactions) {
-    // return a new list instance to avoid mutating original
     final list = List<TransactionInfoDto>.of(transactions);
     switch (_currentSortOption) {
       case SortOption.date:

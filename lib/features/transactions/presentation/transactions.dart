@@ -109,7 +109,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           setState(() {
             _isLoading = false;
             _transactions = state.transactions;
-            _hasActiveFilter = false;
+            _hasActiveFilter = !state.filter.isEmpty;
             _currentFilter = state.filter;
             _sortOption = state.sortOption;
             _sortOrder = state.sortOrder;
