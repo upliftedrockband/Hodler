@@ -6,8 +6,10 @@ namespace Hodler.Domain.Portfolios.Models.Transactions;
 
 public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransactions
 {
-    public IManualTransactions BuyTransactions => new ManualTransactions(Items.Where(x => !x.IsRemoved && x.Type == TransactionType.Buy));
-    public IManualTransactions SellTransactions => new ManualTransactions(Items.Where(x => !x.IsRemoved && x.Type == TransactionType.Sell));
+    public IEnumerable<Transaction> NonRemovedTransactions => Items.Where(x => !x.IsRemoved);
+
+    public IManualTransactions BuyTransactions => new ManualTransactions(NonRemovedTransactions.Where(x => x.Type == TransactionType.Buy));
+    public IManualTransactions SellTransactions => new ManualTransactions(NonRemovedTransactions.Where(x => x.Type == TransactionType.Sell));
 
     public BitcoinAmount NetBitcoinAmount =>
         BuyTransactions.Sum(x => x.BtcAmount)
@@ -64,7 +66,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     {
         ArgumentNullException.ThrowIfNull(currentBitcoinPriceProvider);
 
-        var activeTransactions = Items.Where(x => !x.IsRemoved).ToList();
+        var activeTransactions = NonRemovedTransactions.ToList();
 
         if (activeTransactions.Count == 0)
             return PortfolioSummaryInfo.Empty;
@@ -115,8 +117,8 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     }
 
     public bool AlreadyExists(Transaction newTransaction) =>
-        Items.Any(x => !x.IsRemoved
-                       && x.Timestamp == newTransaction.Timestamp
+        NonRemovedTransactions.Any(x => 
+                       x.Timestamp == newTransaction.Timestamp
                        && x.FiatAmount.Equals(newTransaction.FiatAmount)
                        && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
                        && x.Type == newTransaction.Type

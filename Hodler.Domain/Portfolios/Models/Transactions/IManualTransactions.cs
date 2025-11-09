@@ -5,6 +5,8 @@ namespace Hodler.Domain.Portfolios.Models.Transactions;
 
 public interface IManualTransactions : IReadOnlyCollection<Transaction>
 {
+    IEnumerable<Transaction> NonRemovedTransactions { get; }
+
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
