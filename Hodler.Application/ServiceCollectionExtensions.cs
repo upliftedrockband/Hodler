@@ -34,42 +34,61 @@ public static class ServiceCollectionExtensions
             .AddKeyedScoped<IPortfolioSyncService, BitPandaPortfolioSyncService>(CryptoExchangeName.BitPanda)
             .AddKeyedScoped<IPortfolioSyncService, KrakenPortfolioSyncService>(CryptoExchangeName.Kraken);
 
-        // Register generic portfolio sync services for newly supported exchanges
-        // These use placeholder implementations that will need to be replaced with
-        // exchange-specific implementations following the Kraken/BitPanda pattern
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.Binance);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.Coinbase);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.Bybit);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.OKX);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.Bitfinex);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.KuCoin);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.GateIo);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.HTX);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.Bitget);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.MEXC);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.CryptoCom);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.BingX);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.BitMart);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.WhiteBit);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.CoinEx);
-        RegisterGenericPortfolioSyncService(services, CryptoExchangeName.Upbit);
+        // Register portfolio sync services for all supported exchanges using factory pattern
+        RegisterExchangeSyncService(services, CryptoExchangeName.Binance, "BinanceApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.Coinbase, "CoinbaseApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.Bybit, "BybitApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.OKX, "OKXApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.Bitfinex, "BitfinexApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.KuCoin, "KuCoinApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.GateIo, "GateIoApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.HTX, "HTXApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.Bitget, "BitgetApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.MEXC, "MEXCApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.CryptoCom, "CryptoComApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.BingX, "BingXApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.BitMart, "BitMartApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.WhiteBit, "WhiteBitApiClient");
+        RegisterExchangeSyncService(services, CryptoExchangeName.CoinEx, "CoinExApiClient");
+        // Note: Upbit is not yet supported in CryptoClients.Net v3.8.0
 
         return services;
     }
 
-    private static void RegisterGenericPortfolioSyncService(
+    private static void RegisterExchangeSyncService(
         IServiceCollection services,
-        CryptoExchangeName exchangeName
+        CryptoExchangeName exchangeName,
+        string apiClientTypeName
     )
     {
         services.AddKeyedScoped<IPortfolioSyncService>(
             exchangeName,
-            (sp, key) => new GenericPortfolioSyncService(
-                exchangeName,
-                sp.GetRequiredService<ICryptoExchangeApiClient>(),
-                sp.GetRequiredService<IPortfolioQueryService>(),
-                sp.GetRequiredService<IPortfolioRepository>()
-            )
+            (sp, key) =>
+            {
+                // Resolve the API client by looking for any registered ICryptoExchangeApiClient with matching type name
+                var apiClient = sp.GetServices<ICryptoExchangeApiClient>()
+                    .FirstOrDefault(c => c.GetType().Name == apiClientTypeName);
+                
+                if (apiClient == null)
+                {
+                    // Fallback: try to get it directly from the service provider
+                    var clientType = AppDomain.CurrentDomain.GetAssemblies()
+                        .SelectMany(a => a.GetTypes())
+                        .FirstOrDefault(t => t.Name == apiClientTypeName && typeof(ICryptoExchangeApiClient).IsAssignableFrom(t));
+                    
+                    if (clientType != null)
+                    {
+                        apiClient = (ICryptoExchangeApiClient)sp.GetService(clientType)!;
+                    }
+                }
+                
+                return new GenericPortfolioSyncService(
+                    exchangeName,
+                    apiClient!,
+                    sp.GetRequiredService<IPortfolioQueryService>(),
+                    sp.GetRequiredService<IPortfolioRepository>()
+                );
+            }
         );
     }
 }
