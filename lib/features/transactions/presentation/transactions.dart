@@ -134,6 +134,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             appBar: AppBar(
               title: const Text('Transactions'),
               centerTitle: true,
+              backgroundColor: Colors.transparent,
             ),
             body: RefreshIndicator(
               onRefresh: () async {
@@ -184,18 +185,24 @@ class _TransactionsPageState extends State<TransactionsPage> {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
+              child: FilledButton.icon(
                 onPressed: () => _showFilterBottomSheet(context),
-                icon: const Icon(Icons.filter_list, size: 20),
-                label: Text(
-                  activeFilterCount > 0 ? 'Filter ($activeFilterCount)' : 'Filter',
+                icon: Icon(
+                  Icons.filter_list,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 1,
-                  ),
+                label: Text(
+                  activeFilterCount > 0
+                      ? 'Filter ($activeFilterCount)'
+                      : 'Filter',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  padding: Theme.of(context).insets.xl,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(context.radii.md),
                   ),
@@ -204,16 +211,20 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
             context.spacing.gapWSm,
             Expanded(
-              child: OutlinedButton.icon(
+              child: FilledButton.icon(
                 onPressed: () => _showSortBottomSheet(context),
-                icon: const Icon(Icons.swap_vert, size: 20),
-                label: const Text('Sort'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 1,
-                  ),
+                icon: Icon(
+                  Icons.swap_vert,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                label: Text('Sort',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                        )),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.surface,
+                  padding: Theme.of(context).insets.xl,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(context.radii.md),
                   ),
@@ -232,7 +243,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ],
       ],
     );
-    return ContentWrapper(child: content);
+    return content;
   }
 
   int _getActiveFilterCount() {
@@ -244,7 +255,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_currentFilter.maxFiatAmount != null) count++;
     if (_currentFilter.minBtcAmount != null) count++;
     if (_currentFilter.maxBtcAmount != null) count++;
-    if (_currentFilter.startDate != null || _currentFilter.endDate != null) count++;
+    if (_currentFilter.startDate != null || _currentFilter.endDate != null)
+      count++;
     if (_currentFilter.sourceType != null) count++;
     return count;
   }

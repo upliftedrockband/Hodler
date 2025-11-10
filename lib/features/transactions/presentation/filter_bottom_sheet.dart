@@ -3,9 +3,8 @@ import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 import 'package:identity_demo/core/widgets/field_label.dart';
+import 'package:identity_demo/core/widgets/responsive_max_width.dart';
 import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
-import 'package:intl/intl.dart';
-import '../../../core/widgets/section_header.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
 import '../domain/time_period.dart';
@@ -97,23 +96,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    context.spacing.gapLg,
-                    // Header
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const SectionHeader(
-                          title: 'Filter Transactions',
-                          icon: Icons.filter_alt_rounded,
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.close_rounded,
-                              size: context.sizes.iconLg),
-                        ),
-                      ],
-                    ),
-                    context.spacing.gapLg,
                     _buildTransactionTypeFilter(context),
                     context.spacing.gapLg,
                     _buildAmountRangeFilter(context),
@@ -158,10 +140,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         child: SegmentedButton<TransactionType>(
           multiSelectionEnabled: true,
           emptySelectionAllowed: true,
-          style: SegmentedButton.styleFrom(
-            backgroundColor: theme.colorScheme.surface,
-            selectedBackgroundColor: theme.colorScheme.secondary,
-          ),
           showSelectedIcon: false,
           segments: TransactionType.values
               .where((type) => type != TransactionType.unknown)
@@ -255,12 +233,10 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           values: RangeValues(minValue, maxValue),
           min: 0,
           max: maxLimit,
+          labels:
+              RangeLabels(valueFormatter(minValue), valueFormatter(maxValue)),
           divisions: context.sizes.sliderDivisions,
-          activeColor: Theme.of(context).colorScheme.primary,
-          inactiveColor: Theme.of(context)
-              .colorScheme
-              .primary
-              .withAlpha((0.3 * 255).round()),
+          activeColor: Theme.of(context).colorScheme.secondary,
           onChanged: onChanged,
           onChangeEnd: (_) => _applyFilters(),
         ),
@@ -312,9 +288,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                       _selectedDateRange != null
                           ? '${_selectedDateRange!.start.month}/${_selectedDateRange!.start.day}/${_selectedDateRange!.start.year} - ${_selectedDateRange!.end.month}/${_selectedDateRange!.end.day}/${_selectedDateRange!.end.year}'
                           : 'Select Date Range',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontSize: 14,
-                          ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -352,7 +325,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 fontSize: 12,
                 letterSpacing: 0.0,
               ),
-          backgroundColor: const Color(0x1A4CAF50),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(context.radii.lg),
           ),
@@ -402,27 +374,29 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }) {
     var theme = Theme.of(context);
 
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isSecondary
-            ? theme.colorScheme.secondary
-            : theme.colorScheme.primary,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.radii.lg),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) Icon(icon, size: 15),
-          if (icon != null) context.spacing.gapWSm,
-          Text(
-            text,
-            style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
+    return ResponsiveMaxWidth(
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isSecondary
+              ? theme.colorScheme.secondary
+              : theme.colorScheme.primary,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(context.radii.lg),
           ),
-        ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) Icon(icon, size: 15),
+            if (icon != null) context.spacing.gapWSm,
+            Text(
+              text,
+              style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
+            ),
+          ],
+        ),
       ),
     );
   }
