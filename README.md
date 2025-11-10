@@ -13,6 +13,10 @@ We aim to empower Bitcoin holders with a secure and simple tool that demystifies
 - User Authentication: create accounts and log in securely
 - All your transactions in one place: Track your transactions by adding, editing and removing them
 - Data Import and Synchronization: Automatic import of transaction history from connected exchanges
+- **Expanded Exchange Support**: Support for multiple cryptocurrency exchanges via CCXT integration including:
+  - **Fully Implemented**: Kraken, BitPanda
+  - **Framework Ready (Implementation Required)**: Binance, Coinbase, Bybit, OKX, Bitfinex, KuCoin, Gate.io, HTX (formerly Huobi), Bitget, MEXC, Crypto.com, BingX, BitMart, WhiteBit, CoinEx, Upbit
+  - Additional exchanges can be added following the existing implementation pattern
 - Portfolio Tracking: Real-time updates of BTC prices and portfolio values, total BTC holdings, overall profit/loss and much more
 - Reporting: Provide transaction history and performance reports
 - Beutiful and Simple: intuitive, user-friendly interface with clear visualizations of data and insights
@@ -84,3 +88,57 @@ This project is licensed under the [LICENSE NAME] license. See the `LICENSE` fil
 ## Contact
 
 For queries or collaborations, reach out at [your-email@example.com].
+
+## Expanding Crypto Exchange Support
+
+Hodler supports multiple cryptocurrency exchanges through the CCXT library ecosystem. While Kraken and BitPanda are fully implemented, the framework is ready to support many additional exchanges.
+
+### Currently Supported Exchanges
+
+#### Fully Implemented
+- **Kraken**: Full transaction sync support
+- **BitPanda**: Full transaction sync support
+
+#### Framework Ready (Implementation Required)
+The following exchanges are recognized by the system but require implementation of transaction sync logic:
+- Binance
+- Coinbase
+- Bybit
+- OKX
+- Bitfinex
+- KuCoin
+- Gate.io
+- HTX (formerly Huobi)
+- Bitget
+- MEXC
+- Crypto.com
+- BingX
+- BitMart
+- WhiteBit
+- CoinEx
+- Upbit
+
+### Adding Support for a New Exchange
+
+To add full support for an exchange:
+
+1. **Create an API Client Implementation**
+   - Create a new directory in `Hodler.Integration.ExternalApis/Portfolios/SyncWithExchange/[ExchangeName]/`
+   - Implement `ICryptoExchangeApiClient` interface
+   - Use Kraken or BitPanda implementations as templates
+   - Leverage the appropriate client from the `CryptoClients.Net` NuGet package
+
+2. **Register the Service**
+   - Update `Hodler.Integration.ExternalApis/ServiceCollectionExtensions.cs` to register your new API client
+   - Update `Hodler.Application/ServiceCollectionExtensions.cs` to register the exchange-specific portfolio sync service
+
+3. **Test Your Implementation**
+   - Ensure transaction syncing works correctly with the exchange's API
+   - Verify caching behavior
+   - Test with different trading pairs and transaction types
+
+### Technical Details
+
+The system uses the `CryptoClients.Net` library (v3.8.0+) which provides .NET wrappers for many cryptocurrency exchange APIs. Each exchange has unique API structures and requirements, so implementations need to be tailored to the specific exchange's API format.
+
+For detailed API documentation for each exchange, refer to the [CryptoClients.Net GitHub repository](https://github.com/JKorf/CryptoClients.Net).
