@@ -3,9 +3,9 @@ import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 import 'package:identity_demo/core/widgets/field_label.dart';
+import 'package:identity_demo/core/widgets/responsive_bottom_sheet.dart';
 import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
 import 'package:intl/intl.dart';
-import '../../../core/widgets/section_header.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
 import '../domain/time_period.dart';
@@ -64,71 +64,23 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.radii.lg),
-        ),
-      ),
-      child: SafeArea(
-        child: DraggableScrollableSheet(
-          initialChildSize: 0.9,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          expand: false,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: Padding(
-                padding: EdgeInsets.all(context.spacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Handle bar
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    context.spacing.gapLg,
-                    // Header
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const SectionHeader(
-                          title: 'Filter Transactions',
-                          icon: Icons.filter_alt_rounded,
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.close_rounded,
-                              size: context.sizes.iconLg),
-                        ),
-                      ],
-                    ),
-                    context.spacing.gapLg,
-                    _buildTransactionTypeFilter(context),
-                    context.spacing.gapLg,
-                    _buildAmountRangeFilter(context),
-                    context.spacing.gapLg,
-                    _buildDateRangeFilter(context),
-                    context.spacing.gapLg,
-                    _buildTransactionSourceFilter(context),
-                    context.spacing.gapLg,
-                    _buildFilterButtons(context),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
+    return ResponsiveBottomSheet(
+      title: 'Filter Transactions',
+      icon: Icons.filter_alt_rounded,
+      isScrollable: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildTransactionTypeFilter(context),
+          context.spacing.gapLg,
+          _buildAmountRangeFilter(context),
+          context.spacing.gapLg,
+          _buildDateRangeFilter(context),
+          context.spacing.gapLg,
+          _buildTransactionSourceFilter(context),
+          context.spacing.gapLg,
+          _buildFilterButtons(context),
+        ],
       ),
     );
   }
@@ -161,6 +113,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           style: SegmentedButton.styleFrom(
             backgroundColor: theme.colorScheme.surface,
             selectedBackgroundColor: theme.colorScheme.secondary,
+            textStyle: optionTextStyle,
           ),
           showSelectedIcon: false,
           segments: TransactionType.values
@@ -168,10 +121,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
               .map(
                 (type) => ButtonSegment(
                   value: type,
-                  label: Text(
-                    type.label,
-                    style: optionTextStyle,
-                  ),
+                  label: Text(type.label),
                 ),
               )
               .toList(),
@@ -380,50 +330,26 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   Widget _buildFilterButtons(BuildContext context) {
+    var theme = Theme.of(context);
+    
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        _buildButton(
-          context,
-          text: 'Reset Filters',
+        ElevatedButton(
           onPressed: _resetFilters,
-          isSecondary: true,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildButton(
-    BuildContext context, {
-    required String text,
-    IconData? icon,
-    required VoidCallback onPressed,
-    bool isSecondary = false,
-  }) {
-    var theme = Theme.of(context);
-
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isSecondary
-            ? theme.colorScheme.secondary
-            : theme.colorScheme.primary,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.radii.lg),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) Icon(icon, size: 15),
-          if (icon != null) context.spacing.gapWSm,
-          Text(
-            text,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.colorScheme.secondary,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(context.radii.lg),
+            ),
+          ),
+          child: Text(
+            'Reset Filters',
             style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
