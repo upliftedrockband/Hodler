@@ -20,7 +20,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Hodler.Domain\Hodler.Domain.csproj"/>
-        <ProjectReference Include="..\Hodler.Integration.ExternalApis\Hodler.Integration.ExternalApis.csproj"/>
     </ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@ using Hodler.Domain.Shared.Models;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Common.Mappings;
 using Mapster;
 
-namespace Hodler.Domain.Tests.Portfolios.Models.Transactions;
+namespace Hodler.Integration.ExternalApis.Tests.Portfolios.SyncWithExchange.Common.Mappings;
 
 public class CcxtTradeMappingTests
 {
