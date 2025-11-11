@@ -33,3 +33,5 @@
 /Hodler.Domain.Tests/obj/*
 
 obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets
+/Hodler.Integration.ExternalApis.Tests/bin/*
+/Hodler.Integration.ExternalApis.Tests/obj/*
