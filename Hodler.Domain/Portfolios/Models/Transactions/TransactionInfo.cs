@@ -9,5 +9,6 @@ public record TransactionInfo(
     BitcoinAmount BtcAmount,
     FiatAmount MarketPrice,
     DateTimeOffset Timestamp,
-    ITransactionSource TransactionSource
+    ITransactionSource TransactionSource,
+    BitcoinAmount? TransactionFee = null
 );

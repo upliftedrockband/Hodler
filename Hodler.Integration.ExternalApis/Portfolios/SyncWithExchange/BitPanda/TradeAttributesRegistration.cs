@@ -29,14 +29,15 @@ public class TradeAttributesRegistration : IRegister
 
         config
             .NewConfig<TradeAttributes, TransactionInfo>()
-            .MapWith(src => new TransactionInfo(
+            .ConstructUsing(src => new TransactionInfo(
                 new TransactionId(Guid.NewGuid()),
                 src.Type == TradeType.Buy ? TransactionType.Buy : TransactionType.Sell,
                 new FiatAmount(src.Amount_fiat, FiatCurrency.GetById(int.Parse(src.Fiat_id))),
                 new BitcoinAmount(src.Amount_cryptocoin),
                 new FiatAmount(src.Price, FiatCurrency.GetById(int.Parse(src.Fiat_id))),
                 src.Time.Date_iso8601.ToUniversalTime(),
-                TransactionSource.FromExchange(CryptoExchangeName.BitPanda, null)
+                TransactionSource.FromExchange(CryptoExchangeName.BitPanda, null),
+                null
             ));
     }
 }

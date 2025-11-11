@@ -29,7 +29,7 @@ public class PortfolioInfoMapping : IRegister
                 src.transactionInfo.Timestamp,
                 src.transactionInfo.MarketPrice,
                 src.transactionInfo.TransactionSource,
-                null,
+                src.transactionInfo.TransactionFee,
                 false
             ));
 
@@ -42,7 +42,8 @@ public class PortfolioInfoMapping : IRegister
                 src.BtcAmount,
                 src.MarketPrice,
                 src.Timestamp,
-                src.TransactionSource
+                src.TransactionSource,
+                src.TransactionFee
             ));
 
         config
