@@ -9,6 +9,7 @@ using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
+using Mapster;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Common;
@@ -24,8 +25,8 @@ public abstract class CcxtExchangeApiClientBase : ICryptoExchangeApiClient
     private readonly CryptoExchangeName _exchangeName;
     private readonly ApiKeyName _apiKeyName;
 
-    // Static dictionary for currency mapping with better performance
-    protected static readonly ConcurrentDictionary<string, FiatCurrency> CurrencyMappings = new(
+    // Static dictionary for currency mapping with better performance - public for use in Mapster mappings
+    public static readonly ConcurrentDictionary<string, FiatCurrency> CurrencyMappings = new(
         StringComparer.OrdinalIgnoreCase)
     {
         ["USD"] = FiatCurrency.UsDollar,
@@ -156,55 +157,8 @@ public abstract class CcxtExchangeApiClientBase : ICryptoExchangeApiClient
 
     protected virtual TransactionInfo? MapTradeToTransactionInfo(Dictionary<string, object> trade, string symbol)
     {
-        try
-        {
-            // Extract trade data from CCXT format
-            var timestamp = trade.ContainsKey("timestamp") && trade["timestamp"] != null
-                ? DateTimeOffset.FromUnixTimeMilliseconds(Convert.ToInt64(trade["timestamp"]))
-                : DateTimeOffset.UtcNow;
-
-            var side = trade.ContainsKey("side") ? trade["side"]?.ToString() : null;
-            var isBuy = side?.Equals("buy", StringComparison.OrdinalIgnoreCase) ?? false;
-
-            var amount = trade.ContainsKey("amount") ? Convert.ToDecimal(trade["amount"]) : 0m;
-            var price = trade.ContainsKey("price") ? Convert.ToDecimal(trade["price"]) : 0m;
-            var cost = trade.ContainsKey("cost") ? Convert.ToDecimal(trade["cost"]) : amount * price;
-
-            // Extract fee if available
-            BitcoinAmount? transactionFee = null;
-            if (trade.ContainsKey("fee") && trade["fee"] is Dictionary<string, object> feeDict)
-            {
-                if (feeDict.ContainsKey("cost") && feeDict.ContainsKey("currency"))
-                {
-                    var feeCurrency = feeDict["currency"]?.ToString();
-                    if (feeCurrency?.Equals("BTC", StringComparison.OrdinalIgnoreCase) ?? false)
-                    {
-                        var feeCost = Convert.ToDecimal(feeDict["cost"]);
-                        transactionFee = new BitcoinAmount(feeCost);
-                    }
-                }
-            }
-
-            // Determine fiat currency from symbol (e.g., "BTC/USDT" -> USDT)
-            var quoteCurrency = symbol.Split('/').LastOrDefault() ?? "USD";
-            var fiatCurrency = GetFiatCurrency(quoteCurrency);
-
-            return new TransactionInfo(
-                new TransactionId(Guid.NewGuid()),
-                isBuy ? TransactionType.Buy : TransactionType.Sell,
-                new FiatAmount(cost, fiatCurrency),
-                new BitcoinAmount(amount),
-                new FiatAmount(price, fiatCurrency),
-                timestamp,
-                TransactionSource.FromExchange(_exchangeName),
-                transactionFee
-            );
-        }
-        catch
-        {
-            // Skip malformed trades
-            return null;
-        }
+        // Use Mapster for mapping CCXT trade data to TransactionInfo
+        return (trade, symbol, _exchangeName).Adapt<TransactionInfo?>();
     }
 
     protected static FiatCurrency GetFiatCurrency(string currencyCode)
