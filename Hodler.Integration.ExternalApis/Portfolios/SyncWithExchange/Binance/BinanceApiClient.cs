@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Binance.Net.Enums;
 using Binance.Net.Interfaces.Clients;
 using CryptoExchange.Net.Authentication;
 using Hodler.Domain.BitcoinPrices.Failures;
@@ -12,13 +11,14 @@ using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
 using Microsoft.Extensions.Caching.Distributed;
+using TransactionType = Hodler.Domain.Portfolios.Models.Transactions.TransactionType;
 
 namespace Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Binance;
 
 public class BinanceApiClient : ICryptoExchangeApiClient
 {
-    private readonly IDistributedCache _cache;
     private readonly IBinanceRestClient _binanceRestClient;
+    private readonly IDistributedCache _cache;
     private readonly IUserSettingsQueryService _userSettingsQueryService;
 
     public BinanceApiClient(
@@ -83,7 +83,7 @@ public class BinanceApiClient : ICryptoExchangeApiClient
 
             foreach (var trade in tradesResult.Data)
             {
-                var isBuy = trade.Side == OrderSide.Buy;
+                var isBuy = trade.IsBuyer;
                 var bitcoinAmount = new BitcoinAmount(trade.Quantity);
                 var fiatAmount = new FiatAmount(trade.QuoteQuantity, GetFiatCurrency(symbol));
                 var marketPrice = new FiatAmount(trade.Price, GetFiatCurrency(symbol));
@@ -94,7 +94,7 @@ public class BinanceApiClient : ICryptoExchangeApiClient
                     fiatAmount,
                     bitcoinAmount,
                     marketPrice,
-                    trade.TradeTime,
+                    trade.Timestamp,
                     TransactionSource.FromExchange(CryptoExchangeName.Binance)
                 ));
             }
@@ -111,6 +111,7 @@ public class BinanceApiClient : ICryptoExchangeApiClient
             return FiatCurrency.Euro;
         if (symbol.EndsWith("GBP"))
             return FiatCurrency.BritishPound;
+
         return FiatCurrency.UsDollar;
     }
 
