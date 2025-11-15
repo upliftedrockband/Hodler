@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/extensions/transaction_type_extensions.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/widgets/transaction_type_icon.dart';
@@ -15,13 +16,14 @@ class TransactionDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Transaction Details'),
+        title: Text(l10n.transactionDetails),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -62,38 +64,38 @@ class TransactionDetailsPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DetailRow(
-                      label: 'Bitcoin Amount',
+                      label: l10n.bitcoinAmount,
                       value: FormattingService.bitcoinAmount(
                           transaction.btcAmount),
                       valueColor: typeStyle.color,
                     ),
                     const SizedBox(height: 16),
                     DetailRow(
-                        label: 'Fiat Amount',
+                        label: l10n.fiatAmount,
                         value: transaction.fiatAmount.toString()),
                     const SizedBox(height: 16),
                     DetailRow(
-                        label: 'Market Price',
+                        label: l10n.marketPrice,
                         value: transaction.marketPrice.toString()),
                     const SizedBox(height: 16),
                     DetailRow(
-                        label: 'Currency',
+                        label: l10n.currency,
                         value: transaction.fiatAmount.fiatCurrency.name),
                     const SizedBox(height: 16),
                     DetailRow(
-                        label: 'Date & Time',
+                        label: l10n.dateTime,
                         value: DateFormat('yyyy-MM-dd HH:mm:ss')
                             .format(transaction.timestamp)),
                     if (transaction.source != null) ...[
                       const SizedBox(height: 16),
                       DetailRow(
-                          label: 'Source',
+                          label: l10n.source,
                           value: transaction.source!.name ??
                               transaction.source!.type.name),
                     ],
                     const SizedBox(height: 16),
                     DetailRow(
-                      label: 'Transaction ID',
+                      label: l10n.transactionId,
                       value: transaction.id,
                       copyPostfix: true,
                     ),

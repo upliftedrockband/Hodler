@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/models/fiat_currency.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
@@ -23,6 +24,7 @@ class TransactionDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isBlockchain = transaction is BlockchainTransactionDto;
     final isManual = transaction is TransactionInfoDto;
@@ -88,32 +90,32 @@ class TransactionDetailView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Divider(),
-            DetailRow(label: 'Date', value: dateString),
+            DetailRow(label: l10n.date, value: dateString),
             if (isBlockchain) ...[
-              DetailRow(label: 'Chain', value: 'BTC'),
+              DetailRow(label: l10n.chain, value: 'BTC'),
               DetailRow(
-                  label: 'Status',
+                  label: l10n.status,
                   value:
                       (transaction as BlockchainTransactionDto).status.label),
               DetailRow(
-                  label: 'From',
+                  label: l10n.from,
                   value: (transaction as BlockchainTransactionDto).fromAddress,
                   copyPostfix: true),
               DetailRow(
-                  label: 'To',
+                  label: l10n.to,
                   value: (transaction as BlockchainTransactionDto).toAddress,
                   copyPostfix: true),
               DetailRow(
-                  label: 'Transaction hash',
+                  label: l10n.transactionHash,
                   value:
                       (transaction as BlockchainTransactionDto).transactionHash,
                   copyPostfix: true),
             ],
             if (isManual) ...[
-              DetailRow(label: 'Price per Coin', value: pricePerCoin),
+              DetailRow(label: l10n.pricePerCoin, value: pricePerCoin),
               if ((transaction as TransactionInfoDto).source != null)
                 DetailRow(
-                    label: 'Source',
+                    label: l10n.source,
                     value: (transaction as TransactionInfoDto)
                             .source!
                             .identifier ??
@@ -121,14 +123,14 @@ class TransactionDetailView extends StatelessWidget {
                     copyPostfix: true),
             ],
             DetailRow(
-                label: 'Fee',
+                label: l10n.fee,
                 value: isBlockchain
                     ? ((transaction as BlockchainTransactionDto).networkFee == 0
-                        ? 'No fee'
+                        ? l10n.noFee
                         : (transaction as BlockchainTransactionDto)
                             .networkFee
                             .toString())
-                    : 'No fee'),
+                    : l10n.noFee),
             const SizedBox(height: 24),
             if (isManual && (onEdit != null || onRemove != null))
               Row(
@@ -138,7 +140,7 @@ class TransactionDetailView extends StatelessWidget {
                       child: ElevatedButton.icon(
                         onPressed: onEdit,
                         icon: const Icon(Icons.edit),
-                        label: const Text('Edit'),
+                        label: Text(l10n.edit),
                       ),
                     ),
                   if (onEdit != null && onRemove != null)
@@ -148,7 +150,7 @@ class TransactionDetailView extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: onRemove,
                         icon: const Icon(Icons.delete, color: Colors.red),
-                        label: const Text('Remove'),
+                        label: Text(l10n.remove),
                       ),
                     ),
                 ],
