@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
 
 import '../../domain/exchange/crypto_exchange_names.dart';
@@ -33,6 +34,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -63,7 +65,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  _currentStep == 0 ? 'Choose Exchange' : 'Enter API Keys',
+                  _currentStep == 0 ? l10n.chooseExchange : l10n.enterApiKeys,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -78,9 +80,9 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             // Step indicator
             Row(
               children: [
-                _buildStepIndicator(0, 'Choose'),
+                _buildStepIndicator(0, l10n.choose),
                 Expanded(child: _buildStepLine(0)),
-                _buildStepIndicator(1, 'Configure'),
+                _buildStepIndicator(1, l10n.configure),
               ],
             ),
             const SizedBox(height: 24),
