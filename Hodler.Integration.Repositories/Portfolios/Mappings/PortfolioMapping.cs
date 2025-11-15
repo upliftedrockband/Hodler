@@ -27,6 +27,7 @@ public class PortfolioMapping : IRegister
                     x.Adapt<ManualTransaction, Transaction>())
                 ),
                 new UserId(Guid.Parse(portfolio.UserId)),
+                FiatCurrency.GetById(portfolio.DisplayCurrency),
                 new BitcoinWallets(portfolio.BitcoinWallets
                     .Select(x => x.Adapt<BitcoinWallet, IBitcoinWallet>())
                     .ToList()
@@ -43,6 +44,7 @@ public class PortfolioMapping : IRegister
             {
                 PortfolioId = x.Id.Value,
                 UserId = x.UserId.Value.ToString(),
+                DisplayCurrency = x.DisplayCurrency.Id,
                 ManualTransactions = x.ManualTransactions
                     .Select(t => t.Adapt<Transaction, ManualTransaction>())
                     .ToList(),

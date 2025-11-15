@@ -3,6 +3,7 @@ using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Models;
+using Hodler.Domain.Portfolios.Events;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
@@ -23,6 +24,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         PortfolioId portfolioId,
         IManualTransactions manualTransactions,
         UserId userId,
+        FiatCurrency? displayCurrency = null,
         IBitcoinWallets? bitcoinWallets = null,
         IConnectedExchanges? connectedExchanges = null
     )
@@ -35,10 +37,12 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ConnectedExchanges = connectedExchanges ?? new ConnectedExchanges.ConnectedExchanges([]);
         UserId = userId;
         Id = portfolioId;
+        DisplayCurrency = displayCurrency ?? FiatCurrency.UsDollar;
     }
 
     public PortfolioId Id { get; }
     public UserId UserId { get; }
+    public FiatCurrency DisplayCurrency { get; private set; }
     public IManualTransactions ManualTransactions { get; private set; }
     public IBitcoinWallets BitcoinWallets { get; private set; }
     public IConnectedExchanges ConnectedExchanges { get; private set; }
@@ -271,6 +275,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             Id,
             ManualTransactions,
             UserId,
+            DisplayCurrency,
             BitcoinWallets,
             ConnectedExchanges.ConnectExchange(Id, exchangeName)
         );
@@ -296,6 +301,17 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         }
 
         return new SuccessResult();
+    }
+
+    public bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency)
+    {
+        if (newDisplayCurrency.Id == DisplayCurrency.Id)
+            return false;
+
+        DisplayCurrency = newDisplayCurrency;
+        EnqueueDomainEvent(new PortfolioDisplayCurrencyChanged(newDisplayCurrency));
+
+        return true;
     }
 
     private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)
