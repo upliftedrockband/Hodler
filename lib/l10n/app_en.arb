@@ -187,6 +187,21 @@
     "description": "Portfolio value label"
   },
   
+  "portfolioOverview": "Portfolio Overview",
+  "@portfolioOverview": {
+    "description": "Portfolio overview section title"
+  },
+  
+  "lastUpdated": "Last updated",
+  "@lastUpdated": {
+    "description": "Last updated label"
+  },
+  
+  "today": "Today",
+  "@today": {
+    "description": "Today label for dates"
+  },
+  
   "transactions": "Transactions",
   "@transactions": {
     "description": "Transactions tab label"
