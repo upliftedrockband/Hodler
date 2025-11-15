@@ -267,6 +267,16 @@
     "description": "Transaction details title"
   },
   
+  "fiatPrice": "Fiat Price",
+  "@fiatPrice": {
+    "description": "Fiat price label"
+  },
+  
+  "confirmDeleteTransaction": "Are you sure you want to delete this transaction?",
+  "@confirmDeleteTransaction": {
+    "description": "Confirm delete transaction message"
+  },
+  
   "connectBitcoinWallet": "Connect Bitcoin Wallet",
   "@connectBitcoinWallet": {
     "description": "Connect Bitcoin wallet title"

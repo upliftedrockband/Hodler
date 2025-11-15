@@ -53,6 +53,8 @@
   "connect": "اتصال",
   "disconnect": "قطع اتصال",
   "transactionDetails": "جزئیات تراکنش",
+  "fiatPrice": "قیمت فیات",
+  "confirmDeleteTransaction": "آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟",
   "connectBitcoinWallet": "اتصال کیف پول بیت‌کوین",
   "syncFromBitcoinWallet": "همگام‌سازی از کیف پول بیت‌کوین",
   "importFromExchange": "وارد کردن از صرافی",

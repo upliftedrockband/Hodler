@@ -53,6 +53,8 @@
   "connect": "Verbinden",
   "disconnect": "Trennen",
   "transactionDetails": "Transaktionsdetails",
+  "fiatPrice": "Fiat-Preis",
+  "confirmDeleteTransaction": "Möchten Sie diese Transaktion wirklich löschen?",
   "connectBitcoinWallet": "Bitcoin-Wallet verbinden",
   "syncFromBitcoinWallet": "Mit Bitcoin-Wallet synchronisieren",
   "importFromExchange": "Von Börse importieren",

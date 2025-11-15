@@ -53,6 +53,8 @@
   "connect": "اتصال",
   "disconnect": "قطع الاتصال",
   "transactionDetails": "تفاصيل المعاملة",
+  "fiatPrice": "سعر العملة الورقية",
+  "confirmDeleteTransaction": "هل أنت متأكد أنك تريد حذف هذه المعاملة؟",
   "connectBitcoinWallet": "ربط محفظة البيتكوين",
   "syncFromBitcoinWallet": "المزامنة من محفظة البيتكوين",
   "importFromExchange": "الاستيراد من البورصة",
