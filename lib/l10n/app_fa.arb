@@ -207,5 +207,168 @@
   "notSyncedYet": "هنوز همگام‌سازی نشده",
   "confirmDisconnectWallet": "آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟",
   "confirmDisconnectExchange": "آیا مطمئن هستید که می‌خواهید این صرافی را قطع کنید؟",
-  "removeAllTransactionsFromSource": "حذف تمام تراکنش‌ها از این منبع"
+  "removeAllTransactionsFromSource": "حذف تمام تراکنش‌ها از این منبع",
+  "lastSynced": "آخرین زمان همگام‌سازی",
+  "@lastSynced": { "description": "Last synced label" },
+
+  "chooseExchange": "انتخاب صرافی",
+  "@chooseExchange": { "description": "Choose exchange title" },
+
+  "enterApiKeys": "کلیدهای API را وارد کنید",
+  "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "choose": "انتخاب",
+  "@choose": { "description": "Short choose label" },
+
+  "configure": "پیکربندی",
+  "@configure": { "description": "Configure label" },
+
+  "enterAddressAndName": "آدرس و نام را وارد کنید",
+  "@enterAddressAndName": { "description": "Enter wallet address and name" },
+
+  "walletDetails": "جزئیات کیف پول",
+  "@walletDetails": { "description": "Wallet details title" },
+
+  "recentTransactions": "تراکنش‌های اخیر",
+  "@recentTransactions": { "description": "Recent transactions label" },
+
+  "address": "آدرس",
+  "@address": { "description": "Address label" },
+
+  "copyAddress": "کپی آدرس",
+  "@copyAddress": { "description": "Copy address action" },
+
+  "timePeriod": "بازه زمانی",
+  "@timePeriod": { "description": "Time period label" },
+
+  "selectDateRange": "انتخاب بازه تاریخ",
+  "@selectDateRange": { "description": "Select date range label" },
+
+  "resetFilters": "بازنشانی فیلترها",
+  "@resetFilters": { "description": "Reset filters button" },
+
+  "chain": "زنجیره",
+  "@chain": { "description": "Blockchain chain label" },
+
+  "status": "وضعیت",
+  "@status": { "description": "Status label" },
+
+  "transactionHash": "هش تراکنش",
+  "@transactionHash": { "description": "Transaction hash label" },
+
+  "pricePerCoin": "قیمت به ازای هر واحد",
+  "@pricePerCoin": { "description": "Price per coin label" },
+
+  "fee": "کارمزد",
+  "@fee": { "description": "Fee label" },
+
+  "noFee": "بدون کارمزد",
+  "@noFee": { "description": "No fee label" },
+
+  "marketPrice": "قیمت بازار",
+  "@marketPrice": { "description": "Market price label" },
+
+  "currency": "واحد پول",
+  "@currency": { "description": "Currency label" },
+
+  "transactionId": "شناسه تراکنش",
+  "@transactionId": { "description": "Transaction id label" },
+
+  "apiKey": "کلید API",
+  "apiSecret": "رمز API",
+  "verifying": "در حال تأیید...",
+  "verified": "تأیید شده",
+  "connectionFailed": "اتصال ناموفق",
+  "retry": "تلاش مجدد",
+  "loading": "در حال بارگذاری...",
+  "noData": "داده‌ای موجود نیست",
+  "refresh": "بروزرسانی",
+  "search": "جستجو",
+  "searchLanguages": "جستجوی زبان‌ها",
+  "noLanguagesFound": "زبانی یافت نشد",
+  "fiatAmountRange": "محدوده مبلغ فیات",
+  "bitcoinAmountRange": "محدوده مبلغ بیتکوین",
+  "filterWithCount": "فیلتر ({count})",
+  "netFiatSpent": "خالص فیات خرج شده",
+  "noTransactionsMatchFilters": "هیچ تراکنشی با فیلترهای شما مطابقت ندارد",
+  "tryAdjustingFilters": "تنظیمات فیلتر خود را تغییر دهید",
+  "transactionSource": "منبع تراکنش",
+  "dateTime": "تاریخ و زمان",
+  "whenDidYouBuySell": "چه زمانی خریداری/فروختید?",
+  "howMuchBitcoin": "چقدر بیتکوین؟",
+  "howMuchFiat": "چقدر فیات؟",
+  "walletNameOptional": "نام کیف پول (اختیاری)",
+  "connectedWalletOptional": "کیف پول متصل (اختیاری)",
+  "sortTransactions": "مرتب‌سازی تراکنش‌ها",
+  "pleaseEnterValidNumber": "لطفاً یک عدد معتبر وارد کنید",
+  "connected": "متصل",
+  "notSyncedYet": "هنوز همگام‌سازی نشده",
+  "confirmDisconnectWallet": "آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟",
+  "confirmDisconnectExchange": "آیا مطمئن هستید که می‌خواهید این صرافی را قطع کنید؟",
+  "removeAllTransactionsFromSource": "حذف تمام تراکنش‌ها از این منبع",
+  "lastSynced": "آخرین زمان همگام‌سازی",
+  "@lastSynced": { "description": "Last synced label" },
+
+  "chooseExchange": "انتخاب صرافی",
+  "@chooseExchange": { "description": "Choose exchange title" },
+
+  "enterApiKeys": "کلیدهای API را وارد کنید",
+  "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "choose": "انتخاب",
+  "@choose": { "description": "Short choose label" },
+
+  "configure": "پیکربندی",
+  "@configure": { "description": "Configure label" },
+
+  "enterAddressAndName": "آدرس و نام را وارد کنید",
+  "@enterAddressAndName": { "description": "Enter wallet address and name" },
+
+  "walletDetails": "جزئیات کیف پول",
+  "@walletDetails": { "description": "Wallet details title" },
+
+  "recentTransactions": "تراکنش‌های اخیر",
+  "@recentTransactions": { "description": "Recent transactions label" },
+
+  "address": "آدرس",
+  "@address": { "description": "Address label" },
+
+  "copyAddress": "کپی آدرس",
+  "@copyAddress": { "description": "Copy address action" },
+
+  "timePeriod": "بازه زمانی",
+  "@timePeriod": { "description": "Time period label" },
+
+  "selectDateRange": "انتخاب بازه تاریخ",
+  "@selectDateRange": { "description": "Select date range label" },
+
+  "resetFilters": "بازنشانی فیلترها",
+  "@resetFilters": { "description": "Reset filters button" },
+
+  "chain": "زنجیره",
+  "@chain": { "description": "Blockchain chain label" },
+
+  "status": "وضعیت",
+  "@status": { "description": "Status label" },
+
+  "transactionHash": "هش تراکنش",
+  "@transactionHash": { "description": "Transaction hash label" },
+
+  "pricePerCoin": "قیمت به ازای هر واحد",
+  "@pricePerCoin": { "description": "Price per coin label" },
+
+  "fee": "کارمزد",
+  "@fee": { "description": "Fee label" },
+
+  "noFee": "بدون کارمزد",
+  "@noFee": { "description": "No fee label" },
+
+  "marketPrice": "قیمت بازار",
+  "@marketPrice": { "description": "Market price label" },
+
+  "currency": "واحد پول",
+  "@currency": { "description": "Currency label" },
+
+  "transactionId": "شناسه تراکنش",
+  "@transactionId": { "description": "Transaction id label" }
 }

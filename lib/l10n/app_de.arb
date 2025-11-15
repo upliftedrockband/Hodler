@@ -207,5 +207,103 @@
   "notSyncedYet": "Noch nicht synchronisiert",
   "confirmDisconnectWallet": "Möchten Sie dieses Wallet wirklich trennen?",
   "confirmDisconnectExchange": "Möchten Sie diese Börse wirklich trennen?",
+  "removeAllTransactionsFromSource": "Alle Transaktionen aus dieser Quelle entfernen",
+  "lastSynced": "Zuletzt synchronisiert",
+  "@lastSynced": { "description": "Last synced label" },
+
+  "chooseExchange": "Exchange wählen",
+  "@chooseExchange": { "description": "Choose exchange title" },
+
+  "enterApiKeys": "API-Schlüssel eingeben",
+  "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "choose": "Wählen",
+  "@choose": { "description": "Short choose label" },
+
+  "configure": "Konfigurieren",
+  "@configure": { "description": "Configure label" },
+
+  "enterAddressAndName": "Adresse und Namen eingeben",
+  "@enterAddressAndName": { "description": "Enter wallet address and name" },
+
+  "walletDetails": "Wallet Details",
+  "@walletDetails": { "description": "Wallet details title" },
+
+  "recentTransactions": "Letzte Transaktionen",
+  "@recentTransactions": { "description": "Recent transactions label" },
+
+  "address": "Adresse",
+  "@address": { "description": "Address label" },
+
+  "copyAddress": "Adresse kopieren",
+  "@copyAddress": { "description": "Copy address action" },
+
+  "timePeriod": "Zeitraum",
+  "@timePeriod": { "description": "Time period label" },
+
+  "selectDateRange": "Datumsbereich wählen",
+  "@selectDateRange": { "description": "Select date range label" },
+
+  "resetFilters": "Filter zurücksetzen",
+  "@resetFilters": { "description": "Reset filters button" },
+
+  "chain": "Chain",
+  "@chain": { "description": "Blockchain chain label" },
+
+  "status": "Status",
+  "@status": { "description": "Status label" },
+
+  "transactionHash": "Transaktionshash",
+  "@transactionHash": { "description": "Transaction hash label" },
+
+  "pricePerCoin": "Preis pro Coin",
+  "@pricePerCoin": { "description": "Price per coin label" },
+
+  "fee": "Gebühr",
+  "@fee": { "description": "Fee label" },
+
+  "noFee": "Keine Gebühr",
+  "@noFee": { "description": "No fee label" },
+
+  "marketPrice": "Marktpreis",
+  "@marketPrice": { "description": "Market price label" },
+
+  "currency": "Währung",
+  "@currency": { "description": "Currency label" },
+
+  "transactionId": "Transaktions-ID",
+  "@transactionId": { "description": "Transaction id label" },
+
+  "apiKey": "API-Schlüssel",
+  "apiSecret": "API-Secret",
+  "verifying": "Überprüfung...",
+  "verified": "Verifiziert",
+  "connectionFailed": "Verbindung fehlgeschlagen",
+  "retry": "Wiederholen",
+  "loading": "Laden...",
+  "noData": "Keine Daten verfügbar",
+  "refresh": "Aktualisieren",
+  "search": "Suchen",
+  "searchLanguages": "Sprachen suchen",
+  "noLanguagesFound": "Keine Sprachen gefunden",
+  "fiatAmountRange": "Fiat-Betragsbereich",
+  "bitcoinAmountRange": "Bitcoin-Betragsbereich",
+  "filterWithCount": "Filter ({count})",
+  "netFiatSpent": "Netto-Fiat-Ausgaben",
+  "noTransactionsMatchFilters": "Keine Transaktionen entsprechen Ihren Filtern",
+  "tryAdjustingFilters": "Versuchen Sie, Ihre Filterkriterien anzupassen",
+  "transactionSource": "Transaktionsquelle",
+  "dateTime": "Datum & Uhrzeit",
+  "whenDidYouBuySell": "Wann haben Sie gekauft/verkauft?",
+  "howMuchBitcoin": "Wie viel Bitcoin?",
+  "howMuchFiat": "Wie viel Fiat?",
+  "walletNameOptional": "Wallet-Name (Optional)",
+  "connectedWalletOptional": "Verbundenes Wallet (Optional)",
+  "sortTransactions": "Transaktionen sortieren",
+  "pleaseEnterValidNumber": "Bitte geben Sie eine gültige Zahl ein",
+  "connected": "Verbunden",
+  "notSyncedYet": "Noch nicht synchronisiert",
+  "confirmDisconnectWallet": "Möchten Sie dieses Wallet wirklich trennen?",
+  "confirmDisconnectExchange": "Möchten Sie diese Börse wirklich trennen?",
   "removeAllTransactionsFromSource": "Alle Transaktionen aus dieser Quelle entfernen"
 }

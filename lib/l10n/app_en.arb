@@ -1050,5 +1050,71 @@
   "removeAllTransactionsFromSource": "Remove all transactions from this source",
   "@removeAllTransactionsFromSource": {
     "description": "Remove transactions from source checkbox label"
-  }
+  },
+
+  "lastSynced": "Last Synced",
+  "@lastSynced": { "description": "Last synced label" },
+
+  "chooseExchange": "Choose Exchange",
+  "@chooseExchange": { "description": "Choose exchange title" },
+
+  "enterApiKeys": "Enter API Keys",
+  "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "choose": "Choose",
+  "@choose": { "description": "Short choose label" },
+
+  "configure": "Configure",
+  "@configure": { "description": "Configure label" },
+
+  "enterAddressAndName": "Enter address and name",
+  "@enterAddressAndName": { "description": "Enter wallet address and name" },
+
+  "walletDetails": "Wallet Details",
+  "@walletDetails": { "description": "Wallet details title" },
+
+  "recentTransactions": "Recent Transactions",
+  "@recentTransactions": { "description": "Recent transactions label" },
+
+  "address": "Address",
+  "@address": { "description": "Address label" },
+
+  "copyAddress": "Copy Address",
+  "@copyAddress": { "description": "Copy address action" },
+
+  "timePeriod": "Time Period",
+  "@timePeriod": { "description": "Time period label" },
+
+  "selectDateRange": "Select Date Range",
+  "@selectDateRange": { "description": "Select date range label" },
+
+  "resetFilters": "Reset Filters",
+  "@resetFilters": { "description": "Reset filters button" },
+
+  "chain": "Chain",
+  "@chain": { "description": "Blockchain chain label" },
+
+  "status": "Status",
+  "@status": { "description": "Status label" },
+
+  "transactionHash": "Transaction Hash",
+  "@transactionHash": { "description": "Transaction hash label" },
+
+  "pricePerCoin": "Price per Coin",
+  "@pricePerCoin": { "description": "Price per coin label" },
+
+  "fee": "Fee",
+  "@fee": { "description": "Fee label" },
+
+  "noFee": "No fee",
+  "@noFee": { "description": "No fee label" },
+
+  "marketPrice": "Market Price",
+  "@marketPrice": { "description": "Market price label" },
+
+  "currency": "Currency",
+  "@currency": { "description": "Currency label" },
+
+  "transactionId": "Transaction ID",
+  "@transactionId": { "description": "Transaction id label" }
 }

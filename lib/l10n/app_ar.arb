@@ -207,5 +207,70 @@
   "notSyncedYet": "لم تتم المزامنة بعد",
   "confirmDisconnectWallet": "هل أنت متأكد من أنك تريد قطع اتصال هذه المحفظة؟",
   "confirmDisconnectExchange": "هل أنت متأكد من أنك تريد قطع اتصال هذه البورصة؟",
-  "removeAllTransactionsFromSource": "إزالة جميع المعاملات من هذا المصدر"
+  "removeAllTransactionsFromSource": "إزالة جميع المعاملات من هذا المصدر",
+  "lastSynced": "آخر تزامن",
+  "@lastSynced": { "description": "Last synced label" },
+
+  "chooseExchange": "اختر البورصة",
+  "@chooseExchange": { "description": "Choose exchange title" },
+
+  "enterApiKeys": "أدخل مفاتيح API",
+  "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "choose": "اختر",
+  "@choose": { "description": "Short choose label" },
+
+  "configure": "تهيئة",
+  "@configure": { "description": "Configure label" },
+
+  "enterAddressAndName": "أدخل العنوان والاسم",
+  "@enterAddressAndName": { "description": "Enter wallet address and name" },
+
+  "walletDetails": "تفاصيل المحفظة",
+  "@walletDetails": { "description": "Wallet details title" },
+
+  "recentTransactions": "المعاملات الأخيرة",
+  "@recentTransactions": { "description": "Recent transactions label" },
+
+  "address": "العنوان",
+  "@address": { "description": "Address label" },
+
+  "copyAddress": "نسخ العنوان",
+  "@copyAddress": { "description": "Copy address action" },
+
+  "timePeriod": "الفترة الزمنية",
+  "@timePeriod": { "description": "Time period label" },
+
+  "selectDateRange": "اختر نطاق التاريخ",
+  "@selectDateRange": { "description": "Select date range label" },
+
+  "resetFilters": "إعادة تعيين الفلاتر",
+  "@resetFilters": { "description": "Reset filters button" },
+
+  "chain": "السلسلة",
+  "@chain": { "description": "Blockchain chain label" },
+
+  "status": "الحالة",
+  "@status": { "description": "Status label" },
+
+  "transactionHash": "تجزئة المعاملة",
+  "@transactionHash": { "description": "Transaction hash label" },
+
+  "pricePerCoin": "السعر لكل وحدة",
+  "@pricePerCoin": { "description": "Price per coin label" },
+
+  "fee": "الرسوم",
+  "@fee": { "description": "Fee label" },
+
+  "noFee": "لا رسوم",
+  "@noFee": { "description": "No fee label" },
+
+  "marketPrice": "سعر السوق",
+  "@marketPrice": { "description": "Market price label" },
+
+  "currency": "العملة",
+  "@currency": { "description": "Currency label" },
+
+  "transactionId": "معرّف المعاملة",
+  "@transactionId": { "description": "Transaction id label" }
 }

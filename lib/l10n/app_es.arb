@@ -207,5 +207,70 @@
   "notSyncedYet": "Aún no sincronizado",
   "confirmDisconnectWallet": "¿Está seguro de que desea desconectar esta billetera?",
   "confirmDisconnectExchange": "¿Está seguro de que desea desconectar este exchange?",
-  "removeAllTransactionsFromSource": "Eliminar todas las transacciones de esta fuente"
+  "removeAllTransactionsFromSource": "Eliminar todas las transacciones de esta fuente",
+  "lastSynced": "Última sincronización",
+  "@lastSynced": { "description": "Last synced label" },
+
+  "chooseExchange": "Elegir exchange",
+  "@chooseExchange": { "description": "Choose exchange title" },
+
+  "enterApiKeys": "Introducir claves API",
+  "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "choose": "Elegir",
+  "@choose": { "description": "Short choose label" },
+
+  "configure": "Configurar",
+  "@configure": { "description": "Configure label" },
+
+  "enterAddressAndName": "Introduce dirección y nombre",
+  "@enterAddressAndName": { "description": "Enter wallet address and name" },
+
+  "walletDetails": "Detalles de la billetera",
+  "@walletDetails": { "description": "Wallet details title" },
+
+  "recentTransactions": "Transacciones recientes",
+  "@recentTransactions": { "description": "Recent transactions label" },
+
+  "address": "Dirección",
+  "@address": { "description": "Address label" },
+
+  "copyAddress": "Copiar dirección",
+  "@copyAddress": { "description": "Copy address action" },
+
+  "timePeriod": "Periodo de tiempo",
+  "@timePeriod": { "description": "Time period label" },
+
+  "selectDateRange": "Seleccionar rango de fechas",
+  "@selectDateRange": { "description": "Select date range label" },
+
+  "resetFilters": "Restablecer filtros",
+  "@resetFilters": { "description": "Reset filters button" },
+
+  "chain": "Cadena",
+  "@chain": { "description": "Blockchain chain label" },
+
+  "status": "Estado",
+  "@status": { "description": "Status label" },
+
+  "transactionHash": "Hash de la transacción",
+  "@transactionHash": { "description": "Transaction hash label" },
+
+  "pricePerCoin": "Precio por moneda",
+  "@pricePerCoin": { "description": "Price per coin label" },
+
+  "fee": "Comisión",
+  "@fee": { "description": "Fee label" },
+
+  "noFee": "Sin comisión",
+  "@noFee": { "description": "No fee label" },
+
+  "marketPrice": "Precio de mercado",
+  "@marketPrice": { "description": "Market price label" },
+
+  "currency": "Moneda",
+  "@currency": { "description": "Currency label" },
+
+  "transactionId": "ID de la transacción",
+  "@transactionId": { "description": "Transaction id label" }
 }

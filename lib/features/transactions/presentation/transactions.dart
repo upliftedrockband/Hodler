@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
@@ -107,20 +106,17 @@ class _TransactionsPageState extends State<TransactionsPage> {
             _sortOrder = state.sortOrder;
           });
         } else if (state is TransactionAdded) {
-          notificationService.success(
-              context, l10n.transactionAddedSuccess);
+          notificationService.success(context, l10n.transactionAdded);
           setState(() {
             _isLoading = false;
           });
         } else if (state is TransactionUpdated) {
-          notificationService.success(
-              context, l10n.transactionUpdatedSuccess);
+          notificationService.success(context, l10n.transactionUpdated);
           setState(() {
             _isLoading = false;
           });
         } else if (state is TransactionDeleted) {
-          notificationService.success(
-              context, l10n.transactionDeletedSuccess);
+          notificationService.success(context, l10n.transactionDeleted);
           setState(() {
             _isLoading = false;
           });
