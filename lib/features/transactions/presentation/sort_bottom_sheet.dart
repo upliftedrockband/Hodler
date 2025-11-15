@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/sort_option.dart';
@@ -32,6 +33,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
@@ -60,8 +62,8 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SectionHeader(
-                    title: 'Sort Transactions',
+                  SectionHeader(
+                    title: l10n.sortTransactions,
                     icon: Icons.swap_vert,
                   ),
                   IconButton(
