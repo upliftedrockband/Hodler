@@ -202,5 +202,10 @@
   "walletNameOptional": "نام کیف پول (اختیاری)",
   "connectedWalletOptional": "کیف پول متصل (اختیاری)",
   "sortTransactions": "مرتب‌سازی تراکنش‌ها",
-  "pleaseEnterValidNumber": "لطفاً یک عدد معتبر وارد کنید"
+  "pleaseEnterValidNumber": "لطفاً یک عدد معتبر وارد کنید",
+  "connected": "متصل",
+  "notSyncedYet": "هنوز همگام‌سازی نشده",
+  "confirmDisconnectWallet": "آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟",
+  "confirmDisconnectExchange": "آیا مطمئن هستید که می‌خواهید این صرافی را قطع کنید؟",
+  "removeAllTransactionsFromSource": "حذف تمام تراکنش‌ها از این منبع"
 }

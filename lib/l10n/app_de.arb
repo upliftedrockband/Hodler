@@ -202,5 +202,10 @@
   "walletNameOptional": "Wallet-Name (Optional)",
   "connectedWalletOptional": "Verbundenes Wallet (Optional)",
   "sortTransactions": "Transaktionen sortieren",
-  "pleaseEnterValidNumber": "Bitte geben Sie eine gültige Zahl ein"
+  "pleaseEnterValidNumber": "Bitte geben Sie eine gültige Zahl ein",
+  "connected": "Verbunden",
+  "notSyncedYet": "Noch nicht synchronisiert",
+  "confirmDisconnectWallet": "Möchten Sie dieses Wallet wirklich trennen?",
+  "confirmDisconnectExchange": "Möchten Sie diese Börse wirklich trennen?",
+  "removeAllTransactionsFromSource": "Alle Transaktionen aus dieser Quelle entfernen"
 }

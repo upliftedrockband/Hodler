@@ -202,5 +202,10 @@
   "walletNameOptional": "اسم المحفظة (اختياري)",
   "connectedWalletOptional": "المحفظة المتصلة (اختياري)",
   "sortTransactions": "ترتيب المعاملات",
-  "pleaseEnterValidNumber": "الرجاء إدخال رقم صالح"
+  "pleaseEnterValidNumber": "الرجاء إدخال رقم صالح",
+  "connected": "متصل",
+  "notSyncedYet": "لم تتم المزامنة بعد",
+  "confirmDisconnectWallet": "هل أنت متأكد من أنك تريد قطع اتصال هذه المحفظة؟",
+  "confirmDisconnectExchange": "هل أنت متأكد من أنك تريد قطع اتصال هذه البورصة؟",
+  "removeAllTransactionsFromSource": "إزالة جميع المعاملات من هذا المصدر"
 }

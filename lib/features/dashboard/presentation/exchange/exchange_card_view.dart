@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/exchange_dto.dart';
 import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
 import 'package:intl/intl.dart';
@@ -13,13 +14,14 @@ class ExchangeCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final exchangeInfo =
         ExchangeData.getExchangeById(exchange.cryptoExchangeId);
     final connectedSince =
-        'Connected: ${DateFormat.yMMMd().format(exchange.connectedSince)}';
+        '${l10n.connected}: ${DateFormat.yMMMd().format(exchange.connectedSince)}';
     final lastSynced = exchange.lastSynced != null
-        ? 'Last Synced: ${DateFormat.yMMMd().add_Hm().format(exchange.lastSynced!)}'
-        : 'Not synced yet';
+        ? '${l10n.lastSynced}: ${DateFormat.yMMMd().add_Hm().format(exchange.lastSynced!)}'
+        : l10n.notSyncedYet;
 
     return Dismissible(
       key: Key(exchange.id),
@@ -137,19 +139,19 @@ class ExchangeCardView extends StatelessWidget {
   }
 
   Future<bool?> _showDisconnectDialog(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     bool removeTransactions = false;
     
     return await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (builderContext, setState) => AlertDialog(
-          title: const Text('Disconnect Exchange'),
+          title: Text(l10n.disconnectExchange),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                  'Are you sure you want to disconnect this exchange?'),
+              Text(l10n.confirmDisconnectExchange),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -158,8 +160,8 @@ class ExchangeCardView extends StatelessWidget {
                     onChanged: (val) =>
                         setState(() => removeTransactions = val ?? false),
                   ),
-                  const Expanded(
-                    child: Text('Remove all transactions from this source'),
+                  Expanded(
+                    child: Text(l10n.removeAllTransactionsFromSource),
                   ),
                 ],
               ),
@@ -168,7 +170,7 @@ class ExchangeCardView extends StatelessWidget {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel')),
+                child: Text(l10n.cancel)),
             TextButton(
                 onPressed: () {
                   context.read<ExchangeBloc>().add(DisconnectExchange(
@@ -177,8 +179,8 @@ class ExchangeCardView extends StatelessWidget {
                       ));
                   Navigator.pop(dialogContext, true);
                 },
-                child: const Text('Disconnect',
-                    style: TextStyle(color: Colors.red))),
+                child: Text(l10n.disconnect,
+                    style: const TextStyle(color: Colors.red))),
           ],
         ),
       ),

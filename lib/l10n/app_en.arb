@@ -1025,5 +1025,30 @@
   "pleaseEnterValidNumber": "Please enter a valid number",
   "@pleaseEnterValidNumber": {
     "description": "Number validation message"
+  },
+  
+  "connected": "Connected",
+  "@connected": {
+    "description": "Connected status label"
+  },
+  
+  "notSyncedYet": "Not synced yet",
+  "@notSyncedYet": {
+    "description": "Not synced yet status"
+  },
+  
+  "confirmDisconnectWallet": "Are you sure you want to disconnect this wallet?",
+  "@confirmDisconnectWallet": {
+    "description": "Confirm wallet disconnect dialog message"
+  },
+  
+  "confirmDisconnectExchange": "Are you sure you want to disconnect this exchange?",
+  "@confirmDisconnectExchange": {
+    "description": "Confirm exchange disconnect dialog message"
+  },
+  
+  "removeAllTransactionsFromSource": "Remove all transactions from this source",
+  "@removeAllTransactionsFromSource": {
+    "description": "Remove transactions from source checkbox label"
   }
 }

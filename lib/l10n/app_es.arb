@@ -202,5 +202,10 @@
   "walletNameOptional": "Nombre de Billetera (Opcional)",
   "connectedWalletOptional": "Billetera Conectada (Opcional)",
   "sortTransactions": "Ordenar Transacciones",
-  "pleaseEnterValidNumber": "Por favor ingrese un número válido"
+  "pleaseEnterValidNumber": "Por favor ingrese un número válido",
+  "connected": "Conectado",
+  "notSyncedYet": "Aún no sincronizado",
+  "confirmDisconnectWallet": "¿Está seguro de que desea desconectar esta billetera?",
+  "confirmDisconnectExchange": "¿Está seguro de que desea desconectar este exchange?",
+  "removeAllTransactionsFromSource": "Eliminar todas las transacciones de esta fuente"
 }
