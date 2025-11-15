@@ -79,8 +79,8 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SectionHeader(
-                      title: 'Connected Exchanges',
+                    SectionHeader(
+                      title: l10n.connectedExchanges,
                       icon: Icons.swap_horiz,
                     ),
                     _buildConnectExchangeButton(context),

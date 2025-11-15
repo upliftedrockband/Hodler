@@ -85,8 +85,8 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SectionHeader(
-                        title: 'Connected Wallets', icon: Icons.wallet),
+                    SectionHeader(
+                        title: l10n.connectedWallets, icon: Icons.wallet),
                     _buildConnectWalletButton(context),
                   ],
                 ),
