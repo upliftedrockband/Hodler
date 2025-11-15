@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/models/fiat_amount_dto.dart';
 import 'package:identity_demo/core/models/transaction_source_dto.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
@@ -57,6 +58,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     Widget viewContent;
 
     if (_isLoading) {
@@ -83,6 +85,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
+        final l10n = AppLocalizations.of(context)!;
         if (state is TransactionError) {
           notificationService.error(context, state.message);
         } else if (state is TransactionsLoaded) {
@@ -105,19 +108,19 @@ class _TransactionsPageState extends State<TransactionsPage> {
           });
         } else if (state is TransactionAdded) {
           notificationService.success(
-              context, 'Transactions added successfully');
+              context, l10n.transactionAddedSuccess);
           setState(() {
             _isLoading = false;
           });
         } else if (state is TransactionUpdated) {
           notificationService.success(
-              context, 'Transaction updated successfully');
+              context, l10n.transactionUpdatedSuccess);
           setState(() {
             _isLoading = false;
           });
         } else if (state is TransactionDeleted) {
           notificationService.success(
-              context, 'Transaction deleted successfully');
+              context, l10n.transactionDeletedSuccess);
           setState(() {
             _isLoading = false;
           });
@@ -132,7 +135,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           child: Scaffold(
             key: scaffoldKey,
             appBar: AppBar(
-              title: const Text('Transactions'),
+              title: Text(l10n.transactions),
               centerTitle: true,
               backgroundColor: Colors.transparent,
             ),
@@ -157,6 +160,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Widget _buildTotalBalanceSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final netFiatSpent = _calculateNetFiatSpent();
     final activeFilterCount = _getActiveFilterCount();
 
@@ -169,7 +173,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Net Fiat Spent',
+                  l10n.netFiatSpent,
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
                 Text(
@@ -194,8 +198,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 ),
                 label: Text(
                   activeFilterCount > 0
-                      ? 'Filter ($activeFilterCount)'
-                      : 'Filter',
+                      ? l10n.filterWithCount(activeFilterCount)
+                      : l10n.filter,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -218,7 +222,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   size: 20,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                label: Text('Sort',
+                label: Text(l10n.sort,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         )),
@@ -420,6 +424,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Widget _buildNoResultsMessage(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ContentWrapper(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -436,7 +441,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
             context.spacing.gapLg,
             Text(
-              'No transactions match your filters',
+              l10n.noTransactionsMatchFilters,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -444,7 +449,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
             context.spacing.gapSm,
             Text(
-              'Try adjusting your filter criteria',
+              l10n.tryAdjustingFilters,
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
