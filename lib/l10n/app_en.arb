@@ -436,5 +436,488 @@
   "account": "Account",
   "@account": {
     "description": "Account/Settings navigation label"
+  },
+  
+  "portfolioValue": "Portfolio Value",
+  "@portfolioValue": {
+    "description": "Portfolio value label"
+  },
+  
+  "saveAvatar": "Save Avatar",
+  "@saveAvatar": {
+    "description": "Save avatar button"
+  },
+  
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button"
+  },
+  
+  "noTransactions": "No transactions",
+  "@noTransactions": {
+    "description": "No transactions message"
+  },
+  
+  "name": "Name",
+  "@name": {
+    "description": "Name label"
+  },
+  
+  "addressCopied": "Address copied!",
+  "@addressCopied": {
+    "description": "Address copied notification"
+  },
+  
+  "balance": "Balance",
+  "@balance": {
+    "description": "Balance label"
+  },
+  
+  "connectBitcoinWallet": "Connect Bitcoin Wallet",
+  "@connectBitcoinWallet": {
+    "description": "Connect Bitcoin wallet title"
+  },
+  
+  "tapToChooseAvatar": "Tap to choose a wallet avatar",
+  "@tapToChooseAvatar": {
+    "description": "Instruction to choose avatar"
+  },
+  
+  "pleaseEnterBothAddressAndName": "Please enter both address and name",
+  "@pleaseEnterBothAddressAndName": {
+    "description": "Validation message for wallet form"
+  },
+  
+  "disconnectWallet": "Disconnect Wallet",
+  "@disconnectWallet": {
+    "description": "Disconnect wallet title"
+  },
+  
+  "areYouSureDisconnectWallet": "Are you sure you want to disconnect this wallet?",
+  "@areYouSureDisconnectWallet": {
+    "description": "Confirm wallet disconnection"
+  },
+  
+  "disconnect": "Disconnect",
+  "@disconnect": {
+    "description": "Disconnect button"
+  },
+  
+  "disconnectExchange": "Disconnect Exchange",
+  "@disconnectExchange": {
+    "description": "Disconnect exchange title"
+  },
+  
+  "removeAllTransactions": "Remove all transactions from this source",
+  "@removeAllTransactions": {
+    "description": "Warning about removing transactions"
+  },
+  
+  "connectedSince": "Connected since {date}",
+  "@connectedSince": {
+    "description": "Connected since date label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  
+  "next": "Next",
+  "@next": {
+    "description": "Next button"
+  },
+  
+  "sort": "Sort",
+  "@sort": {
+    "description": "Sort button/label"
+  },
+  
+  "filter": "Filter",
+  "@filter": {
+    "description": "Filter button/label"
+  },
+  
+  "sortBy": "Sort By",
+  "@sortBy": {
+    "description": "Sort by label"
+  },
+  
+  "date": "Date",
+  "@date": {
+    "description": "Date label"
+  },
+  
+  "amount": "Amount",
+  "@amount": {
+    "description": "Amount label"
+  },
+  
+  "type": "Type",
+  "@type": {
+    "description": "Type label"
+  },
+  
+  "ascending": "Ascending",
+  "@ascending": {
+    "description": "Ascending sort order"
+  },
+  
+  "descending": "Descending",
+  "@descending": {
+    "description": "Descending sort order"
+  },
+  
+  "apply": "Apply",
+  "@apply": {
+    "description": "Apply button"
+  },
+  
+  "reset": "Reset",
+  "@reset": {
+    "description": "Reset button"
+  },
+  
+  "filterTransactions": "Filter Transactions",
+  "@filterTransactions": {
+    "description": "Filter transactions title"
+  },
+  
+  "transactionType": "Transaction Type",
+  "@transactionType": {
+    "description": "Transaction type label"
+  },
+  
+  "buy": "Buy",
+  "@buy": {
+    "description": "Buy transaction type"
+  },
+  
+  "sell": "Sell",
+  "@sell": {
+    "description": "Sell transaction type"
+  },
+  
+  "all": "All",
+  "@all": {
+    "description": "All filter option"
+  },
+  
+  "dateRange": "Date Range",
+  "@dateRange": {
+    "description": "Date range label"
+  },
+  
+  "from": "From",
+  "@from": {
+    "description": "From label"
+  },
+  
+  "to": "To",
+  "@to": {
+    "description": "To label"
+  },
+  
+  "source": "Source",
+  "@source": {
+    "description": "Source label"
+  },
+  
+  "wallet": "Wallet",
+  "@wallet": {
+    "description": "Wallet label"
+  },
+  
+  "exchange": "Exchange",
+  "@exchange": {
+    "description": "Exchange label"
+  },
+  
+  "manual": "Manual",
+  "@manual": {
+    "description": "Manual entry label"
+  },
+  
+  "addTransaction": "Add Transaction",
+  "@addTransaction": {
+    "description": "Add transaction title"
+  },
+  
+  "editTransaction": "Edit Transaction",
+  "@editTransaction": {
+    "description": "Edit transaction title"
+  },
+  
+  "bitcoinAmount": "Bitcoin Amount",
+  "@bitcoinAmount": {
+    "description": "Bitcoin amount label"
+  },
+  
+  "fiatAmount": "Fiat Amount",
+  "@fiatAmount": {
+    "description": "Fiat amount label"
+  },
+  
+  "fiatCurrency": "Fiat Currency",
+  "@fiatCurrency": {
+    "description": "Fiat currency label"
+  },
+  
+  "sourceType": "Source Type",
+  "@sourceType": {
+    "description": "Source type label"
+  },
+  
+  "walletName": "Wallet Name",
+  "@walletName": {
+    "description": "Wallet name label"
+  },
+  
+  "walletAddress": "Wallet Address",
+  "@walletAddress": {
+    "description": "Wallet address label"
+  },
+  
+  "exchangeName": "Exchange Name",
+  "@exchangeName": {
+    "description": "Exchange name label"
+  },
+  
+  "save": "Save",
+  "@save": {
+    "description": "Save button"
+  },
+  
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete button"
+  },
+  
+  "transactionAdded": "Transaction added successfully",
+  "@transactionAdded": {
+    "description": "Transaction added notification"
+  },
+  
+  "transactionUpdated": "Transaction updated successfully",
+  "@transactionUpdated": {
+    "description": "Transaction updated notification"
+  },
+  
+  "transactionDeleted": "Transaction deleted successfully",
+  "@transactionDeleted": {
+    "description": "Transaction deleted notification"
+  },
+  
+  "pleaseSelectTransactionType": "Please select a transaction type",
+  "@pleaseSelectTransactionType": {
+    "description": "Validation for transaction type"
+  },
+  
+  "pleaseEnterBitcoinAmount": "Please enter Bitcoin amount",
+  "@pleaseEnterBitcoinAmount": {
+    "description": "Validation for Bitcoin amount"
+  },
+  
+  "pleaseEnterFiatAmount": "Please enter fiat amount",
+  "@pleaseEnterFiatAmount": {
+    "description": "Validation for fiat amount"
+  },
+  
+  "pleaseSelectSourceType": "Please select source type",
+  "@pleaseSelectSourceType": {
+    "description": "Validation for source type"
+  },
+  
+  "total": "Total",
+  "@total": {
+    "description": "Total label"
+  },
+  
+  "details": "Details",
+  "@details": {
+    "description": "Details label"
+  },
+  
+  "transactionDetails": "Transaction Details",
+  "@transactionDetails": {
+    "description": "Transaction details title"
+  },
+  
+  "timestamp": "Timestamp",
+  "@timestamp": {
+    "description": "Timestamp label"
+  },
+  
+  "confirmDelete": "Confirm Delete",
+  "@confirmDelete": {
+    "description": "Confirm delete title"
+  },
+  
+  "areYouSureDeleteTransaction": "Are you sure you want to delete this transaction?",
+  "@areYouSureDeleteTransaction": {
+    "description": "Confirm transaction deletion"
+  },
+  
+  "metrics": "Metrics",
+  "@metrics": {
+    "description": "Metrics label"
+  },
+  
+  "overview": "Overview",
+  "@overview": {
+    "description": "Overview label"
+  },
+  
+  "totalValue": "Total Value",
+  "@totalValue": {
+    "description": "Total value label"
+  },
+  
+  "return": "Return",
+  "@return": {
+    "description": "Return label"
+  },
+  
+  "roi": "ROI",
+  "@roi": {
+    "description": "Return on investment label"
+  },
+  
+  "noWalletsConnected": "No wallets connected yet.",
+  "@noWalletsConnected": {
+    "description": "No wallets connected message"
+  },
+  
+  "connectFirstWallet": "Connect your first wallet to get started!",
+  "@connectFirstWallet": {
+    "description": "Connect first wallet prompt"
+  },
+  
+  "noExchangesConnected": "No exchanges connected yet.",
+  "@noExchangesConnected": {
+    "description": "No exchanges connected message"
+  },
+  
+  "connectExchange": "Connect Exchange",
+  "@connectExchange": {
+    "description": "Connect exchange button"
+  },
+  
+  "connectWallet": "Connect Wallet",
+  "@connectWallet": {
+    "description": "Connect wallet button"
+  },
+  
+  "enterWalletAddress": "Enter wallet address",
+  "@enterWalletAddress": {
+    "description": "Enter wallet address hint"
+  },
+  
+  "enterWalletName": "Enter wallet name",
+  "@enterWalletName": {
+    "description": "Enter wallet name hint"
+  },
+  
+  "connect": "Connect",
+  "@connect": {
+    "description": "Connect button"
+  },
+  
+  "back": "Back",
+  "@back": {
+    "description": "Back button"
+  },
+  
+  "finish": "Finish",
+  "@finish": {
+    "description": "Finish button"
+  },
+  
+  "step": "Step {current} of {total}",
+  "@step": {
+    "description": "Step indicator",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  
+  "selectExchange": "Select Exchange",
+  "@selectExchange": {
+    "description": "Select exchange label"
+  },
+  
+  "enterApiKey": "Enter API Key",
+  "@enterApiKey": {
+    "description": "Enter API key label"
+  },
+  
+  "enterApiSecret": "Enter API Secret",
+  "@enterApiSecret": {
+    "description": "Enter API secret label"
+  },
+  
+  "apiKey": "API Key",
+  "@apiKey": {
+    "description": "API key label"
+  },
+  
+  "apiSecret": "API Secret",
+  "@apiSecret": {
+    "description": "API secret label"
+  },
+  
+  "verifying": "Verifying...",
+  "@verifying": {
+    "description": "Verifying status"
+  },
+  
+  "verified": "Verified",
+  "@verified": {
+    "description": "Verified status"
+  },
+  
+  "connectionFailed": "Connection failed",
+  "@connectionFailed": {
+    "description": "Connection failed message"
+  },
+  
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button"
+  },
+  
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Loading message"
+  },
+  
+  "noData": "No data available",
+  "@noData": {
+    "description": "No data message"
+  },
+  
+  "refresh": "Refresh",
+  "@refresh": {
+    "description": "Refresh button"
+  },
+  
+  "search": "Search",
+  "@search": {
+    "description": "Search label"
+  },
+  
+  "searchLanguages": "Search languages",
+  "@searchLanguages": {
+    "description": "Search languages hint"
+  },
+  
+  "noLanguagesFound": "No languages found",
+  "@noLanguagesFound": {
+    "description": "No languages found message"
   }
 }
