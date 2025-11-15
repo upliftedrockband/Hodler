@@ -201,5 +201,6 @@
   "howMuchFiat": "چقدر فیات؟",
   "walletNameOptional": "نام کیف پول (اختیاری)",
   "connectedWalletOptional": "کیف پول متصل (اختیاری)",
-  "sortTransactions": "مرتب‌سازی تراکنش‌ها"
+  "sortTransactions": "مرتب‌سازی تراکنش‌ها",
+  "pleaseEnterValidNumber": "لطفاً یک عدد معتبر وارد کنید"
 }

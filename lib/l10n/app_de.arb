@@ -201,5 +201,6 @@
   "howMuchFiat": "Wie viel Fiat?",
   "walletNameOptional": "Wallet-Name (Optional)",
   "connectedWalletOptional": "Verbundenes Wallet (Optional)",
-  "sortTransactions": "Transaktionen sortieren"
+  "sortTransactions": "Transaktionen sortieren",
+  "pleaseEnterValidNumber": "Bitte geben Sie eine gültige Zahl ein"
 }

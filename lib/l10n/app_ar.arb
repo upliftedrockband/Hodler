@@ -201,5 +201,6 @@
   "howMuchFiat": "كم نقد؟",
   "walletNameOptional": "اسم المحفظة (اختياري)",
   "connectedWalletOptional": "المحفظة المتصلة (اختياري)",
-  "sortTransactions": "ترتيب المعاملات"
+  "sortTransactions": "ترتيب المعاملات",
+  "pleaseEnterValidNumber": "الرجاء إدخال رقم صالح"
 }

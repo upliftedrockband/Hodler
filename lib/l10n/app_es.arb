@@ -201,5 +201,6 @@
   "howMuchFiat": "¿Cuánto fiat?",
   "walletNameOptional": "Nombre de Billetera (Opcional)",
   "connectedWalletOptional": "Billetera Conectada (Opcional)",
-  "sortTransactions": "Ordenar Transacciones"
+  "sortTransactions": "Ordenar Transacciones",
+  "pleaseEnterValidNumber": "Por favor ingrese un número válido"
 }

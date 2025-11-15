@@ -1020,5 +1020,10 @@
   "sortTransactions": "Sort Transactions",
   "@sortTransactions": {
     "description": "Sort transactions title"
+  },
+  
+  "pleaseEnterValidNumber": "Please enter a valid number",
+  "@pleaseEnterValidNumber": {
+    "description": "Number validation message"
   }
 }
