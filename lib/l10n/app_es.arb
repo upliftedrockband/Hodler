@@ -152,7 +152,10 @@
   "metrics": "Métricas",
   "overview": "Resumen",
   "totalValue": "Valor Total",
-  "return": "Retorno",
+  "return_label": "Retorno",
+  "@return_label": {
+    "description": "Return label"
+  },
   "roi": "ROI",
   "noWalletsConnected": "Aún no hay billeteras conectadas.",
   "connectFirstWallet": "¡Conecta tu primera billetera para comenzar!",

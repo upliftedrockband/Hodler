@@ -152,7 +152,10 @@
   "metrics": "المقاييس",
   "overview": "نظرة عامة",
   "totalValue": "القيمة الإجمالية",
-  "return": "العائد",
+  "return_label": "العائد",
+  "@return_label": {
+    "description": "Return label"
+  },
   "roi": "عائد الاستثمار",
   "noWalletsConnected": "لا توجد محافظ متصلة بعد.",
   "connectFirstWallet": "قم بتوصيل محفظتك الأولى للبدء!",

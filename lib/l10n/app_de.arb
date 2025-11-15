@@ -152,7 +152,10 @@
   "metrics": "Metriken",
   "overview": "Übersicht",
   "totalValue": "Gesamtwert",
-  "return": "Rendite",
+  "returnLabel": "Rendite",
+  "@returnLabel": {
+    "description": "Return label"
+  },
   "roi": "ROI",
   "noWalletsConnected": "Noch keine Wallets verbunden.",
   "connectFirstWallet": "Verbinden Sie Ihr erstes Wallet, um zu beginnen!",

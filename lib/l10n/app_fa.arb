@@ -152,7 +152,10 @@
   "metrics": "معیارها",
   "overview": "نمای کلی",
   "totalValue": "ارزش کل",
-  "return": "بازده",
+  "return_label": "بازده",
+  "@return_label": {
+      "description": "Return label"
+    },
   "roi": "بازده سرمایه",
   "noWalletsConnected": "هنوز کیف پولی متصل نشده است.",
   "connectFirstWallet": "اولین کیف پول خود را برای شروع متصل کنید!",

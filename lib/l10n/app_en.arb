@@ -773,8 +773,8 @@
     "description": "Total value label"
   },
   
-  "return": "Return",
-  "@return": {
+  "returnLabel": "Return",
+  "@returnLabel": {
     "description": "Return label"
   },
   
