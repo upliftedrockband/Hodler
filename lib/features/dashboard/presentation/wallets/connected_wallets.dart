@@ -47,7 +47,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
               children: [
                 sectionHeader,
                 Gaps.gap16,
-                Text(state.message, const TextStyle(color: Colors.red)),
+                Text(state.message, style: const TextStyle(color: Colors.red)),
                 Gaps.gap16,
                 _buildConnectWalletButton(context),
                 Gaps.gap16,

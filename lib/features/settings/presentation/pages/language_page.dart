@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import '../../../core/application/locale_bloc.dart';
-import '../../../core/application/locale_event.dart';
+import 'package:identity_demo/core/models/supported_locale.dart';
+import 'package:identity_demo/core/application/locale_bloc.dart';
+import 'package:identity_demo/core/application/locale_event.dart';
+import 'package:identity_demo/core/application/locale_state.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
@@ -17,44 +19,40 @@ class LanguagePage extends StatefulWidget {
 }
 
 class _LanguagePageState extends State<LanguagePage> {
-  String _selectedLanguage = 'en';
+  String _selectedLanguage = SupportedLocale.defaultLocale.code;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
-  final List<Map<String, String>> _languages = [
-    {'code': 'en', 'name': 'English', 'nativeName': 'English', 'flag': '🇬🇧'},
-    {'code': 'de', 'name': 'German', 'nativeName': 'Deutsch', 'flag': '🇩🇪'},
-    {'code': 'es', 'name': 'Spanish', 'nativeName': 'Español', 'flag': '🇪🇸'},
-    {'code': 'fa', 'name': 'Persian', 'nativeName': 'فارسی', 'flag': '🇮🇷'},
-    {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية', 'flag': '🇪🇬'},
-  ];
-
-  List<Map<String, String>> get _filteredLanguages {
+  List<SupportedLocale> get _filteredLanguages {
     if (_searchQuery.isEmpty) {
-      return _languages;
+      return SupportedLocale.values;
     }
-    return _languages.where((language) {
-      final name = language['name']!.toLowerCase();
-      final nativeName = language['nativeName']!.toLowerCase();
+    return SupportedLocale.values.where((locale) {
+      final name = locale.name.toLowerCase();
+      final nativeName = locale.nativeName.toLowerCase();
       final query = _searchQuery.toLowerCase();
       return name.contains(query) || nativeName.contains(query);
     }).toList();
   }
 
   @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    // Load current locale after the first frame to avoid context issues
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final localeBloc = context.read<LocaleBloc>();
+      if (localeBloc.state is LocaleLoaded) {
+        setState(() {
+          _selectedLanguage = (localeBloc.state as LocaleLoaded).locale.languageCode;
+        });
+      }
+    });
   }
 
   @override
-  void initState() {
-    super.initState();
-    // Get current locale from bloc
-    final localeBloc = context.read<LocaleBloc>();
-    if (localeBloc.state is LocaleLoaded) {
-      _selectedLanguage = (localeBloc.state as LocaleLoaded).locale.languageCode;
-    }
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -81,7 +79,7 @@ class _LanguagePageState extends State<LanguagePage> {
               Navigator.pop(context);
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${l10n.error.replaceAll('{message}', state.message)}')),
+                SnackBar(content: Text(l10n.error.replaceFirst('{message}', state.message))),
               );
             }
           },
@@ -160,16 +158,16 @@ class _LanguagePageState extends State<LanguagePage> {
                         itemBuilder: (context, index) {
                           final language = _filteredLanguages[index];
                           final isSelected =
-                              _selectedLanguage == language['code'];
+                              _selectedLanguage == language.code;
 
                           return InkWell(
                             onTap: () {
                               setState(() {
-                                _selectedLanguage = language['code']!;
+                                _selectedLanguage = language.code;
                               });
                               context.read<SettingsBloc>().add(
                                     ChangeLanguage(
-                                        languageCode: language['code']!),
+                                        languageCode: language.code),
                                   );
                             },
                             borderRadius:
@@ -190,7 +188,7 @@ class _LanguagePageState extends State<LanguagePage> {
                               child: Row(
                                 children: [
                                   Text(
-                                    language['flag']!,
+                                    language.flag,
                                     style: const TextStyle(fontSize: 32),
                                   ),
                                   Gaps.gapW16,
@@ -200,7 +198,7 @@ class _LanguagePageState extends State<LanguagePage> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          language['name']!,
+                                          language.name,
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleMedium
@@ -210,7 +208,7 @@ class _LanguagePageState extends State<LanguagePage> {
                                         ),
                                         Gaps.gap4,
                                         Text(
-                                          language['nativeName']!,
+                                          language.nativeName,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall

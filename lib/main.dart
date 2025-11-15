@@ -7,6 +7,7 @@ import 'package:identity_demo/features/transactions/application/transaction_bloc
 import 'core/application/locale_bloc.dart';
 import 'core/application/locale_event.dart';
 import 'core/application/locale_state.dart';
+import 'core/models/supported_locale.dart';
 import 'core/utils/dependency_injection.dart';
 import 'core/utils/theme.dart';
 import 'core/widgets/app_wrapper.dart';
@@ -46,10 +47,9 @@ class HodlerApp extends StatelessWidget {
       ],
       child: BlocBuilder<LocaleBloc, LocaleState>(
         builder: (context, localeState) {
-          Locale currentLocale = const Locale('en');
-          if (localeState is LocaleLoaded) {
-            currentLocale = localeState.locale;
-          }
+          final currentLocale = localeState is LocaleLoaded
+              ? localeState.locale
+              : SupportedLocale.defaultLocale.locale;
 
           return MaterialApp(
             home: AppWrapper(),
@@ -65,13 +65,7 @@ class HodlerApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [
-              Locale('en'), // English
-              Locale('de'), // German
-              Locale('es'), // Spanish
-              Locale('fa'), // Persian
-              Locale('ar'), // Arabic
-            ],
+            supportedLocales: SupportedLocale.supportedLocales,
           );
         },
       ),

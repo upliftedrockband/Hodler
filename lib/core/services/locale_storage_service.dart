@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/supported_locale.dart';
 
 /// Service for persisting locale/language selection across platforms.
 /// - On mobile: Uses FlutterSecureStorage (Keychain on iOS, KeyStore on Android)
@@ -9,9 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Note: Language preference is not sensitive data, so using localStorage on web is acceptable.
 abstract class LocaleStorageService {
-  Future<String?> getLanguageCode();
-  Future<void> setLanguageCode(String languageCode);
-  Future<void> clearLanguageCode();
+  Future<SupportedLocale?> getLocale();
+  Future<void> setLocale(SupportedLocale locale);
+  Future<void> clearLocale();
 }
 
 class LocaleStorageServiceImpl implements LocaleStorageService {
@@ -36,14 +37,23 @@ class LocaleStorageServiceImpl implements LocaleStorageService {
   }
 
   @override
-  Future<String?> getLanguageCode() async {
+  Future<SupportedLocale?> getLocale() async {
     try {
+      String? languageCode;
       if (_isWeb) {
         await _initSharedPreferences();
-        return _sharedPreferences?.getString(_languageKey);
+        languageCode = _sharedPreferences?.getString(_languageKey);
       } else {
-        return await _secureStorage?.read(key: _languageKey);
+        if (_secureStorage == null) {
+          throw Exception('Secure storage not initialized');
+        }
+        languageCode = await _secureStorage!.read(key: _languageKey);
       }
+      
+      if (languageCode != null && languageCode.isNotEmpty) {
+        return SupportedLocale.fromCode(languageCode);
+      }
+      return null;
     } catch (e) {
       // Return null on error, will use default locale
       return null;
@@ -51,30 +61,44 @@ class LocaleStorageServiceImpl implements LocaleStorageService {
   }
 
   @override
-  Future<void> setLanguageCode(String languageCode) async {
+  Future<void> setLocale(SupportedLocale locale) async {
     try {
       if (_isWeb) {
         await _initSharedPreferences();
-        await _sharedPreferences?.setString(_languageKey, languageCode);
+        if (_sharedPreferences == null) {
+          throw Exception('SharedPreferences not initialized');
+        }
+        await _sharedPreferences!.setString(_languageKey, locale.code);
       } else {
-        await _secureStorage?.write(key: _languageKey, value: languageCode);
+        if (_secureStorage == null) {
+          throw Exception('Secure storage not initialized');
+        }
+        await _secureStorage!.write(key: _languageKey, value: locale.code);
       }
     } catch (e) {
-      // Silently fail, language will not persist
+      // Rethrow to allow error handling in bloc
+      rethrow;
     }
   }
 
   @override
-  Future<void> clearLanguageCode() async {
+  Future<void> clearLocale() async {
     try {
       if (_isWeb) {
         await _initSharedPreferences();
-        await _sharedPreferences?.remove(_languageKey);
+        if (_sharedPreferences == null) {
+          throw Exception('SharedPreferences not initialized');
+        }
+        await _sharedPreferences!.remove(_languageKey);
       } else {
-        await _secureStorage?.delete(key: _languageKey);
+        if (_secureStorage == null) {
+          throw Exception('Secure storage not initialized');
+        }
+        await _secureStorage!.delete(key: _languageKey);
       }
     } catch (e) {
-      // Silently fail
+      // Rethrow to allow error handling in bloc
+      rethrow;
     }
   }
 }
