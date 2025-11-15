@@ -396,5 +396,15 @@
   "system": "System",
   "@system": {
     "description": "System theme option"
+  },
+  
+  "noTransactionsTitle": "No Transactions",
+  "@noTransactionsTitle": {
+    "description": "Empty transactions title"
+  },
+  
+  "noTransactionsDescription": "You still didn't add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!",
+  "@noTransactionsDescription": {
+    "description": "Empty transactions description"
   }
 }

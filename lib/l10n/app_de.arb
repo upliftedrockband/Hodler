@@ -77,5 +77,7 @@
   "twoFactorAuthComingSoon": "Zwei-Faktor-Authentifizierung - Demnächst verfügbar",
   "dark": "Dunkel",
   "light": "Hell",
-  "system": "System"
+  "system": "System",
+  "noTransactionsTitle": "Keine Transaktionen",
+  "noTransactionsDescription": "Sie haben noch keine Transaktionen hinzugefügt. Fügen Sie sie manuell über die Plus-Schaltfläche unten hinzu oder importieren Sie sie automatisch aus einer Krypto-Wallet oder einer Börse!"
 }
