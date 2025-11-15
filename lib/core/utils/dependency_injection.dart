@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../services/notification_service.dart';
+import '../services/locale_storage_service.dart';
 import '../../environment.dart';
 import '../application/locale_bloc.dart';
 
@@ -99,7 +100,8 @@ void registerSettingsServices() {
 }
 
 void registerLocaleServices() {
-  getIt.registerSingleton<LocaleBloc>(LocaleBloc());
+  getIt.registerSingleton<LocaleStorageService>(LocaleStorageServiceImpl());
+  getIt.registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));
 }
 
 void registerAuthServices() {
