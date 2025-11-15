@@ -919,5 +919,81 @@
   "noLanguagesFound": "No languages found",
   "@noLanguagesFound": {
     "description": "No languages found message"
+  },
+  
+  "fiatAmountRange": "Fiat Amount Range",
+  "@fiatAmountRange": {
+    "description": "Fiat amount range filter label"
+  },
+  
+  "bitcoinAmountRange": "Bitcoin Amount Range",
+  "@bitcoinAmountRange": {
+    "description": "Bitcoin amount range filter label"
+  },
+  
+  "filterWithCount": "Filter ({count})",
+  "@filterWithCount": {
+    "description": "Filter button with active filter count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  
+  "netFiatSpent": "Net Fiat Spent",
+  "@netFiatSpent": {
+    "description": "Net fiat spent label"
+  },
+  
+  "noTransactionsMatchFilters": "No transactions match your filters",
+  "@noTransactionsMatchFilters": {
+    "description": "No transactions match filters message"
+  },
+  
+  "tryAdjustingFilters": "Try adjusting your filter criteria",
+  "@tryAdjustingFilters": {
+    "description": "Try adjusting filters suggestion"
+  },
+  
+  "transactionSource": "Transaction Source",
+  "@transactionSource": {
+    "description": "Transaction source label"
+  },
+  
+  "dateTime": "Date & Time",
+  "@dateTime": {
+    "description": "Date and time label"
+  },
+  
+  "whenDidYouBuySell": "When did you buy/sell?",
+  "@whenDidYouBuySell": {
+    "description": "Date validation message"
+  },
+  
+  "howMuchBitcoin": "How much bitcoin?",
+  "@howMuchBitcoin": {
+    "description": "Bitcoin amount validation"
+  },
+  
+  "howMuchFiat": "How much fiat?",
+  "@howMuchFiat": {
+    "description": "Fiat amount validation"
+  },
+  
+  "walletNameOptional": "Wallet Name (Optional)",
+  "@walletNameOptional": {
+    "description": "Wallet name optional field"
+  },
+  
+  "connectedWalletOptional": "Connected Wallet (Optional)",
+  "@connectedWalletOptional": {
+    "description": "Connected wallet optional field"
+  },
+  
+  "sortTransactions": "Sort Transactions",
+  "@sortTransactions": {
+    "description": "Sort transactions title"
   }
 }

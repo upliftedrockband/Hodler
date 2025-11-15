@@ -182,5 +182,19 @@
   "refresh": "تحديث",
   "search": "بحث",
   "searchLanguages": "البحث عن اللغات",
-  "noLanguagesFound": "لم يتم العثور على لغات"
+  "noLanguagesFound": "لم يتم العثور على لغات",
+  "fiatAmountRange": "نطاق المبلغ النقدي",
+  "bitcoinAmountRange": "نطاق مبلغ البيتكوين",
+  "filterWithCount": "تصفية ({count})",
+  "netFiatSpent": "صافي النقد المنفق",
+  "noTransactionsMatchFilters": "لا توجد معاملات تطابق المرشحات الخاصة بك",
+  "tryAdjustingFilters": "حاول ضبط معايير التصفية",
+  "transactionSource": "مصدر المعاملة",
+  "dateTime": "التاريخ والوقت",
+  "whenDidYouBuySell": "متى اشتريت/بعت؟",
+  "howMuchBitcoin": "كم بيتكوين؟",
+  "howMuchFiat": "كم نقد؟",
+  "walletNameOptional": "اسم المحفظة (اختياري)",
+  "connectedWalletOptional": "المحفظة المتصلة (اختياري)",
+  "sortTransactions": "ترتيب المعاملات"
 }

@@ -182,5 +182,19 @@
   "refresh": "Actualizar",
   "search": "Buscar",
   "searchLanguages": "Buscar idiomas",
-  "noLanguagesFound": "No se encontraron idiomas"
+  "noLanguagesFound": "No se encontraron idiomas",
+  "fiatAmountRange": "Rango de Monto Fiat",
+  "bitcoinAmountRange": "Rango de Monto Bitcoin",
+  "filterWithCount": "Filtrar ({count})",
+  "netFiatSpent": "Fiat Neto Gastado",
+  "noTransactionsMatchFilters": "Ninguna transacción coincide con sus filtros",
+  "tryAdjustingFilters": "Intente ajustar sus criterios de filtro",
+  "transactionSource": "Fuente de Transacción",
+  "dateTime": "Fecha y Hora",
+  "whenDidYouBuySell": "¿Cuándo compraste/vendiste?",
+  "howMuchBitcoin": "¿Cuánto bitcoin?",
+  "howMuchFiat": "¿Cuánto fiat?",
+  "walletNameOptional": "Nombre de Billetera (Opcional)",
+  "connectedWalletOptional": "Billetera Conectada (Opcional)",
+  "sortTransactions": "Ordenar Transacciones"
 }

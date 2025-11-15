@@ -182,5 +182,19 @@
   "refresh": "بروزرسانی",
   "search": "جستجو",
   "searchLanguages": "جستجوی زبان‌ها",
-  "noLanguagesFound": "زبانی یافت نشد"
+  "noLanguagesFound": "زبانی یافت نشد",
+  "fiatAmountRange": "محدوده مبلغ فیات",
+  "bitcoinAmountRange": "محدوده مبلغ بیتکوین",
+  "filterWithCount": "فیلتر ({count})",
+  "netFiatSpent": "خالص فیات خرج شده",
+  "noTransactionsMatchFilters": "هیچ تراکنشی با فیلترهای شما مطابقت ندارد",
+  "tryAdjustingFilters": "تنظیمات فیلتر خود را تغییر دهید",
+  "transactionSource": "منبع تراکنش",
+  "dateTime": "تاریخ و زمان",
+  "whenDidYouBuySell": "چه زمانی خریداری/فروختید?",
+  "howMuchBitcoin": "چقدر بیتکوین؟",
+  "howMuchFiat": "چقدر فیات؟",
+  "walletNameOptional": "نام کیف پول (اختیاری)",
+  "connectedWalletOptional": "کیف پول متصل (اختیاری)",
+  "sortTransactions": "مرتب‌سازی تراکنش‌ها"
 }
