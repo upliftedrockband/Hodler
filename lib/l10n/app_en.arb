@@ -406,5 +406,25 @@
   "noTransactionsDescription": "You still didn't add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!",
   "@noTransactionsDescription": {
     "description": "Empty transactions description"
+  },
+  
+  "connectedWallets": "Connected Wallets",
+  "@connectedWallets": {
+    "description": "Connected wallets section title"
+  },
+  
+  "connectedExchanges": "Connected Exchanges",
+  "@connectedExchanges": {
+    "description": "Connected exchanges section title"
+  },
+  
+  "connectExchangeToSync": "Connect an exchange to automatically sync your transactions!",
+  "@connectExchangeToSync": {
+    "description": "Message to connect exchange for auto sync"
+  },
+  
+  "exchangeConnectedSuccess": "Exchange connected successfully!",
+  "@exchangeConnectedSuccess": {
+    "description": "Exchange connected success message"
   }
 }

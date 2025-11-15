@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/services/formatting_service.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
@@ -25,14 +26,16 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return BlocBuilder<PortfolioBloc, PortfolioState>(
       buildWhen: (prev, curr) =>
           curr is WalletsLoading ||
           curr is WalletsLoaded ||
           curr is WalletsError,
       builder: (context, state) {
-        const sectionHeader = SectionHeader(
-          title: 'Connected Wallets',
+        final sectionHeader = SectionHeader(
+          title: l10n.connectedWallets,
           icon: Icons.wallet,
         );
 
@@ -44,7 +47,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
               children: [
                 sectionHeader,
                 Gaps.gap16,
-                Text(state.message, style: const TextStyle(color: Colors.red)),
+                Text(state.message, const TextStyle(color: Colors.red)),
                 Gaps.gap16,
                 _buildConnectWalletButton(context),
                 Gaps.gap16,
@@ -65,10 +68,10 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                     height: 120,
                   ),
                   Gaps.gap16,
-                  const Text('No wallets connected yet.',
-                      style: TextStyle(fontSize: 18)),
+                  Text(l10n.noWalletsConnected,
+                      style: const TextStyle(fontSize: 18)),
                   Gaps.gap8,
-                  const Text('Connect your first wallet to get started!'),
+                  Text(l10n.connectFirstWallet),
                   Gaps.gap16,
                   _buildConnectWalletButton(context),
                   Gaps.gap16,

@@ -79,5 +79,9 @@
   "light": "Hell",
   "system": "System",
   "noTransactionsTitle": "Keine Transaktionen",
-  "noTransactionsDescription": "Sie haben noch keine Transaktionen hinzugefügt. Fügen Sie sie manuell über die Plus-Schaltfläche unten hinzu oder importieren Sie sie automatisch aus einer Krypto-Wallet oder einer Börse!"
+  "noTransactionsDescription": "Sie haben noch keine Transaktionen hinzugefügt. Fügen Sie sie manuell über die Plus-Schaltfläche unten hinzu oder importieren Sie sie automatisch aus einer Krypto-Wallet oder einer Börse!",
+  "connectedWallets": "Verbundene Wallets",
+  "connectedExchanges": "Verbundene Börsen",
+  "connectExchangeToSync": "Verbinden Sie eine Börse, um Ihre Transaktionen automatisch zu synchronisieren!",
+  "exchangeConnectedSuccess": "Börse erfolgreich verbunden!"
 }

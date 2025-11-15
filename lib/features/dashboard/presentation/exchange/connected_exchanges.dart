@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/services/notification_service.dart';
 import 'package:identity_demo/core/utils/dependency_injection.dart';
@@ -24,22 +25,24 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     final emptyExchangesView = ResponsiveMaxWidth(
       child: Column(
         children: [
-          const SectionHeader(
-              title: 'Connected Exchanges', icon: Icons.swap_horiz),
+          SectionHeader(
+              title: l10n.connectedExchanges, icon: Icons.swap_horiz),
           Gaps.gap16,
           Icon(Icons.account_balance,
               size: 80, color: Theme.of(context).colorScheme.tertiary),
           Gaps.gap16,
-          const Text('No exchanges connected yet.',
-              style: TextStyle(fontSize: 18)),
+          Text(l10n.noExchangesConnected,
+              style: const TextStyle(fontSize: 18)),
           Gaps.gap8,
-          const Text(
-            'Connect an exchange to automatically sync your transactions!',
+          Text(
+            l10n.connectExchangeToSync,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+            style: const TextStyle(fontSize: 14, color: Colors.grey),
           ),
           Gaps.gap16,
           _buildConnectExchangeButton(context),
@@ -53,7 +56,7 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
           notificationService.error(context, state.message);
         } else if (state is ExchangeConnected) {
           notificationService.success(
-              context, 'Exchange connected successfully!');
+              context, l10n.exchangeConnectedSuccess);
           Navigator.of(context).popUntil((route) => route.isFirst);
         }
       },

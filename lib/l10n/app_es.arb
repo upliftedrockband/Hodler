@@ -79,5 +79,9 @@
   "light": "Claro",
   "system": "Sistema",
   "noTransactionsTitle": "Sin transacciones",
-  "noTransactionsDescription": "Aún no has agregado ninguna transacción. ¡Comienza agregándolas manualmente con el botón más de abajo o impórtalas automáticamente desde una billetera de criptomonedas o un exchange!"
+  "noTransactionsDescription": "Aún no has agregado ninguna transacción. ¡Comienza agregándolas manualmente con el botón más de abajo o impórtalas automáticamente desde una billetera de criptomonedas o un exchange!",
+  "connectedWallets": "Billeteras conectadas",
+  "connectedExchanges": "Exchanges conectados",
+  "connectExchangeToSync": "¡Conecta un exchange para sincronizar automáticamente tus transacciones!",
+  "exchangeConnectedSuccess": "¡Exchange conectado exitosamente!"
 }
