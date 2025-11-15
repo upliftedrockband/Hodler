@@ -16,7 +16,6 @@ public class UserMapping : IRegister
             .ForType<UserSettings, Entities.UserSettings>()
             .Map(dest => dest.UserSettingsId, src => src.UserSettingsId)
             .Map(dest => dest.UserId, src => src.UserId)
-            .Map(dest => dest.Currency, src => src.DisplayCurrency.Id)
             .Map(dest => dest.Theme, src => src.Theme);
 
         config
@@ -24,7 +23,6 @@ public class UserMapping : IRegister
             .MapWith(x => new UserSettings(
                 x.UserSettingsId,
                 new UserId(Guid.Parse(x.UserId)),
-                FiatCurrency.GetById(x.Currency),
                 x.Theme.ToEnum<AppTheme>()
             ));
 
@@ -38,7 +36,6 @@ public class UserMapping : IRegister
                         : new UserSettings(
                             x.UserSettings.UserSettingsId,
                             new UserId(Guid.Parse(x.UserSettings.UserId)),
-                            FiatCurrency.GetById(x.UserSettings.Currency),
                             x.UserSettings.Theme.ToEnum<AppTheme>()
                         )
                     ,
