@@ -8,6 +8,9 @@ import 'package:identity_demo/core/widgets/settings_section_header.dart';
 import 'package:identity_demo/core/widgets/settings_switch_item.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
+import '../../../core/application/locale_bloc.dart';
+import '../../../core/application/locale_state.dart';
+import '../../../core/models/supported_locale.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
 import 'pages/appearance_page.dart';
@@ -231,16 +234,28 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
-            SettingsListItem(
-              icon: Icons.language,
-              title: l10n.language,
-              trailingValue: 'English',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const LanguagePage(),
-                  ),
+            BlocBuilder<LocaleBloc, LocaleState>(
+              builder: (context, state) {
+                String languageName = 'English';
+                if (state is LocaleLoaded) {
+                  final supportedLocale = SupportedLocale.fromLocale(state.locale);
+                  if (supportedLocale != null) {
+                    languageName = supportedLocale.nativeName;
+                  }
+                }
+                
+                return SettingsListItem(
+                  icon: Icons.language,
+                  title: l10n.language,
+                  trailingValue: languageName,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LanguagePage(),
+                      ),
+                    );
+                  },
                 );
               },
             ),

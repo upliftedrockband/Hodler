@@ -83,5 +83,7 @@
   "connectedWallets": "Billeteras conectadas",
   "connectedExchanges": "Exchanges conectados",
   "connectExchangeToSync": "¡Conecta un exchange para sincronizar automáticamente tus transacciones!",
-  "exchangeConnectedSuccess": "¡Exchange conectado exitosamente!"
+  "exchangeConnectedSuccess": "¡Exchange conectado exitosamente!",
+  "dashboard": "Panel",
+  "account": "Cuenta"
 }

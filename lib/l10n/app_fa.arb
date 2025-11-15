@@ -83,5 +83,7 @@
   "connectedWallets": "کیف پول‌های متصل",
   "connectedExchanges": "صرافی‌های متصل",
   "connectExchangeToSync": "یک صرافی را وصل کنید تا تراکنش‌های خود را به طور خودکار همگام‌سازی کنید!",
-  "exchangeConnectedSuccess": "صرافی با موفقیت متصل شد!"
+  "exchangeConnectedSuccess": "صرافی با موفقیت متصل شد!",
+  "dashboard": "داشبورد",
+  "account": "حساب کاربری"
 }

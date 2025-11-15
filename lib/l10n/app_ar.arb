@@ -83,5 +83,7 @@
   "connectedWallets": "المحافظ المتصلة",
   "connectedExchanges": "البورصات المتصلة",
   "connectExchangeToSync": "قم بتوصيل بورصة لمزامنة معاملاتك تلقائيًا!",
-  "exchangeConnectedSuccess": "تم توصيل البورصة بنجاح!"
+  "exchangeConnectedSuccess": "تم توصيل البورصة بنجاح!",
+  "dashboard": "لوحة التحكم",
+  "account": "الحساب"
 }

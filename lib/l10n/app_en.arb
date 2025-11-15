@@ -426,5 +426,15 @@
   "exchangeConnectedSuccess": "Exchange connected successfully!",
   "@exchangeConnectedSuccess": {
     "description": "Exchange connected success message"
+  },
+  
+  "dashboard": "Dashboard",
+  "@dashboard": {
+    "description": "Dashboard navigation label"
+  },
+  
+  "account": "Account",
+  "@account": {
+    "description": "Account/Settings navigation label"
   }
 }

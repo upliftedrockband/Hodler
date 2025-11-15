@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/auth/application/auth_state.dart';
 import '../../features/auth/presentation/login.dart';
@@ -53,24 +54,26 @@ class _AppWrapperContentState extends State<_AppWrapperContent> {
   }
 
   Widget _buildBottomNavigationBar() {
+    final l10n = AppLocalizations.of(context)!;
+    
     return BottomNavigationBar(
       currentIndex: _selectedIndex,
       onTap: _onBottomNavigationBarItemTapped,
-      items: const <BottomNavigationBarItem>[
+      items: <BottomNavigationBarItem>[
         BottomNavigationBarItem(
-          icon: Icon(Icons.currency_exchange_outlined),
-          activeIcon: Icon(Icons.currency_exchange),
-          label: 'Transactions',
+          icon: const Icon(Icons.currency_exchange_outlined),
+          activeIcon: const Icon(Icons.currency_exchange),
+          label: l10n.transactions,
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.dashboard_outlined),
-          activeIcon: Icon(Icons.dashboard),
-          label: 'Dashboard',
+          icon: const Icon(Icons.dashboard_outlined),
+          activeIcon: const Icon(Icons.dashboard),
+          label: l10n.dashboard,
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.account_circle_outlined),
-          activeIcon: Icon(Icons.account_circle),
-          label: 'Account',
+          icon: const Icon(Icons.account_circle_outlined),
+          activeIcon: const Icon(Icons.account_circle),
+          label: l10n.account,
         ),
       ],
     );

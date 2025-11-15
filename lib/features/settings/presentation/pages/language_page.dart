@@ -79,7 +79,7 @@ class _LanguagePageState extends State<LanguagePage> {
               Navigator.pop(context);
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.error.replaceFirst('{message}', state.message))),
+                SnackBar(content: Text(l10n.error(state.message))),
               );
             }
           },
