@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:provider/provider.dart';
+import '../../../core/providers/locale_provider.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
@@ -20,19 +23,9 @@ class _LanguagePageState extends State<LanguagePage> {
 
   final List<Map<String, String>> _languages = [
     {'code': 'en', 'name': 'English', 'nativeName': 'English', 'flag': '🇬🇧'},
-    {'code': 'es', 'name': 'Spanish', 'nativeName': 'Español', 'flag': '🇪🇸'},
-    {'code': 'fr', 'name': 'French', 'nativeName': 'Français', 'flag': '🇫🇷'},
     {'code': 'de', 'name': 'German', 'nativeName': 'Deutsch', 'flag': '🇩🇪'},
-    {'code': 'it', 'name': 'Italian', 'nativeName': 'Italiano', 'flag': '🇮🇹'},
-    {
-      'code': 'pt',
-      'name': 'Portuguese',
-      'nativeName': 'Português',
-      'flag': '🇵🇹'
-    },
-    {'code': 'ja', 'name': 'Japanese', 'nativeName': '日本語', 'flag': '🇯🇵'},
-    {'code': 'ko', 'name': 'Korean', 'nativeName': '한국어', 'flag': '🇰🇷'},
-    {'code': 'zh', 'name': 'Chinese', 'nativeName': '中文', 'flag': '🇨🇳'},
+    {'code': 'es', 'name': 'Spanish', 'nativeName': 'Español', 'flag': '🇪🇸'},
+    {'code': 'fa', 'name': 'Persian', 'nativeName': 'فارسی', 'flag': '🇮🇷'},
     {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية', 'flag': '🇪🇬'},
   ];
 
@@ -55,23 +48,37 @@ class _LanguagePageState extends State<LanguagePage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Get current locale from provider
+    final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+    _selectedLanguage = localeProvider.locale.languageCode;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return BlocProvider(
       create: (context) => SettingsBloc(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Language'),
+          title: Text(l10n.language),
         ),
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is LanguageChanged) {
+              // Update locale provider
+              Provider.of<LocaleProvider>(context, listen: false)
+                  .setLocale(Locale(state.languageCode));
+              
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Language updated successfully')),
+                SnackBar(content: Text(l10n.languageUpdated)),
               );
               Navigator.pop(context);
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error: ${state.message}')),
+                SnackBar(content: Text('${l10n.error.replaceAll('{message}', state.message)}')),
               );
             }
           },
@@ -85,7 +92,7 @@ class _LanguagePageState extends State<LanguagePage> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search languages...',
+                    hintText: l10n.searchLanguages,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -131,7 +138,7 @@ class _LanguagePageState extends State<LanguagePage> {
                 child: _filteredLanguages.isEmpty
                     ? Center(
                         child: Text(
-                          'No languages found',
+                          l10n.noLanguagesFound,
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium

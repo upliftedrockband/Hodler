@@ -1,0 +1,400 @@
+{
+  "@@locale": "en",
+  
+  "appTitle": "Hodler",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  
+  "login": "Login",
+  "@login": {
+    "description": "Login button text"
+  },
+  
+  "email": "Email",
+  "@email": {
+    "description": "Email field label"
+  },
+  
+  "password": "Password",
+  "@password": {
+    "description": "Password field label"
+  },
+  
+  "emailHint": "example@mail.com",
+  "@emailHint": {
+    "description": "Email field hint text"
+  },
+  
+  "passwordHint": "********",
+  "@passwordHint": {
+    "description": "Password field hint text"
+  },
+  
+  "createNewAccount": "Create New Account",
+  "@createNewAccount": {
+    "description": "Create account button text"
+  },
+  
+  "validationErrorInvalid": "Ups, am afraid this is not enough..",
+  "@validationErrorInvalid": {
+    "description": "Form validation error message"
+  },
+  
+  "passwordValidation": "Password must be at least 6 characters long",
+  "@passwordValidation": {
+    "description": "Password validation message"
+  },
+  
+  "emailValidation": "Please enter a valid email",
+  "@emailValidation": {
+    "description": "Email validation message"
+  },
+  
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Loading message"
+  },
+  
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings page title"
+  },
+  
+  "personalInformation": "Personal Information",
+  "@personalInformation": {
+    "description": "Personal information section header"
+  },
+  
+  "profileDetails": "Profile Details",
+  "@profileDetails": {
+    "description": "Profile details menu item"
+  },
+  
+  "security": "Security",
+  "@security": {
+    "description": "Security section header"
+  },
+  
+  "changePassword": "Change Password",
+  "@changePassword": {
+    "description": "Change password menu item"
+  },
+  
+  "twoFactorAuth": "Two-Factor Authentication",
+  "@twoFactorAuth": {
+    "description": "Two-factor authentication menu item"
+  },
+  
+  "biometricLogin": "Biometric Login",
+  "@biometricLogin": {
+    "description": "Biometric login switch item"
+  },
+  
+  "appPreferences": "App Preferences",
+  "@appPreferences": {
+    "description": "App preferences section header"
+  },
+  
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "Appearance menu item"
+  },
+  
+  "language": "Language",
+  "@language": {
+    "description": "Language menu item"
+  },
+  
+  "displayCurrency": "Display Currency",
+  "@displayCurrency": {
+    "description": "Display currency menu item"
+  },
+  
+  "supportAndLegal": "Support & Legal",
+  "@supportAndLegal": {
+    "description": "Support and legal section header"
+  },
+  
+  "helpCenter": "Help Center",
+  "@helpCenter": {
+    "description": "Help center menu item"
+  },
+  
+  "privacyPolicy": "Privacy Policy",
+  "@privacyPolicy": {
+    "description": "Privacy policy menu item"
+  },
+  
+  "appVersion": "App Version",
+  "@appVersion": {
+    "description": "App version label"
+  },
+  
+  "logout": "Logout",
+  "@logout": {
+    "description": "Logout button text"
+  },
+  
+  "searchLanguages": "Search languages...",
+  "@searchLanguages": {
+    "description": "Language search field hint"
+  },
+  
+  "noLanguagesFound": "No languages found",
+  "@noLanguagesFound": {
+    "description": "No languages found message"
+  },
+  
+  "languageUpdated": "Language updated successfully",
+  "@languageUpdated": {
+    "description": "Language update success message"
+  },
+  
+  "currencyUpdated": "Currency updated successfully",
+  "@currencyUpdated": {
+    "description": "Currency update success message"
+  },
+  
+  "themeUpdated": "Theme updated successfully",
+  "@themeUpdated": {
+    "description": "Theme update success message"
+  },
+  
+  "profileUpdated": "Profile updated successfully",
+  "@profileUpdated": {
+    "description": "Profile update success message"
+  },
+  
+  "passwordChanged": "Password changed successfully",
+  "@passwordChanged": {
+    "description": "Password change success message"
+  },
+  
+  "error": "Error: {message}",
+  "@error": {
+    "description": "Error message",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Something went wrong"
+      }
+    }
+  },
+  
+  "portfolioValue": "Portfolio Value",
+  "@portfolioValue": {
+    "description": "Portfolio value label"
+  },
+  
+  "transactions": "Transactions",
+  "@transactions": {
+    "description": "Transactions tab label"
+  },
+  
+  "noTransactions": "No transactions",
+  "@noTransactions": {
+    "description": "No transactions message"
+  },
+  
+  "addTransaction": "Add Transaction",
+  "@addTransaction": {
+    "description": "Add transaction button"
+  },
+  
+  "updateTransaction": "Update Transaction",
+  "@updateTransaction": {
+    "description": "Update transaction button"
+  },
+  
+  "deleteTransaction": "Delete Transaction",
+  "@deleteTransaction": {
+    "description": "Delete transaction button"
+  },
+  
+  "confirmDeletion": "Confirm Deletion",
+  "@confirmDeletion": {
+    "description": "Confirm deletion dialog title"
+  },
+  
+  "deleteTransactionConfirm": "Are you sure you want to delete this transaction?",
+  "@deleteTransactionConfirm": {
+    "description": "Delete transaction confirmation message"
+  },
+  
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+  
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete button text"
+  },
+  
+  "save": "Save",
+  "@save": {
+    "description": "Save button text"
+  },
+  
+  "edit": "Edit",
+  "@edit": {
+    "description": "Edit button text"
+  },
+  
+  "next": "Next",
+  "@next": {
+    "description": "Next button text"
+  },
+  
+  "back": "Back",
+  "@back": {
+    "description": "Back button text"
+  },
+  
+  "connect": "Connect",
+  "@connect": {
+    "description": "Connect button text"
+  },
+  
+  "disconnect": "Disconnect",
+  "@disconnect": {
+    "description": "Disconnect button text"
+  },
+  
+  "transactionDetails": "Transaction Details",
+  "@transactionDetails": {
+    "description": "Transaction details title"
+  },
+  
+  "connectBitcoinWallet": "Connect Bitcoin Wallet",
+  "@connectBitcoinWallet": {
+    "description": "Connect Bitcoin wallet title"
+  },
+  
+  "syncFromBitcoinWallet": "Sync From Bitcoin Wallet",
+  "@syncFromBitcoinWallet": {
+    "description": "Sync from Bitcoin wallet button"
+  },
+  
+  "importFromExchange": "Import From Exchange",
+  "@importFromExchange": {
+    "description": "Import from exchange button"
+  },
+  
+  "noWalletsConnected": "No wallets connected yet.",
+  "@noWalletsConnected": {
+    "description": "No wallets connected message"
+  },
+  
+  "connectFirstWallet": "Connect your first wallet to get started!",
+  "@connectFirstWallet": {
+    "description": "Connect first wallet message"
+  },
+  
+  "noExchangesConnected": "No exchanges connected yet.",
+  "@noExchangesConnected": {
+    "description": "No exchanges connected message"
+  },
+  
+  "disconnectWallet": "Disconnect Wallet",
+  "@disconnectWallet": {
+    "description": "Disconnect wallet button"
+  },
+  
+  "disconnectExchange": "Disconnect Exchange",
+  "@disconnectExchange": {
+    "description": "Disconnect exchange button"
+  },
+  
+  "copied": "Copied!",
+  "@copied": {
+    "description": "Copied to clipboard message"
+  },
+  
+  "addressCopied": "Address copied!",
+  "@addressCopied": {
+    "description": "Address copied to clipboard message"
+  },
+  
+  "labelCopied": "{label} copied!",
+  "@labelCopied": {
+    "description": "Label copied to clipboard message",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bitcoin Address"
+      }
+    }
+  },
+  
+  "pleaseEnterAddressAndName": "Please enter both address and name",
+  "@pleaseEnterAddressAndName": {
+    "description": "Validation message for wallet form"
+  },
+  
+  "tapToChooseAvatar": "Tap to choose a wallet avatar",
+  "@tapToChooseAvatar": {
+    "description": "Avatar picker hint"
+  },
+  
+  "saveAvatar": "Save Avatar",
+  "@saveAvatar": {
+    "description": "Save avatar button"
+  },
+  
+  "bitcoinPriceCatalog": "Bitcoin Price Catalog",
+  "@bitcoinPriceCatalog": {
+    "description": "Bitcoin price catalog title"
+  },
+  
+  "waitingForPriceUpdates": "Waiting for price updates...",
+  "@waitingForPriceUpdates": {
+    "description": "Waiting for price updates message"
+  },
+  
+  "sort": "Sort",
+  "@sort": {
+    "description": "Sort button text"
+  },
+  
+  "remove": "Remove",
+  "@remove": {
+    "description": "Remove button text"
+  },
+  
+  "removeAllTransactions": "Remove all transactions from this source",
+  "@removeAllTransactions": {
+    "description": "Remove all transactions from source message"
+  },
+  
+  "helpCenterComingSoon": "Help Center Page - Coming Soon",
+  "@helpCenterComingSoon": {
+    "description": "Help center coming soon message"
+  },
+  
+  "privacyPolicyComingSoon": "Privacy Policy Page - Coming Soon",
+  "@privacyPolicyComingSoon": {
+    "description": "Privacy policy coming soon message"
+  },
+  
+  "twoFactorAuthComingSoon": "Two-Factor Authentication Page - Coming Soon",
+  "@twoFactorAuthComingSoon": {
+    "description": "Two-factor authentication coming soon message"
+  },
+  
+  "dark": "Dark",
+  "@dark": {
+    "description": "Dark theme option"
+  },
+  
+  "light": "Light",
+  "@light": {
+    "description": "Light theme option"
+  },
+  
+  "system": "System",
+  "@system": {
+    "description": "System theme option"
+  }
+}
