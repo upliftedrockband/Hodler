@@ -3,9 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
-import 'package:provider/provider.dart';
 
-import 'core/providers/locale_provider.dart';
+import 'core/application/locale_bloc.dart';
+import 'core/application/locale_event.dart';
+import 'core/application/locale_state.dart';
 import 'core/utils/dependency_injection.dart';
 import 'core/utils/theme.dart';
 import 'core/widgets/app_wrapper.dart';
@@ -25,47 +26,52 @@ class HodlerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => LocaleProvider(),
-      child: Consumer<LocaleProvider>(
-        builder: (context, localeProvider, child) {
-          return MultiBlocProvider(
-            providers: [
-              BlocProvider(
-                create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
-              ),
-              BlocProvider(
-                create: (context) => getIt<PortfolioBloc>(),
-              ),
-              BlocProvider(
-                create: (context) => getIt<ExchangeBloc>(),
-              ),
-              BlocProvider(
-                create: (context) => getIt<TransactionBloc>(),
-              ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => getIt<LocaleBloc>()..add(const LoadLocale()),
+        ),
+        BlocProvider(
+          create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
+        ),
+        BlocProvider(
+          create: (context) => getIt<PortfolioBloc>(),
+        ),
+        BlocProvider(
+          create: (context) => getIt<ExchangeBloc>(),
+        ),
+        BlocProvider(
+          create: (context) => getIt<TransactionBloc>(),
+        ),
+      ],
+      child: BlocBuilder<LocaleBloc, LocaleState>(
+        builder: (context, localeState) {
+          Locale currentLocale = const Locale('en');
+          if (localeState is LocaleLoaded) {
+            currentLocale = localeState.locale;
+          }
+
+          return MaterialApp(
+            home: AppWrapper(),
+            debugShowCheckedModeBanner: false,
+            title: 'Hodler',
+            theme: AppThemes.lightTheme,
+            darkTheme: AppThemes.darkTheme,
+            themeMode: ThemeMode.dark,
+            locale: currentLocale,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
             ],
-            child: MaterialApp(
-              home: AppWrapper(),
-              debugShowCheckedModeBanner: false,
-              title: 'Hodler',
-              theme: AppThemes.lightTheme,
-              darkTheme: AppThemes.darkTheme,
-              themeMode: ThemeMode.dark,
-              locale: localeProvider.locale,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              supportedLocales: const [
-                Locale('en'), // English
-                Locale('de'), // German
-                Locale('es'), // Spanish
-                Locale('fa'), // Persian
-                Locale('ar'), // Arabic
-              ],
-            ),
+            supportedLocales: const [
+              Locale('en'), // English
+              Locale('de'), // German
+              Locale('es'), // Spanish
+              Locale('fa'), // Persian
+              Locale('ar'), // Arabic
+            ],
           );
         },
       ),

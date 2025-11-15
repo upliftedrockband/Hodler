@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/input_decoration.dart';
@@ -29,7 +30,7 @@ class LoginPage extends StatelessWidget {
           notificationService.success(context, AuthUserCreated.message);
         }
         if (state is AuthLoading) {
-          notificationService.showSnackBar(context, 'Loading...');
+          notificationService.showSnackBar(context, AppLocalizations.of(context)!.loading);
         }
       },
       child: Scaffold(
@@ -168,11 +169,13 @@ class _LoginFormState extends State<_LoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    
     return Column(
       children: [
-        const Text(
-          'Login',
-          style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+        Text(
+          l10n.login,
+          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
         ),
         LoginPage.separatorBox,
         Form(
@@ -190,8 +193,8 @@ class _LoginFormState extends State<_LoginForm> {
                 autocorrect: false,
                 keyboardType: TextInputType.emailAddress,
                 decoration: FormFieldInputDecoration.buildInputDecoration(
-                  labelText: 'Email',
-                  hintText: 'example@mail.com',
+                  labelText: l10n.email,
+                  hintText: l10n.emailHint,
                   prefixIcon: const Icon(Icons.alternate_email),
                 ),
                 validator: validateEmail,
@@ -202,8 +205,8 @@ class _LoginFormState extends State<_LoginForm> {
                 obscureText: true,
                 autocorrect: false,
                 decoration: FormFieldInputDecoration.buildInputDecoration(
-                  labelText: 'Password',
-                  hintText: '********',
+                  labelText: l10n.password,
+                  hintText: l10n.passwordHint,
                   prefixIcon: const Icon(Icons.lock),
                 ),
                 validator: validatePassword,
@@ -224,7 +227,7 @@ class _LoginFormState extends State<_LoginForm> {
                 onPressed: _loginFormKey.currentState?.validate() ?? false
                     ? () => login(context)
                     : null,
-                child: const Text('Login'),
+                child: Text(l10n.login),
               ),
               MaterialButton(
                 padding: const EdgeInsets.symmetric(horizontal: 50),
@@ -234,7 +237,7 @@ class _LoginFormState extends State<_LoginForm> {
                 onPressed: _loginFormKey.currentState?.validate() ?? false
                     ? () => register(context)
                     : null,
-                child: const Text('Create New Account'),
+                child: Text(l10n.createNewAccount),
               ),
             ],
           ),
@@ -245,20 +248,23 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   String? validatePassword(value) {
+    final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || value.length < 6) {
-      return 'Password must be at least 6 characters long';
+      return l10n.passwordValidation;
     }
     return null;
   }
 
   String? validateEmail(String? value) {
+    final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || !value.contains('@')) {
-      return 'Please enter a valid email';
+      return l10n.emailValidation;
     }
     return null;
   }
 
   void login(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loginFormKey.currentState!.validate()) {
       final email = widget.emailController.text;
       final password = widget.passwordController.text;
@@ -268,14 +274,15 @@ class _LoginFormState extends State<_LoginForm> {
           );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ups, am afraid this is not enough..'),
+        SnackBar(
+          content: Text(l10n.validationErrorInvalid),
         ),
       );
     }
   }
 
   void register(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (_loginFormKey.currentState!.validate()) {
       final email = widget.emailController.text;
       final password = widget.passwordController.text;
@@ -286,8 +293,8 @@ class _LoginFormState extends State<_LoginForm> {
           );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ups, am afraid this is not enough..'),
+        SnackBar(
+          content: Text(l10n.validationErrorInvalid),
         ),
       );
     }

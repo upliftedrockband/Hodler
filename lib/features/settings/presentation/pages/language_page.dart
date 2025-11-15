@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:identity_demo/core/constants/ui_constants.dart';
 import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import 'package:provider/provider.dart';
-import '../../../core/providers/locale_provider.dart';
+import '../../../core/application/locale_bloc.dart';
+import '../../../core/application/locale_event.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
@@ -50,9 +50,11 @@ class _LanguagePageState extends State<LanguagePage> {
   @override
   void initState() {
     super.initState();
-    // Get current locale from provider
-    final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
-    _selectedLanguage = localeProvider.locale.languageCode;
+    // Get current locale from bloc
+    final localeBloc = context.read<LocaleBloc>();
+    if (localeBloc.state is LocaleLoaded) {
+      _selectedLanguage = (localeBloc.state as LocaleLoaded).locale.languageCode;
+    }
   }
 
   @override
@@ -68,9 +70,10 @@ class _LanguagePageState extends State<LanguagePage> {
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is LanguageChanged) {
-              // Update locale provider
-              Provider.of<LocaleProvider>(context, listen: false)
-                  .setLocale(Locale(state.languageCode));
+              // Update locale bloc
+              context.read<LocaleBloc>().add(
+                    ChangeLocale(languageCode: state.languageCode),
+                  );
               
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(l10n.languageUpdated)),

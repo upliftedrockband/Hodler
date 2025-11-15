@@ -13,6 +13,7 @@ import '../../features/settings/application/settings_bloc.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../services/notification_service.dart';
 import '../../environment.dart';
+import '../application/locale_bloc.dart';
 
 // Conditional import for path_provider (not available on web)
 import 'package:path_provider/path_provider.dart'
@@ -66,6 +67,7 @@ Future<void> registerServices() async {
 
   getIt.registerSingleton<NotificationService>(NotificationService());
 
+  registerLocaleServices();
   registerAuthServices();
   registerPortfolioServices();
   registerTransactionServices();
@@ -94,6 +96,10 @@ void registerTransactionServices() {
 
 void registerSettingsServices() {
   getIt.registerSingleton<SettingsBloc>(SettingsBloc());
+}
+
+void registerLocaleServices() {
+  getIt.registerSingleton<LocaleBloc>(LocaleBloc());
 }
 
 void registerAuthServices() {
