@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/input_decoration.dart';
@@ -30,7 +30,8 @@ class LoginPage extends StatelessWidget {
           notificationService.success(context, AuthUserCreated.message);
         }
         if (state is AuthLoading) {
-          notificationService.showSnackBar(context, AppLocalizations.of(context)!.loading);
+          notificationService.showSnackBar(
+              context, AppLocalizations.of(context)!.loading);
         }
       },
       child: Scaffold(
@@ -170,7 +171,7 @@ class _LoginFormState extends State<_LoginForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Column(
       children: [
         Text(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/section_header.dart';
 import 'package:hodler/features/transactions/presentation/blockchain_transaction_card_view.dart';

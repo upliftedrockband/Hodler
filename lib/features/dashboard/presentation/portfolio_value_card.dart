@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/extensions/widget_extensions.dart';
 import 'package:hodler/core/models/fiat_currency.dart';

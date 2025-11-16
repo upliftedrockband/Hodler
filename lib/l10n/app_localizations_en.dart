@@ -1,0 +1,623 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Hodler';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get emailHint => 'example@mail.com';
+
+  @override
+  String get passwordHint => '********';
+
+  @override
+  String get createNewAccount => 'Create New Account';
+
+  @override
+  String get validationErrorInvalid => 'Ups, am afraid this is not enough..';
+
+  @override
+  String get passwordValidation => 'Password must be at least 6 characters long';
+
+  @override
+  String get emailValidation => 'Please enter a valid email';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get personalInformation => 'Personal Information';
+
+  @override
+  String get profileDetails => 'Profile Details';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get twoFactorAuth => 'Two-Factor Authentication';
+
+  @override
+  String get biometricLogin => 'Biometric Login';
+
+  @override
+  String get appPreferences => 'App Preferences';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get displayCurrency => 'Display Currency';
+
+  @override
+  String get supportAndLegal => 'Support & Legal';
+
+  @override
+  String get helpCenter => 'Help Center';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get appVersion => 'App Version';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get searchLanguages => 'Search languages';
+
+  @override
+  String get noLanguagesFound => 'No languages found';
+
+  @override
+  String get languageUpdated => 'Language updated successfully';
+
+  @override
+  String get currencyUpdated => 'Currency updated successfully';
+
+  @override
+  String get themeUpdated => 'Theme updated successfully';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get passwordChanged => 'Password changed successfully';
+
+  @override
+  String error(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get portfolioValue => 'Portfolio Value';
+
+  @override
+  String get portfolioOverview => 'Portfolio Overview';
+
+  @override
+  String get lastUpdated => 'Last updated';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get transactions => 'Transactions';
+
+  @override
+  String get noTransactions => 'No transactions';
+
+  @override
+  String get addTransaction => 'Add Transaction';
+
+  @override
+  String get updateTransaction => 'Update Transaction';
+
+  @override
+  String get deleteTransaction => 'Delete Transaction';
+
+  @override
+  String get confirmDeletion => 'Confirm Deletion';
+
+  @override
+  String get deleteTransactionConfirm => 'Are you sure you want to delete this transaction?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get transactionDetails => 'Transaction Details';
+
+  @override
+  String get fiatPrice => 'Fiat Price';
+
+  @override
+  String get confirmDeleteTransaction => 'Are you sure you want to delete this transaction?';
+
+  @override
+  String get connectBitcoinWallet => 'Connect Bitcoin Wallet';
+
+  @override
+  String get syncFromBitcoinWallet => 'Sync From Bitcoin Wallet';
+
+  @override
+  String get importFromExchange => 'Import From Exchange';
+
+  @override
+  String get noWalletsConnected => 'No wallets connected yet.';
+
+  @override
+  String get connectFirstWallet => 'Connect your first wallet to get started!';
+
+  @override
+  String get noExchangesConnected => 'No exchanges connected yet.';
+
+  @override
+  String get disconnectWallet => 'Disconnect Wallet';
+
+  @override
+  String get disconnectExchange => 'Disconnect Exchange';
+
+  @override
+  String get copied => 'Copied!';
+
+  @override
+  String get addressCopied => 'Address copied!';
+
+  @override
+  String labelCopied(String label) {
+    return '$label copied!';
+  }
+
+  @override
+  String get pleaseEnterAddressAndName => 'Please enter both address and name';
+
+  @override
+  String get tapToChooseAvatar => 'Tap to choose a wallet avatar';
+
+  @override
+  String get saveAvatar => 'Save Avatar';
+
+  @override
+  String get bitcoinPriceCatalog => 'Bitcoin Price Catalog';
+
+  @override
+  String get waitingForPriceUpdates => 'Waiting for price updates...';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeAllTransactions => 'Remove all transactions from this source';
+
+  @override
+  String get helpCenterComingSoon => 'Help Center Page - Coming Soon';
+
+  @override
+  String get privacyPolicyComingSoon => 'Privacy Policy Page - Coming Soon';
+
+  @override
+  String get twoFactorAuthComingSoon => 'Two-Factor Authentication Page - Coming Soon';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get noTransactionsTitle => 'No Transactions';
+
+  @override
+  String get noTransactionsDescription => 'You still didn\'t add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!';
+
+  @override
+  String get connectedWallets => 'Connected Wallets';
+
+  @override
+  String get connectedExchanges => 'Connected Exchanges';
+
+  @override
+  String get connectExchangeToSync => 'Connect an exchange to automatically sync your transactions!';
+
+  @override
+  String get exchangeConnectedSuccess => 'Exchange connected successfully!';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get pleaseEnterBothAddressAndName => 'Please enter both address and name';
+
+  @override
+  String get areYouSureDisconnectWallet => 'Are you sure you want to disconnect this wallet?';
+
+  @override
+  String connectedSince(String date) {
+    return 'Connected since $date';
+  }
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get sortBy => 'Sort By';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get ascending => 'Ascending';
+
+  @override
+  String get descending => 'Descending';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get filterTransactions => 'Filter Transactions';
+
+  @override
+  String get transactionType => 'Transaction Type';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get sell => 'Sell';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get dateRange => 'Date Range';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get to => 'To';
+
+  @override
+  String get source => 'Source';
+
+  @override
+  String get wallet => 'Wallet';
+
+  @override
+  String get exchange => 'Exchange';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get editTransaction => 'Edit Transaction';
+
+  @override
+  String get bitcoinAmount => 'Bitcoin Amount';
+
+  @override
+  String get fiatAmount => 'Fiat Amount';
+
+  @override
+  String get fiatCurrency => 'Fiat Currency';
+
+  @override
+  String get sourceType => 'Source Type';
+
+  @override
+  String get walletName => 'Wallet Name';
+
+  @override
+  String get walletAddress => 'Wallet Address';
+
+  @override
+  String get exchangeName => 'Exchange Name';
+
+  @override
+  String get transactionAdded => 'Transaction added successfully';
+
+  @override
+  String get transactionUpdated => 'Transaction updated successfully';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted successfully';
+
+  @override
+  String get pleaseSelectTransactionType => 'Please select a transaction type';
+
+  @override
+  String get pleaseEnterBitcoinAmount => 'Please enter Bitcoin amount';
+
+  @override
+  String get pleaseEnterFiatAmount => 'Please enter fiat amount';
+
+  @override
+  String get pleaseSelectSourceType => 'Please select source type';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get timestamp => 'Timestamp';
+
+  @override
+  String get confirmDelete => 'Confirm Delete';
+
+  @override
+  String get areYouSureDeleteTransaction => 'Are you sure you want to delete this transaction?';
+
+  @override
+  String get metrics => 'Metrics';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get totalValue => 'Total Value';
+
+  @override
+  String get returnLabel => 'Return';
+
+  @override
+  String get roi => 'ROI';
+
+  @override
+  String get connectExchange => 'Connect Exchange';
+
+  @override
+  String get connectWallet => 'Connect Wallet';
+
+  @override
+  String get enterWalletAddress => 'Enter wallet address';
+
+  @override
+  String get enterWalletName => 'Enter wallet name';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String step(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get selectExchange => 'Select Exchange';
+
+  @override
+  String get enterApiKey => 'Enter API Key';
+
+  @override
+  String get enterApiSecret => 'Enter API Secret';
+
+  @override
+  String get apiKey => 'API Key';
+
+  @override
+  String get apiSecret => 'API Secret';
+
+  @override
+  String get verifying => 'Verifying...';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get connectionFailed => 'Connection failed';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noData => 'No data available';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get fiatAmountRange => 'Fiat Amount Range';
+
+  @override
+  String get bitcoinAmountRange => 'Bitcoin Amount Range';
+
+  @override
+  String filterWithCount(int count) {
+    return 'Filter ($count)';
+  }
+
+  @override
+  String get netFiatSpent => 'Net Fiat Spent';
+
+  @override
+  String get noTransactionsMatchFilters => 'No transactions match your filters';
+
+  @override
+  String get tryAdjustingFilters => 'Try adjusting your filter criteria';
+
+  @override
+  String get transactionSource => 'Transaction Source';
+
+  @override
+  String get dateTime => 'Date & Time';
+
+  @override
+  String get whenDidYouBuySell => 'When did you buy/sell?';
+
+  @override
+  String get howMuchBitcoin => 'How much bitcoin?';
+
+  @override
+  String get howMuchFiat => 'How much fiat?';
+
+  @override
+  String get walletNameOptional => 'Wallet Name (Optional)';
+
+  @override
+  String get connectedWalletOptional => 'Connected Wallet (Optional)';
+
+  @override
+  String get sortTransactions => 'Sort Transactions';
+
+  @override
+  String get pleaseEnterValidNumber => 'Please enter a valid number';
+
+  @override
+  String get connected => 'Connected';
+
+  @override
+  String get notSyncedYet => 'Not synced yet';
+
+  @override
+  String get confirmDisconnectWallet => 'Are you sure you want to disconnect this wallet?';
+
+  @override
+  String get confirmDisconnectExchange => 'Are you sure you want to disconnect this exchange?';
+
+  @override
+  String get removeAllTransactionsFromSource => 'Remove all transactions from this source';
+
+  @override
+  String get lastSynced => 'Last Synced';
+
+  @override
+  String get chooseExchange => 'Choose Exchange';
+
+  @override
+  String get enterApiKeys => 'Enter API Keys';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get configure => 'Configure';
+
+  @override
+  String get enterAddressAndName => 'Enter address and name';
+
+  @override
+  String get walletDetails => 'Wallet Details';
+
+  @override
+  String get recentTransactions => 'Recent Transactions';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get copyAddress => 'Copy Address';
+
+  @override
+  String get timePeriod => 'Time Period';
+
+  @override
+  String get selectDateRange => 'Select Date Range';
+
+  @override
+  String get resetFilters => 'Reset Filters';
+
+  @override
+  String get chain => 'Chain';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get transactionHash => 'Transaction Hash';
+
+  @override
+  String get pricePerCoin => 'Price per Coin';
+
+  @override
+  String get fee => 'Fee';
+
+  @override
+  String get noFee => 'No fee';
+
+  @override
+  String get marketPrice => 'Market Price';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get transactionId => 'Transaction ID';
+}

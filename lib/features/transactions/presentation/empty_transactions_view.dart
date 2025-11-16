@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class EmptyTransactionsView extends StatelessWidget {
   final VoidCallback onConnectCryptoWallet;
@@ -14,7 +14,7 @@ class EmptyTransactionsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Center(
       child: Container(
         alignment: Alignment.center,

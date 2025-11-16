@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/field_label.dart';
 import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
 import '../domain/time_period.dart';

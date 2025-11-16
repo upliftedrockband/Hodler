@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';

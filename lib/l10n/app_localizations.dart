@@ -1,0 +1,1344 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fa.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('fa')
+  ];
+
+  /// The title of the application
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler'**
+  String get appTitle;
+
+  /// Login button text
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// Email field label
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// Password field label
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// Email field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'example@mail.com'**
+  String get emailHint;
+
+  /// Password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'********'**
+  String get passwordHint;
+
+  /// Create account button text
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Account'**
+  String get createNewAccount;
+
+  /// Form validation error message
+  ///
+  /// In en, this message translates to:
+  /// **'Ups, am afraid this is not enough..'**
+  String get validationErrorInvalid;
+
+  /// Password validation message
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters long'**
+  String get passwordValidation;
+
+  /// Email validation message
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email'**
+  String get emailValidation;
+
+  /// Loading message
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// Settings page title
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// Personal information section header
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get personalInformation;
+
+  /// Profile details menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Details'**
+  String get profileDetails;
+
+  /// Security section header
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// Change password menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// Two-factor authentication menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Two-Factor Authentication'**
+  String get twoFactorAuth;
+
+  /// Biometric login switch item
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Login'**
+  String get biometricLogin;
+
+  /// App preferences section header
+  ///
+  /// In en, this message translates to:
+  /// **'App Preferences'**
+  String get appPreferences;
+
+  /// Appearance menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// Language menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// Display currency menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Display Currency'**
+  String get displayCurrency;
+
+  /// Support and legal section header
+  ///
+  /// In en, this message translates to:
+  /// **'Support & Legal'**
+  String get supportAndLegal;
+
+  /// Help center menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Help Center'**
+  String get helpCenter;
+
+  /// Privacy policy menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// App version label
+  ///
+  /// In en, this message translates to:
+  /// **'App Version'**
+  String get appVersion;
+
+  /// Logout button text
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// Search languages hint
+  ///
+  /// In en, this message translates to:
+  /// **'Search languages'**
+  String get searchLanguages;
+
+  /// No languages found message
+  ///
+  /// In en, this message translates to:
+  /// **'No languages found'**
+  String get noLanguagesFound;
+
+  /// Language update success message
+  ///
+  /// In en, this message translates to:
+  /// **'Language updated successfully'**
+  String get languageUpdated;
+
+  /// Currency update success message
+  ///
+  /// In en, this message translates to:
+  /// **'Currency updated successfully'**
+  String get currencyUpdated;
+
+  /// Theme update success message
+  ///
+  /// In en, this message translates to:
+  /// **'Theme updated successfully'**
+  String get themeUpdated;
+
+  /// Profile update success message
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully'**
+  String get profileUpdated;
+
+  /// Password change success message
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully'**
+  String get passwordChanged;
+
+  /// Error message
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String error(String message);
+
+  /// Portfolio value label
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio Value'**
+  String get portfolioValue;
+
+  /// Portfolio overview section title
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio Overview'**
+  String get portfolioOverview;
+
+  /// Last updated label
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdated;
+
+  /// Today label for dates
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// Transactions tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get transactions;
+
+  /// No transactions message
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions'**
+  String get noTransactions;
+
+  /// Add transaction title
+  ///
+  /// In en, this message translates to:
+  /// **'Add Transaction'**
+  String get addTransaction;
+
+  /// Update transaction button
+  ///
+  /// In en, this message translates to:
+  /// **'Update Transaction'**
+  String get updateTransaction;
+
+  /// Delete transaction button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Transaction'**
+  String get deleteTransaction;
+
+  /// Confirm deletion dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Deletion'**
+  String get confirmDeletion;
+
+  /// Delete transaction confirmation message
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this transaction?'**
+  String get deleteTransactionConfirm;
+
+  /// Cancel button
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Delete button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// Save button
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Edit button text
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// Next button
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// Back button
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// Connect button
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// Disconnect button
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// Transaction details title
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Details'**
+  String get transactionDetails;
+
+  /// Fiat price label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat Price'**
+  String get fiatPrice;
+
+  /// Confirm delete transaction message
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this transaction?'**
+  String get confirmDeleteTransaction;
+
+  /// Connect Bitcoin wallet title
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Bitcoin Wallet'**
+  String get connectBitcoinWallet;
+
+  /// Sync from Bitcoin wallet button
+  ///
+  /// In en, this message translates to:
+  /// **'Sync From Bitcoin Wallet'**
+  String get syncFromBitcoinWallet;
+
+  /// Import from exchange button
+  ///
+  /// In en, this message translates to:
+  /// **'Import From Exchange'**
+  String get importFromExchange;
+
+  /// No wallets connected message
+  ///
+  /// In en, this message translates to:
+  /// **'No wallets connected yet.'**
+  String get noWalletsConnected;
+
+  /// Connect first wallet prompt
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your first wallet to get started!'**
+  String get connectFirstWallet;
+
+  /// No exchanges connected message
+  ///
+  /// In en, this message translates to:
+  /// **'No exchanges connected yet.'**
+  String get noExchangesConnected;
+
+  /// Disconnect wallet title
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Wallet'**
+  String get disconnectWallet;
+
+  /// Disconnect exchange title
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Exchange'**
+  String get disconnectExchange;
+
+  /// Copied to clipboard message
+  ///
+  /// In en, this message translates to:
+  /// **'Copied!'**
+  String get copied;
+
+  /// Address copied notification
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied!'**
+  String get addressCopied;
+
+  /// Label copied to clipboard message
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied!'**
+  String labelCopied(String label);
+
+  /// Validation message for wallet form
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter both address and name'**
+  String get pleaseEnterAddressAndName;
+
+  /// Instruction to choose avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a wallet avatar'**
+  String get tapToChooseAvatar;
+
+  /// Save avatar button
+  ///
+  /// In en, this message translates to:
+  /// **'Save Avatar'**
+  String get saveAvatar;
+
+  /// Bitcoin price catalog title
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin Price Catalog'**
+  String get bitcoinPriceCatalog;
+
+  /// Waiting for price updates message
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for price updates...'**
+  String get waitingForPriceUpdates;
+
+  /// Sort button/label
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// Remove button text
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// Warning about removing transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all transactions from this source'**
+  String get removeAllTransactions;
+
+  /// Help center coming soon message
+  ///
+  /// In en, this message translates to:
+  /// **'Help Center Page - Coming Soon'**
+  String get helpCenterComingSoon;
+
+  /// Privacy policy coming soon message
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy Page - Coming Soon'**
+  String get privacyPolicyComingSoon;
+
+  /// Two-factor authentication coming soon message
+  ///
+  /// In en, this message translates to:
+  /// **'Two-Factor Authentication Page - Coming Soon'**
+  String get twoFactorAuthComingSoon;
+
+  /// Dark theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// Light theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// System theme option
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get system;
+
+  /// Empty transactions title
+  ///
+  /// In en, this message translates to:
+  /// **'No Transactions'**
+  String get noTransactionsTitle;
+
+  /// Empty transactions description
+  ///
+  /// In en, this message translates to:
+  /// **'You still didn\'t add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!'**
+  String get noTransactionsDescription;
+
+  /// Connected wallets section title
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Wallets'**
+  String get connectedWallets;
+
+  /// Connected exchanges section title
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Exchanges'**
+  String get connectedExchanges;
+
+  /// Message to connect exchange for auto sync
+  ///
+  /// In en, this message translates to:
+  /// **'Connect an exchange to automatically sync your transactions!'**
+  String get connectExchangeToSync;
+
+  /// Exchange connected success message
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange connected successfully!'**
+  String get exchangeConnectedSuccess;
+
+  /// Dashboard navigation label
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// Account/Settings navigation label
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// Name label
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// Balance label
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// Validation message for wallet form
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter both address and name'**
+  String get pleaseEnterBothAddressAndName;
+
+  /// Confirm wallet disconnection
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to disconnect this wallet?'**
+  String get areYouSureDisconnectWallet;
+
+  /// Connected since date label
+  ///
+  /// In en, this message translates to:
+  /// **'Connected since {date}'**
+  String connectedSince(String date);
+
+  /// Filter button/label
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// Sort by label
+  ///
+  /// In en, this message translates to:
+  /// **'Sort By'**
+  String get sortBy;
+
+  /// Date label
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// Amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// Type label
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get type;
+
+  /// Ascending sort order
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get ascending;
+
+  /// Descending sort order
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get descending;
+
+  /// Apply button
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// Reset button
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// Filter transactions title
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Transactions'**
+  String get filterTransactions;
+
+  /// Transaction type label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Type'**
+  String get transactionType;
+
+  /// Buy transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get buy;
+
+  /// Sell transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get sell;
+
+  /// All filter option
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// Date range label
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get dateRange;
+
+  /// From label
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// To label
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get to;
+
+  /// Source label
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get source;
+
+  /// Wallet label
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get wallet;
+
+  /// Exchange label
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange'**
+  String get exchange;
+
+  /// Manual entry label
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get manual;
+
+  /// Edit transaction title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Transaction'**
+  String get editTransaction;
+
+  /// Bitcoin amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin Amount'**
+  String get bitcoinAmount;
+
+  /// Fiat amount label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat Amount'**
+  String get fiatAmount;
+
+  /// Fiat currency label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat Currency'**
+  String get fiatCurrency;
+
+  /// Source type label
+  ///
+  /// In en, this message translates to:
+  /// **'Source Type'**
+  String get sourceType;
+
+  /// Wallet name label
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Name'**
+  String get walletName;
+
+  /// Wallet address label
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Address'**
+  String get walletAddress;
+
+  /// Exchange name label
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Name'**
+  String get exchangeName;
+
+  /// Transaction added notification
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction added successfully'**
+  String get transactionAdded;
+
+  /// Transaction updated notification
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction updated successfully'**
+  String get transactionUpdated;
+
+  /// Transaction deleted notification
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted successfully'**
+  String get transactionDeleted;
+
+  /// Validation for transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a transaction type'**
+  String get pleaseSelectTransactionType;
+
+  /// Validation for Bitcoin amount
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter Bitcoin amount'**
+  String get pleaseEnterBitcoinAmount;
+
+  /// Validation for fiat amount
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter fiat amount'**
+  String get pleaseEnterFiatAmount;
+
+  /// Validation for source type
+  ///
+  /// In en, this message translates to:
+  /// **'Please select source type'**
+  String get pleaseSelectSourceType;
+
+  /// Total label
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// Details label
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// Timestamp label
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamp'**
+  String get timestamp;
+
+  /// Confirm delete title
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Delete'**
+  String get confirmDelete;
+
+  /// Confirm transaction deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this transaction?'**
+  String get areYouSureDeleteTransaction;
+
+  /// Metrics label
+  ///
+  /// In en, this message translates to:
+  /// **'Metrics'**
+  String get metrics;
+
+  /// Overview label
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// Total value label
+  ///
+  /// In en, this message translates to:
+  /// **'Total Value'**
+  String get totalValue;
+
+  /// Return label
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get returnLabel;
+
+  /// Return on investment label
+  ///
+  /// In en, this message translates to:
+  /// **'ROI'**
+  String get roi;
+
+  /// Connect exchange button
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Exchange'**
+  String get connectExchange;
+
+  /// Connect wallet button
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Wallet'**
+  String get connectWallet;
+
+  /// Enter wallet address hint
+  ///
+  /// In en, this message translates to:
+  /// **'Enter wallet address'**
+  String get enterWalletAddress;
+
+  /// Enter wallet name hint
+  ///
+  /// In en, this message translates to:
+  /// **'Enter wallet name'**
+  String get enterWalletName;
+
+  /// Finish button
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// Step indicator
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String step(int current, int total);
+
+  /// Select exchange label
+  ///
+  /// In en, this message translates to:
+  /// **'Select Exchange'**
+  String get selectExchange;
+
+  /// Enter API key label
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API Key'**
+  String get enterApiKey;
+
+  /// Enter API secret label
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API Secret'**
+  String get enterApiSecret;
+
+  /// API key label
+  ///
+  /// In en, this message translates to:
+  /// **'API Key'**
+  String get apiKey;
+
+  /// API secret label
+  ///
+  /// In en, this message translates to:
+  /// **'API Secret'**
+  String get apiSecret;
+
+  /// Verifying status
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying...'**
+  String get verifying;
+
+  /// Verified status
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verified;
+
+  /// Connection failed message
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get connectionFailed;
+
+  /// Retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No data message
+  ///
+  /// In en, this message translates to:
+  /// **'No data available'**
+  String get noData;
+
+  /// Refresh button
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// Search label
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// Fiat amount range filter label
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat Amount Range'**
+  String get fiatAmountRange;
+
+  /// Bitcoin amount range filter label
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin Amount Range'**
+  String get bitcoinAmountRange;
+
+  /// Filter button with active filter count
+  ///
+  /// In en, this message translates to:
+  /// **'Filter ({count})'**
+  String filterWithCount(int count);
+
+  /// Net fiat spent label
+  ///
+  /// In en, this message translates to:
+  /// **'Net Fiat Spent'**
+  String get netFiatSpent;
+
+  /// No transactions match filters message
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions match your filters'**
+  String get noTransactionsMatchFilters;
+
+  /// Try adjusting filters suggestion
+  ///
+  /// In en, this message translates to:
+  /// **'Try adjusting your filter criteria'**
+  String get tryAdjustingFilters;
+
+  /// Transaction source label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Source'**
+  String get transactionSource;
+
+  /// Date and time label
+  ///
+  /// In en, this message translates to:
+  /// **'Date & Time'**
+  String get dateTime;
+
+  /// Date validation message
+  ///
+  /// In en, this message translates to:
+  /// **'When did you buy/sell?'**
+  String get whenDidYouBuySell;
+
+  /// Bitcoin amount validation
+  ///
+  /// In en, this message translates to:
+  /// **'How much bitcoin?'**
+  String get howMuchBitcoin;
+
+  /// Fiat amount validation
+  ///
+  /// In en, this message translates to:
+  /// **'How much fiat?'**
+  String get howMuchFiat;
+
+  /// Wallet name optional field
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Name (Optional)'**
+  String get walletNameOptional;
+
+  /// Connected wallet optional field
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Wallet (Optional)'**
+  String get connectedWalletOptional;
+
+  /// Sort transactions title
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Transactions'**
+  String get sortTransactions;
+
+  /// Number validation message
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid number'**
+  String get pleaseEnterValidNumber;
+
+  /// Connected status label
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connected;
+
+  /// Not synced yet status
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get notSyncedYet;
+
+  /// Confirm wallet disconnect dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to disconnect this wallet?'**
+  String get confirmDisconnectWallet;
+
+  /// Confirm exchange disconnect dialog message
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to disconnect this exchange?'**
+  String get confirmDisconnectExchange;
+
+  /// Remove transactions from source checkbox label
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all transactions from this source'**
+  String get removeAllTransactionsFromSource;
+
+  /// Last synced label
+  ///
+  /// In en, this message translates to:
+  /// **'Last Synced'**
+  String get lastSynced;
+
+  /// Choose exchange title
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Exchange'**
+  String get chooseExchange;
+
+  /// Enter API keys label
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API Keys'**
+  String get enterApiKeys;
+
+  /// Short choose label
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get choose;
+
+  /// Configure label
+  ///
+  /// In en, this message translates to:
+  /// **'Configure'**
+  String get configure;
+
+  /// Enter wallet address and name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter address and name'**
+  String get enterAddressAndName;
+
+  /// Wallet details title
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Details'**
+  String get walletDetails;
+
+  /// Recent transactions label
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get recentTransactions;
+
+  /// Address label
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
+
+  /// Copy address action
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Address'**
+  String get copyAddress;
+
+  /// Time period label
+  ///
+  /// In en, this message translates to:
+  /// **'Time Period'**
+  String get timePeriod;
+
+  /// Select date range label
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date Range'**
+  String get selectDateRange;
+
+  /// Reset filters button
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Filters'**
+  String get resetFilters;
+
+  /// Blockchain chain label
+  ///
+  /// In en, this message translates to:
+  /// **'Chain'**
+  String get chain;
+
+  /// Status label
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// Transaction hash label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Hash'**
+  String get transactionHash;
+
+  /// Price per coin label
+  ///
+  /// In en, this message translates to:
+  /// **'Price per Coin'**
+  String get pricePerCoin;
+
+  /// Fee label
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get fee;
+
+  /// No fee label
+  ///
+  /// In en, this message translates to:
+  /// **'No fee'**
+  String get noFee;
+
+  /// Market price label
+  ///
+  /// In en, this message translates to:
+  /// **'Market Price'**
+  String get marketPrice;
+
+  /// Currency label
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// Transaction id label
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID'**
+  String get transactionId;
+}
+
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>['ar', 'de', 'en', 'es', 'fa'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar': return AppLocalizationsAr();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fa': return AppLocalizationsFa();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
+}

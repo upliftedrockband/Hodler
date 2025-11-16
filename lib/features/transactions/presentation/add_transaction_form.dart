@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
@@ -14,6 +13,7 @@ import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/presentation/crypto_exchange_autocomplete_field.dart';
 import 'package:hodler/features/transactions/presentation/fiat_currency_autocomplete_field.dart';
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/transaction_type.dart';

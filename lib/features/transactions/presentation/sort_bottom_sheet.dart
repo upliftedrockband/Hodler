@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/sort_option.dart';

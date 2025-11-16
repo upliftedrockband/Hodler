@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 import 'core/application/locale_bloc.dart';
 import 'core/application/locale_event.dart';
@@ -14,7 +15,6 @@ import 'core/widgets/app_wrapper.dart';
 import 'features/auth/application/auth_bloc.dart';
 import 'features/auth/application/auth_event.dart';
 import 'features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

@@ -1,0 +1,623 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'Hodler';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get emailHint => 'example@mail.com';
+
+  @override
+  String get passwordHint => '********';
+
+  @override
+  String get createNewAccount => 'إنشاء حساب جديد';
+
+  @override
+  String get validationErrorInvalid => 'للأسف، هذا غير كافٍ..';
+
+  @override
+  String get passwordValidation => 'يجب أن تكون كلمة المرور 6 أحرف على الأقل';
+
+  @override
+  String get emailValidation => 'الرجاء إدخال بريد إلكتروني صالح';
+
+  @override
+  String get loading => 'جار التحميل...';
+
+  @override
+  String get settings => 'الإعدادات';
+
+  @override
+  String get personalInformation => 'المعلومات الشخصية';
+
+  @override
+  String get profileDetails => 'تفاصيل الملف الشخصي';
+
+  @override
+  String get security => 'الأمان';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get twoFactorAuth => 'المصادقة الثنائية';
+
+  @override
+  String get biometricLogin => 'تسجيل الدخول البيومتري';
+
+  @override
+  String get appPreferences => 'تفضيلات التطبيق';
+
+  @override
+  String get appearance => 'المظهر';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get displayCurrency => 'عملة العرض';
+
+  @override
+  String get supportAndLegal => 'الدعم والقانونية';
+
+  @override
+  String get helpCenter => 'مركز المساعدة';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get appVersion => 'إصدار التطبيق';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get searchLanguages => 'البحث عن اللغات';
+
+  @override
+  String get noLanguagesFound => 'لم يتم العثور على لغات';
+
+  @override
+  String get languageUpdated => 'تم تحديث اللغة بنجاح';
+
+  @override
+  String get currencyUpdated => 'تم تحديث العملة بنجاح';
+
+  @override
+  String get themeUpdated => 'تم تحديث المظهر بنجاح';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي بنجاح';
+
+  @override
+  String get passwordChanged => 'تم تغيير كلمة المرور بنجاح';
+
+  @override
+  String error(String message) {
+    return 'خطأ: $message';
+  }
+
+  @override
+  String get portfolioValue => 'قيمة المحفظة';
+
+  @override
+  String get portfolioOverview => 'نظرة عامة على المحفظة';
+
+  @override
+  String get lastUpdated => 'آخر تحديث';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get transactions => 'المعاملات';
+
+  @override
+  String get noTransactions => 'لا توجد معاملات';
+
+  @override
+  String get addTransaction => 'إضافة معاملة';
+
+  @override
+  String get updateTransaction => 'تحديث المعاملة';
+
+  @override
+  String get deleteTransaction => 'حذف المعاملة';
+
+  @override
+  String get confirmDeletion => 'تأكيد الحذف';
+
+  @override
+  String get deleteTransactionConfirm => 'هل أنت متأكد من أنك تريد حذف هذه المعاملة؟';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get connect => 'توصيل';
+
+  @override
+  String get disconnect => 'فصل';
+
+  @override
+  String get transactionDetails => 'تفاصيل المعاملة';
+
+  @override
+  String get fiatPrice => 'سعر العملة الورقية';
+
+  @override
+  String get confirmDeleteTransaction => 'هل أنت متأكد أنك تريد حذف هذه المعاملة؟';
+
+  @override
+  String get connectBitcoinWallet => 'ربط محفظة بيتكوين';
+
+  @override
+  String get syncFromBitcoinWallet => 'المزامنة من محفظة البيتكوين';
+
+  @override
+  String get importFromExchange => 'الاستيراد من البورصة';
+
+  @override
+  String get noWalletsConnected => 'لا توجد محافظ متصلة بعد.';
+
+  @override
+  String get connectFirstWallet => 'قم بتوصيل محفظتك الأولى للبدء!';
+
+  @override
+  String get noExchangesConnected => 'لا توجد بورصات متصلة بعد.';
+
+  @override
+  String get disconnectWallet => 'فصل المحفظة';
+
+  @override
+  String get disconnectExchange => 'فصل البورصة';
+
+  @override
+  String get copied => 'تم النسخ!';
+
+  @override
+  String get addressCopied => 'تم نسخ العنوان!';
+
+  @override
+  String labelCopied(String label) {
+    return 'تم نسخ $label!';
+  }
+
+  @override
+  String get pleaseEnterAddressAndName => 'الرجاء إدخال كل من العنوان والاسم';
+
+  @override
+  String get tapToChooseAvatar => 'انقر لاختيار صورة رمزية للمحفظة';
+
+  @override
+  String get saveAvatar => 'حفظ الصورة الرمزية';
+
+  @override
+  String get bitcoinPriceCatalog => 'كتالوج أسعار البيتكوين';
+
+  @override
+  String get waitingForPriceUpdates => 'في انتظار تحديثات الأسعار...';
+
+  @override
+  String get sort => 'فرز';
+
+  @override
+  String get remove => 'إزالة';
+
+  @override
+  String get removeAllTransactions => 'إزالة جميع المعاملات من هذا المصدر';
+
+  @override
+  String get helpCenterComingSoon => 'مركز المساعدة - قريبًا';
+
+  @override
+  String get privacyPolicyComingSoon => 'سياسة الخصوصية - قريبًا';
+
+  @override
+  String get twoFactorAuthComingSoon => 'المصادقة الثنائية - قريبًا';
+
+  @override
+  String get dark => 'داكن';
+
+  @override
+  String get light => 'فاتح';
+
+  @override
+  String get system => 'النظام';
+
+  @override
+  String get noTransactionsTitle => 'لا توجد معاملات';
+
+  @override
+  String get noTransactionsDescription => 'لم تقم بإضافة أي معاملات بعد. ابدأ بإضافتها يدويًا عبر زر الإضافة أدناه أو استوردها تلقائيًا من محفظة العملات المشفرة أو البورصة!';
+
+  @override
+  String get connectedWallets => 'المحافظ المتصلة';
+
+  @override
+  String get connectedExchanges => 'البورصات المتصلة';
+
+  @override
+  String get connectExchangeToSync => 'قم بتوصيل بورصة لمزامنة معاملاتك تلقائيًا!';
+
+  @override
+  String get exchangeConnectedSuccess => 'تم توصيل البورصة بنجاح!';
+
+  @override
+  String get dashboard => 'لوحة التحكم';
+
+  @override
+  String get account => 'الحساب';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get balance => 'الرصيد';
+
+  @override
+  String get pleaseEnterBothAddressAndName => 'الرجاء إدخال كل من العنوان والاسم';
+
+  @override
+  String get areYouSureDisconnectWallet => 'هل أنت متأكد من أنك تريد فصل هذه المحفظة؟';
+
+  @override
+  String connectedSince(String date) {
+    return 'متصل منذ $date';
+  }
+
+  @override
+  String get filter => 'تصفية';
+
+  @override
+  String get sortBy => 'ترتيب حسب';
+
+  @override
+  String get date => 'التاريخ';
+
+  @override
+  String get amount => 'المبلغ';
+
+  @override
+  String get type => 'النوع';
+
+  @override
+  String get ascending => 'تصاعدي';
+
+  @override
+  String get descending => 'تنازلي';
+
+  @override
+  String get apply => 'تطبيق';
+
+  @override
+  String get reset => 'إعادة تعيين';
+
+  @override
+  String get filterTransactions => 'تصفية المعاملات';
+
+  @override
+  String get transactionType => 'نوع المعاملة';
+
+  @override
+  String get buy => 'شراء';
+
+  @override
+  String get sell => 'بيع';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get dateRange => 'نطاق التاريخ';
+
+  @override
+  String get from => 'من';
+
+  @override
+  String get to => 'إلى';
+
+  @override
+  String get source => 'المصدر';
+
+  @override
+  String get wallet => 'المحفظة';
+
+  @override
+  String get exchange => 'البورصة';
+
+  @override
+  String get manual => 'يدوي';
+
+  @override
+  String get editTransaction => 'تحرير المعاملة';
+
+  @override
+  String get bitcoinAmount => 'كمية البيتكوين';
+
+  @override
+  String get fiatAmount => 'المبلغ النقدي';
+
+  @override
+  String get fiatCurrency => 'العملة النقدية';
+
+  @override
+  String get sourceType => 'نوع المصدر';
+
+  @override
+  String get walletName => 'اسم المحفظة';
+
+  @override
+  String get walletAddress => 'عنوان المحفظة';
+
+  @override
+  String get exchangeName => 'اسم البورصة';
+
+  @override
+  String get transactionAdded => 'تمت إضافة المعاملة بنجاح';
+
+  @override
+  String get transactionUpdated => 'تم تحديث المعاملة بنجاح';
+
+  @override
+  String get transactionDeleted => 'تم حذف المعاملة بنجاح';
+
+  @override
+  String get pleaseSelectTransactionType => 'الرجاء تحديد نوع المعاملة';
+
+  @override
+  String get pleaseEnterBitcoinAmount => 'الرجاء إدخال كمية البيتكوين';
+
+  @override
+  String get pleaseEnterFiatAmount => 'الرجاء إدخال المبلغ النقدي';
+
+  @override
+  String get pleaseSelectSourceType => 'الرجاء تحديد نوع المصدر';
+
+  @override
+  String get total => 'المجموع';
+
+  @override
+  String get details => 'التفاصيل';
+
+  @override
+  String get timestamp => 'الطابع الزمني';
+
+  @override
+  String get confirmDelete => 'تأكيد الحذف';
+
+  @override
+  String get areYouSureDeleteTransaction => 'هل أنت متأكد من أنك تريد حذف هذه المعاملة؟';
+
+  @override
+  String get metrics => 'المقاييس';
+
+  @override
+  String get overview => 'نظرة عامة';
+
+  @override
+  String get totalValue => 'القيمة الإجمالية';
+
+  @override
+  String get returnLabel => 'العودة';
+
+  @override
+  String get roi => 'عائد الاستثمار';
+
+  @override
+  String get connectExchange => 'توصيل بورصة';
+
+  @override
+  String get connectWallet => 'توصيل محفظة';
+
+  @override
+  String get enterWalletAddress => 'أدخل عنوان المحفظة';
+
+  @override
+  String get enterWalletName => 'أدخل اسم المحفظة';
+
+  @override
+  String get finish => 'إنهاء';
+
+  @override
+  String step(int current, int total) {
+    return 'الخطوة $current من $total';
+  }
+
+  @override
+  String get selectExchange => 'اختر البورصة';
+
+  @override
+  String get enterApiKey => 'أدخل مفتاح API';
+
+  @override
+  String get enterApiSecret => 'أدخل سر API';
+
+  @override
+  String get apiKey => 'مفتاح API';
+
+  @override
+  String get apiSecret => 'سر API';
+
+  @override
+  String get verifying => 'جار التحقق...';
+
+  @override
+  String get verified => 'تم التحقق';
+
+  @override
+  String get connectionFailed => 'فشل الاتصال';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get noData => 'لا توجد بيانات متاحة';
+
+  @override
+  String get refresh => 'تحديث';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String get fiatAmountRange => 'نطاق المبلغ النقدي';
+
+  @override
+  String get bitcoinAmountRange => 'نطاق مبلغ البيتكوين';
+
+  @override
+  String filterWithCount(int count) {
+    return 'تصفية ($count)';
+  }
+
+  @override
+  String get netFiatSpent => 'صافي النقد المنفق';
+
+  @override
+  String get noTransactionsMatchFilters => 'لا توجد معاملات تطابق المرشحات الخاصة بك';
+
+  @override
+  String get tryAdjustingFilters => 'حاول ضبط معايير التصفية';
+
+  @override
+  String get transactionSource => 'مصدر المعاملة';
+
+  @override
+  String get dateTime => 'التاريخ والوقت';
+
+  @override
+  String get whenDidYouBuySell => 'متى اشتريت/بعت؟';
+
+  @override
+  String get howMuchBitcoin => 'كم بيتكوين؟';
+
+  @override
+  String get howMuchFiat => 'كم نقد؟';
+
+  @override
+  String get walletNameOptional => 'اسم المحفظة (اختياري)';
+
+  @override
+  String get connectedWalletOptional => 'المحفظة المتصلة (اختياري)';
+
+  @override
+  String get sortTransactions => 'ترتيب المعاملات';
+
+  @override
+  String get pleaseEnterValidNumber => 'الرجاء إدخال رقم صالح';
+
+  @override
+  String get connected => 'متصل';
+
+  @override
+  String get notSyncedYet => 'لم تتم المزامنة بعد';
+
+  @override
+  String get confirmDisconnectWallet => 'هل أنت متأكد من أنك تريد قطع اتصال هذه المحفظة؟';
+
+  @override
+  String get confirmDisconnectExchange => 'هل أنت متأكد من أنك تريد قطع اتصال هذه البورصة؟';
+
+  @override
+  String get removeAllTransactionsFromSource => 'إزالة جميع المعاملات من هذا المصدر';
+
+  @override
+  String get lastSynced => 'آخر تزامن';
+
+  @override
+  String get chooseExchange => 'اختر البورصة';
+
+  @override
+  String get enterApiKeys => 'أدخل مفاتيح API';
+
+  @override
+  String get choose => 'اختر';
+
+  @override
+  String get configure => 'تهيئة';
+
+  @override
+  String get enterAddressAndName => 'أدخل العنوان والاسم';
+
+  @override
+  String get walletDetails => 'تفاصيل المحفظة';
+
+  @override
+  String get recentTransactions => 'المعاملات الأخيرة';
+
+  @override
+  String get address => 'العنوان';
+
+  @override
+  String get copyAddress => 'نسخ العنوان';
+
+  @override
+  String get timePeriod => 'الفترة الزمنية';
+
+  @override
+  String get selectDateRange => 'اختر نطاق التاريخ';
+
+  @override
+  String get resetFilters => 'إعادة تعيين الفلاتر';
+
+  @override
+  String get chain => 'السلسلة';
+
+  @override
+  String get status => 'الحالة';
+
+  @override
+  String get transactionHash => 'تجزئة المعاملة';
+
+  @override
+  String get pricePerCoin => 'السعر لكل وحدة';
+
+  @override
+  String get fee => 'الرسوم';
+
+  @override
+  String get noFee => 'لا رسوم';
+
+  @override
+  String get marketPrice => 'سعر السوق';
+
+  @override
+  String get currency => 'العملة';
+
+  @override
+  String get transactionId => 'معرّف المعاملة';
+}
