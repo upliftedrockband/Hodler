@@ -1,6 +1,5 @@
 {
   "@@locale": "es",
-  
   "appTitle": "Hodler",
   "login": "Iniciar sesión",
   "email": "Correo electrónico",
@@ -28,7 +27,7 @@
   "privacyPolicy": "Política de privacidad",
   "appVersion": "Versión de la aplicación",
   "logout": "Cerrar sesión",
-  "searchLanguages": "Buscar idiomas...",
+  "searchLanguages": "Buscar idiomas",
   "noLanguagesFound": "No se encontraron idiomas",
   "languageUpdated": "Idioma actualizado correctamente",
   "currencyUpdated": "Moneda actualizada correctamente",
@@ -36,13 +35,13 @@
   "profileUpdated": "Perfil actualizado correctamente",
   "passwordChanged": "Contraseña cambiada correctamente",
   "error": "Error: {message}",
-  "portfolioValue": "Valor de la cartera",
+  "portfolioValue": "Valor del Portafolio",
   "portfolioOverview": "Resumen de la cartera",
   "lastUpdated": "Última actualización",
   "today": "Hoy",
   "transactions": "Transacciones",
   "noTransactions": "Sin transacciones",
-  "addTransaction": "Agregar transacción",
+  "addTransaction": "Agregar Transacción",
   "updateTransaction": "Actualizar transacción",
   "deleteTransaction": "Eliminar transacción",
   "confirmDeletion": "Confirmar eliminación",
@@ -55,23 +54,23 @@
   "back": "Atrás",
   "connect": "Conectar",
   "disconnect": "Desconectar",
-  "transactionDetails": "Detalles de la transacción",
+  "transactionDetails": "Detalles de Transacción",
   "fiatPrice": "Precio Fiat",
   "confirmDeleteTransaction": "¿Estás seguro de que quieres eliminar esta transacción?",
-  "connectBitcoinWallet": "Conectar billetera Bitcoin",
+  "connectBitcoinWallet": "Conectar Billetera Bitcoin",
   "syncFromBitcoinWallet": "Sincronizar desde billetera Bitcoin",
   "importFromExchange": "Importar desde exchange",
   "noWalletsConnected": "Aún no hay billeteras conectadas.",
   "connectFirstWallet": "¡Conecta tu primera billetera para comenzar!",
   "noExchangesConnected": "Aún no hay exchanges conectados.",
-  "disconnectWallet": "Desconectar billetera",
-  "disconnectExchange": "Desconectar exchange",
+  "disconnectWallet": "Desconectar Billetera",
+  "disconnectExchange": "Desconectar Exchange",
   "copied": "¡Copiado!",
   "addressCopied": "¡Dirección copiada!",
   "labelCopied": "¡{label} copiado!",
   "pleaseEnterAddressAndName": "Por favor, introduce tanto la dirección como el nombre",
   "tapToChooseAvatar": "Toca para elegir un avatar de billetera",
-  "saveAvatar": "Guardar avatar",
+  "saveAvatar": "Guardar Avatar",
   "bitcoinPriceCatalog": "Catálogo de precios de Bitcoin",
   "waitingForPriceUpdates": "Esperando actualizaciones de precios...",
   "sort": "Ordenar",
@@ -91,24 +90,11 @@
   "exchangeConnectedSuccess": "¡Exchange conectado exitosamente!",
   "dashboard": "Panel",
   "account": "Cuenta",
-  "portfolioValue": "Valor del Portafolio",
-  "saveAvatar": "Guardar Avatar",
-  "cancel": "Cancelar",
-  "noTransactions": "Sin transacciones",
   "name": "Nombre",
-  "addressCopied": "¡Dirección copiada!",
   "balance": "Saldo",
-  "connectBitcoinWallet": "Conectar Billetera Bitcoin",
-  "tapToChooseAvatar": "Toca para elegir un avatar de billetera",
   "pleaseEnterBothAddressAndName": "Por favor ingresa tanto la dirección como el nombre",
-  "disconnectWallet": "Desconectar Billetera",
   "areYouSureDisconnectWallet": "¿Estás seguro de que quieres desconectar esta billetera?",
-  "disconnect": "Desconectar",
-  "disconnectExchange": "Desconectar Exchange",
-  "removeAllTransactions": "Eliminar todas las transacciones de esta fuente",
   "connectedSince": "Conectado desde {date}",
-  "next": "Siguiente",
-  "sort": "Ordenar",
   "filter": "Filtrar",
   "sortBy": "Ordenar por",
   "date": "Fecha",
@@ -130,7 +116,6 @@
   "wallet": "Billetera",
   "exchange": "Exchange",
   "manual": "Manual",
-  "addTransaction": "Agregar Transacción",
   "editTransaction": "Editar Transacción",
   "bitcoinAmount": "Cantidad de Bitcoin",
   "fiatAmount": "Cantidad Fiat",
@@ -139,8 +124,6 @@
   "walletName": "Nombre de Billetera",
   "walletAddress": "Dirección de Billetera",
   "exchangeName": "Nombre del Exchange",
-  "save": "Guardar",
-  "delete": "Eliminar",
   "transactionAdded": "Transacción agregada exitosamente",
   "transactionUpdated": "Transacción actualizada exitosamente",
   "transactionDeleted": "Transacción eliminada exitosamente",
@@ -150,7 +133,6 @@
   "pleaseSelectSourceType": "Por favor selecciona el tipo de fuente",
   "total": "Total",
   "details": "Detalles",
-  "transactionDetails": "Detalles de Transacción",
   "timestamp": "Marca de tiempo",
   "confirmDelete": "Confirmar Eliminación",
   "areYouSureDeleteTransaction": "¿Estás seguro de que quieres eliminar esta transacción?",
@@ -162,15 +144,10 @@
     "description": "Return label"
   },
   "roi": "ROI",
-  "noWalletsConnected": "Aún no hay billeteras conectadas.",
-  "connectFirstWallet": "¡Conecta tu primera billetera para comenzar!",
-  "noExchangesConnected": "Aún no hay exchanges conectados.",
   "connectExchange": "Conectar Exchange",
   "connectWallet": "Conectar Billetera",
   "enterWalletAddress": "Ingresar dirección de billetera",
   "enterWalletName": "Ingresar nombre de billetera",
-  "connect": "Conectar",
-  "back": "Atrás",
   "finish": "Finalizar",
   "step": "Paso {current} de {total}",
   "selectExchange": "Seleccionar Exchange",
@@ -182,12 +159,9 @@
   "verified": "Verificado",
   "connectionFailed": "Conexión fallida",
   "retry": "Reintentar",
-  "loading": "Cargando...",
   "noData": "No hay datos disponibles",
   "refresh": "Actualizar",
   "search": "Buscar",
-  "searchLanguages": "Buscar idiomas",
-  "noLanguagesFound": "No se encontraron idiomas",
   "fiatAmountRange": "Rango de Monto Fiat",
   "bitcoinAmountRange": "Rango de Monto Bitcoin",
   "filterWithCount": "Filtrar ({count})",
@@ -209,68 +183,92 @@
   "confirmDisconnectExchange": "¿Está seguro de que desea desconectar este exchange?",
   "removeAllTransactionsFromSource": "Eliminar todas las transacciones de esta fuente",
   "lastSynced": "Última sincronización",
-  "@lastSynced": { "description": "Last synced label" },
-
+  "@lastSynced": {
+    "description": "Last synced label"
+  },
   "chooseExchange": "Elegir exchange",
-  "@chooseExchange": { "description": "Choose exchange title" },
-
+  "@chooseExchange": {
+    "description": "Choose exchange title"
+  },
   "enterApiKeys": "Introducir claves API",
-  "@enterApiKeys": { "description": "Enter API keys label" },
-
+  "@enterApiKeys": {
+    "description": "Enter API keys label"
+  },
   "choose": "Elegir",
-  "@choose": { "description": "Short choose label" },
-
+  "@choose": {
+    "description": "Short choose label"
+  },
   "configure": "Configurar",
-  "@configure": { "description": "Configure label" },
-
+  "@configure": {
+    "description": "Configure label"
+  },
   "enterAddressAndName": "Introduce dirección y nombre",
-  "@enterAddressAndName": { "description": "Enter wallet address and name" },
-
+  "@enterAddressAndName": {
+    "description": "Enter wallet address and name"
+  },
   "walletDetails": "Detalles de la billetera",
-  "@walletDetails": { "description": "Wallet details title" },
-
+  "@walletDetails": {
+    "description": "Wallet details title"
+  },
   "recentTransactions": "Transacciones recientes",
-  "@recentTransactions": { "description": "Recent transactions label" },
-
+  "@recentTransactions": {
+    "description": "Recent transactions label"
+  },
   "address": "Dirección",
-  "@address": { "description": "Address label" },
-
+  "@address": {
+    "description": "Address label"
+  },
   "copyAddress": "Copiar dirección",
-  "@copyAddress": { "description": "Copy address action" },
-
+  "@copyAddress": {
+    "description": "Copy address action"
+  },
   "timePeriod": "Periodo de tiempo",
-  "@timePeriod": { "description": "Time period label" },
-
+  "@timePeriod": {
+    "description": "Time period label"
+  },
   "selectDateRange": "Seleccionar rango de fechas",
-  "@selectDateRange": { "description": "Select date range label" },
-
+  "@selectDateRange": {
+    "description": "Select date range label"
+  },
   "resetFilters": "Restablecer filtros",
-  "@resetFilters": { "description": "Reset filters button" },
-
+  "@resetFilters": {
+    "description": "Reset filters button"
+  },
   "chain": "Cadena",
-  "@chain": { "description": "Blockchain chain label" },
-
+  "@chain": {
+    "description": "Blockchain chain label"
+  },
   "status": "Estado",
-  "@status": { "description": "Status label" },
-
+  "@status": {
+    "description": "Status label"
+  },
   "transactionHash": "Hash de la transacción",
-  "@transactionHash": { "description": "Transaction hash label" },
-
+  "@transactionHash": {
+    "description": "Transaction hash label"
+  },
   "pricePerCoin": "Precio por moneda",
-  "@pricePerCoin": { "description": "Price per coin label" },
-
+  "@pricePerCoin": {
+    "description": "Price per coin label"
+  },
   "fee": "Comisión",
-  "@fee": { "description": "Fee label" },
-
+  "@fee": {
+    "description": "Fee label"
+  },
   "noFee": "Sin comisión",
-  "@noFee": { "description": "No fee label" },
-
+  "@noFee": {
+    "description": "No fee label"
+  },
   "marketPrice": "Precio de mercado",
-  "@marketPrice": { "description": "Market price label" },
-
+  "@marketPrice": {
+    "description": "Market price label"
+  },
   "currency": "Moneda",
-  "@currency": { "description": "Currency label" },
-
+  "@currency": {
+    "description": "Currency label"
+  },
   "transactionId": "ID de la transacción",
-  "@transactionId": { "description": "Transaction id label" }
+  "@transactionId": {
+    "description": "Transaction id label"
+  },
+  "returnLabel": "Retorno"
 }

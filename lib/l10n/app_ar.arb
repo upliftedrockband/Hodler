@@ -1,6 +1,5 @@
 {
   "@@locale": "ar",
-  
   "appTitle": "Hodler",
   "login": "تسجيل الدخول",
   "email": "البريد الإلكتروني",
@@ -11,7 +10,7 @@
   "validationErrorInvalid": "للأسف، هذا غير كافٍ..",
   "passwordValidation": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
   "emailValidation": "الرجاء إدخال بريد إلكتروني صالح",
-  "loading": "جاري التحميل...",
+  "loading": "جار التحميل...",
   "settings": "الإعدادات",
   "personalInformation": "المعلومات الشخصية",
   "profileDetails": "تفاصيل الملف الشخصي",
@@ -28,7 +27,7 @@
   "privacyPolicy": "سياسة الخصوصية",
   "appVersion": "إصدار التطبيق",
   "logout": "تسجيل الخروج",
-  "searchLanguages": "البحث عن اللغات...",
+  "searchLanguages": "البحث عن اللغات",
   "noLanguagesFound": "لم يتم العثور على لغات",
   "languageUpdated": "تم تحديث اللغة بنجاح",
   "currencyUpdated": "تم تحديث العملة بنجاح",
@@ -53,28 +52,28 @@
   "edit": "تعديل",
   "next": "التالي",
   "back": "رجوع",
-  "connect": "اتصال",
-  "disconnect": "قطع الاتصال",
+  "connect": "توصيل",
+  "disconnect": "فصل",
   "transactionDetails": "تفاصيل المعاملة",
   "fiatPrice": "سعر العملة الورقية",
   "confirmDeleteTransaction": "هل أنت متأكد أنك تريد حذف هذه المعاملة؟",
-  "connectBitcoinWallet": "ربط محفظة البيتكوين",
+  "connectBitcoinWallet": "ربط محفظة بيتكوين",
   "syncFromBitcoinWallet": "المزامنة من محفظة البيتكوين",
   "importFromExchange": "الاستيراد من البورصة",
   "noWalletsConnected": "لا توجد محافظ متصلة بعد.",
   "connectFirstWallet": "قم بتوصيل محفظتك الأولى للبدء!",
   "noExchangesConnected": "لا توجد بورصات متصلة بعد.",
-  "disconnectWallet": "قطع اتصال المحفظة",
-  "disconnectExchange": "قطع اتصال البورصة",
+  "disconnectWallet": "فصل المحفظة",
+  "disconnectExchange": "فصل البورصة",
   "copied": "تم النسخ!",
   "addressCopied": "تم نسخ العنوان!",
   "labelCopied": "تم نسخ {label}!",
   "pleaseEnterAddressAndName": "الرجاء إدخال كل من العنوان والاسم",
-  "tapToChooseAvatar": "اضغط لاختيار صورة المحفظة",
-  "saveAvatar": "حفظ الصورة",
+  "tapToChooseAvatar": "انقر لاختيار صورة رمزية للمحفظة",
+  "saveAvatar": "حفظ الصورة الرمزية",
   "bitcoinPriceCatalog": "كتالوج أسعار البيتكوين",
   "waitingForPriceUpdates": "في انتظار تحديثات الأسعار...",
-  "sort": "ترتيب",
+  "sort": "فرز",
   "remove": "إزالة",
   "removeAllTransactions": "إزالة جميع المعاملات من هذا المصدر",
   "helpCenterComingSoon": "مركز المساعدة - قريبًا",
@@ -91,24 +90,11 @@
   "exchangeConnectedSuccess": "تم توصيل البورصة بنجاح!",
   "dashboard": "لوحة التحكم",
   "account": "الحساب",
-  "portfolioValue": "قيمة المحفظة",
-  "saveAvatar": "حفظ الصورة الرمزية",
-  "cancel": "إلغاء",
-  "noTransactions": "لا توجد معاملات",
   "name": "الاسم",
-  "addressCopied": "تم نسخ العنوان!",
   "balance": "الرصيد",
-  "connectBitcoinWallet": "ربط محفظة بيتكوين",
-  "tapToChooseAvatar": "انقر لاختيار صورة رمزية للمحفظة",
   "pleaseEnterBothAddressAndName": "الرجاء إدخال كل من العنوان والاسم",
-  "disconnectWallet": "فصل المحفظة",
   "areYouSureDisconnectWallet": "هل أنت متأكد من أنك تريد فصل هذه المحفظة؟",
-  "disconnect": "فصل",
-  "disconnectExchange": "فصل البورصة",
-  "removeAllTransactions": "إزالة جميع المعاملات من هذا المصدر",
   "connectedSince": "متصل منذ {date}",
-  "next": "التالي",
-  "sort": "فرز",
   "filter": "تصفية",
   "sortBy": "ترتيب حسب",
   "date": "التاريخ",
@@ -130,7 +116,6 @@
   "wallet": "المحفظة",
   "exchange": "البورصة",
   "manual": "يدوي",
-  "addTransaction": "إضافة معاملة",
   "editTransaction": "تحرير المعاملة",
   "bitcoinAmount": "كمية البيتكوين",
   "fiatAmount": "المبلغ النقدي",
@@ -139,8 +124,6 @@
   "walletName": "اسم المحفظة",
   "walletAddress": "عنوان المحفظة",
   "exchangeName": "اسم البورصة",
-  "save": "حفظ",
-  "delete": "حذف",
   "transactionAdded": "تمت إضافة المعاملة بنجاح",
   "transactionUpdated": "تم تحديث المعاملة بنجاح",
   "transactionDeleted": "تم حذف المعاملة بنجاح",
@@ -150,7 +133,6 @@
   "pleaseSelectSourceType": "الرجاء تحديد نوع المصدر",
   "total": "المجموع",
   "details": "التفاصيل",
-  "transactionDetails": "تفاصيل المعاملة",
   "timestamp": "الطابع الزمني",
   "confirmDelete": "تأكيد الحذف",
   "areYouSureDeleteTransaction": "هل أنت متأكد من أنك تريد حذف هذه المعاملة؟",
@@ -162,15 +144,10 @@
     "description": "Return label"
   },
   "roi": "عائد الاستثمار",
-  "noWalletsConnected": "لا توجد محافظ متصلة بعد.",
-  "connectFirstWallet": "قم بتوصيل محفظتك الأولى للبدء!",
-  "noExchangesConnected": "لا توجد بورصات متصلة بعد.",
   "connectExchange": "توصيل بورصة",
   "connectWallet": "توصيل محفظة",
   "enterWalletAddress": "أدخل عنوان المحفظة",
   "enterWalletName": "أدخل اسم المحفظة",
-  "connect": "توصيل",
-  "back": "رجوع",
   "finish": "إنهاء",
   "step": "الخطوة {current} من {total}",
   "selectExchange": "اختر البورصة",
@@ -182,12 +159,9 @@
   "verified": "تم التحقق",
   "connectionFailed": "فشل الاتصال",
   "retry": "إعادة المحاولة",
-  "loading": "جار التحميل...",
   "noData": "لا توجد بيانات متاحة",
   "refresh": "تحديث",
   "search": "بحث",
-  "searchLanguages": "البحث عن اللغات",
-  "noLanguagesFound": "لم يتم العثور على لغات",
   "fiatAmountRange": "نطاق المبلغ النقدي",
   "bitcoinAmountRange": "نطاق مبلغ البيتكوين",
   "filterWithCount": "تصفية ({count})",
@@ -209,68 +183,92 @@
   "confirmDisconnectExchange": "هل أنت متأكد من أنك تريد قطع اتصال هذه البورصة؟",
   "removeAllTransactionsFromSource": "إزالة جميع المعاملات من هذا المصدر",
   "lastSynced": "آخر تزامن",
-  "@lastSynced": { "description": "Last synced label" },
-
+  "@lastSynced": {
+    "description": "Last synced label"
+  },
   "chooseExchange": "اختر البورصة",
-  "@chooseExchange": { "description": "Choose exchange title" },
-
+  "@chooseExchange": {
+    "description": "Choose exchange title"
+  },
   "enterApiKeys": "أدخل مفاتيح API",
-  "@enterApiKeys": { "description": "Enter API keys label" },
-
+  "@enterApiKeys": {
+    "description": "Enter API keys label"
+  },
   "choose": "اختر",
-  "@choose": { "description": "Short choose label" },
-
+  "@choose": {
+    "description": "Short choose label"
+  },
   "configure": "تهيئة",
-  "@configure": { "description": "Configure label" },
-
+  "@configure": {
+    "description": "Configure label"
+  },
   "enterAddressAndName": "أدخل العنوان والاسم",
-  "@enterAddressAndName": { "description": "Enter wallet address and name" },
-
+  "@enterAddressAndName": {
+    "description": "Enter wallet address and name"
+  },
   "walletDetails": "تفاصيل المحفظة",
-  "@walletDetails": { "description": "Wallet details title" },
-
+  "@walletDetails": {
+    "description": "Wallet details title"
+  },
   "recentTransactions": "المعاملات الأخيرة",
-  "@recentTransactions": { "description": "Recent transactions label" },
-
+  "@recentTransactions": {
+    "description": "Recent transactions label"
+  },
   "address": "العنوان",
-  "@address": { "description": "Address label" },
-
+  "@address": {
+    "description": "Address label"
+  },
   "copyAddress": "نسخ العنوان",
-  "@copyAddress": { "description": "Copy address action" },
-
+  "@copyAddress": {
+    "description": "Copy address action"
+  },
   "timePeriod": "الفترة الزمنية",
-  "@timePeriod": { "description": "Time period label" },
-
+  "@timePeriod": {
+    "description": "Time period label"
+  },
   "selectDateRange": "اختر نطاق التاريخ",
-  "@selectDateRange": { "description": "Select date range label" },
-
+  "@selectDateRange": {
+    "description": "Select date range label"
+  },
   "resetFilters": "إعادة تعيين الفلاتر",
-  "@resetFilters": { "description": "Reset filters button" },
-
+  "@resetFilters": {
+    "description": "Reset filters button"
+  },
   "chain": "السلسلة",
-  "@chain": { "description": "Blockchain chain label" },
-
+  "@chain": {
+    "description": "Blockchain chain label"
+  },
   "status": "الحالة",
-  "@status": { "description": "Status label" },
-
+  "@status": {
+    "description": "Status label"
+  },
   "transactionHash": "تجزئة المعاملة",
-  "@transactionHash": { "description": "Transaction hash label" },
-
+  "@transactionHash": {
+    "description": "Transaction hash label"
+  },
   "pricePerCoin": "السعر لكل وحدة",
-  "@pricePerCoin": { "description": "Price per coin label" },
-
+  "@pricePerCoin": {
+    "description": "Price per coin label"
+  },
   "fee": "الرسوم",
-  "@fee": { "description": "Fee label" },
-
+  "@fee": {
+    "description": "Fee label"
+  },
   "noFee": "لا رسوم",
-  "@noFee": { "description": "No fee label" },
-
+  "@noFee": {
+    "description": "No fee label"
+  },
   "marketPrice": "سعر السوق",
-  "@marketPrice": { "description": "Market price label" },
-
+  "@marketPrice": {
+    "description": "Market price label"
+  },
   "currency": "العملة",
-  "@currency": { "description": "Currency label" },
-
+  "@currency": {
+    "description": "Currency label"
+  },
   "transactionId": "معرّف المعاملة",
-  "@transactionId": { "description": "Transaction id label" }
+  "@transactionId": {
+    "description": "Transaction id label"
+  },
+  "returnLabel": "العودة"
 }
