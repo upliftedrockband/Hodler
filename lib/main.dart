@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 
 import 'core/application/locale_bloc.dart';
 import 'core/application/locale_event.dart';

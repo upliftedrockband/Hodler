@@ -1,5 +1,5 @@
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_type.dart';
 
 class TransactionFilter {
   final Set<TransactionType>? type;

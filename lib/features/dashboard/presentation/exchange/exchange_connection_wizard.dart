@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 
 import '../../domain/exchange/crypto_exchange_names.dart';
 

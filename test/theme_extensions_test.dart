@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import 'package:identity_demo/core/utils/theme.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 
 void main() {
   testWidgets('Theme extensions are available via Theme.of(context)',

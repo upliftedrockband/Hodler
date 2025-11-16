@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_details_page.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_details_page.dart';
 
 import '../../application/portfolio/portfolio_bloc.dart';
 import '../../application/portfolio/portfolio_event.dart';

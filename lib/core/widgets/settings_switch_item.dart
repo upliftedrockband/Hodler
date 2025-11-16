@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 /// A list item widget for settings with a switch toggle
 class SettingsSwitchItem extends StatelessWidget {

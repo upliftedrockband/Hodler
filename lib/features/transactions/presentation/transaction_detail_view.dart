@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/blockchain_transaction_dto.dart';
 import '../domain/transaction_details.dart';
 import '../domain/transaction_type.dart';
-import 'package:identity_demo/features/transactions/presentation/widgets/detail_row.dart';
+import 'package:hodler/features/transactions/presentation/widgets/detail_row.dart';
 
 class TransactionDetailView extends StatelessWidget {
   final TransactionDetails transaction;

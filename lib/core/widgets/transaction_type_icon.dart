@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/extensions/transaction_type_extensions.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/core/extensions/transaction_type_extensions.dart';
+import 'package:hodler/features/transactions/domain/transaction_type.dart';
 
 class TransactionTypeIcon extends StatelessWidget {
   final TransactionType type;
@@ -17,7 +17,7 @@ class TransactionTypeIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = type.getStyle(context);
-    
+
     return Container(
       width: size,
       height: size,

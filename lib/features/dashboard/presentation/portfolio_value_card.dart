@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/extensions/widget_extensions.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/extensions/widget_extensions.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:intl/intl.dart';
 import '../../../core/models/fiat_amount_dto.dart';
 import '../../../core/widgets/content_wrapper.dart';

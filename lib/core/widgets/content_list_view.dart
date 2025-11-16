@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:identity_demo/core/extensions/widget_extensions.dart';
+import 'package:hodler/core/extensions/widget_extensions.dart';
 
 class ContentListView extends StatelessWidget {
   final List<Widget> items;

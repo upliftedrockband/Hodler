@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import 'package:identity_demo/core/models/supported_locale.dart';
-import 'package:identity_demo/core/application/locale_bloc.dart';
-import 'package:identity_demo/core/application/locale_event.dart';
-import 'package:identity_demo/core/application/locale_state.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/models/supported_locale.dart';
+import 'package:hodler/core/application/locale_bloc.dart';
+import 'package:hodler/core/application/locale_event.dart';
+import 'package:hodler/core/application/locale_state.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
@@ -43,7 +43,8 @@ class _LanguagePageState extends State<LanguagePage> {
       final localeBloc = context.read<LocaleBloc>();
       if (localeBloc.state is LocaleLoaded) {
         setState(() {
-          _selectedLanguage = (localeBloc.state as LocaleLoaded).locale.languageCode;
+          _selectedLanguage =
+              (localeBloc.state as LocaleLoaded).locale.languageCode;
         });
       }
     });
@@ -58,7 +59,7 @@ class _LanguagePageState extends State<LanguagePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return BlocProvider(
       create: (context) => SettingsBloc(),
       child: Scaffold(
@@ -72,7 +73,7 @@ class _LanguagePageState extends State<LanguagePage> {
               context.read<LocaleBloc>().add(
                     ChangeLocale(languageCode: state.languageCode),
                   );
-              
+
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(l10n.languageUpdated)),
               );
@@ -157,8 +158,7 @@ class _LanguagePageState extends State<LanguagePage> {
                         separatorBuilder: (context, index) => Gaps.gap8,
                         itemBuilder: (context, index) {
                           final language = _filteredLanguages[index];
-                          final isSelected =
-                              _selectedLanguage == language.code;
+                          final isSelected = _selectedLanguage == language.code;
 
                           return InkWell(
                             onTap: () {
@@ -166,8 +166,7 @@ class _LanguagePageState extends State<LanguagePage> {
                                 _selectedLanguage = language.code;
                               });
                               context.read<SettingsBloc>().add(
-                                    ChangeLanguage(
-                                        languageCode: language.code),
+                                    ChangeLanguage(languageCode: language.code),
                                   );
                             },
                             borderRadius:

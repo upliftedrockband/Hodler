@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/widgets/hodler_action_button.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/widgets/hodler_action_button.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
 
 import 'avatar_picker.dart';
 
@@ -57,8 +57,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(l10n.tapToChooseAvatar,
-                style: theme.textTheme.titleSmall),
+            Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
             const SizedBox(height: 16),
 
             // Address input

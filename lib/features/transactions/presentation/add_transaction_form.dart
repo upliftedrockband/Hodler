@@ -2,18 +2,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
-import 'package:identity_demo/core/utils/global_constants.dart';
-import 'package:identity_demo/core/widgets/field_label.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
-import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
-import 'package:identity_demo/features/transactions/presentation/crypto_exchange_autocomplete_field.dart';
-import 'package:identity_demo/features/transactions/presentation/fiat_currency_autocomplete_field.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/core/utils/global_constants.dart';
+import 'package:hodler/core/widgets/field_label.dart';
+import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/features/transactions/domain/transaction_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/features/transactions/presentation/crypto_exchange_autocomplete_field.dart';
+import 'package:hodler/features/transactions/presentation/fiat_currency_autocomplete_field.dart';
+import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/transaction_type.dart';
@@ -478,8 +478,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.deleteTransaction),
-        content:
-            Text(l10n.deleteTransactionConfirm),
+        content: Text(l10n.deleteTransactionConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

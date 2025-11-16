@@ -31,7 +31,7 @@ class _AppWrapperContent extends StatefulWidget {
 }
 
 class _AppWrapperContentState extends State<_AppWrapperContent> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 1;
 
   final List<Widget> _pages = [
     const TransactionsPage(),
@@ -55,7 +55,7 @@ class _AppWrapperContentState extends State<_AppWrapperContent> {
 
   Widget _buildBottomNavigationBar() {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return BottomNavigationBar(
       currentIndex: _selectedIndex,
       onTap: _onBottomNavigationBarItemTapped,

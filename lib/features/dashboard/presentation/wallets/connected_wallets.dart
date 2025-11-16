@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/services/notification_service.dart';
-import 'package:identity_demo/core/utils/dependency_injection.dart';
-import 'package:identity_demo/core/widgets/loading_indicator.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/core/widgets/section_header.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_card_view.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_card_view.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
 
 class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
@@ -27,7 +27,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return BlocBuilder<PortfolioBloc, PortfolioState>(
       buildWhen: (prev, curr) =>
           curr is WalletsLoading ||

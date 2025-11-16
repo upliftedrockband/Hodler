@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 /// A list item widget for settings with an icon, title, optional trailing value, and chevron
 class SettingsListItem extends StatelessWidget {
@@ -47,7 +47,8 @@ class SettingsListItem extends StatelessWidget {
               child: Text(
                 title,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: iconColor ?? Theme.of(context).colorScheme.onPrimary,
+                      color:
+                          iconColor ?? Theme.of(context).colorScheme.onPrimary,
                       fontWeight: FontWeight.w500,
                     ),
               ),

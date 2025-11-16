@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 
 class FiatCurrencyAutocompleteField extends StatefulWidget {
   FiatCurrencyAutocompleteField({super.key});

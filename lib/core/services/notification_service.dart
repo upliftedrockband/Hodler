@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/models/log_level.dart';
+import 'package:hodler/core/models/log_level.dart';
 
 class NotificationService {
   void showSnackBar(BuildContext context, String message, [LogLevel? level]) {

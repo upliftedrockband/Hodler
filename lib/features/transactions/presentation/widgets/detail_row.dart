@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
+import 'package:hodler/core/services/formatting_service.dart';
 
 class DetailRow extends StatelessWidget {
   final String label;

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/blockchain_transaction_dto.dart';

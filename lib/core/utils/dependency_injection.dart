@@ -2,8 +2,8 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:get_it/get_it.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/dashboard/application/portfolio/portfolio_bloc.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
@@ -101,7 +101,8 @@ void registerSettingsServices() {
 
 void registerLocaleServices() {
   getIt.registerSingleton<LocaleStorageService>(LocaleStorageServiceImpl());
-  getIt.registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));
+  getIt
+      .registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));
 }
 
 void registerAuthServices() {

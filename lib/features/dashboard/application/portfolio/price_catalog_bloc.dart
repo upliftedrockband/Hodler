@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/price_catalog_event.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/price_catalog_state.dart';
+import 'package:hodler/features/dashboard/application/portfolio/price_catalog_event.dart';
+import 'package:hodler/features/dashboard/application/portfolio/price_catalog_state.dart';
 import 'package:signalr_core/signalr_core.dart';
 import '../../../../environment.dart';
 import '../../domain/portfolio/bitcoin_price_catalog.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_dto.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../application/exchange/exchange_bloc.dart';
@@ -141,7 +141,7 @@ class ExchangeCardView extends StatelessWidget {
   Future<bool?> _showDisconnectDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     bool removeTransactions = false;
-    
+
     return await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(

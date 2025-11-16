@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import 'package:identity_demo/core/widgets/settings_list_item.dart';
-import 'package:identity_demo/core/widgets/settings_section_header.dart';
-import 'package:identity_demo/core/widgets/settings_switch_item.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/widgets/settings_list_item.dart';
+import 'package:hodler/core/widgets/settings_section_header.dart';
+import 'package:hodler/core/widgets/settings_switch_item.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
 import '../../../core/application/locale_bloc.dart';
@@ -111,7 +111,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildPersonalInformationSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -147,7 +147,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSecuritySection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -205,7 +205,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppPreferencesSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -238,12 +238,13 @@ class _SettingsPageState extends State<SettingsPage> {
               builder: (context, state) {
                 String languageName = 'English';
                 if (state is LocaleLoaded) {
-                  final supportedLocale = SupportedLocale.fromLocale(state.locale);
+                  final supportedLocale =
+                      SupportedLocale.fromLocale(state.locale);
                   if (supportedLocale != null) {
                     languageName = supportedLocale.nativeName;
                   }
                 }
-                
+
                 return SettingsListItem(
                   icon: Icons.language,
                   title: l10n.language,
@@ -280,7 +281,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSupportAndLegalSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -329,7 +330,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppVersionItem(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.spacing.md,
@@ -373,7 +374,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLogoutButton(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    
+
     return Padding(
       padding: context.insets.xl,
       child: SizedBox(

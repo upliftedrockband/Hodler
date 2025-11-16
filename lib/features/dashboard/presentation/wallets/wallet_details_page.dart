@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/widgets/section_header.dart';
-import 'package:identity_demo/features/transactions/presentation/blockchain_transaction_card_view.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/features/transactions/presentation/blockchain_transaction_card_view.dart';
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:intl/intl.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_detail_view.dart';
+import 'package:hodler/features/transactions/presentation/transaction_detail_view.dart';
 
 class WalletDetailsPage extends StatelessWidget {
   final BitcoinWalletDto wallet;
@@ -123,7 +123,8 @@ class WalletDetailsPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text('${l10n.balance}: ${FormattingService.bitcoinAmount(wallet.balance)}',
+            Text(
+                '${l10n.balance}: ${FormattingService.bitcoinAmount(wallet.balance)}',
                 style: theme.textTheme.bodyLarge),
             if (wallet.lastSynced != null)
               Text(

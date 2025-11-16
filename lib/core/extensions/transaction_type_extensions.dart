@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/features/transactions/domain/transaction_type.dart';
 
 class TransactionTypeStyle {
   final IconData icon;
@@ -14,7 +14,7 @@ class TransactionTypeStyle {
 extension TransactionTypeStyleExtension on TransactionType {
   TransactionTypeStyle getStyle(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     switch (this) {
       case TransactionType.sent:
         return TransactionTypeStyle(

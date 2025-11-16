@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
-import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
+import 'package:hodler/features/dashboard/presentation/metric_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';

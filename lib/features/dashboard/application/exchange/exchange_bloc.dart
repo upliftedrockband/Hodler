@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/environment.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_dto.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/environment.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 
 import 'exchange_event.dart';
 import 'exchange_state.dart';
