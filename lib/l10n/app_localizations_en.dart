@@ -33,7 +33,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationErrorInvalid => 'Ups, am afraid this is not enough..';
 
   @override
-  String get passwordValidation => 'Password must be at least 6 characters long';
+  String get passwordValidation =>
+      'Password must be at least 6 characters long';
 
   @override
   String get emailValidation => 'Please enter a valid email';
@@ -146,7 +147,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmDeletion => 'Confirm Deletion';
 
   @override
-  String get deleteTransactionConfirm => 'Are you sure you want to delete this transaction?';
+  String get deleteTransactionConfirm =>
+      'Are you sure you want to delete this transaction?';
 
   @override
   String get cancel => 'Cancel';
@@ -179,7 +181,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fiatPrice => 'Fiat Price';
 
   @override
-  String get confirmDeleteTransaction => 'Are you sure you want to delete this transaction?';
+  String get confirmDeleteTransaction =>
+      'Are you sure you want to delete this transaction?';
 
   @override
   String get connectBitcoinWallet => 'Connect Bitcoin Wallet';
@@ -241,7 +244,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
-  String get removeAllTransactions => 'Remove all transactions from this source';
+  String get removeAllTransactions =>
+      'Remove all transactions from this source';
 
   @override
   String get helpCenterComingSoon => 'Help Center Page - Coming Soon';
@@ -250,7 +254,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicyComingSoon => 'Privacy Policy Page - Coming Soon';
 
   @override
-  String get twoFactorAuthComingSoon => 'Two-Factor Authentication Page - Coming Soon';
+  String get twoFactorAuthComingSoon =>
+      'Two-Factor Authentication Page - Coming Soon';
 
   @override
   String get dark => 'Dark';
@@ -265,7 +270,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTransactionsTitle => 'No Transactions';
 
   @override
-  String get noTransactionsDescription => 'You still didn\'t add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!';
+  String get noTransactionsDescription =>
+      'You still didn\'t add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!';
 
   @override
   String get connectedWallets => 'Connected Wallets';
@@ -274,7 +280,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectedExchanges => 'Connected Exchanges';
 
   @override
-  String get connectExchangeToSync => 'Connect an exchange to automatically sync your transactions!';
+  String get connectExchangeToSync =>
+      'Connect an exchange to automatically sync your transactions!';
 
   @override
   String get exchangeConnectedSuccess => 'Exchange connected successfully!';
@@ -292,10 +299,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balance => 'Balance';
 
   @override
-  String get pleaseEnterBothAddressAndName => 'Please enter both address and name';
+  String get pleaseEnterBothAddressAndName =>
+      'Please enter both address and name';
 
   @override
-  String get areYouSureDisconnectWallet => 'Are you sure you want to disconnect this wallet?';
+  String get areYouSureDisconnectWallet =>
+      'Are you sure you want to disconnect this wallet?';
 
   @override
   String connectedSince(String date) {
@@ -429,7 +438,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmDelete => 'Confirm Delete';
 
   @override
-  String get areYouSureDeleteTransaction => 'Are you sure you want to delete this transaction?';
+  String get areYouSureDeleteTransaction =>
+      'Are you sure you want to delete this transaction?';
 
   @override
   String get metrics => 'Metrics';
@@ -473,7 +483,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterApiKey => 'Enter API Key';
 
   @override
-  String get enterApiKeyHint => 'You can find your API keys in your exchange account settings';
+  String get enterApiKeyHint =>
+      'You can find your API keys in your exchange account settings';
 
   @override
   String get apiKeyRequired => 'API Key is required';
@@ -574,13 +585,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notSyncedYet => 'Not synced yet';
 
   @override
-  String get confirmDisconnectWallet => 'Are you sure you want to disconnect this wallet?';
+  String get confirmDisconnectWallet =>
+      'Are you sure you want to disconnect this wallet?';
 
   @override
-  String get confirmDisconnectExchange => 'Are you sure you want to disconnect this exchange?';
+  String get confirmDisconnectExchange =>
+      'Are you sure you want to disconnect this exchange?';
 
   @override
-  String get removeAllTransactionsFromSource => 'Remove all transactions from this source';
+  String get removeAllTransactionsFromSource =>
+      'Remove all transactions from this source';
 
   @override
   String get lastSynced => 'Last Synced';

@@ -30,13 +30,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createNewAccount => 'Crear nueva cuenta';
 
   @override
-  String get validationErrorInvalid => 'Ups, me temo que esto no es suficiente..';
+  String get validationErrorInvalid =>
+      'Ups, me temo que esto no es suficiente..';
 
   @override
-  String get passwordValidation => 'La contraseña debe tener al menos 6 caracteres';
+  String get passwordValidation =>
+      'La contraseña debe tener al menos 6 caracteres';
 
   @override
-  String get emailValidation => 'Por favor, introduce un correo electrónico válido';
+  String get emailValidation =>
+      'Por favor, introduce un correo electrónico válido';
 
   @override
   String get loading => 'Cargando...';
@@ -146,7 +149,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get confirmDeletion => 'Confirmar eliminación';
 
   @override
-  String get deleteTransactionConfirm => '¿Está seguro de que desea eliminar esta transacción?';
+  String get deleteTransactionConfirm =>
+      '¿Está seguro de que desea eliminar esta transacción?';
 
   @override
   String get cancel => 'Cancelar';
@@ -179,7 +183,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fiatPrice => 'Precio Fiat';
 
   @override
-  String get confirmDeleteTransaction => '¿Estás seguro de que quieres eliminar esta transacción?';
+  String get confirmDeleteTransaction =>
+      '¿Estás seguro de que quieres eliminar esta transacción?';
 
   @override
   String get connectBitcoinWallet => 'Conectar Billetera Bitcoin';
@@ -191,13 +196,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFromExchange => 'Importar desde exchange';
 
   @override
-  String get selectExchangeHint => 'Selecciona un exchange para importar tus transacciones';
+  String get selectExchangeHint =>
+      'Selecciona un exchange para importar tus transacciones';
 
   @override
   String get noWalletsConnected => 'Aún no hay billeteras conectadas.';
 
   @override
-  String get connectFirstWallet => '¡Conecta tu primera billetera para comenzar!';
+  String get connectFirstWallet =>
+      '¡Conecta tu primera billetera para comenzar!';
 
   @override
   String get noExchangesConnected => 'Aún no hay exchanges conectados.';
@@ -220,7 +227,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pleaseEnterAddressAndName => 'Por favor, introduce tanto la dirección como el nombre';
+  String get pleaseEnterAddressAndName =>
+      'Por favor, introduce tanto la dirección como el nombre';
 
   @override
   String get tapToChooseAvatar => 'Toca para elegir un avatar de billetera';
@@ -232,7 +240,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bitcoinPriceCatalog => 'Catálogo de precios de Bitcoin';
 
   @override
-  String get waitingForPriceUpdates => 'Esperando actualizaciones de precios...';
+  String get waitingForPriceUpdates =>
+      'Esperando actualizaciones de precios...';
 
   @override
   String get sort => 'Ordenar';
@@ -241,7 +250,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remove => 'Eliminar';
 
   @override
-  String get removeAllTransactions => 'Eliminar todas las transacciones de esta fuente';
+  String get removeAllTransactions =>
+      'Eliminar todas las transacciones de esta fuente';
 
   @override
   String get helpCenterComingSoon => 'Centro de ayuda - Próximamente';
@@ -250,7 +260,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get privacyPolicyComingSoon => 'Política de privacidad - Próximamente';
 
   @override
-  String get twoFactorAuthComingSoon => 'Autenticación de dos factores - Próximamente';
+  String get twoFactorAuthComingSoon =>
+      'Autenticación de dos factores - Próximamente';
 
   @override
   String get dark => 'Oscuro';
@@ -265,7 +276,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noTransactionsTitle => 'Sin transacciones';
 
   @override
-  String get noTransactionsDescription => 'Aún no has agregado ninguna transacción. ¡Comienza agregándolas manualmente con el botón más de abajo o impórtalas automáticamente desde una billetera de criptomonedas o un exchange!';
+  String get noTransactionsDescription =>
+      'Aún no has agregado ninguna transacción. ¡Comienza agregándolas manualmente con el botón más de abajo o impórtalas automáticamente desde una billetera de criptomonedas o un exchange!';
 
   @override
   String get connectedWallets => 'Billeteras conectadas';
@@ -274,7 +286,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectedExchanges => 'Exchanges conectados';
 
   @override
-  String get connectExchangeToSync => '¡Conecta un exchange para sincronizar automáticamente tus transacciones!';
+  String get connectExchangeToSync =>
+      '¡Conecta un exchange para sincronizar automáticamente tus transacciones!';
 
   @override
   String get exchangeConnectedSuccess => '¡Exchange conectado exitosamente!';
@@ -292,10 +305,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get balance => 'Saldo';
 
   @override
-  String get pleaseEnterBothAddressAndName => 'Por favor ingresa tanto la dirección como el nombre';
+  String get pleaseEnterBothAddressAndName =>
+      'Por favor ingresa tanto la dirección como el nombre';
 
   @override
-  String get areYouSureDisconnectWallet => '¿Estás seguro de que quieres desconectar esta billetera?';
+  String get areYouSureDisconnectWallet =>
+      '¿Estás seguro de que quieres desconectar esta billetera?';
 
   @override
   String connectedSince(String date) {
@@ -405,10 +420,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transactionDeleted => 'Transacción eliminada exitosamente';
 
   @override
-  String get pleaseSelectTransactionType => 'Por favor selecciona un tipo de transacción';
+  String get pleaseSelectTransactionType =>
+      'Por favor selecciona un tipo de transacción';
 
   @override
-  String get pleaseEnterBitcoinAmount => 'Por favor ingresa la cantidad de Bitcoin';
+  String get pleaseEnterBitcoinAmount =>
+      'Por favor ingresa la cantidad de Bitcoin';
 
   @override
   String get pleaseEnterFiatAmount => 'Por favor ingresa la cantidad fiat';
@@ -429,7 +446,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get confirmDelete => 'Confirmar Eliminación';
 
   @override
-  String get areYouSureDeleteTransaction => '¿Estás seguro de que quieres eliminar esta transacción?';
+  String get areYouSureDeleteTransaction =>
+      '¿Estás seguro de que quieres eliminar esta transacción?';
 
   @override
   String get metrics => 'Métricas';
@@ -473,7 +491,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enterApiKey => 'Ingresar clave API';
 
   @override
-  String get enterApiKeyHint => 'Puedes encontrar tus claves API en la configuración de tu cuenta de intercambio.';
+  String get enterApiKeyHint =>
+      'Puedes encontrar tus claves API en la configuración de tu cuenta de intercambio.';
 
   @override
   String get apiKeyRequired => 'Clave API requerida';
@@ -535,7 +554,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get netFiatSpent => 'Fiat Neto Gastado';
 
   @override
-  String get noTransactionsMatchFilters => 'Ninguna transacción coincide con sus filtros';
+  String get noTransactionsMatchFilters =>
+      'Ninguna transacción coincide con sus filtros';
 
   @override
   String get tryAdjustingFilters => 'Intente ajustar sus criterios de filtro';
@@ -574,13 +594,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notSyncedYet => 'Aún no sincronizado';
 
   @override
-  String get confirmDisconnectWallet => '¿Está seguro de que desea desconectar esta billetera?';
+  String get confirmDisconnectWallet =>
+      '¿Está seguro de que desea desconectar esta billetera?';
 
   @override
-  String get confirmDisconnectExchange => '¿Está seguro de que desea desconectar este exchange?';
+  String get confirmDisconnectExchange =>
+      '¿Está seguro de que desea desconectar este exchange?';
 
   @override
-  String get removeAllTransactionsFromSource => 'Eliminar todas las transacciones de esta fuente';
+  String get removeAllTransactionsFromSource =>
+      'Eliminar todas las transacciones de esta fuente';
 
   @override
   String get lastSynced => 'Última sincronización';

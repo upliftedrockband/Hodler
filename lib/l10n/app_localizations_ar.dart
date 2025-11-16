@@ -146,7 +146,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmDeletion => 'تأكيد الحذف';
 
   @override
-  String get deleteTransactionConfirm => 'هل أنت متأكد من أنك تريد حذف هذه المعاملة؟';
+  String get deleteTransactionConfirm =>
+      'هل أنت متأكد من أنك تريد حذف هذه المعاملة؟';
 
   @override
   String get cancel => 'إلغاء';
@@ -179,7 +180,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fiatPrice => 'سعر العملة الورقية';
 
   @override
-  String get confirmDeleteTransaction => 'هل أنت متأكد أنك تريد حذف هذه المعاملة؟';
+  String get confirmDeleteTransaction =>
+      'هل أنت متأكد أنك تريد حذف هذه المعاملة؟';
 
   @override
   String get connectBitcoinWallet => 'ربط محفظة بيتكوين';
@@ -191,7 +193,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importFromExchange => 'الاستيراد من البورصة';
 
   @override
-  String get selectExchangeHint => 'حدد البورصة التي ترغب في توصيلها لمزامنة معاملاتك تلقائيًا.';
+  String get selectExchangeHint =>
+      'حدد البورصة التي ترغب في توصيلها لمزامنة معاملاتك تلقائيًا.';
 
   @override
   String get noWalletsConnected => 'لا توجد محافظ متصلة بعد.';
@@ -265,7 +268,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noTransactionsTitle => 'لا توجد معاملات';
 
   @override
-  String get noTransactionsDescription => 'لم تقم بإضافة أي معاملات بعد. ابدأ بإضافتها يدويًا عبر زر الإضافة أدناه أو استوردها تلقائيًا من محفظة العملات المشفرة أو البورصة!';
+  String get noTransactionsDescription =>
+      'لم تقم بإضافة أي معاملات بعد. ابدأ بإضافتها يدويًا عبر زر الإضافة أدناه أو استوردها تلقائيًا من محفظة العملات المشفرة أو البورصة!';
 
   @override
   String get connectedWallets => 'المحافظ المتصلة';
@@ -274,7 +278,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connectedExchanges => 'البورصات المتصلة';
 
   @override
-  String get connectExchangeToSync => 'قم بتوصيل بورصة لمزامنة معاملاتك تلقائيًا!';
+  String get connectExchangeToSync =>
+      'قم بتوصيل بورصة لمزامنة معاملاتك تلقائيًا!';
 
   @override
   String get exchangeConnectedSuccess => 'تم توصيل البورصة بنجاح!';
@@ -292,10 +297,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get balance => 'الرصيد';
 
   @override
-  String get pleaseEnterBothAddressAndName => 'الرجاء إدخال كل من العنوان والاسم';
+  String get pleaseEnterBothAddressAndName =>
+      'الرجاء إدخال كل من العنوان والاسم';
 
   @override
-  String get areYouSureDisconnectWallet => 'هل أنت متأكد من أنك تريد فصل هذه المحفظة؟';
+  String get areYouSureDisconnectWallet =>
+      'هل أنت متأكد من أنك تريد فصل هذه المحفظة؟';
 
   @override
   String connectedSince(String date) {
@@ -429,7 +436,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmDelete => 'تأكيد الحذف';
 
   @override
-  String get areYouSureDeleteTransaction => 'هل أنت متأكد من أنك تريد حذف هذه المعاملة؟';
+  String get areYouSureDeleteTransaction =>
+      'هل أنت متأكد من أنك تريد حذف هذه المعاملة؟';
 
   @override
   String get metrics => 'المقاييس';
@@ -473,7 +481,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterApiKey => 'أدخل مفتاح API';
 
   @override
-  String get enterApiKeyHint => 'مكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.';
+  String get enterApiKeyHint =>
+      'مكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.';
 
   @override
   String get apiKeyRequired => 'مفتاح API مطلوب';
@@ -535,7 +544,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get netFiatSpent => 'صافي النقد المنفق';
 
   @override
-  String get noTransactionsMatchFilters => 'لا توجد معاملات تطابق المرشحات الخاصة بك';
+  String get noTransactionsMatchFilters =>
+      'لا توجد معاملات تطابق المرشحات الخاصة بك';
 
   @override
   String get tryAdjustingFilters => 'حاول ضبط معايير التصفية';
@@ -574,13 +584,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notSyncedYet => 'لم تتم المزامنة بعد';
 
   @override
-  String get confirmDisconnectWallet => 'هل أنت متأكد من أنك تريد قطع اتصال هذه المحفظة؟';
+  String get confirmDisconnectWallet =>
+      'هل أنت متأكد من أنك تريد قطع اتصال هذه المحفظة؟';
 
   @override
-  String get confirmDisconnectExchange => 'هل أنت متأكد من أنك تريد قطع اتصال هذه البورصة؟';
+  String get confirmDisconnectExchange =>
+      'هل أنت متأكد من أنك تريد قطع اتصال هذه البورصة؟';
 
   @override
-  String get removeAllTransactionsFromSource => 'إزالة جميع المعاملات من هذا المصدر';
+  String get removeAllTransactionsFromSource =>
+      'إزالة جميع المعاملات من هذا المصدر';
 
   @override
   String get lastSynced => 'آخر تزامن';

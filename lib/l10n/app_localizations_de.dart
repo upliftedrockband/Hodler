@@ -33,7 +33,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get validationErrorInvalid => 'Ups, das reicht leider nicht..';
 
   @override
-  String get passwordValidation => 'Passwort muss mindestens 6 Zeichen lang sein';
+  String get passwordValidation =>
+      'Passwort muss mindestens 6 Zeichen lang sein';
 
   @override
   String get emailValidation => 'Bitte geben Sie eine gültige E-Mail ein';
@@ -146,7 +147,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get confirmDeletion => 'Löschen bestätigen';
 
   @override
-  String get deleteTransactionConfirm => 'Möchten Sie diese Transaktion wirklich löschen?';
+  String get deleteTransactionConfirm =>
+      'Möchten Sie diese Transaktion wirklich löschen?';
 
   @override
   String get cancel => 'Abbrechen';
@@ -179,7 +181,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fiatPrice => 'Fiat-Preis';
 
   @override
-  String get confirmDeleteTransaction => 'Möchten Sie diese Transaktion wirklich löschen?';
+  String get confirmDeleteTransaction =>
+      'Möchten Sie diese Transaktion wirklich löschen?';
 
   @override
   String get connectBitcoinWallet => 'Bitcoin-Wallet verbinden';
@@ -191,13 +194,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importFromExchange => 'Von Börse importieren';
 
   @override
-  String get selectExchangeHint => 'Wählen Sie eine Börse aus der Liste aus, um fortzufahren.';
+  String get selectExchangeHint =>
+      'Wählen Sie eine Börse aus der Liste aus, um fortzufahren.';
 
   @override
   String get noWalletsConnected => 'Noch keine Wallets verbunden.';
 
   @override
-  String get connectFirstWallet => 'Verbinden Sie Ihr erstes Wallet, um zu beginnen!';
+  String get connectFirstWallet =>
+      'Verbinden Sie Ihr erstes Wallet, um zu beginnen!';
 
   @override
   String get noExchangesConnected => 'Noch keine Börsen verbunden.';
@@ -220,10 +225,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pleaseEnterAddressAndName => 'Bitte geben Sie sowohl Adresse als auch Name ein';
+  String get pleaseEnterAddressAndName =>
+      'Bitte geben Sie sowohl Adresse als auch Name ein';
 
   @override
-  String get tapToChooseAvatar => 'Tippen Sie, um ein Wallet-Avatar auszuwählen';
+  String get tapToChooseAvatar =>
+      'Tippen Sie, um ein Wallet-Avatar auszuwählen';
 
   @override
   String get saveAvatar => 'Avatar speichern';
@@ -241,16 +248,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remove => 'Entfernen';
 
   @override
-  String get removeAllTransactions => 'Alle Transaktionen aus dieser Quelle entfernen';
+  String get removeAllTransactions =>
+      'Alle Transaktionen aus dieser Quelle entfernen';
 
   @override
   String get helpCenterComingSoon => 'Hilfezentrum - Demnächst verfügbar';
 
   @override
-  String get privacyPolicyComingSoon => 'Datenschutzrichtlinie - Demnächst verfügbar';
+  String get privacyPolicyComingSoon =>
+      'Datenschutzrichtlinie - Demnächst verfügbar';
 
   @override
-  String get twoFactorAuthComingSoon => 'Zwei-Faktor-Authentifizierung - Demnächst verfügbar';
+  String get twoFactorAuthComingSoon =>
+      'Zwei-Faktor-Authentifizierung - Demnächst verfügbar';
 
   @override
   String get dark => 'Dunkel';
@@ -265,7 +275,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noTransactionsTitle => 'Keine Transaktionen';
 
   @override
-  String get noTransactionsDescription => 'Sie haben noch keine Transaktionen hinzugefügt. Fügen Sie sie manuell über die Plus-Schaltfläche unten hinzu oder importieren Sie sie automatisch aus einer Krypto-Wallet oder einer Börse!';
+  String get noTransactionsDescription =>
+      'Sie haben noch keine Transaktionen hinzugefügt. Fügen Sie sie manuell über die Plus-Schaltfläche unten hinzu oder importieren Sie sie automatisch aus einer Krypto-Wallet oder einer Börse!';
 
   @override
   String get connectedWallets => 'Verbundene Wallets';
@@ -274,7 +285,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectedExchanges => 'Verbundene Börsen';
 
   @override
-  String get connectExchangeToSync => 'Verbinden Sie eine Börse, um Ihre Transaktionen automatisch zu synchronisieren!';
+  String get connectExchangeToSync =>
+      'Verbinden Sie eine Börse, um Ihre Transaktionen automatisch zu synchronisieren!';
 
   @override
   String get exchangeConnectedSuccess => 'Börse erfolgreich verbunden!';
@@ -292,10 +304,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get balance => 'Guthaben';
 
   @override
-  String get pleaseEnterBothAddressAndName => 'Bitte geben Sie sowohl Adresse als auch Name ein';
+  String get pleaseEnterBothAddressAndName =>
+      'Bitte geben Sie sowohl Adresse als auch Name ein';
 
   @override
-  String get areYouSureDisconnectWallet => 'Möchten Sie dieses Wallet wirklich trennen?';
+  String get areYouSureDisconnectWallet =>
+      'Möchten Sie dieses Wallet wirklich trennen?';
 
   @override
   String connectedSince(String date) {
@@ -405,7 +419,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transactionDeleted => 'Transaktion erfolgreich gelöscht';
 
   @override
-  String get pleaseSelectTransactionType => 'Bitte wählen Sie einen Transaktionstyp';
+  String get pleaseSelectTransactionType =>
+      'Bitte wählen Sie einen Transaktionstyp';
 
   @override
   String get pleaseEnterBitcoinAmount => 'Bitte Bitcoin-Betrag eingeben';
@@ -429,7 +444,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get confirmDelete => 'Löschen bestätigen';
 
   @override
-  String get areYouSureDeleteTransaction => 'Möchten Sie diese Transaktion wirklich löschen?';
+  String get areYouSureDeleteTransaction =>
+      'Möchten Sie diese Transaktion wirklich löschen?';
 
   @override
   String get metrics => 'Metriken';
@@ -473,7 +489,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enterApiKey => 'API-Schlüssel eingeben';
 
   @override
-  String get enterApiKeyHint => 'Sie finden Ihre API-Schlüssel in den Einstellungen Ihres Börsenkontos.';
+  String get enterApiKeyHint =>
+      'Sie finden Ihre API-Schlüssel in den Einstellungen Ihres Börsenkontos.';
 
   @override
   String get apiKeyRequired => 'API-Schlüssel ist erforderlich';
@@ -515,7 +532,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchCurrencies => 'Währungen suchen...';
 
   @override
-  String get searchCurrenciesHint => 'Beginnen Sie mit der Eingabe für die Währung';
+  String get searchCurrenciesHint =>
+      'Beginnen Sie mit der Eingabe für die Währung';
 
   @override
   String get optional => 'Optional';
@@ -535,10 +553,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get netFiatSpent => 'Netto-Fiat-Ausgaben';
 
   @override
-  String get noTransactionsMatchFilters => 'Keine Transaktionen entsprechen Ihren Filtern';
+  String get noTransactionsMatchFilters =>
+      'Keine Transaktionen entsprechen Ihren Filtern';
 
   @override
-  String get tryAdjustingFilters => 'Versuchen Sie, Ihre Filterkriterien anzupassen';
+  String get tryAdjustingFilters =>
+      'Versuchen Sie, Ihre Filterkriterien anzupassen';
 
   @override
   String get transactionSource => 'Transaktionsquelle';
@@ -574,13 +594,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notSyncedYet => 'Noch nicht synchronisiert';
 
   @override
-  String get confirmDisconnectWallet => 'Möchten Sie dieses Wallet wirklich trennen?';
+  String get confirmDisconnectWallet =>
+      'Möchten Sie dieses Wallet wirklich trennen?';
 
   @override
-  String get confirmDisconnectExchange => 'Möchten Sie diese Börse wirklich trennen?';
+  String get confirmDisconnectExchange =>
+      'Möchten Sie diese Börse wirklich trennen?';
 
   @override
-  String get removeAllTransactionsFromSource => 'Alle Transaktionen aus dieser Quelle entfernen';
+  String get removeAllTransactionsFromSource =>
+      'Alle Transaktionen aus dieser Quelle entfernen';
 
   @override
   String get lastSynced => 'Zuletzt synchronisiert';

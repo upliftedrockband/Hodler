@@ -146,7 +146,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get confirmDeletion => 'تأیید حذف';
 
   @override
-  String get deleteTransactionConfirm => 'آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟';
+  String get deleteTransactionConfirm =>
+      'آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟';
 
   @override
   String get cancel => 'لغو';
@@ -179,7 +180,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get fiatPrice => 'قیمت فیات';
 
   @override
-  String get confirmDeleteTransaction => 'آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟';
+  String get confirmDeleteTransaction =>
+      'آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟';
 
   @override
   String get connectBitcoinWallet => 'اتصال کیف پول بیت‌کوین';
@@ -265,7 +267,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noTransactionsTitle => 'تراکنشی وجود ندارد';
 
   @override
-  String get noTransactionsDescription => 'هنوز هیچ تراکنشی اضافه نکرده‌اید. با دکمه پلاس زیر به صورت دستی اضافه کنید یا به طور خودکار از کیف پول کریپتو یا صرافی وارد کنید!';
+  String get noTransactionsDescription =>
+      'هنوز هیچ تراکنشی اضافه نکرده‌اید. با دکمه پلاس زیر به صورت دستی اضافه کنید یا به طور خودکار از کیف پول کریپتو یا صرافی وارد کنید!';
 
   @override
   String get connectedWallets => 'کیف پول‌های متصل';
@@ -274,7 +277,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectedExchanges => 'صرافی‌های متصل';
 
   @override
-  String get connectExchangeToSync => 'یک صرافی را وصل کنید تا تراکنش‌های خود را به طور خودکار همگام‌سازی کنید!';
+  String get connectExchangeToSync =>
+      'یک صرافی را وصل کنید تا تراکنش‌های خود را به طور خودکار همگام‌سازی کنید!';
 
   @override
   String get exchangeConnectedSuccess => 'صرافی با موفقیت متصل شد!';
@@ -292,10 +296,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get balance => 'موجودی';
 
   @override
-  String get pleaseEnterBothAddressAndName => 'لطفاً هم آدرس و هم نام را وارد کنید';
+  String get pleaseEnterBothAddressAndName =>
+      'لطفاً هم آدرس و هم نام را وارد کنید';
 
   @override
-  String get areYouSureDisconnectWallet => 'آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟';
+  String get areYouSureDisconnectWallet =>
+      'آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟';
 
   @override
   String connectedSince(String date) {
@@ -429,7 +435,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get confirmDelete => 'تأیید حذف';
 
   @override
-  String get areYouSureDeleteTransaction => 'آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟';
+  String get areYouSureDeleteTransaction =>
+      'آیا مطمئن هستید که می‌خواهید این تراکنش را حذف کنید؟';
 
   @override
   String get metrics => 'معیارها';
@@ -473,7 +480,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enterApiKey => 'کلید API را وارد کنید';
 
   @override
-  String get enterApiKeyHint => 'می‌توانید کلیدهای API خود را در تنظیمات حساب کاربری صرافی پیدا کنید.';
+  String get enterApiKeyHint =>
+      'می‌توانید کلیدهای API خود را در تنظیمات حساب کاربری صرافی پیدا کنید.';
 
   @override
   String get apiKeyRequired => 'کلید API مورد نیاز است';
@@ -535,7 +543,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get netFiatSpent => 'خالص فیات خرج شده';
 
   @override
-  String get noTransactionsMatchFilters => 'هیچ تراکنشی با فیلترهای شما مطابقت ندارد';
+  String get noTransactionsMatchFilters =>
+      'هیچ تراکنشی با فیلترهای شما مطابقت ندارد';
 
   @override
   String get tryAdjustingFilters => 'تنظیمات فیلتر خود را تغییر دهید';
@@ -574,13 +583,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notSyncedYet => 'هنوز همگام‌سازی نشده';
 
   @override
-  String get confirmDisconnectWallet => 'آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟';
+  String get confirmDisconnectWallet =>
+      'آیا مطمئن هستید که می‌خواهید این کیف پول را قطع کنید؟';
 
   @override
-  String get confirmDisconnectExchange => 'آیا مطمئن هستید که می‌خواهید این صرافی را قطع کنید؟';
+  String get confirmDisconnectExchange =>
+      'آیا مطمئن هستید که می‌خواهید این صرافی را قطع کنید؟';
 
   @override
-  String get removeAllTransactionsFromSource => 'حذف تمام تراکنش‌ها از این منبع';
+  String get removeAllTransactionsFromSource =>
+      'حذف تمام تراکنش‌ها از این منبع';
 
   @override
   String get lastSynced => 'آخرین زمان همگام‌سازی';
