@@ -15,12 +15,13 @@ class ExchangeCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context);
     final exchangeInfo =
         ExchangeData.getExchangeById(exchange.cryptoExchangeId);
     final connectedSince =
-        '${l10n.connected}: ${DateFormat.yMMMd().format(exchange.connectedSince)}';
+        '${l10n.connected}: ${FormattingService.formatDate(exchange.connectedSince, locale)}';
     final lastSynced = exchange.lastSynced != null
-        ? '${l10n.lastSynced}: ${DateFormat.yMMMd().add_Hm().format(exchange.lastSynced!)}'
+        ? '${l10n.lastSynced}: ${FormattingService.formatDateTime(exchange.lastSynced!, locale)}'
         : l10n.notSyncedYet;
 
     return Dismissible(

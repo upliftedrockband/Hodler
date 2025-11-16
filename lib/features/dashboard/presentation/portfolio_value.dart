@@ -249,7 +249,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
                   theme.textTheme.titleMedium!,
                   children: [
                     TextSpan(
-                      text: DateFormat('MMM d, y').format(spot.date),
+                      text: FormattingService.formatChartDate(spot.date, Localizations.localeOf(context)),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],

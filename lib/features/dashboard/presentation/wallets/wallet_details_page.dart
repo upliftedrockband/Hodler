@@ -128,7 +128,7 @@ class WalletDetailsPage extends StatelessWidget {
                 style: theme.textTheme.bodyLarge),
             if (wallet.lastSynced != null)
               Text(
-                  '${l10n.lastSynced}: ${DateFormat.yMMMd().add_Hm().format(wallet.lastSynced!)}',
+                  '${l10n.lastSynced}: ${FormattingService.formatDateTime(wallet.lastSynced!, Localizations.localeOf(context))}',
                   style: theme.textTheme.bodySmall),
           ],
         ),

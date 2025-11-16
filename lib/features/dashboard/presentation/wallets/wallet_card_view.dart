@@ -15,7 +15,12 @@ class WalletCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var lastSynced = FormattingService.formatLastSynced(wallet.lastSynced);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context);
+    final lastSyncedFormatted = FormattingService.formatLastSyncedLocalized(wallet.lastSynced, locale);
+    final lastSynced = lastSyncedFormatted != null 
+        ? '${l10n.lastSynced}: $lastSyncedFormatted' 
+        : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
 
     // TODO: Calculate actual USD value from wallet.balance * current BTC price
     var usdAmount = '\$--';

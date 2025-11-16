@@ -37,7 +37,7 @@ class PortfolioValueCard extends StatelessWidget {
         isRoiPercentageNegative() ? roiValue : '+ $roiValue';
 
     var lastUpdatedInfo =
-        '${l10n.lastUpdated}: ${l10n.today}, ${DateFormat('h:mm a').format(DateTime.now())}';
+        '${l10n.lastUpdated}: ${l10n.today}, ${FormattingService.formatTime(DateTime.now(), Localizations.localeOf(context))}';
 
     return ContentWrapper(
       child: Column(
