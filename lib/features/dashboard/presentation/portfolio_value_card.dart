@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/extensions/widget_extensions.dart';

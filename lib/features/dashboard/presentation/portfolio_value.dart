@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/widgets/content_wrapper.dart';
 import 'package:hodler/core/services/media_query_service.dart';
@@ -10,7 +11,6 @@ import 'package:hodler/features/dashboard/presentation/portfolio_value_card.dart
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
-import 'package:intl/intl.dart';
 
 class PortfolioValue extends StatefulWidget {
   final PortfolioChartLoaded chartData;
@@ -249,7 +249,10 @@ class _PortfolioValueState extends State<PortfolioValue> {
                   theme.textTheme.titleMedium!,
                   children: [
                     TextSpan(
-                      text: FormattingService.formatChartDate(spot.date, Localizations.localeOf(context)),
+                      text: FormattingService.formatChartDate(
+                        spot.date,
+                        Localizations.localeOf(context),
+                      ),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],
