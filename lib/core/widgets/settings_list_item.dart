@@ -33,7 +33,7 @@ class SettingsListItem extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: (iconColor ?? Theme.of(context).colorScheme.primary)
-                    .withOpacity(0.2),
+                    .withAlpha(20),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Icon(
@@ -64,7 +64,7 @@ class SettingsListItem extends StatelessWidget {
             ],
             Icon(
               Icons.chevron_right,
-              color: Theme.of(context).colorScheme.onSecondary.withOpacity(0.5),
+              color: Theme.of(context).colorScheme.onSecondary.withAlpha(50),
               size: UiConstants.iconSizeMd,
             ),
           ],

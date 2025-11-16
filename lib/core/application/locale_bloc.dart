@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/supported_locale.dart';
 import '../services/locale_storage_service.dart';

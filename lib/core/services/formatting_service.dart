@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -13,13 +12,13 @@ class FormattingService {
   static Future<void> copyToClipboard(String value) async {
     await Clipboard.setData(ClipboardData(text: value));
   }
-  
+
   static String bitcoinAmount(double amount) =>
       '₿ ${amount.toStringAsFixed(8)}';
 
   /// Converts a Color to a hex string (e.g., #RRGGBB)
   static String colorToHex(Color color) {
-    return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
+    return '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
   }
 
   /// Formats a nullable DateTime as 'Last Synced: <formatted date>' or 'Last Synced: Never'

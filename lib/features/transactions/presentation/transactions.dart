@@ -255,9 +255,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_currentFilter.maxFiatAmount != null) count++;
     if (_currentFilter.minBtcAmount != null) count++;
     if (_currentFilter.maxBtcAmount != null) count++;
-    if (_currentFilter.startDate != null || _currentFilter.endDate != null)
-      count++;
     if (_currentFilter.sourceType != null) count++;
+
+    if (_currentFilter.startDate != null || _currentFilter.endDate != null) {
+      count++;
+    }
+
     return count;
   }
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 /// A header widget for settings sections with an icon and title
