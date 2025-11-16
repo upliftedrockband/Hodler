@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class CryptoExchangeAutocompleteField extends StatefulWidget {
   CryptoExchangeAutocompleteField({super.key});
@@ -41,6 +42,7 @@ class _CryptoExchangeAutocompleteFieldState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Autocomplete<CryptoExchangeId>(
       optionsBuilder: _searchCryptoExchange,
       onSelected: _onCurrencySelected,
@@ -53,9 +55,9 @@ class _CryptoExchangeAutocompleteFieldState
             focusNode: focusNode,
             decoration: InputDecoration(
               border: const OutlineInputBorder(),
-              labelText: 'Crypto Exchange',
+              labelText: l10n.exchange,
               suffixIcon: const Icon(Icons.search),
-              hintText: 'Optional',
+              hintText: l10n.optional,
             ),
           ),
         );

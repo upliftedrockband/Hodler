@@ -191,6 +191,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get importFromExchange => 'وارد کردن از صرافی';
 
   @override
+  String get selectExchangeHint => 'یک صرافی را انتخاب کنید';
+
+  @override
   String get noWalletsConnected => 'هنوز کیف پولی متصل نشده است.';
 
   @override
@@ -339,6 +342,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sell => 'فروش';
 
   @override
+  String get sent => 'Sent';
+
+  @override
+  String get received => 'Received';
+
+  @override
   String get all => 'همه';
 
   @override
@@ -464,7 +473,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enterApiKey => 'کلید API را وارد کنید';
 
   @override
+  String get enterApiKeyHint => 'می‌توانید کلیدهای API خود را در تنظیمات حساب کاربری صرافی پیدا کنید.';
+
+  @override
+  String get apiKeyRequired => 'کلید API مورد نیاز است';
+
+  @override
   String get enterApiSecret => 'رمز API را وارد کنید';
+
+  @override
+  String get apiSecretRequired => 'رمز API مورد نیاز است';
 
   @override
   String get apiKey => 'کلید API';
@@ -492,6 +510,15 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get search => 'جستجو';
+
+  @override
+  String get searchCurrencies => 'جستجوی ارزها...';
+
+  @override
+  String get searchCurrenciesHint => 'برای یافتن ارز شروع به تایپ کنید';
+
+  @override
+  String get optional => 'اختیاری';
 
   @override
   String get fiatAmountRange => 'محدوده مبلغ فیات';

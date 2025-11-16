@@ -191,6 +191,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importFromExchange => 'Von Börse importieren';
 
   @override
+  String get selectExchangeHint => 'Wählen Sie eine Börse aus der Liste aus, um fortzufahren.';
+
+  @override
   String get noWalletsConnected => 'Noch keine Wallets verbunden.';
 
   @override
@@ -339,6 +342,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sell => 'Verkaufen';
 
   @override
+  String get sent => 'Gesendet';
+
+  @override
+  String get received => 'Empfangen';
+
+  @override
   String get all => 'Alle';
 
   @override
@@ -464,7 +473,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enterApiKey => 'API-Schlüssel eingeben';
 
   @override
+  String get enterApiKeyHint => 'Sie finden Ihre API-Schlüssel in den Einstellungen Ihres Börsenkontos.';
+
+  @override
+  String get apiKeyRequired => 'API-Schlüssel ist erforderlich';
+
+  @override
   String get enterApiSecret => 'API-Secret eingeben';
+
+  @override
+  String get apiSecretRequired => 'API-Secret ist erforderlich';
 
   @override
   String get apiKey => 'API-Schlüssel';
@@ -492,6 +510,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get search => 'Suchen';
+
+  @override
+  String get searchCurrencies => 'Währungen suchen...';
+
+  @override
+  String get searchCurrenciesHint => 'Beginnen Sie mit der Eingabe für die Währung';
+
+  @override
+  String get optional => 'Optional';
 
   @override
   String get fiatAmountRange => 'Fiat-Betragsbereich';

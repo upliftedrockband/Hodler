@@ -191,6 +191,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importFromExchange => 'الاستيراد من البورصة';
 
   @override
+  String get selectExchangeHint => 'حدد البورصة التي ترغب في توصيلها لمزامنة معاملاتك تلقائيًا.';
+
+  @override
   String get noWalletsConnected => 'لا توجد محافظ متصلة بعد.';
 
   @override
@@ -339,6 +342,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sell => 'بيع';
 
   @override
+  String get sent => 'إرسال';
+
+  @override
+  String get received => 'استلام';
+
+  @override
   String get all => 'الكل';
 
   @override
@@ -464,7 +473,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterApiKey => 'أدخل مفتاح API';
 
   @override
+  String get enterApiKeyHint => 'مكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.';
+
+  @override
+  String get apiKeyRequired => 'مفتاح API مطلوب';
+
+  @override
   String get enterApiSecret => 'أدخل سر API';
+
+  @override
+  String get apiSecretRequired => 'سر API مطلوب';
 
   @override
   String get apiKey => 'مفتاح API';
@@ -492,6 +510,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get search => 'بحث';
+
+  @override
+  String get searchCurrencies => '...البحث عن العملات';
+
+  @override
+  String get searchCurrenciesHint => 'ابدأ بالكتابة للعثور على العملة';
+
+  @override
+  String get optional => 'اختياري';
 
   @override
   String get fiatAmountRange => 'نطاق المبلغ النقدي';

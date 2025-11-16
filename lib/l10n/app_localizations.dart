@@ -461,6 +461,12 @@ abstract class AppLocalizations {
   /// **'Import From Exchange'**
   String get importFromExchange;
 
+  /// No description provided for @selectExchangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the exchange you want to connect'**
+  String get selectExchangeHint;
+
   /// No wallets connected message
   ///
   /// In en, this message translates to:
@@ -749,6 +755,18 @@ abstract class AppLocalizations {
   /// **'Sell'**
   String get sell;
 
+  /// Sent transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sent;
+
+  /// Received transaction type
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get received;
+
   /// All filter option
   ///
   /// In en, this message translates to:
@@ -995,11 +1013,29 @@ abstract class AppLocalizations {
   /// **'Enter API Key'**
   String get enterApiKey;
 
+  /// No description provided for @enterApiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can find your API keys in your exchange account settings'**
+  String get enterApiKeyHint;
+
+  /// No description provided for @apiKeyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'API Key is required'**
+  String get apiKeyRequired;
+
   /// Enter API secret label
   ///
   /// In en, this message translates to:
   /// **'Enter API Secret'**
   String get enterApiSecret;
+
+  /// No description provided for @apiSecretRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'API Secret is required'**
+  String get apiSecretRequired;
 
   /// API key label
   ///
@@ -1054,6 +1090,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search'**
   String get search;
+
+  /// No description provided for @searchCurrencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Search currencies...'**
+  String get searchCurrencies;
+
+  /// No description provided for @searchCurrenciesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start typing for the currency'**
+  String get searchCurrenciesHint;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
 
   /// Fiat amount range filter label
   ///

@@ -306,6 +306,8 @@
   "@importFromExchange": {
     "description": "Import from exchange button"
   },
+
+  "selectExchangeHint": "Select the exchange you want to connect",
   
   "noWalletsConnected": "No wallets connected yet.",
   "@noWalletsConnected": {
@@ -622,6 +624,16 @@
   "@sell": {
     "description": "Sell transaction type"
   },
+
+  "sent" : "Sent",
+    "@sent": {
+        "description": "Sent transaction type"
+    },
+
+    "received" : "Received",
+    "@received": {
+        "description": "Received transaction type"
+    },
   
   "all": "All",
   "@all": {
@@ -880,11 +892,15 @@
   "@enterApiKey": {
     "description": "Enter API key label"
   },
+
+  "enterApiKeyHint": "You can find your API keys in your exchange account settings",
+  "apiKeyRequired": "API Key is required",
   
   "enterApiSecret": "Enter API Secret",
   "@enterApiSecret": {
     "description": "Enter API secret label"
   },
+  "apiSecretRequired": "API Secret is required",
   
   "apiKey": "API Key",
   "@apiKey": {
@@ -940,11 +956,16 @@
   "@searchLanguages": {
     "description": "Search languages hint"
   },
+
+  "searchCurrencies": "Search currencies...",
+  "searchCurrenciesHint": "Start typing for the currency",
   
   "noLanguagesFound": "No languages found",
   "@noLanguagesFound": {
     "description": "No languages found message"
   },
+
+  "optional": "Optional",
   
   "fiatAmountRange": "Fiat Amount Range",
   "@fiatAmountRange": {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
 
@@ -14,6 +15,7 @@ class TransactionSourceTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
     var optionTextStyle = theme.textTheme.bodyLarge?.copyWith(
       fontFamily: 'Inter',
@@ -38,7 +40,8 @@ class TransactionSourceTypeSelector extends StatelessWidget {
               .map(
                 (type) => ButtonSegment(
                   value: type,
-                  label: Text(type.name, style: optionTextStyle),
+                  label: Text(type.getLocalizedDisplayName(context),
+                      style: optionTextStyle),
                 ),
               )
               .toList(),
@@ -49,5 +52,17 @@ class TransactionSourceTypeSelector extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+extension on TransactionSourceType {
+  String getLocalizedDisplayName(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (this) {
+      case TransactionSourceType.wallet:
+        return l10n.wallet;
+      case TransactionSourceType.cryptoExchange:
+        return l10n.exchange;
+    }
   }
 }

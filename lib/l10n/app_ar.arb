@@ -28,6 +28,9 @@
   "appVersion": "إصدار التطبيق",
   "logout": "تسجيل الخروج",
   "searchLanguages": "البحث عن اللغات",
+  "searchCurrencies": "...البحث عن العملات",
+     "searchCurrenciesHint": "ابدأ بالكتابة للعثور على العملة",
+    "optional": "اختياري",
   "noLanguagesFound": "لم يتم العثور على لغات",
   "languageUpdated": "تم تحديث اللغة بنجاح",
   "currencyUpdated": "تم تحديث العملة بنجاح",
@@ -108,6 +111,8 @@
   "transactionType": "نوع المعاملة",
   "buy": "شراء",
   "sell": "بيع",
+  "sent": "إرسال",
+  "received": "استلام",
   "all": "الكل",
   "dateRange": "نطاق التاريخ",
   "from": "من",
@@ -152,7 +157,10 @@
   "step": "الخطوة {current} من {total}",
   "selectExchange": "اختر البورصة",
   "enterApiKey": "أدخل مفتاح API",
+  "enterApiKeyHint":  "مكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.",
+  "apiKeyRequired": "مفتاح API مطلوب",
   "enterApiSecret": "أدخل سر API",
+    "apiSecretRequired": "سر API مطلوب",
   "apiKey": "مفتاح API",
   "apiSecret": "سر API",
   "verifying": "جار التحقق...",
@@ -190,6 +198,7 @@
   "@chooseExchange": {
     "description": "Choose exchange title"
   },
+  "selectExchangeHint": "حدد البورصة التي ترغب في توصيلها لمزامنة معاملاتك تلقائيًا.",
   "enterApiKeys": "أدخل مفاتيح API",
   "@enterApiKeys": {
     "description": "Enter API keys label"

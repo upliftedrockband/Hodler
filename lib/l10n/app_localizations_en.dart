@@ -191,6 +191,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFromExchange => 'Import From Exchange';
 
   @override
+  String get selectExchangeHint => 'Select the exchange you want to connect';
+
+  @override
   String get noWalletsConnected => 'No wallets connected yet.';
 
   @override
@@ -339,6 +342,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sell => 'Sell';
 
   @override
+  String get sent => 'Sent';
+
+  @override
+  String get received => 'Received';
+
+  @override
   String get all => 'All';
 
   @override
@@ -464,7 +473,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterApiKey => 'Enter API Key';
 
   @override
+  String get enterApiKeyHint => 'You can find your API keys in your exchange account settings';
+
+  @override
+  String get apiKeyRequired => 'API Key is required';
+
+  @override
   String get enterApiSecret => 'Enter API Secret';
+
+  @override
+  String get apiSecretRequired => 'API Secret is required';
 
   @override
   String get apiKey => 'API Key';
@@ -492,6 +510,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get search => 'Search';
+
+  @override
+  String get searchCurrencies => 'Search currencies...';
+
+  @override
+  String get searchCurrenciesHint => 'Start typing for the currency';
+
+  @override
+  String get optional => 'Optional';
 
   @override
   String get fiatAmountRange => 'Fiat Amount Range';

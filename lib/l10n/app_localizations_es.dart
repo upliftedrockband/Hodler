@@ -191,6 +191,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFromExchange => 'Importar desde exchange';
 
   @override
+  String get selectExchangeHint => 'Selecciona un exchange para importar tus transacciones';
+
+  @override
   String get noWalletsConnected => 'Aún no hay billeteras conectadas.';
 
   @override
@@ -339,6 +342,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sell => 'Vender';
 
   @override
+  String get sent => 'Enviado';
+
+  @override
+  String get received => 'Recibido';
+
+  @override
   String get all => 'Todas';
 
   @override
@@ -464,7 +473,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enterApiKey => 'Ingresar clave API';
 
   @override
+  String get enterApiKeyHint => 'Puedes encontrar tus claves API en la configuración de tu cuenta de intercambio.';
+
+  @override
+  String get apiKeyRequired => 'Clave API requerida';
+
+  @override
   String get enterApiSecret => 'Ingresar secreto API';
+
+  @override
+  String get apiSecretRequired => 'Secreto API requerido';
 
   @override
   String get apiKey => 'Clave API';
@@ -492,6 +510,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get search => 'Buscar';
+
+  @override
+  String get searchCurrencies => '...Buscar monedas';
+
+  @override
+  String get searchCurrenciesHint => 'Comienza a escribir para la moneda';
+
+  @override
+  String get optional => 'Opcional';
 
   @override
   String get fiatAmountRange => 'Rango de Monto Fiat';

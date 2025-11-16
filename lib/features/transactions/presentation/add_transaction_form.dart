@@ -334,7 +334,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                 (type) => ButtonSegment(
                   value: type,
                   label: Text(
-                    type.label,
+                    type.getLocalizedDisplayName(context),
                     style: optionTextStyle,
                   ),
                 ),
@@ -498,6 +498,24 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           .read<TransactionBloc>()
           .add(DeleteTransaction(widget.transaction!));
       Navigator.pop(context);
+    }
+  }
+}
+
+extension on TransactionType {
+  String getLocalizedDisplayName(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (this) {
+      case TransactionType.buy:
+        return l10n.buy;
+      case TransactionType.sell:
+        return l10n.sell;
+      case TransactionType.sent:
+        return l10n.sent;
+      case TransactionType.received:
+        return l10n.received;
+      case TransactionType.unknown:
+        throw UnimplementedError();
     }
   }
 }

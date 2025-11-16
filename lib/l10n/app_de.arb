@@ -122,6 +122,8 @@
   "transactionType": "Transaktionstyp",
   "buy": "Kaufen",
   "sell": "Verkaufen",
+  "sent" : "Gesendet",
+"received" : "Empfangen",
   "all": "Alle",
   "dateRange": "Datumsbereich",
   "from": "Von",
@@ -176,6 +178,7 @@
   "selectExchange": "Börse auswählen",
   "enterApiKey": "API-Schlüssel eingeben",
   "enterApiSecret": "API-Secret eingeben",
+    "apiSecretRequired": "API-Secret ist erforderlich",
   "apiKey": "API-Schlüssel",
   "apiSecret": "API-Secret",
   "verifying": "Überprüfung...",
@@ -187,6 +190,9 @@
   "refresh": "Aktualisieren",
   "search": "Suchen",
   "searchLanguages": "Sprachen suchen",
+  "searchCurrencies": "Währungen suchen...",
+  "searchCurrenciesHint": "Beginnen Sie mit der Eingabe für die Währung",
+   "optional": "Optional",
   "noLanguagesFound": "Keine Sprachen gefunden",
   "fiatAmountRange": "Fiat-Betragsbereich",
   "bitcoinAmountRange": "Bitcoin-Betragsbereich",
@@ -214,8 +220,14 @@
   "chooseExchange": "Exchange wählen",
   "@chooseExchange": { "description": "Choose exchange title" },
 
+  "selectExchangeHint": "Wählen Sie eine Börse aus der Liste aus, um fortzufahren.",
+
   "enterApiKeys": "API-Schlüssel eingeben",
   "@enterApiKeys": { "description": "Enter API keys label" },
+
+  "enterApiKeyHint": "Sie finden Ihre API-Schlüssel in den Einstellungen Ihres Börsenkontos.",
+  "apiKeyRequired": "API-Schlüssel ist erforderlich",
+
 
   "choose": "Wählen",
   "@choose": { "description": "Short choose label" },

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class FiatCurrencyAutocompleteField extends StatefulWidget {
   FiatCurrencyAutocompleteField({super.key});
@@ -38,6 +39,7 @@ class _FiatCurrencyAutocompleteFieldState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Autocomplete<FiatCurrency>(
       optionsBuilder: _searchCurrency,
       onSelected: _onCurrencySelected,
@@ -51,12 +53,12 @@ class _FiatCurrencyAutocompleteFieldState
             focusNode: focusNode,
             decoration: InputDecoration(
               border: const OutlineInputBorder(),
-              labelText: 'Fiat Currency',
+              labelText: l10n.fiatCurrency,
               suffixIcon: const Icon(Icons.search),
-              hintText: 'Search currency...',
+              hintText: l10n.searchCurrencies,
             ),
             validator: (value) => widget.selectedFiatCurrency == null
-                ? 'start typing for the currency'
+                ? l10n.searchCurrenciesHint
                 : null,
           ),
         );
