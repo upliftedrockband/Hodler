@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_details_page.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_details_page.dart';
 
 import '../../application/portfolio/portfolio_bloc.dart';
 import '../../application/portfolio/portfolio_event.dart';
@@ -14,7 +15,12 @@ class WalletCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var lastSynced = FormattingService.formatLastSynced(wallet.lastSynced);
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context);
+    final lastSyncedFormatted = FormattingService.formatLastSyncedLocalized(wallet.lastSynced, locale);
+    final lastSynced = lastSyncedFormatted != null 
+        ? '${l10n.lastSynced}: $lastSyncedFormatted' 
+        : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
 
     // TODO: Calculate actual USD value from wallet.balance * current BTC price
     var usdAmount = '\$--';
@@ -33,20 +39,20 @@ class WalletCardView extends StatelessWidget {
             ),
           ),
           confirmDismiss: (_) async {
+            final l10n = AppLocalizations.of(context)!;
             return await showDialog(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: const Text('Disconnect Wallet'),
-                content: const Text(
-                    'Are you sure you want to disconnect this wallet?'),
+                title: Text(l10n.disconnectWallet),
+                content: Text(l10n.confirmDisconnectWallet),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Cancel')),
+                      child: Text(l10n.cancel)),
                   TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Disconnect',
-                          style: TextStyle(color: Colors.red))),
+                      child: Text(l10n.disconnect,
+                          style: const TextStyle(color: Colors.red))),
                 ],
               ),
             );

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/services/notification_service.dart';
-import 'package:identity_demo/core/utils/dependency_injection.dart';
-import 'package:identity_demo/core/widgets/removable_chip.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
-import 'package:identity_demo/features/transactions/presentation/transactions_view.dart';
-import 'package:identity_demo/features/transactions/presentation/empty_transactions_view.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
-import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/removable_chip.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_event.dart';
+import 'package:hodler/features/transactions/presentation/transactions_view.dart';
+import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:intl/intl.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
@@ -57,6 +57,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     Widget viewContent;
 
     if (_isLoading) {
@@ -83,6 +84,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
+        final l10n = AppLocalizations.of(context)!;
         if (state is TransactionError) {
           notificationService.error(context, state.message);
         } else if (state is TransactionsLoaded) {
@@ -104,20 +106,17 @@ class _TransactionsPageState extends State<TransactionsPage> {
             _sortOrder = state.sortOrder;
           });
         } else if (state is TransactionAdded) {
-          notificationService.success(
-              context, 'Transactions added successfully');
+          notificationService.success(context, l10n.transactionAdded);
           setState(() {
             _isLoading = false;
           });
         } else if (state is TransactionUpdated) {
-          notificationService.success(
-              context, 'Transaction updated successfully');
+          notificationService.success(context, l10n.transactionUpdated);
           setState(() {
             _isLoading = false;
           });
         } else if (state is TransactionDeleted) {
-          notificationService.success(
-              context, 'Transaction deleted successfully');
+          notificationService.success(context, l10n.transactionDeleted);
           setState(() {
             _isLoading = false;
           });
@@ -132,7 +131,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
           child: Scaffold(
             key: scaffoldKey,
             appBar: AppBar(
-              title: const Text('Transactions'),
+              title: Text(l10n.transactions),
               centerTitle: true,
               backgroundColor: Colors.transparent,
             ),
@@ -157,6 +156,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Widget _buildTotalBalanceSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final netFiatSpent = _calculateNetFiatSpent();
     final activeFilterCount = _getActiveFilterCount();
 
@@ -169,7 +169,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Net Fiat Spent',
+                  l10n.netFiatSpent,
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
                 Text(
@@ -194,8 +194,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
                 ),
                 label: Text(
                   activeFilterCount > 0
-                      ? 'Filter ($activeFilterCount)'
-                      : 'Filter',
+                      ? l10n.filterWithCount(activeFilterCount)
+                      : l10n.filter,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -218,7 +218,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   size: 20,
                   color: Theme.of(context).colorScheme.primary,
                 ),
-                label: Text('Sort',
+                label: Text(l10n.sort,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                         )),
@@ -255,9 +255,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_currentFilter.maxFiatAmount != null) count++;
     if (_currentFilter.minBtcAmount != null) count++;
     if (_currentFilter.maxBtcAmount != null) count++;
-    if (_currentFilter.startDate != null || _currentFilter.endDate != null)
-      count++;
     if (_currentFilter.sourceType != null) count++;
+
+    if (_currentFilter.startDate != null || _currentFilter.endDate != null) {
+      count++;
+    }
+
     return count;
   }
 
@@ -420,6 +423,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   Widget _buildNoResultsMessage(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return ContentWrapper(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -436,7 +440,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
             context.spacing.gapLg,
             Text(
-              'No transactions match your filters',
+              l10n.noTransactionsMatchFilters,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -444,7 +448,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
             context.spacing.gapSm,
             Text(
-              'Try adjusting your filter criteria',
+              l10n.tryAdjustingFilters,
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),

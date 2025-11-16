@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/services/notification_service.dart';
-import 'package:identity_demo/core/utils/dependency_injection.dart';
-import 'package:identity_demo/core/widgets/loading_indicator.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/core/widgets/section_header.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_card_view.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_card_view.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
 
 class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
@@ -25,14 +26,16 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<PortfolioBloc, PortfolioState>(
       buildWhen: (prev, curr) =>
           curr is WalletsLoading ||
           curr is WalletsLoaded ||
           curr is WalletsError,
       builder: (context, state) {
-        const sectionHeader = SectionHeader(
-          title: 'Connected Wallets',
+        final sectionHeader = SectionHeader(
+          title: l10n.connectedWallets,
           icon: Icons.wallet,
         );
 
@@ -65,10 +68,10 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                     height: 120,
                   ),
                   Gaps.gap16,
-                  const Text('No wallets connected yet.',
-                      style: TextStyle(fontSize: 18)),
+                  Text(l10n.noWalletsConnected,
+                      style: const TextStyle(fontSize: 18)),
                   Gaps.gap8,
-                  const Text('Connect your first wallet to get started!'),
+                  Text(l10n.connectFirstWallet),
                   Gaps.gap16,
                   _buildConnectWalletButton(context),
                   Gaps.gap16,
@@ -82,8 +85,8 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SectionHeader(
-                        title: 'Connected Wallets', icon: Icons.wallet),
+                    SectionHeader(
+                        title: l10n.connectedWallets, icon: Icons.wallet),
                     _buildConnectWalletButton(context),
                   ],
                 ),

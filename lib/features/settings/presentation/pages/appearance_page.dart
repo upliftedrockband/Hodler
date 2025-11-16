@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';

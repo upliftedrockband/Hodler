@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import '../../../core/widgets/section_header.dart';
 import '../domain/sort_option.dart';
 
@@ -32,6 +33,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
@@ -60,8 +62,8 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SectionHeader(
-                    title: 'Sort Transactions',
+                  SectionHeader(
+                    title: l10n.sortTransactions,
                     icon: Icons.swap_vert,
                   ),
                   IconButton(
@@ -99,18 +101,23 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
     return Column(
       children: rows.map((rowOptions) {
         final isSelected = rowOptions.map((o) => o == _sortOption).toList();
-        
+
         return Padding(
-          padding: EdgeInsets.only(bottom: rows.last == rowOptions ? 0 : context.spacing.md),
+          padding: EdgeInsets.only(
+              bottom: rows.last == rowOptions ? 0 : context.spacing.md),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final int count = rowOptions.length;
               final double totalWidth = constraints.maxWidth;
               const double borderW = 1.0;
-              final double reservedForBorders = count > 0 ? borderW * (count + 1) : 0.0;
+              final double reservedForBorders =
+                  count > 0 ? borderW * (count + 1) : 0.0;
               const double safety = 2.0;
-              final double contentWidth = (totalWidth - reservedForBorders - safety).clamp(0.0, totalWidth);
-              final double buttonWidth = count > 0 ? (contentWidth / count).floorToDouble() : 0.0;
+              final double contentWidth =
+                  (totalWidth - reservedForBorders - safety)
+                      .clamp(0.0, totalWidth);
+              final double buttonWidth =
+                  count > 0 ? (contentWidth / count).floorToDouble() : 0.0;
 
               return ToggleButtons(
                 isSelected: isSelected,
@@ -135,7 +142,8 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                 children: rowOptions.map((option) {
                   final selected = option == _sortOption;
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.max,

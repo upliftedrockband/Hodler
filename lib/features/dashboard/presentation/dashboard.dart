@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/widgets/loading_indicator.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_overview.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_value.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/connected_wallets.dart';
-import 'package:identity_demo/features/dashboard/presentation/exchange/connected_exchanges.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/dashboard/presentation/portfolio_overview.dart';
+import 'package:hodler/features/dashboard/presentation/portfolio_value.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/connected_wallets.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/connected_exchanges.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/page_wrapper.dart';

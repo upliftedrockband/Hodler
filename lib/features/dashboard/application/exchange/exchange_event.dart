@@ -1,4 +1,4 @@
-import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
 
 abstract class ExchangeEvent {
   const ExchangeEvent();

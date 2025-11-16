@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/blockchain_transaction_dto.dart';
@@ -15,6 +16,7 @@ class BlockchainTransactionCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final tx = transaction;
     final btcAmount = tx.btcAmount;
@@ -76,7 +78,7 @@ class BlockchainTransactionCardView extends StatelessWidget {
                             onPressed: () {
                               FormattingService.copyToClipboard(idOrHash);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Copied!')),
+                                SnackBar(content: Text(l10n.copied)),
                               );
                             },
                           ),

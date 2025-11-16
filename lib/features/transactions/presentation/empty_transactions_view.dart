@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class EmptyTransactionsView extends StatelessWidget {
   final VoidCallback onConnectCryptoWallet;
@@ -12,6 +13,8 @@ class EmptyTransactionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Center(
       child: Container(
         alignment: Alignment.center,
@@ -26,19 +29,19 @@ class EmptyTransactionsView extends StatelessWidget {
               height: 120,
             ),
             const SizedBox(height: 32),
-            const Text(
-              'No Transactions',
-              style: TextStyle(
+            Text(
+              l10n.noTransactionsTitle,
+              style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'You still didn\'t add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!',
+            Text(
+              l10n.noTransactionsDescription,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: Colors.white70,
               ),
@@ -46,12 +49,12 @@ class EmptyTransactionsView extends StatelessWidget {
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: onConnectCryptoWallet,
-              child: const Text('Import From Exchange'),
+              child: Text(l10n.importFromExchange),
             ),
             const SizedBox(width: 16),
             ElevatedButton(
               onPressed: onConnectCryptoExchange,
-              child: const Text('Sync From Bitcoin Wallet'),
+              child: Text(l10n.syncFromBitcoinWallet),
             ),
           ],
         ),

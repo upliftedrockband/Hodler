@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/models/supported_locale.dart';
+import 'package:hodler/core/application/locale_bloc.dart';
+import 'package:hodler/core/application/locale_event.dart';
+import 'package:hodler/core/application/locale_state.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
@@ -14,38 +19,35 @@ class LanguagePage extends StatefulWidget {
 }
 
 class _LanguagePageState extends State<LanguagePage> {
-  String _selectedLanguage = 'en';
+  String _selectedLanguage = SupportedLocale.defaultLocale.code;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
-  final List<Map<String, String>> _languages = [
-    {'code': 'en', 'name': 'English', 'nativeName': 'English', 'flag': '🇬🇧'},
-    {'code': 'es', 'name': 'Spanish', 'nativeName': 'Español', 'flag': '🇪🇸'},
-    {'code': 'fr', 'name': 'French', 'nativeName': 'Français', 'flag': '🇫🇷'},
-    {'code': 'de', 'name': 'German', 'nativeName': 'Deutsch', 'flag': '🇩🇪'},
-    {'code': 'it', 'name': 'Italian', 'nativeName': 'Italiano', 'flag': '🇮🇹'},
-    {
-      'code': 'pt',
-      'name': 'Portuguese',
-      'nativeName': 'Português',
-      'flag': '🇵🇹'
-    },
-    {'code': 'ja', 'name': 'Japanese', 'nativeName': '日本語', 'flag': '🇯🇵'},
-    {'code': 'ko', 'name': 'Korean', 'nativeName': '한국어', 'flag': '🇰🇷'},
-    {'code': 'zh', 'name': 'Chinese', 'nativeName': '中文', 'flag': '🇨🇳'},
-    {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية', 'flag': '🇪🇬'},
-  ];
-
-  List<Map<String, String>> get _filteredLanguages {
+  List<SupportedLocale> get _filteredLanguages {
     if (_searchQuery.isEmpty) {
-      return _languages;
+      return SupportedLocale.values;
     }
-    return _languages.where((language) {
-      final name = language['name']!.toLowerCase();
-      final nativeName = language['nativeName']!.toLowerCase();
+    return SupportedLocale.values.where((locale) {
+      final name = locale.name.toLowerCase();
+      final nativeName = locale.nativeName.toLowerCase();
       final query = _searchQuery.toLowerCase();
       return name.contains(query) || nativeName.contains(query);
     }).toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Load current locale after the first frame to avoid context issues
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final localeBloc = context.read<LocaleBloc>();
+      if (localeBloc.state is LocaleLoaded) {
+        setState(() {
+          _selectedLanguage =
+              (localeBloc.state as LocaleLoaded).locale.languageCode;
+        });
+      }
+    });
   }
 
   @override
@@ -56,22 +58,29 @@ class _LanguagePageState extends State<LanguagePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider(
       create: (context) => SettingsBloc(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Language'),
+          title: Text(l10n.language),
         ),
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is LanguageChanged) {
+              // Update locale bloc
+              context.read<LocaleBloc>().add(
+                    ChangeLocale(languageCode: state.languageCode),
+                  );
+
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Language updated successfully')),
+                SnackBar(content: Text(l10n.languageUpdated)),
               );
               Navigator.pop(context);
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error: ${state.message}')),
+                SnackBar(content: Text(l10n.error(state.message))),
               );
             }
           },
@@ -85,7 +94,7 @@ class _LanguagePageState extends State<LanguagePage> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search languages...',
+                    hintText: l10n.searchLanguages,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -131,7 +140,7 @@ class _LanguagePageState extends State<LanguagePage> {
                 child: _filteredLanguages.isEmpty
                     ? Center(
                         child: Text(
-                          'No languages found',
+                          l10n.noLanguagesFound,
                           style: Theme.of(context)
                               .textTheme
                               .bodyMedium
@@ -149,17 +158,15 @@ class _LanguagePageState extends State<LanguagePage> {
                         separatorBuilder: (context, index) => Gaps.gap8,
                         itemBuilder: (context, index) {
                           final language = _filteredLanguages[index];
-                          final isSelected =
-                              _selectedLanguage == language['code'];
+                          final isSelected = _selectedLanguage == language.code;
 
                           return InkWell(
                             onTap: () {
                               setState(() {
-                                _selectedLanguage = language['code']!;
+                                _selectedLanguage = language.code;
                               });
                               context.read<SettingsBloc>().add(
-                                    ChangeLanguage(
-                                        languageCode: language['code']!),
+                                    ChangeLanguage(languageCode: language.code),
                                   );
                             },
                             borderRadius:
@@ -180,7 +187,7 @@ class _LanguagePageState extends State<LanguagePage> {
                               child: Row(
                                 children: [
                                   Text(
-                                    language['flag']!,
+                                    language.flag,
                                     style: const TextStyle(fontSize: 32),
                                   ),
                                   Gaps.gapW16,
@@ -190,7 +197,7 @@ class _LanguagePageState extends State<LanguagePage> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          language['name']!,
+                                          language.name,
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleMedium
@@ -200,7 +207,7 @@ class _LanguagePageState extends State<LanguagePage> {
                                         ),
                                         Gaps.gap4,
                                         Text(
-                                          language['nativeName']!,
+                                          language.nativeName,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall

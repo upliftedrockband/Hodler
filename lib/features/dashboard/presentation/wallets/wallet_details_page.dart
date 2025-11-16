@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/widgets/section_header.dart';
-import 'package:identity_demo/features/transactions/presentation/blockchain_transaction_card_view.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/features/transactions/presentation/blockchain_transaction_card_view.dart';
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:intl/intl.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_detail_view.dart';
+import 'package:hodler/features/transactions/presentation/transaction_detail_view.dart';
 
 class WalletDetailsPage extends StatelessWidget {
   final BitcoinWalletDto wallet;
@@ -13,6 +14,7 @@ class WalletDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     Color avatarColor;
 
@@ -29,19 +31,19 @@ class WalletDetailsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SectionHeader(
-              title: 'Wallet Details',
+              title: l10n.walletDetails,
               icon: Icons.monetization_on,
             ),
             _buildWalletSummary(context, avatarColor),
             const SizedBox(height: 24),
             SectionHeader(
-              title: 'Recent Transactions',
+              title: l10n.recentTransactions,
               icon: Icons.monetization_on,
             ),
             const SizedBox(height: 8),
             Expanded(
               child: wallet.transactions.isEmpty
-                  ? const Center(child: Text('No transactions'))
+                  ? Center(child: Text(l10n.noTransactions))
                   : ListView.separated(
                       itemCount: wallet.transactions.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -71,6 +73,7 @@ class WalletDetailsPage extends StatelessWidget {
   }
 
   Widget _buildWalletSummary(BuildContext context, Color avatarColor) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     return Card(
       child: Padding(
@@ -89,7 +92,7 @@ class WalletDetailsPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text('Name: ${wallet.walletName}',
+                  child: Text('${l10n.name}: ${wallet.walletName}',
                       style: theme.textTheme.titleLarge),
                 ),
               ],
@@ -101,16 +104,16 @@ class WalletDetailsPage extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        'Address: ${FormattingService.shorten(wallet.address)}',
+                        '${l10n.address}: ${FormattingService.shorten(wallet.address)}',
                         style: theme.textTheme.bodyMedium,
                       ),
                       IconButton(
                         icon: const Icon(Icons.copy, size: 18),
-                        tooltip: 'Copy Address',
+                        tooltip: l10n.copyAddress,
                         onPressed: () {
                           FormattingService.copyToClipboard(wallet.address);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Address copied!')),
+                            SnackBar(content: Text(l10n.addressCopied)),
                           );
                         },
                       ),
@@ -120,11 +123,12 @@ class WalletDetailsPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text('Balance: ${FormattingService.bitcoinAmount(wallet.balance)}',
+            Text(
+                '${l10n.balance}: ${FormattingService.bitcoinAmount(wallet.balance)}',
                 style: theme.textTheme.bodyLarge),
             if (wallet.lastSynced != null)
               Text(
-                  'Last synced: ${DateFormat.yMMMd().add_Hm().format(wallet.lastSynced!)}',
+                  '${l10n.lastSynced}: ${FormattingService.formatDateTime(wallet.lastSynced!, Localizations.localeOf(context))}',
                   style: theme.textTheme.bodySmall),
           ],
         ),

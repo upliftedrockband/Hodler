@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/services/notification_service.dart';
-import 'package:identity_demo/core/utils/dependency_injection.dart';
-import 'package:identity_demo/core/widgets/loading_indicator.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/core/widgets/section_header.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_event.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_state.dart';
-import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_card_view.dart';
-import 'package:identity_demo/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_event.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_state.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/exchange_card_view.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
 
 class ConnectedExchanges extends StatefulWidget {
   const ConnectedExchanges({super.key});
@@ -24,22 +25,22 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     final emptyExchangesView = ResponsiveMaxWidth(
       child: Column(
         children: [
-          const SectionHeader(
-              title: 'Connected Exchanges', icon: Icons.swap_horiz),
+          SectionHeader(title: l10n.connectedExchanges, icon: Icons.swap_horiz),
           Gaps.gap16,
           Icon(Icons.account_balance,
               size: 80, color: Theme.of(context).colorScheme.tertiary),
           Gaps.gap16,
-          const Text('No exchanges connected yet.',
-              style: TextStyle(fontSize: 18)),
+          Text(l10n.noExchangesConnected, style: const TextStyle(fontSize: 18)),
           Gaps.gap8,
-          const Text(
-            'Connect an exchange to automatically sync your transactions!',
+          Text(
+            l10n.connectExchangeToSync,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+            style: const TextStyle(fontSize: 14, color: Colors.grey),
           ),
           Gaps.gap16,
           _buildConnectExchangeButton(context),
@@ -52,8 +53,7 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
         if (state is ExchangeError) {
           notificationService.error(context, state.message);
         } else if (state is ExchangeConnected) {
-          notificationService.success(
-              context, 'Exchange connected successfully!');
+          notificationService.success(context, l10n.exchangeConnectedSuccess);
           Navigator.of(context).popUntil((route) => route.isFirst);
         }
       },
@@ -76,8 +76,8 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SectionHeader(
-                      title: 'Connected Exchanges',
+                    SectionHeader(
+                      title: l10n.connectedExchanges,
                       icon: Icons.swap_horiz,
                     ),
                     _buildConnectExchangeButton(context),

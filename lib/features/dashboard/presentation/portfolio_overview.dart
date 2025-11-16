@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
-import 'package:identity_demo/features/dashboard/presentation/metric_card.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
+import 'package:hodler/features/dashboard/presentation/metric_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
@@ -44,6 +45,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     BuildContext context,
     PortfolioSummaryDto? summary,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     if (summary == null) {
       return const PortfolioOverviewPlaceholder();
     }
@@ -69,8 +71,8 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SectionHeader(
-              title: 'Portfolio Overview',
+            SectionHeader(
+              title: l10n.portfolioOverview,
               icon: Icons.bar_chart,
             ),
             Gaps.gap16,

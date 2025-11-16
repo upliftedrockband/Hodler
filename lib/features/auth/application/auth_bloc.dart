@@ -1,7 +1,7 @@
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/extensions/dio_exception_extensions.dart';
+import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import '../../../environment.dart';
 import 'auth_event.dart';

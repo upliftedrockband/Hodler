@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/services/media_query_service.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 
 /// A simple wrapper that constrains its child to a responsive maximum width
 /// derived from screen size, and optionally centers it.

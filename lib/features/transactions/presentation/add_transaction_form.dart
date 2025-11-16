@@ -1,18 +1,19 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
-import 'package:identity_demo/core/utils/global_constants.dart';
-import 'package:identity_demo/core/widgets/field_label.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/crypto_exchange_names.dart';
-import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
-import 'package:identity_demo/features/transactions/presentation/crypto_exchange_autocomplete_field.dart';
-import 'package:identity_demo/features/transactions/presentation/fiat_currency_autocomplete_field.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/core/utils/global_constants.dart';
+import 'package:hodler/core/widgets/field_label.dart';
+import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/features/transactions/domain/transaction_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/features/transactions/presentation/crypto_exchange_autocomplete_field.dart';
+import 'package:hodler/features/transactions/presentation/fiat_currency_autocomplete_field.dart';
+import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import '../domain/transaction_type.dart';
@@ -132,9 +133,10 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     const fieldPadding = EdgeInsets.all(10.0);
 
-    var viewTitle = isEditMode ? 'Edit Transaction' : 'Add Transaction';
+    var viewTitle = isEditMode ? l10n.editTransaction : l10n.addTransaction;
 
     var actions = isEditMode
         ? [
@@ -168,7 +170,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FieldLabel('Transaction Details'),
+                FieldLabel(l10n.transactionDetails),
                 Padding(
                   padding: fieldPadding,
                   child: TextFormField(
@@ -176,7 +178,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                     readOnly: true,
                     decoration: InputDecoration(
                       border: const OutlineInputBorder(),
-                      labelText: 'Date & Time',
+                      labelText: l10n.dateTime,
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.calendar_month),
                         onPressed: _pickDateTime,
@@ -186,23 +188,23 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                     validator: (value) => !_dirtyFields['dateTime']!
                         ? null
                         : (_selectedDateTime == null
-                            ? 'When did you buy/sell?'
+                            ? l10n.whenDidYouBuySell
                             : null),
                   ),
                 ),
                 MoneyInputField(
                   controller: _bitcoinAmountController,
-                  labelText: 'Bitcoin Amount',
+                  labelText: l10n.bitcoinAmount,
                   suffixIcon: const Icon(Icons.currency_bitcoin),
                   validationMessage: _dirtyFields['bitcoinAmount']!
-                      ? 'How much bitcoin?'
+                      ? l10n.howMuchBitcoin
                       : null,
                   onChanged: (value) {
                     _markDirty('bitcoinAmount');
                     _validateForm();
                   },
                 ),
-                FieldLabel('Transaction Source'),
+                FieldLabel(l10n.transactionSource),
                 TransactionSourceTypeSelector(
                   selectedType: _selectedSourceType,
                   onTypeSelected: (type) {
@@ -231,6 +233,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   }
 
   Widget _buildWalletFields() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         _buildTransactionTypeSegmentedControl([
@@ -241,9 +244,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           padding: const EdgeInsets.all(10.0),
           child: TextFormField(
             controller: _walletNameController,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              labelText: 'Wallet Name (Optional)',
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              labelText: l10n.walletNameOptional,
             ),
             onChanged: (value) {
               _markDirty('walletName');
@@ -258,9 +261,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               value: _walletIdController.text.isEmpty
                   ? null
                   : _walletIdController.text,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Connected Wallet (Optional)',
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                labelText: l10n.connectedWalletOptional,
               ),
               items: widget.connectedWallets.map((wallet) {
                 return DropdownMenuItem<String>(
@@ -281,6 +284,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   }
 
   Widget _buildCryptoExchangeFields() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         _buildTransactionTypeSegmentedControl([
@@ -289,10 +293,10 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
         ]),
         MoneyInputField(
           controller: _fiatAmountController,
-          labelText: 'Fiat Amount',
+          labelText: l10n.fiatAmount,
           suffixIcon: const Icon(Icons.attach_money),
           validationMessage:
-              _dirtyFields['fiatAmount']! ? 'How much fiat?' : null,
+              _dirtyFields['fiatAmount']! ? l10n.howMuchFiat : null,
           onChanged: (value) {
             _markDirty('fiatAmount');
             _validateForm();
@@ -330,7 +334,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                 (type) => ButtonSegment(
                   value: type,
                   label: Text(
-                    type.label,
+                    type.getLocalizedDisplayName(context),
                     style: optionTextStyle,
                   ),
                 ),
@@ -352,21 +356,24 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     );
   }
 
-  Widget _buildSubmitButton() => SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: _isSubmitting || !_isFormValid ? null : _submitTransaction,
-          icon: _isSubmitting
-              ? const SizedBox.shrink()
-              : Icon(isEditMode ? Icons.edit : Icons.add_chart_rounded),
-          label: _isSubmitting
-              ? const CircularProgressIndicator()
-              : Text(isEditMode ? 'Update Transaction' : 'Add Transaction'),
-          style: ElevatedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-          ),
+  Widget _buildSubmitButton() {
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: _isSubmitting || !_isFormValid ? null : _submitTransaction,
+        icon: _isSubmitting
+            ? const SizedBox.shrink()
+            : Icon(isEditMode ? Icons.edit : Icons.add_chart_rounded),
+        label: _isSubmitting
+            ? const CircularProgressIndicator()
+            : Text(isEditMode ? l10n.updateTransaction : l10n.addTransaction),
+        style: ElevatedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 16),
         ),
-      );
+      ),
+    );
+  }
 
   Future<void> _pickDateTime() async {
     final pickedDate = await showDatePicker(
@@ -466,21 +473,21 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   }
 
   Future<void> _showDeleteConfirmation(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Transaction'),
-        content:
-            const Text('Are you sure you want to delete this transaction?'),
+        title: Text(l10n.deleteTransaction),
+        content: Text(l10n.deleteTransactionConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -491,6 +498,24 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           .read<TransactionBloc>()
           .add(DeleteTransaction(widget.transaction!));
       Navigator.pop(context);
+    }
+  }
+}
+
+extension on TransactionType {
+  String getLocalizedDisplayName(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (this) {
+      case TransactionType.buy:
+        return l10n.buy;
+      case TransactionType.sell:
+        return l10n.sell;
+      case TransactionType.sent:
+        return l10n.sent;
+      case TransactionType.received:
+        return l10n.received;
+      case TransactionType.unknown:
+        throw UnimplementedError();
     }
   }
 }

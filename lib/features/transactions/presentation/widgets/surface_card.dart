@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 class SurfaceCard extends StatelessWidget {
   final Widget child;

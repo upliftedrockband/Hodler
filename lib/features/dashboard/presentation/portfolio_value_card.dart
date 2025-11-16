@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/extensions/widget_extensions.dart';
-import 'package:identity_demo/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/extensions/widget_extensions.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:intl/intl.dart';
 import '../../../core/models/fiat_amount_dto.dart';
 import '../../../core/widgets/content_wrapper.dart';
@@ -20,6 +22,7 @@ class PortfolioValueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
 
     var portfolioValue = portfolioValueInFiat.amount > 99999999
@@ -35,7 +38,7 @@ class PortfolioValueCard extends StatelessWidget {
         isRoiPercentageNegative() ? roiValue : '+ $roiValue';
 
     var lastUpdatedInfo =
-        'Last updated: Today, ${DateFormat('h:mm a').format(DateTime.now())}';
+        '${l10n.lastUpdated}: ${l10n.today}, ${FormattingService.formatTime(DateTime.now(), Localizations.localeOf(context))}';
 
     return ContentWrapper(
       child: Column(
@@ -44,7 +47,7 @@ class PortfolioValueCard extends StatelessWidget {
         children: [
           Align(
             alignment: AlignmentDirectional(-1, 0),
-            child: Text('Portfolio Value'),
+            child: Text(l10n.portfolioValue),
           ),
           Row(
             mainAxisSize: MainAxisSize.max,

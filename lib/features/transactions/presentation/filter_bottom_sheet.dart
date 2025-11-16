@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import 'package:identity_demo/core/widgets/field_label.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_source_type_selector.dart';
+import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/widgets/field_label.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
 import '../domain/time_period.dart';
@@ -116,10 +117,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   Widget _buildTransactionTypeFilter(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('Transaction Type'),
+        FieldLabel(l10n.transactionType),
         _buildTransactionTypeSegmentedControl(),
       ],
     );
@@ -168,12 +170,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   Widget _buildAmountRangeFilter(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildRangeSlider(
           context: context,
-          label: 'Fiat Amount Range',
+          label: l10n.fiatAmountRange,
           minValue: _minFiatAmount,
           maxValue: _maxFiatAmount,
           maxLimit: _maxFiatAmountLimit,
@@ -188,7 +191,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         context.spacing.gapLg,
         _buildRangeSlider(
           context: context,
-          label: 'Bitcoin Amount Range',
+          label: l10n.bitcoinAmountRange,
           minValue: _minBtcAmount,
           maxValue: _maxBtcAmount,
           maxLimit: _maxBtcAmountLimit,
@@ -245,10 +248,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   Widget _buildDateRangeFilter(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('Time Period'),
+        FieldLabel(l10n.timePeriod),
         InkWell(
           onTap: () async {
             final picked = await showDateRangePicker(
@@ -287,7 +291,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     child: Text(
                       _selectedDateRange != null
                           ? '${_selectedDateRange!.start.month}/${_selectedDateRange!.start.day}/${_selectedDateRange!.start.year} - ${_selectedDateRange!.end.month}/${_selectedDateRange!.end.day}/${_selectedDateRange!.end.year}'
-                          : 'Select Date Range',
+                          : l10n.selectDateRange,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -334,10 +338,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   Widget _buildTransactionSourceFilter(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FieldLabel('Transaction Source'),
+        FieldLabel(l10n.transactionSource),
         TransactionSourceTypeSelector(
           selectedType: _selectedSourceType,
           onTypeSelected: (selected) {
@@ -352,12 +357,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   }
 
   Widget _buildFilterButtons(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         _buildButton(
           context,
-          text: 'Reset Filters',
+          text: l10n.resetFilters,
           onPressed: _resetFilters,
           isSecondary: true,
         ),

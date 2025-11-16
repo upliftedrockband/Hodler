@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
@@ -24,7 +24,12 @@ class _CurrencyPageState extends State<CurrencyPage> {
     {'code': 'GBP', 'name': 'British Pound', 'symbol': '£', 'flag': '🇬🇧'},
     {'code': 'JPY', 'name': 'Japanese Yen', 'symbol': '¥', 'flag': '🇯🇵'},
     {'code': 'CNY', 'name': 'Chinese Yuan', 'symbol': '¥', 'flag': '🇨🇳'},
-    {'code': 'AUD', 'name': 'Australian Dollar', 'symbol': 'A\$', 'flag': '🇦🇺'},
+    {
+      'code': 'AUD',
+      'name': 'Australian Dollar',
+      'symbol': 'A\$',
+      'flag': '🇦🇺'
+    },
     {'code': 'CAD', 'name': 'Canadian Dollar', 'symbol': 'C\$', 'flag': '🇨🇦'},
     {'code': 'CHF', 'name': 'Swiss Franc', 'symbol': 'CHF', 'flag': '🇨🇭'},
     {'code': 'INR', 'name': 'Indian Rupee', 'symbol': '₹', 'flag': '🇮🇳'},
@@ -132,8 +137,12 @@ class _CurrencyPageState extends State<CurrencyPage> {
                     ? Center(
                         child: Text(
                           'No currencies found',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Theme.of(context).colorScheme.onSecondary,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                color:
+                                    Theme.of(context).colorScheme.onSecondary,
                               ),
                         ),
                       )
@@ -145,7 +154,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
                         separatorBuilder: (context, index) => Gaps.gap8,
                         itemBuilder: (context, index) {
                           final currency = _filteredCurrencies[index];
-                          final isSelected = _selectedCurrency == currency['code'];
+                          final isSelected =
+                              _selectedCurrency == currency['code'];
 
                           return InkWell(
                             onTap: () {
@@ -155,10 +165,12 @@ class _CurrencyPageState extends State<CurrencyPage> {
                               // Using ChangeLanguage event as placeholder
                               // In a real app, you'd create a ChangeCurrency event
                               context.read<SettingsBloc>().add(
-                                    ChangeLanguage(languageCode: currency['code']!),
+                                    ChangeLanguage(
+                                        languageCode: currency['code']!),
                                   );
                             },
-                            borderRadius: BorderRadius.circular(context.radii.md),
+                            borderRadius:
+                                BorderRadius.circular(context.radii.md),
                             child: Container(
                               padding: context.insets.lg,
                               decoration: BoxDecoration(
@@ -169,7 +181,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                       : Theme.of(context).colorScheme.tertiary,
                                   width: isSelected ? 2 : 1,
                                 ),
-                                borderRadius: BorderRadius.circular(context.radii.md),
+                                borderRadius:
+                                    BorderRadius.circular(context.radii.md),
                               ),
                               child: Row(
                                 children: [
@@ -180,7 +193,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                   Gaps.gapW16,
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           currency['name']!,
@@ -209,7 +223,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                   if (isSelected)
                                     Icon(
                                       Icons.check_circle,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       size: UiConstants.iconSizeLg,
                                     ),
                                 ],
