@@ -10,6 +10,7 @@ import '../../features/dashboard/data/portfolio_service.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../features/settings/application/settings_bloc.dart';
+import '../../features/settings/data/settings_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../services/notification_service.dart';
 import '../services/locale_storage_service.dart';
@@ -96,7 +97,9 @@ void registerTransactionServices() {
 }
 
 void registerSettingsServices() {
-  getIt.registerSingleton<SettingsBloc>(SettingsBloc());
+  getIt.registerSingleton<SettingsService>(SettingsService(getIt<Dio>()));
+  getIt.registerSingleton<SettingsBloc>(
+      SettingsBloc(settingsService: getIt<SettingsService>()));
 }
 
 void registerLocaleServices() {

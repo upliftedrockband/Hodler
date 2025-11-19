@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/models/fiat_currency.dart';
 import '../domain/add_api_key_request.dart';
 
 abstract class SettingsEvent extends Equatable {
@@ -44,6 +45,15 @@ class ChangeLanguage extends SettingsEvent {
 
   @override
   List<Object?> get props => [languageCode];
+}
+
+class ChangeDisplayCurrency extends SettingsEvent {
+  final FiatCurrency currency;
+
+  const ChangeDisplayCurrency({required this.currency});
+
+  @override
+  List<Object?> get props => [currency];
 }
 
 class UpdateProfile extends SettingsEvent {
