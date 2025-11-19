@@ -65,7 +65,6 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public async Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        FiatCurrency userDisplayCurrency,
         ISystemClock systemClock,
         CancellationToken cancellationToken = default
     )
@@ -76,8 +75,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         {
             return
             [
-                new ChartSpot(today.AddDays(-1), FiatAmount.Zero(userDisplayCurrency)),
-                new ChartSpot(today, FiatAmount.Zero(userDisplayCurrency))
+                new ChartSpot(today.AddDays(-1), FiatAmount.Zero(DisplayCurrency)),
+                new ChartSpot(today, FiatAmount.Zero(DisplayCurrency))
             ];
         }
 
@@ -87,7 +86,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             .Min();
 
         var btcPriceOnDates = await historicalBitcoinPriceProvider
-            .GetHistoricalPriceOfDateIntervalAsync(userDisplayCurrency, startDate, today, cancellationToken);
+            .GetHistoricalPriceOfDateIntervalAsync(DisplayCurrency, startDate, today, cancellationToken);
 
         var chartSpots = btcPriceOnDates
             .AsValueEnumerable()
@@ -99,7 +98,6 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
-        FiatCurrency userSettingsCurrency, //todo: consider
         CancellationToken cancellationToken = default
     ) =>
         ManualTransactions.GetSummaryReportAsync(currentBitcoinPriceProvider, cancellationToken);

@@ -25,14 +25,12 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
 
     Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        FiatCurrency userDisplayCurrency,
         ISystemClock systemClock,
         CancellationToken cancellationToken = default
     );
 
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
-        FiatCurrency userSettingsCurrency,
         CancellationToken cancellationToken = default
     );
 

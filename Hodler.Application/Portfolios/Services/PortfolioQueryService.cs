@@ -36,7 +36,7 @@ internal class PortfolioQueryService : IPortfolioQueryService
 
         var portfolio = await FindOrCreatePortfolioAsync(userId, cancellationToken);
 
-        var summary = await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, portfolio.DisplayCurrency, cancellationToken);
+        var summary = await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, cancellationToken);
 
         return summary;
     }
@@ -58,7 +58,6 @@ internal class PortfolioQueryService : IPortfolioQueryService
         var chart = await portfolio
             .CalculatePortfolioValueChartAsync(
                 _historicalBitcoinPriceProvider,
-                portfolio.DisplayCurrency,
                 _systemClock,
                 cancellationToken
             );
@@ -66,7 +65,6 @@ internal class PortfolioQueryService : IPortfolioQueryService
         var portfolioSummaryInfo = await portfolio
             .GetSummaryReportAsync(
                 _currentBitcoinPriceProvider,
-                portfolio.DisplayCurrency,
                 cancellationToken
             );
 
