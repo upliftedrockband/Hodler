@@ -103,13 +103,13 @@ class _CurrencyPageState extends State<CurrencyPage> {
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is DisplayCurrencyChanged) {
-              // Only show notification if currency was actually changed
+              // Only show notification and navigate back if currency was actually changed
               if (state.wasChanged) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.currencyUpdated)),
                 );
+                Navigator.pop(context);
               }
-              Navigator.pop(context);
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
