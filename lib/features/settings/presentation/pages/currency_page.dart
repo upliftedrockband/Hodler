@@ -21,119 +21,37 @@ class _CurrencyPageState extends State<CurrencyPage> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
-  // Map of supported currencies matching FiatCurrency enum
-  List<Map<String, dynamic>> get _currencies {
-    return [
-      {
-        'fiatCurrency': FiatCurrency.usDollar,
-        'code': 'USD',
-        'name': FiatCurrency.usDollar.name,
-        'symbol': FiatCurrency.usDollar.symbol,
-        'flag': '🇺🇸'
-      },
-      {
-        'fiatCurrency': FiatCurrency.euro,
-        'code': 'EUR',
-        'name': FiatCurrency.euro.name,
-        'symbol': FiatCurrency.euro.symbol,
-        'flag': '🇪🇺'
-      },
-      {
-        'fiatCurrency': FiatCurrency.britishPound,
-        'code': 'GBP',
-        'name': FiatCurrency.britishPound.name,
-        'symbol': FiatCurrency.britishPound.symbol,
-        'flag': '🇬🇧'
-      },
-      {
-        'fiatCurrency': FiatCurrency.swissFranc,
-        'code': 'CHF',
-        'name': FiatCurrency.swissFranc.name,
-        'symbol': FiatCurrency.swissFranc.symbol,
-        'flag': '🇨🇭'
-      },
-      {
-        'fiatCurrency': FiatCurrency.turkishLira,
-        'code': 'TRY',
-        'name': FiatCurrency.turkishLira.name,
-        'symbol': FiatCurrency.turkishLira.symbol,
-        'flag': '🇹🇷'
-      },
-      {
-        'fiatCurrency': FiatCurrency.polishZloty,
-        'code': 'PLN',
-        'name': FiatCurrency.polishZloty.name,
-        'symbol': FiatCurrency.polishZloty.symbol,
-        'flag': '🇵🇱'
-      },
-      {
-        'fiatCurrency': FiatCurrency.hungarianForint,
-        'code': 'HUF',
-        'name': FiatCurrency.hungarianForint.name,
-        'symbol': FiatCurrency.hungarianForint.symbol,
-        'flag': '🇭🇺'
-      },
-      {
-        'fiatCurrency': FiatCurrency.czechKoruna,
-        'code': 'CZK',
-        'name': FiatCurrency.czechKoruna.name,
-        'symbol': FiatCurrency.czechKoruna.symbol,
-        'flag': '🇨🇿'
-      },
-      {
-        'fiatCurrency': FiatCurrency.swedishKrona,
-        'code': 'SEK',
-        'name': FiatCurrency.swedishKrona.name,
-        'symbol': FiatCurrency.swedishKrona.symbol,
-        'flag': '🇸🇪'
-      },
-      {
-        'fiatCurrency': FiatCurrency.danishKrone,
-        'code': 'DKK',
-        'name': FiatCurrency.danishKrone.name,
-        'symbol': FiatCurrency.danishKrone.symbol,
-        'flag': '🇩🇰'
-      },
-    ];
-  }
+  // List of supported currencies - simply list the enum values
+  static const List<FiatCurrency> _supportedCurrencies = [
+    FiatCurrency.usDollar,
+    FiatCurrency.euro,
+    FiatCurrency.britishPound,
+    FiatCurrency.swissFranc,
+    FiatCurrency.turkishLira,
+    FiatCurrency.polishZloty,
+    FiatCurrency.hungarianForint,
+    FiatCurrency.czechKoruna,
+    FiatCurrency.swedishKrona,
+    FiatCurrency.danishKrone,
+  ];
 
-  List<Map<String, dynamic>> get _filteredCurrencies {
+  List<FiatCurrency> get _filteredCurrencies {
     if (_searchQuery.isEmpty) {
-      return _currencies;
+      return _supportedCurrencies;
     }
-    return _currencies.where((currency) {
-      final name = currency['name']!.toLowerCase();
-      final code = currency['code']!.toLowerCase();
+    return _supportedCurrencies.where((currency) {
+      final name = currency.name.toLowerCase();
+      final code = currency.code.toLowerCase();
       final query = _searchQuery.toLowerCase();
       return name.contains(query) || code.contains(query);
     }).toList();
   }
 
   FiatCurrency _getCurrencyEnumFromCode(String code) {
-    switch (code) {
-      case 'EUR':
-        return FiatCurrency.euro;
-      case 'USD':
-        return FiatCurrency.usDollar;
-      case 'CHF':
-        return FiatCurrency.swissFranc;
-      case 'GBP':
-        return FiatCurrency.britishPound;
-      case 'TRY':
-        return FiatCurrency.turkishLira;
-      case 'PLN':
-        return FiatCurrency.polishZloty;
-      case 'HUF':
-        return FiatCurrency.hungarianForint;
-      case 'CZK':
-        return FiatCurrency.czechKoruna;
-      case 'SEK':
-        return FiatCurrency.swedishKrona;
-      case 'DKK':
-        return FiatCurrency.danishKrone;
-      default:
-        return FiatCurrency.usDollar;
-    }
+    return _supportedCurrencies.firstWhere(
+      (currency) => currency.code == code,
+      orElse: () => FiatCurrency.usDollar,
+    );
   }
 
   String _getLocalizedErrorMessage(BuildContext context, String errorKey) {
@@ -271,24 +189,20 @@ class _CurrencyPageState extends State<CurrencyPage> {
                               itemBuilder: (context, index) {
                                 final currency = _filteredCurrencies[index];
                                 final isSelected =
-                                    _selectedCurrency == currency['code'];
+                                    _selectedCurrency == currency.code;
 
                                 return InkWell(
                                   onTap: isLoading
                                       ? null
                                       : () {
                                           setState(() {
-                                            _selectedCurrency =
-                                                currency['code']!;
+                                            _selectedCurrency = currency.code;
                                           });
 
                                           // Dispatch the change display currency event
-                                          final fiatCurrency =
-                                              _getCurrencyEnumFromCode(
-                                                  currency['code']!);
                                           context.read<SettingsBloc>().add(
                                                 ChangeDisplayCurrency(
-                                                    currency: fiatCurrency),
+                                                    currency: currency),
                                               );
                                         },
                                   borderRadius:
@@ -314,7 +228,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                     child: Row(
                                       children: [
                                         Text(
-                                          currency['flag']!,
+                                          currency.flag,
                                           style: const TextStyle(fontSize: 32),
                                         ),
                                         Gaps.gapW16,
@@ -324,7 +238,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                currency['name']!,
+                                                currency.name,
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .titleMedium
@@ -335,7 +249,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                               ),
                                               Gaps.gap4,
                                               Text(
-                                                '${currency['code']} (${currency['symbol']})',
+                                                '${currency.code} (${currency.symbol})',
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .bodySmall
