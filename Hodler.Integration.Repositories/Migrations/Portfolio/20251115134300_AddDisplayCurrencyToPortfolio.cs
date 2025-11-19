@@ -15,7 +15,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                 table: "Portfolios",
                 type: "integer",
                 nullable: false,
-                defaultValue: 1);
+                defaultValue: 2);
         }
 
         /// <inheritdoc />

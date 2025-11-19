@@ -303,6 +303,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency)
     {
+        ArgumentNullException.ThrowIfNull(newDisplayCurrency);
+
         if (newDisplayCurrency.Id == DisplayCurrency.Id)
             return false;
 
