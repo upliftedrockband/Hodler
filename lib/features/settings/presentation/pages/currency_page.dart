@@ -74,6 +74,16 @@ class _CurrencyPageState extends State<CurrencyPage> {
     }
   }
 
+  String _getLocalizedErrorMessage(BuildContext context, String errorKey) {
+    final l10n = AppLocalizations.of(context)!;
+    // Check if the error message is a known localization key
+    if (errorKey == SettingsErrorKeys.serviceNotAvailable) {
+      return l10n.settingsServiceNotAvailable;
+    }
+    // Otherwise, use the generic error message wrapper
+    return l10n.error(errorKey);
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -103,7 +113,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(l10n.error(state.message)),
+                  content: Text(_getLocalizedErrorMessage(context, state.message)),
                   backgroundColor: Theme.of(context).colorScheme.error,
                 ),
               );

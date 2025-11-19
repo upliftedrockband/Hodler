@@ -38,6 +38,7 @@
   "profileUpdated": "پروفایل با موفقیت به‌روزرسانی شد",
   "passwordChanged": "رمز عبور با موفقیت تغییر کرد",
   "error": "خطا: {message}",
+  "settingsServiceNotAvailable": "سرویس تنظیمات در دسترس نیست",
   "portfolioValue": "ارزش پورتفولیو",
   "portfolioOverview": "نمای کلی پرتفولیو",
   "lastUpdated": "آخرین به‌روزرسانی",

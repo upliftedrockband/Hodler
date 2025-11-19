@@ -38,6 +38,7 @@
   "profileUpdated": "Perfil actualizado correctamente",
   "passwordChanged": "Contraseña cambiada correctamente",
   "error": "Error: {message}",
+  "settingsServiceNotAvailable": "Servicio de configuración no disponible",
   "portfolioValue": "Valor del Portafolio",
   "portfolioOverview": "Resumen de la cartera",
   "lastUpdated": "Última actualización",

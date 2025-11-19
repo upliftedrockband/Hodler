@@ -38,6 +38,7 @@
   "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
   "passwordChanged": "تم تغيير كلمة المرور بنجاح",
   "error": "خطأ: {message}",
+  "settingsServiceNotAvailable": "خدمة الإعدادات غير متوفرة",
   "portfolioValue": "قيمة المحفظة",
   "portfolioOverview": "نظرة عامة على المحفظة",
   "lastUpdated": "آخر تحديث",

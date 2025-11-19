@@ -181,6 +181,11 @@
       }
     }
   },
+
+  "settingsServiceNotAvailable": "Settings service not available",
+  "@settingsServiceNotAvailable": {
+    "description": "Error message when settings service is not initialized"
+  },
   
   "portfolioValue": "Portfolio Value",
   "@portfolioValue": {

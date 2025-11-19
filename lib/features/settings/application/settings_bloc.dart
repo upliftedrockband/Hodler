@@ -6,6 +6,11 @@ import '../domain/change_display_currency_request.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
 
+// Error message keys for localization
+class SettingsErrorKeys {
+  static const String serviceNotAvailable = 'settingsServiceNotAvailable';
+}
+
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsService? _settingsService;
 
@@ -83,7 +88,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   Future<void> _onChangeDisplayCurrency(
       ChangeDisplayCurrency event, Emitter<SettingsState> emit) async {
     if (_settingsService == null) {
-      emit(const SettingsError(message: 'Settings service not available'));
+      emit(SettingsError(message: SettingsErrorKeys.serviceNotAvailable));
       return;
     }
 
