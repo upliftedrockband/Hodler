@@ -32,6 +32,7 @@
      "searchCurrenciesHint": "ابدأ بالكتابة للعثور على العملة",
     "optional": "اختياري",
   "noLanguagesFound": "لم يتم العثور على لغات",
+  "noCurrenciesFound": "لم يتم العثور على عملات",
   "languageUpdated": "تم تحديث اللغة بنجاح",
   "currencyUpdated": "تم تحديث العملة بنجاح",
   "themeUpdated": "تم تحديث المظهر بنجاح",

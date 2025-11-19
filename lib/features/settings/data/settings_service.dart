@@ -21,7 +21,16 @@ class SettingsService {
 
       if (response.statusCode == 200) {
         // API returns a boolean indicating if the currency was changed
-        final result = response.data as bool;
+        // Handle both raw boolean and wrapped response formats
+        bool result;
+        if (response.data is bool) {
+          result = response.data as bool;
+        } else if (response.data is Map && response.data.containsKey('data')) {
+          result = response.data['data'] as bool;
+        } else {
+          // If response format is unexpected, treat as failure
+          return const Right(errorMessage);
+        }
         return Left(result);
       }
 

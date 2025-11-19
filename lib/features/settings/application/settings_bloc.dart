@@ -99,7 +99,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         newDisplayCurrency: event.currency,
       );
 
-      final result = await _settingsService!.changeDisplayCurrency(request);
+      final result = await _settingsService.changeDisplayCurrency(request);
 
       result.fold(
         (wasChanged) {

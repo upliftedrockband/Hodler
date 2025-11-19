@@ -145,6 +145,11 @@
   "@noLanguagesFound": {
     "description": "No languages found message"
   },
+
+  "noCurrenciesFound": "No currencies found",
+  "@noCurrenciesFound": {
+    "description": "No currencies found message"
+  },
   
   "languageUpdated": "Language updated successfully",
   "@languageUpdated": {

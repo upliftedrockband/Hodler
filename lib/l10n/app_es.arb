@@ -32,6 +32,7 @@
   "searchCurrenciesHint": "Comienza a escribir para la moneda",
    "optional": "Opcional",
   "noLanguagesFound": "No se encontraron idiomas",
+  "noCurrenciesFound": "No se encontraron monedas",
   "languageUpdated": "Idioma actualizado correctamente",
   "currencyUpdated": "Moneda actualizada correctamente",
   "themeUpdated": "Tema actualizado correctamente",

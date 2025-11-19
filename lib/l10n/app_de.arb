@@ -30,6 +30,7 @@
   "logout": "Abmelden",
   "searchLanguages": "Sprachen suchen...",
   "noLanguagesFound": "Keine Sprachen gefunden",
+  "noCurrenciesFound": "Keine Währungen gefunden",
   "languageUpdated": "Sprache erfolgreich aktualisiert",
   "currencyUpdated": "Währung erfolgreich aktualisiert",
   "themeUpdated": "Theme erfolgreich aktualisiert",

@@ -32,6 +32,7 @@
   "searchCurrenciesHint": "برای یافتن ارز شروع به تایپ کنید",
     "optional": "اختیاری",
   "noLanguagesFound": "زبانی یافت نشد",
+  "noCurrenciesFound": "ارزی یافت نشد",
   "languageUpdated": "زبان با موفقیت به‌روزرسانی شد",
   "currencyUpdated": "ارز با موفقیت به‌روزرسانی شد",
   "themeUpdated": "تم با موفقیت به‌روزرسانی شد",
