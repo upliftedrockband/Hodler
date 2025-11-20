@@ -63,27 +63,29 @@ class _LanguagePageState extends State<LanguagePage> {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = NotificationService();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.language),
-      ),
-      body: BlocListener<SettingsBloc, SettingsState>(
-        listener: (context, state) {
-          if (state is LanguageChanged) {
-            // Update locale bloc
-            context.read<LocaleBloc>().add(
-                  ChangeLocale(languageCode: state.languageCode),
-                );
+    return BlocProvider(
+      create: (context) => SettingsBloc(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.language),
+        ),
+        body: BlocListener<SettingsBloc, SettingsState>(
+          listener: (context, state) {
+            if (state is LanguageChanged) {
+              // Update locale bloc
+              context.read<LocaleBloc>().add(
+                    ChangeLocale(languageCode: state.languageCode),
+                  );
 
-            notificationService.success(context, l10n.languageUpdated);
-            Navigator.pop(context);
-          } else if (state is SettingsError) {
-            notificationService.error(
-              context,
-              localizedSettingsError(context, state.message),
-            );
-          }
-        },
+              notificationService.success(context, l10n.languageUpdated);
+              Navigator.pop(context);
+            } else if (state is SettingsError) {
+              notificationService.error(
+                context,
+                localizedSettingsError(context, state.message),
+              );
+            }
+          },
           child: Column(
             children: [
               Padding(
@@ -236,8 +238,8 @@ class _LanguagePageState extends State<LanguagePage> {
               ),
             ],
           ),
-                ),
-    ),
-  );
-}
+        ),
+      ),
+    );
+  }
 }

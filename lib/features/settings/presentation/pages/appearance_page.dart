@@ -44,40 +44,39 @@ class _AppearancePageState extends State<AppearancePage> {
         child: Padding(
           padding: context.insets.lg,
           child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Choose your preferred theme',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSecondary,
-                      ),
-                ),
-                Gaps.gap24,
-                _buildThemeOption(
-                  context,
-                  title: 'Light',
-                  description: 'Use light theme',
-                  icon: Icons.light_mode,
-                  themeMode: ThemeMode.light,
-                ),
-                Gaps.gap16,
-                _buildThemeOption(
-                  context,
-                  title: 'Dark',
-                  description: 'Use dark theme',
-                  icon: Icons.dark_mode,
-                  themeMode: ThemeMode.dark,
-                ),
-                Gaps.gap16,
-                _buildThemeOption(
-                  context,
-                  title: 'System',
-                  description: 'Follow system settings',
-                  icon: Icons.settings_suggest,
-                  themeMode: ThemeMode.system,
-                ),
-              ],
-            ),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Choose your preferred theme',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+              ),
+              Gaps.gap24,
+              _buildThemeOption(
+                context,
+                title: 'Light',
+                description: 'Use light theme',
+                icon: Icons.light_mode,
+                themeMode: ThemeMode.light,
+              ),
+              Gaps.gap16,
+              _buildThemeOption(
+                context,
+                title: 'Dark',
+                description: 'Use dark theme',
+                icon: Icons.dark_mode,
+                themeMode: ThemeMode.dark,
+              ),
+              Gaps.gap16,
+              _buildThemeOption(
+                context,
+                title: 'System',
+                description: 'Follow system settings',
+                icon: Icons.settings_suggest,
+                themeMode: ThemeMode.system,
+              ),
+            ],
           ),
         ),
       ),
@@ -151,13 +150,13 @@ class _AppearancePageState extends State<AppearancePage> {
             ),
             if (isSelected)
               Icon(
-                              Icons.check_circle,
-              color: Theme.of(context).colorScheme.primary,
-              size: UiConstants.iconSizeLg,
-            ),
-        ],
+                Icons.check_circle,
+                color: Theme.of(context).colorScheme.primary,
+                size: UiConstants.iconSizeLg,
+              ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
