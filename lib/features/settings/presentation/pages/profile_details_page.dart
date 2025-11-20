@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
@@ -30,44 +33,42 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => SettingsBloc(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Profile Details'),
-          actions: [
-            BlocBuilder<SettingsBloc, SettingsState>(
-              builder: (context, state) {
-                return TextButton(
-                  onPressed: state is SettingsLoading ? null : _saveProfile,
-                  child: state is SettingsLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Save'),
-                );
-              },
-            ),
-          ],
-        ),
-        body: BlocListener<SettingsBloc, SettingsState>(
-          listener: (context, state) {
-            if (state is ProfileUpdated) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Profile updated successfully')),
+    final l10n = AppLocalizations.of(context)!;
+    final notificationService = getIt<NotificationService>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.profileDetails),
+        actions: [
+          BlocBuilder<SettingsBloc, SettingsState>(
+            builder: (context, state) {
+              return TextButton(
+                onPressed: state is SettingsLoading ? null : _saveProfile,
+                child: state is SettingsLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.save),
               );
-              Navigator.pop(context);
-            } else if (state is SettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content:
-                        Text(localizedSettingsError(context, state.message))),
-              );
-            }
-          },
-          child: SingleChildScrollView(
+            },
+          ),
+        ],
+      ),
+      body: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is ProfileUpdated) {
+            notificationService.success(context, l10n.profileUpdated);
+            Navigator.pop(context);
+          } else if (state is SettingsError) {
+            notificationService.error(
+              context,
+              localizedSettingsError(context, state.message),
+            );
+          }
+        },
+        child: SingleChildScrollView(
             padding: context.insets.lg,
             child: Form(
               key: _formKey,
@@ -210,8 +211,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             UpdateProfile(
               displayName: _displayNameController.text,
               email: _emailController.text,
-            ),
-          );
-    }
+                    ),
+      );
   }
 }

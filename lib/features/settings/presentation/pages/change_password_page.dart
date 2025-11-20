@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
@@ -34,30 +37,28 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => SettingsBloc(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Change Password'),
-        ),
-        body: BlocListener<SettingsBloc, SettingsState>(
-          listener: (context, state) {
-            if (state is PasswordChanged) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Password changed successfully')),
-              );
-              Navigator.pop(context);
-            } else if (state is SettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content:
-                        Text(localizedSettingsError(context, state.message))),
-              );
-            }
-          },
-          child: SingleChildScrollView(
-            padding: context.insets.lg,
-            child: Form(
+    final l10n = AppLocalizations.of(context)!;
+    final notificationService = getIt<NotificationService>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.changePassword),
+      ),
+      body: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is PasswordChanged) {
+            notificationService.success(context, l10n.passwordChanged);
+            Navigator.pop(context);
+          } else if (state is SettingsError) {
+            notificationService.error(
+              context,
+              localizedSettingsError(context, state.message),
+            );
+          }
+        },
+        child: SingleChildScrollView(
+          padding: context.insets.lg,
+          child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,8 +283,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             ChangePassword(
               currentPassword: _currentPasswordController.text,
               newPassword: _newPasswordController.text,
-            ),
-          );
-    }
+                    ),
+      );
   }
 }

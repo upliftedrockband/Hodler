@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
@@ -19,30 +22,28 @@ class _AppearancePageState extends State<AppearancePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => SettingsBloc(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Appearance'),
-        ),
-        body: BlocListener<SettingsBloc, SettingsState>(
-          listener: (context, state) {
-            if (state is ThemeModeChanged) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Theme updated successfully')),
-              );
-              Navigator.pop(context);
-            } else if (state is SettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content:
-                        Text(localizedSettingsError(context, state.message))),
-              );
-            }
-          },
-          child: Padding(
-            padding: context.insets.lg,
-            child: Column(
+    final l10n = AppLocalizations.of(context)!;
+    final notificationService = getIt<NotificationService>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.appearance),
+      ),
+      body: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is ThemeModeChanged) {
+            notificationService.success(context, l10n.themeUpdated);
+            Navigator.pop(context);
+          } else if (state is SettingsError) {
+            notificationService.error(
+              context,
+              localizedSettingsError(context, state.message),
+            );
+          }
+        },
+        child: Padding(
+          padding: context.insets.lg,
+          child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -150,13 +151,13 @@ class _AppearancePageState extends State<AppearancePage> {
             ),
             if (isSelected)
               Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-                size: UiConstants.iconSizeLg,
-              ),
-          ],
-        ),
+                              Icons.check_circle,
+              color: Theme.of(context).colorScheme.primary,
+              size: UiConstants.iconSizeLg,
+            ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

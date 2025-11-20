@@ -4,6 +4,8 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/models/log_level.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../../../core/models/fiat_currency.dart';
 import '../../application/settings_bloc.dart';
@@ -57,35 +59,31 @@ class _CurrencyPageState extends State<CurrencyPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final notificationService = getIt<NotificationService>();
 
-    return BlocProvider(
-      create: (context) => getIt<SettingsBloc>(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.displayCurrency),
-        ),
-        body: BlocListener<SettingsBloc, SettingsState>(
-          listener: (context, state) {
-            if (state is DisplayCurrencyChanged) {
-              // Only show notification and navigate back if currency was actually changed
-              if (state.wasChanged) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.currencyUpdated)),
-                );
-                Navigator.pop(context);
-              }
-            } else if (state is SettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(localizedSettingsError(context, state.message)),
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                ),
-              );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.displayCurrency),
+      ),
+      body: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is DisplayCurrencyChanged) {
+            // Only show notification and navigate back if currency was actually changed
+            if (state.wasChanged) {
+              notificationService.success(context, l10n.currencyUpdated);
+              // Return the selected currency code to the previous screen
+              Navigator.pop(context, state.currency.code);
             }
-          },
-          child: BlocBuilder<SettingsBloc, SettingsState>(
-            builder: (context, state) {
-              final isLoading = state is SettingsLoading;
+          } else if (state is SettingsError) {
+            notificationService.error(
+              context,
+              localizedSettingsError(context, state.message),
+            );
+          }
+        },
+        child: BlocBuilder<SettingsBloc, SettingsState>(
+          builder: (context, state) {
+            final isLoading = state is SettingsLoading;
 
               var theme = Theme.of(context);
               var colorScheme = theme.colorScheme;
