@@ -1,11 +1,12 @@
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿#nullable disable
 
-#nullable disable
+using Hodler.Domain.Shared.Models;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Hodler.Integration.Repositories.Migrations.Portfolio
 {
     /// <inheritdoc />
-    public partial class AddDisplayCurrencyToPortfolio : Migration
+    public partial class AddDisplayCurrency : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,7 +16,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                 table: "Portfolios",
                 type: "integer",
                 nullable: false,
-                defaultValue: 2);
+                defaultValue: FiatCurrency.UsDollar.Id);
         }
 
         /// <inheritdoc />

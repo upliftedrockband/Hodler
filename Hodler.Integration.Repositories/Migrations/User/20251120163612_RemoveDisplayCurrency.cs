@@ -1,23 +1,16 @@
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿#nullable disable
 
-#nullable disable
+using Hodler.Domain.Shared.Models;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Hodler.Integration.Repositories.Migrations.User
 {
     /// <inheritdoc />
-    public partial class RemoveCurrencyFromUserSettings : Migration
+    public partial class RemoveDisplayCurrency : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Migrate existing currency preferences from UserSettings to Portfolios
-            migrationBuilder.Sql(@"
-                UPDATE ""Portfolios"" p
-                SET ""DisplayCurrency"" = us.""Currency""
-                FROM ""UserSettings"" us
-                WHERE p.""UserId"" = us.""UserId""
-            ");
-
             migrationBuilder.DropColumn(
                 name: "Currency",
                 table: "UserSettings");
@@ -31,7 +24,7 @@ namespace Hodler.Integration.Repositories.Migrations.User
                 table: "UserSettings",
                 type: "integer",
                 nullable: false,
-                defaultValue: 1);
+                defaultValue: FiatCurrency.UsDollar.Id);
         }
     }
 }

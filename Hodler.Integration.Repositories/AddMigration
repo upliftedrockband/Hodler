@@ -1,5 +1,5 @@
-dotnet ef --startup-project ../Hodler.ApiService/Hodler.ApiService.csproj migrations add AddConnectedExchanges --context PortfolioDbContext --output-dir Migrations/Portfolio --project ./Hodler.Integration.Repositories.csproj
+dotnet ef --startup-project ../Hodler.ApiService/Hodler.ApiService.csproj migrations add AddDisplayCurrency --context PortfolioDbContext --output-dir Migrations/Portfolio --project ./Hodler.Integration.Repositories.csproj
 
-dotnet ef --startup-project ../Hodler.ApiService/Hodler.ApiService.csproj migrations add RenameApiKeysTable --context UserDbContext --output-dir Migrations/User --project ./Hodler.Integration.Repositories.csproj
+dotnet ef --startup-project ../Hodler.ApiService/Hodler.ApiService.csproj migrations add RemoveDisplayCurrency --context UserDbContext --output-dir Migrations/User --project ./Hodler.Integration.Repositories.csproj
 
 dotnet ef --startup-project ../Hodler.ApiService/Hodler.ApiService.csproj migrations add AddBitcoinPrices --context BitcoinPriceDbContext --output-dir Migrations/BitcoinPrices --project ./Hodler.Integration.Repositories.csproj
