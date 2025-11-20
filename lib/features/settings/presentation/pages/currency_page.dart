@@ -4,6 +4,7 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../../../core/models/fiat_currency.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
@@ -47,23 +48,6 @@ class _CurrencyPageState extends State<CurrencyPage> {
     }).toList();
   }
 
-  FiatCurrency _getCurrencyEnumFromCode(String code) {
-    return _supportedCurrencies.firstWhere(
-      (currency) => currency.code == code,
-      orElse: () => FiatCurrency.usDollar,
-    );
-  }
-
-  String _getLocalizedErrorMessage(BuildContext context, String errorKey) {
-    final l10n = AppLocalizations.of(context)!;
-    // Check if the error message is a known localization key
-    if (errorKey == SettingsErrorKeys.serviceNotAvailable) {
-      return l10n.settingsServiceNotAvailable;
-    }
-    // Otherwise, use the generic error message wrapper
-    return l10n.error(errorKey);
-  }
-
   @override
   void dispose() {
     _searchController.dispose();
@@ -93,7 +77,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
             } else if (state is SettingsError) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(_getLocalizedErrorMessage(context, state.message)),
+                  content: Text(localizedSettingsError(context, state.message)),
                   backgroundColor: Theme.of(context).colorScheme.error,
                 ),
               );
@@ -103,6 +87,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
             builder: (context, state) {
               final isLoading = state is SettingsLoading;
 
+              var theme = Theme.of(context);
+              var colorScheme = theme.colorScheme;
               return Column(
                 children: [
                   Padding(
@@ -127,26 +113,23 @@ class _CurrencyPageState extends State<CurrencyPage> {
                               )
                             : null,
                         filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
+                        fillColor: colorScheme.surface,
                         border: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(context.radii.md),
+                          borderRadius: BorderRadius.circular(context.radii.md),
                           borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.tertiary,
+                            color: colorScheme.tertiary,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(context.radii.md),
+                          borderRadius: BorderRadius.circular(context.radii.md),
                           borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.tertiary,
+                            color: colorScheme.tertiary,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(context.radii.md),
+                          borderRadius: BorderRadius.circular(context.radii.md),
                           borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.primary,
+                            color: colorScheme.primary,
                             width: 2,
                           ),
                         ),
@@ -170,14 +153,9 @@ class _CurrencyPageState extends State<CurrencyPage> {
                           ? Center(
                               child: Text(
                                 l10n.noCurrenciesFound,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSecondary,
-                                    ),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSecondary,
+                                ),
                               ),
                             )
                           : ListView.separated(
@@ -210,16 +188,11 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                   child: Container(
                                     padding: context.insets.lg,
                                     decoration: BoxDecoration(
-                                      color:
-                                          Theme.of(context).colorScheme.surface,
+                                      color: colorScheme.surface,
                                       border: Border.all(
                                         color: isSelected
-                                            ? Theme.of(context)
-                                                .colorScheme
-                                                .primary
-                                            : Theme.of(context)
-                                                .colorScheme
-                                                .tertiary,
+                                            ? colorScheme.primary
+                                            : colorScheme.tertiary,
                                         width: isSelected ? 2 : 1,
                                       ),
                                       borderRadius: BorderRadius.circular(
@@ -239,25 +212,20 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                             children: [
                                               Text(
                                                 currency.name,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium
+                                                style: theme
+                                                    .textTheme.titleMedium
                                                     ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                               ),
                                               Gaps.gap4,
                                               Text(
                                                 '${currency.code} (${currency.symbol})',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
+                                                style: theme.textTheme.bodySmall
                                                     ?.copyWith(
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .onSecondary,
-                                                    ),
+                                                  color:
+                                                      colorScheme.onSecondary,
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -265,9 +233,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                         if (isSelected)
                                           Icon(
                                             Icons.check_circle,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .primary,
+                                            color: colorScheme.primary,
                                             size: UiConstants.iconSizeLg,
                                           ),
                                       ],

@@ -160,7 +160,12 @@
   "@currencyUpdated": {
     "description": "Currency update success message"
   },
-  
+
+  "failedToChangeDisplayCurrency": "Failed to change display currency",
+  "@failedToChangeDisplayCurrency": {
+    "description": "Error message shown when changing the display currency fails"
+  },
+
   "themeUpdated": "Theme updated successfully",
   "@themeUpdated": {
     "description": "Theme update success message"

@@ -96,13 +96,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noLanguagesFound => 'زبانی یافت نشد';
 
   @override
+  String get noCurrenciesFound => 'ارزی یافت نشد';
+
+  @override
   String get languageUpdated => 'زبان با موفقیت به‌روزرسانی شد';
 
   @override
   String get currencyUpdated => 'ارز با موفقیت به‌روزرسانی شد';
 
   @override
-  String get themeUpdated => 'تم با موفقیت به‌روزرسانی شد';
+  String get failedToChangeDisplayCurrency => 'تغییر ارز نمایش با خطا مواجه شد';
+
+  @override
+  String get themeUpdated => 'قالب با موفقیت به‌روزرسانی شد';
 
   @override
   String get profileUpdated => 'پروفایل با موفقیت به‌روزرسانی شد';
@@ -114,6 +120,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String error(String message) {
     return 'خطا: $message';
   }
+
+  @override
+  String get settingsServiceNotAvailable => 'سرویس تنظیمات در دسترس نیست';
 
   @override
   String get portfolioValue => 'ارزش پورتفولیو';

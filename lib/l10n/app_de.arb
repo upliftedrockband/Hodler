@@ -33,6 +33,15 @@
   "noCurrenciesFound": "Keine Währungen gefunden",
   "languageUpdated": "Sprache erfolgreich aktualisiert",
   "currencyUpdated": "Währung erfolgreich aktualisiert",
+  "@currencyUpdated": {
+    "description": "Currency update success message"
+  },
+
+  "failedToChangeDisplayCurrency": "Fehler beim Ändern der Anzeigewährung",
+  "@failedToChangeDisplayCurrency": {
+    "description": "Error message shown when changing the display currency fails"
+  },
+
   "themeUpdated": "Theme erfolgreich aktualisiert",
   "profileUpdated": "Profil erfolgreich aktualisiert",
   "passwordChanged": "Passwort erfolgreich geändert",

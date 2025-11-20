@@ -11,11 +11,9 @@ class SettingsService {
 
   Future<Either<bool, String>> changeDisplayCurrency(
       ChangeDisplayCurrencyRequestContract request) async {
-    const errorMessage = 'Failed to change display currency';
-
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/api/portfolios/changeDisplayCurrency',
+        '${Environment.apiUrl}/api/portfolio/changeDisplayCurrency',
         data: request.toJson(),
       );
 
@@ -28,22 +26,23 @@ class SettingsService {
         } else if (response.data is Map && response.data.containsKey('data')) {
           result = response.data['data'] as bool;
         } else {
-          // If response format is unexpected, treat as failure
-          return const Right(errorMessage);
+          // If response format is unexpected, return a localization key for the UI
+          return const Right('failedToChangeDisplayCurrency');
         }
         return Left(result);
       }
 
-      return const Right(errorMessage);
+      return const Right('failedToChangeDisplayCurrency');
     } on DioException catch (e) {
       debugPrint('Error changing display currency: $e');
       if (e.response != null) {
-        return Right(e.response?.data?.toString() ?? errorMessage);
+        return Right(
+            e.response?.data?.toString() ?? 'failedToChangeDisplayCurrency');
       }
-      return const Right(errorMessage);
+      return const Right('failedToChangeDisplayCurrency');
     } on Exception catch (e) {
       debugPrint('Error changing display currency: $e');
-      return const Right(errorMessage);
+      return const Right('failedToChangeDisplayCurrency');
     }
   }
 }

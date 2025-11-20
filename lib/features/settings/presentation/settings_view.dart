@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../application/settings_bloc.dart';
 import '../application/settings_event.dart';
 import '../application/settings_state.dart';
@@ -48,7 +49,8 @@ class SettingsView extends StatelessWidget {
             } else if (state is ApiKeyAdded) {
               return Center(child: Text('API Key Added Successfully!'));
             } else if (state is SettingsError) {
-              return Center(child: Text('Error: ${state.message}'));
+              return Center(
+                  child: Text(localizedSettingsError(context, state.message)));
             } else {
               return Center(child: Text('Initial State'));
             }

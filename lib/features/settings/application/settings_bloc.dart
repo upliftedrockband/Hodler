@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/domain/user.dart';
 import '../data/settings_service.dart';
@@ -6,9 +5,10 @@ import '../domain/change_display_currency_request.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
 
-// Error message keys for localization
 class SettingsErrorKeys {
   static const String serviceNotAvailable = 'settingsServiceNotAvailable';
+  static const String failedToChangeDisplayCurrency =
+      'failedToChangeDisplayCurrency';
 }
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
@@ -110,7 +110,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           ));
         },
         (errorMessage) {
-          // Error
           emit(SettingsError(message: errorMessage));
         },
       );

@@ -35,6 +35,10 @@
   "noCurrenciesFound": "لم يتم العثور على عملات",
   "languageUpdated": "تم تحديث اللغة بنجاح",
   "currencyUpdated": "تم تحديث العملة بنجاح",
+  "failedToChangeDisplayCurrency": "فشل تغيير عملة العرض",
+  "@failedToChangeDisplayCurrency": {
+    "description": "Error message shown when changing the display currency fails"
+  },
   "themeUpdated": "تم تحديث المظهر بنجاح",
   "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
   "passwordChanged": "تم تغيير كلمة المرور بنجاح",
