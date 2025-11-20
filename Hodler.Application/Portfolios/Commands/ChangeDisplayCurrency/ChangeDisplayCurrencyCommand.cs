@@ -2,7 +2,7 @@ using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using MediatR;
 
-namespace Hodler.Application.Users.Commands.ChangeDisplayCurrency;
+namespace Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 
 public class ChangeDisplayCurrencyCommand : IRequest<bool>
 {
@@ -12,6 +12,7 @@ public class ChangeDisplayCurrencyCommand : IRequest<bool>
     public ChangeDisplayCurrencyCommand(UserId userId, FiatCurrency fiatCurrency)
     {
         ArgumentNullException.ThrowIfNull(userId);
+        ArgumentNullException.ThrowIfNull(fiatCurrency);
 
         UserId = userId;
         FiatCurrency = fiatCurrency;

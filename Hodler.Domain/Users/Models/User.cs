@@ -1,7 +1,6 @@
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Shared.Aggregate;
 using Hodler.Domain.Shared.Models;
-using Hodler.Domain.Users.Events;
 
 namespace Hodler.Domain.Users.Models;
 
@@ -44,16 +43,5 @@ public class User : AggregateRoot<User>, IUser
 
         changed = true;
         return changed;
-    }
-
-    public bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency)
-    {
-        if (newDisplayCurrency.Id == UserSettings.DisplayCurrency.Id)
-            return false;
-
-        UserSettings = UserSettings.ChangeDisplayCurrency(newDisplayCurrency);
-        EnqueueDomainEvent(new UserDisplayCurrencyChanged(newDisplayCurrency));
-
-        return true;
     }
 }

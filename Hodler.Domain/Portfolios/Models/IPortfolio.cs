@@ -16,6 +16,7 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
 {
     PortfolioId Id { get; }
     UserId UserId { get; }
+    FiatCurrency DisplayCurrency { get; }
     IManualTransactions ManualTransactions { get; }
     IBitcoinWallets BitcoinWallets { get; }
     IConnectedExchanges ConnectedExchanges { get; }
@@ -24,14 +25,12 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
 
     Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        FiatCurrency userDisplayCurrency,
         ISystemClock systemClock,
         CancellationToken cancellationToken = default
     );
 
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
-        FiatCurrency userSettingsCurrency,
         CancellationToken cancellationToken = default
     );
 
@@ -77,4 +76,5 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
     bool IsConnectedExchangesConnected(CryptoExchangeName exchangeName);
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
     IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
+    bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
 }

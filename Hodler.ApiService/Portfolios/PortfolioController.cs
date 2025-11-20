@@ -1,4 +1,5 @@
 using Hodler.Application.Portfolios.Commands.AddTransaction;
+using Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 using Hodler.Application.Portfolios.Commands.DisconnectExchange;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
@@ -8,6 +9,7 @@ using Hodler.Application.Portfolios.Queries.PortfolioInfo;
 using Hodler.Application.Portfolios.Queries.PortfolioSummary;
 using Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 using Hodler.Contracts.Portfolios.AddTransaction;
+using Hodler.Contracts.Portfolios.ChangeDisplayCurrency;
 using Hodler.Contracts.Portfolios.ConnectedExchanges;
 using Hodler.Contracts.Portfolios.ModifyTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
@@ -261,5 +263,35 @@ public class PortfolioController(IMediator mediator) : ApiController
         var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
+    }
+
+    /// <summary>
+    /// Changes the display currency for the user's portfolio.
+    /// </summary>
+    /// <param name="contract">
+    /// The request containing the new display currency to be set.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> indicating the result of the operation. Returns OK (200) with a boolean value
+    /// indicating whether the currency was changed.
+    /// </returns>
+    [HttpPost("changeDisplayCurrency")]
+    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ChangeDisplayCurrencyAsync(
+        [FromBody] ChangeDisplayCurrencyRequestContract contract,
+        CancellationToken cancellationToken
+    )
+    {
+        var command = new ChangeDisplayCurrencyCommand(
+            UserId,
+            FiatCurrency.GetById((int)contract.NewDisplayCurrency)
+        );
+
+        var result = await mediator.Send(command, cancellationToken);
+
+        return Ok(result);
     }
 }

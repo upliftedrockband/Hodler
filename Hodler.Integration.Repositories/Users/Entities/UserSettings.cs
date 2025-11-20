@@ -4,6 +4,5 @@ public class UserSettings : Entity
 {
     public Guid UserSettingsId { get; set; }
     public string UserId { get; set; }
-    public int Currency { get; set; }
     public int Theme { get; set; }
 }

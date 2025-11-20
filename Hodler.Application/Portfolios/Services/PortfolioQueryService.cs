@@ -5,7 +5,6 @@ using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Users.Models;
-using Hodler.Domain.Users.Services;
 using Microsoft.Extensions.Internal;
 
 namespace Hodler.Application.Portfolios.Services;
@@ -16,20 +15,17 @@ internal class PortfolioQueryService : IPortfolioQueryService
     private readonly IHistoricalBitcoinPriceProvider _historicalBitcoinPriceProvider;
     private readonly IPortfolioRepository _portfolioRepository;
     private readonly ISystemClock _systemClock;
-    private readonly IUserSettingsService _userSettingsService;
 
     public PortfolioQueryService(
         IPortfolioRepository portfolioRepository,
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        IUserSettingsService userSettingsService,
         ISystemClock systemClock
     )
     {
         _portfolioRepository = portfolioRepository;
         _currentBitcoinPriceProvider = currentBitcoinPriceProvider;
         _historicalBitcoinPriceProvider = historicalBitcoinPriceProvider;
-        _userSettingsService = userSettingsService;
         _systemClock = systemClock;
     }
 
@@ -40,9 +36,7 @@ internal class PortfolioQueryService : IPortfolioQueryService
 
         var portfolio = await FindOrCreatePortfolioAsync(userId, cancellationToken);
 
-        var userSettings = await _userSettingsService.GetUserSettingsAsync(userId, cancellationToken);
-
-        var summary = await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, userSettings.DisplayCurrency, cancellationToken);
+        var summary = await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, cancellationToken);
 
         return summary;
     }
@@ -61,12 +55,9 @@ internal class PortfolioQueryService : IPortfolioQueryService
             throw new InvalidOperationException("No portfolio found");
         }
 
-        var userSettings = await _userSettingsService.GetUserSettingsAsync(userId, cancellationToken);
-
         var chart = await portfolio
             .CalculatePortfolioValueChartAsync(
                 _historicalBitcoinPriceProvider,
-                userSettings.DisplayCurrency,
                 _systemClock,
                 cancellationToken
             );
@@ -74,7 +65,6 @@ internal class PortfolioQueryService : IPortfolioQueryService
         var portfolioSummaryInfo = await portfolio
             .GetSummaryReportAsync(
                 _currentBitcoinPriceProvider,
-                userSettings.DisplayCurrency,
                 cancellationToken
             );
 
