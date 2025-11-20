@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
@@ -18,62 +22,61 @@ class _AppearancePageState extends State<AppearancePage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => SettingsBloc(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Appearance'),
-        ),
-        body: BlocListener<SettingsBloc, SettingsState>(
-          listener: (context, state) {
-            if (state is ThemeModeChanged) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Theme updated successfully')),
-              );
-              Navigator.pop(context);
-            } else if (state is SettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Error: ${state.message}')),
-              );
-            }
-          },
-          child: Padding(
-            padding: context.insets.lg,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Choose your preferred theme',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSecondary,
-                      ),
-                ),
-                Gaps.gap24,
-                _buildThemeOption(
-                  context,
-                  title: 'Light',
-                  description: 'Use light theme',
-                  icon: Icons.light_mode,
-                  themeMode: ThemeMode.light,
-                ),
-                Gaps.gap16,
-                _buildThemeOption(
-                  context,
-                  title: 'Dark',
-                  description: 'Use dark theme',
-                  icon: Icons.dark_mode,
-                  themeMode: ThemeMode.dark,
-                ),
-                Gaps.gap16,
-                _buildThemeOption(
-                  context,
-                  title: 'System',
-                  description: 'Follow system settings',
-                  icon: Icons.settings_suggest,
-                  themeMode: ThemeMode.system,
-                ),
-              ],
-            ),
+    final l10n = AppLocalizations.of(context)!;
+    final notificationService = getIt<NotificationService>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.appearance),
+      ),
+      body: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is ThemeModeChanged) {
+            notificationService.success(context, l10n.themeUpdated);
+            Navigator.pop(context);
+          } else if (state is SettingsError) {
+            notificationService.error(
+              context,
+              localizedSettingsError(context, state.message),
+            );
+          }
+        },
+        child: Padding(
+          padding: context.insets.lg,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Choose your preferred theme',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+              ),
+              Gaps.gap24,
+              _buildThemeOption(
+                context,
+                title: 'Light',
+                description: 'Use light theme',
+                icon: Icons.light_mode,
+                themeMode: ThemeMode.light,
+              ),
+              Gaps.gap16,
+              _buildThemeOption(
+                context,
+                title: 'Dark',
+                description: 'Use dark theme',
+                icon: Icons.dark_mode,
+                themeMode: ThemeMode.dark,
+              ),
+              Gaps.gap16,
+              _buildThemeOption(
+                context,
+                title: 'System',
+                description: 'Follow system settings',
+                icon: Icons.settings_suggest,
+                themeMode: ThemeMode.system,
+              ),
+            ],
           ),
         ),
       ),
@@ -115,7 +118,7 @@ class _AppearancePageState extends State<AppearancePage> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                color: Theme.of(context).colorScheme.primary.withAlpha(51),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Icon(

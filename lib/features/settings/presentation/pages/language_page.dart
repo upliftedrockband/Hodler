@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/application/locale_bloc.dart';
@@ -10,6 +11,7 @@ import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
@@ -59,6 +61,7 @@ class _LanguagePageState extends State<LanguagePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final notificationService = NotificationService();
 
     return BlocProvider(
       create: (context) => SettingsBloc(),
@@ -74,13 +77,12 @@ class _LanguagePageState extends State<LanguagePage> {
                     ChangeLocale(languageCode: state.languageCode),
                   );
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.languageUpdated)),
-              );
+              notificationService.success(context, l10n.languageUpdated);
               Navigator.pop(context);
             } else if (state is SettingsError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.error(state.message))),
+              notificationService.error(
+                context,
+                localizedSettingsError(context, state.message),
               );
             }
           },

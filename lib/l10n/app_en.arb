@@ -145,6 +145,11 @@
   "@noLanguagesFound": {
     "description": "No languages found message"
   },
+
+  "noCurrenciesFound": "No currencies found",
+  "@noCurrenciesFound": {
+    "description": "No currencies found message"
+  },
   
   "languageUpdated": "Language updated successfully",
   "@languageUpdated": {
@@ -155,7 +160,12 @@
   "@currencyUpdated": {
     "description": "Currency update success message"
   },
-  
+
+  "failedToChangeDisplayCurrency": "Failed to change display currency",
+  "@failedToChangeDisplayCurrency": {
+    "description": "Error message shown when changing the display currency fails"
+  },
+
   "themeUpdated": "Theme updated successfully",
   "@themeUpdated": {
     "description": "Theme update success message"
@@ -180,6 +190,11 @@
         "example": "Something went wrong"
       }
     }
+  },
+
+  "settingsServiceNotAvailable": "Settings service not available",
+  "@settingsServiceNotAvailable": {
+    "description": "Error message when settings service is not initialized"
   },
   
   "portfolioValue": "Portfolio Value",

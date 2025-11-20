@@ -278,6 +278,12 @@ abstract class AppLocalizations {
   /// **'No languages found'**
   String get noLanguagesFound;
 
+  /// No currencies found message
+  ///
+  /// In en, this message translates to:
+  /// **'No currencies found'**
+  String get noCurrenciesFound;
+
   /// Language update success message
   ///
   /// In en, this message translates to:
@@ -289,6 +295,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Currency updated successfully'**
   String get currencyUpdated;
+
+  /// Error message shown when changing the display currency fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change display currency'**
+  String get failedToChangeDisplayCurrency;
 
   /// Theme update success message
   ///
@@ -313,6 +325,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error: {message}'**
   String error(String message);
+
+  /// Error message when settings service is not initialized
+  ///
+  /// In en, this message translates to:
+  /// **'Settings service not available'**
+  String get settingsServiceNotAvailable;
 
   /// Portfolio value label
   ///

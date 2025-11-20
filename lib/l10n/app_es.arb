@@ -32,12 +32,23 @@
   "searchCurrenciesHint": "Comienza a escribir para la moneda",
    "optional": "Opcional",
   "noLanguagesFound": "No se encontraron idiomas",
+  "noCurrenciesFound": "No se encontraron monedas",
   "languageUpdated": "Idioma actualizado correctamente",
   "currencyUpdated": "Moneda actualizada correctamente",
+  "@currencyUpdated": {
+    "description": "Currency update success message"
+  },
+
+  "failedToChangeDisplayCurrency": "No se pudo cambiar la moneda de visualización",
+  "@failedToChangeDisplayCurrency": {
+    "description": "Error message shown when changing the display currency fails"
+  },
+
   "themeUpdated": "Tema actualizado correctamente",
   "profileUpdated": "Perfil actualizado correctamente",
   "passwordChanged": "Contraseña cambiada correctamente",
   "error": "Error: {message}",
+  "settingsServiceNotAvailable": "Servicio de configuración no disponible",
   "portfolioValue": "Valor del Portafolio",
   "portfolioOverview": "Resumen de la cartera",
   "lastUpdated": "Última actualización",

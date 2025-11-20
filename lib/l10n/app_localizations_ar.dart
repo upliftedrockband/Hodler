@@ -96,10 +96,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noLanguagesFound => 'لم يتم العثور على لغات';
 
   @override
+  String get noCurrenciesFound => 'لم يتم العثور على عملات';
+
+  @override
   String get languageUpdated => 'تم تحديث اللغة بنجاح';
 
   @override
   String get currencyUpdated => 'تم تحديث العملة بنجاح';
+
+  @override
+  String get failedToChangeDisplayCurrency => 'فشل تغيير عملة العرض';
 
   @override
   String get themeUpdated => 'تم تحديث المظهر بنجاح';
@@ -114,6 +120,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String error(String message) {
     return 'خطأ: $message';
   }
+
+  @override
+  String get settingsServiceNotAvailable => 'خدمة الإعدادات غير متوفرة';
 
   @override
   String get portfolioValue => 'قيمة المحفظة';

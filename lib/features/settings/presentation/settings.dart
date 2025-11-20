@@ -31,6 +31,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
+  String _currentDisplayCurrency = 'USD'; // Default currency
 
   @override
   Widget build(BuildContext context) {
@@ -263,14 +264,20 @@ class _SettingsPageState extends State<SettingsPage> {
             SettingsListItem(
               icon: Icons.attach_money,
               title: l10n.displayCurrency,
-              trailingValue: 'USD',
-              onTap: () {
-                Navigator.push(
+              trailingValue: _currentDisplayCurrency,
+              onTap: () async {
+                final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const CurrencyPage(),
                   ),
                 );
+                // Update the currency if changed
+                if (result != null && result is String) {
+                  setState(() {
+                    _currentDisplayCurrency = result;
+                  });
+                }
               },
             ),
           ],

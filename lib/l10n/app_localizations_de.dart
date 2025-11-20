@@ -97,10 +97,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noLanguagesFound => 'Keine Sprachen gefunden';
 
   @override
+  String get noCurrenciesFound => 'Keine Währungen gefunden';
+
+  @override
   String get languageUpdated => 'Sprache erfolgreich aktualisiert';
 
   @override
   String get currencyUpdated => 'Währung erfolgreich aktualisiert';
+
+  @override
+  String get failedToChangeDisplayCurrency =>
+      'Fehler beim Ändern der Anzeigewährung';
 
   @override
   String get themeUpdated => 'Theme erfolgreich aktualisiert';
@@ -115,6 +122,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String error(String message) {
     return 'Fehler: $message';
   }
+
+  @override
+  String get settingsServiceNotAvailable =>
+      'Einstellungsdienst nicht verfügbar';
 
   @override
   String get portfolioValue => 'Portfoliowert';
