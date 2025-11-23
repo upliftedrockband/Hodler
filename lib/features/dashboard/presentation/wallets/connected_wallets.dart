@@ -23,39 +23,44 @@ class ConnectedWallets extends StatefulWidget {
 
 class _ConnectedWalletsState extends State<ConnectedWallets> {
   final notificationService = getIt<NotificationService>();
+  List<dynamic> _lastKnownWallets = [];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocBuilder<PortfolioBloc, PortfolioState>(
-      buildWhen: (prev, curr) =>
-          curr is WalletsLoading ||
-          curr is WalletsLoaded ||
-          curr is WalletsError,
-      builder: (context, state) {
-        final sectionHeader = SectionHeader(
-          title: l10n.connectedWallets,
-          icon: Icons.wallet,
-        );
+    return BlocListener<PortfolioBloc, PortfolioState>(
+      listener: (context, state) {
+        if (state is WalletsError) {
+          notificationService.error(context, state.message);
+        }
+      },
+      child: BlocBuilder<PortfolioBloc, PortfolioState>(
+        buildWhen: (prev, curr) =>
+            curr is WalletsLoading ||
+            curr is WalletsLoaded ||
+            curr is WalletsError,
+        builder: (context, state) {
+          // Update last known wallets when loaded
+          if (state is WalletsLoaded) {
+            _lastKnownWallets = state.wallets;
+          }
 
-        if (state is WalletsLoading) {
-          return const LoadingIndicator();
-        } else if (state is WalletsError) {
-          return ResponsiveMaxWidth(
-            child: Column(
-              children: [
-                sectionHeader,
-                Gaps.gap16,
-                Text(state.message, style: const TextStyle(color: Colors.red)),
-                Gaps.gap16,
-                _buildConnectWalletButton(context),
-                Gaps.gap16,
-              ],
-            ),
+          // Use last known wallets for error state
+          final wallets = state is WalletsLoaded
+              ? state.wallets
+              : (state is WalletsError ? _lastKnownWallets : []);
+
+          final sectionHeader = SectionHeader(
+            title: l10n.connectedWallets,
+            icon: Icons.wallet,
           );
-        } else if (state is WalletsLoaded) {
-          final wallets = state.wallets;
+
+          if (state is WalletsLoading && _lastKnownWallets.isEmpty) {
+            return const LoadingIndicator();
+          }
+
+          // Show empty state or wallet list
           if (wallets.isEmpty) {
             return ResponsiveMaxWidth(
               child: Column(
@@ -79,6 +84,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
               ),
             );
           }
+
           return ResponsiveMaxWidth(
             child: Column(
               children: [
@@ -99,13 +105,12 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                   itemBuilder: (context, i) =>
                       WalletCardView(wallet: wallets[i]),
                 ),
+                Gaps.gap16
               ],
             ),
           );
-        }
-        // Default fallback
-        return const SizedBox.shrink();
-      },
+        },
+      ),
     );
   }
 
