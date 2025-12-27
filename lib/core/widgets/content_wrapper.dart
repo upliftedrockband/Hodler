@@ -15,10 +15,7 @@ class ContentWrapper extends StatelessWidget {
         color: backgroundColor ?? Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(context.radii.md),
       ),
-      child: Padding(
-        padding: context.insets.lg,
-        child: child,
-      ),
+      child: child,
     );
   }
 }

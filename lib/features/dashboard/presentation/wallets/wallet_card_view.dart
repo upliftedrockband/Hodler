@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -17,9 +18,10 @@ class WalletCardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
-    final lastSyncedFormatted = FormattingService.formatLastSyncedLocalized(wallet.lastSynced, locale);
-    final lastSynced = lastSyncedFormatted != null 
-        ? '${l10n.lastSynced}: $lastSyncedFormatted' 
+    final lastSyncedFormatted =
+        FormattingService.formatLastSyncedLocalized(wallet.lastSynced, locale);
+    final lastSynced = lastSyncedFormatted != null
+        ? '${l10n.lastSynced}: $lastSyncedFormatted'
         : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
 
     // TODO: Calculate actual USD value from wallet.balance * current BTC price
@@ -85,7 +87,7 @@ class WalletCardView extends StatelessWidget {
                             style: const TextStyle(fontSize: 24),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        Gaps.gapW12,
                         SizedBox(
                           width: MediaQuery.of(context).size.width * 0.45,
                           child: Column(
@@ -102,7 +104,7 @@ class WalletCardView extends StatelessWidget {
                                       letterSpacing: 0.0,
                                     ),
                               ),
-                              const SizedBox(height: 4),
+                              Gaps.gap4,
                               Text(
                                 'Address: ${FormattingService.shorten(wallet.address)}',
                                 style: Theme.of(context)
@@ -116,7 +118,7 @@ class WalletCardView extends StatelessWidget {
                                       letterSpacing: 0.0,
                                     ),
                               ),
-                              const SizedBox(height: 4),
+                              Gaps.gap4,
                               Text(
                                 lastSynced,
                                 style: Theme.of(context)
@@ -138,7 +140,8 @@ class WalletCardView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                FormattingService.bitcoinAmount(wallet.balance),
+                                FormattingService.bitcoinAmount(wallet.balance,
+                                    fractionDigits: 2),
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -149,7 +152,7 @@ class WalletCardView extends StatelessWidget {
                                       letterSpacing: 0.0,
                                     ),
                               ),
-                              const SizedBox(height: 4),
+                              Gaps.gap4,
                               Text(
                                 usdAmount,
                                 style: Theme.of(context)
@@ -159,7 +162,7 @@ class WalletCardView extends StatelessWidget {
                                       letterSpacing: 0.0,
                                     ),
                               ),
-                              const SizedBox(height: 23),
+                              Gaps.gap24,
                             ],
                           ),
                         )

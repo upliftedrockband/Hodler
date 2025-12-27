@@ -4,6 +4,7 @@ import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/ui_constants.dart';
 import '../../application/exchange/exchange_bloc.dart';
 import '../../application/exchange/exchange_event.dart';
 
@@ -128,7 +129,7 @@ class ExchangeCardView extends StatelessWidget {
                 style: IconButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.secondary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(UiConstants.radiusSm),
                   ),
                 ),
               ),

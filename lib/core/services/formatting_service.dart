@@ -14,8 +14,8 @@ class FormattingService {
     await Clipboard.setData(ClipboardData(text: value));
   }
 
-  static String bitcoinAmount(double amount) =>
-      '₿ ${amount.toStringAsFixed(8)}';
+  static String bitcoinAmount(double amount, {int fractionDigits = 8}) =>
+      '₿ ${amount.toStringAsFixed(fractionDigits)}';
 
   /// Converts a Color to a hex string (e.g., #RRGGBB)
   static String colorToHex(Color color) {
@@ -53,7 +53,8 @@ class FormattingService {
 
   /// Formats a nullable DateTime with locale-aware formatting
   /// Returns the formatted date-time string, or null if lastSynced is null
-  static String? formatLastSyncedLocalized(DateTime? lastSynced, Locale locale) {
+  static String? formatLastSyncedLocalized(
+      DateTime? lastSynced, Locale locale) {
     if (lastSynced == null) {
       return null;
     }

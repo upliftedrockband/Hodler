@@ -30,7 +30,10 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
     final emptyExchangesView = ResponsiveMaxWidth(
       child: Column(
         children: [
-          SectionHeader(title: l10n.connectedExchanges, icon: Icons.swap_horiz),
+          SectionHeader(
+            title: l10n.connectedExchanges,
+            icon: Icons.swap_horiz,
+          ),
           Gaps.gap16,
           Icon(Icons.account_balance,
               size: 80, color: Theme.of(context).colorScheme.tertiary),
@@ -40,7 +43,10 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
           Text(
             l10n.connectExchangeToSync,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
+            style: const TextStyle(
+              fontSize: 14,
+              color: Colors.grey,
+            ),
           ),
           Gaps.gap16,
           _buildConnectExchangeButton(context),
@@ -109,7 +115,7 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
       style: IconButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.secondary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+          borderRadius: BorderRadius.circular(UiConstants.radiusSm),
         ),
       ),
     );

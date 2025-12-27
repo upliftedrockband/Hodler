@@ -24,16 +24,13 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: UiConstants.spacingXl),
-      child: Center(
-        child: ResponsiveMaxWidth(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildPortfolioOverviewSection(context, widget.summaryData),
-            ],
-          ),
+    return Center(
+      child: ResponsiveMaxWidth(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildPortfolioOverviewSection(context, widget.summaryData),
+          ],
         ),
       ),
     );
@@ -65,73 +62,71 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
       decoration: const BoxDecoration(
         color: Colors.transparent,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(UiConstants.spacingLg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SectionHeader(
-              title: l10n.portfolioOverview,
-              icon: Icons.bar_chart,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SectionHeader(
+            title: l10n.portfolioOverview,
+            icon: Icons.bar_chart,
+          ),
+          Gaps.gap16,
+          GridView(
+            padding: EdgeInsets.zero,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: UiConstants.spacingMd,
+              mainAxisSpacing: UiConstants.spacingMd,
+              childAspectRatio: 2,
             ),
-            Gaps.gap16,
-            GridView(
-              padding: EdgeInsets.zero,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: UiConstants.spacingMd,
-                mainAxisSpacing: UiConstants.spacingMd,
-                childAspectRatio: 1.4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            scrollDirection: Axis.vertical,
+            children: [
+              MetricCard(
+                title: 'Total Bitcoin',
+                value: totalBtc,
+                icon: Icons.currency_bitcoin,
+                color: Colors.orange,
               ),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              scrollDirection: Axis.vertical,
-              children: [
-                MetricCard(
-                  title: 'Total Bitcoin',
-                  value: totalBtc,
-                  icon: Icons.currency_bitcoin,
-                  color: Colors.orange,
-                ),
-                MetricCard(
-                  title: 'Total P/L',
-                  value: totalPL,
-                  icon: isRoiPercentageNegative
-                      ? Icons.trending_down_rounded
-                      : Icons.trending_up_rounded,
-                  color: isRoiPercentageNegative
-                      ? theme.colorScheme.error
-                      : theme.colorScheme.primary,
-                ),
-                MetricCard(
-                  title: 'Avg BTC Price',
-                  value: avgBtcPrice,
-                  icon: Icons.monetization_on,
-                  color: Colors.teal,
-                ),
-                MetricCard(
-                  title: 'Net Investment',
-                  value: netInvestment,
-                  icon: Icons.account_balance_wallet_rounded,
-                  color: Colors.green,
-                ),
-                MetricCard(
-                  title: 'Current BTC Price',
-                  value: currentBtcPrice,
-                  icon: Icons.currency_bitcoin_rounded,
-                  color: Colors.purple,
-                ),
-                MetricCard(
-                  title: 'Tax-Free Fiat',
-                  value: taxFreeFiat,
-                  icon: Icons.attach_money_rounded,
-                  color: Colors.blue,
-                ),
-              ],
-            ),
-          ],
-        ),
+              MetricCard(
+                title: 'Total P/L',
+                value: totalPL,
+                icon: isRoiPercentageNegative
+                    ? Icons.trending_down_rounded
+                    : Icons.trending_up_rounded,
+                color: isRoiPercentageNegative
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.primary,
+              ),
+              MetricCard(
+                title: 'Avg BTC Price',
+                value: avgBtcPrice,
+                icon: Icons.monetization_on,
+                color: Colors.teal,
+              ),
+              MetricCard(
+                title: 'Net Investment',
+                value: netInvestment,
+                icon: Icons.account_balance_wallet_rounded,
+                color: Colors.green,
+              ),
+              MetricCard(
+                title: 'Current BTC Price',
+                value: currentBtcPrice,
+                icon: Icons.currency_bitcoin_rounded,
+                color: Colors.purple,
+              ),
+              MetricCard(
+                title: 'Tax-Free Fiat',
+                value: taxFreeFiat,
+                icon: Icons.attach_money_rounded,
+                color: Colors.blue,
+              ),
+            ],
+          ),
+          Gaps.gap16,
+        ],
       ),
     );
   }

@@ -121,7 +121,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
       style: IconButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.secondary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+          borderRadius: BorderRadius.circular(UiConstants.radiusSm),
         ),
       ),
     );

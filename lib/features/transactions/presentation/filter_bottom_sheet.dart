@@ -358,16 +358,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   Widget _buildFilterButtons(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        _buildButton(
-          context,
-          text: l10n.resetFilters,
-          onPressed: _resetFilters,
-          isSecondary: true,
-        ),
-      ],
+    return _buildButton(
+      context,
+      text: l10n.resetFilters,
+      onPressed: _resetFilters,
+      isSecondary: true,
     );
   }
 

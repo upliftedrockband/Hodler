@@ -51,7 +51,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
   @override
   Widget build(BuildContext context) {
-    const separator = SizedBox(height: 16);
     var theme = Theme.of(context);
 
     return Center(
@@ -64,8 +63,9 @@ class _PortfolioValueState extends State<PortfolioValue> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _buildPortfolioValueCard(widget.chartData),
-                separator,
+                Gaps.gap16,
                 _buildPortfolioValueChart(context, widget.chartData),
+                Gaps.gap24,
               ],
             ),
           ),
