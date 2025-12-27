@@ -6,6 +6,8 @@ namespace Hodler.Domain.Portfolios.Models.Transactions;
 
 public record TransactionSource : ITransactionSource
 {
+    public static readonly ITransactionSource Unknown = new TransactionSource(TransactionSourceType.Unknown);
+
     private TransactionSource(
         TransactionSourceType type,
         string? identifier = null,
@@ -20,6 +22,10 @@ public record TransactionSource : ITransactionSource
     public TransactionSourceType Type { get; }
     public string? Identifier { get; }
     public string? Name { get; }
+
+    public bool Is(CryptoExchangeName exchangeName) =>
+        Type == TransactionSourceType.CryptoExchange
+        && Identifier == $"{(int)exchangeName}";
 
 
     public static TransactionSource FromWallet(BitcoinWalletId? walletId, string? name = null) =>

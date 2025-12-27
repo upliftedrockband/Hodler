@@ -1,4 +1,5 @@
 ﻿using Hodler.Domain.Portfolios.Services;
+using Hodler.Domain.Shared.Models;
 
 namespace Hodler.Domain.Portfolios.Models.BitcoinWallets;
 
@@ -13,7 +14,7 @@ public interface IBitcoinWallets : IReadOnlyCollection<IBitcoinWallet>
         CancellationToken cancellationToken = default
     );
 
-    Task<IBitcoinWallets> SyncWalletAsync(
+    Task<SyncResult<IBitcoinWallets>> SyncWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default

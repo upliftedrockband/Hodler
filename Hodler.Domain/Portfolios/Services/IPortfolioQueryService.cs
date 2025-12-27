@@ -1,5 +1,6 @@
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Users.Models;
 
 namespace Hodler.Domain.Portfolios.Services;
@@ -27,6 +28,11 @@ public interface IPortfolioQueryService
     );
 
     Task<IReadOnlyCollection<IBitcoinWallet>> RetrieveBitcoinWalletsAsync(
+        UserId userId,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<IReadOnlyCollection<IConnectedExchange>> RetrieveConnectedExchangesAsync(
         UserId userId,
         CancellationToken cancellationToken = default
     );

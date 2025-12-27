@@ -16,7 +16,7 @@ public partial class BitcoinAddress
         Value = bitcoinAddress;
     }
 
-    [GeneratedRegex("^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,39}$")]
+    [GeneratedRegex("^(?:bc1[a-z0-9]{25,87}|[13][1-9A-HJ-NP-Za-km-z]{25,39})$")]
     private static partial Regex BitcoinAddressRegex();
 
     public override string ToString() => Value;

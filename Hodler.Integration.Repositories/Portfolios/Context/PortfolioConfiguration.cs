@@ -25,5 +25,11 @@ internal class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
             .WithOne(x => x.Portfolio)
             .HasForeignKey(x => x.PortfolioId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+            .HasMany(x => x.ConnectedExchanges)
+            .WithOne(x => x.Portfolio)
+            .HasForeignKey(x => x.PortfolioId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -42,4 +42,7 @@
     <data name="BitcoinWalletIsNotConnectedFailure.cs" xml:space="preserve">
         <value>The wallet with ID: ({WalletId}) is not connected.</value>
     </data>
+    <data name="ExchangeIsNotConnectedFailure" xml:space="preserve">
+        <value>The exchange ({ExchangeName}) is not connected.</value>
+    </data>
 </root>

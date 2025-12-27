@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Users.Models;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using BitcoinWallet = Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet;
 using BlockchainTransaction = Hodler.Integration.Repositories.Portfolios.Entities.BlockchainTransaction;
 using Portfolio = Hodler.Integration.Repositories.Portfolios.Entities.Portfolio;
+using ConnectedExchange = Hodler.Integration.Repositories.Portfolios.Entities.ConnectedExchange;
 
 namespace Hodler.Integration.Repositories.Portfolios.Repositories;
 
@@ -43,8 +45,9 @@ internal class PortfolioRepository : IPortfolioRepository
     {
         ArgumentNullException.ThrowIfNull(userId);
 
+        var rawUserId = userId.Value.ToString();
         var entity = await IncludeAggregate()
-            .Where(x => x.UserId == userId.Value.ToString())
+            .Where(x => x.UserId == rawUserId)
             .FirstOrDefaultAsync(cancellationToken);
 
         return entity?.Adapt<Portfolio, IPortfolio>();
@@ -90,23 +93,29 @@ internal class PortfolioRepository : IPortfolioRepository
             var existingDbEntity = await _context.Portfolios
                 .Include(x => x.ManualTransactions)
                 .Include(x => x.BitcoinWallets)
-                .FirstOrDefaultAsync(t => t.PortfolioId == aggregateRoot.Id, cancellationToken);
+                .Include(x => x.ConnectedExchanges)
+                .FirstOrDefaultAsync(t => t.UserId == aggregateRoot.UserId.ToString(), cancellationToken);
 
             var entity = aggregateRoot.Adapt<IPortfolio, Portfolio>();
+            var entityChanger = Guid.Parse(entity.UserId);
+            var changeTimeStamp = DateTimeOffset.UtcNow;
             if (existingDbEntity is null)
             {
-                entity.CreatedAt = DateTimeOffset.UtcNow;
+                entity.CreatedAt = changeTimeStamp;
+                entity.CreatedBy = entityChanger;
                 await _context.AddAsync(entity, cancellationToken);
             }
             else
             {
-                entity.UpdatedAt = DateTimeOffset.UtcNow;
+                entity.UpdatedAt = changeTimeStamp;
+                entity.UpdatedBy = entityChanger;
                 _context.Entry(existingDbEntity).CurrentValues.SetValues(entity);
                 _context.Entry(existingDbEntity).State = EntityState.Modified;
             }
 
             await ChangeTransactions(aggregateRoot, entity, cancellationToken);
             await ChangeBitcoinWallets(aggregateRoot, entity, cancellationToken);
+            await ChangeConnectedExchanges(aggregateRoot, entity, cancellationToken);
 
             var rows = await _context.SaveChangesAsync(cancellationToken);
         }
@@ -120,6 +129,8 @@ internal class PortfolioRepository : IPortfolioRepository
 
     private async Task ChangeBitcoinWallets(IPortfolio aggregateRoot, Portfolio entity, CancellationToken cancellationToken)
     {
+        var entityChanger = Guid.Parse(entity.UserId);
+        var changeTimeStamp = DateTimeOffset.UtcNow;
         var existingEntities = _context.BitcoinWallets
             .Where(x => x.PortfolioId == entity.PortfolioId)
             .ToList();
@@ -138,14 +149,16 @@ internal class PortfolioRepository : IPortfolioRepository
 
             if (existingEntity is not null && existingEntity != newEntity)
             {
-                newEntity.UpdatedAt = DateTimeOffset.UtcNow;
+                newEntity.UpdatedAt = changeTimeStamp;
+                newEntity.UpdatedBy = entityChanger;
                 _context.Entry(existingEntity).CurrentValues.SetValues(newEntity);
                 _context.Entry(existingEntity).State = EntityState.Modified;
                 await ChangeBlockchainTransactions(newEntity, existingEntity, cancellationToken);
                 continue;
             }
 
-            newEntity.CreatedAt = DateTimeOffset.UtcNow;
+            newEntity.CreatedAt = changeTimeStamp;
+            newEntity.CreatedBy = entityChanger;
             await _context.AddAsync(newEntity, cancellationToken);
             await _context.AddRangeAsync(newEntity.BlockchainTransactions, cancellationToken);
         }
@@ -157,6 +170,8 @@ internal class PortfolioRepository : IPortfolioRepository
         CancellationToken cancellationToken
     )
     {
+        var entityChanger = Guid.Parse(entity.UserId);
+        var changeTimeStamp = DateTimeOffset.UtcNow;
         var existingEntities = _context.Transactions
             .Where(x => x.PortfolioId == entity.PortfolioId)
             .ToList();
@@ -178,13 +193,18 @@ internal class PortfolioRepository : IPortfolioRepository
 
             if (existingEntity is not null && existingEntity != newEntity)
             {
-                newEntity.UpdatedAt = DateTimeOffset.UtcNow;
+                newEntity.TransactionId = existingEntity.TransactionId;
+                newEntity.CreatedAt = existingEntity.CreatedAt;
+                newEntity.CreatedBy = existingEntity.CreatedBy;
+                newEntity.UpdatedAt = changeTimeStamp;
+                newEntity.UpdatedBy = entityChanger;
                 _context.Entry(existingEntity).CurrentValues.SetValues(newEntity);
                 _context.Entry(existingEntity).State = EntityState.Modified;
                 continue;
             }
 
-            newEntity.CreatedAt = DateTimeOffset.UtcNow;
+            newEntity.CreatedAt = changeTimeStamp;
+            newEntity.CreatedBy = entityChanger;
             toAdd.Add(newEntity);
         }
 
@@ -230,13 +250,52 @@ internal class PortfolioRepository : IPortfolioRepository
             await _context.AddRangeAsync(toAdd, cancellationToken);
     }
 
-    private IQueryable<Portfolio> IncludeAggregate()
+    private async Task ChangeConnectedExchanges(IPortfolio aggregateRoot, Portfolio entity, CancellationToken cancellationToken)
     {
-        return _context.Portfolios
+        var entityChanger = Guid.Parse(entity.UserId);
+        var changeTimeStamp = DateTimeOffset.UtcNow;
+
+        var existingEntities = _context.ConnectedExchanges
+            .Where(x => x.PortfolioId == entity.PortfolioId)
+            .ToList();
+
+        var newEntities = aggregateRoot.ConnectedExchanges
+            .Select(x => x.Adapt<IConnectedExchange, ConnectedExchange>())
+            .ToList();
+
+        var toRemove = existingEntities.Except(newEntities).ToList();
+        _context.RemoveRange(toRemove);
+
+        var toAdd = new List<ConnectedExchange>();
+        foreach (var newEntity in newEntities)
+        {
+            var existingEntity = existingEntities
+                .FirstOrDefault(x => x.ConnectedExchangeId == newEntity.ConnectedExchangeId);
+
+            if (existingEntity is not null && existingEntity != newEntity)
+            {
+                newEntity.UpdatedAt = changeTimeStamp;
+                newEntity.UpdatedBy = entityChanger;
+                _context.Entry(existingEntity).CurrentValues.SetValues(newEntity);
+                _context.Entry(existingEntity).State = EntityState.Modified;
+                continue;
+            }
+
+            newEntity.CreatedAt = changeTimeStamp;
+            newEntity.CreatedBy = entityChanger;
+            toAdd.Add(newEntity);
+        }
+
+        if (toAdd.Count > 0)
+            await _context.AddRangeAsync(toAdd, cancellationToken);
+    }
+
+    private IQueryable<Portfolio> IncludeAggregate() =>
+        _context.Portfolios
             .AsNoTracking()
             .AsSplitQuery()
             .Include(x => x.ManualTransactions)
             .Include(x => x.BitcoinWallets)
-            .ThenInclude(x => x.BlockchainTransactions);
-    }
+            .ThenInclude(x => x.BlockchainTransactions)
+            .Include(x => x.ConnectedExchanges);
 }

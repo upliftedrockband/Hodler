@@ -1,18 +1,17 @@
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Models;
 
-namespace Hodler.Domain.Users.Events;
+namespace Hodler.Domain.Portfolios.Events;
 
-public class UserDisplayCurrencyChanged : DomainEventBase
+public class PortfolioDisplayCurrencyChanged : DomainEventBase
 {
     public FiatCurrency NewDisplayCurrency { get; }
 
-    public UserDisplayCurrencyChanged(
+    public PortfolioDisplayCurrencyChanged(
         FiatCurrency newDisplayCurrency,
         DateTimeOffset? occurredOn = null
     ) : base(occurredOn)
     {
         NewDisplayCurrency = newDisplayCurrency;
-
     }
 }

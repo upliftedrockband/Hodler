@@ -70,6 +70,6 @@ public class BlockchainInfoCurrentBitcoinPriceProvider : ICurrentBitcoinPricePro
         public double Sell { get; set; }
 
         [JsonPropertyName("symbol")]
-        public string Symbol { get; set; }
+        public string Symbol { get; set; } = string.Empty;
     }
 }

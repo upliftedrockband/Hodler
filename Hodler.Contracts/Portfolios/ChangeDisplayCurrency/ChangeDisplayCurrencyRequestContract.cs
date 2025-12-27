@@ -1,6 +1,6 @@
 using Hodler.Contracts.Shared;
 
-namespace Hodler.Contracts.Users.ChangeDisplayCurrency;
+namespace Hodler.Contracts.Portfolios.ChangeDisplayCurrency;
 
 public class ChangeDisplayCurrencyRequestContract
 {

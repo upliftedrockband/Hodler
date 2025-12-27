@@ -17,7 +17,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "9.0.7")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -150,6 +150,44 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.ToTable("BlockchainTransactions");
                 });
 
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ConnectedExchange", b =>
+                {
+                    b.Property<Guid>("ConnectedExchangeId")
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("ConnectedSince")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ExchangeNameId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("LastSynced")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PortfolioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ConnectedExchangeId");
+
+                    b.HasIndex("PortfolioId", "ExchangeNameId")
+                        .IsUnique();
+
+                    b.ToTable("ConnectedExchanges");
+                });
+
             modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ManualTransaction", b =>
                 {
                     b.Property<Guid>("TransactionId")
@@ -173,6 +211,11 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
                     b.Property<int>("FiatCurrency")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsRemoved")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<decimal>("MarketPrice")
                         .HasColumnType("numeric");
@@ -222,6 +265,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("DisplayCurrency")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -267,6 +313,17 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Navigation("Portfolio");
                 });
 
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ConnectedExchange", b =>
+                {
+                    b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", "Portfolio")
+                        .WithMany("ConnectedExchanges")
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Portfolio");
+                });
+
             modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ManualTransaction", b =>
                 {
                     b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", "Portfolio")
@@ -286,6 +343,8 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
             modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", b =>
                 {
                     b.Navigation("BitcoinWallets");
+
+                    b.Navigation("ConnectedExchanges");
 
                     b.Navigation("ManualTransactions");
                 });

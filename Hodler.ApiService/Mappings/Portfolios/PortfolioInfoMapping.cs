@@ -1,11 +1,11 @@
 using Hodler.Contracts.Portfolios.AddTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Shared;
-using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Mapster;
+using CryptoExchangeName = Hodler.Domain.CryptoExchanges.Models.CryptoExchangeName;
 
 namespace Hodler.ApiService.Mappings.Portfolios;
 
@@ -31,7 +31,7 @@ public class PortfolioInfoMapping : IRegister
                     src.BtcAmount.Amount,
                     src.MarketPrice.Adapt<FiatAmountDto>(),
                     src.Timestamp,
-                    src.TransactionSource == null ? null : src.TransactionSource.Adapt<TransactionSourceDto>() //
+                    src.TransactionSource.Adapt<TransactionSourceDto>()
                 ));
 
         config
@@ -43,7 +43,7 @@ public class PortfolioInfoMapping : IRegister
         config
             .NewConfig<TransactionSourceDto, ITransactionSource>()
             .MapWith(src =>
-                src.Type == (int)TransactionSourceType.Wallet
+                src.Type == TransactionSourceType.Wallet
                     ? TransactionSource.FromWallet(string.IsNullOrWhiteSpace(src.Identifier)
                         ? null
                         : new BitcoinWalletId(Guid.Parse(src.Identifier)), src.Name)

@@ -2,6 +2,7 @@ using Corz.Extensions.Enumeration;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
@@ -10,6 +11,7 @@ using Mapster;
 using BitcoinWallet = Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet;
 using Portfolio = Hodler.Integration.Repositories.Portfolios.Entities.Portfolio;
 using BlockchainTransaction = Hodler.Integration.Repositories.Portfolios.Entities.BlockchainTransaction;
+using ConnectedExchange = Hodler.Integration.Repositories.Portfolios.Entities.ConnectedExchange;
 
 namespace Hodler.Integration.Repositories.Portfolios.Mappings;
 
@@ -25,8 +27,13 @@ public class PortfolioMapping : IRegister
                     x.Adapt<ManualTransaction, Transaction>())
                 ),
                 new UserId(Guid.Parse(portfolio.UserId)),
+                FiatCurrency.GetById(portfolio.DisplayCurrency),
                 new BitcoinWallets(portfolio.BitcoinWallets
                     .Select(x => x.Adapt<BitcoinWallet, IBitcoinWallet>())
+                    .ToList()
+                ),
+                new ConnectedExchanges(portfolio.ConnectedExchanges
+                    .Select(x => x.Adapt<ConnectedExchange, IConnectedExchange>())
                     .ToList()
                 )
             ));
@@ -37,11 +44,15 @@ public class PortfolioMapping : IRegister
             {
                 PortfolioId = x.Id.Value,
                 UserId = x.UserId.Value.ToString(),
+                DisplayCurrency = x.DisplayCurrency.Id,
                 ManualTransactions = x.ManualTransactions
                     .Select(t => t.Adapt<Transaction, ManualTransaction>())
                     .ToList(),
                 BitcoinWallets = x.BitcoinWallets
                     .Select(t => t.Adapt<IBitcoinWallet, BitcoinWallet>())
+                    .ToList(),
+                ConnectedExchanges = x.ConnectedExchanges
+                    .Select(e => e.Adapt<IConnectedExchange, ConnectedExchange>())
                     .ToList()
             });
 
@@ -56,7 +67,7 @@ public class PortfolioMapping : IRegister
                 transaction.Timestamp.ToUniversalTime(),
                 new FiatAmount(transaction.MarketPrice, FiatCurrency.GetById(transaction.FiatCurrency)),
                 transaction.SourceType == null
-                    ? null
+                    ? TransactionSource.Unknown
                     : transaction.SourceType == (int)TransactionSourceType.Wallet
                         ? TransactionSource.FromWallet(
                             transaction.SourceIdentifier == null ? null : new BitcoinWalletId(Guid.Parse(transaction.SourceIdentifier)),
@@ -66,7 +77,8 @@ public class PortfolioMapping : IRegister
                             transaction.SourceIdentifier == null ? null : (CryptoExchangeName)int.Parse(transaction.SourceIdentifier),
                             transaction.SourceName
                         ),
-                transaction.Fee == null ? null : new BitcoinAmount(transaction.Fee.Value))
+                transaction.Fee == null ? null : new BitcoinAmount(transaction.Fee.Value),
+                transaction.IsRemoved)
             );
 
         config
@@ -84,7 +96,8 @@ public class PortfolioMapping : IRegister
                 Fee = x.TransactionFee == null ? null : x.TransactionFee.Amount,
                 SourceType = x.TransactionSource == null ? null : (int)x.TransactionSource.Type,
                 SourceIdentifier = x.TransactionSource == null ? null : x.TransactionSource.Identifier,
-                SourceName = x.TransactionSource == null ? null : x.TransactionSource.Name
+                SourceName = x.TransactionSource == null ? null : x.TransactionSource.Name,
+                IsRemoved = x.IsRemoved
             });
 
         config
@@ -153,5 +166,26 @@ public class PortfolioMapping : IRegister
             .Map(dest => dest.NetworkFeeInUsd, src => src.FiatFee.Amount)
             .Map(dest => dest.Note, src => src.Note)
             .Map(dest => dest.Type, src => (int)src.TransactionType);
+
+        config
+            .NewConfig<ConnectedExchange, IConnectedExchange>()
+            .MapWith(exchange => new Domain.Portfolios.Models.ConnectedExchanges.ConnectedExchange(
+                new ConnectedExchangeId(exchange.ConnectedExchangeId),
+                new PortfolioId(exchange.PortfolioId),
+                (CryptoExchangeName)exchange.ExchangeNameId,
+                exchange.ConnectedSince,
+                exchange.LastSynced
+            ));
+
+        config
+            .NewConfig<IConnectedExchange, ConnectedExchange>()
+            .MapWith(x => new ConnectedExchange
+            {
+                ConnectedExchangeId = x.Id.Value,
+                PortfolioId = x.PortfolioId.Value,
+                ExchangeNameId = (int)x.ExchangeName,
+                ConnectedSince = x.ConnectedSince,
+                LastSynced = x.LastSynced
+            });
     }
 }

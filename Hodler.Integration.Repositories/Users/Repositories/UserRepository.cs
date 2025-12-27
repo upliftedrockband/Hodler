@@ -108,6 +108,8 @@ internal class UserRepository : IUserRepository
 
             if (existingEntity is null)
             {
+                newEntity.CreatedAt = DateTimeOffset.UtcNow;
+                newEntity.CreatedBy = Guid.Parse(newEntity.UserId);
                 await _dbContext.AddAsync(newEntity, cancellationToken);
                 continue;
             }

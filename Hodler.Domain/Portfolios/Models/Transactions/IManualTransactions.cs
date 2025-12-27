@@ -5,6 +5,11 @@ namespace Hodler.Domain.Portfolios.Models.Transactions;
 
 public interface IManualTransactions : IReadOnlyCollection<Transaction>
 {
+    IManualTransactions NonRemovedTransactions { get; }
+    IManualTransactions BuyTransactions { get; }
+    IManualTransactions SellTransactions { get; }
+    BitcoinAmount NetBitcoinAmount { get; }
+
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
@@ -13,6 +18,8 @@ public interface IManualTransactions : IReadOnlyCollection<Transaction>
     SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions);
 
     IManualTransactions Remove(TransactionId transactionId);
+
+    IManualTransactions Remove(IEnumerable<TransactionId> transactionIds);
 
     bool AlreadyExists(Transaction newTransaction);
 }

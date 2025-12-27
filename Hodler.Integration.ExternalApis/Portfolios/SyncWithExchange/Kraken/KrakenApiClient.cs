@@ -54,7 +54,7 @@ public class KrakenApiClient : IKrakenApiClient
         var ledgerEntries = await LoadKrakenLedgerEntriesAsync(cancellationToken);
         var transactionInfos = ProcessLedgerInfoEntries(ledgerEntries);
 
-        CacheTradesAsync(transactionInfos, userId, cancellationToken);
+        await CacheTradesAsync(transactionInfos, userId, cancellationToken);
 
         return transactionInfos;
     }

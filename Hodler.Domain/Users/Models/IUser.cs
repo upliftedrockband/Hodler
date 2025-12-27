@@ -11,5 +11,4 @@ public interface IUser : IAggregateRoot<IUser>
     IReadOnlyCollection<ApiKey> ApiKeys { get; }
 
     bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret);
-    bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
 }

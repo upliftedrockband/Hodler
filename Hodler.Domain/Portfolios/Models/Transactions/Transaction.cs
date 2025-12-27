@@ -10,8 +10,9 @@ public record Transaction(
     BitcoinAmount BtcAmount,
     DateTimeOffset Timestamp,
     FiatAmount MarketPrice,
-    ITransactionSource? TransactionSource,
-    BitcoinAmount? TransactionFee = null
+    ITransactionSource TransactionSource,
+    BitcoinAmount? TransactionFee = null,
+    bool IsRemoved = false
 )
 {
     public bool IsInCurrency(FiatCurrency fiatCurrency) => FiatAmount.FiatCurrency.Id == fiatCurrency.Id;
