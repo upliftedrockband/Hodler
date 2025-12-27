@@ -60,7 +60,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ManualTransactions = syncResult.CurrentState;
         ConnectedExchanges = ConnectedExchanges.UpdateLastSynced(exchangeName, DateTimeOffset.UtcNow);
 
-        return new SyncResult<IPortfolio>(true, this);
+        return new SyncResult<IPortfolio>(syncResult.Changed, this);
     }
 
     public async Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(
