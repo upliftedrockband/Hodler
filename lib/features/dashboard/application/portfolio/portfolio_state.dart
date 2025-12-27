@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import '../../domain/portfolio/portfolio_summary_dto.dart';
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
 
@@ -62,6 +62,7 @@ class WalletsLoading extends PortfolioState {}
 
 class WalletsLoaded extends PortfolioState {
   final List<BitcoinWalletDto> wallets;
+
   const WalletsLoaded(this.wallets);
 
   @override
@@ -70,6 +71,7 @@ class WalletsLoaded extends PortfolioState {
 
 class WalletsError extends PortfolioState {
   final String message;
+
   const WalletsError(this.message);
 
   @override

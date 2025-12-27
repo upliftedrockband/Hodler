@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 
 import '../../domain/exchange/crypto_exchange_names.dart';
 
@@ -33,6 +35,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -57,13 +60,13 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 20),
+            Gaps.gap16,
             // Title
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  _currentStep == 0 ? 'Choose Exchange' : 'Enter API Keys',
+                  _currentStep == 0 ? l10n.chooseExchange : l10n.enterApiKeys,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -74,16 +77,16 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            Gaps.gap8,
             // Step indicator
             Row(
               children: [
-                _buildStepIndicator(0, 'Choose'),
+                _buildStepIndicator(0, l10n.choose),
                 Expanded(child: _buildStepLine(0)),
-                _buildStepIndicator(1, 'Configure'),
+                _buildStepIndicator(1, l10n.configure),
               ],
             ),
-            const SizedBox(height: 24),
+            Gaps.gap24,
             // Content
             Flexible(
               child: SingleChildScrollView(
@@ -145,11 +148,13 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   }
 
   Widget _buildExchangeSelection() {
+    var l10n = AppLocalizations.of(context)!;
+
     final exchanges = ExchangeData.getAllExchanges();
     return Column(
       children: [
-        const Text(
-          'Select the exchange you want to connect',
+        Text(
+          l10n.selectExchangeHint,
           style: TextStyle(color: Colors.grey, fontSize: 14),
           textAlign: TextAlign.center,
         ),
@@ -238,7 +243,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text('Next'),
+            child: Text(l10n.next),
           ),
         ),
         const SizedBox(height: 16),
@@ -247,6 +252,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   }
 
   Widget _buildApiKeyForm() {
+    final l10n = AppLocalizations.of(context)!;
     final exchangeInfo = ExchangeData.getExchangeById(_selectedExchangeId!);
     return Form(
       key: _formKey,
@@ -268,7 +274,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                   ),
                 const SizedBox(height: 8),
                 Text(
-                  exchangeInfo?.name ?? 'Exchange',
+                  exchangeInfo?.name ?? l10n.exchange,
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -292,7 +298,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'You can find your API keys in your exchange account settings',
+                    l10n.enterApiKeyHint,
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.blue[900],
@@ -304,15 +310,15 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           ),
           const SizedBox(height: 16),
           // API Key field
-          const Text(
-            'API Key',
+          Text(
+            l10n.apiKey,
             style: TextStyle(fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
           TextFormField(
             controller: _apiKeyController,
             decoration: InputDecoration(
-              hintText: 'Enter your API key',
+              hintText: l10n.enterApiKey,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -321,7 +327,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'API key is required';
+                return l10n.apiKeyRequired;
               }
               return null;
             },
@@ -329,15 +335,15 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           const SizedBox(height: 16),
           // Secret field (if required)
           if (exchangeInfo?.requiresSecret ?? false) ...[
-            const Text(
-              'API Secret',
+            Text(
+              l10n.apiSecret,
               style: TextStyle(fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _secretController,
               decoration: InputDecoration(
-                hintText: 'Enter your API secret',
+                hintText: l10n.enterApiSecret,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -348,7 +354,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               validator: (value) {
                 if (exchangeInfo?.requiresSecret ?? false) {
                   if (value == null || value.isEmpty) {
-                    return 'API secret is required';
+                    return l10n.apiSecretRequired;
                   }
                 }
                 return null;
@@ -374,7 +380,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Back'),
+                  child: Text(l10n.back),
                 ),
               ),
               const SizedBox(width: 12),
@@ -387,7 +393,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Connect'),
+                  child: Text(l10n.connect),
                 ),
               ),
             ],

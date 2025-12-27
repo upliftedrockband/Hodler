@@ -1,6 +1,6 @@
-import 'package:identity_demo/core/models/fiat_amount_dto.dart';
-import 'package:identity_demo/core/models/transaction_source_dto.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_details.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_details.dart';
 import 'transaction_type.dart';
 
 class TransactionInfoDto implements TransactionDetails {

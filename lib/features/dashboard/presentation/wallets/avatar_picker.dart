@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class AvatarPicker extends StatefulWidget {
   final ValueChanged<String> onEmojiSelected;
@@ -76,6 +77,8 @@ class _AvatarPickerState extends State<AvatarPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
@@ -160,7 +163,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
                   'color': _selectedColor,
                 });
               },
-              child: const Text('Save Avatar'),
+              child: Text(l10n.saveAvatar),
             ),
           ),
           const SizedBox(height: 8),
@@ -168,7 +171,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
             width: double.infinity,
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
           ),
         ],

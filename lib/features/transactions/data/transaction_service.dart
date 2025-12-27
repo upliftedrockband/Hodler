@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_dto.dart';
 import '../../../environment.dart';
 import '../../dashboard/domain/portfolio/portfolio_transactions_dto.dart';
 

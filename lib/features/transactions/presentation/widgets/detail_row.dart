@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/services/formatting_service.dart';
 
 class DetailRow extends StatelessWidget {
   final String label;
@@ -64,9 +65,10 @@ class DetailRow extends StatelessWidget {
                           theme.colorScheme.onSurface.withValues(alpha: 0.38),
                     ),
                     onPressed: () {
+                      final l10n = AppLocalizations.of(context)!;
                       FormattingService.copyToClipboard(value);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('$label copied!')),
+                        SnackBar(content: Text(l10n.labelCopied(label))),
                       );
                     },
                   ),

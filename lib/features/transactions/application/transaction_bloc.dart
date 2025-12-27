@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 
 import '../data/transaction_service.dart';
 import '../domain/transaction_dto.dart';
@@ -249,7 +249,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   }
 
   List<TransactionInfoDto> _applySort(List<TransactionInfoDto> transactions) {
-    // return a new list instance to avoid mutating original
     final list = List<TransactionInfoDto>.of(transactions);
     switch (_currentSortOption) {
       case SortOption.date:

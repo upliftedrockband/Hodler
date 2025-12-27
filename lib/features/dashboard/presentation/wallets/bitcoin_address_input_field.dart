@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class BitcoinAddressInputField extends StatelessWidget {
   final TextEditingController controller;
@@ -13,12 +14,13 @@ class BitcoinAddressInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return TextField(
       controller: controller,
       decoration: InputDecoration(
         border: OutlineInputBorder(),
-        labelText: 'Wallet Address',
-        hintText: 'Enter Bitcoin wallet address',
+        labelText: l10n.walletAddress,
+        hintText: l10n.enterWalletAddress,
         suffixIcon: IconButton(
           icon: const Icon(Icons.paste),
           onPressed: () async {

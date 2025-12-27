@@ -1,16 +1,16 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/utils/global_constants.dart';
-import 'package:identity_demo/core/widgets/content_wrapper.dart';
-import 'package:identity_demo/core/services/media_query_service.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
-import 'package:identity_demo/features/dashboard/domain/portfolio/chart_spot_dto.dart';
-import 'package:identity_demo/features/dashboard/presentation/portfolio_value_card.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/utils/global_constants.dart';
+import 'package:hodler/core/widgets/content_wrapper.dart';
+import 'package:hodler/core/services/media_query_service.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
+import 'package:hodler/features/dashboard/presentation/portfolio_value_card.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
-import 'package:intl/intl.dart';
 
 class PortfolioValue extends StatefulWidget {
   final PortfolioChartLoaded chartData;
@@ -51,7 +51,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
   @override
   Widget build(BuildContext context) {
-    const separator = SizedBox(height: 16);
     var theme = Theme.of(context);
 
     return Center(
@@ -64,8 +63,9 @@ class _PortfolioValueState extends State<PortfolioValue> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _buildPortfolioValueCard(widget.chartData),
-                separator,
+                Gaps.gap16,
                 _buildPortfolioValueChart(context, widget.chartData),
+                Gaps.gap24,
               ],
             ),
           ),
@@ -249,7 +249,10 @@ class _PortfolioValueState extends State<PortfolioValue> {
                   theme.textTheme.titleMedium!,
                   children: [
                     TextSpan(
-                      text: DateFormat('MMM d, y').format(spot.date),
+                      text: FormattingService.formatChartDate(
+                        spot.date,
+                        Localizations.localeOf(context),
+                      ),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ],

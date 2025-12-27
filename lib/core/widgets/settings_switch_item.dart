@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 /// A list item widget for settings with a switch toggle
 class SettingsSwitchItem extends StatelessWidget {
@@ -30,7 +30,7 @@ class SettingsSwitchItem extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+              color: Theme.of(context).colorScheme.primary.withAlpha(20),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(

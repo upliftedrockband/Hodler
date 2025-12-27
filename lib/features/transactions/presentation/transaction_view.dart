@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/extensions/transaction_type_extensions.dart';
-import 'package:identity_demo/core/widgets/transaction_type_icon.dart';
-import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_info_dto.dart';
-import 'package:identity_demo/features/transactions/domain/transaction_type.dart';
-import 'package:identity_demo/features/transactions/presentation/add_transaction_form.dart';
-import 'package:identity_demo/features/transactions/presentation/transaction_details_page.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/extensions/transaction_type_extensions.dart';
+import 'package:hodler/core/widgets/transaction_type_icon.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_type.dart';
+import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
+import 'package:hodler/features/transactions/presentation/transaction_details_page.dart';
 import 'package:intl/intl.dart';
 
 class TransactionView extends StatelessWidget {
@@ -16,6 +17,7 @@ class TransactionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
@@ -69,7 +71,8 @@ class TransactionView extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => TransactionDetailsPage(transaction: transaction),
+              builder: (context) =>
+                  TransactionDetailsPage(transaction: transaction),
             ),
           );
         },
@@ -96,7 +99,7 @@ class TransactionView extends StatelessWidget {
                           style: textTheme.bodyLarge,
                         ),
                         Text(
-                          'Fiat Price: ${transaction.marketPrice}',
+                          '${l10n.fiatPrice}: ${transaction.marketPrice}',
                           style: textTheme.bodySmall,
                         ),
                       ],
@@ -130,22 +133,23 @@ class TransactionView extends StatelessWidget {
   }
 
   AlertDialog _buildDeleteTransactionConfirmationDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: const Text('Confirm Deletion'),
-      content: const Text('Are you sure you want to delete this transaction?'),
+      title: Text(l10n.confirmDeletion),
+      content: Text(l10n.confirmDeleteTransaction),
       actions: <Widget>[
         TextButton(
           onPressed: () {
             Navigator.of(context).pop(false);
           },
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         TextButton(
           onPressed: () {
             Navigator.of(context).pop(true);
           },
           style: TextButton.styleFrom(foregroundColor: Colors.red),
-          child: const Text('Delete'),
+          child: Text(l10n.delete),
         ),
       ],
     );

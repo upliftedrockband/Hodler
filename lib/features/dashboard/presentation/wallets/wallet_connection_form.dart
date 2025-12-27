@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/widgets/hodler_action_button.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/widgets/hodler_action_button.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
 
 import 'avatar_picker.dart';
 
@@ -35,9 +36,10 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Connect Bitcoin Wallet')),
+      appBar: AppBar(title: Text(l10n.connectWallet)),
       body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -55,8 +57,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Tap to choose a wallet avatar',
-                style: theme.textTheme.titleSmall),
+            Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
             const SizedBox(height: 16),
 
             // Address input
@@ -71,8 +72,8 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
               controller: _nameController,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Wallet Name',
-                hintText: 'Enter your wallet name',
+                labelText: l10n.walletName,
+                hintText: l10n.enterWalletName,
                 suffixText: '${_nameController.text.length}/24',
               ),
               maxLength: 24,
@@ -81,12 +82,12 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
             const SizedBox(height: 16),
             HodlerActionButton(
               onPressed: _onConnectWallet,
-              text: 'Connect Wallet',
+              text: l10n.connectWallet,
               isPrimary: true,
             ),
             HodlerActionButton(
               onPressed: () => Navigator.pop(context),
-              text: 'Cancel',
+              text: l10n.cancel,
             ),
           ],
         ),
@@ -126,13 +127,14 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
   }
 
   void _onConnectWallet() {
+    final l10n = AppLocalizations.of(context)!;
     final address = _addressController.text.trim();
     final name = _nameController.text.trim();
 
     if (address.isEmpty || name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter both address and name'),
+        SnackBar(
+          content: Text(l10n.enterAddressAndName),
         ),
       );
       return;

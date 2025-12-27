@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
 
 class ExchangeItem extends StatelessWidget {
   final ExchangeDto exchange;

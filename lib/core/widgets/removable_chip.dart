@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 
 class RemovableChip extends StatelessWidget {
   final String label;

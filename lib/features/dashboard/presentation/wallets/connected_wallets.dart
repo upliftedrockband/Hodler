@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/services/formatting_service.dart';
-import 'package:identity_demo/core/services/notification_service.dart';
-import 'package:identity_demo/core/utils/dependency_injection.dart';
-import 'package:identity_demo/core/widgets/loading_indicator.dart';
-import 'package:identity_demo/core/widgets/responsive_max_width.dart';
-import 'package:identity_demo/core/widgets/section_header.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:identity_demo/features/dashboard/application/portfolio/portfolio_state.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_card_view.dart';
-import 'package:identity_demo/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_card_view.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
 
 class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
@@ -22,37 +23,44 @@ class ConnectedWallets extends StatefulWidget {
 
 class _ConnectedWalletsState extends State<ConnectedWallets> {
   final notificationService = getIt<NotificationService>();
+  List<dynamic> _lastKnownWallets = [];
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PortfolioBloc, PortfolioState>(
-      buildWhen: (prev, curr) =>
-          curr is WalletsLoading ||
-          curr is WalletsLoaded ||
-          curr is WalletsError,
-      builder: (context, state) {
-        const sectionHeader = SectionHeader(
-          title: 'Connected Wallets',
-          icon: Icons.wallet,
-        );
+    final l10n = AppLocalizations.of(context)!;
 
-        if (state is WalletsLoading) {
-          return const LoadingIndicator();
-        } else if (state is WalletsError) {
-          return ResponsiveMaxWidth(
-            child: Column(
-              children: [
-                sectionHeader,
-                Gaps.gap16,
-                Text(state.message, style: const TextStyle(color: Colors.red)),
-                Gaps.gap16,
-                _buildConnectWalletButton(context),
-                Gaps.gap16,
-              ],
-            ),
+    return BlocListener<PortfolioBloc, PortfolioState>(
+      listener: (context, state) {
+        if (state is WalletsError) {
+          notificationService.error(context, state.message);
+        }
+      },
+      child: BlocBuilder<PortfolioBloc, PortfolioState>(
+        buildWhen: (prev, curr) =>
+            curr is WalletsLoading ||
+            curr is WalletsLoaded ||
+            curr is WalletsError,
+        builder: (context, state) {
+          // Update last known wallets when loaded
+          if (state is WalletsLoaded) {
+            _lastKnownWallets = state.wallets;
+          }
+
+          // Use last known wallets for error state
+          final wallets = state is WalletsLoaded
+              ? state.wallets
+              : (state is WalletsError ? _lastKnownWallets : []);
+
+          final sectionHeader = SectionHeader(
+            title: l10n.connectedWallets,
+            icon: Icons.wallet,
           );
-        } else if (state is WalletsLoaded) {
-          final wallets = state.wallets;
+
+          if (state is WalletsLoading && _lastKnownWallets.isEmpty) {
+            return const LoadingIndicator();
+          }
+
+          // Show empty state or wallet list
           if (wallets.isEmpty) {
             return ResponsiveMaxWidth(
               child: Column(
@@ -65,10 +73,10 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                     height: 120,
                   ),
                   Gaps.gap16,
-                  const Text('No wallets connected yet.',
-                      style: TextStyle(fontSize: 18)),
+                  Text(l10n.noWalletsConnected,
+                      style: const TextStyle(fontSize: 18)),
                   Gaps.gap8,
-                  const Text('Connect your first wallet to get started!'),
+                  Text(l10n.connectFirstWallet),
                   Gaps.gap16,
                   _buildConnectWalletButton(context),
                   Gaps.gap16,
@@ -76,14 +84,15 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
               ),
             );
           }
+
           return ResponsiveMaxWidth(
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SectionHeader(
-                        title: 'Connected Wallets', icon: Icons.wallet),
+                    SectionHeader(
+                        title: l10n.connectedWallets, icon: Icons.wallet),
                     _buildConnectWalletButton(context),
                   ],
                 ),
@@ -96,13 +105,12 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
                   itemBuilder: (context, i) =>
                       WalletCardView(wallet: wallets[i]),
                 ),
+                Gaps.gap16
               ],
             ),
           );
-        }
-        // Default fallback
-        return const SizedBox.shrink();
-      },
+        },
+      ),
     );
   }
 
@@ -113,7 +121,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
       style: IconButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.secondary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UiConstants.radiusLg),
+          borderRadius: BorderRadius.circular(UiConstants.radiusSm),
         ),
       ),
     );

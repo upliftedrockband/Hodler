@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 
 /// Centralized utilities around MediaQuery to drive responsive layouts.
 /// Use these helpers instead of scattering MediaQuery logic and magic numbers.

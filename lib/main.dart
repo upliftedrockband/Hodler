@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:identity_demo/features/transactions/application/transaction_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
+import 'core/application/locale_bloc.dart';
+import 'core/application/locale_event.dart';
+import 'core/application/locale_state.dart';
+import 'core/models/supported_locale.dart';
 import 'core/utils/dependency_injection.dart';
 import 'core/utils/theme.dart';
 import 'core/widgets/app_wrapper.dart';
@@ -24,6 +30,9 @@ class HodlerApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
+          create: (context) => getIt<LocaleBloc>()..add(const LoadLocale()),
+        ),
+        BlocProvider(
           create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
         ),
         BlocProvider(
@@ -36,13 +45,29 @@ class HodlerApp extends StatelessWidget {
           create: (context) => getIt<TransactionBloc>(),
         ),
       ],
-      child: MaterialApp(
-        home: AppWrapper(),
-        debugShowCheckedModeBanner: false,
-        title: 'Hodler',
-        theme: AppThemes.lightTheme,
-        darkTheme: AppThemes.darkTheme,
-        themeMode: ThemeMode.dark,
+      child: BlocBuilder<LocaleBloc, LocaleState>(
+        builder: (context, localeState) {
+          final currentLocale = localeState is LocaleLoaded
+              ? localeState.locale
+              : SupportedLocale.defaultLocale.locale;
+
+          return MaterialApp(
+            home: AppWrapper(),
+            debugShowCheckedModeBanner: false,
+            title: 'Hodler',
+            theme: AppThemes.lightTheme,
+            darkTheme: AppThemes.darkTheme,
+            themeMode: ThemeMode.dark,
+            locale: currentLocale,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: SupportedLocale.supportedLocales,
+          );
+        },
       ),
     );
   }

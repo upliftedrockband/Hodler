@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:identity_demo/core/constants/ui_constants.dart';
-import 'package:identity_demo/core/theme/app_theme_extensions.dart';
-import 'package:identity_demo/core/widgets/settings_list_item.dart';
-import 'package:identity_demo/core/widgets/settings_section_header.dart';
-import 'package:identity_demo/core/widgets/settings_switch_item.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/widgets/settings_list_item.dart';
+import 'package:hodler/core/widgets/settings_section_header.dart';
+import 'package:hodler/core/widgets/settings_switch_item.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
+import '../../../core/application/locale_bloc.dart';
+import '../../../core/application/locale_state.dart';
+import '../../../core/models/supported_locale.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
 import 'pages/appearance_page.dart';
@@ -27,6 +31,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
+  String _currentDisplayCurrency = 'USD'; // Default currency
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +111,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildPersonalInformationSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -116,14 +123,14 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SettingsSectionHeader(
+            SettingsSectionHeader(
               icon: Icons.person,
-              title: 'Personal Information',
+              title: l10n.personalInformation,
             ),
             Gaps.gap4,
             SettingsListItem(
               icon: Icons.person,
-              title: 'Profile Details',
+              title: l10n.profileDetails,
               onTap: () {
                 Navigator.push(
                   context,
@@ -140,6 +147,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildSecuritySection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -150,14 +159,14 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SettingsSectionHeader(
+            SettingsSectionHeader(
               icon: Icons.security,
-              title: 'Security',
+              title: l10n.security,
             ),
             Gaps.gap4,
             SettingsListItem(
               icon: Icons.lock,
-              title: 'Change Password',
+              title: l10n.changePassword,
               onTap: () {
                 Navigator.push(
                   context,
@@ -169,7 +178,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             SettingsListItem(
               icon: Icons.verified_user,
-              title: 'Two-Factor Authentication',
+              title: l10n.twoFactorAuth,
               onTap: () {
                 Navigator.push(
                   context,
@@ -181,7 +190,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             SettingsSwitchItem(
               icon: Icons.fingerprint,
-              title: 'Biometric Login',
+              title: l10n.biometricLogin,
               value: _biometricLoginEnabled,
               onChanged: (value) {
                 setState(() {
@@ -196,6 +205,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildAppPreferencesSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -206,15 +217,15 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SettingsSectionHeader(
+            SettingsSectionHeader(
               icon: Icons.tune,
-              title: 'App Preferences',
+              title: l10n.appPreferences,
             ),
             Gaps.gap4,
             SettingsListItem(
               icon: Icons.contrast,
-              title: 'Appearance',
-              trailingValue: 'Dark',
+              title: l10n.appearance,
+              trailingValue: l10n.dark,
               onTap: () {
                 Navigator.push(
                   context,
@@ -224,30 +235,49 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
-            SettingsListItem(
-              icon: Icons.language,
-              title: 'Language',
-              trailingValue: 'English',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const LanguagePage(),
-                  ),
+            BlocBuilder<LocaleBloc, LocaleState>(
+              builder: (context, state) {
+                String languageName = 'English';
+                if (state is LocaleLoaded) {
+                  final supportedLocale =
+                      SupportedLocale.fromLocale(state.locale);
+                  if (supportedLocale != null) {
+                    languageName = supportedLocale.nativeName;
+                  }
+                }
+
+                return SettingsListItem(
+                  icon: Icons.language,
+                  title: l10n.language,
+                  trailingValue: languageName,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LanguagePage(),
+                      ),
+                    );
+                  },
                 );
               },
             ),
             SettingsListItem(
               icon: Icons.attach_money,
-              title: 'Display Currency',
-              trailingValue: 'USD',
-              onTap: () {
-                Navigator.push(
+              title: l10n.displayCurrency,
+              trailingValue: _currentDisplayCurrency,
+              onTap: () async {
+                final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const CurrencyPage(),
                   ),
                 );
+                // Update the currency if changed
+                if (result != null && result is String) {
+                  setState(() {
+                    _currentDisplayCurrency = result;
+                  });
+                }
               },
             ),
           ],
@@ -257,6 +287,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildSupportAndLegalSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -267,14 +299,14 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SettingsSectionHeader(
+            SettingsSectionHeader(
               icon: Icons.help,
-              title: 'Support & Legal',
+              title: l10n.supportAndLegal,
             ),
             Gaps.gap4,
             SettingsListItem(
               icon: Icons.help,
-              title: 'Help Center',
+              title: l10n.helpCenter,
               onTap: () {
                 Navigator.push(
                   context,
@@ -286,7 +318,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             SettingsListItem(
               icon: Icons.policy,
-              title: 'Privacy Policy',
+              title: l10n.privacyPolicy,
               onTap: () {
                 Navigator.push(
                   context,
@@ -304,6 +336,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildAppVersionItem(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.spacing.md,
@@ -327,7 +361,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Gaps.gapW16,
           Expanded(
             child: Text(
-              'App Version',
+              l10n.appVersion,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onPrimary,
                     fontWeight: FontWeight.w500,
@@ -346,6 +380,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildLogoutButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.xl,
       child: SizedBox(
@@ -361,9 +397,9 @@ class _SettingsPageState extends State<SettingsPage> {
               borderRadius: BorderRadius.circular(context.radii.md),
             ),
           ),
-          child: const Text(
-            'Logout',
-            style: TextStyle(
+          child: Text(
+            l10n.logout,
+            style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
             ),

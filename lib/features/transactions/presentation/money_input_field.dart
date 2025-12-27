@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class MoneyInputField extends StatelessWidget {
   final TextEditingController controller;
@@ -19,6 +20,7 @@ class MoneyInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: TextFormField(
@@ -37,7 +39,7 @@ class MoneyInputField extends StatelessWidget {
                   return validationMessage;
                 }
                 if (double.tryParse(value) == null) {
-                  return 'Please enter a valid number';
+                  return l10n.pleaseEnterValidNumber;
                 }
                 return null;
               },

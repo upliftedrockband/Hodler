@@ -1,4 +1,4 @@
-import 'package:identity_demo/features/transactions/domain/blockchain_transaction_dto.dart';
+import 'package:hodler/features/transactions/domain/blockchain_transaction_dto.dart';
 
 class BitcoinWalletDto {
   final String id;
