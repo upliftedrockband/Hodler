@@ -118,6 +118,8 @@
   "transactionType": "نوع تراکنش",
   "buy": "خرید",
   "sell": "فروش",
+  "sent": "ارسال شده",
+  "received": "دریافت شده",
   "all": "همه",
   "dateRange": "بازه زمانی",
   "from": "از",
