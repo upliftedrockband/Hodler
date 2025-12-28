@@ -1,5 +1,3 @@
-using Hodler.Domain.Shared.Models;
-
 namespace Hodler.Domain.Users.Models;
 
 public class UserSettings

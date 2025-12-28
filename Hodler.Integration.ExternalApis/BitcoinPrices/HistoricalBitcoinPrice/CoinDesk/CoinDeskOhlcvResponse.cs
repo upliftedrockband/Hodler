@@ -5,8 +5,8 @@ namespace Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.C
 public class CoinDeskOhlcvResponse
 {
     [JsonPropertyName("Data")]
-    public CoinDeskCandle[] Data { get; set; }
+    public CoinDeskCandle[] Data { get; init; }
 
     [JsonPropertyName("Err")]
-    public Err Err { get; set; }
+    public Err Err { get; init; }
 }

@@ -40,7 +40,7 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         DateTimeOffset timestamp,
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
-        ITransactionSource cryptoExchange,
+        ITransactionSource transactionSource,
         CancellationToken cancellationToken = default
     );
 

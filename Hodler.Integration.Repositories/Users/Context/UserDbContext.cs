@@ -1,4 +1,3 @@
-using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

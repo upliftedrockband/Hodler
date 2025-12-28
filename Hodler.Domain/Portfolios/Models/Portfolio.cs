@@ -108,22 +108,20 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         DateTimeOffset timestamp,
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
-        ITransactionSource newSource,
+        ITransactionSource transactionSource,
         CancellationToken cancellationToken = default
     )
     {
-        var marketPrice = await historicalBitcoinPriceProvider
-            .GetHistoricalPriceOnDateAsync(fiatAmount.FiatCurrency, timestamp.ToDate(), cancellationToken);
 
-        var newTransaction = new Transaction(
+        var newTransaction = await Transaction.CreateAsync(
             Id,
-            new TransactionId(Guid.NewGuid()),
             transactionType,
             fiatAmount,
             bitcoinAmount,
             timestamp,
-            marketPrice.Price,
-            newSource
+            transactionSource,
+            historicalBitcoinPriceProvider,
+            cancellationToken
         );
 
         if (ManualTransactions.AlreadyExists(newTransaction))
