@@ -12,7 +12,8 @@ public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITran
     : IRequestHandler<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
-    private const int MaxRetries = 3;
+    private const int MaxRetries = 10;
+    private const int RetryDelayBaseMs = 100;
 
     public async Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken)
     {
@@ -32,7 +33,7 @@ public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITran
             {
                 lastException = ex;
                 await transaction.RollbackAsync(cancellationToken);
-                await Task.Delay(TimeSpan.FromMilliseconds(100 * attempt), cancellationToken);
+                await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
             }
             catch
             {

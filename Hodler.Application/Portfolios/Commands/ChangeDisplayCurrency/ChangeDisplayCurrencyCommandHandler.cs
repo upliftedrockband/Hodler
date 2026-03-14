@@ -23,7 +23,9 @@ public class ChangeDisplayCurrencyCommandHandler(
         var portfolio = await portfolioQueryService.FindPortfolioAsync(request.UserId, cancellationToken);
 
         if (portfolio is null)
+        {
             throw new InvalidOperationException($"Portfolio not found for user {request.UserId}");
+        }
 
         var changed = portfolio.ChangeDisplayCurrency(request.FiatCurrency);
 

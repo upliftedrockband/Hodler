@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hodler.Integration.Repositories.Portfolios.Context;
 
-public class PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : DbContext(options)
+public class PortfolioDbContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<Portfolio> Portfolios => Set<Portfolio>();
     public DbSet<ManualTransaction> Transactions => Set<ManualTransaction>();
