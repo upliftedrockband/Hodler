@@ -46,7 +46,7 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
             .Where(x => x.UserId == rawUserId)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return entity?.Adapt<Portfolio, IPortfolio>();
+        return entity?.Adapt<IPortfolio>();
     }
 
     public async Task<IPortfolio?> FindByAsync(

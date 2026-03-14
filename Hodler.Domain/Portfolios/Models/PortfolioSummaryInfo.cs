@@ -63,7 +63,7 @@ public sealed class PortfolioSummaryInfo
                 fiatAmount,
                 fiatAmount,
                 0,
-                fiatAmount,
+                FiatAmount.ZeroUsDollars,
                 fiatAmount,
                 0
             );

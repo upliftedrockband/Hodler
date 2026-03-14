@@ -85,7 +85,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         var currentValue = netBitcoinAmount.Amount * currentBtcPriceInDisplayCurrency;
         var netProfitLossFiat = currentValue - netInvestedFiat;
         var totalProfitLossPercentage = netInvestedFiat != 0
-            ? Convert.ToDouble(netProfitLossFiat / netInvestedFiat * 100)
+            ? Convert.ToDouble(netProfitLossFiat.Amount / netInvestedFiat.Amount * 100)
             : 0.0;
 
         var avgBtcPriceInUsd = new FiatAmount(activeTransactions.Average(x => x.MarketPriceInUsd), FiatCurrency.UsDollar);
@@ -101,7 +101,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         var fiatInvestedInMinimumHoldingPeriod = taxFreeTransactions.Sum(t => t.FiatAmountInDisplayCurrency!.Amount);
 
         var taxFreeFiatReturnOnInvestmentPercentage = fiatInvestedInMinimumHoldingPeriod != 0
-            ? Convert.ToDouble(taxFreeFiatAmount / fiatInvestedInMinimumHoldingPeriod * 100)
+            ? Convert.ToDouble(taxFreeFiatAmount.Amount / fiatInvestedInMinimumHoldingPeriod * 100)
             : 0.0;
 
         return new PortfolioSummaryInfo(

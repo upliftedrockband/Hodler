@@ -51,6 +51,35 @@ public record FiatAmount
         return new FiatAmount(left.Amount / right.Amount, left.FiatCurrency);
     }
 
+    public static FiatAmount operator +(FiatAmount left, decimal right) => new(left.Amount * right, left.FiatCurrency);
+    public static FiatAmount operator +(decimal left, FiatAmount right) => new(left * right.Amount, right.FiatCurrency);
+
+    public static FiatAmount operator -(FiatAmount left, decimal right) => new(left.Amount * right, left.FiatCurrency);
+    public static FiatAmount operator -(decimal left, FiatAmount right) => new(left * right.Amount, right.FiatCurrency);
+
+    public static FiatAmount operator *(FiatAmount left, decimal right) => new(left.Amount * right, left.FiatCurrency);
+    public static FiatAmount operator *(decimal left, FiatAmount right) => new(left * right.Amount, right.FiatCurrency);
+
+    public static FiatAmount operator /(FiatAmount left, decimal right)
+    {
+        if (right == 0)
+        {
+            throw new DivideByZeroException("Cannot divide by zero.");
+        }
+
+        return new FiatAmount(left.Amount / right, left.FiatCurrency);
+    }
+
+    public static FiatAmount operator /(decimal left, FiatAmount right)
+    {
+        if (right == 0)
+        {
+            throw new DivideByZeroException("Cannot divide by zero.");
+        }
+
+        return new FiatAmount(left / right.Amount, right.FiatCurrency);
+    }
+
 
     public override string ToString() => $"{Amount} {FiatCurrency.Symbol}";
 

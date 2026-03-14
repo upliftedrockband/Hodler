@@ -19,22 +19,6 @@ public class PortfolioInfoMapping : IRegister
             ));
 
         config
-            .NewConfig<(PortfolioId portfolioId, TransactionInfo transactionInfo), Transaction>()
-            .MapWith(src => new Transaction(
-                src.portfolioId,
-                src.transactionInfo.Id,
-                src.transactionInfo.Type,
-                src.transactionInfo.FiatAmount,
-                src.transactionInfo.BtcAmount,
-                src.transactionInfo.Timestamp,
-                src.transactionInfo.MarketPrice,
-                src.transactionInfo.TransactionSource,
-                null,
-                null,
-                false
-            ));
-
-        config
             .NewConfig<Transaction, TransactionInfo>()
             .MapWith(src => new TransactionInfo(
                 src.Id,
