@@ -1,3 +1,5 @@
+using Hodler.Integration.Repositories.Outbox.Context;
+using Hodler.Integration.Repositories.Outbox.Entities;
 using Hodler.Integration.Repositories.Portfolios.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +12,7 @@ public class PortfolioDbContext(DbContextOptions options) : DbContext(options)
     public DbSet<BitcoinWallet> BitcoinWallets => Set<BitcoinWallet>();
     public DbSet<BlockchainTransaction> BlockchainTransactions => Set<BlockchainTransaction>();
     public DbSet<ConnectedExchange> ConnectedExchanges => Set<ConnectedExchange>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,5 +23,6 @@ public class PortfolioDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.ApplyConfiguration(new BitcoinWalletConfiguration());
         modelBuilder.ApplyConfiguration(new BlockchainTransactionConfiguration());
         modelBuilder.ApplyConfiguration(new ConnectedExchangeConfiguration());
+        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
     }
 }

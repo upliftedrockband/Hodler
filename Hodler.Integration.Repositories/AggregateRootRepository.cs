@@ -18,8 +18,11 @@ public abstract class AggregateRootRepository<TAggregateRoot>
         aggregateRoot.OnBeforeStore();
         await SaveChangesAsync(aggregateRoot, cancellationToken);
         await _domainEventDispatcher.PublishEventsOfAsync(aggregateRoot.DomainEventQueue, cancellationToken);
+        await CommitAsync(cancellationToken);
         aggregateRoot.OnAfterStore();
     }
 
     protected abstract Task SaveChangesAsync(TAggregateRoot aggregateRoot, CancellationToken cancellationToken);
+
+    protected abstract Task CommitAsync(CancellationToken cancellationToken);
 }

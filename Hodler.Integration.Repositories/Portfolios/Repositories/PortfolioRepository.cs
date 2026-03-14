@@ -112,8 +112,6 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
             await ChangeTransactions(aggregateRoot, entity, cancellationToken);
             await ChangeBitcoinWallets(aggregateRoot, entity, cancellationToken);
             await ChangeConnectedExchanges(aggregateRoot, entity, cancellationToken);
-
-            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {
@@ -122,6 +120,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
             throw;
         }
     }
+
+    protected override async Task CommitAsync(CancellationToken cancellationToken) =>
+        await _context.SaveChangesAsync(cancellationToken);
 
     private async Task ChangeBitcoinWallets(IPortfolio aggregateRoot, Portfolio entity, CancellationToken cancellationToken)
     {

@@ -1,6 +1,5 @@
 ﻿using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
-using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
 using Hodler.Integration.Repositories.Users.Entities;
@@ -109,7 +108,6 @@ public static class WebApplicationBuilderExtensions
     {
         builder.AddNpgsqlDbContext<PortfolioDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
         builder.AddNpgsqlDbContext<BitcoinPriceDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
-        builder.AddNpgsqlDbContext<OutboxDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
 
         builder.Services.AddRepositories();
 

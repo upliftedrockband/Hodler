@@ -96,7 +96,7 @@ public class PortfolioMapping : IRegister
                 MarketPriceInUsd = x.MarketPriceInUsd.Amount,
                 Timestamp = x.Timestamp.UtcDateTime,
                 Fee = x.TransactionFee == null ? null : x.TransactionFee.Amount,
-                SourceType = (int)x.TransactionSource.Type,
+                SourceType = x.TransactionSource.Type == TransactionSourceType.Unknown ? null : (int?)x.TransactionSource.Type,
                 SourceIdentifier = x.TransactionSource.Identifier,
                 SourceName = x.TransactionSource.Name,
                 IsRemoved = x.IsRemoved,

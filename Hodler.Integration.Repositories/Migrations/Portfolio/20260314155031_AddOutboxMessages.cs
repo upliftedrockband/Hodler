@@ -1,11 +1,12 @@
-﻿#nullable disable
-
+﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Hodler.Integration.Repositories.Migrations.Outbox
+#nullable disable
+
+namespace Hodler.Integration.Repositories.Migrations.Portfolio
 {
     /// <inheritdoc />
-    public partial class InitializeTransactionOutbox : Migration
+    public partial class AddOutboxMessages : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
