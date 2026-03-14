@@ -1,19 +1,21 @@
+using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
+using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
-using MediatR;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
 
-public class DisconnectBitcoinWalletCommandHandler(IServiceScopeFactory serviceScopeFactory)
-    : IRequestHandler<DisconnectBitcoinWalletCommand, IResult>
+public class DisconnectBitcoinWalletCommandHandler(
+    IPortfolioRepository portfolioRepository,
+    ITransactionService transactionService
+) : TransactionalCommandHandlerBase<DisconnectBitcoinWalletCommand, IResult>(transactionService)
 {
-    public async Task<IResult> Handle(DisconnectBitcoinWalletCommand command, CancellationToken cancellationToken)
+    protected override async Task<IResult> HandleCommandAsync(
+        DisconnectBitcoinWalletCommand command,
+        CancellationToken cancellationToken
+    )
     {
-        using var scope = serviceScopeFactory.CreateScope();
-        var portfolioRepository = scope.ServiceProvider.GetRequiredService<IPortfolioRepository>();
-
         var portfolio = await portfolioRepository.FindByAsync(command.WalletId, cancellationToken);
 
         if (portfolio == null)

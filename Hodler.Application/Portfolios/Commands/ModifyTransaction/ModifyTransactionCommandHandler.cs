@@ -1,26 +1,21 @@
 using Hodler.Application.Portfolios.Services;
+using Hodler.Application.Shared.Commands;
+using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
-using MediatR;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Commands.ModifyTransaction;
 
-public class ModifyTransactionCommandHandler(IServiceScopeFactory serviceScopeFactory)
-    : IRequestHandler<ModifyTransactionCommand, IResult>
+public class ModifyTransactionCommandHandler(
+    IPortfolioCommandService portfolioCommandService,
+    ITransactionService transactionService
+) : TransactionalCommandHandlerBase<ModifyTransactionCommand, IResult>(transactionService)
 {
-    public async Task<IResult> Handle(
+    protected override async Task<IResult> HandleCommandAsync(
         ModifyTransactionCommand request,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(request);
-
-        await using var scope = serviceScopeFactory.CreateAsyncScope();
-        var serviceProvider = scope.ServiceProvider;
-
-        var domainService = serviceProvider.GetRequiredService<IPortfolioCommandService>();
-        var result = await domainService.ModifyTransactionAsync(request, cancellationToken);
-
-        return result;
+        return await portfolioCommandService.ModifyTransactionAsync(request, cancellationToken);
     }
 }

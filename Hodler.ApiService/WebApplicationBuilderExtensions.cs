@@ -1,11 +1,13 @@
 ﻿using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
+using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
 using Hodler.Integration.Repositories.Users.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using Npgsql;
 
 namespace Hodler.ApiService;
 
@@ -106,7 +108,27 @@ public static class WebApplicationBuilderExtensions
         this WebApplicationBuilder builder
     )
     {
-        builder.AddNpgsqlDbContext<PortfolioDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
+        var connectionString = builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName)
+            ?? throw new InvalidOperationException(
+                $"Connection string '{ServiceConstants.DatabaseName}' not found.");
+
+        // One shared scoped NpgsqlConnection per request scope — Portfolio and Outbox DbContexts use this
+        // connection so they can be atomically enlisted in the same database transaction.
+        builder.Services.AddScoped(_ => new NpgsqlConnection(connectionString));
+
+        // PortfolioDbContext uses the shared connection (participates in aggregate transactions)
+        builder.Services.AddDbContext<PortfolioDbContext>((sp, options) =>
+            options.UseNpgsql(
+                sp.GetRequiredService<NpgsqlConnection>(),
+                ob => ob.MigrationsAssembly(typeof(PortfolioDbContext).Assembly.GetName().Name)));
+
+        // OutboxDbContext uses the same shared connection (atomic with Portfolio writes)
+        builder.Services.AddDbContext<OutboxDbContext>((sp, options) =>
+            options.UseNpgsql(
+                sp.GetRequiredService<NpgsqlConnection>(),
+                ob => ob.MigrationsAssembly(typeof(OutboxDbContext).Assembly.GetName().Name)));
+
+        // BitcoinPriceDbContext has no aggregate-transaction requirements — keep Aspire registration
         builder.AddNpgsqlDbContext<BitcoinPriceDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
 
         builder.Services.AddRepositories();

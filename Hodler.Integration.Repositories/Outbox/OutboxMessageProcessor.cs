@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Hodler.Domain.Shared.Events;
+using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Outbox.Entities;
-using Hodler.Integration.Repositories.Portfolios.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -48,7 +48,7 @@ public class OutboxMessageProcessor : BackgroundService
     private async Task ProcessPendingMessagesAsync(CancellationToken cancellationToken)
     {
         await using var scope = _serviceProvider.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
 
         // Use a transaction with row-level locking to prevent double-processing across instances
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);

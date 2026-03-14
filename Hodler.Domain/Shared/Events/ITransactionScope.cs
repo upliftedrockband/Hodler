@@ -1,7 +1,6 @@
 namespace Hodler.Domain.Shared.Events;
 
-[Obsolete]
-public interface ITransactionScope : IDisposable
+public interface ITransactionScope : IAsyncDisposable
 {
     Task CommitAsync(CancellationToken cancellationToken);
 

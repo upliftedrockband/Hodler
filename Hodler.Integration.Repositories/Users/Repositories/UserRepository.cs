@@ -73,6 +73,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
 
             await ChangeUserSettings(aggregateRoot, newEntity, cancellationToken);
             await ChangeUserApiKeys(aggregateRoot, newEntity, cancellationToken);
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {
@@ -80,9 +82,6 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
                 $"Error while storing user ({aggregateRoot.Id}). Stack Trace: {new StackTrace()}.");
         }
     }
-
-    protected override async Task CommitAsync(CancellationToken cancellationToken) =>
-        await _dbContext.SaveChangesAsync(cancellationToken);
 
     private async Task ChangeUserApiKeys(IUser aggregateRoot, User entity, CancellationToken cancellationToken)
     {

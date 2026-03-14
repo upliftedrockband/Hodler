@@ -26,9 +26,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<HodlerDbInitializer>();
         services.AddHostedService(sp => sp.GetRequiredService<HodlerDbInitializer>());
 
-        // Transactional Outbox Processor
+        // Transactional Outbox
         services.AddScoped<IDomainEventDispatcher, OutboxDomainEventDispatcher>();
         services.AddHostedService<OutboxMessageProcessor>();
+
+        // Transaction management — wraps Portfolio + Outbox contexts in a shared DB transaction
+        services.AddScoped<ITransactionService, HodlerTransactionService>();
 
         return services;
     }
