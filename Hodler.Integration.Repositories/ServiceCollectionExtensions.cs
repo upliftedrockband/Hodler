@@ -1,8 +1,10 @@
 ﻿using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Ports.Repositories;
+using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories.BitcoinPrices.Repositories;
 using Hodler.Integration.Repositories.Migrations;
+using Hodler.Integration.Repositories.Outbox;
 using Hodler.Integration.Repositories.Portfolios.Repositories;
 using Hodler.Integration.Repositories.Users.Repositories;
 using Mapster;
@@ -24,6 +26,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<HodlerDbInitializer>();
         services.AddHostedService(sp => sp.GetRequiredService<HodlerDbInitializer>());
 
+        // Transactional Outbox Processor
+        services.AddScoped<IDomainEventDispatcher, OutboxDomainEventDispatcher>();
+        services.AddHostedService<OutboxMessageProcessor>();
 
         return services;
     }

@@ -55,6 +55,13 @@ public class BlockchainInfoCurrentBitcoinPriceProvider : ICurrentBitcoinPricePro
         return bitcoinPriceCatalog;
     }
 
+    public async Task<FiatAmount> GetCurrentBitcoinPriceAsync(FiatCurrency displayCurrency, CancellationToken cancellationToken)
+    {
+        var priceCatalog = await GetBitcoinPriceCatalogAsync(cancellationToken);
+
+        return priceCatalog.GetPrice(displayCurrency);
+    }
+
     private class BlockchainInfoTickerResponse
     {
         [JsonPropertyName("15m")]

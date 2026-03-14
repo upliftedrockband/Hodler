@@ -9,9 +9,12 @@ public interface IManualTransactions : IReadOnlyCollection<Transaction>
     IManualTransactions BuyTransactions { get; }
     IManualTransactions SellTransactions { get; }
     BitcoinAmount NetBitcoinAmount { get; }
+    FiatAmount NetInvestedFiatAmountInDisplayCurrency { get; }
 
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
+        FiatCurrency displayCurrency,
+        int taxExemptionMinimumHoldingPeriod,
         CancellationToken cancellationToken = default
     );
 

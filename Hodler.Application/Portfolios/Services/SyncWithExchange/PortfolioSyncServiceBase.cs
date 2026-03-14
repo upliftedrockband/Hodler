@@ -2,7 +2,6 @@ using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Domain.Portfolios.Models;
-using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Users.Models;
@@ -45,20 +44,17 @@ public class PortfolioSyncServiceBase : IPortfolioSyncService
             throw new InvalidOperationException($"No portfolio found for user {userId}");
         }
 
-        if (!portfolio.IsConnectedExchangesConnected(_exchangeName))
+        if (!portfolio.IsExchangeConnected(_exchangeName))
         {
             portfolio = portfolio.ConnectExchange(_exchangeName);
         }
 
-        var transactions = new List<Transaction>();
-
-        foreach (var transactionInfo in transactionInfos)
-        {
-            var transaction = await Transaction.CreateAsync(portfolio.Id, transactionInfo, _historicalBitcoinPriceProvider, cancellationToken);
-            transactions.Add(transaction);
-        }
-
-        var syncResult = portfolio.SyncTransactions(transactions, _exchangeName);
+        var syncResult = await portfolio.SyncTransactionsFromExchangeAsync(
+            transactionInfos,
+            _historicalBitcoinPriceProvider,
+            _exchangeName,
+            cancellationToken
+        );
 
         if (syncResult.Changed)
         {

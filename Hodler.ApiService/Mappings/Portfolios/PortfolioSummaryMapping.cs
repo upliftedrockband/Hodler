@@ -18,7 +18,7 @@ public class PortfolioSummaryMapping : IRegister
                 x.PortfolioValue.Adapt<FiatAmountDto>(),
                 x.FiatReturnOnInvestment.Adapt<FiatAmountDto>(),
                 x.FiatReturnOnInvestmentPercentage,
-                x.AverageBitcoinPrice.Adapt<FiatAmountDto>(),
+                x.AverageBitcoinPriceInUsd.Adapt<FiatAmountDto>(),
                 x.TaxFreeFiatReturnOnInvestment.Adapt<FiatAmountDto>(),
                 x.TaxFreeFiatReturnOnInvestmentPercentage
             ));

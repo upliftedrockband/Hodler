@@ -4,6 +4,7 @@ using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Ports.Repositories;
+using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Models;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Portfolios.Entities;
@@ -17,26 +18,21 @@ using ConnectedExchange = Hodler.Integration.Repositories.Portfolios.Entities.Co
 
 namespace Hodler.Integration.Repositories.Portfolios.Repositories;
 
-internal class PortfolioRepository : IPortfolioRepository
+internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortfolioRepository
 {
     private readonly PortfolioDbContext _context;
     private readonly ILogger<PortfolioRepository> _logger;
 
     public PortfolioRepository(
         PortfolioDbContext context,
+        IDomainEventDispatcher domainEventDispatcher,
         ILogger<PortfolioRepository> logger
-    )
+    ) : base(domainEventDispatcher)
     {
         _context = context;
         _logger = logger;
     }
 
-    public async Task StoreAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)
-    {
-        aggregateRoot.OnBeforeStore();
-        await SaveChangesAsync(aggregateRoot, cancellationToken);
-        aggregateRoot.OnAfterStore();
-    }
 
     public async Task<IPortfolio?> FindByAsync(
         UserId userId,
@@ -76,7 +72,7 @@ internal class PortfolioRepository : IPortfolioRepository
         return portfolio?.Adapt<IPortfolio>();
     }
 
-    private async Task SaveChangesAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)
+    protected override async Task SaveChangesAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(aggregateRoot);
 
@@ -117,7 +113,7 @@ internal class PortfolioRepository : IPortfolioRepository
             await ChangeBitcoinWallets(aggregateRoot, entity, cancellationToken);
             await ChangeConnectedExchanges(aggregateRoot, entity, cancellationToken);
 
-            var rows = await _context.SaveChangesAsync(cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {

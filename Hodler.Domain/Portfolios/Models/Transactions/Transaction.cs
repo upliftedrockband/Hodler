@@ -8,17 +8,16 @@ public record Transaction(
     PortfolioId PortfolioId,
     TransactionId Id,
     TransactionType Type,
-    FiatAmount FiatAmount,
+    FiatAmount FiatAmountInUsd,
     BitcoinAmount BtcAmount,
     DateTimeOffset Timestamp,
-    FiatAmount MarketPrice,
+    FiatAmount MarketPriceInUsd,
     ITransactionSource TransactionSource,
+    FiatAmount FiatAmountInDisplayCurrency,
     BitcoinAmount? TransactionFee = null,
     bool IsRemoved = false
 )
 {
-    public bool IsInCurrency(FiatCurrency fiatCurrency) => FiatAmount.FiatCurrency.Id == fiatCurrency.Id;
-
     public async static Task<Transaction> CreateAsync(
         PortfolioId portfolioId,
         TransactionType transactionType,
@@ -27,26 +26,45 @@ public record Transaction(
         DateTimeOffset timestamp,
         ITransactionSource transactionSource,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        FiatCurrency displayCurrency,
         CancellationToken cancellationToken = default
     )
     {
-        if (!fiatAmount.IsInCurrency(FiatCurrency.UsDollar))
+        var fiatAmountInDisplayCurrency = fiatAmount;
+        var fiatAmountInUsDollar = fiatAmount;
+
+        if (!fiatAmountInDisplayCurrency.IsInCurrency(displayCurrency))
         {
-            fiatAmount = fiatAmount.ConvertTo(FiatCurrency.UsDollar);
+            var marketPriceOnTransactionDateInDisplayCurrency = await historicalBitcoinPriceProvider
+                .GetHistoricalPriceOnDateAsync(displayCurrency, timestamp.ToDate(), cancellationToken);
+
+            fiatAmountInDisplayCurrency = new FiatAmount(
+                bitcoinAmount * marketPriceOnTransactionDateInDisplayCurrency.Price,
+                displayCurrency
+            );
         }
 
         var marketPriceOnTransactionDateInUsd = await historicalBitcoinPriceProvider
-            .GetHistoricalPriceOnDateAsync(fiatAmount.FiatCurrency, timestamp.ToDate(), cancellationToken);
+            .GetHistoricalPriceOnDateAsync(FiatCurrency.UsDollar, timestamp.ToDate(), cancellationToken);
+
+        if (!fiatAmountInUsDollar.IsInCurrency(FiatCurrency.UsDollar))
+        {
+            fiatAmountInUsDollar = new FiatAmount(
+                bitcoinAmount * marketPriceOnTransactionDateInUsd.Price,
+                FiatCurrency.UsDollar
+            );
+        }
 
         return new Transaction(
             portfolioId,
             new TransactionId(Guid.NewGuid()),
             transactionType,
-            fiatAmount,
+            fiatAmountInUsDollar,
             bitcoinAmount,
             timestamp,
             marketPriceOnTransactionDateInUsd.Price,
-            transactionSource
+            transactionSource,
+            fiatAmountInDisplayCurrency
         );
     }
 
@@ -54,7 +72,8 @@ public record Transaction(
         PortfolioId portfolioId,
         TransactionInfo transactionInfo,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        CancellationToken cancellationToken
+        FiatCurrency displayCurrency,
+        CancellationToken cancellationToken = default
     )
     {
         return await CreateAsync(portfolioId,
@@ -64,6 +83,8 @@ public record Transaction(
             transactionInfo.Timestamp,
             transactionInfo.TransactionSource,
             historicalBitcoinPriceProvider,
-            cancellationToken);
+            displayCurrency,
+            cancellationToken
+        );
     }
 }

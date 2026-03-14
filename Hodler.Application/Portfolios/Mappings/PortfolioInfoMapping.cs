@@ -30,6 +30,7 @@ public class PortfolioInfoMapping : IRegister
                 src.transactionInfo.MarketPrice,
                 src.transactionInfo.TransactionSource,
                 null,
+                null,
                 false
             ));
 
@@ -38,9 +39,9 @@ public class PortfolioInfoMapping : IRegister
             .MapWith(src => new TransactionInfo(
                 src.Id,
                 src.Type,
-                src.FiatAmount,
+                src.FiatAmountInUsd,
                 src.BtcAmount,
-                src.MarketPrice,
+                src.MarketPriceInUsd,
                 src.Timestamp,
                 src.TransactionSource
             ));

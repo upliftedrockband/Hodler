@@ -18,7 +18,7 @@ public record FiatAmount
 
     public static FiatAmount operator +(FiatAmount left, FiatAmount right)
     {
-        if (left.FiatCurrency != right.FiatCurrency)
+        if (left.FiatCurrency.Id != right.FiatCurrency.Id)
             throw new InvalidOperationException("Cannot add amounts in different currencies.");
 
         return new FiatAmount(left.Amount + right.Amount, left.FiatCurrency);
@@ -26,7 +26,7 @@ public record FiatAmount
 
     public static FiatAmount operator -(FiatAmount left, FiatAmount right)
     {
-        if (left.FiatCurrency != right.FiatCurrency)
+        if (left.FiatCurrency.Id != right.FiatCurrency.Id)
             throw new InvalidOperationException("Cannot subtract amounts in different currencies.");
 
         return new FiatAmount(left.Amount - right.Amount, left.FiatCurrency);
@@ -34,7 +34,7 @@ public record FiatAmount
 
     public static FiatAmount operator *(FiatAmount left, FiatAmount right)
     {
-        if (left.FiatCurrency != right.FiatCurrency)
+        if (left.FiatCurrency.Id != right.FiatCurrency.Id)
             throw new InvalidOperationException("Cannot multiply amounts in different currencies.");
 
         return new FiatAmount(left.Amount * right.Amount, left.FiatCurrency);
@@ -42,7 +42,7 @@ public record FiatAmount
 
     public static FiatAmount operator /(FiatAmount left, FiatAmount right)
     {
-        if (left.FiatCurrency != right.FiatCurrency)
+        if (left.FiatCurrency.Id != right.FiatCurrency.Id)
             throw new InvalidOperationException("Cannot multiply amounts in different currencies.");
 
         if (right == 0)
@@ -53,15 +53,6 @@ public record FiatAmount
 
 
     public override string ToString() => $"{Amount} {FiatCurrency.Symbol}";
-
-    public FiatAmount ConvertTo(FiatCurrency otherCurrency)
-    {
-        // todo: implement conversion logic
-        // var conversionRate = FiatCurrency.GetConversionRate(otherCurrency);
-        var conversionRate = 1;
-
-        return new FiatAmount(Amount * conversionRate, otherCurrency);
-    }
 
     public bool IsInCurrency(FiatCurrency fiatCurrency) => FiatCurrency.Id == fiatCurrency.Id;
 
