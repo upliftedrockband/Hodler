@@ -1,4 +1,5 @@
 using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Shared.Exceptions;
 using MediatR;
 
 namespace Hodler.Application.Shared.Commands;
@@ -52,5 +53,8 @@ public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITran
     /// Returns true when the exception is considered transient and the command should be retried.
     /// Override to add retry logic for specific exception types (e.g. serialization failures).
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex) => false;
+    protected virtual bool ShouldRetry(Exception ex)
+    {
+        return ex is not DomainException;
+    }
 }
