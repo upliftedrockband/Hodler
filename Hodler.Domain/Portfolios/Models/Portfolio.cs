@@ -60,6 +60,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(exchangeTransactions);
         ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
 
         if (exchangeTransactions.Count == 0)

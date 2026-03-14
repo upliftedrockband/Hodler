@@ -17,7 +17,7 @@ public class PortfolioSyncTransactionsTests
     private readonly UserId _userId = new(Guid.NewGuid());
 
     [Fact]
-    public async Task SyncTransactions_WithNewTransactions_AddsThemToPortfolio()
+    public async Task SyncTransactionsFromExchangeAsync_WithNewTransactions_AddsThemToPortfolio()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -34,7 +34,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithDuplicateTransactions_DoesNotAddThem()
+    public async Task SyncTransactionsFromExchangeAsync_WithDuplicateTransactions_DoesNotAddThem()
     {
         // Arrange
         var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
@@ -50,7 +50,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_IsIdempotent_CallingTwiceWithSameDataProducesSameResult()
+    public async Task SyncTransactionsFromExchangeAsync_IsIdempotent_CallingTwiceWithSameDataProducesSameResult()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -76,7 +76,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_IsIdempotent_CallingMultipleTimesDoesNotChangeState()
+    public async Task SyncTransactionsFromExchangeAsync_IsIdempotent_CallingMultipleTimesDoesNotChangeState()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -102,7 +102,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithEmptyList_ConnectsExchangeButAddsNoTransactions()
+    public async Task SyncTransactionsFromExchangeAsync_WithEmptyList_ConnectsExchangeButAddsNoTransactions()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -116,7 +116,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithEmptyList_IsIdempotent()
+    public async Task SyncTransactionsFromExchangeAsync_WithEmptyList_IsIdempotent()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -135,7 +135,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithPartiallyNewTransactions_AddsOnlyNewOnes()
+    public async Task SyncTransactionsFromExchangeAsync_WithPartiallyNewTransactions_AddsOnlyNewOnes()
     {
         // Arrange
         var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
@@ -158,7 +158,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithDifferentExchanges_ConnectsBothExchanges()
+    public async Task SyncTransactionsFromExchangeAsync_WithDifferentExchanges_ConnectsBothExchanges()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -178,7 +178,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WhenExchangeAlreadyConnected_DoesNotDuplicateConnection()
+    public async Task SyncTransactionsFromExchangeAsync_WhenExchangeAlreadyConnected_DoesNotDuplicateConnection()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -197,7 +197,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithMixedNewAndExistingTransactions_IsIdempotent()
+    public async Task SyncTransactionsFromExchangeAsync_WithMixedNewAndExistingTransactions_IsIdempotent()
     {
         // Arrange
         var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
@@ -228,7 +228,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithNullTransactions_ThrowsArgumentNullException()
+    public async Task SyncTransactionsFromExchangeAsync_WithNullTransactions_ThrowsArgumentNullException()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -239,7 +239,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_ReturnsCorrectChangedFlag_WhenNoNewTransactions()
+    public async Task SyncTransactionsFromExchangeAsync_ReturnsCorrectChangedFlag_WhenNoNewTransactions()
     {
         // Arrange
         var info = CreateTransactionInfo(1000m, 0.5m, _timestamp);
@@ -254,7 +254,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_ReturnsCorrectChangedFlag_WhenHasNewTransactions()
+    public async Task SyncTransactionsFromExchangeAsync_ReturnsCorrectChangedFlag_WhenHasNewTransactions()
     {
         // Arrange
         var portfolio = CreatePortfolio();
@@ -268,7 +268,7 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public async Task SyncTransactions_WithTransactionsInDifferentOrder_IsIdempotent()
+    public async Task SyncTransactionsFromExchangeAsync_WithTransactionsInDifferentOrder_IsIdempotent()
     {
         // Arrange
         var portfolio = CreatePortfolio();
