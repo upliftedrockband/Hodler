@@ -5,7 +5,7 @@ namespace Hodler.Application.Shared.Queries;
 
 /// <summary>
 /// Abstract base for query handlers that require retry logic on transient errors.
-/// Retries the query on transient failures with exponential back-off.
+/// Retries the query on transient failures with linear back-off.
 /// </summary>
 public abstract class RetryQueryHandlerBase<TRequest, TResponse>
     : IRequestHandler<TRequest, TResponse>
