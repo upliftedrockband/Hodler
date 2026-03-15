@@ -41,8 +41,5 @@ public abstract class QueryHandler<TRequest, TResponse>
     /// Returns true when the exception is considered transient and the query should be retried.
     /// Override to add retry logic for specific exception types.
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex)
-    {
-        return ex is not DomainException;
-    }
+    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException && ex is not OperationCanceledException;
 }

@@ -53,8 +53,5 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
     /// Returns true when the exception is considered transient and the command should be retried.
     /// Override to add retry logic for specific exception types (e.g. serialization failures).
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex)
-    {
-        return ex is not DomainException;
-    }
+    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException && ex is not OperationCanceledException;
 }
