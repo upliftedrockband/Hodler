@@ -13,7 +13,7 @@ public class BitcoinWalletConfiguration : IEntityTypeConfiguration<BitcoinWallet
         builder
             .Property(x => x.BitcoinWalletId)
             .ValueGeneratedNever()
-            .HasDefaultValueSql(SqlFunctions.NewId);
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder
             .HasIndex(x => x.Address)

@@ -26,7 +26,7 @@ internal sealed class OutboxDomainEventDispatcher : IDomainEventDispatcher
 
     public async Task PublishAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default)
     {
-        // 1. Persist to outbox for reliable async processing
+        // 1. Persist to outbox atomically within the active command transaction
         await PersistToOutboxAsync(domainEvent, cancellationToken);
 
         // 2. Dispatch to in-process handlers (best-effort, outbox is the safety net)
@@ -57,6 +57,10 @@ internal sealed class OutboxDomainEventDispatcher : IDomainEventDispatcher
         };
 
         await _outboxDbContext.OutboxMessages.AddAsync(outboxMessage, cancellationToken);
+
+        // SaveChangesAsync executes the INSERT within the currently active shared transaction
+        // (enlisted via UseTransactionAsync). The data is not visible until the command handler
+        // commits the transaction via ITransactionScope.CommitAsync.
         await _outboxDbContext.SaveChangesAsync(cancellationToken);
 
         _logger.LogDebug("Persisted outbox message {Id} of type {Type}", outboxMessage.Id, outboxMessage.EventType);

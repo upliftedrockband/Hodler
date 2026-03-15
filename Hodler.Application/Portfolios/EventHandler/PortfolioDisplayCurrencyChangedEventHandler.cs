@@ -101,14 +101,11 @@ public class PortfolioDisplayCurrencyChangedEventHandler : IDomainEventHandler<P
             });
         }
 
-        // Rebuild with updated transactions and persist
-        var updatedManualTransactions = new ManualTransactions(updatedTransactions);
-
         // Use reflection or a domain method to set the updated transactions
         // Since Portfolio exposes ManualTransactions as settable internally, we reconstruct
         var updatedPortfolio = new Portfolio(
             portfolio.Id,
-            updatedManualTransactions,
+            new ManualTransactions(updatedTransactions),
             portfolio.UserId,
             portfolio.DisplayCurrency,
             portfolio.BitcoinWallets,

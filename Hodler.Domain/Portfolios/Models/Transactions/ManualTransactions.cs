@@ -23,8 +23,11 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         - SellTransactions.Sum(x => x.BtcAmount);
 
     public FiatAmount NetInvestedFiatAmountInDisplayCurrency =>
-        BuyTransactions.Sum(x => x.FiatAmountInDisplayCurrency!)
-        - SellTransactions.Sum(x => x.FiatAmountInDisplayCurrency!);
+        new(
+            BuyTransactions.Sum(x => x.FiatAmountInDisplayCurrency?.Amount ?? 0)
+            - SellTransactions.Sum(x => x.FiatAmountInDisplayCurrency?.Amount ?? 0),
+            NonRemovedTransactions.FirstOrDefault()?.FiatAmountInDisplayCurrency?.FiatCurrency ?? FiatCurrency.UsDollar
+        );
 
     public SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions)
     {

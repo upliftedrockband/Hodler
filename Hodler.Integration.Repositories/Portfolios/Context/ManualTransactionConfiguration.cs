@@ -13,7 +13,7 @@ public class ManualTransactionConfiguration : IEntityTypeConfiguration<ManualTra
         builder
             .Property(x => x.TransactionId)
             .ValueGeneratedNever()
-            .HasDefaultValueSql(SqlFunctions.NewId);
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder
             .Property(x => x.IsRemoved)

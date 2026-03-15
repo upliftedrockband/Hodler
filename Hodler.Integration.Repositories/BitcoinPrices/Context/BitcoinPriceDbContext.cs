@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Hodler.Integration.Repositories.BitcoinPrices.Context;
 
-public class BitcoinPriceDbContext(DbContextOptions options) : DbContext(options)
+public class BitcoinPriceDbContext(DbContextOptions<BitcoinPriceDbContext> options) : DbContext(options)
 {
     public DbSet<BitcoinPrice> BitcoinPrices => Set<BitcoinPrice>();
 

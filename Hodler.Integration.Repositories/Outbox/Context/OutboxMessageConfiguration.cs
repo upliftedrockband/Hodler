@@ -13,7 +13,7 @@ public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage
         builder
             .Property(x => x.Id)
             .ValueGeneratedNever()
-            .HasDefaultValueSql(SqlFunctions.NewId);
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder
             .Property(x => x.EventType)

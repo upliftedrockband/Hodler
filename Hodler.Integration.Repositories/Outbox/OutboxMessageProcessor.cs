@@ -3,6 +3,7 @@ using Hodler.Domain.Shared.Events;
 using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Outbox.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -52,6 +53,17 @@ public class OutboxMessageProcessor : BackgroundService
 
         // Use a transaction with row-level locking to prevent double-processing across instances
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        // Enlist all other DbContexts (Portfolio, BitcoinPrice, User, etc.) in the same
+        // transaction. All contexts share the same NpgsqlConnection, and event handlers
+        // resolved from this scope may use any of them. Without enlisting, SaveChangesAsync
+        // on an un-enlisted context would try to begin a nested transaction and fail.
+        var dbTransaction = transaction.GetDbTransaction();
+        foreach (var ctx in scope.ServiceProvider.GetServices<DbContext>())
+        {
+            if (!ReferenceEquals(ctx, dbContext))
+                await ctx.Database.UseTransactionAsync(dbTransaction, cancellationToken);
+        }
 
         try
         {
@@ -150,6 +162,9 @@ public class OutboxMessageProcessor : BackgroundService
         {
             message.RetryCount++;
             message.Error = ex.Message;
+
+            if (message.RetryCount >= MaxRetryCount)
+                message.ProcessedOn = DateTimeOffset.UtcNow;
 
             _logger.LogError(ex,
                 "Failed to process outbox message {Id} (retry {RetryCount}/{MaxRetry})",

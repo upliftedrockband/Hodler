@@ -12,7 +12,7 @@ internal class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
         builder
             .Property(x => x.PortfolioId)
             .ValueGeneratedNever()
-            .HasDefaultValueSql(SqlFunctions.NewId);
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder
             .HasMany(x => x.ManualTransactions)

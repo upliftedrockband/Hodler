@@ -1,5 +1,6 @@
 ﻿#nullable disable
 
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Hodler.Integration.Repositories.Migrations.Outbox
