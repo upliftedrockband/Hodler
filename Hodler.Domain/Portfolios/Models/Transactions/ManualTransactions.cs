@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Shared.Models;
 
@@ -21,46 +22,53 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         BuyTransactions.Sum(x => x.BtcAmount)
         - SellTransactions.Sum(x => x.BtcAmount);
 
+    public FiatAmount NetInvestedFiatAmountInDisplayCurrency =>
+        new(
+            BuyTransactions.Sum(x => x.FiatAmountInDisplayCurrency?.Amount ?? 0)
+            - SellTransactions.Sum(x => x.FiatAmountInDisplayCurrency?.Amount ?? 0),
+            NonRemovedTransactions.FirstOrDefault()?.FiatAmountInDisplayCurrency?.FiatCurrency ?? FiatCurrency.UsDollar
+        );
+
     public SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions)
     {
-        var changed = false;
         newTransactions = newTransactions
-            .OrderBy(x => x.Timestamp)
             .Where(transaction => !AlreadyExists(transaction))
             .ToList();
 
-        var currentTransactions = Items
-            .OrderBy(x => x.Timestamp)
-            .ToList();
-
-        foreach (var transaction in newTransactions)
+        if (newTransactions.Count == 0)
         {
-            currentTransactions.Add(transaction);
-            changed = true;
+            return new SyncResult<IManualTransactions>(false, this);
         }
 
-        return new SyncResult<IManualTransactions>(changed, changed ? new ManualTransactions(currentTransactions) : this);
+        var currentTransactions = Items
+            .AppendMany(newTransactions)
+            .ToList();
+
+        return new SyncResult<IManualTransactions>(true, new ManualTransactions(currentTransactions));
     }
 
     public IManualTransactions Remove(TransactionId transactionId)
     {
-        var updatedTransactions = Items.Select(x =>
-            x.Id == transactionId ? x with { IsRemoved = true } : x
-        );
+        var updatedTransactions = Items
+            .Select(x => x.Id == transactionId ? x with { IsRemoved = true } : x);
+
         return new ManualTransactions(updatedTransactions);
     }
 
     public IManualTransactions Remove(IEnumerable<TransactionId> transactionIds)
     {
         var idsToRemove = transactionIds.ToHashSet();
-        var updatedTransactions = Items.Select(x =>
-            idsToRemove.Contains(x.Id) ? x with { IsRemoved = true } : x
-        );
+
+        var updatedTransactions = Items
+            .Select(x => idsToRemove.Contains(x.Id) ? x with { IsRemoved = true } : x);
+
         return new ManualTransactions(updatedTransactions);
     }
 
     public async Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
+        FiatCurrency displayCurrency,
+        int taxExemptionMinimumHoldingPeriod,
         CancellationToken cancellationToken
     )
     {
@@ -69,57 +77,53 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         var activeTransactions = NonRemovedTransactions.ToList();
 
         if (activeTransactions.Count == 0)
-            return PortfolioSummaryInfo.Empty;
+            return PortfolioSummaryInfo.CreateEmpty(displayCurrency);
 
-        var currentBtcPriceInUsd = await currentBitcoinPriceProvider
-            .GetCurrentBitcoinPriceInAmericanDollarsAsync(cancellationToken);
+        var currentBtcPriceInDisplayCurrency = await currentBitcoinPriceProvider
+            .GetCurrentBitcoinPriceAsync(displayCurrency, cancellationToken);
 
-        var transactions = activeTransactions
-            .Select(x => x.IsInCurrency(FiatCurrency.UsDollar)
-                ? x
-                : x with { FiatAmount = x.FiatAmount.ConvertTo(FiatCurrency.UsDollar) }
-            )
-            .ToList();
+        var netInvestedFiat = NetInvestedFiatAmountInDisplayCurrency;
+        var netBitcoinAmount = NetBitcoinAmount;
 
-        var netInvestedFiat = BuyTransactions.Sum(x => x.FiatAmount.Amount)
-                              - SellTransactions.Sum(x => x.FiatAmount.Amount);
-
-        var currentValue = NetBitcoinAmount * currentBtcPriceInUsd.Amount;
-        var totalProfitFiat = currentValue - netInvestedFiat;
-        var totalProfitPercentage = netInvestedFiat > 0
-            ? Convert.ToDouble(totalProfitFiat / netInvestedFiat * 100)
+        var currentValue = netBitcoinAmount.Amount * currentBtcPriceInDisplayCurrency;
+        var netProfitLossFiat = currentValue - netInvestedFiat;
+        var totalProfitLossPercentage = netInvestedFiat != 0
+            ? Convert.ToDouble(netProfitLossFiat.Amount / netInvestedFiat.Amount * 100)
             : 0.0;
 
-        // todo: either all in usd or convert to user currency
-        var avgBtcPrice = transactions.Average(x => x.MarketPrice);
+        var avgBtcPriceInUsd = new FiatAmount(activeTransactions.Average(x => x.MarketPriceInUsd), FiatCurrency.UsDollar);
 
-        // todo: this is only true for germany, fix this for other countries
-        var taxFreeTotalBtcInvestment = transactions
-            .Where(t => t.Timestamp <= DateTimeOffset.UtcNow.AddYears(-1))
-            .Sum(t => t.BtcAmount);
+        var taxFreeTransactions = activeTransactions
+            .Where(t => t.Timestamp <= DateTimeOffset.UtcNow.AddYears(-taxExemptionMinimumHoldingPeriod))
+            .ToHashSet();
 
-        var taxFreeProfit = taxFreeTotalBtcInvestment * currentBtcPriceInUsd.Amount;
+        var taxFreeTotalBtcInvestment = taxFreeTransactions.Sum(t => t.BtcAmount);
 
-        // todo: replace with user currency
-        var fiatCurrency = transactions.First().FiatAmount.FiatCurrency;
+        var taxFreeFiatAmount = taxFreeTotalBtcInvestment * currentBtcPriceInDisplayCurrency;
+
+        var fiatInvestedInMinimumHoldingPeriod = taxFreeTransactions.Sum(t => t.FiatAmountInDisplayCurrency!.Amount);
+
+        var taxFreeFiatReturnOnInvestmentPercentage = fiatInvestedInMinimumHoldingPeriod != 0
+            ? Convert.ToDouble(taxFreeFiatAmount.Amount / fiatInvestedInMinimumHoldingPeriod * 100)
+            : 0.0;
 
         return new PortfolioSummaryInfo(
-            new FiatAmount(netInvestedFiat, fiatCurrency),
-            NetBitcoinAmount,
-            currentBtcPriceInUsd,
-            new FiatAmount(currentValue, fiatCurrency),
-            new FiatAmount(totalProfitFiat, fiatCurrency),
-            totalProfitPercentage,
-            new FiatAmount(avgBtcPrice, fiatCurrency),
-            new FiatAmount(taxFreeProfit, fiatCurrency),
-            Convert.ToDouble(taxFreeTotalBtcInvestment)
+            netInvestedFiat,
+            netBitcoinAmount,
+            currentBtcPriceInDisplayCurrency,
+            currentValue,
+            netProfitLossFiat,
+            totalProfitLossPercentage,
+            avgBtcPriceInUsd,
+            taxFreeFiatAmount,
+            taxFreeFiatReturnOnInvestmentPercentage
         );
     }
 
     public bool AlreadyExists(Transaction newTransaction) =>
         Items.Any(x =>
             x.Timestamp == newTransaction.Timestamp
-            && x.FiatAmount.Equals(newTransaction.FiatAmount)
+            && x.FiatAmountInUsd.Equals(newTransaction.FiatAmountInUsd)
             && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
             && x.Type == newTransaction.Type
             && x.TransactionSource.Equals(newTransaction.TransactionSource)
@@ -131,22 +135,39 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
         EnsureNoDuplicates(items);
         EnsureAllHaveSamePortfolioId(items);
+        EnsureAllTransactionsAreNormalizedInUsDollar(items);
 
         return items
             .OrderByDescending(x => x.Timestamp)
             .ToList();
     }
 
+    private static void EnsureAllTransactionsAreNormalizedInUsDollar(List<Transaction> transactions)
+    {
+        foreach (var transaction in transactions)
+        {
+            if (transaction.FiatAmountInUsd == FiatAmount.ZeroUsDollars || !transaction.FiatAmountInUsd.IsInCurrency(FiatCurrency.UsDollar))
+            {
+                throw new ArgumentException(
+                    $"All transactions must have FiatAmountInUsd in USD. Transaction {transaction.Id} has {transaction.FiatAmountInUsd.FiatCurrency}"
+                );
+            }
+        }
+    }
+
     private static void EnsureAllHaveSamePortfolioId(List<Transaction> transactions)
     {
-
         if (transactions.Count == 0)
+        {
             return;
+        }
 
         var portfolioId = transactions.First().PortfolioId;
 
         if (transactions.Any(transaction => transaction.PortfolioId != portfolioId))
+        {
             throw new ArgumentException("All transactions must have the same PortfolioId");
+        }
     }
 
 

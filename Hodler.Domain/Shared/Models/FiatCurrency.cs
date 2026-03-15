@@ -59,4 +59,6 @@ public class FiatCurrency : TypeSafeEnum<FiatCurrency>
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
         };
     }
+
+    public bool IsUsDollar() => Id == UsDollar.Id;
 }

@@ -206,18 +206,18 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<decimal?>("Fee")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal>("FiatAmount")
+                    b.Property<decimal?>("FiatAmountInDisplayCurrency")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("FiatCurrency")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("FiatAmountInUsd")
+                        .HasColumnType("numeric");
 
                     b.Property<bool>("IsRemoved")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
-                    b.Property<decimal>("MarketPrice")
+                    b.Property<decimal>("MarketPriceInUsd")
                         .HasColumnType("numeric");
 
                     b.Property<Guid>("PortfolioId")
@@ -248,7 +248,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
                     b.HasIndex("PortfolioId");
 
-                    b.HasIndex("Timestamp", "PortfolioId", "Type", "FiatAmount", "BtcAmount");
+                    b.HasIndex("Timestamp", "PortfolioId", "Type", "FiatAmountInUsd", "BtcAmount");
 
                     b.ToTable("Transactions");
                 });

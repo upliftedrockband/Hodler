@@ -29,7 +29,7 @@ builder.Services
 
 // Hodler Service Infrastructure
 builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
-builder.AddAuthentication(builder.Configuration);
+builder.AddAuthentication();
 builder.AddRepositories();
 builder.AddSwagger();
 

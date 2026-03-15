@@ -13,7 +13,7 @@ public class ManualTransactionConfiguration : IEntityTypeConfiguration<ManualTra
         builder
             .Property(x => x.TransactionId)
             .ValueGeneratedNever()
-            .HasDefaultValueSql(SqlFunctions.NewId);
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder
             .Property(x => x.IsRemoved)
@@ -24,7 +24,7 @@ public class ManualTransactionConfiguration : IEntityTypeConfiguration<ManualTra
                 nameof(ManualTransaction.Timestamp),
                 nameof(ManualTransaction.PortfolioId),
                 nameof(ManualTransaction.Type),
-                nameof(ManualTransaction.FiatAmount),
+                nameof(ManualTransaction.FiatAmountInUsd),
                 nameof(ManualTransaction.BtcAmount)
             );
 

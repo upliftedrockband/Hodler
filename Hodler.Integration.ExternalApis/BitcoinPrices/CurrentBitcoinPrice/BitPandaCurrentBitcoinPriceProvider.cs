@@ -24,4 +24,11 @@ public class BitPandaCurrentBitcoinPriceProvider : ICurrentBitcoinPriceProvider
     {
         return await _bitPandaTickerApiClient.GetBitcoinPriceCatalogAsync(cancellationToken);
     }
+
+    public async Task<FiatAmount> GetCurrentBitcoinPriceAsync(FiatCurrency displayCurrency, CancellationToken cancellationToken)
+    {
+        var priceCatalog = await GetBitcoinPriceCatalogAsync(cancellationToken);
+
+        return priceCatalog.GetPrice(displayCurrency);
+    }
 }

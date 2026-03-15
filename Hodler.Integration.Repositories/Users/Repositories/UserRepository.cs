@@ -10,30 +10,21 @@ using User = Hodler.Integration.Repositories.Users.Entities.User;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
 
-internal class UserRepository : IUserRepository
+internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
 {
     private readonly UserDbContext _dbContext;
-    private readonly IDomainEventDispatcher _domainEventDispatcher;
     private readonly ILogger<UserRepository> _logger;
 
     public UserRepository(
         UserDbContext dbContext,
-        ILogger<UserRepository> logger,
-        IDomainEventDispatcher domainEventDispatcher
-    )
+        IDomainEventDispatcher domainEventDispatcher,
+        ILogger<UserRepository> logger
+    ) : base(domainEventDispatcher)
     {
         _dbContext = dbContext;
         _logger = logger;
-        _domainEventDispatcher = domainEventDispatcher;
     }
 
-    public async Task StoreAsync(IUser aggregateRoot, CancellationToken cancellationToken)
-    {
-        aggregateRoot.OnBeforeStore();
-        await SaveChangesAsync(aggregateRoot, cancellationToken);
-        await _domainEventDispatcher.PublishEventsOfAsync(aggregateRoot.DomainEventQueue, cancellationToken);
-        aggregateRoot.OnAfterStore();
-    }
 
     public async Task<IUser?> FindByAsync(
         UserId userId,
@@ -49,7 +40,7 @@ internal class UserRepository : IUserRepository
         return entity?.Adapt<User, IUser>();
     }
 
-    private async Task SaveChangesAsync(IUser aggregateRoot, CancellationToken cancellationToken)
+    protected override async Task SaveChangesAsync(IUser aggregateRoot, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(aggregateRoot);
 
@@ -83,7 +74,7 @@ internal class UserRepository : IUserRepository
             await ChangeUserSettings(aggregateRoot, newEntity, cancellationToken);
             await ChangeUserApiKeys(aggregateRoot, newEntity, cancellationToken);
 
-            var rows = await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {

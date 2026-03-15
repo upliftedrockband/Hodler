@@ -356,11 +356,12 @@ public class ManualTransactionsTests
             PortfolioId: _portfolioId,
             Id: new TransactionId(Guid.NewGuid()),
             Type: type,
-            FiatAmount: new FiatAmount(fiatAmount, currency),
+            FiatAmountInUsd: new FiatAmount(fiatAmount, currency),
             BtcAmount: new BitcoinAmount(btcAmount),
             Timestamp: timestamp,
-            MarketPrice: new FiatAmount(marketPrice, currency),
+            MarketPriceInUsd: new FiatAmount(marketPrice, currency),
             TransactionSource: transactionSource ?? TransactionSource.Unknown,
+            FiatAmountInDisplayCurrency: new FiatAmount(fiatAmount, currency),
             TransactionFee: transactionFee
         );
     }

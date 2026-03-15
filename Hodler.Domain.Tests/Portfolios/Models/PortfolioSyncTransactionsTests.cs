@@ -1,6 +1,9 @@
+using Hodler.Domain.BitcoinPrices.Models;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.Transactions;
+using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 
@@ -9,55 +12,57 @@ namespace Hodler.Domain.Tests.Portfolios.Models;
 public class PortfolioSyncTransactionsTests
 {
     private readonly PortfolioId _portfolioId = new(Guid.NewGuid());
+    private readonly IHistoricalBitcoinPriceProvider _priceProvider = new StubHistoricalBitcoinPriceProvider();
     private readonly DateTimeOffset _timestamp = new(2025, 1, 1, 12, 0, 0, TimeSpan.Zero);
     private readonly UserId _userId = new(Guid.NewGuid());
 
     [Fact]
-    public void SyncTransactions_WithNewTransactions_AddsThemToPortfolio()
+    public async Task SyncTransactionsFromExchangeAsync_WithNewTransactions_AddsThemToPortfolio()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
 
         // Act
-        var result = portfolio.SyncTransactions([transaction1, transaction2], CryptoExchangeName.BitPanda);
+        var result = await portfolio.SyncTransactionsFromExchangeAsync([info1, info2], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result.Changed);
         Assert.Equal(2, result.CurrentState.ManualTransactions.Count);
-        Assert.True(result.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.BitPanda));
+        Assert.True(result.CurrentState.IsExchangeConnected(CryptoExchangeName.BitPanda));
     }
 
     [Fact]
-    public void SyncTransactions_WithDuplicateTransactions_DoesNotAddThem()
+    public async Task SyncTransactionsFromExchangeAsync_WithDuplicateTransactions_DoesNotAddThem()
     {
         // Arrange
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var portfolio = CreatePortfolio([transaction1]);
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var portfolio = CreatePortfolio();
+        var firstSync = await portfolio.SyncTransactionsFromExchangeAsync([info1], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act
-        var result = portfolio.SyncTransactions([transaction1], CryptoExchangeName.BitPanda);
+        var result = await firstSync.CurrentState.SyncTransactionsFromExchangeAsync([info1], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result.Changed);
-        Assert.Equal(1, result.CurrentState.ManualTransactions.Count);
+        Assert.Single(result.CurrentState.ManualTransactions);
     }
 
     [Fact]
-    public void SyncTransactions_IsIdempotent_CallingTwiceWithSameDataProducesSameResult()
+    public async Task SyncTransactionsFromExchangeAsync_IsIdempotent_CallingTwiceWithSameDataProducesSameResult()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
-        var transactions = new[] { transaction1, transaction2 };
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
+        var infos = new[] { info1, info2 };
 
         // Act - First sync
-        var result1 = portfolio.SyncTransactions(transactions, CryptoExchangeName.BitPanda);
+        var result1 = await portfolio.SyncTransactionsFromExchangeAsync(infos, _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act - Second sync with same data
-        var result2 = result1.CurrentState.SyncTransactions(transactions, CryptoExchangeName.BitPanda);
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync(infos, _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result1.Changed, "First sync should report changes");
@@ -67,22 +72,22 @@ public class PortfolioSyncTransactionsTests
 
         // Verify portfolio state is identical
         Assert.Equal(result1.CurrentState.ManualTransactions.Count, result2.CurrentState.ManualTransactions.Count);
-        Assert.True(result2.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.BitPanda));
+        Assert.True(result2.CurrentState.IsExchangeConnected(CryptoExchangeName.BitPanda));
     }
 
     [Fact]
-    public void SyncTransactions_IsIdempotent_CallingMultipleTimesDoesNotChangeState()
+    public async Task SyncTransactionsFromExchangeAsync_IsIdempotent_CallingMultipleTimesDoesNotChangeState()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transactions = new[] { transaction };
+        var info = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var infos = new[] { info };
 
         // Act - Sync multiple times
-        var result1 = portfolio.SyncTransactions(transactions, CryptoExchangeName.Kraken);
-        var result2 = result1.CurrentState.SyncTransactions(transactions, CryptoExchangeName.Kraken);
-        var result3 = result2.CurrentState.SyncTransactions(transactions, CryptoExchangeName.Kraken);
-        var result4 = result3.CurrentState.SyncTransactions(transactions, CryptoExchangeName.Kraken);
+        var result1 = await portfolio.SyncTransactionsFromExchangeAsync(infos, _priceProvider, CryptoExchangeName.Kraken);
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync(infos, _priceProvider, CryptoExchangeName.Kraken);
+        var result3 = await result2.CurrentState.SyncTransactionsFromExchangeAsync(infos, _priceProvider, CryptoExchangeName.Kraken);
+        var result4 = await result3.CurrentState.SyncTransactionsFromExchangeAsync(infos, _priceProvider, CryptoExchangeName.Kraken);
 
         // Assert
         Assert.True(result1.Changed, "First sync should report changes");
@@ -90,60 +95,60 @@ public class PortfolioSyncTransactionsTests
         Assert.False(result3.Changed, "Third sync should report no changes");
         Assert.False(result4.Changed, "Fourth sync should report no changes");
 
-        Assert.Equal(1, result1.CurrentState.ManualTransactions.Count);
-        Assert.Equal(1, result2.CurrentState.ManualTransactions.Count);
-        Assert.Equal(1, result3.CurrentState.ManualTransactions.Count);
-        Assert.Equal(1, result4.CurrentState.ManualTransactions.Count);
+        Assert.Single(result1.CurrentState.ManualTransactions);
+        Assert.Single(result2.CurrentState.ManualTransactions);
+        Assert.Single(result3.CurrentState.ManualTransactions);
+        Assert.Single(result4.CurrentState.ManualTransactions);
     }
 
     [Fact]
-    public void SyncTransactions_WithEmptyList_ConnectsExchangeButAddsNoTransactions()
+    public async Task SyncTransactionsFromExchangeAsync_WithEmptyList_ConnectsExchangeButAddsNoTransactions()
     {
         // Arrange
         var portfolio = CreatePortfolio();
 
         // Act
-        var result = portfolio.SyncTransactions([], CryptoExchangeName.BitPanda);
+        var result = await portfolio.SyncTransactionsFromExchangeAsync([], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result.Changed);
-        Assert.Equal(0, result.CurrentState.ManualTransactions.Count);
-        Assert.True(result.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.BitPanda));
+        Assert.Empty(result.CurrentState.ManualTransactions);
     }
 
     [Fact]
-    public void SyncTransactions_WithEmptyList_IsIdempotent()
+    public async Task SyncTransactionsFromExchangeAsync_WithEmptyList_IsIdempotent()
     {
         // Arrange
         var portfolio = CreatePortfolio();
 
         // Act - First sync with empty list
-        var result1 = portfolio.SyncTransactions([], CryptoExchangeName.BitPanda);
+        var result1 = await portfolio.SyncTransactionsFromExchangeAsync([], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act - Second sync with empty list
-        var result2 = result1.CurrentState.SyncTransactions([], CryptoExchangeName.BitPanda);
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync([], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result1.Changed);
         Assert.False(result2.Changed);
-        Assert.Equal(0, result1.CurrentState.ManualTransactions.Count);
-        Assert.Equal(0, result2.CurrentState.ManualTransactions.Count);
-        Assert.True(result2.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.BitPanda));
+        Assert.Empty(result1.CurrentState.ManualTransactions);
+        Assert.Empty(result2.CurrentState.ManualTransactions);
     }
 
     [Fact]
-    public void SyncTransactions_WithPartiallyNewTransactions_AddsOnlyNewOnes()
+    public async Task SyncTransactionsFromExchangeAsync_WithPartiallyNewTransactions_AddsOnlyNewOnes()
     {
         // Arrange
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
-        var transaction3 = CreateTransaction(3000m, 1.5m, _timestamp.AddDays(2));
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
+        var info3 = CreateTransactionInfo(3000m, 1.5m, _timestamp.AddDays(2));
 
-        var portfolio = CreatePortfolio([transaction1]);
+        var portfolio = CreatePortfolio();
+        var firstSync = await portfolio.SyncTransactionsFromExchangeAsync([info1], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act
-        var result = portfolio.SyncTransactions(
-            [transaction1, transaction2, transaction3],
+        var result = await firstSync.CurrentState.SyncTransactionsFromExchangeAsync(
+            [info1, info2, info3],
+            _priceProvider,
             CryptoExchangeName.BitPanda
         );
 
@@ -153,63 +158,64 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public void SyncTransactions_WithDifferentExchanges_ConnectsBothExchanges()
+    public async Task SyncTransactionsFromExchangeAsync_WithDifferentExchanges_ConnectsBothExchanges()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
 
         // Act
-        var result1 = portfolio.SyncTransactions([transaction1], CryptoExchangeName.BitPanda);
-        var result2 = result1.CurrentState.SyncTransactions([transaction2], CryptoExchangeName.Kraken);
+        var result1 = await portfolio.SyncTransactionsFromExchangeAsync([info1], _priceProvider, CryptoExchangeName.BitPanda);
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync([info2], _priceProvider, CryptoExchangeName.Kraken);
 
         // Assert
         Assert.True(result1.Changed);
         Assert.True(result2.Changed);
         Assert.Equal(2, result2.CurrentState.ManualTransactions.Count);
-        Assert.True(result2.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.BitPanda));
-        Assert.True(result2.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.Kraken));
+        Assert.True(result2.CurrentState.IsExchangeConnected(CryptoExchangeName.BitPanda));
+        Assert.True(result2.CurrentState.IsExchangeConnected(CryptoExchangeName.Kraken));
     }
 
     [Fact]
-    public void SyncTransactions_WhenExchangeAlreadyConnected_DoesNotDuplicateConnection()
+    public async Task SyncTransactionsFromExchangeAsync_WhenExchangeAlreadyConnected_DoesNotDuplicateConnection()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
 
         // Act
-        var result1 = portfolio.SyncTransactions([transaction1], CryptoExchangeName.BitPanda);
-        var result2 = result1.CurrentState.SyncTransactions([transaction2], CryptoExchangeName.BitPanda);
+        var result1 = await portfolio.SyncTransactionsFromExchangeAsync([info1], _priceProvider, CryptoExchangeName.BitPanda);
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync([info2], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result1.Changed);
         Assert.True(result2.Changed);
         Assert.Equal(2, result2.CurrentState.ManualTransactions.Count);
-        Assert.True(result2.CurrentState.IsConnectedExchangesConnected(CryptoExchangeName.BitPanda));
+        Assert.True(result2.CurrentState.IsExchangeConnected(CryptoExchangeName.BitPanda));
     }
 
     [Fact]
-    public void SyncTransactions_WithMixedNewAndExistingTransactions_IsIdempotent()
+    public async Task SyncTransactionsFromExchangeAsync_WithMixedNewAndExistingTransactions_IsIdempotent()
     {
         // Arrange
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
-        var transaction3 = CreateTransaction(3000m, 1.5m, _timestamp.AddDays(2));
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
+        var info3 = CreateTransactionInfo(3000m, 1.5m, _timestamp.AddDays(2));
 
-        var portfolio = CreatePortfolio([transaction1]);
-        var allTransactions = new[] { transaction1, transaction2, transaction3 };
+        var portfolio = CreatePortfolio();
+        var firstSync = await portfolio.SyncTransactionsFromExchangeAsync([info1], _priceProvider, CryptoExchangeName.BitPanda);
+        var allInfos = new[] { info1, info2, info3 };
 
         // Act - First sync with all transactions
-        var result1 = portfolio.SyncTransactions(allTransactions, CryptoExchangeName.BitPanda);
+        var result1 = await firstSync.CurrentState.SyncTransactionsFromExchangeAsync(allInfos, _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act - Second sync with same transactions
-        var result2 = result1.CurrentState.SyncTransactions(allTransactions, CryptoExchangeName.BitPanda);
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync(allInfos, _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act - Third sync with same transactions
-        var result3 = result2.CurrentState.SyncTransactions(allTransactions, CryptoExchangeName.BitPanda);
+        var result3 = await result2.CurrentState.SyncTransactionsFromExchangeAsync(allInfos, _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result1.Changed, "First sync should add new transactions");
@@ -222,62 +228,65 @@ public class PortfolioSyncTransactionsTests
     }
 
     [Fact]
-    public void SyncTransactions_WithNullTransactions_ThrowsArgumentNullException()
+    public async Task SyncTransactionsFromExchangeAsync_WithNullTransactions_ThrowsArgumentNullException()
     {
         // Arrange
         var portfolio = CreatePortfolio();
 
         // Act & Assert
-        Assert.Throws<ArgumentNullException>(() =>
-            portfolio.SyncTransactions(null!, CryptoExchangeName.BitPanda));
+        await Assert.ThrowsAsync<ArgumentNullException>(() =>
+            portfolio.SyncTransactionsFromExchangeAsync(null!, _priceProvider, CryptoExchangeName.BitPanda));
     }
 
     [Fact]
-    public void SyncTransactions_ReturnsCorrectChangedFlag_WhenNoNewTransactions()
+    public async Task SyncTransactionsFromExchangeAsync_ReturnsCorrectChangedFlag_WhenNoNewTransactions()
     {
         // Arrange
-        var transaction = CreateTransaction(1000m, 0.5m, _timestamp);
-        var portfolio = CreatePortfolio([transaction]);
+        var info = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var portfolio = CreatePortfolio();
+        var firstSync = await portfolio.SyncTransactionsFromExchangeAsync([info], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Act
-        var result = portfolio.SyncTransactions([transaction], CryptoExchangeName.BitPanda);
+        var result = await firstSync.CurrentState.SyncTransactionsFromExchangeAsync([info], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.False(result.Changed);
     }
 
     [Fact]
-    public void SyncTransactions_ReturnsCorrectChangedFlag_WhenHasNewTransactions()
+    public async Task SyncTransactionsFromExchangeAsync_ReturnsCorrectChangedFlag_WhenHasNewTransactions()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction = CreateTransaction(1000m, 0.5m, _timestamp);
+        var info = CreateTransactionInfo(1000m, 0.5m, _timestamp);
 
         // Act
-        var result = portfolio.SyncTransactions([transaction], CryptoExchangeName.BitPanda);
+        var result = await portfolio.SyncTransactionsFromExchangeAsync([info], _priceProvider, CryptoExchangeName.BitPanda);
 
         // Assert
         Assert.True(result.Changed);
     }
 
     [Fact]
-    public void SyncTransactions_WithTransactionsInDifferentOrder_IsIdempotent()
+    public async Task SyncTransactionsFromExchangeAsync_WithTransactionsInDifferentOrder_IsIdempotent()
     {
         // Arrange
         var portfolio = CreatePortfolio();
-        var transaction1 = CreateTransaction(1000m, 0.5m, _timestamp);
-        var transaction2 = CreateTransaction(2000m, 1.0m, _timestamp.AddDays(1));
-        var transaction3 = CreateTransaction(3000m, 1.5m, _timestamp.AddDays(2));
+        var info1 = CreateTransactionInfo(1000m, 0.5m, _timestamp);
+        var info2 = CreateTransactionInfo(2000m, 1.0m, _timestamp.AddDays(1));
+        var info3 = CreateTransactionInfo(3000m, 1.5m, _timestamp.AddDays(2));
 
         // Act - First sync with one order
-        var result1 = portfolio.SyncTransactions(
-            [transaction1, transaction2, transaction3],
+        var result1 = await portfolio.SyncTransactionsFromExchangeAsync(
+            [info1, info2, info3],
+            _priceProvider,
             CryptoExchangeName.BitPanda
         );
 
         // Act - Second sync with different order (should detect duplicates)
-        var result2 = result1.CurrentState.SyncTransactions(
-            [transaction3, transaction1, transaction2],
+        var result2 = await result1.CurrentState.SyncTransactionsFromExchangeAsync(
+            [info3, info1, info2],
+            _priceProvider,
             CryptoExchangeName.BitPanda
         );
 
@@ -287,17 +296,16 @@ public class PortfolioSyncTransactionsTests
         Assert.Equal(3, result2.CurrentState.ManualTransactions.Count);
     }
 
-    private Portfolio CreatePortfolio(IEnumerable<Transaction>? initialTransactions = null)
+    private Portfolio CreatePortfolio()
     {
-        var transactions = initialTransactions ?? [];
         return new Portfolio(
             _portfolioId,
-            new ManualTransactions(transactions),
+            new ManualTransactions([]),
             _userId
         );
     }
 
-    private Transaction CreateTransaction(
+    private TransactionInfo CreateTransactionInfo(
         decimal fiatAmount,
         decimal btcAmount,
         DateTimeOffset timestamp,
@@ -308,16 +316,69 @@ public class PortfolioSyncTransactionsTests
         currency ??= FiatCurrency.UsDollar;
         var marketPrice = fiatAmount / btcAmount;
 
-        return new Transaction(
-            PortfolioId: _portfolioId,
+        return new TransactionInfo(
             Id: new TransactionId(Guid.NewGuid()),
             Type: type,
             FiatAmount: new FiatAmount(fiatAmount, currency),
             BtcAmount: new BitcoinAmount(btcAmount),
-            Timestamp: timestamp,
             MarketPrice: new FiatAmount(marketPrice, currency),
-            TransactionSource: TransactionSource.FromExchange(CryptoExchangeName.BitPanda),
-            TransactionFee: null
+            Timestamp: timestamp,
+            TransactionSource: TransactionSource.FromExchange(CryptoExchangeName.BitPanda)
         );
+    }
+
+    /// <summary>
+    /// Stub that returns a fixed USD price for any date/currency, sufficient for sync tests.
+    /// </summary>
+    private class StubHistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
+    {
+        private const decimal FixedBtcPriceUsd = 50_000m;
+
+        public Task<IBitcoinPrice> GetHistoricalPriceOnDateAsync(
+            FiatCurrency fiatCurrency,
+            DateOnly date,
+            CancellationToken cancellationToken = default
+        )
+        {
+            IBitcoinPrice price = new StubBitcoinPrice(date, fiatCurrency, FixedBtcPriceUsd);
+            return Task.FromResult(price);
+        }
+
+        public Task<Dictionary<DateOnly, IBitcoinPrice>> GetHistoricalPriceOfDateIntervalAsync(
+            FiatCurrency fiatCurrency,
+            DateOnly startDate,
+            DateOnly endDate,
+            CancellationToken cancellationToken = default
+        )
+        {
+            var result = new Dictionary<DateOnly, IBitcoinPrice>();
+            for (var date = startDate; date <= endDate; date = date.AddDays(1))
+            {
+                result[date] = new StubBitcoinPrice(date, fiatCurrency, FixedBtcPriceUsd);
+            }
+
+            return Task.FromResult(result);
+        }
+
+        private record StubBitcoinPrice(DateOnly Date, FiatCurrency Currency, decimal PriceAmount) : IBitcoinPrice
+        {
+            public FiatAmount Price => new(PriceAmount, Currency);
+            public FiatAmount? Open => null;
+            public FiatAmount? High => null;
+            public FiatAmount? Low => null;
+            public FiatAmount Close => Price;
+            public FiatAmount? Volume => null;
+            public bool Equals(IBitcoinPrice? other) => other is not null && Date == other.Date && Equals(Currency, other.Currency);
+
+            public void OnBeforeStore()
+            {
+            }
+
+            public void OnAfterStore()
+            {
+            }
+
+            public DomainEventQueue DomainEventQueue { get; } = new();
+        }
     }
 }

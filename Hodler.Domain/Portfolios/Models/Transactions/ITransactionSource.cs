@@ -7,5 +7,6 @@ public interface ITransactionSource
     TransactionSourceType Type { get; }
     string? Identifier { get; }
     string? Name { get; }
-    bool Is(CryptoExchangeName exchangeName);
+    bool IsCryptoExchange(CryptoExchangeName exchangeName);
+    bool Is(ITransactionSource transactionSource);
 }

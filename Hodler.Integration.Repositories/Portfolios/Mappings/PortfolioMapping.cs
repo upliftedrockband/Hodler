@@ -62,10 +62,10 @@ public class PortfolioMapping : IRegister
                 new PortfolioId(transaction.PortfolioId),
                 new TransactionId(transaction.TransactionId),
                 (TransactionType)transaction.Type,
-                new FiatAmount(transaction.FiatAmount, FiatCurrency.GetById(transaction.FiatCurrency)),
+                new FiatAmount(transaction.FiatAmountInUsd, FiatCurrency.UsDollar),
                 new BitcoinAmount(transaction.BtcAmount),
                 transaction.Timestamp.ToUniversalTime(),
-                new FiatAmount(transaction.MarketPrice, FiatCurrency.GetById(transaction.FiatCurrency)),
+                new FiatAmount(transaction.MarketPriceInUsd, FiatCurrency.UsDollar),
                 transaction.SourceType == null
                     ? TransactionSource.Unknown
                     : transaction.SourceType == (int)TransactionSourceType.Wallet
@@ -77,6 +77,9 @@ public class PortfolioMapping : IRegister
                             transaction.SourceIdentifier == null ? null : (CryptoExchangeName)int.Parse(transaction.SourceIdentifier),
                             transaction.SourceName
                         ),
+                transaction.FiatAmountInDisplayCurrency != null
+                    ? new FiatAmount(transaction.FiatAmountInDisplayCurrency.Value, FiatCurrency.GetById(transaction.Portfolio.DisplayCurrency))
+                    : new FiatAmount(transaction.FiatAmountInUsd, FiatCurrency.UsDollar),
                 transaction.Fee == null ? null : new BitcoinAmount(transaction.Fee.Value),
                 transaction.IsRemoved)
             );
@@ -88,16 +91,16 @@ public class PortfolioMapping : IRegister
                 PortfolioId = x.PortfolioId.Value,
                 TransactionId = x.Id.Value,
                 Type = (int)x.Type,
-                FiatAmount = x.FiatAmount.Amount,
-                FiatCurrency = x.FiatAmount.FiatCurrency.Id,
+                FiatAmountInUsd = x.FiatAmountInUsd.Amount,
                 BtcAmount = x.BtcAmount.Amount,
-                MarketPrice = x.MarketPrice.Amount,
+                MarketPriceInUsd = x.MarketPriceInUsd.Amount,
                 Timestamp = x.Timestamp.UtcDateTime,
                 Fee = x.TransactionFee == null ? null : x.TransactionFee.Amount,
-                SourceType = x.TransactionSource == null ? null : (int)x.TransactionSource.Type,
-                SourceIdentifier = x.TransactionSource == null ? null : x.TransactionSource.Identifier,
-                SourceName = x.TransactionSource == null ? null : x.TransactionSource.Name,
-                IsRemoved = x.IsRemoved
+                SourceType = x.TransactionSource.Type == TransactionSourceType.Unknown ? null : (int?)x.TransactionSource.Type,
+                SourceIdentifier = x.TransactionSource.Identifier,
+                SourceName = x.TransactionSource.Name,
+                IsRemoved = x.IsRemoved,
+                FiatAmountInDisplayCurrency = x.FiatAmountInDisplayCurrency.Amount
             });
 
         config

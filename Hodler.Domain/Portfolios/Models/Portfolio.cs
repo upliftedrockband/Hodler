@@ -35,28 +35,60 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ManualTransactions = manualTransactions;
         BitcoinWallets = bitcoinWallets ?? new BitcoinWallets.BitcoinWallets([]);
         ConnectedExchanges = connectedExchanges ?? new ConnectedExchanges.ConnectedExchanges([]);
+        DisplayCurrency = displayCurrency ?? FiatCurrency.UsDollar;
         UserId = userId;
         Id = portfolioId;
-        DisplayCurrency = displayCurrency ?? FiatCurrency.UsDollar;
     }
 
     public PortfolioId Id { get; }
     public UserId UserId { get; }
+
     public FiatCurrency DisplayCurrency { get; private set; }
+
+    // TODO: Allow user to configure TaxExemptionMinimumHoldingPeriod
+    public int TaxExemptionMinimumHoldingPeriod { get; } = 1;
+
     public IManualTransactions ManualTransactions { get; private set; }
     public IBitcoinWallets BitcoinWallets { get; private set; }
     public IConnectedExchanges ConnectedExchanges { get; private set; }
 
-    public SyncResult<IPortfolio> SyncTransactions(IEnumerable<Transaction> transactions, CryptoExchangeName exchangeName)
+
+    public async Task<SyncResult<IPortfolio>> SyncTransactionsFromExchangeAsync(
+        IReadOnlyCollection<TransactionInfo> exchangeTransactions,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CryptoExchangeName exchangeName,
+        CancellationToken cancellationToken = default
+    )
     {
-        ArgumentNullException.ThrowIfNull(transactions);
+        ArgumentNullException.ThrowIfNull(exchangeTransactions);
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
+
+        if (exchangeTransactions.Count == 0)
+        {
+            return new SyncResult<IPortfolio>(false, this);
+        }
 
         if (!ConnectedExchanges.IsConnected(exchangeName))
         {
             ConnectedExchanges = ConnectedExchanges.ConnectExchange(Id, exchangeName);
         }
 
-        var syncResult = ManualTransactions.Sync(transactions.ToList());
+        var transactions = new List<Transaction>();
+
+        foreach (var exchangeTransaction in exchangeTransactions)
+        {
+            var transaction = await Transaction.CreateAsync(
+                Id,
+                exchangeTransaction,
+                historicalBitcoinPriceProvider,
+                DisplayCurrency,
+                cancellationToken
+            );
+
+            transactions.Add(transaction);
+        }
+
+        var syncResult = ManualTransactions.Sync(transactions);
         ManualTransactions = syncResult.CurrentState;
         ConnectedExchanges = ConnectedExchanges.UpdateLastSynced(exchangeName, DateTimeOffset.UtcNow);
 
@@ -100,7 +132,13 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     ) =>
-        ManualTransactions.GetSummaryReportAsync(currentBitcoinPriceProvider, cancellationToken);
+        ManualTransactions.GetSummaryReportAsync(
+            currentBitcoinPriceProvider,
+            DisplayCurrency,
+            TaxExemptionMinimumHoldingPeriod,
+            cancellationToken
+        );
+
 
     public async Task<IResult> AddTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -108,22 +146,20 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         DateTimeOffset timestamp,
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
-        ITransactionSource newSource,
+        ITransactionSource transactionSource,
         CancellationToken cancellationToken = default
     )
     {
-        var marketPrice = await historicalBitcoinPriceProvider
-            .GetHistoricalPriceOnDateAsync(fiatAmount.FiatCurrency, timestamp.ToDate(), cancellationToken);
-
-        var newTransaction = new Transaction(
+        var newTransaction = await Transaction.CreateAsync(
             Id,
-            new TransactionId(Guid.NewGuid()),
             transactionType,
             fiatAmount,
             bitcoinAmount,
             timestamp,
-            marketPrice.Price,
-            newSource
+            transactionSource,
+            historicalBitcoinPriceProvider,
+            DisplayCurrency,
+            cancellationToken
         );
 
         if (ManualTransactions.AlreadyExists(newTransaction))
@@ -169,28 +205,75 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         if (transaction is null)
             return new FailureResult(new TransactionDoesNotExistFailure(transactionId));
 
-        var marketPrice = transaction.MarketPrice;
-        if (newTimestamp.ToDate() != transaction.Timestamp.ToDate())
+        var isSameTransaction = transaction.Type == newTransactionType
+                                && transaction.Timestamp == newTimestamp
+                                && transaction.FiatAmountInUsd == newAmount
+                                && transaction.BtcAmount == newBitcoinAmount
+                                && (source == null || transaction.TransactionSource.Is(source));
+
+        if (isSameTransaction)
         {
-            marketPrice = (await historicalBitcoinPriceProvider
-                    .GetHistoricalPriceOnDateAsync(newAmount.FiatCurrency, newTimestamp.ToDate(), cancellationToken))
-                .Price;
+            return new SuccessResult();
+        }
+
+        // Get USD market price for the (possibly new) date
+        var marketPriceInUsd = transaction.MarketPriceInUsd;
+        FiatAmount fiatAmountInDisplayCurrency;
+
+        var dateChanged = newTimestamp.ToDate() != transaction.Timestamp.ToDate();
+
+        // Recalculate USD market price if date changed
+        if (dateChanged)
+        {
+            var usdPrice = await historicalBitcoinPriceProvider
+                .GetHistoricalPriceOnDateAsync(FiatCurrency.UsDollar, newTimestamp.ToDate(), cancellationToken);
+            marketPriceInUsd = usdPrice.Price;
+        }
+
+        // Normalize fiat amount to USD
+        var fiatAmountInUsd = newAmount.IsInCurrency(FiatCurrency.UsDollar)
+            ? newAmount
+            : new FiatAmount(newBitcoinAmount * marketPriceInUsd.Amount, FiatCurrency.UsDollar);
+
+        // Calculate display currency amount
+        if (DisplayCurrency.IsUsDollar())
+        {
+            fiatAmountInDisplayCurrency = fiatAmountInUsd;
+        }
+        else if (newAmount.IsInCurrency(DisplayCurrency))
+        {
+            fiatAmountInDisplayCurrency = newAmount;
+        }
+        else
+        {
+            var displayPrice = await historicalBitcoinPriceProvider.GetHistoricalPriceOnDateAsync(
+                DisplayCurrency,
+                newTimestamp.ToDate(),
+                cancellationToken
+            );
+
+            fiatAmountInDisplayCurrency = new FiatAmount(newBitcoinAmount * displayPrice.Price.Amount, DisplayCurrency);
         }
 
         var newTransaction = transaction with
         {
             Type = newTransactionType,
-            FiatAmount = newAmount,
+            FiatAmountInUsd = fiatAmountInUsd,
             BtcAmount = newBitcoinAmount,
             Timestamp = newTimestamp,
-            MarketPrice = marketPrice,
-            TransactionSource = source ?? transaction.TransactionSource
+            MarketPriceInUsd = marketPriceInUsd,
+            TransactionSource = source ?? transaction.TransactionSource,
+            FiatAmountInDisplayCurrency = fiatAmountInDisplayCurrency
         };
 
         if (ManualTransactions.AlreadyExists(newTransaction))
             return new FailureResult(new TransactionAlreadyExistsFailure(newTransaction));
 
-        ManualTransactions = new ManualTransactions(ManualTransactions.Remove(transactionId).Append(newTransaction));
+        ManualTransactions = new ManualTransactions(
+            ManualTransactions
+                .Remove(transactionId)
+                .Append(newTransaction)
+        );
 
         return new SuccessResult();
     }
@@ -266,7 +349,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         }
     }
 
-    public bool IsConnectedExchangesConnected(CryptoExchangeName exchangeName) => ConnectedExchanges.IsConnected(exchangeName);
+    public bool IsExchangeConnected(CryptoExchangeName exchangeName) => ConnectedExchanges.IsConnected(exchangeName);
 
     public IPortfolio ConnectExchange(CryptoExchangeName exchangeName) =>
         new Portfolio(
@@ -289,7 +372,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             return new SuccessResult();
 
         var transactionIdsToRemove = ManualTransactions
-            .Where(t => t.TransactionSource.Is(exchangeName))
+            .Where(t => t.TransactionSource.IsCryptoExchange(exchangeName))
             .Select(t => t.Id)
             .ToList();
 
@@ -309,7 +392,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             return false;
 
         DisplayCurrency = newDisplayCurrency;
-        EnqueueDomainEvent(new PortfolioDisplayCurrencyChanged(newDisplayCurrency));
+        EnqueueDomainEvent(new PortfolioDisplayCurrencyChanged(Id, newDisplayCurrency));
 
         return true;
     }

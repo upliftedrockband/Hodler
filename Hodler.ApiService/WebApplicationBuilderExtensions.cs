@@ -1,19 +1,20 @@
 ﻿using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
+using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
 using Hodler.Integration.Repositories.Users.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using Npgsql;
 
 namespace Hodler.ApiService;
 
 public static class WebApplicationBuilderExtensions
 {
     public static WebApplicationBuilder AddAuthentication(
-        this WebApplicationBuilder builder,
-        IConfiguration configuration
+        this WebApplicationBuilder builder
     )
     {
         var env = builder.Services
@@ -86,13 +87,6 @@ public static class WebApplicationBuilderExtensions
                 });
         });
 
-        builder.Services.AddDbContext<UserDbContext>(options =>
-        {
-            var connectionString = configuration.GetConnectionString(ServiceConstants.DatabaseName);
-
-            options.UseNpgsql(connectionString);
-        });
-
         builder.Services
             .AddIdentityCore<User>()
             .AddEntityFrameworkStores<UserDbContext>()
@@ -106,16 +100,28 @@ public static class WebApplicationBuilderExtensions
         this WebApplicationBuilder builder
     )
     {
-        builder.AddNpgsqlDbContext<PortfolioDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
-        builder.AddNpgsqlDbContext<BitcoinPriceDbContext>(ServiceConstants.DatabaseName, null, ConfigureDbContextOptions);
+        // Aspire-compatible data source — registers health checks, tracing and metrics
+        builder.Services.AddNpgsqlDataSource(
+            builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName)
+                ?? throw new InvalidOperationException(
+                    $"Connection string '{ServiceConstants.DatabaseName}' not found."));
+
+        // One open NpgsqlConnection per scope, shared by ALL DbContexts so they can all be
+        // enlisted in the same database transaction via HodlerTransactionService.
+        // OpenConnection() is synchronous but returns immediately from the pool in practice.
+        // The connection is opened here in DI (not lazily inside BeginTransactionAsync).
+        builder.Services.AddScoped(sp => sp.GetRequiredService<NpgsqlDataSource>().OpenConnection());
+
+        // Every DbContext uses the shared connection and is also registered as the DbContext
+        // base type so HodlerTransactionService can enumerate them via IEnumerable<DbContext>.
+        AddSharedDbContext<PortfolioDbContext>(builder);
+        AddSharedDbContext<OutboxDbContext>(builder);
+        AddSharedDbContext<BitcoinPriceDbContext>(builder);
+        AddSharedDbContext<UserDbContext>(builder);
 
         builder.Services.AddRepositories();
 
         return builder;
-
-        void ConfigureDbContextOptions(DbContextOptionsBuilder optionsBuilder) =>
-            optionsBuilder
-                .UseNpgsql(ob => ob.MigrationsAssembly(typeof(BitcoinPriceDbContext).Assembly.GetName().Name));
     }
 
     public static WebApplicationBuilder AddSwagger(this WebApplicationBuilder builder)
@@ -139,5 +145,21 @@ public static class WebApplicationBuilderExtensions
             });
 
         return builder;
+    }
+
+    private static void AddSharedDbContext<TContext>(WebApplicationBuilder builder)
+        where TContext : DbContext
+    {
+        builder.Services.AddDbContext<TContext>((sp, options) =>
+            options.UseNpgsql(
+                sp.GetRequiredService<NpgsqlConnection>(),
+                ob => ob.MigrationsAssembly(typeof(TContext).Assembly.GetName().Name)));
+
+        // Also register as DbContext base type so HodlerTransactionService receives all
+        // contexts via IEnumerable<DbContext> — any future context added here is automatically
+        // enlisted in cross-context transactions without touching HodlerTransactionService.
+        // Note: direct resolution of DbContext (non-generic) will return the last registered
+        // context; always resolve by specific type or IEnumerable<DbContext>.
+        builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<TContext>());
     }
 }
