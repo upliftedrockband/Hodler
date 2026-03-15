@@ -9,7 +9,7 @@ namespace Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
 public class DisconnectBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<DisconnectBitcoinWalletCommand, IResult>(transactionService)
+) : CommandHandler<DisconnectBitcoinWalletCommand, IResult>(transactionService)
 {
     protected override async Task<IResult> HandleCommandAsync(
         DisconnectBitcoinWalletCommand command,

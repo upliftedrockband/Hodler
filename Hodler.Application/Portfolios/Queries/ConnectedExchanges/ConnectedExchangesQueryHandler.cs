@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Hodler.Application.Portfolios.Queries.ConnectedExchanges;
 
 public class ConnectedExchangesQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : RetryQueryHandlerBase<ConnectedExchangesQuery, IReadOnlyCollection<IConnectedExchange>>
+    : QueryHandler<ConnectedExchangesQuery, IReadOnlyCollection<IConnectedExchange>>
 {
     protected override async Task<IReadOnlyCollection<IConnectedExchange>> HandleQueryAsync(
         ConnectedExchangesQuery query,

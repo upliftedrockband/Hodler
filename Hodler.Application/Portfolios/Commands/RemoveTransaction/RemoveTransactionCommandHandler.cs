@@ -8,7 +8,7 @@ namespace Hodler.Application.Portfolios.Commands.RemoveTransaction;
 public class RemoveTransactionCommandHandler(
     IPortfolioCommandService portfolioCommandService,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<RemoveTransactionCommand, IResult>(transactionService)
+) : CommandHandler<RemoveTransactionCommand, IResult>(transactionService)
 {
     protected override Task<IResult> HandleCommandAsync(
         RemoveTransactionCommand request,

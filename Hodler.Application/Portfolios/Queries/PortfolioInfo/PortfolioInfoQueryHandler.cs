@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Hodler.Application.Portfolios.Queries.PortfolioInfo;
 
 public class PortfolioInfoQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : RetryQueryHandlerBase<PortfolioInfoQuery, Domain.Portfolios.Models.PortfolioInfo>
+    : QueryHandler<PortfolioInfoQuery, Domain.Portfolios.Models.PortfolioInfo>
 {
     protected override async Task<Domain.Portfolios.Models.PortfolioInfo> HandleQueryAsync(
         PortfolioInfoQuery request,

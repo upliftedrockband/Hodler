@@ -1,4 +1,3 @@
-using Hodler.Application.Portfolios.Services;
 using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
@@ -12,7 +11,7 @@ public class SyncBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
     IBitcoinBlockchainService blockchainService,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<SyncBitcoinWalletCommand, IResult>(transactionService)
+) : CommandHandler<SyncBitcoinWalletCommand, IResult>(transactionService)
 {
     protected override async Task<IResult> HandleCommandAsync(
         SyncBitcoinWalletCommand command,

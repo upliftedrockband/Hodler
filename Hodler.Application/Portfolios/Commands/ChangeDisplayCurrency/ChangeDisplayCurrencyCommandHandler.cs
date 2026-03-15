@@ -9,7 +9,7 @@ public class ChangeDisplayCurrencyCommandHandler(
     IPortfolioQueryService portfolioQueryService,
     IPortfolioRepository portfolioRepository,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<ChangeDisplayCurrencyCommand, bool>(transactionService)
+) : CommandHandler<ChangeDisplayCurrencyCommand, bool>(transactionService)
 {
     protected override async Task<bool> HandleCommandAsync(
         ChangeDisplayCurrencyCommand request,

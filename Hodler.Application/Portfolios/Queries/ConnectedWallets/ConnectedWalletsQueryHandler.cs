@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Hodler.Application.Portfolios.Queries.ConnectedWallets;
 
 public class ConnectedWalletsQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : RetryQueryHandlerBase<ConnectedWalletsQuery, IReadOnlyCollection<IBitcoinWallet>>
+    : QueryHandler<ConnectedWalletsQuery, IReadOnlyCollection<IBitcoinWallet>>
 {
     protected override async Task<IReadOnlyCollection<IBitcoinWallet>> HandleQueryAsync(
         ConnectedWalletsQuery query,

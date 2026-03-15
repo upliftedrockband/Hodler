@@ -9,7 +9,7 @@ namespace Hodler.Application.Shared.Commands;
 /// Begins a transaction before executing the command, commits on success,
 /// rolls back on failure, and retries on transient errors.
 /// </summary>
-public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITransactionService transactionService)
+public abstract class CommandHandler<TRequest, TResponse>(ITransactionService transactionService)
     : IRequestHandler<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {

@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 
 public class PortfolioValueChartQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : RetryQueryHandlerBase<PortfolioValueChartQuery, PortfolioValueChartInfo>
+    : QueryHandler<PortfolioValueChartQuery, PortfolioValueChartInfo>
 {
     protected override async Task<PortfolioValueChartInfo> HandleQueryAsync(
         PortfolioValueChartQuery request,
