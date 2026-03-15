@@ -10,7 +10,7 @@ public sealed class PortfolioSummaryInfo
     public FiatAmount PortfolioValue { get; }
     public FiatAmount FiatReturnOnInvestment { get; }
     public double FiatReturnOnInvestmentPercentage { get; }
-    public FiatAmount AverageBitcoinPrice { get; }
+    public FiatAmount AverageBitcoinPriceInUsd { get; }
     public FiatAmount TaxFreeFiatReturnOnInvestment { get; }
     public double TaxFreeFiatReturnOnInvestmentPercentage { get; }
 
@@ -34,7 +34,7 @@ public sealed class PortfolioSummaryInfo
         FiatAmount portfolioValue,
         FiatAmount fiatReturnOnInvestment,
         double fiatReturnOnInvestmentPercentage,
-        FiatAmount averageBitcoinPrice,
+        FiatAmount averageBitcoinPriceInUsd,
         FiatAmount taxFreeFiatReturnOnInvestment,
         double taxFreeFiatReturnOnInvestmentPercentage
     )
@@ -45,8 +45,27 @@ public sealed class PortfolioSummaryInfo
         PortfolioValue = portfolioValue;
         FiatReturnOnInvestment = fiatReturnOnInvestment;
         FiatReturnOnInvestmentPercentage = fiatReturnOnInvestmentPercentage;
-        AverageBitcoinPrice = averageBitcoinPrice;
+        AverageBitcoinPriceInUsd = averageBitcoinPriceInUsd;
         TaxFreeFiatReturnOnInvestment = taxFreeFiatReturnOnInvestment;
         TaxFreeFiatReturnOnInvestmentPercentage = taxFreeFiatReturnOnInvestmentPercentage;
+    }
+
+    public static PortfolioSummaryInfo CreateEmpty(FiatCurrency currency)
+    {
+        var fiatAmount = FiatAmount.Zero(currency);
+
+        return currency.IsUsDollar()
+            ? Empty
+            : new PortfolioSummaryInfo(
+                fiatAmount,
+                0,
+                fiatAmount,
+                fiatAmount,
+                fiatAmount,
+                0,
+                FiatAmount.ZeroUsDollars,
+                fiatAmount,
+                0
+            );
     }
 }

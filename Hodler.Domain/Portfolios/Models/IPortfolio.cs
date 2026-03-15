@@ -17,11 +17,17 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
     PortfolioId Id { get; }
     UserId UserId { get; }
     FiatCurrency DisplayCurrency { get; }
+    public int TaxExemptionMinimumHoldingPeriod { get; }
     IManualTransactions ManualTransactions { get; }
     IBitcoinWallets BitcoinWallets { get; }
     IConnectedExchanges ConnectedExchanges { get; }
 
-    SyncResult<IPortfolio> SyncTransactions(IEnumerable<Transaction> transactions, CryptoExchangeName exchangeName);
+    Task<SyncResult<IPortfolio>> SyncTransactionsFromExchangeAsync(
+        IReadOnlyCollection<TransactionInfo> exchangeTransactions,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CryptoExchangeName exchangeName,
+        CancellationToken cancellationToken = default
+    );
 
     Task<IReadOnlyCollection<ChartSpot>> CalculatePortfolioValueChartAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -40,7 +46,7 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         DateTimeOffset timestamp,
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
-        ITransactionSource cryptoExchange,
+        ITransactionSource transactionSource,
         CancellationToken cancellationToken = default
     );
 
@@ -73,7 +79,7 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         CancellationToken cancellationToken = default
     );
 
-    bool IsConnectedExchangesConnected(CryptoExchangeName exchangeName);
+    bool IsExchangeConnected(CryptoExchangeName exchangeName);
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
     IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
     bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);

@@ -6,11 +6,11 @@ public class ManualTransaction : Entity
     public Guid PortfolioId { get; set; }
     public int Type { get; set; }
     public decimal BtcAmount { get; set; }
-    public decimal FiatAmount { get; set; }
-    public decimal MarketPrice { get; set; }
+    public decimal FiatAmountInUsd { get; set; }
+    public decimal MarketPriceInUsd { get; set; }
     public decimal? Fee { get; set; }
     public DateTimeOffset Timestamp { get; set; }
-    public int FiatCurrency { get; set; }
+    public decimal? FiatAmountInDisplayCurrency { get; set; }
     public int? SourceType { get; set; }
     public string? SourceIdentifier { get; set; }
     public string? SourceName { get; set; }

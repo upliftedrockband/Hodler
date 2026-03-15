@@ -1,15 +1,20 @@
+using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
-using MediatR;
+using Hodler.Domain.Shared.Events;
 
 namespace Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 
 public class ChangeDisplayCurrencyCommandHandler(
     IPortfolioQueryService portfolioQueryService,
-    IPortfolioRepository portfolioRepository
-) : IRequestHandler<ChangeDisplayCurrencyCommand, bool>
+    IPortfolioRepository portfolioRepository,
+    ITransactionService transactionService
+) : TransactionalCommandHandlerBase<ChangeDisplayCurrencyCommand, bool>(transactionService)
 {
-    public async Task<bool> Handle(ChangeDisplayCurrencyCommand request, CancellationToken cancellationToken)
+    protected override async Task<bool> HandleCommandAsync(
+        ChangeDisplayCurrencyCommand request,
+        CancellationToken cancellationToken
+    )
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(request.UserId);
@@ -25,9 +30,7 @@ public class ChangeDisplayCurrencyCommandHandler(
         var changed = portfolio.ChangeDisplayCurrency(request.FiatCurrency);
 
         if (changed)
-        {
             await portfolioRepository.StoreAsync(portfolio, cancellationToken);
-        }
 
         return changed;
     }

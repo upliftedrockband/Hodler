@@ -1,6 +1,5 @@
 using Corz.Extensions.Enumeration;
 using Hodler.Domain.CryptoExchanges.Models;
-using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Mapster;
 using Mapster.Utils;

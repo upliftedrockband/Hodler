@@ -1,4 +1,5 @@
 using Hodler.Domain.Shared.Events;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Domain.Shared.Services;
 
@@ -13,19 +14,17 @@ internal sealed class DomainEventDispatcher : IDomainEventDispatcher
 
     public async Task PublishAsync(IDomainEvent domainEvent, CancellationToken cancellationToken = default)
     {
-        // todo: implement transactional outbox pattern
         var domainEventType = domainEvent.GetType();
-        // var serviceType = typeof(IRequestHandler<>).MakeGenericType(domainEventType);
-        // var services = _serviceProvider.GetServices(serviceType);
-        //
-        // foreach (var service in services)
-        // {
-        //     cancellationToken.ThrowIfCancellationRequested();
-        //
-        //     if (service != null)
-        //         await ExecuteHandler(serviceType, service, domainEvent, cancellationToken);
-        // }
+        var handlerType = typeof(IDomainEventHandler<>).MakeGenericType(domainEventType);
+        var handlers = _serviceProvider.GetServices(handlerType);
 
+        foreach (var handler in handlers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (handler != null)
+                await ExecuteHandler(handlerType, handler, domainEvent, cancellationToken);
+        }
     }
 
     public async Task PublishEventsOfAsync(
@@ -40,7 +39,7 @@ internal sealed class DomainEventDispatcher : IDomainEventDispatcher
         }
     }
 
-    private Task ExecuteHandler(
+    private static Task ExecuteHandler(
         Type serviceType,
         object service,
         IDomainEvent domainEvent,

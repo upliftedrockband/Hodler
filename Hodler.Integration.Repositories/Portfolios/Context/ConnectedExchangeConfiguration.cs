@@ -13,7 +13,7 @@ public class ConnectedExchangeConfiguration : IEntityTypeConfiguration<Connected
         builder
             .Property(x => x.ConnectedExchangeId)
             .ValueGeneratedNever()
-            .HasDefaultValueSql(SqlFunctions.NewId);
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder.Property(x => x.ConnectedExchangeId)
             .IsRequired()
