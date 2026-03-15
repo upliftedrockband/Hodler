@@ -30,20 +30,23 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
                 await transaction.CommitAsync(cancellationToken);
                 return result;
             }
-            catch (Exception ex) when (ShouldRetry(ex) && attempt < MaxRetries)
+            catch (Exception ex) when (ShouldRetry(ex))
             {
                 lastException = ex;
-                await transaction.RollbackAsync(cancellationToken);
-                await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
-            }
-            catch
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                throw;
+
+                if (attempt < MaxRetries)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
+                    continue;
+                }
+
+                break;
             }
         }
 
-        throw lastException ?? new InvalidOperationException("All transaction retries exhausted.");
+        var message = $"Handling of ({nameof(TRequest)}) failed after ({MaxRetries}) retries.";
+        throw new InvalidOperationException(message, lastException);
     }
 
     /// <summary>The core command logic, executed within an active database transaction.</summary>

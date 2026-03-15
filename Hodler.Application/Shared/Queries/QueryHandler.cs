@@ -24,14 +24,22 @@ public abstract class QueryHandler<TRequest, TResponse>
             {
                 return await HandleQueryAsync(request, cancellationToken);
             }
-            catch (Exception ex) when (ShouldRetry(ex) && attempt < MaxRetries)
+            catch (Exception ex) when (ShouldRetry(ex))
             {
                 lastException = ex;
-                await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
+
+                if (attempt < MaxRetries)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
+                    continue;
+                }
+
+                break;
             }
         }
 
-        throw lastException ?? new InvalidOperationException("All query retries exhausted.");
+        var message = $"Handling of ({nameof(TRequest)}) failed after ({MaxRetries}) retries.";
+        throw new InvalidOperationException(message, lastException);
     }
 
     /// <summary>The core query logic.</summary>
