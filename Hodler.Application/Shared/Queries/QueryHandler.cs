@@ -38,7 +38,7 @@ public abstract class QueryHandler<TRequest, TResponse>
             }
         }
 
-        var message = $"Handling of ({nameof(TRequest)}) failed after ({MaxRetries}) retries.";
+        var message = $"Handling of ({typeof(TRequest).Name}) failed after ({MaxRetries}) retries.";
         throw new InvalidOperationException(message, lastException);
     }
 
