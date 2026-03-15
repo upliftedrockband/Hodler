@@ -1,31 +1,22 @@
+using Hodler.Application.Shared.Queries;
 using Hodler.Domain.Portfolios.Services;
 using Mapster;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Queries.PortfolioInfo;
 
-public class PortfolioInfoQueryHandler
-    : IRequestHandler<PortfolioInfoQuery, Domain.Portfolios.Models.PortfolioInfo>
+public class PortfolioInfoQueryHandler(IServiceScopeFactory serviceScopeFactory)
+    : RetryQueryHandlerBase<PortfolioInfoQuery, Domain.Portfolios.Models.PortfolioInfo>
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
-
-    public PortfolioInfoQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    {
-        _serviceScopeFactory = serviceScopeFactory;
-    }
-
-    public async Task<Domain.Portfolios.Models.PortfolioInfo> Handle(
+    protected override async Task<Domain.Portfolios.Models.PortfolioInfo> HandleQueryAsync(
         PortfolioInfoQuery request,
         CancellationToken cancellationToken
     )
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var service = _serviceScopeFactory
-            .CreateScope()
-            .ServiceProvider
-            .GetRequiredService<IPortfolioQueryService>();
+        using var scope = serviceScopeFactory.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
 
         var portfolio = await service.FindOrCreatePortfolioAsync(request.UserId, cancellationToken);
 

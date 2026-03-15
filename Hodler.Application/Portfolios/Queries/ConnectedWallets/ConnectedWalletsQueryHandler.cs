@@ -1,14 +1,14 @@
+using Hodler.Application.Shared.Queries;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Services;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Queries.ConnectedWallets;
 
 public class ConnectedWalletsQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : IRequestHandler<ConnectedWalletsQuery, IReadOnlyCollection<IBitcoinWallet>>
+    : RetryQueryHandlerBase<ConnectedWalletsQuery, IReadOnlyCollection<IBitcoinWallet>>
 {
-    public async Task<IReadOnlyCollection<IBitcoinWallet>> Handle(
+    protected override async Task<IReadOnlyCollection<IBitcoinWallet>> HandleQueryAsync(
         ConnectedWalletsQuery query,
         CancellationToken cancellationToken
     )

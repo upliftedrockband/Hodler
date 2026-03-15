@@ -1,14 +1,14 @@
+using Hodler.Application.Shared.Queries;
 using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Services;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Queries.ConnectedExchanges;
 
 public class ConnectedExchangesQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : IRequestHandler<ConnectedExchangesQuery, IReadOnlyCollection<IConnectedExchange>>
+    : RetryQueryHandlerBase<ConnectedExchangesQuery, IReadOnlyCollection<IConnectedExchange>>
 {
-    public async Task<IReadOnlyCollection<IConnectedExchange>> Handle(
+    protected override async Task<IReadOnlyCollection<IConnectedExchange>> HandleQueryAsync(
         ConnectedExchangesQuery query,
         CancellationToken cancellationToken
     )
