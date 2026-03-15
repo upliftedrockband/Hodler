@@ -10,7 +10,7 @@ namespace Hodler.Application.Portfolios.Commands.SyncWithExchange;
 public class SyncWithExchangeCommandHandler(
     IServiceProvider serviceProvider,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<SyncWithExchangeCommand, PortfolioInfo>(transactionService)
+) : CommandHandler<SyncWithExchangeCommand, PortfolioInfo>(transactionService)
 {
     protected override async Task<PortfolioInfo> HandleCommandAsync(
         SyncWithExchangeCommand request,

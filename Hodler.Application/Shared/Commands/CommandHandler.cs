@@ -9,7 +9,7 @@ namespace Hodler.Application.Shared.Commands;
 /// Begins a transaction before executing the command, commits on success,
 /// rolls back on failure, and retries on transient errors.
 /// </summary>
-public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITransactionService transactionService)
+public abstract class CommandHandler<TRequest, TResponse>(ITransactionService transactionService)
     : IRequestHandler<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
@@ -30,20 +30,23 @@ public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITran
                 await transaction.CommitAsync(cancellationToken);
                 return result;
             }
-            catch (Exception ex) when (ShouldRetry(ex) && attempt < MaxRetries)
+            catch (Exception ex) when (ShouldRetry(ex))
             {
                 lastException = ex;
-                await transaction.RollbackAsync(cancellationToken);
-                await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
-            }
-            catch
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                throw;
+
+                if (attempt < MaxRetries)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    await Task.Delay(TimeSpan.FromMilliseconds(RetryDelayBaseMs * attempt), cancellationToken);
+                    continue;
+                }
+
+                break;
             }
         }
 
-        throw lastException ?? new InvalidOperationException("All transaction retries exhausted.");
+        var message = $"Handling of ({typeof(TRequest).Name}) failed after ({MaxRetries}) retries.";
+        throw new InvalidOperationException(message, lastException);
     }
 
     /// <summary>The core command logic, executed within an active database transaction.</summary>
@@ -53,8 +56,5 @@ public abstract class TransactionalCommandHandlerBase<TRequest, TResponse>(ITran
     /// Returns true when the exception is considered transient and the command should be retried.
     /// Override to add retry logic for specific exception types (e.g. serialization failures).
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex)
-    {
-        return ex is not DomainException;
-    }
+    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException && ex is not OperationCanceledException;
 }

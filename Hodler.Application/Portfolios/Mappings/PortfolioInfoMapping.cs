@@ -13,8 +13,7 @@ public class PortfolioInfoMapping : IRegister
             .NewConfig<IPortfolio, PortfolioInfo>()
             .MapWith(src => new PortfolioInfo(
                 src.Id,
-                src.ManualTransactions
-                    .Where(x => !x.IsRemoved)
+                src.ManualTransactions.NonRemovedTransactions
                     .Select(x => x.Adapt<TransactionInfo>()).ToList()
             ));
 
@@ -23,7 +22,7 @@ public class PortfolioInfoMapping : IRegister
             .MapWith(src => new TransactionInfo(
                 src.Id,
                 src.Type,
-                src.FiatAmountInUsd,
+                src.FiatAmountInDisplayCurrency,
                 src.BtcAmount,
                 src.MarketPriceInUsd,
                 src.Timestamp,

@@ -1,27 +1,22 @@
+using Hodler.Application.Shared.Queries;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Services;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Queries.PortfolioSummary;
 
-public class PortfolioSummaryQueryHandler : IRequestHandler<PortfolioSummaryQuery, PortfolioSummaryInfo>
+public class PortfolioSummaryQueryHandler(IServiceScopeFactory serviceScopeFactory)
+    : QueryHandler<PortfolioSummaryQuery, PortfolioSummaryInfo>
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
-
-    public PortfolioSummaryQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    {
-        _serviceScopeFactory = serviceScopeFactory;
-    }
-
-    public async Task<PortfolioSummaryInfo> Handle(PortfolioSummaryQuery request, CancellationToken cancellationToken)
+    protected override async Task<PortfolioSummaryInfo> HandleQueryAsync(
+        PortfolioSummaryQuery request,
+        CancellationToken cancellationToken
+    )
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var service = _serviceScopeFactory
-            .CreateScope()
-            .ServiceProvider
-            .GetRequiredService<IPortfolioQueryService>();
+        using var scope = serviceScopeFactory.CreateScope();
+        var service = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
 
         var summaryReport = await service.GetPortfolioSummaryAsync(request.UserId, cancellationToken);
 

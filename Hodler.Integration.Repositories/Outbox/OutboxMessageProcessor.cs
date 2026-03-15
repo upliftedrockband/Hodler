@@ -95,6 +95,11 @@ public class OutboxMessageProcessor : BackgroundService
                 await ProcessMessageAsync(message, scope.ServiceProvider, cancellationToken);
             }
 
+            // Delete successfully processed messages instead of leaving them in the table
+            var successfulMessages = messages.Where(m => m.ProcessedOn != null && m.Error == null).ToList();
+            if (successfulMessages.Count > 0)
+                dbContext.OutboxMessages.RemoveRange(successfulMessages);
+
             await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }

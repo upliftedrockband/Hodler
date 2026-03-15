@@ -7,7 +7,7 @@ namespace Hodler.Application.Users.Commands.AddApiKey;
 public class AddApiKeyCommandHandler(
     IUserSettingsService userSettingsService,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<AddApiKeyCommand, bool>(transactionService)
+) : CommandHandler<AddApiKeyCommand, bool>(transactionService)
 {
     protected override Task<bool> HandleCommandAsync(
         AddApiKeyCommand request,

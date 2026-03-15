@@ -18,4 +18,6 @@ public class UserSettings
         UserId = userId;
         Theme = theme ?? AppTheme.Dark;
     }
+
+    public static UserSettings Create(UserId userId, AppTheme theme = AppTheme.Dark) => new(Guid.NewGuid(), userId, theme);
 }

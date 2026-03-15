@@ -42,15 +42,13 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public PortfolioId Id { get; }
     public UserId UserId { get; }
-
-    public FiatCurrency DisplayCurrency { get; private set; }
-
-    // TODO: Allow user to configure TaxExemptionMinimumHoldingPeriod
-    public int TaxExemptionMinimumHoldingPeriod { get; } = 1;
-
     public IManualTransactions ManualTransactions { get; private set; }
     public IBitcoinWallets BitcoinWallets { get; private set; }
     public IConnectedExchanges ConnectedExchanges { get; private set; }
+    public FiatCurrency DisplayCurrency { get; private set; }
+    // TODO: Allow user to configure TaxExemptionMinimumHoldingPeriod
+    public int TaxExemptionMinimumHoldingPeriod { get; } = 1;
+
 
 
     public async Task<SyncResult<IPortfolio>> SyncTransactionsFromExchangeAsync(
