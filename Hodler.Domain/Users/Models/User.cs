@@ -14,7 +14,7 @@ public class User : AggregateRoot<User>, IUser
         ArgumentNullException.ThrowIfNull(userId);
 
         Id = userId;
-        UserSettings = userSettings ?? new UserSettings(Guid.NewGuid(), userId);
+        UserSettings = userSettings ?? UserSettings.Create(userId);
         ApiKeys = apiKeys ?? [];
     }
 
@@ -26,7 +26,6 @@ public class User : AggregateRoot<User>, IUser
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
 
-        ApiKeys ??= new List<ApiKey>();
         var changed = false;
 
         if (ApiKeys.Any(x => x.ApiKeyName == apiKeyName && x.Value == value))
@@ -36,9 +35,7 @@ public class User : AggregateRoot<User>, IUser
 
         var apiKey = new ApiKey(new ApiKeyId(Guid.NewGuid()), apiKeyName, value, Id, secret);
 
-        ApiKeys = ApiKeys
-            .Append(apiKey)
-            .ToList();
+        ApiKeys = ApiKeys.Append(apiKey).ToList();
 
         changed = true;
         return changed;

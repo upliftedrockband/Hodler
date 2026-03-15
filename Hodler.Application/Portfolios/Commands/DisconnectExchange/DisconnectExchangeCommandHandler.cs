@@ -9,7 +9,7 @@ namespace Hodler.Application.Portfolios.Commands.DisconnectExchange;
 public class DisconnectExchangeCommandHandler(
     IPortfolioRepository portfolioRepository,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<DisconnectExchangeCommand, IResult>(transactionService)
+) : CommandHandler<DisconnectExchangeCommand, IResult>(transactionService)
 {
     protected override async Task<IResult> HandleCommandAsync(
         DisconnectExchangeCommand command,

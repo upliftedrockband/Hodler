@@ -5,7 +5,7 @@ using Hodler.Domain.Shared.Models;
 using Mapster;
 using FiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
 
-namespace Hodler.ApiService.Mappings.Portfolios;
+namespace Hodler.ApiService.Mappings.Shared;
 
 public class FiatAmountCatalogMapping : IRegister
 {

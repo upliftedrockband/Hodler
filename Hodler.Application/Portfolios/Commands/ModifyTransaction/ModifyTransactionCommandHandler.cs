@@ -8,7 +8,7 @@ namespace Hodler.Application.Portfolios.Commands.ModifyTransaction;
 public class ModifyTransactionCommandHandler(
     IPortfolioCommandService portfolioCommandService,
     ITransactionService transactionService
-) : TransactionalCommandHandlerBase<ModifyTransactionCommand, IResult>(transactionService)
+) : CommandHandler<ModifyTransactionCommand, IResult>(transactionService)
 {
     protected override async Task<IResult> HandleCommandAsync(
         ModifyTransactionCommand request,
