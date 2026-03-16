@@ -1,84 +1,52 @@
 services:
-  compose-dashboard:
-    container_name: "compose-dashboard"
-    image: "mcr.microsoft.com/dotnet/nightly/aspire-dashboard:latest"
+  hodler-api:
+    image: "ghcr.io/assemnabill/hodler:dev"
+    container_name: "hodler-api"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      DOTNET_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://+:5469"
+      ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=ChangeThisToAStrongPassword123!;Database=hodler-db"
+      ConnectionStrings__cache: "hodler-cache:6379,password=changeMeToAStrongPassword123!"
     ports:
-      - "18888:18888"  # Dashboard UI
-      - "18889:18889"  # OTLP/gRPC endpoint
-    environment:
-      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"  # Disable auth for dev
+      - "5469:5469"
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
-      - "aspire"
-    restart: "always"
-  
+      - "hodler"
+        
   cache:
-    image: "docker.io/library/redis:7-alpine"
-    container_name: "redis-cache"
-    command:
-      - "-c"
-      - "redis-server --requirepass $$REDIS_PASSWORD"
-    entrypoint:
-      - "/bin/sh"
-    environment:
-      REDIS_PASSWORD: "${CACHE_PASSWORD}"
+    image: "redis:7-alpine"
+    container_name: "hodler-cache"
+    command: ["redis-server", "--requirepass", "${CACHE_PASSWORD}"]
     expose:
       - "6379"
     networks:
-      - "aspire"
-  
+      - "hodler"
+
   postgres:
-    image: "docker.io/library/postgres:15-alpine"
-    container_name: "postgres"
+    image: "postgres:15-alpine"
+    container_name: "hodler-postgres"
     environment:
-      POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
-      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
       POSTGRES_USER: "postgres"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       POSTGRES_DB: "hodler-db"
     expose:
       - "5432"
     volumes:
-      - type: "volume"
-        target: "/var/lib/postgresql/data"
-        source: "hodler-db-vol"
-        read_only: false
+      - "hodler-db-vol:/var/lib/postgresql/data"
     networks:
-      - "aspire"
-    restart: "always"
+      - "hodler"
+    restart: "unless-stopped"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d hodler-db"]
       interval: 5s
       timeout: 5s
       retries: 10
-  
-  hodler-api:
-    image: "${HODLER_API_IMAGE}"
-    container_name: "hodler-api"
-    environment:
-      ASPNETCORE_URLS: "https://+:${HODLER_API_HTTPS_PORT};http://+:${HODLER_API_HTTP_PORT}"
-      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT}"
-      OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES: "true"
-      OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES: "true"
-      OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY: "in_memory"
-      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
-      ASPNETCORE_HTTPS_PORT: "${HODLER_API_HTTPS_PORT}"
-      HTTP_PORTS: "${HODLER_API_HTTP_PORT}"
-      ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
-      ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://compose-dashboard:18889"
-      OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
-      OTEL_SERVICE_NAME: "hodler-api"
-    ports:
-      - "5469:${HODLER_API_PORT}" # HTTP
-      - "7522:${HODLER_API_HTTPS_PORT}" # HTTPS
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - "aspire"
 
 networks:
-  aspire:
+  hodler:
     driver: "bridge"
 
 volumes:
