@@ -12,7 +12,7 @@ ARG ENVIRONMENT=Production
 WORKDIR /app
 COPY --from=build /app/publish .
 COPY entrypoint.sh .
-RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
 
 ENV ASPNETCORE_ENVIRONMENT=${ENVIRONMENT} \
     DOTNET_ENVIRONMENT=${ENVIRONMENT} \
