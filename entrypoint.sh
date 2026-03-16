@@ -18,6 +18,6 @@ fi
 
 exec env \
   "ConnectionStrings__hodler-db=Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db" \
-  "ConnectionStrings__cache=hodler-cache:6379,password=${CACHE_PASSWORD}" \
+  "ConnectionStrings__cache=cache:6379,password=${CACHE_PASSWORD}" \
   dotnet Hodler.ApiService.dll "$@"
 
