@@ -6,10 +6,20 @@ COPY . .
 RUN dotnet publish "Hodler.ApiService/Hodler.ApiService.csproj" -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
+
+ARG ENVIRONMENT=Production
+
 WORKDIR /app
 COPY --from=build /app/publish .
+COPY entrypoint.sh .
+RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+
+ENV ASPNETCORE_ENVIRONMENT=${ENVIRONMENT} \
+    DOTNET_ENVIRONMENT=${ENVIRONMENT} \
+    ASPNETCORE_URLS="http://+:5469"
+
 # Create a non-root user and group
 RUN useradd --no-log-init --system --user-group --home-dir /app appuser
 RUN chown -R appuser:appuser /app
 USER appuser
-ENTRYPOINT ["dotnet", "Hodler.ApiService.dll"]
+ENTRYPOINT ["/app/entrypoint.sh"]

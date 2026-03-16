@@ -3,11 +3,8 @@ services:
     image: "ghcr.io/assemnabill/hodler:dev"
     container_name: "hodler-api"
     environment:
-      ASPNETCORE_ENVIRONMENT: "Development"
-      DOTNET_ENVIRONMENT: "Development"
-      ASPNETCORE_URLS: "http://+:5469"
-      ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=ChangeThisToAStrongPassword123!;Database=hodler-db"
-      ConnectionStrings__cache: "hodler-cache:6379,password=changeMeToAStrongPassword123!"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      CACHE_PASSWORD: "${CACHE_PASSWORD}"
     ports:
       - "5469:5469"
     depends_on:
@@ -15,7 +12,7 @@ services:
         condition: service_healthy
     networks:
       - "hodler"
-        
+
   cache:
     image: "redis:7-alpine"
     container_name: "hodler-cache"
