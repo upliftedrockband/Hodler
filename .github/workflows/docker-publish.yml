@@ -6,8 +6,6 @@ name: Docker Image CI/CD
 # documentation.
 
 on:
-  schedule:
-    - cron: '22 8 * * *'
   push:
     branches: [ "main", "dev" ]
     # Publish semver tags as releases.
