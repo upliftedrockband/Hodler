@@ -163,7 +163,7 @@
   "step": "الخطوة {current} من {total}",
   "selectExchange": "اختر البورصة",
   "enterApiKey": "أدخل مفتاح API",
-  "enterApiKeyHint":  "مكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.",
+  "enterApiKeyHint":  "يمكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.",
   "apiKeyRequired": "مفتاح API مطلوب",
   "enterApiSecret": "أدخل سر API",
     "apiSecretRequired": "سر API مطلوب",
