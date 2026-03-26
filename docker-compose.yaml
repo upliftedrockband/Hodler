@@ -1,4 +1,16 @@
 services:
+
+  hodler-app:
+    image: "ghcr.io/assemnabill/hodler-app:dev"
+    container_name: "hodler-app"
+    restart: "unless-stopped"
+    ports:
+      - "8080:80"
+    depends_on:
+      - hodler-api
+    networks:
+      - "hodler"
+  
   hodler-api:
     image: "ghcr.io/assemnabill/hodler:dev"
     container_name: "hodler-api"
