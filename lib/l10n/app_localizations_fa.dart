@@ -357,10 +357,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sell => 'فروش';
 
   @override
-  String get sent => 'Sent';
+  String get sent => 'ارسال شده';
 
   @override
-  String get received => 'Received';
+  String get received => 'دریافت شده';
 
   @override
   String get all => 'همه';

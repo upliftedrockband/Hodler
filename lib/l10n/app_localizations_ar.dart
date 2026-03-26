@@ -491,7 +491,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enterApiKeyHint =>
-      'مكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.';
+      'يمكنك العثور على مفاتيح API الخاصة بك في إعدادات حساب البورصة الخاص بك.';
 
   @override
   String get apiKeyRequired => 'مفتاح API مطلوب';

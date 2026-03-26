@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
+import '../../../core/constants/ui_constants.dart';
 
 class EmptyTransactionsView extends StatelessWidget {
   final VoidCallback onConnectCryptoWallet;
@@ -28,7 +31,7 @@ class EmptyTransactionsView extends StatelessWidget {
               width: 120,
               height: 120,
             ),
-            const SizedBox(height: 32),
+            Gaps.gap24,
             Text(
               l10n.noTransactionsTitle,
               style: const TextStyle(
@@ -37,7 +40,7 @@ class EmptyTransactionsView extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
-            const SizedBox(height: 12),
+            Gaps.gap24,
             Text(
               l10n.noTransactionsDescription,
               textAlign: TextAlign.center,
@@ -46,15 +49,20 @@ class EmptyTransactionsView extends StatelessWidget {
                 color: Colors.white70,
               ),
             ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: onConnectCryptoWallet,
-              child: Text(l10n.importFromExchange),
+            Gaps.gap24,
+            Gaps.gap24,
+            ResponsiveMaxWidth(
+              child: ElevatedButton(
+                onPressed: onConnectCryptoWallet,
+                child: Text(l10n.importFromExchange),
+              ),
             ),
-            const SizedBox(width: 16),
-            ElevatedButton(
-              onPressed: onConnectCryptoExchange,
-              child: Text(l10n.syncFromBitcoinWallet),
+            Gaps.gap16,
+            ResponsiveMaxWidth(
+              child: ElevatedButton(
+                onPressed: onConnectCryptoExchange,
+                child: Text(l10n.syncFromBitcoinWallet),
+              ),
             ),
           ],
         ),

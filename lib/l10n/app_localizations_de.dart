@@ -40,7 +40,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get emailValidation => 'Bitte geben Sie eine gültige E-Mail ein';
 
   @override
-  String get loading => 'Laden...';
+  String get loading => 'Lädt...';
 
   @override
   String get settings => 'Einstellungen';

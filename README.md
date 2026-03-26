@@ -1,16 +1,9 @@
-# identity_demo
+# Hodler
 
-A demo for Flutter project with .net core api backend.
+[![GitHub Release](https://img.shields.io/github/v/release/assemnabill/Hodler.Mobile?style=flat&logo=github)](https://github.com/assemnabill/Hodler.Mobile/releases/latest)
+[![Flutter](https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler.Mobile/flutter.yml?label=build&logo=flutter)](https://github.com/assemnabill/Hodler.Mobile/actions/workflows/flutter.yml)
+[![Release APK](https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler.Mobile/release-apk.yml?label=release&logo=android)](https://github.com/assemnabill/Hodler.Mobile/actions/workflows/release-apk.yml)
+[![Docker Publish](https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler.Mobile/docker-publish.yml?label=docker&logo=docker)](https://github.com/assemnabill/Hodler.Mobile/actions/workflows/docker-publish.yml)
+[![Get it on Obtainium](https://img.shields.io/badge/Get%20it%20on-Obtainium-blue?logo=android)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.example.identity_demo%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fassemnabill%2FHodler.Mobile%22%2C%22author%22%3A%22assemnabill%22%2C%22name%22%3A%22Hodler%22%7D)
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.
