@@ -7,6 +7,10 @@ COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 
 COPY . .
+
+ARG API_URL=http://localhost:5469
+RUN sed -i "s|http://localhost:5469|${API_URL}|g" lib/environment.dart
+
 RUN flutter build web --release --base-href "/"
 
 # Stage 2: Serve with Nginx

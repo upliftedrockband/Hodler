@@ -7,8 +7,7 @@ class SignalRService {
 
   Future<void> startConnection() async {
     _hubConnection = HubConnectionBuilder()
-        .withUrl(
-            '${Environment.apiUrlHttps}/priceCatalogHub') // Replace with your actual API URL
+        .withUrl('${Environment.apiUrl}/priceCatalogHub')
         .build();
 
     await _hubConnection.start();
