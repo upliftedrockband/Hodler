@@ -70,19 +70,27 @@ public static class WebApplicationBuilderExtensions
                         .AllowAnyHeader()
                         .AllowCredentials(); // cookies
 
+                    var domainName = builder.Configuration["DOMAIN_NAME"] ?? "localhost";
                     if (env!.IsDevelopment())
                     {
                         policy.SetIsOriginAllowed(origin =>
-                            origin.StartsWith("http://localhost:")
-                            || origin.StartsWith("https://localhost:")
+                            origin.StartsWith($"http://{domainName}:")
+                            || origin.StartsWith($"https://{domainName}:")
                             || origin.StartsWith("http://127.0.0.1:")
                             || origin.StartsWith("https://127.0.0.1:")
                             || origin.StartsWith("http://10.0.2.2:"));
                     }
                     else
                     {
-                        // Production configuration
-                        policy.WithOrigins("cloudhodlerinstance");
+                        // Production: read from the DOMAIN_NAME env var set in docker-compose.
+                        // Allows both https and http so plain-HTTP reverse-proxy setups also work.
+                        if (!string.IsNullOrEmpty(domainName))
+                        {
+                            policy.WithOrigins(
+                                $"https://{domainName}",
+                                $"http://{domainName}"
+                            );
+                        }
                     }
                 });
         });
@@ -103,8 +111,8 @@ public static class WebApplicationBuilderExtensions
         // Aspire-compatible data source — registers health checks, tracing and metrics
         builder.Services.AddNpgsqlDataSource(
             builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName)
-                ?? throw new InvalidOperationException(
-                    $"Connection string '{ServiceConstants.DatabaseName}' not found."));
+            ?? throw new InvalidOperationException(
+                $"Connection string '{ServiceConstants.DatabaseName}' not found."));
 
         // One open NpgsqlConnection per scope, shared by ALL DbContexts so they can all be
         // enlisted in the same database transaction via HodlerTransactionService.
