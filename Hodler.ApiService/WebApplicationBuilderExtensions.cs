@@ -70,7 +70,7 @@ public static class WebApplicationBuilderExtensions
                         .AllowAnyHeader()
                         .AllowCredentials(); // cookies
 
-                    var domainName = builder.Configuration["DOMAIN_NAME"] ?? "localhost";
+                    var domainName = builder.Configuration["DomainName"] ?? "localhost:5469";
                     if (env!.IsDevelopment())
                     {
                         policy.SetIsOriginAllowed(origin =>
@@ -82,8 +82,6 @@ public static class WebApplicationBuilderExtensions
                     }
                     else
                     {
-                        // Production: read from the DOMAIN_NAME env var set in docker-compose.
-                        // Allows both https and http so plain-HTTP reverse-proxy setups also work.
                         if (!string.IsNullOrEmpty(domainName))
                         {
                             policy.WithOrigins(
