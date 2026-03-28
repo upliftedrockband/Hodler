@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import '../../../environment.dart';
 import '../domain/change_display_currency_request.dart';
 
 class SettingsService {
@@ -13,7 +12,7 @@ class SettingsService {
       ChangeDisplayCurrencyRequestContract request) async {
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/api/portfolio/changeDisplayCurrency',
+        '/api/portfolio/changeDisplayCurrency',
         data: request.toJson(),
       );
 

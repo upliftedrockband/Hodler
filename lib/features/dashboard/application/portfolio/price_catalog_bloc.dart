@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/services/server_storage_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_event.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_state.dart';
 import 'package:signalr_core/signalr_core.dart';
-import '../../../../environment.dart';
 import '../../domain/portfolio/bitcoin_price_catalog.dart';
 
 class PriceCatalogBloc extends Bloc<PriceCatalogEvent, PriceCatalogState> {
@@ -20,8 +21,10 @@ class PriceCatalogBloc extends Bloc<PriceCatalogEvent, PriceCatalogState> {
     emit(PriceCatalogLoading());
 
     try {
+      final serverUri =
+          await getIt<ServerStorageService>().getServerUri() ?? '';
       _hubConnection = HubConnectionBuilder()
-          .withUrl('${Environment.apiUrl}/priceCatalogHub')
+          .withUrl('$serverUri/priceCatalogHub')
           .build();
 
       await _hubConnection.start();

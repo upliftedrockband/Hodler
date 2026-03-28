@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/features/server_selection/application/server_bloc.dart';
+import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
@@ -244,6 +246,15 @@ class _LoginFormState extends State<_LoginForm> {
           ),
         ),
         LoginPage.separatorBox,
+        TextButton.icon(
+          onPressed: () => _changeServer(context),
+          icon: const Icon(Icons.dns_outlined, size: 16),
+          label: Text(
+            l10n.changeServer,
+            style: const TextStyle(fontSize: 12),
+          ),
+        ),
+        LoginPage.separatorBox,
       ],
     );
   }
@@ -299,5 +310,11 @@ class _LoginFormState extends State<_LoginForm> {
         ),
       );
     }
+  }
+
+  void _changeServer(BuildContext context) {
+    // Clear the server URI so AppWrapper navigates to ServerSelectionPage.
+    // The ServerSelectionPage will pre-fill with the previous URI for easy editing.
+    context.read<ServerBloc>().add(const ClearServerUri());
   }
 }

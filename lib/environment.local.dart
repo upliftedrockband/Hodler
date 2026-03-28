@@ -1,7 +1,8 @@
+/// Compile-time build configuration for local development.
+///
+/// Runtime server selection is handled via [ServerStorageService] –
+/// the server URI is entered by the user and persisted in secure storage.
 class Environment {
-  static const apiUrlHttp = 'http://localhost:5469';
-  static const apiUrlHttps = 'https://localhost:7522';
-  static const apiUrlForEmulator = 'http://10.0.2.2:5469';
-
-  static const apiUrl = apiUrlHttps;
+  // No compile-time server URL constants here; the server is self-hostable
+  // and configured by the user at runtime.
 }

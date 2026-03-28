@@ -285,5 +285,14 @@
   "@transactionId": {
     "description": "Transaction id label"
   },
-  "returnLabel": "بازگشت"
+  "returnLabel": "بازگشت",
+
+  "selectServer": "انتخاب سرور",
+  "selectServerSubtitle": "آدرس سرور Hodler خود را وارد کنید.",
+  "serverAddress": "آدرس سرور",
+  "serverAddressHint": "https://your-server.com",
+  "connect": "اتصال",
+  "changeServer": "تغییر سرور",
+  "serverUrlValidationRequired": "آدرس سرور الزامی است.",
+  "serverUrlValidationInvalid": "یک URL معتبر با http:// یا https:// وارد کنید."
 }

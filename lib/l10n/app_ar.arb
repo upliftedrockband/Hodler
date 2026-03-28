@@ -285,5 +285,14 @@
   "@transactionId": {
     "description": "Transaction id label"
   },
-  "returnLabel": "العودة"
+  "returnLabel": "العودة",
+
+  "selectServer": "اختر الخادم",
+  "selectServerSubtitle": "أدخل عنوان خادم Hodler الخاص بك للاتصال.",
+  "serverAddress": "عنوان الخادم",
+  "serverAddressHint": "https://your-server.com",
+  "connect": "اتصال",
+  "changeServer": "تغيير الخادم",
+  "serverUrlValidationRequired": "عنوان الخادم مطلوب.",
+  "serverUrlValidationInvalid": "أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://."
 }

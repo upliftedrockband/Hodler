@@ -1,14 +1,16 @@
 import 'package:signalr_core/signalr_core.dart';
 
-import '../../environment.dart';
+import '../utils/dependency_injection.dart';
+import '../services/server_storage_service.dart';
 
 class SignalRService {
   late HubConnection _hubConnection;
 
   Future<void> startConnection() async {
+    final serverUri =
+        await getIt<ServerStorageService>().getServerUri() ?? '';
     _hubConnection = HubConnectionBuilder()
-        .withUrl(
-            '${Environment.apiUrlHttps}/priceCatalogHub') // Replace with your actual API URL
+        .withUrl('$serverUri/priceCatalogHub')
         .build();
 
     await _hubConnection.start();

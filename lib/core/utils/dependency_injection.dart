@@ -9,12 +9,13 @@ import '../../features/dashboard/application/portfolio/portfolio_bloc.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../services/notification_service.dart';
 import '../services/locale_storage_service.dart';
-import '../../environment.dart';
+import '../services/server_storage_service.dart';
 import '../application/locale_bloc.dart';
 
 // Conditional import for path_provider (not available on web)
@@ -26,9 +27,14 @@ final getIt = GetIt.instance;
 Future<void> registerServices() async {
   CookieJar? cookieJar;
 
-  // Base Dio configuration
+  // Read persisted server URI so Dio starts with the correct base URL.
+  final serverStorageService = ServerStorageServiceImpl();
+  final serverUri = await serverStorageService.getServerUri();
+
+  // Base Dio configuration – baseUrl is set from persisted server URI (may be
+  // empty on first launch; it will be updated when the user selects a server).
   final dio = Dio(BaseOptions(
-    baseUrl: Environment.apiUrl,
+    baseUrl: serverUri ?? '',
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 30),
     headers: {
@@ -68,8 +74,10 @@ Future<void> registerServices() async {
   }
 
   getIt.registerSingleton<NotificationService>(NotificationService());
+  getIt.registerSingleton<ServerStorageService>(serverStorageService);
 
   registerLocaleServices();
+  registerServerServices();
   registerAuthServices();
   registerPortfolioServices();
   registerTransactionServices();
@@ -106,6 +114,12 @@ void registerLocaleServices() {
   getIt.registerSingleton<LocaleStorageService>(LocaleStorageServiceImpl());
   getIt
       .registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));
+}
+
+void registerServerServices() {
+  getIt.registerSingleton<ServerBloc>(
+    ServerBloc(getIt<ServerStorageService>(), getIt<Dio>()),
+  );
 }
 
 void registerAuthServices() {

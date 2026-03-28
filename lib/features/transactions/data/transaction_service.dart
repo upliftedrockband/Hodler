@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
-import '../../../environment.dart';
 import '../../dashboard/domain/portfolio/portfolio_transactions_dto.dart';
 
 class TransactionService {
@@ -16,7 +15,7 @@ class TransactionService {
 
     try {
       final response = await _dio.get(
-        '${Environment.apiUrl}/api/Portfolio/transactions',
+        '/api/Portfolio/transactions',
       );
 
       if (response.statusCode == 200) {
@@ -34,7 +33,7 @@ class TransactionService {
   ) async {
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/transactions',
+        '/api/Portfolio/transactions',
         data: request.toJson(),
       );
 
@@ -52,7 +51,7 @@ class TransactionService {
   ) async {
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/transactions/$transactionId',
+        '/api/Portfolio/transactions/$transactionId',
         data: request.toJson(),
       );
 
@@ -65,7 +64,7 @@ class TransactionService {
   Future<Either<bool, String>> deleteTransaction(String transactionId) async {
     try {
       final response = await _dio.delete(
-        '${Environment.apiUrl}/api/Portfolio/transactions/$transactionId',
+        '/api/Portfolio/transactions/$transactionId',
       );
 
       return Left(response.statusCode == 204);

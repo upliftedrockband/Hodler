@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
-import '../../../environment.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -22,7 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/login',
+        '/login',
         data: {"email": event.email, "password": event.password},
       );
 
@@ -46,7 +45,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/register',
+        '/register',
         data: {"email": event.email, "password": event.password},
       );
 
@@ -69,9 +68,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
 
     try {
-      final userInfoResponse = await _dio.get(
-        '${Environment.apiUrl}/manage/info',
-      );
+      final userInfoResponse = await _dio.get('/manage/info');
 
       if (userInfoResponse.statusCode == 200) {
         return emit(AuthAuthenticated());
@@ -92,7 +89,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (!kIsWeb && _cookieJar != null) {
         await _cookieJar!.deleteAll();
       } else if (kIsWeb) {
-        await _dio.post('${Environment.apiUrl}/logout');
+        await _dio.post('/logout');
       }
       emit(AuthUnauthenticated());
     } on Exception catch (e) {
