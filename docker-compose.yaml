@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       CACHE_PASSWORD: "${CACHE_PASSWORD}"
       DOMAIN_NAME: "${DOMAIN_NAME}"
-      COIN_DESK_API_KEY: "${COIN_DESK_APIKEY}"
+      ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
     ports:
       - "5469:5469"
     depends_on:
