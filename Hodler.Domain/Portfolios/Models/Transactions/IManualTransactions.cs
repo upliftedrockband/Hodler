@@ -1,0 +1,28 @@
+﻿using Hodler.Domain.BitcoinPrices.Ports;
+using Hodler.Domain.Shared.Models;
+
+namespace Hodler.Domain.Portfolios.Models.Transactions;
+
+public interface IManualTransactions : IReadOnlyCollection<Transaction>
+{
+    IManualTransactions NonRemovedTransactions { get; }
+    IManualTransactions BuyTransactions { get; }
+    IManualTransactions SellTransactions { get; }
+    BitcoinAmount NetBitcoinAmount { get; }
+    FiatAmount NetInvestedFiatAmountInDisplayCurrency { get; }
+
+    Task<PortfolioSummaryInfo> GetSummaryReportAsync(
+        ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
+        FiatCurrency displayCurrency,
+        int taxExemptionMinimumHoldingPeriod,
+        CancellationToken cancellationToken = default
+    );
+
+    SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions);
+
+    IManualTransactions Remove(TransactionId transactionId);
+
+    IManualTransactions Remove(IEnumerable<TransactionId> transactionIds);
+
+    bool AlreadyExists(Transaction newTransaction);
+}

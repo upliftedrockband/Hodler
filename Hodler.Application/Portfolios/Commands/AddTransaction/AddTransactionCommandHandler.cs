@@ -1,28 +1,17 @@
-using Corz.DomainDriven.Abstractions.Models.Results;
 using Hodler.Application.Portfolios.Services;
-using MediatR;
-using Microsoft.Extensions.DependencyInjection;
+using Hodler.Application.Shared.Commands;
+using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Shared.Results;
 
 namespace Hodler.Application.Portfolios.Commands.AddTransaction;
 
-public class AddTransactionCommandHandler : IRequestHandler<AddTransactionCommand, IResult>
+public class AddTransactionCommandHandler(
+    IPortfolioCommandService portfolioCommandService,
+    ITransactionService transactionService
+) : CommandHandler<AddTransactionCommand, IResult>(transactionService)
 {
-    private readonly IServiceProvider _serviceProvider;
-
-    public AddTransactionCommandHandler(IServiceProvider serviceProvider)
-    {
-        _serviceProvider = serviceProvider;
-    }
-
-    public async Task<IResult> Handle(
+    protected override Task<IResult> HandleCommandAsync(
         AddTransactionCommand request,
         CancellationToken cancellationToken
-    )
-    {
-        var domainService = _serviceProvider.GetRequiredService<IPortfolioCommandService>();
-
-        var result = await domainService.AddTransactionAsync(request, cancellationToken);
-
-        return result;
-    }
+    ) => portfolioCommandService.AddTransactionAsync(request, cancellationToken);
 }

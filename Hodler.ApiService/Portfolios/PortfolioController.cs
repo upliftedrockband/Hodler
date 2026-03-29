@@ -1,15 +1,21 @@
 using Hodler.Application.Portfolios.Commands.AddTransaction;
+using Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
+using Hodler.Application.Portfolios.Commands.DisconnectExchange;
+using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
 using Hodler.Application.Portfolios.Commands.SyncWithExchange;
+using Hodler.Application.Portfolios.Queries.ConnectedExchanges;
 using Hodler.Application.Portfolios.Queries.PortfolioInfo;
 using Hodler.Application.Portfolios.Queries.PortfolioSummary;
 using Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 using Hodler.Contracts.Portfolios.AddTransaction;
+using Hodler.Contracts.Portfolios.ChangeDisplayCurrency;
+using Hodler.Contracts.Portfolios.ConnectedExchanges;
+using Hodler.Contracts.Portfolios.ModifyTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Portfolios.PortfolioValueChart;
-using Hodler.Contracts.Shared;
 using Hodler.Domain.CryptoExchanges.Models;
-using Hodler.Domain.Portfolios.Models;
+using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
 using Mapster;
 using MediatR;
@@ -91,7 +97,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     /// Adds a new transaction to the user's portfolio, including details such as date, Bitcoin amount, fiat amount,
     /// transaction type, and optionally the crypto exchange through which the transaction was executed.
     /// </summary>
-    /// <param name="addTransactionRequestContract">
+    /// <param name="request">
     /// The request containing the transaction details, including date, Bitcoin amount, fiat amount, transaction type,
     /// and the optional crypto exchange name.
     /// </param>
@@ -106,23 +112,65 @@ public class PortfolioController(IMediator mediator) : ApiController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AddTransactionAsync(
-        [FromBody] AddTransactionRequestContract addTransactionRequestContract,
+        [FromBody] AddTransactionRequestContract request,
         CancellationToken cancellationToken
     )
     {
-        var request = new AddTransactionCommand(
+        var command = new AddTransactionCommand(
             UserId,
-            addTransactionRequestContract.Date,
-            addTransactionRequestContract.BitcoinAmount,
-            addTransactionRequestContract.FiatAmount.Adapt<FiatAmount>(),
-            addTransactionRequestContract.Type,
-            (CryptoExchangeName?)addTransactionRequestContract.CryptoExchange
+            request.Timestamp,
+            request.BitcoinAmount,
+            request.FiatAmount.Adapt<FiatAmount>(),
+            request.Type,
+            request.TransactionSource?.Adapt<ITransactionSource>()
+        );
+
+        var result = await mediator.Send(command, cancellationToken);
+
+        return result.IsSuccess ? Ok(result) : BadRequest(result.Failures);
+    }
+
+
+    /// <summary>
+    /// Modify a new transaction to the user's portfolio, including details such as date, Bitcoin amount, fiat amount,
+    /// transaction type, and optionally the crypto exchange through which the transaction was executed.
+    /// </summary>
+    /// <param name="transactionId">the unique identifier of the transaction</param>
+    /// <param name="modifyTransactionRequestContract">
+    /// The request containing the transaction details, including date, Bitcoin amount, fiat amount, transaction type,
+    /// and the optional crypto exchange name.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> indicating the outcome of the operation. A successful addition returns a StatusCodes.Status200OK OK
+    /// response, while failures return a 400 Bad Request response.
+    /// </returns>
+    [HttpPost("transactions/{transactionId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ModifyTransactionAsync(
+        [FromRoute] Guid transactionId,
+        [FromBody] ModifyTransactionRequestContract modifyTransactionRequestContract,
+        CancellationToken cancellationToken
+    )
+    {
+        var request = new ModifyTransactionCommand(
+            new TransactionId(transactionId),
+            UserId,
+            modifyTransactionRequestContract.Timestamp,
+            modifyTransactionRequestContract.BitcoinAmount,
+            modifyTransactionRequestContract.FiatAmount.Adapt<FiatAmount>(),
+            modifyTransactionRequestContract.Type,
+            modifyTransactionRequestContract.TransactionSource.Adapt<ITransactionSource>()
         );
 
         var result = await mediator.Send(request, cancellationToken);
 
         return result.IsSuccess ? Ok(result) : BadRequest(result.Failures);
     }
+
 
     /// <summary>
     /// Removes a transaction from the user's portfolio based on the specified transaction ID.
@@ -151,33 +199,99 @@ public class PortfolioController(IMediator mediator) : ApiController
         return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
     }
 
+
     /// <summary>
-    /// Synchronizes the user's portfolio transactions with the specified cryptocurrency exchange,
-    /// retrieving and updating transactions based on the exchange's data.
+    /// Retrieves a list of connected exchanges for the authenticated user's portfolio.
     /// </summary>
-    /// <param name="exchangeNamesName">
-    /// The name of the cryptocurrency exchange to synchronize with. Supported values are defined
-    /// in the <see cref="CryptoExchangeNames"/> enumeration.
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> containing a list of connected exchanges encapsulated in <see cref="ExchangeDto"/> objects.
+    /// </returns>
+    [HttpGet("connectedExchanges")]
+    [ProducesResponseType(typeof(List<ExchangeDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetConnectedExchangesAsync(CancellationToken cancellationToken)
+    {
+        var request = new ConnectedExchangesQuery(UserId);
+        var response = await mediator.Send(request, cancellationToken);
+        var dtos = response.Select(x => x.Adapt<ExchangeDto>()).ToList();
+
+        return Ok(dtos);
+    }
+
+    [HttpPost("sync/{exchangeName}")]
+    [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SyncWithExchangeAsync(
+        CryptoExchangeName exchangeName,
+        CancellationToken cancellationToken
+    )
+    {
+        var request = new SyncWithExchangeCommand(UserId, exchangeName);
+        var result = await mediator.Send(request, cancellationToken);
+        var dto = result.Adapt<PortfolioTransactionsDto>();
+
+        return Ok(dto);
+    }
+
+    /// <summary>
+    /// Disconnects a crypto exchange from the user's portfolio.
+    /// </summary>
+    /// <param name="exchangeName">
+    /// The name of the crypto exchange to disconnect from the portfolio.
+    /// </param>
+    /// <param name="removeTransactions">
+    /// Optional flag to remove all transactions associated with this exchange.
     /// </param>
     /// <param name="cancellationToken">
     /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
     /// </param>
     /// <returns>
-    /// An <see cref="IActionResult"/> containing the synchronized portfolio transactions encapsulated in a <see cref="PortfolioTransactionsDto"/> object.
+    /// An <see cref="IActionResult"/> indicating the result of the operation. Returns No Content (204) on success
+    /// or Bad Request (400) if the operation fails.
     /// </returns>
-    [HttpPost("sync/{exchangeNamesName}")]
-    [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> SyncWithExchangeAsync(
-        CryptoExchangeNames exchangeNamesName,
+    [HttpDelete("exchange/{exchangeName}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DisconnectExchangeAsync(
+        [FromRoute] CryptoExchangeName exchangeName,
+        [FromQuery] bool removeTransactions = false,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var command = new DisconnectExchangeCommand(UserId, exchangeName, removeTransactions);
+        var result = await mediator.Send(command, cancellationToken);
+
+        return result.IsSuccess ? NoContent() : BadRequest(result.Failures);
+    }
+
+    /// <summary>
+    /// Changes the display currency for the user's portfolio.
+    /// </summary>
+    /// <param name="contract">
+    /// The request containing the new display currency to be set.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests, used to terminate the asynchronous operation early if necessary.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> indicating the result of the operation. Returns OK (200) with a boolean value
+    /// indicating whether the currency was changed.
+    /// </returns>
+    [HttpPost("changeDisplayCurrency")]
+    [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ChangeDisplayCurrencyAsync(
+        [FromBody] ChangeDisplayCurrencyRequestContract contract,
         CancellationToken cancellationToken
     )
     {
-        ArgumentNullException.ThrowIfNull(exchangeNamesName);
+        var command = new ChangeDisplayCurrencyCommand(
+            UserId,
+            FiatCurrency.GetById((int)contract.NewDisplayCurrency)
+        );
 
-        var request = new SyncWithExchangeCommand(UserId, (CryptoExchangeName)exchangeNamesName);
-        var result = await mediator.Send(request, cancellationToken);
-        var dto = result.Adapt<PortfolioTransactionsDto>();
+        var result = await mediator.Send(command, cancellationToken);
 
-        return Ok(dto);
+        return Ok(result);
     }
 }

@@ -1,30 +1,22 @@
+using Hodler.Application.Shared.Commands;
+using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Services;
-using MediatR;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Users.Commands.AddApiKey;
 
-public class AddApiKeyCommandHandler : IRequestHandler<AddApiKeyCommand, bool>
+public class AddApiKeyCommandHandler(
+    IUserSettingsService userSettingsService,
+    ITransactionService transactionService
+) : CommandHandler<AddApiKeyCommand, bool>(transactionService)
 {
-    private readonly IServiceProvider _serviceProvider;
-
-    public AddApiKeyCommandHandler(IServiceProvider serviceProvider)
-    {
-        _serviceProvider = serviceProvider;
-    }
-
-    public async Task<bool> Handle(AddApiKeyCommand request, CancellationToken cancellationToken)
-    {
-        var domainService = _serviceProvider.GetRequiredService<IUserSettingsService>();
-
-        var result = await domainService.AddApiKeyAsync(
-            request.ApiKeyName,
-            request.Value,
-            request.UserId,
-            request.Secret,
-            cancellationToken
-        );
-
-        return result;
-    }
+    protected override Task<bool> HandleCommandAsync(
+        AddApiKeyCommand request,
+        CancellationToken cancellationToken
+    ) => userSettingsService.AddApiKeyAsync(
+        request.ApiKeyName,
+        request.Value,
+        request.UserId,
+        request.Secret,
+        cancellationToken
+    );
 }

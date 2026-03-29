@@ -36,3 +36,7 @@
 # Test build artifacts
 **/bin/
 **/obj/
+/Hodler.Domain.Tests/bin/*
+/Hodler.Domain.Tests/obj/*
+
+obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets

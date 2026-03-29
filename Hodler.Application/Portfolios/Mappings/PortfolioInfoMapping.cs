@@ -1,4 +1,5 @@
 using Hodler.Domain.Portfolios.Models;
+using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
 using Mapster;
 
@@ -12,25 +13,25 @@ public class PortfolioInfoMapping : IRegister
             .NewConfig<IPortfolio, PortfolioInfo>()
             .MapWith(src => new PortfolioInfo(
                 src.Id,
-                src.Transactions.Select(x => x.Adapt<TransactionInfo>()).ToList()
+                src.ManualTransactions.NonRemovedTransactions
+                    .Select(x => x.Adapt<TransactionInfo>()).ToList()
             ));
 
         config
-            .NewConfig<
-                (PortfolioId portfolioId, TransactionInfo transactionInfo),
-                Transaction>()
-            .MapWith(src => new Transaction(
-                src.portfolioId,
-                src.transactionInfo.Id,
-                src.transactionInfo.Type,
-                src.transactionInfo.FiatAmount,
-                src.transactionInfo.BtcAmount,
-                src.transactionInfo.Timestamp,
-                src.transactionInfo.CryptoExchange
+            .NewConfig<Transaction, TransactionInfo>()
+            .MapWith(src => new TransactionInfo(
+                src.Id,
+                src.Type,
+                src.FiatAmountInDisplayCurrency,
+                src.BtcAmount,
+                src.MarketPriceInUsd,
+                src.Timestamp,
+                src.TransactionSource
             ));
 
         config
             .NewConfig<FiatAmount, decimal>()
             .MapWith(src => src.Amount);
+
     }
 }

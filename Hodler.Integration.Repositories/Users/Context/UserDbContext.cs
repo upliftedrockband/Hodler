@@ -1,4 +1,3 @@
-using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Integration.Repositories.Users.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -34,7 +33,6 @@ public class UserDbContext(DbContextOptions<UserDbContext> options) :
         modelBuilder.HasIndex(x => x.UserId);
 
         modelBuilder.Property(x => x.Theme).HasDefaultValue(AppTheme.Dark);
-        modelBuilder.Property(x => x.Currency).HasDefaultValue(FiatCurrency.UsDollar.Id);
     }
 
     private void ConfigureApiKey(EntityTypeBuilder<ApiKey> modelBuilder)

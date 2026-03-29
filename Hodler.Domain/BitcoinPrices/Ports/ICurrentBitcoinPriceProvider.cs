@@ -7,4 +7,5 @@ public interface ICurrentBitcoinPriceProvider
 {
     Task<FiatAmount> GetCurrentBitcoinPriceInAmericanDollarsAsync(CancellationToken cancellationToken = default);
     Task<IFiatAmountCatalog> GetBitcoinPriceCatalogAsync(CancellationToken cancellationToken = default);
+    Task<FiatAmount> GetCurrentBitcoinPriceAsync(FiatCurrency displayCurrency, CancellationToken cancellationToken = default);
 }

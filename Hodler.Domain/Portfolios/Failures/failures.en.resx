@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
+                id="root"
+                xmlns="">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral,
+            PublicKeyToken=b77a5c561934e089
+        </value>
+    </resheader>
+    <data name="TransactionDoesNotExistFailure" xml:space="preserve">
+        <value>Transaction with ID: ({TransactionId}) does not exist.</value>
+    </data>
+    <data name="TransactionAlreadyExistsFailure" xml:space="preserve">
+        <value>Transaction with ID: ({NewTransactionId}) already exist.</value>
+    </data>
+    <data name="BitcoinWalletAlreadyExistsFailure" xml:space="preserve">
+        <value>The wallet with address: ({Address}) already exist.</value>
+    </data>
+    <data name="NoPortfolioFoundForUserFailure" xml:space="preserve">
+        <value>Couldn't find portfolio of user with ID: ({UserId}).</value>
+    </data>
+    <data name="BitcoinWalletSyncFailure" xml:space="preserve">
+        <value>Failed to sync wallet with ID: ({WalletId}).</value>
+    </data>
+    <data name="BitcoinWalletIsNotConnectedFailure.cs" xml:space="preserve">
+        <value>The wallet with ID: ({WalletId}) is not connected.</value>
+    </data>
+    <data name="ExchangeIsNotConnectedFailure" xml:space="preserve">
+        <value>The exchange ({ExchangeName}) is not connected.</value>
+    </data>
+</root>

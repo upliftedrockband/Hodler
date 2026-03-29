@@ -1,4 +1,4 @@
-using Corz.DomainDriven.Abstractions.Models.Bases;
+using Hodler.Domain.Shared.Aggregate;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.ValueObjects;
 using Microsoft.AspNetCore.Identity;

@@ -1,6 +1,5 @@
-using Corz.DomainDriven.Abstractions.Models.Bases;
 using Hodler.Domain.CryptoExchanges.Models;
-using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Aggregate;
 
 namespace Hodler.Domain.Users.Models;
 
@@ -11,5 +10,4 @@ public interface IUser : IAggregateRoot<IUser>
     IReadOnlyCollection<ApiKey> ApiKeys { get; }
     public ContactInfo ContactInfo { get; }
     bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret);
-    bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
 }

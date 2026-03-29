@@ -1,0 +1,66 @@
+services:
+  hodler-api:
+    image: "ghcr.io/assemnabill/hodler:dev"
+    container_name: "hodler-api"
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      CACHE_PASSWORD: "${CACHE_PASSWORD}"
+      DomainName: "${DOMAIN_NAME}"
+      ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
+    ports:
+      - "5469:5469"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - "hodler"
+        
+  hodler-app:
+    image: "ghcr.io/assemnabill/hodler-app:dev"
+    container_name: "hodler-app"
+    restart: "unless-stopped"
+    environment:
+      DOMAIN_NAME: "${DOMAIN_NAME}"
+    ports:
+      - "8080:80"
+    depends_on:
+      - hodler-api
+    networks:
+      - "hodler"
+
+  cache:
+    image: "redis:7-alpine"
+    container_name: "hodler-cache"
+    command: ["redis-server", "--requirepass", "${CACHE_PASSWORD}"]
+    expose:
+      - "6379"
+    networks:
+      - "hodler"
+
+  postgres:
+    image: "postgres:15-alpine"
+    container_name: "hodler-postgres"
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "hodler-db"
+    expose:
+      - "5432"
+    volumes:
+      - "hodler-db-vol:/var/lib/postgresql/data"
+    networks:
+      - "hodler"
+    restart: "unless-stopped"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hodler-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+networks:
+  hodler:
+    driver: "bridge"
+
+volumes:
+  hodler-db-vol:
+    driver: "local"

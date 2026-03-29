@@ -17,21 +17,48 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.8")
+                .HasAnnotation("ProductVersion", "9.0.7")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", b =>
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet", b =>
                 {
-                    b.Property<Guid>("PortfolioId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<Guid>("BitcoinWalletId")
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("AvatarColor")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("AvatarIcon")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTimeOffset>("ConnectedDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("LastSynced")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Network")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PortfolioId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
@@ -40,16 +67,128 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("UserId")
+                    b.Property<string>("WalletName")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("PortfolioId");
+                    b.HasKey("BitcoinWalletId");
 
-                    b.ToTable("Portfolios");
+                    b.HasIndex("Address")
+                        .IsUnique();
+
+                    b.HasIndex("PortfolioId");
+
+                    b.ToTable("BitcoinWallets");
                 });
 
-            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.Transaction", b =>
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.BlockchainTransaction", b =>
+                {
+                    b.Property<string>("TransactionHash")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("BitcoinWalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("BtcAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("FiatValueInUsd")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("FromAddress")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MarketPriceInUsd")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("NetworkFeeInBtc")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("NetworkFeeInUsd")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PortfolioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ToAddress")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TransactionHash");
+
+                    b.HasIndex("BitcoinWalletId");
+
+                    b.HasIndex("PortfolioId");
+
+                    b.HasIndex("Timestamp", "Type", "FiatValueInUsd", "BtcAmount", "FromAddress", "ToAddress", "Status");
+
+                    b.ToTable("BlockchainTransactions");
+                });
+
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ConnectedExchange", b =>
+                {
+                    b.Property<Guid>("ConnectedExchangeId")
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("ConnectedSince")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ExchangeNameId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("LastSynced")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PortfolioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ConnectedExchangeId");
+
+                    b.HasIndex("PortfolioId", "ExchangeNameId")
+                        .IsUnique();
+
+                    b.ToTable("ConnectedExchanges");
+                });
+
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ManualTransaction", b =>
                 {
                     b.Property<Guid>("TransactionId")
                         .HasColumnType("uuid")
@@ -64,20 +203,34 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("CryptoExchange")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("FiatAmount")
+                    b.Property<decimal?>("Fee")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("FiatCurrency")
-                        .HasColumnType("integer");
+                    b.Property<decimal?>("FiatAmountInDisplayCurrency")
+                        .HasColumnType("numeric");
 
-                    b.Property<decimal>("MarketPrice")
+                    b.Property<decimal>("FiatAmountInUsd")
+                        .HasColumnType("numeric");
+
+                    b.Property<bool>("IsRemoved")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<decimal>("MarketPriceInUsd")
                         .HasColumnType("numeric");
 
                     b.Property<Guid>("PortfolioId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SourceIdentifier")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SourceName")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("SourceType")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("Timestamp")
                         .HasColumnType("timestamp with time zone");
@@ -95,15 +248,45 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
                     b.HasIndex("PortfolioId");
 
-                    b.HasIndex("Timestamp", "PortfolioId", "Type", "FiatAmount", "BtcAmount");
+                    b.HasIndex("Timestamp", "PortfolioId", "Type", "FiatAmountInUsd", "BtcAmount");
 
                     b.ToTable("Transactions");
                 });
 
-            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.Transaction", b =>
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", b =>
+                {
+                    b.Property<Guid>("PortfolioId")
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DisplayCurrency")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("PortfolioId");
+
+                    b.ToTable("Portfolios");
+                });
+
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet", b =>
                 {
                     b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", "Portfolio")
-                        .WithMany("Transactions")
+                        .WithMany("BitcoinWallets")
                         .HasForeignKey("PortfolioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -111,9 +294,59 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Navigation("Portfolio");
                 });
 
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.BlockchainTransaction", b =>
+                {
+                    b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet", "BitcoinWallet")
+                        .WithMany("BlockchainTransactions")
+                        .HasForeignKey("BitcoinWalletId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", "Portfolio")
+                        .WithMany()
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BitcoinWallet");
+
+                    b.Navigation("Portfolio");
+                });
+
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ConnectedExchange", b =>
+                {
+                    b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", "Portfolio")
+                        .WithMany("ConnectedExchanges")
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Portfolio");
+                });
+
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.ManualTransaction", b =>
+                {
+                    b.HasOne("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", "Portfolio")
+                        .WithMany("ManualTransactions")
+                        .HasForeignKey("PortfolioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Portfolio");
+                });
+
+            modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet", b =>
+                {
+                    b.Navigation("BlockchainTransactions");
+                });
+
             modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.Portfolio", b =>
                 {
-                    b.Navigation("Transactions");
+                    b.Navigation("BitcoinWallets");
+
+                    b.Navigation("ConnectedExchanges");
+
+                    b.Navigation("ManualTransactions");
                 });
 #pragma warning restore 612, 618
         }

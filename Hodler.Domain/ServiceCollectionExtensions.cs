@@ -1,5 +1,4 @@
-﻿using Corz.DomainDriven.Abstractions.DomainEvents;
-using Hodler.Domain.BitcoinPrices.Services;
+﻿using Hodler.Domain.BitcoinPrices.Services;
 using Hodler.Domain.Shared.EmailService;
 using Hodler.Domain.Shared.Services;
 using Hodler.Domain.Token.Models;
@@ -24,9 +23,6 @@ public static class ServiceCollectionExtensions
             .AddTransient<IPriceCatalogService, PriceCatalogService>()
             .AddTransient<IUserSettingsQueryService, UserSettingsQueryService>()
             .AddTransient<IUserSettingsService, UserSettingsService>();
-
-        services
-            .AddTransient<IDomainEventDispatcher, DomainEventDispatcher>();
 
         services
             .AddSingleton<ISystemClock, SystemClock>();

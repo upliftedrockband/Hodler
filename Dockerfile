@@ -1,5 +1,26 @@
-# ./Dockerfile
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY Hodler.ApiService/Hodler.ApiService.csproj Hodler.ApiService/
+RUN dotnet restore "Hodler.ApiService/Hodler.ApiService.csproj"
+COPY . .
+RUN dotnet publish "Hodler.ApiService/Hodler.ApiService.csproj" -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+
+# "Development" for :dev tag, "Production" (default) for :latest
+ARG ENVIRONMENT=Production
+
 WORKDIR /app
-COPY ./publish .
-ENTRYPOINT ["dotnet", "Hodler.Api.dll"]
+COPY --from=build /app/publish .
+COPY entrypoint.sh .
+RUN chmod +x /app/entrypoint.sh
+
+ENV ASPNETCORE_ENVIRONMENT=${ENVIRONMENT} \
+    DOTNET_ENVIRONMENT=${ENVIRONMENT} \
+    ASPNETCORE_URLS="http://+:5469"
+
+# Create a non-root user and group
+RUN useradd --no-log-init --system --user-group --home-dir /app appuser
+RUN chown -R appuser:appuser /app
+USER appuser
+ENTRYPOINT ["/app/entrypoint.sh"]

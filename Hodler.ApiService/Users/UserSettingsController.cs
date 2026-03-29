@@ -1,11 +1,8 @@
 using Hodler.Application.Users.Commands.AddApiKey;
-using Hodler.Application.Users.Commands.ChangeDisplayCurrency;
 using Hodler.Application.Users.Queries.UserAccountSettings;
 using Hodler.Contracts.Users;
 using Hodler.Contracts.Users.AddApiKey;
-using Hodler.Contracts.Users.ChangeDisplayCurrency;
 using Hodler.Domain.CryptoExchanges.Models;
-using Hodler.Domain.Shared.Models;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -44,39 +41,6 @@ public class UserSettingsController(IMediator mediator) : ApiController
             var success = await mediator.Send(request, cancellationToken);
 
             return Ok(success);
-        }
-        catch (Exception e)
-        {
-            return HandleException(e);
-        }
-    }
-
-    /// <summary>
-    /// Changes the user's display currency to the specified new currency.
-    /// </summary>
-    /// <param name="contract">The request containing the new display currency to set.</param>
-    /// <param name="cancellationToken">Token to monitor for cancellation requests.</param>
-    /// <returns>A task representing the asynchronous operation. Returns an <see cref="IActionResult"/> indicating success or failure.</returns>
-    [HttpPost("changeDisplayCurrency")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> ChangeDisplayCurrencyAsync(
-        [FromBody] ChangeDisplayCurrencyRequestContract contract,
-        CancellationToken cancellationToken
-    )
-    {
-        try
-        {
-            var request = new ChangeDisplayCurrencyCommand(
-                UserId,
-                FiatCurrency.GetById((int)contract.NewDisplayCurrency)
-            );
-
-            var success = await mediator.Send(request, cancellationToken);
-
-            return Ok(success);
-
         }
         catch (Exception e)
         {

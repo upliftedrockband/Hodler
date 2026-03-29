@@ -1,4 +1,4 @@
-using Corz.DomainDriven.Abstractions.Models.Bases;
+using Hodler.Domain.Shared.Aggregate;
 
 namespace Hodler.Domain.Shared.Models;
 
@@ -59,4 +59,6 @@ public class FiatCurrency : TypeSafeEnum<FiatCurrency>
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
         };
     }
+
+    public bool IsUsDollar() => Id == UsDollar.Id;
 }

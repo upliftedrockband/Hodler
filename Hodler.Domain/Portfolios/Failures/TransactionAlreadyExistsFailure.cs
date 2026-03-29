@@ -1,14 +1,14 @@
-using Corz.DomainDriven.Abstractions.Failures;
-using Hodler.Domain.Portfolios.Models;
+using Hodler.Domain.Portfolios.Models.Transactions;
+using Hodler.Domain.Shared.Failures;
 
 namespace Hodler.Domain.Portfolios.Failures;
 
 public class TransactionAlreadyExistsFailure : Failure
 {
-    public Transaction NewTransaction { get; }
+    public TransactionId NewTransactionId { get; }
 
     public TransactionAlreadyExistsFailure(Transaction newTransaction)
     {
-        NewTransaction = newTransaction;
+        NewTransactionId = newTransaction.Id;
     }
 }

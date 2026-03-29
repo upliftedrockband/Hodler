@@ -1,12 +1,12 @@
 ﻿using System.Text;
 using System.Text.Json;
 using Bitpanda.RestClient;
-using Corz.DomainDriven.Abstractions.Exceptions;
 using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Failures;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
-using Hodler.Domain.Portfolios.Models;
+using Hodler.Domain.Portfolios.Models.Transactions;
+using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
@@ -64,13 +64,14 @@ public class BitPandaSpotApiClient : IBitPandaSpotApiClient
 
         if (userApiKey is null)
             throw DomainException.CreateFrom(
-                new NoApiKeyProvidedFailure(CryptoExchangeName.BitPanda.GetDescription()));
+                new NoApiKeyProvidedFailure(CryptoExchangeName.BitPanda.GetDescription())
+            );
 
         _httpClient.DefaultRequestHeaders.Add(ApiKeyHeaderName, userApiKey.Value);
         var tradesClient = new TradesClient(_httpClient);
         var tradeResult = await tradesClient.GetAsync(page_size: 100, cancellationToken: cancellationToken);
 
-        CacheTradesAsync(tradeResult, userId, cancellationToken);
+        await CacheTradesAsync(tradeResult, userId, cancellationToken);
         return RetrieveBitcoinTrades(tradeResult);
     }
 

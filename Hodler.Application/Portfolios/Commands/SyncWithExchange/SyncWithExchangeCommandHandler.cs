@@ -1,32 +1,27 @@
+using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Services;
+using Hodler.Domain.Shared.Events;
 using Mapster;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Application.Portfolios.Commands.SyncWithExchange;
 
-public class SyncWithExchangeCommandHandler : IRequestHandler<SyncWithExchangeCommand, PortfolioInfo>
+public class SyncWithExchangeCommandHandler(
+    IServiceProvider serviceProvider,
+    ITransactionService transactionService
+) : CommandHandler<SyncWithExchangeCommand, PortfolioInfo>(transactionService)
 {
-    private readonly IServiceProvider _serviceProvider;
-
-    public SyncWithExchangeCommandHandler(IServiceProvider serviceProvider)
-    {
-        _serviceProvider = serviceProvider;
-    }
-
-    public async Task<PortfolioInfo> Handle(
+    protected override async Task<PortfolioInfo> HandleCommandAsync(
         SyncWithExchangeCommand request,
         CancellationToken cancellationToken
     )
     {
-        var domainService = _serviceProvider
+        var domainService = serviceProvider
             .GetRequiredKeyedService<IPortfolioSyncService>(request.CryptoExchangeName);
 
         var portfolio = await domainService.SyncWithExchangeAsync(request.UserId, cancellationToken);
 
-        var result = portfolio.Adapt<PortfolioInfo>();
-
-        return result;
+        return portfolio.Adapt<PortfolioInfo>();
     }
 }
