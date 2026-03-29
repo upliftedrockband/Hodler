@@ -8,8 +8,7 @@ RUN flutter pub get
 
 COPY . .
 
-ARG API_URL=http://localhost:5469
-RUN sed -i "s|http://localhost:5469|${API_URL}|g" lib/environment.dart
+RUN sed -i "s|http://localhost:5469|__API_URL__|g" lib/environment.dart
 
 RUN flutter build web --release --base-href "/"
 
@@ -28,7 +27,11 @@ RUN echo 'server { \
     } \
 }' > /etc/nginx/conf.d/default.conf
 
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
 EXPOSE 80
 
+ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["nginx", "-g", "daemon off;"]
 
