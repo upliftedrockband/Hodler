@@ -1,4 +1,5 @@
-﻿using Hodler.Domain.Token.Models;
+﻿using System.Text;
+using Hodler.Domain.Token.Models;
 using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Npgsql;
 
 namespace Hodler.ApiService;
 
@@ -20,18 +22,18 @@ public static class WebApplicationBuilderExtensions
     )
     {
         builder.Services.AddIdentity<User, IdentityRole>(options =>
-        {
-            options.User.RequireUniqueEmail = true;
-            options.Password.RequireDigit = true;
-            options.Password.RequireLowercase = true;
-            options.Password.RequireUppercase = true;
-            options.Password.RequireNonAlphanumeric = true;
-            options.Password.RequiredLength = 8;
-            options.Password.RequiredUniqueChars = 1;
-        })
-                        .AddEntityFrameworkStores<UserDbContext>()
-                        .AddDefaultTokenProviders()
-                        .AddApiEndpoints();
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequiredUniqueChars = 1;
+            })
+            .AddEntityFrameworkStores<UserDbContext>()
+            .AddDefaultTokenProviders()
+            .AddApiEndpoints();
 
         builder.Services.AddAuthorizationBuilder();
 
@@ -47,7 +49,7 @@ public static class WebApplicationBuilderExtensions
                         .AllowCredentials(); // cookies
 
                     var domainName = builder.Configuration["DomainName"] ?? "localhost:5469";
-                    if (env!.IsDevelopment())
+                    if (builder.Environment!.IsDevelopment())
                     {
                         policy.SetIsOriginAllowed(origin =>
                             origin.StartsWith($"http://{domainName}:")
@@ -70,37 +72,37 @@ public static class WebApplicationBuilderExtensions
         });
 
         builder.Services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            var jwtSettings = configuration.GetSection("JwtSettings").Get<JwtSettings>();
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidIssuer = jwtSettings.Issuer,
-                ValidateAudience = true,
-                ValidAudience = jwtSettings.Audience,
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(jwtSettings.Secret)),
-                ValidateLifetime = true,
-                ClockSkew = TimeSpan.FromMinutes(jwtSettings.ClockSkewMinutes)
-            };
-            options.Events = new JwtBearerEvents
-            {
-                OnMessageReceived = context =>
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    context.Token = context.Request.Cookies["jwt"];
-                    return Task.CompletedTask;
-                }
-            };
-        });
-        
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwtSettings.Secret)),
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromMinutes(jwtSettings.ClockSkewMinutes)
+                };
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        context.Token = context.Request.Cookies["jwt"];
+                        return Task.CompletedTask;
+                    }
+                };
+            });
+
         builder.Services.AddAntiforgery(options =>
         {
             // Cookie configuration
@@ -109,15 +111,15 @@ public static class WebApplicationBuilderExtensions
             options.Cookie.SameSite = SameSiteMode.Strict; // CSRF protection
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // HTTPS only
             options.Cookie.IsEssential = true; // Required for GDPR compliance
-    
+
             // Header configuration
             options.HeaderName = "X-XSRF-TOKEN";
-    
+
             // Additional security
             options.SuppressXFrameOptionsHeader = false; // Keep X-Frame-Options
         });
-        
-        builder.Services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
+
+        builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
         return builder;
     }
 
@@ -181,22 +183,22 @@ public static class WebApplicationBuilderExtensions
 
 
                 options.AddSecurityRequirement(new OpenApiSecurityRequirement()
-                       {
-                           {
-                               new OpenApiSecurityScheme
-                               {
-                                   Reference = new OpenApiReference
-                                   {
-                                       Type = ReferenceType.SecurityScheme,
-                                       Id = "Bearer"
-                                   },
-                                   Scheme = "oauth2",
-                                   Name = "Bearer",
-                                   In = ParameterLocation.Header,
-                               },
-                               new List<string>()
-                           }
-                       });
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            },
+                            Scheme = "oauth2",
+                            Name = "Bearer",
+                            In = ParameterLocation.Header
+                        },
+                        new List<string>()
+                    }
+                });
 
             });
 
