@@ -78,6 +78,7 @@ jobs:
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          provenance: false
           # Bake ASPNETCORE_ENVIRONMENT into the image so :dev is Development,
           # :latest and semver tags are Production — no env var needed in compose.
           build-args: |
