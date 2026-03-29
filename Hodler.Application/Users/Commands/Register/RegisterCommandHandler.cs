@@ -31,7 +31,7 @@ namespace Hodler.Application.Users.Commands.Register
             }
             catch (Exception e)
             {
-                return IdentityResult.Failed();
+                return IdentityResult.Failed(new IdentityError { Code = "ValidationError", Description = e.Message });
             }
            
         }
