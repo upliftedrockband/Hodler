@@ -205,6 +205,71 @@ public class RefreshTokenCommandHandlerTests
             Times.Once);
     }
 
+    [Fact]
+    public async Task Handle_WithNoUserId_DerivesUserIdFromRefreshToken()
+    {
+        // Arrange - cookie-based flow where userId is not provided
+        var userId = Guid.NewGuid();
+        var user = CreateMockUser(userId);
+        var command = new RefreshTokenCommand
+        {
+            RefreshToken = "valid-refresh-token",
+            UserId = null
+        };
+
+        _userRepositoryMock
+            .Setup(r => r.FindUserIdByRefreshTokenAsync("valid-refresh-token", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(userId.ToString());
+
+        _userRepositoryMock
+            .Setup(r => r.IsRefreshTokenValidAsync("valid-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        _userRepositoryMock
+            .Setup(r => r.FindByAsync(It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user.Object);
+
+        _tokenServiceMock.Setup(t => t.GenerateJwtToken(It.IsAny<IUser>())).Returns("new-jwt-token");
+        _tokenServiceMock.Setup(t => t.GenerateRefreshToken()).Returns("new-refresh-token");
+
+        _userRepositoryMock
+            .Setup(r => r.UpdateRefreshTokenAsync(
+                "valid-refresh-token", "new-refresh-token", It.IsAny<UserId>(),
+                It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        // Act
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal("new-jwt-token", result.Token);
+        _userRepositoryMock.Verify(
+            r => r.FindUserIdByRefreshTokenAsync("valid-refresh-token", It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_WithNoUserId_AndInvalidToken_ReturnsNull()
+    {
+        // Arrange - cookie-based flow where refresh token is not found
+        var command = new RefreshTokenCommand
+        {
+            RefreshToken = "expired-refresh-token",
+            UserId = null
+        };
+
+        _userRepositoryMock
+            .Setup(r => r.FindUserIdByRefreshTokenAsync("expired-refresh-token", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string?)null);
+
+        // Act
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        Assert.Null(result);
+    }
+
     private static Mock<IUser> CreateMockUser(Guid? id = null)
     {
         var mockUser = new Mock<IUser>();

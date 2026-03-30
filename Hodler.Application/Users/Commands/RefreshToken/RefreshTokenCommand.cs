@@ -12,7 +12,7 @@ namespace Hodler.Application.Users.Commands.RefreshToken;
 public class RefreshTokenCommand : IRequest<LoginResult?>
 {
     public required string RefreshToken { get; init; } 
-    public required string UserId { get; init; }
+    public string? UserId { get; init; }
 }
 
 public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, LoginResult?>
@@ -26,7 +26,17 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, L
     public async Task<LoginResult?> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
         var userRepository = _serviceProvider.GetRequiredService<IUserRepository>();
-        var isValidId = Guid.TryParse(request.UserId, out var userIdGuid);
+        
+        // If userId is not provided (cookie-based web flow), derive it from the refresh token record
+        var userIdString = request.UserId;
+        if (string.IsNullOrEmpty(userIdString))
+        {
+            userIdString = await userRepository.FindUserIdByRefreshTokenAsync(request.RefreshToken, cancellationToken);
+            if (string.IsNullOrEmpty(userIdString))
+                return null;
+        }
+        
+        var isValidId = Guid.TryParse(userIdString, out var userIdGuid);
         var userId = new UserId(userIdGuid);
         var isValid = await userRepository.IsRefreshTokenValidAsync(request.RefreshToken,userId ,cancellationToken);
         if(!isValid)

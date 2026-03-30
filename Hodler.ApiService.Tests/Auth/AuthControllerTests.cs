@@ -1,12 +1,12 @@
 using Hodler.ApiService.Users;
 using Hodler.Application.Users.Commands.Login;
+using Hodler.Application.Users.Commands.Logout;
 using Hodler.Application.Users.Commands.Register;
 using Hodler.Application.Users.Commands.RefreshToken;
 using Hodler.Contracts.Users;
 using Hodler.Contracts.Users.Authantecation;
 using Hodler.Domain.Users.AuthenticationResult;
 using Hodler.Domain.Users.Models;
-using Hodler.Domain.Users.Ports;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -20,14 +20,12 @@ namespace Hodler.ApiService.Tests.Auth;
 public class AuthControllerTests
 {
     private readonly Mock<IMediator> _mediatorMock;
-    private readonly Mock<IUserRepository> _userRepositoryMock;
     private readonly AuthController _controller;
 
     public AuthControllerTests()
     {
         _mediatorMock = new Mock<IMediator>();
-        _userRepositoryMock = new Mock<IUserRepository>();
-        _controller = new AuthController(_mediatorMock.Object, _userRepositoryMock.Object);
+        _controller = new AuthController(_mediatorMock.Object);
 
         // Set up HttpContext with response cookies
         var httpContext = new DefaultHttpContext();
@@ -211,8 +209,8 @@ public class AuthControllerTests
         httpContext.Request.Headers["Cookie"] = "RefreshToken=old-refresh-token";
         _controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
 
-        _userRepositoryMock
-            .Setup(r => r.DeleteRefreshTokenAsync("old-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+        _mediatorMock
+            .Setup(m => m.Send(It.IsAny<LogoutCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         // Act
@@ -238,8 +236,8 @@ public class AuthControllerTests
         httpContext.Request.Headers["Cookie"] = "RefreshToken=old-refresh-token";
         _controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
 
-        _userRepositoryMock
-            .Setup(r => r.DeleteRefreshTokenAsync("old-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+        _mediatorMock
+            .Setup(m => m.Send(It.IsAny<LogoutCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         // Act
@@ -266,8 +264,8 @@ public class AuthControllerTests
         httpContext.Request.Headers["Cookie"] = "RefreshToken=old-refresh-token";
         _controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
 
-        _userRepositoryMock
-            .Setup(r => r.DeleteRefreshTokenAsync("old-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+        _mediatorMock
+            .Setup(m => m.Send(It.IsAny<LogoutCommand>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new Exception("DB error"));
 
         // Act
@@ -336,19 +334,15 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task RefreshTokenAsync_WithMissingUserId_DerivesUserIdFromDb()
+    public async Task RefreshTokenAsync_WithMissingUserId_DelegatesLookupToHandler()
     {
-        // Arrange - cookie-based flow where userId is derived server-side
+        // Arrange - cookie-based flow where userId derivation is handled by the command handler
         var userId = Guid.NewGuid().ToString();
         var refreshTokenRequest = new RefreshTokenRequest
         {
             RefreshToken = "valid-refresh-token",
             UserId = null
         };
-
-        _userRepositoryMock
-            .Setup(r => r.FindUserIdByRefreshTokenAsync("valid-refresh-token", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(userId);
 
         var loginResult = new LoginResult
         {
@@ -362,13 +356,13 @@ public class AuthControllerTests
         };
 
         _mediatorMock
-            .Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), It.IsAny<CancellationToken>()))
+            .Setup(m => m.Send(It.Is<RefreshTokenCommand>(c => c.UserId == null), It.IsAny<CancellationToken>()))
             .ReturnsAsync(loginResult);
 
         // Act
         var result = await _controller.RefreshTokenAsync(refreshTokenRequest, CancellationToken.None);
 
-        // Assert - should succeed by deriving userId from DB
+        // Assert - should succeed, userId resolution handled by handler
         var okResult = Assert.IsType<OkObjectResult>(result);
         var authResult = Assert.IsType<AuthResult>(okResult.Value);
         Assert.Equal("testuser", authResult.UserName);
@@ -377,16 +371,16 @@ public class AuthControllerTests
     [Fact]
     public async Task RefreshTokenAsync_WithMissingUserId_AndInvalidToken_Returns401()
     {
-        // Arrange - cookie-based flow where token is not found in DB
+        // Arrange - cookie-based flow where handler returns null (token not found in DB)
         var refreshTokenRequest = new RefreshTokenRequest
         {
             RefreshToken = "expired-refresh-token",
             UserId = null
         };
 
-        _userRepositoryMock
-            .Setup(r => r.FindUserIdByRefreshTokenAsync("expired-refresh-token", It.IsAny<CancellationToken>()))
-            .ReturnsAsync((string?)null);
+        _mediatorMock
+            .Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((LoginResult?)null);
 
         // Act
         var result = await _controller.RefreshTokenAsync(refreshTokenRequest, CancellationToken.None);
