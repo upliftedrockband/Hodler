@@ -36,9 +36,11 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, L
                 return null;
         }
         
-        var isValidId = Guid.TryParse(userIdString, out var userIdGuid);
+        if (!Guid.TryParse(userIdString, out var userIdGuid))
+            return null;
+        
         var userId = new UserId(userIdGuid);
-        var isValid = await userRepository.IsRefreshTokenValidAsync(request.RefreshToken,userId ,cancellationToken);
+        var isValid = await userRepository.IsRefreshTokenValidAsync(request.RefreshToken, userId, cancellationToken);
         if(!isValid)
             return null;
         
