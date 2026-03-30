@@ -157,4 +157,25 @@ public class RegisterCommandHandlerTests
         Assert.Equal("+14155552671", capturedUser.ContactInfo.PhoneNumber.Value);
         Assert.NotEqual(Guid.Empty, capturedUser.Id.Value);
     }
+
+    [Fact]
+    public async Task Handle_WithUnexpectedException_Propagates()
+    {
+        // Arrange
+        var command = new RegisterCommand
+        {
+            Email = "test@example.com",
+            UserName = "testuser",
+            PhoneNumber = "+14155552671",
+            Password = "Password123!"
+        };
+
+        _userRepositoryMock
+            .Setup(r => r.CreateAsync(It.IsAny<IUser>(), command.Password, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("Database connection failed"));
+
+        // Act & Assert - unexpected exceptions should propagate, not be swallowed
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _handler.Handle(command, CancellationToken.None));
+    }
 }
