@@ -305,7 +305,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
         {
             _logger.LogError(e,
                 $"Error while deleting refresh token for userId ({userId.Value}).");
-            return false;
+            throw;
         }
     }
 
