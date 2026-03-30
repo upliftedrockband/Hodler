@@ -53,15 +53,16 @@ namespace Hodler.ApiService.Users
             
             SetAuthCookies(result.Token, result.RefreshToken, result.TokenExpiresInByMinutes, result.RefreshTokenExpiresInByDays);
 
+            var isMobileClient = IsMobileClient();
             var authResult = new AuthResult
             {
                 Email = result.Email,
                 UserName = result.UserName,
                 UserId = result.UserId,
-                Token = result.Token,
-                RefreshToken = result.RefreshToken,
-                TokenExpiresInByMinutes = result.TokenExpiresInByMinutes,
-                RefreshTokenExpiresInByDays = result.RefreshTokenExpiresInByDays
+                Token = isMobileClient ? result.Token : null,
+                RefreshToken = isMobileClient ? result.RefreshToken : null,
+                TokenExpiresInByMinutes = isMobileClient ? result.TokenExpiresInByMinutes : null,
+                RefreshTokenExpiresInByDays = isMobileClient ? result.RefreshTokenExpiresInByDays : null
             };
             return Ok(authResult);
         }
@@ -115,12 +116,32 @@ namespace Hodler.ApiService.Users
         public async Task<IActionResult> Logout(CancellationToken cancellationToken)
         {
             var refreshToken = Request.Cookies["RefreshToken"];
+            var revokeFailed = false;
+
             if (!string.IsNullOrEmpty(refreshToken))
             {
-                await _userRepository.DeleteRefreshTokenAsync(refreshToken, UserId, cancellationToken);
+                try
+                {
+                    var deleted = await _userRepository.DeleteRefreshTokenAsync(refreshToken, UserId, cancellationToken);
+                    if (!deleted)
+                    {
+                        revokeFailed = true;
+                    }
+                }
+                catch
+                {
+                    revokeFailed = true;
+                }
             }
+
             Response.Cookies.Delete("jwt");
             Response.Cookies.Delete("RefreshToken");
+
+            if (revokeFailed)
+            {
+                return StatusCode(500, new { message = "Failed to revoke refresh token." });
+            }
+
             return Ok();
         }
 
@@ -132,8 +153,16 @@ namespace Hodler.ApiService.Users
             var refreshToken = Request.Cookies["RefreshToken"] ?? refreshTokenRequest?.RefreshToken;
             var userId = refreshTokenRequest?.UserId;
 
-            if (string.IsNullOrEmpty(refreshToken) || string.IsNullOrEmpty(userId))
-                return Unauthorized(new { message = "Refresh token and user ID are required" });
+            if (string.IsNullOrEmpty(refreshToken))
+                return BadRequest(new { message = "Refresh token is required" });
+
+            // For cookie-based flow, derive userId from the refresh token record
+            if (string.IsNullOrEmpty(userId))
+            {
+                userId = await _userRepository.FindUserIdByRefreshTokenAsync(refreshToken, cancellationToken);
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized(new { message = "Invalid or expired refresh token" });
+            }
             
             var request = new RefreshTokenCommand { RefreshToken = refreshToken, UserId = userId };
             var result = await _mediator.Send(request, cancellationToken);
@@ -142,17 +171,24 @@ namespace Hodler.ApiService.Users
             
             SetAuthCookies(result.Token, result.RefreshToken, result.TokenExpiresInByMinutes, result.RefreshTokenExpiresInByDays);
 
+            var isMobileClient = IsMobileClient();
             var authResult = new AuthResult
             {
                 Email = result.Email,
                 UserName = result.UserName,
                 UserId = result.UserId,
-                Token = result.Token,
-                RefreshToken = result.RefreshToken,
-                TokenExpiresInByMinutes = result.TokenExpiresInByMinutes,
-                RefreshTokenExpiresInByDays = result.RefreshTokenExpiresInByDays
+                Token = isMobileClient ? result.Token : null,
+                RefreshToken = isMobileClient ? result.RefreshToken : null,
+                TokenExpiresInByMinutes = isMobileClient ? result.TokenExpiresInByMinutes : null,
+                RefreshTokenExpiresInByDays = isMobileClient ? result.RefreshTokenExpiresInByDays : null
             };
             return Ok(authResult);
+        }
+
+        private bool IsMobileClient()
+        {
+            return Request.Headers.TryGetValue("X-Client-Type", out var clientType)
+                   && string.Equals(clientType, "mobile", StringComparison.OrdinalIgnoreCase);
         }
 
         private void SetAuthCookies(string token, string refreshToken, int tokenExpiresInMinutes, int refreshTokenExpiresInDays)

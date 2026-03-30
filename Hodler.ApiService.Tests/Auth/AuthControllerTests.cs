@@ -133,18 +133,18 @@ public class AuthControllerTests
             .Setup(m => m.Send(It.IsAny<LoginCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(loginResult);
 
-        // Act
+        // Act - web client (no X-Client-Type header)
         var result = await _controller.LoginAsync(model, CancellationToken.None);
 
-        // Assert
+        // Assert - web client should NOT get tokens in body (XSS protection)
         var okResult = Assert.IsType<OkObjectResult>(result);
         var authResult = Assert.IsType<AuthResult>(okResult.Value);
         Assert.Equal("test@example.com", authResult.Email);
         Assert.Equal("testuser", authResult.UserName);
-        Assert.Equal("jwt-token", authResult.Token);
-        Assert.Equal("refresh-token", authResult.RefreshToken);
-        Assert.Equal(15, authResult.TokenExpiresInByMinutes);
-        Assert.Equal(7, authResult.RefreshTokenExpiresInByDays);
+        Assert.Null(authResult.Token);
+        Assert.Null(authResult.RefreshToken);
+        Assert.Null(authResult.TokenExpiresInByMinutes);
+        Assert.Null(authResult.RefreshTokenExpiresInByDays);
     }
 
     [Fact]
@@ -211,8 +211,9 @@ public class AuthControllerTests
         httpContext.Request.Headers["Cookie"] = "RefreshToken=old-refresh-token";
         _controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
 
-        // Set up cookies on request
-        httpContext.Request.Headers.Append("Cookie", "RefreshToken=old-refresh-token; jwt=old-jwt-token");
+        _userRepositoryMock
+            .Setup(r => r.DeleteRefreshTokenAsync("old-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
 
         // Act
         var result = await _controller.Logout(CancellationToken.None);
@@ -221,12 +222,70 @@ public class AuthControllerTests
         Assert.IsType<OkResult>(result);
     }
 
+    [Fact]
+    public async Task Logout_WhenDeleteFails_Returns500()
+    {
+        // Arrange - set up authenticated user context with cookies
+        var userId = Guid.NewGuid();
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString())
+        };
+        var identity = new ClaimsIdentity(claims, "TestAuth");
+        var claimsPrincipal = new ClaimsPrincipal(identity);
+
+        var httpContext = new DefaultHttpContext { User = claimsPrincipal };
+        httpContext.Request.Headers["Cookie"] = "RefreshToken=old-refresh-token";
+        _controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
+
+        _userRepositoryMock
+            .Setup(r => r.DeleteRefreshTokenAsync("old-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        // Act
+        var result = await _controller.Logout(CancellationToken.None);
+
+        // Assert - cookies should still be cleared, but returns 500
+        var statusResult = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(500, statusResult.StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_WhenDeleteThrows_Returns500()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString())
+        };
+        var identity = new ClaimsIdentity(claims, "TestAuth");
+        var claimsPrincipal = new ClaimsPrincipal(identity);
+
+        var httpContext = new DefaultHttpContext { User = claimsPrincipal };
+        httpContext.Request.Headers["Cookie"] = "RefreshToken=old-refresh-token";
+        _controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
+
+        _userRepositoryMock
+            .Setup(r => r.DeleteRefreshTokenAsync("old-refresh-token", It.IsAny<UserId>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new Exception("DB error"));
+
+        // Act
+        var result = await _controller.Logout(CancellationToken.None);
+
+        // Assert
+        var statusResult = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(500, statusResult.StatusCode);
+    }
+
     // ===== REFRESH TOKEN TESTS =====
 
     [Fact]
     public async Task RefreshTokenAsync_WithValidBodyRequest_ReturnsNewTokens()
     {
-        // Arrange
+        // Arrange - body-based refresh is a mobile flow
+        _controller.ControllerContext.HttpContext.Request.Headers["X-Client-Type"] = "mobile";
+
         var userId = Guid.NewGuid().ToString();
         var refreshTokenRequest = new RefreshTokenRequest
         {
@@ -260,7 +319,7 @@ public class AuthControllerTests
     }
 
     [Fact]
-    public async Task RefreshTokenAsync_WithMissingRefreshToken_Returns401()
+    public async Task RefreshTokenAsync_WithMissingRefreshToken_Returns400BadRequest()
     {
         // Arrange
         var refreshTokenRequest = new RefreshTokenRequest
@@ -273,18 +332,61 @@ public class AuthControllerTests
         var result = await _controller.RefreshTokenAsync(refreshTokenRequest, CancellationToken.None);
 
         // Assert
-        Assert.IsType<UnauthorizedObjectResult>(result);
+        Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
-    public async Task RefreshTokenAsync_WithMissingUserId_Returns401()
+    public async Task RefreshTokenAsync_WithMissingUserId_DerivesUserIdFromDb()
     {
-        // Arrange
+        // Arrange - cookie-based flow where userId is derived server-side
+        var userId = Guid.NewGuid().ToString();
         var refreshTokenRequest = new RefreshTokenRequest
         {
             RefreshToken = "valid-refresh-token",
             UserId = null
         };
+
+        _userRepositoryMock
+            .Setup(r => r.FindUserIdByRefreshTokenAsync("valid-refresh-token", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(userId);
+
+        var loginResult = new LoginResult
+        {
+            Token = "new-jwt-token",
+            RefreshToken = "new-refresh-token",
+            TokenExpiresInByMinutes = 15,
+            RefreshTokenExpiresInByDays = 7,
+            UserId = userId,
+            Email = "test@example.com",
+            UserName = "testuser"
+        };
+
+        _mediatorMock
+            .Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(loginResult);
+
+        // Act
+        var result = await _controller.RefreshTokenAsync(refreshTokenRequest, CancellationToken.None);
+
+        // Assert - should succeed by deriving userId from DB
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var authResult = Assert.IsType<AuthResult>(okResult.Value);
+        Assert.Equal("testuser", authResult.UserName);
+    }
+
+    [Fact]
+    public async Task RefreshTokenAsync_WithMissingUserId_AndInvalidToken_Returns401()
+    {
+        // Arrange - cookie-based flow where token is not found in DB
+        var refreshTokenRequest = new RefreshTokenRequest
+        {
+            RefreshToken = "expired-refresh-token",
+            UserId = null
+        };
+
+        _userRepositoryMock
+            .Setup(r => r.FindUserIdByRefreshTokenAsync("expired-refresh-token", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string?)null);
 
         // Act
         var result = await _controller.RefreshTokenAsync(refreshTokenRequest, CancellationToken.None);
@@ -353,9 +455,11 @@ public class AuthControllerTests
     // ===== MOBILE CLIENT TESTS =====
 
     [Fact]
-    public async Task LoginAsync_ResponseContainsTokensForMobileClients()
+    public async Task LoginAsync_MobileClient_ResponseContainsTokens()
     {
-        // Arrange
+        // Arrange - set X-Client-Type header to mobile
+        _controller.ControllerContext.HttpContext.Request.Headers["X-Client-Type"] = "mobile";
+
         var model = new LoginModel { EmailOrUserName = "mobile@example.com", Password = "Password123!" };
         var loginResult = new LoginResult
         {
@@ -375,7 +479,7 @@ public class AuthControllerTests
         // Act
         var result = await _controller.LoginAsync(model, CancellationToken.None);
 
-        // Assert - mobile clients need tokens in the response body
+        // Assert - mobile clients get tokens in the response body
         var okResult = Assert.IsType<OkObjectResult>(result);
         var authResult = Assert.IsType<AuthResult>(okResult.Value);
         Assert.Equal("mobile-jwt-token", authResult.Token);
@@ -385,9 +489,42 @@ public class AuthControllerTests
     }
 
     [Fact]
+    public async Task LoginAsync_WebClient_ResponseOmitsTokens()
+    {
+        // Arrange - no X-Client-Type header (web client)
+        var model = new LoginModel { EmailOrUserName = "web@example.com", Password = "Password123!" };
+        var loginResult = new LoginResult
+        {
+            Token = "web-jwt-token",
+            RefreshToken = "web-refresh-token",
+            TokenExpiresInByMinutes = 15,
+            RefreshTokenExpiresInByDays = 7,
+            UserId = Guid.NewGuid().ToString(),
+            Email = "web@example.com",
+            UserName = "webuser"
+        };
+
+        _mediatorMock
+            .Setup(m => m.Send(It.IsAny<LoginCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(loginResult);
+
+        // Act
+        var result = await _controller.LoginAsync(model, CancellationToken.None);
+
+        // Assert - web clients should NOT get tokens in body (XSS protection via HttpOnly cookies)
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var authResult = Assert.IsType<AuthResult>(okResult.Value);
+        Assert.Null(authResult.Token);
+        Assert.Null(authResult.RefreshToken);
+        Assert.Equal("webuser", authResult.UserName);
+    }
+
+    [Fact]
     public async Task RefreshTokenAsync_MobileClientCanUseBodyForRefreshToken()
     {
         // Arrange - mobile client sends refresh token in body, not cookies
+        _controller.ControllerContext.HttpContext.Request.Headers["X-Client-Type"] = "mobile";
+
         var userId = Guid.NewGuid().ToString();
         var refreshTokenRequest = new RefreshTokenRequest
         {
@@ -417,7 +554,7 @@ public class AuthControllerTests
         // Act
         var result = await _controller.RefreshTokenAsync(refreshTokenRequest, CancellationToken.None);
 
-        // Assert
+        // Assert - mobile client gets tokens in body
         var okResult = Assert.IsType<OkObjectResult>(result);
         var authResult = Assert.IsType<AuthResult>(okResult.Value);
         Assert.Equal("new-mobile-jwt-token", authResult.Token);

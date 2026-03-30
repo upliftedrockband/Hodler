@@ -290,6 +290,14 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
         }
     }
 
+    public async Task<string?> FindUserIdByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+        var userToken = await _dbContext.UserRefreshTokens
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.RefreshToken == refreshToken && t.ExpDateTime > DateTime.UtcNow, cancellationToken);
+        return userToken?.UserId;
+    }
+
     public async Task<bool> DeleteRefreshTokenAsync(string refreshToken, UserId userId , CancellationToken cancellationToken)
     {
         var userToken = await _dbContext.UserRefreshTokens
