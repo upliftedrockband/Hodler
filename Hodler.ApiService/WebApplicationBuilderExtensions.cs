@@ -97,7 +97,11 @@ public static class WebApplicationBuilderExtensions
                 {
                     OnMessageReceived = context =>
                     {
-                        context.Token = context.Request.Cookies["jwt"];
+                        // Support both Authorization header (mobile) and cookie (web)
+                        if (string.IsNullOrEmpty(context.Token))
+                        {
+                            context.Token = context.Request.Cookies["jwt"];
+                        }
                         return Task.CompletedTask;
                     }
                 };

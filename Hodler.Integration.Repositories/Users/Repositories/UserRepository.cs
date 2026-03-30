@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using User = Hodler.Integration.Repositories.Users.Entities.User;
+using UserRefreshTokens = Hodler.Integration.Repositories.Users.Entities.UserRefreshTokens;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
 
@@ -289,13 +290,34 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
         }
     }
 
-    public Task<bool> DeleteRefreshTokenAsync(string refreshToken, UserId userId , CancellationToken cancellationToken)
+    public async Task<string?> FindUserIdByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var userToken = await _dbContext.UserRefreshTokens
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.RefreshToken == refreshToken && t.ExpDateTime > DateTime.UtcNow, cancellationToken);
+        return userToken?.UserId;
+    }
+
+    public async Task<bool> DeleteRefreshTokenAsync(string refreshToken, UserId userId , CancellationToken cancellationToken)
+    {
+        var userToken = await _dbContext.UserRefreshTokens
+            .FirstOrDefaultAsync(t => t.UserId == userId.Value.ToString() && t.RefreshToken == refreshToken, cancellationToken);
+        if (userToken is null)
+            return false;
+        _dbContext.UserRefreshTokens.Remove(userToken);
+        try
+        {
+            return await _dbContext.SaveChangesAsync(cancellationToken) > 0;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e,
+                $"Error while deleting refresh token for userId ({userId.Value}).");
+            throw;
+        }
     }
 
 
 
-}
 }
 

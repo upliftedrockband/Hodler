@@ -26,4 +26,5 @@ public interface IUserRepository : IRepository<IUser>
     Task<bool> IsRefreshTokenValidAsync(string refreshToken, UserId userId ,CancellationToken cancellationToken);
     Task<bool> UpdateRefreshTokenAsync(string oldRefreshToken, string newRefreshToken,UserId userId ,DateTime expiryDate ,CancellationToken cancellationToken);
     Task<bool> DeleteRefreshTokenAsync(string refreshToken, UserId userId , CancellationToken cancellationToken);
+    Task<string?> FindUserIdByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken);
 }

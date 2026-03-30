@@ -1,4 +1,5 @@
-﻿using Hodler.Domain.Users.Models;
+﻿using Hodler.Domain.Shared.Exceptions;
+using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
 using Hodler.Domain.Users.Services;
 using Hodler.Domain.Users.ValueObjects;
@@ -29,11 +30,10 @@ namespace Hodler.Application.Users.Commands.Register
                 var result = await _userRepository.CreateAsync(user, request.Password, cancellationToken);
                 return result;
             }
-            catch (Exception e)
+            catch (Exception e) when (e is ArgumentException or DomainException)
             {
-                return IdentityResult.Failed();
+                return IdentityResult.Failed(new IdentityError { Code = "ValidationError", Description = e.Message });
             }
-           
         }
     }
 }

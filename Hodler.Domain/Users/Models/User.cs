@@ -25,10 +25,6 @@ public class User : AggregateRoot<User>, IUser
         ContactInfo = contactInfo;
     }
 
-    public UserId Id { get; }
-    public UserSettings UserSettings { get; private set; }
-    public IReadOnlyCollection<ApiKey> ApiKeys { get; private set; }
-
     public bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
