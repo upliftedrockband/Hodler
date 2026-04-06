@@ -2,7 +2,6 @@ using Hodler.ApiService;
 using Hodler.Application;
 using Hodler.Domain;
 using Hodler.Integration.ExternalApis;
-using Hodler.Integration.Repositories.Users.Entities;
 using Hodler.ServiceDefaults;
 using Mapster;
 using Microsoft.AspNetCore.ResponseCompression;
@@ -61,7 +60,6 @@ app.UseSwaggerUI(c =>
 
 app.UseCors(ServiceConstants.CorsPolicyAllowAll);
 app.MapDefaultEndpoints();
-app.MapIdentityApi<User>();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

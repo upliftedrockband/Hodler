@@ -13,6 +13,10 @@ public class ApiController : ControllerBase
 {
     protected UserId UserId => new(Guid.Parse(HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)!.Value));
 
+    protected bool IsMobileClient =>
+        Request.Headers.TryGetValue("X-Client-Type", out var clientType)
+        && clientType.ToString().Equals("mobile", StringComparison.OrdinalIgnoreCase);
+
     protected IActionResult HandleException(Exception exception) =>
         exception switch
         {

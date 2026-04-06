@@ -1,13 +1,17 @@
-﻿using Hodler.Integration.Repositories;
+﻿using Hodler.ApiService.Auth;
+using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
 using Hodler.Integration.Repositories.Users.Entities;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Npgsql;
+using System.Text;
 
 namespace Hodler.ApiService;
 
@@ -21,41 +25,61 @@ public static class WebApplicationBuilderExtensions
             .BuildServiceProvider()
             .GetService<IWebHostEnvironment>();
 
+        var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
+            ?? throw new InvalidOperationException("JWT settings ('Jwt' section) are missing from configuration.");
+
+        builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+        builder.Services.AddSingleton<IJwtService, JwtService>();
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey));
+
         builder.Services
             .AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = IdentityConstants.BearerScheme;
-                options.DefaultChallengeScheme = IdentityConstants.BearerScheme;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .AddCookie(
-                IdentityConstants.BearerScheme,
-                options =>
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    options.Cookie.SameSite = SameSiteMode.None;
-                    options.Cookie.HttpOnly = true;
-                    options.Cookie.SecurePolicy = env!.IsDevelopment()
-                        ? CookieSecurePolicy.SameAsRequest // Allow HTTP in dev
-                        : CookieSecurePolicy.Always; // Require HTTPS in prod
-                    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
-                    options.SlidingExpiration = true;
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = key,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
 
-                    options.Events.OnRedirectToLogin = context =>
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
                     {
-                        // Return 401 instead of redirecting to login page
-                        context.Response.StatusCode = 401;
-                        return Task.CompletedTask;
-                    };
+                        // Authorization header takes precedence (mobile clients)
+                        if (!string.IsNullOrEmpty(context.Request.Headers.Authorization.ToString()))
+                            return Task.CompletedTask;
 
-                    options.Events.OnRedirectToAccessDenied = context =>
+                        // Fall back to jwt cookie (web clients)
+                        if (context.Request.Cookies.TryGetValue("jwt", out var cookieToken))
+                            context.Token = cookieToken;
+
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
                     {
-                        // Return 403 instead of redirecting to access denied page
-                        context.Response.StatusCode = 403;
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                         return Task.CompletedTask;
-                    };
-
-                    options.Cookie.Name = ".AspNetCore.Identity.Application";
-                    options.Cookie.Path = "/";
-                });
+                    },
+                    OnForbidden = context =>
+                    {
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        return Task.CompletedTask;
+                    }
+                };
+            });
 
         builder.Services.AddAuthorizationBuilder();
 
@@ -94,10 +118,16 @@ public static class WebApplicationBuilderExtensions
         });
 
         builder.Services
-            .AddIdentityCore<User>()
+            .AddIdentityCore<User>(options =>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequiredLength = 6;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+            })
             .AddEntityFrameworkStores<UserDbContext>()
-            .AddDefaultTokenProviders()
-            .AddApiEndpoints();
+            .AddDefaultTokenProviders();
 
         return builder;
     }
@@ -148,6 +178,31 @@ public static class WebApplicationBuilderExtensions
                         License = null,
                         Extensions = null
                     });
+
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT"
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
             });
 
         return builder;
