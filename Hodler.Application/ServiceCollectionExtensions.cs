@@ -3,6 +3,7 @@ using Hodler.Application.BitcoinPrices.Services;
 using Hodler.Application.Portfolios.Services;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 using Hodler.Application.Portfolios.Services.SyncWithExchange;
+using Hodler.Application.Users.Services;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Services;
@@ -26,6 +27,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPortfolioQueryService, PortfolioQueryService>();
         services.AddScoped<IPortfolioCommandService, PortfolioCommandService>();
         services.AddScoped<IBitcoinBlockchainService, BitcoinBlockchainService>();
+        services.AddScoped<IAuthTokenIssuer, AuthTokenIssuer>();
 
         services.AddScoped<IHistoricalBitcoinPriceProvider, HistoricalBitcoinPriceProvider>();
 

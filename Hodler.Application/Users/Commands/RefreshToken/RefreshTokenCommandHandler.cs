@@ -10,6 +10,7 @@ namespace Hodler.Application.Users.Commands.RefreshToken;
 
 public class RefreshTokenCommandHandler(
     IUserAuthRepository userAuthRepository,
+    IAuthTokenIssuer authTokenIssuer,
     IJwtTokenService jwtTokenService,
     ITransactionService transactionService
 ) : CommandHandler<RefreshTokenCommand, AuthTokens>(transactionService)
@@ -30,30 +31,13 @@ public class RefreshTokenCommandHandler(
         if (user is null)
             throw new AuthenticationException("User not found.");
 
-        if (!IsRefreshTokenValid(user, request.RefreshToken))
+        if (!IsRefreshTokenValidAndNotExpired(user, request.RefreshToken))
             throw new AuthenticationException("Invalid or expired refresh token.");
 
-        return await IssueTokensAsync(user, cancellationToken);
+        return await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
     }
 
-    private async Task<AuthTokens> IssueTokensAsync(AuthUserData user, CancellationToken cancellationToken)
-    {
-        var roles = await userAuthRepository.GetRolesAsync(user.Id, cancellationToken);
-
-        var (accessToken, accessTokenExpiry) = jwtTokenService.GenerateAccessToken(user.Id, user.Email, roles);
-        var (refreshToken, refreshTokenExpiry) = jwtTokenService.GenerateRefreshToken();
-
-        await userAuthRepository.UpdateRefreshTokenAsync(
-            user.Id,
-            AuthTokenHelper.HashToken(refreshToken),
-            refreshTokenExpiry,
-            cancellationToken
-        );
-
-        return new AuthTokens(accessToken, accessTokenExpiry, refreshToken, refreshTokenExpiry);
-    }
-
-    private static bool IsRefreshTokenValid(AuthUserData user, string incomingToken)
+    private static bool IsRefreshTokenValidAndNotExpired(AuthUserData user, string incomingToken)
     {
         if (string.IsNullOrEmpty(user.RefreshTokenHash) || user.RefreshTokenExpiry is null)
             return false;

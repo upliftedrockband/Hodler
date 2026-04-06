@@ -9,7 +9,7 @@ namespace Hodler.Application.Users.Commands.Login;
 
 public class LoginCommandHandler(
     IUserAuthRepository userAuthRepository,
-    IJwtTokenService jwtTokenService,
+    IAuthTokenIssuer authTokenIssuer,
     ITransactionService transactionService
 ) : CommandHandler<LoginCommand, AuthTokens>(transactionService)
 {
@@ -27,23 +27,6 @@ public class LoginCommandHandler(
         if (user is null)
             throw new AuthenticationException("Invalid email or password.");
 
-        return await IssueTokensAsync(user, cancellationToken);
-    }
-
-    private async Task<AuthTokens> IssueTokensAsync(AuthUserData user, CancellationToken cancellationToken)
-    {
-        var roles = await userAuthRepository.GetRolesAsync(user.Id, cancellationToken);
-
-        var (accessToken, accessTokenExpiry) = jwtTokenService.GenerateAccessToken(user.Id, user.Email, roles);
-        var (refreshToken, refreshTokenExpiry) = jwtTokenService.GenerateRefreshToken();
-
-        await userAuthRepository.UpdateRefreshTokenAsync(
-            user.Id,
-            AuthTokenHelper.HashToken(refreshToken),
-            refreshTokenExpiry,
-            cancellationToken
-        );
-
-        return new AuthTokens(accessToken, accessTokenExpiry, refreshToken, refreshTokenExpiry);
+        return await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
     }
 }
