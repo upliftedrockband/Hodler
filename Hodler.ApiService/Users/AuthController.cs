@@ -1,13 +1,12 @@
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
-using Hodler.ApiService.Auth;
+using Hodler.Application.Users.Commands.Login;
+using Hodler.Application.Users.Commands.Logout;
+using Hodler.Application.Users.Commands.RefreshToken;
+using Hodler.Application.Users.Commands.Register;
 using Hodler.Contracts.Users.Authentication;
-using Hodler.Integration.Repositories.Users.Entities;
+using Hodler.Domain.Users.Models;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 
 namespace Hodler.ApiService.Users;
 
@@ -16,14 +15,8 @@ namespace Hodler.ApiService.Users;
 /// Web clients receive tokens via HttpOnly cookies.
 /// Mobile clients (X-Client-Type: mobile) receive tokens in the response body.
 /// </summary>
-public class AuthController(
-    UserManager<User> userManager,
-    IJwtService jwtService,
-    IOptions<JwtSettings> jwtOptions
-) : ApiController
+public class AuthController(IMediator mediator) : ApiController
 {
-    private readonly JwtSettings _jwtSettings = jwtOptions.Value;
-
     /// <summary>
     /// Registers a new user account.
     /// </summary>
@@ -36,25 +29,19 @@ public class AuthController(
         CancellationToken cancellationToken
     )
     {
-        var user = new User
+        try
         {
-            UserName = request.Email,
-            Email = request.Email,
-        };
+            var tokens = await mediator.Send(
+                new RegisterCommand(request.Email, request.Password),
+                cancellationToken
+            );
 
-        var result = await userManager.CreateAsync(user, request.Password);
-
-        if (!result.Succeeded)
-        {
-            return BadRequest(new AuthResult
-            {
-                Successful = false,
-                Error = string.Join("; ", result.Errors.Select(e => e.Description))
-            });
+            return BuildAuthResponse(tokens);
         }
-
-        var (accessToken, refreshToken) = await IssueTokensAsync(user, cancellationToken);
-        return BuildAuthResponse(accessToken, refreshToken);
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
     }
 
     /// <summary>
@@ -69,19 +56,19 @@ public class AuthController(
         CancellationToken cancellationToken
     )
     {
-        var user = await userManager.FindByEmailAsync(request.Email);
-
-        if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
+        try
         {
-            return Unauthorized(new AuthResult
-            {
-                Successful = false,
-                Error = "Invalid email or password."
-            });
-        }
+            var tokens = await mediator.Send(
+                new LoginCommand(request.Email, request.Password),
+                cancellationToken
+            );
 
-        var (accessToken, refreshToken) = await IssueTokensAsync(user, cancellationToken);
-        return BuildAuthResponse(accessToken, refreshToken);
+            return BuildAuthResponse(tokens);
+        }
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
     }
 
     /// <summary>
@@ -98,48 +85,33 @@ public class AuthController(
         CancellationToken cancellationToken
     )
     {
-        string? userId = null;
-        string? incomingRefreshToken = null;
-
-        if (IsMobileClient)
+        try
         {
-            // Mobile: extract userId from the (expired) access token in the request body
-            if (string.IsNullOrEmpty(request.AccessToken) || string.IsNullOrEmpty(request.RefreshToken))
-                return BadRequest(new AuthResult { Successful = false, Error = "AccessToken and RefreshToken are required for mobile clients." });
+            // Both web and mobile derive the user identity from the expired access token.
+            // Web: expired access token comes from the 'jwt' cookie; refresh token from 'refresh_token' cookie.
+            // Mobile: both come from the request body.
+            var expiredAccessToken = IsMobileClient
+                ? request.AccessToken
+                : Request.Cookies["jwt"];
 
-            var principal = jwtService.ValidateAccessToken(request.AccessToken);
-            userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            incomingRefreshToken = request.RefreshToken;
+            var refreshToken = IsMobileClient
+                ? request.RefreshToken
+                : Request.Cookies["refresh_token"];
+
+            if (string.IsNullOrEmpty(expiredAccessToken) || string.IsNullOrEmpty(refreshToken))
+                return BadRequest(new AuthResult { Successful = false, Error = "Access token and refresh token are required." });
+
+            var tokens = await mediator.Send(
+                new RefreshTokenCommand(expiredAccessToken, refreshToken),
+                cancellationToken
+            );
+
+            return BuildAuthResponse(tokens);
         }
-        else
+        catch (Exception e)
         {
-            // Web: refresh token comes from cookie; userId from the jwt cookie's claims
-            incomingRefreshToken = Request.Cookies["refresh_token"];
-
-            if (string.IsNullOrEmpty(incomingRefreshToken))
-                return BadRequest(new AuthResult { Successful = false, Error = "Refresh token cookie is missing." });
-
-            // Derive userId from the (possibly expired) jwt cookie
-            var jwtCookie = Request.Cookies["jwt"];
-            if (!string.IsNullOrEmpty(jwtCookie))
-            {
-                var principal = jwtService.ValidateAccessToken(jwtCookie);
-                userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            }
+            return HandleException(e);
         }
-
-        if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new AuthResult { Successful = false, Error = "Unable to identify user from token." });
-
-        var user = await userManager.FindByIdAsync(userId);
-        if (user is null)
-            return Unauthorized(new AuthResult { Successful = false, Error = "User not found." });
-
-        if (!IsRefreshTokenValid(user, incomingRefreshToken))
-            return Unauthorized(new AuthResult { Successful = false, Error = "Invalid or expired refresh token." });
-
-        var (accessToken, newRefreshToken) = await IssueTokensAsync(user, cancellationToken);
-        return BuildAuthResponse(accessToken, newRefreshToken);
     }
 
     /// <summary>
@@ -149,45 +121,30 @@ public class AuthController(
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
-        var user = await userManager.FindByIdAsync(UserId.Value.ToString());
-        if (user is not null)
+        try
         {
-            user.RefreshTokenHash = null;
-            user.RefreshTokenExpiry = null;
-            await userManager.UpdateAsync(user);
+            await mediator.Send(new LogoutCommand(UserId), cancellationToken);
+
+            Response.Cookies.Delete("jwt");
+            Response.Cookies.Delete("refresh_token");
+
+            return Ok();
         }
-
-        Response.Cookies.Delete("jwt");
-        Response.Cookies.Delete("refresh_token");
-
-        return Ok();
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
     }
 
-    private async Task<(string accessToken, string refreshToken)> IssueTokensAsync(
-        User user,
-        CancellationToken cancellationToken
-    )
-    {
-        var roles = await userManager.GetRolesAsync(user);
-        var accessToken = jwtService.GenerateAccessToken(user.Id, user.Email!, roles);
-        var refreshToken = jwtService.GenerateRefreshToken();
-
-        user.RefreshTokenHash = HashToken(refreshToken);
-        user.RefreshTokenExpiry = DateTimeOffset.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays);
-        await userManager.UpdateAsync(user);
-
-        return (accessToken, refreshToken);
-    }
-
-    private IActionResult BuildAuthResponse(string accessToken, string refreshToken)
+    private IActionResult BuildAuthResponse(AuthTokens tokens)
     {
         if (IsMobileClient)
         {
             return Ok(new AuthResult
             {
                 Successful = true,
-                AccessToken = accessToken,
-                RefreshToken = refreshToken
+                AccessToken = tokens.AccessToken,
+                RefreshToken = tokens.RefreshToken
             });
         }
 
@@ -204,43 +161,24 @@ public class AuthController(
             Path = "/"
         };
 
-        Response.Cookies.Append("jwt", accessToken, new CookieOptions
+        Response.Cookies.Append("jwt", tokens.AccessToken, new CookieOptions
         {
             HttpOnly = baseCookieOptions.HttpOnly,
             SameSite = baseCookieOptions.SameSite,
             Secure = baseCookieOptions.Secure,
             Path = baseCookieOptions.Path,
-            Expires = DateTimeOffset.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes)
+            Expires = tokens.AccessTokenExpiry
         });
 
-        Response.Cookies.Append("refresh_token", refreshToken, new CookieOptions
+        Response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
         {
             HttpOnly = baseCookieOptions.HttpOnly,
             SameSite = baseCookieOptions.SameSite,
             Secure = baseCookieOptions.Secure,
             Path = baseCookieOptions.Path,
-            Expires = DateTimeOffset.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays)
+            Expires = tokens.RefreshTokenExpiry
         });
 
         return Ok(new AuthResult { Successful = true });
-    }
-
-    private static bool IsRefreshTokenValid(User user, string incomingToken)
-    {
-        if (string.IsNullOrEmpty(user.RefreshTokenHash) || user.RefreshTokenExpiry is null)
-            return false;
-
-        if (user.RefreshTokenExpiry < DateTimeOffset.UtcNow)
-            return false;
-
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(HashToken(incomingToken)),
-            Encoding.UTF8.GetBytes(user.RefreshTokenHash));
-    }
-
-    private static string HashToken(string token)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
-        return Convert.ToHexString(bytes);
     }
 }

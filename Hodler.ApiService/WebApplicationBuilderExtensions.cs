@@ -1,4 +1,5 @@
 ﻿using Hodler.ApiService.Auth;
+using Hodler.Application.Users.Services;
 using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
@@ -29,7 +30,7 @@ public static class WebApplicationBuilderExtensions
             ?? throw new InvalidOperationException("JWT settings ('Jwt' section) are missing from configuration.");
 
         builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
-        builder.Services.AddSingleton<IJwtService, JwtService>();
+        builder.Services.AddSingleton<IJwtTokenService, JwtService>();
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey));
 

@@ -2,23 +2,21 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Hodler.Application.Users.Services;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Hodler.ApiService.Auth;
 
-public interface IJwtService
-{
-    string GenerateAccessToken(string userId, string email, IEnumerable<string> roles);
-    string GenerateRefreshToken();
-    ClaimsPrincipal? ValidateAccessToken(string token);
-}
-
-public class JwtService(IOptions<JwtSettings> options) : IJwtService
+public class JwtService(IOptions<JwtSettings> options) : IJwtTokenService
 {
     private readonly JwtSettings _settings = options.Value;
 
-    public string GenerateAccessToken(string userId, string email, IEnumerable<string> roles)
+    public (string Token, DateTimeOffset Expiry) GenerateAccessToken(
+        string userId,
+        string email,
+        IEnumerable<string> roles
+    )
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -36,20 +34,22 @@ public class JwtService(IOptions<JwtSettings> options) : IJwtService
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
 
+        var expiry = DateTimeOffset.UtcNow.AddMinutes(_settings.AccessTokenExpiryMinutes);
+
         var token = new JwtSecurityToken(
             issuer: _settings.Issuer,
             audience: _settings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_settings.AccessTokenExpiryMinutes),
+            expires: expiry.UtcDateTime,
             signingCredentials: credentials);
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return (new JwtSecurityTokenHandler().WriteToken(token), expiry);
     }
 
-    public string GenerateRefreshToken()
+    public (string Token, DateTimeOffset Expiry) GenerateRefreshToken()
     {
         var bytes = RandomNumberGenerator.GetBytes(64);
-        return Convert.ToBase64String(bytes);
+        return (Convert.ToBase64String(bytes), DateTimeOffset.UtcNow.AddDays(_settings.RefreshTokenExpiryDays));
     }
 
     public ClaimsPrincipal? ValidateAccessToken(string token)
