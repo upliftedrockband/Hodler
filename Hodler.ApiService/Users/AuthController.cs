@@ -16,19 +16,13 @@ namespace Hodler.ApiService.Users;
 /// Web clients receive tokens via HttpOnly cookies.
 /// Mobile clients (X-Client-Type: mobile) receive tokens in the response body.
 /// </summary>
-[ApiController]
-[Route("api/[controller]")]
 public class AuthController(
     UserManager<User> userManager,
     IJwtService jwtService,
     IOptions<JwtSettings> jwtOptions
-) : ControllerBase
+) : ApiController
 {
     private readonly JwtSettings _jwtSettings = jwtOptions.Value;
-
-    private bool IsMobileClient =>
-        Request.Headers.TryGetValue("X-Client-Type", out var clientType)
-        && clientType.ToString().Equals("mobile", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Registers a new user account.
@@ -152,20 +146,15 @@ public class AuthController(
     /// Logs out the current user by revoking the refresh token and clearing cookies.
     /// </summary>
     [HttpPost("logout")]
-    [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
-        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!string.IsNullOrEmpty(userId))
+        var user = await userManager.FindByIdAsync(UserId.Value.ToString());
+        if (user is not null)
         {
-            var user = await userManager.FindByIdAsync(userId);
-            if (user is not null)
-            {
-                user.RefreshTokenHash = null;
-                user.RefreshTokenExpiry = null;
-                await userManager.UpdateAsync(user);
-            }
+            user.RefreshTokenHash = null;
+            user.RefreshTokenExpiry = null;
+            await userManager.UpdateAsync(user);
         }
 
         Response.Cookies.Delete("jwt");
