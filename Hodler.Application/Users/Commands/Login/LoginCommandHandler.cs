@@ -19,8 +19,8 @@ public class LoginCommandHandler(
     )
     {
         var user = await userAuthRepository.ValidateCredentialsAsync(
-            request.Email,
-            request.Password,
+            request.Email.Value,
+            request.Password.Value,
             cancellationToken
         );
 

@@ -9,4 +9,17 @@ public static class ServiceConstants
     public const string Title = "Hodler.Api";
     public const string CorsPolicyAllowAll = "AllowAll";
     public const string DatabaseName = "hodler-db";
+
+    // Auth: client-type detection
+    public const string ClientTypeHeader = "X-Client-Type";
+    public const string MobileClientType = "mobile";
+
+    // Auth: cookie names
+    public const string AccessTokenCookie = "jwt";
+    public const string RefreshTokenCookie = "refresh_token";
+
+    // Password policy
+    public const int PasswordMinLength = 8;
+    public const bool PasswordRequireNonAlphanumeric = true;
+    public const bool PasswordRequireUppercase = true;
 }

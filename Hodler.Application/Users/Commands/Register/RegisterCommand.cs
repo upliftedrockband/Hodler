@@ -5,13 +5,13 @@ namespace Hodler.Application.Users.Commands.Register;
 
 public class RegisterCommand : IRequest<AuthTokens>
 {
-    public string Email { get; }
-    public string Password { get; }
+    public UserEmail Email { get; }
+    public UserPassword Password { get; }
 
-    public RegisterCommand(string email, string password)
+    public RegisterCommand(UserEmail email, UserPassword password)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(email);
-        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        ArgumentNullException.ThrowIfNull(email);
+        ArgumentNullException.ThrowIfNull(password);
 
         Email = email;
         Password = password;

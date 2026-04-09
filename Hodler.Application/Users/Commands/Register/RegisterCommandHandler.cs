@@ -18,8 +18,8 @@ public class RegisterCommandHandler(
     )
     {
         var user = await userAuthRepository.RegisterAsync(
-            request.Email,
-            request.Password,
+            request.Email.Value,
+            request.Password.Value,
             cancellationToken
         );
 

@@ -5,13 +5,13 @@ namespace Hodler.Application.Users.Commands.Login;
 
 public class LoginCommand : IRequest<AuthTokens>
 {
-    public string Email { get; }
-    public string Password { get; }
+    public UserEmail Email { get; }
+    public UserPassword Password { get; }
 
-    public LoginCommand(string email, string password)
+    public LoginCommand(UserEmail email, UserPassword password)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(email);
-        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        ArgumentNullException.ThrowIfNull(email);
+        ArgumentNullException.ThrowIfNull(password);
 
         Email = email;
         Password = password;

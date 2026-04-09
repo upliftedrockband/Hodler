@@ -3,13 +3,16 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Hodler.Application.Users.Services;
+using Microsoft.Extensions.Internal;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Hodler.ApiService.Auth;
 
-public class JwtService(IOptions<JwtSettings> options) : IJwtTokenService
+public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock) : IJwtTokenService
 {
+    private const int RefreshTokenBytesLength = 64;
+
     private readonly JwtSettings _settings = options.Value;
 
     public (string Token, DateTimeOffset Expiry) GenerateAccessToken(
@@ -34,7 +37,7 @@ public class JwtService(IOptions<JwtSettings> options) : IJwtTokenService
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
 
-        var expiry = DateTimeOffset.UtcNow.AddMinutes(_settings.AccessTokenExpiryMinutes);
+        var expiry = systemClock.UtcNow.AddMinutes(_settings.AccessTokenExpiryMinutes);
 
         var token = new JwtSecurityToken(
             issuer: _settings.Issuer,
@@ -48,8 +51,8 @@ public class JwtService(IOptions<JwtSettings> options) : IJwtTokenService
 
     public (string Token, DateTimeOffset Expiry) GenerateRefreshToken()
     {
-        var bytes = RandomNumberGenerator.GetBytes(64);
-        return (Convert.ToBase64String(bytes), DateTimeOffset.UtcNow.AddDays(_settings.RefreshTokenExpiryDays));
+        var bytes = RandomNumberGenerator.GetBytes(RefreshTokenBytesLength);
+        return (Convert.ToBase64String(bytes), systemClock.UtcNow.AddDays(_settings.RefreshTokenExpiryDays));
     }
 
     public ClaimsPrincipal? ValidateAccessToken(string token)

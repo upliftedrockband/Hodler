@@ -63,7 +63,7 @@ public static class WebApplicationBuilderExtensions
                             return Task.CompletedTask;
 
                         // Fall back to jwt cookie (web clients)
-                        if (context.Request.Cookies.TryGetValue("jwt", out var cookieToken))
+                        if (context.Request.Cookies.TryGetValue(ServiceConstants.AccessTokenCookie, out var cookieToken))
                             context.Token = cookieToken;
 
                         return Task.CompletedTask;
@@ -123,9 +123,9 @@ public static class WebApplicationBuilderExtensions
             {
                 options.Password.RequireDigit = true;
                 options.Password.RequireLowercase = true;
-                options.Password.RequiredLength = 6;
-                options.Password.RequireNonAlphanumeric = false;
-                options.Password.RequireUppercase = false;
+                options.Password.RequiredLength = ServiceConstants.PasswordMinLength;
+                options.Password.RequireNonAlphanumeric = ServiceConstants.PasswordRequireNonAlphanumeric;
+                options.Password.RequireUppercase = ServiceConstants.PasswordRequireUppercase;
             })
             .AddEntityFrameworkStores<UserDbContext>()
             .AddDefaultTokenProviders();

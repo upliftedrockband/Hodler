@@ -1,30 +1,34 @@
 using System.Diagnostics;
 using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Users.Exceptions;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories.Users.Context;
 using Mapster;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using User = Hodler.Integration.Repositories.Users.Entities.User;
+using IdentityUser = Hodler.Integration.Repositories.Users.Entities.User;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
 
-internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
+internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository, IUserAuthRepository
 {
     private readonly UserDbContext _dbContext;
     private readonly ILogger<UserRepository> _logger;
+    private readonly UserManager<IdentityUser> _userManager;
 
     public UserRepository(
         UserDbContext dbContext,
         IDomainEventDispatcher domainEventDispatcher,
-        ILogger<UserRepository> logger
+        ILogger<UserRepository> logger,
+        UserManager<IdentityUser> userManager
     ) : base(domainEventDispatcher)
     {
         _dbContext = dbContext;
         _logger = logger;
+        _userManager = userManager;
     }
-
 
     public async Task<IUser?> FindByAsync(
         UserId userId,
@@ -37,7 +41,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
             .Where(x => x.Id == userId.Value.ToString())
             .FirstOrDefaultAsync(cancellationToken);
 
-        return entity?.Adapt<User, IUser>();
+        return entity?.Adapt<IdentityUser, IUser>();
     }
 
     protected override async Task SaveChangesAsync(IUser aggregateRoot, CancellationToken cancellationToken)
@@ -59,7 +63,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
                 .Include(x => x.ApiKeys)
                 .FirstOrDefaultAsync(t => t.Id == aggregateRoot.Id.Value.ToString(), cancellationToken);
 
-            var newEntity = aggregateRoot.Adapt<IUser, User>();
+            var newEntity = aggregateRoot.Adapt<IUser, IdentityUser>();
             if (existingEntity is null)
             {
                 await _dbContext.AddAsync(newEntity, cancellationToken);
@@ -83,7 +87,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
         }
     }
 
-    private async Task ChangeUserApiKeys(IUser aggregateRoot, User entity, CancellationToken cancellationToken)
+    private async Task ChangeUserApiKeys(IUser aggregateRoot, IdentityUser entity, CancellationToken cancellationToken)
     {
         var existingEntities = _dbContext.ApiKeys
             .Where(x => x.UserId == entity.Id)
@@ -112,7 +116,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
 
     private async Task ChangeUserSettings(
         IUser aggregateRoot,
-        User entity,
+        IdentityUser entity,
         CancellationToken cancellationToken
     )
     {
@@ -132,10 +136,83 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository
     }
 
 
-    private IQueryable<User> IncludeAggregate() =>
+    private IQueryable<IdentityUser> IncludeAggregate() =>
         _dbContext.Users
             .AsNoTracking()
             .AsSplitQuery()
             .Include(x => x.UserSettings)
             .Include(x => x.ApiKeys);
+
+    // IUserAuthRepository implementation
+
+    public async Task<AuthUserData> RegisterAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = new IdentityUser { UserName = email, Email = email };
+        var result = await _userManager.CreateAsync(user, password);
+
+        if (!result.Succeeded)
+            throw new RegistrationException(result.Errors.Select(e => e.Description));
+
+        return ToAuthUserData(user);
+    }
+
+    public async Task<AuthUserData?> ValidateCredentialsAsync(
+        string email,
+        string password,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user is null)
+            return null;
+
+        return await _userManager.CheckPasswordAsync(user, password)
+            ? ToAuthUserData(user)
+            : null;
+    }
+
+    public async Task<AuthUserData?> FindByIdAsync(
+        string userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        return user is null ? null : ToAuthUserData(user);
+    }
+
+    public async Task<IReadOnlyCollection<string>> GetRolesAsync(
+        string userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            return [];
+
+        return (await _userManager.GetRolesAsync(user)).AsReadOnly();
+    }
+
+    public async Task UpdateRefreshTokenAsync(
+        string userId,
+        string? tokenHash,
+        DateTimeOffset? expiry,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            return;
+
+        user.RefreshTokenHash = tokenHash;
+        user.RefreshTokenExpiry = expiry;
+
+        await _userManager.UpdateAsync(user);
+    }
+
+    private static AuthUserData ToAuthUserData(IdentityUser user) =>
+        new(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
 }

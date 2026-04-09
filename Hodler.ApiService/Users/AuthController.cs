@@ -23,7 +23,7 @@ public class AuthController(IMediator mediator) : ApiController
     [HttpPost("register")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(AuthResult), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register(
         [FromBody] RegisterRequest request,
         CancellationToken cancellationToken
@@ -32,7 +32,7 @@ public class AuthController(IMediator mediator) : ApiController
         try
         {
             var tokens = await mediator.Send(
-                new RegisterCommand(request.Email, request.Password),
+                new RegisterCommand(new UserEmail(request.Email), new UserPassword(request.Password)),
                 cancellationToken
             );
 
@@ -50,7 +50,7 @@ public class AuthController(IMediator mediator) : ApiController
     [HttpPost("login")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(AuthResult), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request,
         CancellationToken cancellationToken
@@ -59,7 +59,7 @@ public class AuthController(IMediator mediator) : ApiController
         try
         {
             var tokens = await mediator.Send(
-                new LoginCommand(request.Email, request.Password),
+                new LoginCommand(new UserEmail(request.Email), new UserPassword(request.Password)),
                 cancellationToken
             );
 
@@ -78,8 +78,8 @@ public class AuthController(IMediator mediator) : ApiController
     [HttpPost("refresh")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(AuthResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(AuthResult), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(AuthResult), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Refresh(
         [FromBody] RefreshTokenRequest request,
         CancellationToken cancellationToken
@@ -88,18 +88,18 @@ public class AuthController(IMediator mediator) : ApiController
         try
         {
             // Both web and mobile derive the user identity from the expired access token.
-            // Web: expired access token comes from the 'jwt' cookie; refresh token from 'refresh_token' cookie.
+            // Web: expired access token comes from the jwt cookie; refresh token from the refresh_token cookie.
             // Mobile: both come from the request body.
             var expiredAccessToken = IsMobileClient
                 ? request.AccessToken
-                : Request.Cookies["jwt"];
+                : Request.Cookies[ServiceConstants.AccessTokenCookie];
 
             var refreshToken = IsMobileClient
                 ? request.RefreshToken
-                : Request.Cookies["refresh_token"];
+                : Request.Cookies[ServiceConstants.RefreshTokenCookie];
 
             if (string.IsNullOrEmpty(expiredAccessToken) || string.IsNullOrEmpty(refreshToken))
-                return BadRequest(new AuthResult { Successful = false, Error = "Access token and refresh token are required." });
+                return BadRequest("Access token and refresh token are required.");
 
             var tokens = await mediator.Send(
                 new RefreshTokenCommand(expiredAccessToken, refreshToken),
@@ -125,8 +125,8 @@ public class AuthController(IMediator mediator) : ApiController
         {
             await mediator.Send(new LogoutCommand(UserId), cancellationToken);
 
-            Response.Cookies.Delete("jwt");
-            Response.Cookies.Delete("refresh_token");
+            Response.Cookies.Delete(ServiceConstants.AccessTokenCookie);
+            Response.Cookies.Delete(ServiceConstants.RefreshTokenCookie);
 
             return Ok();
         }
@@ -142,7 +142,6 @@ public class AuthController(IMediator mediator) : ApiController
         {
             return Ok(new AuthResult
             {
-                Successful = true,
                 AccessToken = tokens.AccessToken,
                 RefreshToken = tokens.RefreshToken
             });
@@ -161,7 +160,7 @@ public class AuthController(IMediator mediator) : ApiController
             Path = "/"
         };
 
-        Response.Cookies.Append("jwt", tokens.AccessToken, new CookieOptions
+        Response.Cookies.Append(ServiceConstants.AccessTokenCookie, tokens.AccessToken, new CookieOptions
         {
             HttpOnly = baseCookieOptions.HttpOnly,
             SameSite = baseCookieOptions.SameSite,
@@ -170,7 +169,7 @@ public class AuthController(IMediator mediator) : ApiController
             Expires = tokens.AccessTokenExpiry
         });
 
-        Response.Cookies.Append("refresh_token", tokens.RefreshToken, new CookieOptions
+        Response.Cookies.Append(ServiceConstants.RefreshTokenCookie, tokens.RefreshToken, new CookieOptions
         {
             HttpOnly = baseCookieOptions.HttpOnly,
             SameSite = baseCookieOptions.SameSite,
@@ -179,6 +178,6 @@ public class AuthController(IMediator mediator) : ApiController
             Expires = tokens.RefreshTokenExpiry
         });
 
-        return Ok(new AuthResult { Successful = true });
+        return Ok(new AuthResult());
     }
 }
