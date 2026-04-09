@@ -28,6 +28,8 @@ public class ApiController : ControllerBase
             AuthenticationException ex => Unauthorized(ex.Message),
             RegistrationException ex => BadRequest(ex.Message),
             DomainException domainException => BadRequest(domainException.Message),
+            FormatException => BadRequest("Invalid email address format."),
+            ArgumentException => BadRequest("Invalid request data."),
             _ => StatusCode(StatusCodes.Status500InternalServerError)
         };
 }
