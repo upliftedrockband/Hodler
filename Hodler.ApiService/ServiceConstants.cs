@@ -17,9 +17,4 @@ public static class ServiceConstants
     // Auth: cookie names
     public const string AccessTokenCookie = "jwt";
     public const string RefreshTokenCookie = "refresh_token";
-
-    // Password policy
-    public const int PasswordMinLength = 8;
-    public const bool PasswordRequireNonAlphanumeric = true;
-    public const bool PasswordRequireUppercase = true;
 }

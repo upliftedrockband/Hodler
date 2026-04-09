@@ -8,7 +8,7 @@ using Mapster;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using IdentityUser = Hodler.Integration.Repositories.Users.Entities.User;
+using Entities = Hodler.Integration.Repositories.Users.Entities;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
 
@@ -16,13 +16,13 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 {
     private readonly UserDbContext _dbContext;
     private readonly ILogger<UserRepository> _logger;
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly UserManager<Entities.User> _userManager;
 
     public UserRepository(
         UserDbContext dbContext,
         IDomainEventDispatcher domainEventDispatcher,
         ILogger<UserRepository> logger,
-        UserManager<IdentityUser> userManager
+        UserManager<Entities.User> userManager
     ) : base(domainEventDispatcher)
     {
         _dbContext = dbContext;
@@ -41,7 +41,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             .Where(x => x.Id == userId.Value.ToString())
             .FirstOrDefaultAsync(cancellationToken);
 
-        return entity?.Adapt<IdentityUser, IUser>();
+        return entity?.Adapt<Entities.User, IUser>();
     }
 
     protected override async Task SaveChangesAsync(IUser aggregateRoot, CancellationToken cancellationToken)
@@ -63,7 +63,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
                 .Include(x => x.ApiKeys)
                 .FirstOrDefaultAsync(t => t.Id == aggregateRoot.Id.Value.ToString(), cancellationToken);
 
-            var newEntity = aggregateRoot.Adapt<IUser, IdentityUser>();
+            var newEntity = aggregateRoot.Adapt<IUser, Entities.User>();
             if (existingEntity is null)
             {
                 await _dbContext.AddAsync(newEntity, cancellationToken);
@@ -87,7 +87,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         }
     }
 
-    private async Task ChangeUserApiKeys(IUser aggregateRoot, IdentityUser entity, CancellationToken cancellationToken)
+    private async Task ChangeUserApiKeys(IUser aggregateRoot, Entities.User entity, CancellationToken cancellationToken)
     {
         var existingEntities = _dbContext.ApiKeys
             .Where(x => x.UserId == entity.Id)
@@ -116,7 +116,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
     private async Task ChangeUserSettings(
         IUser aggregateRoot,
-        IdentityUser entity,
+        Entities.User entity,
         CancellationToken cancellationToken
     )
     {
@@ -136,7 +136,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
     }
 
 
-    private IQueryable<IdentityUser> IncludeAggregate() =>
+    private IQueryable<Entities.User> IncludeAggregate() =>
         _dbContext.Users
             .AsNoTracking()
             .AsSplitQuery()
@@ -151,7 +151,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         CancellationToken cancellationToken = default
     )
     {
-        var user = new IdentityUser { UserName = email, Email = email };
+        var user = new Entities.User { UserName = email, Email = email };
         var result = await _userManager.CreateAsync(user, password);
 
         if (!result.Succeeded)
@@ -213,6 +213,6 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         await _userManager.UpdateAsync(user);
     }
 
-    private static AuthUserData ToAuthUserData(IdentityUser user) =>
+    private static AuthUserData ToAuthUserData(Entities.User user) =>
         new(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
 }

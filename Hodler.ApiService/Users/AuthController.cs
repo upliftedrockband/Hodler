@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using Hodler.Application.Users.Commands.Login;
 using Hodler.Application.Users.Commands.Logout;
 using Hodler.Application.Users.Commands.RefreshToken;
@@ -32,7 +33,7 @@ public class AuthController(IMediator mediator) : ApiController
         try
         {
             var tokens = await mediator.Send(
-                new RegisterCommand(new UserEmail(request.Email), new UserPassword(request.Password)),
+                new RegisterCommand(new MailAddress(request.Email), new UserPassword(request.Password)),
                 cancellationToken
             );
 
@@ -59,7 +60,7 @@ public class AuthController(IMediator mediator) : ApiController
         try
         {
             var tokens = await mediator.Send(
-                new LoginCommand(new UserEmail(request.Email), new UserPassword(request.Password)),
+                new LoginCommand(new MailAddress(request.Email), new UserPassword(request.Password)),
                 cancellationToken
             );
 

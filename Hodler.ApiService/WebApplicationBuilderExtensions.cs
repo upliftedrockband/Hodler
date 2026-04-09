@@ -1,11 +1,12 @@
 ﻿using Hodler.ApiService.Auth;
 using Hodler.Application.Users.Services;
+using Hodler.Domain.Users.Models;
 using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
-using Hodler.Integration.Repositories.Users.Entities;
+using Entities = Hodler.Integration.Repositories.Users.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -119,13 +120,13 @@ public static class WebApplicationBuilderExtensions
         });
 
         builder.Services
-            .AddIdentityCore<User>(options =>
+            .AddIdentityCore<Entities.User>(options =>
             {
-                options.Password.RequireDigit = true;
-                options.Password.RequireLowercase = true;
-                options.Password.RequiredLength = ServiceConstants.PasswordMinLength;
-                options.Password.RequireNonAlphanumeric = ServiceConstants.PasswordRequireNonAlphanumeric;
-                options.Password.RequireUppercase = ServiceConstants.PasswordRequireUppercase;
+                options.Password.RequireDigit = AuthConfiguration.PasswordRequireDigit;
+                options.Password.RequireLowercase = AuthConfiguration.PasswordRequireLowercase;
+                options.Password.RequiredLength = AuthConfiguration.PasswordMinLength;
+                options.Password.RequireNonAlphanumeric = AuthConfiguration.PasswordRequireNonAlphanumeric;
+                options.Password.RequireUppercase = AuthConfiguration.PasswordRequireUppercase;
             })
             .AddEntityFrameworkStores<UserDbContext>()
             .AddDefaultTokenProviders();

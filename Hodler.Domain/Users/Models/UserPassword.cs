@@ -2,20 +2,20 @@ namespace Hodler.Domain.Users.Models;
 
 /// <summary>
 /// Typed value object representing a user-supplied password (plaintext, pre-hashing).
-/// Enforces minimum length only; further strength requirements are delegated to the identity provider.
+/// Enforces minimum length defined in <see cref="AuthConfiguration"/>;
+/// further strength requirements are delegated to the identity provider.
 /// </summary>
 public sealed class UserPassword
 {
-    private const int MinLength = 8;
-
     public string Value { get; }
 
     public UserPassword(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value, nameof(value));
 
-        if (value.Length < MinLength)
-            throw new ArgumentException($"Password must be at least {MinLength} characters.", nameof(value));
+        if (value.Length < AuthConfiguration.PasswordMinLength)
+            throw new ArgumentException(
+                $"Password must be at least {AuthConfiguration.PasswordMinLength} characters.", nameof(value));
 
         Value = value;
     }
