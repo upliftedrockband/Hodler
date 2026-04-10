@@ -434,7 +434,7 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get back;
 
-  /// Connect button
+  /// Connect button text on server selection
   ///
   /// In en, this message translates to:
   /// **'Connect'**
@@ -1381,6 +1381,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction ID'**
   String get transactionId;
+
+  /// Server selection screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Select Server'**
+  String get selectServer;
+
+  /// Server selection screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your Hodler server address to connect.'**
+  String get selectServerSubtitle;
+
+  /// Server address field label
+  ///
+  /// In en, this message translates to:
+  /// **'Server Address'**
+  String get serverAddress;
+
+  /// Server address field hint
+  ///
+  /// In en, this message translates to:
+  /// **'https://your-server.com'**
+  String get serverAddressHint;
+
+  /// Change server link on login page
+  ///
+  /// In en, this message translates to:
+  /// **'Change Server'**
+  String get changeServer;
+
+  /// Validation error when server address is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Server address is required.'**
+  String get serverUrlValidationRequired;
+
+  /// Validation error when server address is invalid
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid URL starting with http:// or https://.'**
+  String get serverUrlValidationInvalid;
 }
 
 class _AppLocalizationsDelegate

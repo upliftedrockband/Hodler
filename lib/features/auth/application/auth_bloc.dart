@@ -21,7 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     try {
       final response = await _dio.post(
-        '/login',
+        '/api/Auth/login',
         data: {"email": event.email, "password": event.password},
       );
 
@@ -45,8 +45,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     try {
       final response = await _dio.post(
-        '/register',
-        data: {"email": event.email, "password": event.password},
+        '/api/Auth/register',
+        data: {
+          "email": event.email,
+          "password": event.password,
+          "confirmPassword": event.password
+        },
       );
 
       if (response.statusCode == 200) {
@@ -89,7 +93,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (!kIsWeb && _cookieJar != null) {
         await _cookieJar!.deleteAll();
       } else if (kIsWeb) {
-        await _dio.post('/logout');
+        await _dio.post('/api/Auth/logout');
       }
       emit(AuthUnauthenticated());
     } on Exception catch (e) {

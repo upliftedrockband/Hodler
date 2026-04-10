@@ -668,4 +668,26 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get transactionId => 'شناسه تراکنش';
+
+  @override
+  String get selectServer => 'انتخاب سرور';
+
+  @override
+  String get selectServerSubtitle => 'آدرس سرور Hodler خود را وارد کنید.';
+
+  @override
+  String get serverAddress => 'آدرس سرور';
+
+  @override
+  String get serverAddressHint => 'https://your-server.com';
+
+  @override
+  String get changeServer => 'تغییر سرور';
+
+  @override
+  String get serverUrlValidationRequired => 'آدرس سرور الزامی است.';
+
+  @override
+  String get serverUrlValidationInvalid =>
+      'یک URL معتبر با http:// یا https:// وارد کنید.';
 }
