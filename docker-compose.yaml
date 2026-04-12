@@ -1,7 +1,7 @@
 services:
-  hodler-api:
+  hodler:
     image: "ghcr.io/assemnabill/hodler:dev"
-    container_name: "hodler-api"
+    container_name: "hodler"
     environment:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       CACHE_PASSWORD: "${CACHE_PASSWORD}"
@@ -12,19 +12,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    networks:
-      - "hodler"
-        
-  hodler-app:
-    image: "ghcr.io/assemnabill/hodler-app:dev"
-    container_name: "hodler-app"
-    restart: "unless-stopped"
-    environment:
-      DOMAIN_NAME: "${DOMAIN_NAME}"
-    ports:
-      - "8080:80"
-    depends_on:
-      - hodler-api
     networks:
       - "hodler"
 
