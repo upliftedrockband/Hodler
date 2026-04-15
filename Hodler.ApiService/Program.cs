@@ -82,9 +82,21 @@ app.MapFallback(async context =>
         return;
     }
 
+    var webRootPath = app.Environment.WebRootPath;
+    var indexFilePath = string.IsNullOrEmpty(webRootPath)
+        ? null
+        : Path.Combine(webRootPath, "index.html");
+
+    if (string.IsNullOrEmpty(indexFilePath) || !File.Exists(indexFilePath))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        context.Response.ContentType = "text/plain";
+        await context.Response.WriteAsync("SPA entry point 'index.html' was not found.");
+        return;
+    }
+
     context.Response.ContentType = "text/html";
-    await context.Response.SendFileAsync(
-        Path.Combine(app.Environment.WebRootPath, "index.html"));
+    await context.Response.SendFileAsync(indexFilePath);
 });
 
 app.Run();
