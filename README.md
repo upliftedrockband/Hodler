@@ -11,7 +11,7 @@
     height="80">](https://github.com/assemnabill/Hodler.Mobile/releases)
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
     alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/packages/app.assemmabill.hodler.fdroid/)
+    height="80">](https://f-droid.org/packages/app.assemnabill.hodler/)
 [<img 
 src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtainium.png"
     alt="Get it on Obtainium"

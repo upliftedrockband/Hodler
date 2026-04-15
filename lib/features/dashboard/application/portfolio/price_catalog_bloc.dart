@@ -1,8 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/services/server_storage_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_event.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_state.dart';
+import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:signalr_core/signalr_core.dart';
 import '../../domain/portfolio/bitcoin_price_catalog.dart';
 
@@ -21,10 +22,11 @@ class PriceCatalogBloc extends Bloc<PriceCatalogEvent, PriceCatalogState> {
     emit(PriceCatalogLoading());
 
     try {
-      final serverUri =
-          await getIt<ServerStorageService>().getServerUri() ?? '';
+      // Use Dio's baseUrl, which is always normalized (no trailing slash)
+      // by ServerBloc, as the single source of truth for the server address.
+      final serverUri = getIt<Dio>().options.baseUrl;
       _hubConnection = HubConnectionBuilder()
-          .withUrl('$serverUri/priceCatalogHub')
+          .withUrl(ServerBloc.buildHubUrl(serverUri, 'priceCatalogHub'))
           .build();
 
       await _hubConnection.start();

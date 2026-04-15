@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
@@ -39,9 +40,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception catch (e) {
-      emit(
-        AuthError(message: e.toString()),
-      );
+      debugPrint('Login error: $e');
+      emit(AuthError(
+          message: 'An unexpected error occurred. Please try again.'));
     }
   }
 
@@ -108,7 +109,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(AuthUnauthenticated());
     } on Exception catch (e) {
-      emit(AuthError(message: e.toString()));
+      debugPrint('Logout error: $e');
+      emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }
 

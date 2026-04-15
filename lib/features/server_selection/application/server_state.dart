@@ -7,9 +7,7 @@ abstract class ServerState extends Equatable {
   List<Object?> get props => [];
 }
 
-class ServerInitial extends ServerState {
-  final String uri = "http://localhost:5469";
-}
+class ServerInitial extends ServerState {}
 
 class ServerLoading extends ServerState {}
 

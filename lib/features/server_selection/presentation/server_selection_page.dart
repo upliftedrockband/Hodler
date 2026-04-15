@@ -192,14 +192,21 @@ class _ServerFormState extends State<_ServerForm> {
         BlocBuilder<ServerBloc, ServerState>(
           builder: (context, state) {
             final isLoading = state is ServerLoading;
-            return MaterialButton(
-              padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
-              color: Theme.of(context).colorScheme.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+            return SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: isLoading ? null : () => _save(context),
+                child: isLoading ? const LoadingIndicator() : Text(l10n.connect),
               ),
-              onPressed: isLoading ? null : () => _save(context),
-              child: isLoading ? const LoadingIndicator() : Text(l10n.connect),
             );
           },
         ),
@@ -215,16 +222,10 @@ class _ServerFormState extends State<_ServerForm> {
 
   String? _validateUri(String? value) {
     final l10n = AppLocalizations.of(context)!;
-    if (value == null || value.trim().isEmpty) {
-      return l10n.serverUrlValidationRequired;
-    }
-    final parsed = Uri.tryParse(value.trim());
-    if (parsed == null ||
-        !parsed.hasScheme ||
-        !parsed.scheme.startsWith('http') ||
-        !parsed.hasAuthority) {
-      return l10n.serverUrlValidationInvalid;
-    }
-    return null;
+    return switch (ServerBloc.checkUri(value)) {
+      ServerUriError.empty => l10n.serverUrlValidationRequired,
+      ServerUriError.invalidFormat => l10n.serverUrlValidationInvalid,
+      null => null,
+    };
   }
 }

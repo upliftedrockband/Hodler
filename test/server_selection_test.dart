@@ -20,6 +20,10 @@ void main() {
       expect(ServerBloc.validateUri('ftp://example.com'), isNotNull);
     });
 
+    test('returns error for httpx scheme (not accepted)', () {
+      expect(ServerBloc.validateUri('httpx://example.com'), isNotNull);
+    });
+
     test('returns null for valid http URL', () {
       expect(ServerBloc.validateUri('http://example.com'), isNull);
     });
@@ -38,6 +42,48 @@ void main() {
 
     test('returns null for localhost with port', () {
       expect(ServerBloc.validateUri('http://localhost:5469'), isNull);
+    });
+  });
+
+  group('ServerBloc.checkUri', () {
+    test('returns ServerUriError.empty for null or blank', () {
+      expect(ServerBloc.checkUri(null), ServerUriError.empty);
+      expect(ServerBloc.checkUri(''), ServerUriError.empty);
+      expect(ServerBloc.checkUri('  '), ServerUriError.empty);
+    });
+
+    test('returns ServerUriError.invalidFormat for non-http schemes', () {
+      expect(ServerBloc.checkUri('ftp://example.com'), ServerUriError.invalidFormat);
+      expect(ServerBloc.checkUri('httpx://example.com'), ServerUriError.invalidFormat);
+      expect(ServerBloc.checkUri('example.com'), ServerUriError.invalidFormat);
+    });
+
+    test('returns null for valid URIs', () {
+      expect(ServerBloc.checkUri('http://example.com'), isNull);
+      expect(ServerBloc.checkUri('https://example.com'), isNull);
+      expect(ServerBloc.checkUri('http://192.168.1.1:8080'), isNull);
+    });
+  });
+
+  group('ServerBloc.buildHubUrl', () {
+    test('appends hub path correctly', () {
+      expect(
+        ServerBloc.buildHubUrl('https://example.com', 'priceCatalogHub'),
+        'https://example.com/priceCatalogHub',
+      );
+    });
+
+    test('does not produce double slash when base has no trailing slash', () {
+      final url = ServerBloc.buildHubUrl('https://example.com', 'hub');
+      expect(url, isNot(contains('//')));
+      expect(url, 'https://example.com/hub');
+    });
+
+    test('works with IP address and port', () {
+      expect(
+        ServerBloc.buildHubUrl('http://192.168.1.1:8080', 'priceCatalogHub'),
+        'http://192.168.1.1:8080/priceCatalogHub',
+      );
     });
   });
 }
