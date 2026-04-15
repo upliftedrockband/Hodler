@@ -75,8 +75,10 @@ void main() {
 
     test('does not produce double slash when base has no trailing slash', () {
       final url = ServerBloc.buildHubUrl('https://example.com', 'hub');
-      expect(url, isNot(contains('//')));
+      // The URL contains '//' only as part of the scheme (https://),
+      // not as a doubled path separator.
       expect(url, 'https://example.com/hub');
+      expect(url.replaceFirst('://', ''), isNot(contains('//')));
     });
 
     test('works with IP address and port', () {
