@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import '../../../core/constants/ui_constants.dart';
 import '../../../core/widgets/input_decoration.dart';
 import '../application/server_event.dart';
 import '../application/server_bloc.dart';
@@ -12,7 +13,7 @@ class ServerSelectionPage extends StatelessWidget {
 
   const ServerSelectionPage({super.key, this.allowBack = false});
 
-  static const separatorBox = SizedBox(height: 20);
+  static const separatorBox = Gaps.gap16;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +161,7 @@ class _ServerFormState extends State<_ServerForm> {
       children: [
         Text(
           l10n.selectServer,
-          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleLarge,
           textAlign: TextAlign.center,
         ),
         ServerSelectionPage.separatorBox,

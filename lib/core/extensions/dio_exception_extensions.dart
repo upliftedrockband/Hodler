@@ -2,19 +2,31 @@ import 'package:dio/dio.dart';
 
 extension GetDioErrorMessage on DioException {
   String getDioErrorMessage() {
-    final errors = (response?.data as Map<String, dynamic>?)?['errors']
-        as Map<String, dynamic>?;
+    if (response?.data is String && response?.data.isNotEmpty) {
+      return response?.data;
+    }
 
-    if (errors != null) {
-      final errorMessages = <String>[];
+    final data = response?.data;
 
-      errors.forEach((key, value) {
-        if (value is List) {
-          errorMessages.addAll(value.cast<String>());
-        }
-      });
+    if (data is Map<String, dynamic>) {
+      // Validation errors format: { "errors": { "field": ["msg"] } }
+      final errors = data['errors'] as Map<String, dynamic>?;
+      if (errors != null) {
+        final errorMessages = <String>[];
+        errors.forEach((key, value) {
+          if (value is List) {
+            errorMessages.addAll(value.cast<String>());
+          }
+        });
+        if (errorMessages.isNotEmpty) return errorMessages.join('\n');
+      }
 
-      return errorMessages.join('\n');
+      // RFC 9110 Problem Details format: { "detail": "...", "title": "..." }
+      final detail = data['detail'] as String?;
+      if (detail != null && detail.isNotEmpty) return detail;
+
+      final title = data['title'] as String?;
+      if (title != null && title.isNotEmpty) return title;
     }
 
     switch (type) {

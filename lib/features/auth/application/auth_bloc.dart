@@ -1,16 +1,19 @@
-import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:hodler/core/services/token_storage_service.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Dio _dio;
-  final CookieJar? _cookieJar;
 
-  AuthBloc(this._dio, this._cookieJar) : super(AuthInitial()) {
+  /// Stores / retrieves the access token on both web and mobile.
+  /// Web:    flutter_secure_storage → encrypted localStorage.
+  /// Mobile: flutter_secure_storage → platform keychain/keystore.
+  final TokenStorageService? _tokenStorage;
+
+  AuthBloc(this._dio, this._tokenStorage) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
     on<RegisterEvent>(_onRegisterEvent);
     on<CheckAuthEvent>(_onCheckAuthEvent);
@@ -26,14 +29,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       if (response.statusCode == 200) {
+        await _saveTokensFromResponse(response.data);
         return emit(AuthAuthenticated());
       }
+
+      return emit(AuthError(
+          message:
+              'Login failed. Please check your credentials and try again.'));
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception catch (e) {
-      debugPrint('Login error: $e');
-      emit(AuthError(
-          message: 'An unexpected error occurred. Please try again.'));
+      emit(
+        AuthError(message: e.toString()),
+      );
     }
   }
 
@@ -42,14 +50,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(AuthLoading());
-
     try {
       final response = await _dio.post(
         '/api/Auth/register',
         data: {
           "email": event.email,
           "password": event.password,
-          "confirmPassword": event.password
+          "confirmPassword": event.password,
         },
       );
 
@@ -70,14 +77,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(AuthLoading());
-
     try {
-      final userInfoResponse = await _dio.get('/manage/info');
-
-      if (userInfoResponse.statusCode == 200) {
-        return emit(AuthAuthenticated());
+      final token = await _tokenStorage?.getAccessToken();
+      if (token == null || token.isEmpty) {
+        return emit(AuthUnauthenticated());
       }
 
+      final response = await _dio.get('/api/UserSettings/accountSettings');
+      if (response.statusCode == 200) {
+        return emit(AuthAuthenticated());
+      }
       return emit(AuthUnauthenticated());
     } on Exception {
       return emit(AuthUnauthenticated());
@@ -89,16 +98,45 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      // Only delete cookies on mobile (web handles cookies automatically)
-      if (!kIsWeb && _cookieJar != null) {
-        await _cookieJar!.deleteAll();
-      } else if (kIsWeb) {
+      try {
         await _dio.post('/api/Auth/logout');
+      } catch (_) {
+        // Best-effort – don't block local logout if the server is unreachable.
       }
+
+      await _tokenStorage?.clearTokens();
+
       emit(AuthUnauthenticated());
     } on Exception catch (e) {
-      debugPrint('Logout error: $e');
-      emit(AuthError(message: 'Failed to log out. Please try again.'));
+      emit(AuthError(message: e.toString()));
+    }
+  }
+
+  /// Parses `accessToken` / `refreshToken` from the login response body
+  /// and persists them via [_tokenStorage].
+  /// Handles common .NET JSON serialisation formats:
+  ///   camelCase → accessToken / refreshToken
+  ///   PascalCase → AccessToken / RefreshToken
+  ///   snake_case → access_token / refresh_token
+  Future<void> _saveTokensFromResponse(dynamic data) async {
+    if (_tokenStorage == null) return;
+    if (data is! Map<String, dynamic>) return;
+
+    final accessToken = (data['accessToken'] ??
+        data['AccessToken'] ??
+        data['access_token'] ??
+        data['token'] ??
+        data['Token']) as String?;
+
+    final refreshToken = (data['refreshToken'] ??
+        data['RefreshToken'] ??
+        data['refresh_token']) as String?;
+
+    if (accessToken != null && accessToken.isNotEmpty) {
+      await _tokenStorage.saveTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
     }
   }
 }
