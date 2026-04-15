@@ -259,7 +259,7 @@ class _LoginFormState extends State<_LoginForm> {
     );
   }
 
-  String? validatePassword(value) {
+  String? validatePassword(String? value) {
     final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || value.length < 6) {
       return l10n.passwordValidation;

@@ -7,6 +7,9 @@ COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 
 COPY . .
+
+RUN sed -i "s|http://localhost:5469|__API_URL__|g" lib/environment.dart
+
 RUN flutter build web --release --base-href "/"
 
 # Stage 2: Serve with Nginx
@@ -24,7 +27,11 @@ RUN echo 'server { \
     } \
 }' > /etc/nginx/conf.d/default.conf
 
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
 EXPOSE 80
 
+ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["nginx", "-g", "daemon off;"]
 

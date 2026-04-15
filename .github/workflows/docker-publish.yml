@@ -3,10 +3,12 @@ name: Docker Publish
 
 on:
   push:
-    tags: [ 'v*.*.*' ]
-  pull_request:
-    types: [ closed ]
     branches: [ master, dev ]
+    tags: [ 'v*.*.*' ]
+
+concurrency:
+  group: docker-publish-${{ github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,7 +16,6 @@ permissions:
 
 jobs:
   build-and-push:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,10 +30,15 @@ jobs:
       - name: Set image tag
         id: tag
         run: |
-          if [ "${{ github.event.pull_request.base.ref }}" = "master" ]; then
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_name }}" = "master" ]; then
             echo "tag=latest" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "${{ github.ref_name }}" = "dev" ]; then
             echo "tag=dev" >> "$GITHUB_OUTPUT"
+          else
+            echo "Unsupported ref for publish: ${{ github.ref_name }}" >&2
+            exit 1
           fi
 
       - name: Set up Docker Buildx
@@ -44,6 +50,7 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/hodler-app:${{ steps.tag.outputs.tag }}
+          provenance: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

@@ -5,6 +5,7 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/ui_constants.dart';
 import '../domain/blockchain_transaction_dto.dart';
 import '../domain/transaction_details.dart';
 import '../domain/transaction_type.dart';
@@ -73,7 +74,7 @@ class TransactionDetailView extends StatelessWidget {
                   backgroundColor: amountColor.withValues(alpha: 0.15),
                   child: Icon(Icons.currency_bitcoin, color: amountColor),
                 ),
-                const SizedBox(width: 12),
+                Gaps.gapW12,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -83,12 +84,12 @@ class TransactionDetailView extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            Gaps.gap16,
             Text(
               '${isReceive ? '+' : '-'}${FormattingService.bitcoinAmount(btcAmount)}',
               style: theme.textTheme.titleLarge?.copyWith(color: amountColor),
             ),
-            const SizedBox(height: 8),
+            Gaps.gap8,
             Divider(),
             DetailRow(label: l10n.date, value: dateString),
             if (isBlockchain) ...[
@@ -131,7 +132,7 @@ class TransactionDetailView extends StatelessWidget {
                             .networkFee
                             .toString())
                     : l10n.noFee),
-            const SizedBox(height: 24),
+            Gaps.gap24,
             if (isManual && (onEdit != null || onRemove != null))
               Row(
                 children: [
