@@ -1,6 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Hodler.ApiService.Auth;
+using Hodler.Application.Auth;
 using Microsoft.Extensions.Internal;
 using Microsoft.Extensions.Options;
 
@@ -10,6 +10,8 @@ public class JwtServiceTests
 {
     private const string SecretKey = "super-secret-key-that-is-long-enough-for-hmac-256-algorithm";
 
+    private readonly DateTimeOffset _frozenTime = new(2025, 1, 1, 12, 0, 0, TimeSpan.Zero);
+
     private readonly JwtSettings _settings = new()
     {
         Issuer = "test-issuer",
@@ -18,8 +20,6 @@ public class JwtServiceTests
         AccessTokenExpiryMinutes = 15,
         RefreshTokenExpiryDays = 7
     };
-
-    private readonly DateTimeOffset _frozenTime = new(2025, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     private JwtService CreateSut(DateTimeOffset? utcNow = null)
     {
@@ -35,7 +35,10 @@ public class JwtServiceTests
         var sut = CreateSut();
         var userId = Guid.NewGuid().ToString();
         const string email = "user@example.com";
-        var roles = new[] { "Admin" };
+        var roles = new[]
+        {
+            "Admin"
+        };
 
         // Act
         var (token, expiry) = sut.GenerateAccessToken(userId, email, roles);
@@ -106,7 +109,7 @@ public class JwtServiceTests
 
         // Assert
         Assert.NotNull(principal);
-        Assert.Equal(userId, principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+        Assert.Equal(userId, principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value);
     }
 
     [Fact]

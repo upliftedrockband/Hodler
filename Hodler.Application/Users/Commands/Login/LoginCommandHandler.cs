@@ -4,14 +4,16 @@ using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Exceptions;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Users.Commands.Login;
 
 public class LoginCommandHandler(
     IUserAuthRepository userAuthRepository,
     IAuthTokenIssuer authTokenIssuer,
-    ITransactionService transactionService
-) : CommandHandler<LoginCommand, AuthTokens>(transactionService)
+    ITransactionService transactionService,
+    ILogger<LoginCommandHandler> logger
+) : CommandHandler<LoginCommand, AuthTokens>(transactionService, logger)
 {
     protected override async Task<AuthTokens> HandleCommandAsync(
         LoginCommand request,

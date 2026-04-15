@@ -13,8 +13,6 @@ namespace Hodler.ApiService.Users;
 
 /// <summary>
 /// Handles JWT-based authentication for both web and mobile clients.
-/// Web clients receive tokens via HttpOnly cookies.
-/// Mobile clients (X-Client-Type: mobile) receive tokens in the response body.
 /// </summary>
 public class AuthController(IMediator mediator) : ApiController
 {
@@ -37,7 +35,11 @@ public class AuthController(IMediator mediator) : ApiController
                 cancellationToken
             );
 
-            return BuildAuthResponse(tokens);
+            return Ok(new AuthResult
+            {
+                AccessToken = tokens.AccessToken,
+                RefreshToken = tokens.RefreshToken
+            });
         }
         catch (Exception e)
         {
@@ -64,7 +66,11 @@ public class AuthController(IMediator mediator) : ApiController
                 cancellationToken
             );
 
-            return BuildAuthResponse(tokens);
+            return Ok(new AuthResult
+            {
+                AccessToken = tokens.AccessToken,
+                RefreshToken = tokens.RefreshToken
+            });
         }
         catch (Exception e)
         {
@@ -74,7 +80,6 @@ public class AuthController(IMediator mediator) : ApiController
 
     /// <summary>
     /// Refreshes an expired access token using a valid refresh token.
-    /// Web clients send the refresh token via cookie; mobile clients send it in the request body.
     /// </summary>
     [HttpPost("refresh")]
     [AllowAnonymous]
@@ -88,26 +93,22 @@ public class AuthController(IMediator mediator) : ApiController
     {
         try
         {
-            // Both web and mobile derive the user identity from the expired access token.
-            // Web: expired access token comes from the jwt cookie; refresh token from the refresh_token cookie.
-            // Mobile: both come from the request body.
-            var expiredAccessToken = IsMobileClient
-                ? request.AccessToken
-                : Request.Cookies[ServiceConstants.AccessTokenCookie];
 
-            var refreshToken = IsMobileClient
-                ? request.RefreshToken
-                : Request.Cookies[ServiceConstants.RefreshTokenCookie];
-
-            if (string.IsNullOrEmpty(expiredAccessToken) || string.IsNullOrEmpty(refreshToken))
+            if (string.IsNullOrEmpty(request.AccessToken) || string.IsNullOrEmpty(request.RefreshToken))
+            {
                 return BadRequest("Access token and refresh token are required.");
+            }
 
             var tokens = await mediator.Send(
-                new RefreshTokenCommand(expiredAccessToken, refreshToken),
+                new RefreshTokenCommand(request.AccessToken, request.RefreshToken),
                 cancellationToken
             );
 
-            return BuildAuthResponse(tokens);
+            return Ok(new AuthResult
+            {
+                AccessToken = tokens.AccessToken,
+                RefreshToken = tokens.RefreshToken
+            });
         }
         catch (Exception e)
         {
@@ -116,7 +117,7 @@ public class AuthController(IMediator mediator) : ApiController
     }
 
     /// <summary>
-    /// Logs out the current user by revoking the refresh token and clearing cookies.
+    /// Logs out the current user.
     /// </summary>
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -125,60 +126,11 @@ public class AuthController(IMediator mediator) : ApiController
         try
         {
             await mediator.Send(new LogoutCommand(UserId), cancellationToken);
-
-            Response.Cookies.Delete(ServiceConstants.AccessTokenCookie);
-            Response.Cookies.Delete(ServiceConstants.RefreshTokenCookie);
-
             return Ok();
         }
         catch (Exception e)
         {
             return HandleException(e);
         }
-    }
-
-    private IActionResult BuildAuthResponse(AuthTokens tokens)
-    {
-        if (IsMobileClient)
-        {
-            return Ok(new AuthResult
-            {
-                AccessToken = tokens.AccessToken,
-                RefreshToken = tokens.RefreshToken
-            });
-        }
-
-        // Web: deliver tokens via HttpOnly cookies
-        var isDevEnv = HttpContext.RequestServices
-            .GetRequiredService<IWebHostEnvironment>()
-            .IsDevelopment();
-
-        var baseCookieOptions = new CookieOptions
-        {
-            HttpOnly = true,
-            SameSite = SameSiteMode.None,
-            Secure = !isDevEnv,
-            Path = "/"
-        };
-
-        Response.Cookies.Append(ServiceConstants.AccessTokenCookie, tokens.AccessToken, new CookieOptions
-        {
-            HttpOnly = baseCookieOptions.HttpOnly,
-            SameSite = baseCookieOptions.SameSite,
-            Secure = baseCookieOptions.Secure,
-            Path = baseCookieOptions.Path,
-            Expires = tokens.AccessTokenExpiry
-        });
-
-        Response.Cookies.Append(ServiceConstants.RefreshTokenCookie, tokens.RefreshToken, new CookieOptions
-        {
-            HttpOnly = baseCookieOptions.HttpOnly,
-            SameSite = baseCookieOptions.SameSite,
-            Secure = baseCookieOptions.Secure,
-            Path = baseCookieOptions.Path,
-            Expires = tokens.RefreshTokenExpiry
-        });
-
-        return Ok(new AuthResult());
     }
 }

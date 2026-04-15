@@ -11,7 +11,7 @@ public class RefreshTokenCommand : IRequest<AuthTokens>
     public string ExpiredAccessToken { get; }
 
     /// <summary>
-    /// The refresh token provided by the client (from the request body for mobile, or from cookie for web).
+    /// The refresh token provided by the client.
     /// </summary>
     public string RefreshToken { get; }
 

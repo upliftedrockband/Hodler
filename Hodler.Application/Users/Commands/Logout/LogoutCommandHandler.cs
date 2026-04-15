@@ -1,13 +1,15 @@
 using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Ports;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Users.Commands.Logout;
 
 public class LogoutCommandHandler(
     IUserAuthRepository userAuthRepository,
-    ITransactionService transactionService
-) : CommandHandler<LogoutCommand, bool>(transactionService)
+    ITransactionService transactionService,
+    ILogger<LogoutCommandHandler> logger
+) : CommandHandler<LogoutCommand, bool>(transactionService, logger)
 {
     protected override async Task<bool> HandleCommandAsync(
         LogoutCommand request,

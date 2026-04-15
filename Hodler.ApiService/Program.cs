@@ -1,9 +1,11 @@
 using Hodler.ApiService;
 using Hodler.Application;
 using Hodler.Domain;
+using Hodler.Domain.Users.Models;
 using Hodler.Integration.ExternalApis;
 using Hodler.ServiceDefaults;
 using Mapster;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +45,15 @@ builder.Services.AddResponseCompression(opts =>
 });
 
 var app = builder.Build();
+
+// Seed default Identity roles
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    if (!await roleManager.RoleExistsAsync(AuthConfiguration.DefaultRole))
+        await roleManager.CreateAsync(new IdentityRole(AuthConfiguration.DefaultRole));
+}
+
 // SignalR
 app.UseResponseCompression();
 // Configure the HTTP request pipeline.
@@ -56,6 +67,17 @@ app.UseSwaggerUI(c =>
         "/swagger/v1/swagger.json",
         ServiceConstants.SwaggerDocumentName
     );
+
+    // Auto-authorize: intercept auth responses and apply the Bearer token automatically
+    c.UseResponseInterceptor("""
+                                 (response) => {
+                                     if (response.ok && response.obj && response.obj.accessToken) {
+                                         const token = response.obj.accessToken;
+                                         window.ui.preauthorizeApiKey('Bearer', token);
+                                     }
+                                     return response;
+                                 }
+                             """);
 });
 
 app.UseCors(ServiceConstants.CorsPolicyAllowAll);

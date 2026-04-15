@@ -3,11 +3,12 @@ using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Users.Queries.UserAccountSettings;
 
-public class UserAccountSettingsQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : QueryHandler<UserAccountSettingsQuery, AppConfiguration>
+public class UserAccountSettingsQueryHandler(IServiceScopeFactory serviceScopeFactory, ILogger<UserAccountSettingsQueryHandler> logger)
+    : QueryHandler<UserAccountSettingsQuery, AppConfiguration>(logger)
 {
     protected override async Task<AppConfiguration> HandleQueryAsync(
         UserAccountSettingsQuery request,

@@ -3,14 +3,16 @@ using Hodler.Application.Users.Services;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Users.Commands.Register;
 
 public class RegisterCommandHandler(
     IUserAuthRepository userAuthRepository,
     IAuthTokenIssuer authTokenIssuer,
-    ITransactionService transactionService
-) : CommandHandler<RegisterCommand, AuthTokens>(transactionService)
+    ITransactionService transactionService,
+    ILogger<RegisterCommandHandler> logger
+) : CommandHandler<RegisterCommand, AuthTokens>(transactionService, logger)
 {
     protected override async Task<AuthTokens> HandleCommandAsync(
         RegisterCommand request,
@@ -23,6 +25,8 @@ public class RegisterCommandHandler(
             cancellationToken
         );
 
-        return await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
+        var tokens = await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
+
+        return tokens;
     }
 }

@@ -4,7 +4,6 @@ public class RefreshTokenRequest
 {
     /// <summary>
     /// The refresh token. Required for mobile clients.
-    /// Web clients provide the refresh token via HttpOnly cookie.
     /// </summary>
     public string? RefreshToken { get; set; }
 

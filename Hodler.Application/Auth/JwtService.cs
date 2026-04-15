@@ -7,7 +7,7 @@ using Microsoft.Extensions.Internal;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Hodler.ApiService.Auth;
+namespace Hodler.Application.Auth;
 
 public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock) : IJwtTokenService
 {
@@ -29,7 +29,6 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
             new(JwtRegisteredClaimNames.Sub, userId),
             new(JwtRegisteredClaimNames.Email, email),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new(ClaimTypes.NameIdentifier, userId),
         };
 
         foreach (var role in roles)
@@ -52,7 +51,10 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
     public (string Token, DateTimeOffset Expiry) GenerateRefreshToken()
     {
         var bytes = RandomNumberGenerator.GetBytes(RefreshTokenBytesLength);
-        return (Convert.ToBase64String(bytes), systemClock.UtcNow.AddDays(_settings.RefreshTokenExpiryDays));
+        var expiry = systemClock.UtcNow.AddDays(_settings.RefreshTokenExpiryDays);
+        var token = Convert.ToBase64String(bytes);
+
+        return (token, expiry);
     }
 
     public ClaimsPrincipal? ValidateAccessToken(string token)
@@ -68,12 +70,16 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = key,
             ValidateLifetime = false, // Allow expired tokens for refresh flows
-            ClockSkew = TimeSpan.Zero
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = JwtRegisteredClaimNames.Sub
         };
 
         try
         {
-            var handler = new JwtSecurityTokenHandler();
+            var handler = new JwtSecurityTokenHandler
+            {
+                MapInboundClaims = false
+            };
             return handler.ValidateToken(token, validationParameters, out _);
         }
         catch

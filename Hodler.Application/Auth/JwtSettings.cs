@@ -1,4 +1,4 @@
-namespace Hodler.ApiService.Auth;
+namespace Hodler.Application.Auth;
 
 public class JwtSettings
 {

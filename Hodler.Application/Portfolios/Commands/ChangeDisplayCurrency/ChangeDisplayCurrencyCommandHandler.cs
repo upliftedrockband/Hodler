@@ -2,14 +2,16 @@ using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 
 public class ChangeDisplayCurrencyCommandHandler(
     IPortfolioQueryService portfolioQueryService,
     IPortfolioRepository portfolioRepository,
-    ITransactionService transactionService
-) : CommandHandler<ChangeDisplayCurrencyCommand, bool>(transactionService)
+    ITransactionService transactionService,
+    ILogger<ChangeDisplayCurrencyCommandHandler> logger
+) : CommandHandler<ChangeDisplayCurrencyCommand, bool>(transactionService, logger)
 {
     protected override async Task<bool> HandleCommandAsync(
         ChangeDisplayCurrencyCommand request,

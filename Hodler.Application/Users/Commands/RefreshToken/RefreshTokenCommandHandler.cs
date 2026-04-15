@@ -1,10 +1,11 @@
-using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 using Hodler.Application.Shared.Commands;
 using Hodler.Application.Users.Services;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Exceptions;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Users.Commands.RefreshToken;
 
@@ -12,8 +13,9 @@ public class RefreshTokenCommandHandler(
     IUserAuthRepository userAuthRepository,
     IAuthTokenIssuer authTokenIssuer,
     IJwtTokenService jwtTokenService,
-    ITransactionService transactionService
-) : CommandHandler<RefreshTokenCommand, AuthTokens>(transactionService)
+    ITransactionService transactionService,
+    ILogger<RefreshTokenCommandHandler> logger
+) : CommandHandler<RefreshTokenCommand, AuthTokens>(transactionService, logger)
 {
     protected override async Task<AuthTokens> HandleCommandAsync(
         RefreshTokenCommand request,
@@ -21,7 +23,7 @@ public class RefreshTokenCommandHandler(
     )
     {
         var principal = jwtTokenService.ValidateAccessToken(request.ExpiredAccessToken);
-        var userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var userId = principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 
         if (string.IsNullOrEmpty(userId))
             throw new AuthenticationException("Unable to identify user from access token.");

@@ -13,8 +13,4 @@ public static class ServiceConstants
     // Auth: client-type detection
     public const string ClientTypeHeader = "X-Client-Type";
     public const string MobileClientType = "mobile";
-
-    // Auth: cookie names
-    public const string AccessTokenCookie = "jwt";
-    public const string RefreshTokenCookie = "refresh_token";
 }

@@ -12,4 +12,7 @@ public static class AuthConfiguration
     public const bool PasswordRequireUppercase = true;
     public const bool PasswordRequireDigit = true;
     public const bool PasswordRequireLowercase = true;
+
+    /// <summary>Default role assigned to every newly registered user.</summary>
+    public const string DefaultRole = "User";
 }
