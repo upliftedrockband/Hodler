@@ -290,5 +290,14 @@
   "@transactionId": {
     "description": "Transaction id label"
   },
-  "returnLabel": "Retorno"
+  "returnLabel": "Retorno",
+
+  "selectServer": "Seleccionar servidor",
+  "selectServerSubtitle": "Ingresa la dirección de tu servidor Hodler para conectarte.",
+  "serverAddress": "Dirección del servidor",
+  "serverAddressHint": "https://your-server.com",
+  "connect": "Conectar",
+  "changeServer": "Cambiar servidor",
+  "serverUrlValidationRequired": "La dirección del servidor es obligatoria.",
+  "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://."
 }

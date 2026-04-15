@@ -294,5 +294,14 @@
   "@currency": { "description": "Currency label" },
 
   "transactionId": "Transaktions-ID",
-  "@transactionId": { "description": "Transaction id label" }
+  "@transactionId": { "description": "Transaction id label" },
+
+  "selectServer": "Server auswählen",
+  "selectServerSubtitle": "Gib die Adresse deines Hodler-Servers ein, um dich zu verbinden.",
+  "serverAddress": "Serveradresse",
+  "serverAddressHint": "https://your-server.com",
+  "connect": "Verbinden",
+  "changeServer": "Server wechseln",
+  "serverUrlValidationRequired": "Serveradresse ist erforderlich.",
+  "serverUrlValidationInvalid": "Gib eine gültige URL ein, die mit http:// oder https:// beginnt."
 }

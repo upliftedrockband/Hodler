@@ -681,4 +681,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transactionId => 'Transaktions-ID';
+
+  @override
+  String get selectServer => 'Server auswählen';
+
+  @override
+  String get selectServerSubtitle =>
+      'Gib die Adresse deines Hodler-Servers ein, um dich zu verbinden.';
+
+  @override
+  String get serverAddress => 'Serveradresse';
+
+  @override
+  String get serverAddressHint => 'https://your-server.com';
+
+  @override
+  String get changeServer => 'Server wechseln';
+
+  @override
+  String get serverUrlValidationRequired => 'Serveradresse ist erforderlich.';
+
+  @override
+  String get serverUrlValidationInvalid =>
+      'Gib eine gültige URL ein, die mit http:// oder https:// beginnt.';
 }

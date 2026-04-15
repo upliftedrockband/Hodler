@@ -8,8 +8,6 @@ RUN flutter pub get
 
 COPY . .
 
-RUN sed -i "s|http://localhost:5469|__API_URL__|g" lib/environment.dart
-
 RUN flutter build web --release --base-href "/"
 
 # Stage 2: Serve with Nginx

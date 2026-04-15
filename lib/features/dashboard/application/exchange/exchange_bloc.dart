@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/environment.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
@@ -28,7 +27,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     emit(ExchangesLoading());
     try {
       final response = await _dio.get(
-        '${Environment.apiUrl}/api/Portfolio/connectedExchanges',
+        '/api/Portfolio/connectedExchanges',
       );
 
       final exchanges = (response.data as List)
@@ -51,7 +50,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
 
       // First, save API key using UserSettings endpoint
       await _dio.post(
-        '${Environment.apiUrl}/api/UserSettings/apiKey',
+        '/api/UserSettings/apiKey',
         data: {
           'apiKeyName': exchangeInfo?.name ?? 'Exchange',
           'apiKeyValue': event.apiKey,
@@ -61,7 +60,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
 
       // Then sync transactions
       await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/sync/${event.cryptoExchangeId.index}',
+        '/api/Portfolio/sync/${event.cryptoExchangeId.index}',
       );
 
       emit(ExchangeConnected());
@@ -79,7 +78,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     try {
       // todo: implement api to remove saved api keys and exchange
       await _dio.delete(
-          '${Environment.apiUrl}/api/Portfolio/exchange/${event.exchangeId.index}',
+          '/api/Portfolio/exchange/${event.exchangeId.index}',
           queryParameters: {'removeTransactions': event.removeTransactions});
 
       add(const LoadExchanges());
@@ -96,7 +95,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     emit(ExchangeSyncing());
     try {
       await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/sync/${event.exchangeId.index}',
+        '/api/Portfolio/sync/${event.exchangeId.index}',
       );
 
       reloadPortfolio();

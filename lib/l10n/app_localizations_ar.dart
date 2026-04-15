@@ -177,7 +177,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get back => 'رجوع';
 
   @override
-  String get connect => 'توصيل';
+  String get connect => 'اتصال';
 
   @override
   String get disconnect => 'فصل';
@@ -669,4 +669,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionId => 'معرّف المعاملة';
+
+  @override
+  String get selectServer => 'اختر الخادم';
+
+  @override
+  String get selectServerSubtitle => 'أدخل عنوان خادم Hodler الخاص بك للاتصال.';
+
+  @override
+  String get serverAddress => 'عنوان الخادم';
+
+  @override
+  String get serverAddressHint => 'https://your-server.com';
+
+  @override
+  String get changeServer => 'تغيير الخادم';
+
+  @override
+  String get serverUrlValidationRequired => 'عنوان الخادم مطلوب.';
+
+  @override
+  String get serverUrlValidationInvalid =>
+      'أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://.';
 }

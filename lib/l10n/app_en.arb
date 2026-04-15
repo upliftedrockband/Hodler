@@ -1152,5 +1152,29 @@
   "@currency": { "description": "Currency label" },
 
   "transactionId": "Transaction ID",
-  "@transactionId": { "description": "Transaction id label" }
+  "@transactionId": { "description": "Transaction id label" },
+
+  "selectServer": "Select Server",
+  "@selectServer": { "description": "Server selection screen title" },
+
+  "selectServerSubtitle": "Enter your Hodler server address to connect.",
+  "@selectServerSubtitle": { "description": "Server selection screen subtitle" },
+
+  "serverAddress": "Server Address",
+  "@serverAddress": { "description": "Server address field label" },
+
+  "serverAddressHint": "https://your-server.com",
+  "@serverAddressHint": { "description": "Server address field hint" },
+
+  "connect": "Connect",
+  "@connect": { "description": "Connect button text on server selection" },
+
+  "changeServer": "Change Server",
+  "@changeServer": { "description": "Change server link on login page" },
+
+  "serverUrlValidationRequired": "Server address is required.",
+  "@serverUrlValidationRequired": { "description": "Validation error when server address is empty" },
+
+  "serverUrlValidationInvalid": "Enter a valid URL starting with http:// or https://.",
+  "@serverUrlValidationInvalid": { "description": "Validation error when server address is invalid" }
 }

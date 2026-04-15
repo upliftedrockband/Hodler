@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import '../../../environment.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 import '../domain/portfolio/portfolio_value_chart_dto.dart';
 import '../domain/portfolio/bitcoin_wallet_dto.dart';
@@ -17,7 +16,7 @@ class PortfolioService {
 
     try {
       final response = await _dio.get(
-        '${Environment.apiUrl}/api/Portfolio/summary',
+        '/api/Portfolio/summary',
       );
 
       if (response.statusCode == 200) {
@@ -37,7 +36,7 @@ class PortfolioService {
 
     try {
       final response = await _dio.get(
-        '${Environment.apiUrl}/api/Portfolio/valueChart',
+        '/api/Portfolio/valueChart',
       );
 
       if (response.statusCode == 200) {
@@ -55,7 +54,7 @@ class PortfolioService {
     const errorMessage = 'Failed to load connected wallets';
     try {
       final response = await _dio.get(
-        '${Environment.apiUrl}/api/Portfolio/Wallets',
+        '/api/Portfolio/Wallets',
       );
       if (response.statusCode == 200 && response.data != null) {
         final walletsJson = response.data['wallets'] ??
@@ -77,7 +76,7 @@ class PortfolioService {
     const errorMessage = 'Failed to disconnect wallet';
     try {
       final response = await _dio.delete(
-        '${Environment.apiUrl}/api/Portfolio/Wallets/disconnect/$walletId',
+        '/api/Portfolio/Wallets/disconnect/$walletId',
       );
       if (response.statusCode == 204) {
         return const Left(true);
@@ -98,7 +97,7 @@ class PortfolioService {
     const errorMessage = 'Failed to connect wallet';
     try {
       final response = await _dio.post(
-        '${Environment.apiUrl}/api/Portfolio/Wallets/connect',
+        '/api/Portfolio/Wallets/connect',
         data: {
           'address': address,
           'name': name,

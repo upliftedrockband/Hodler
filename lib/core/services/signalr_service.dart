@@ -1,13 +1,18 @@
+import 'package:dio/dio.dart';
 import 'package:signalr_core/signalr_core.dart';
 
-import '../../environment.dart';
+import '../utils/dependency_injection.dart';
+import '../../features/server_selection/application/server_bloc.dart';
 
 class SignalRService {
   late HubConnection _hubConnection;
 
   Future<void> startConnection() async {
+    // Use Dio's baseUrl, which is always normalized (no trailing slash)
+    // by ServerBloc, as the single source of truth for the server address.
+    final serverUri = getIt<Dio>().options.baseUrl;
     _hubConnection = HubConnectionBuilder()
-        .withUrl('${Environment.apiUrl}/priceCatalogHub')
+        .withUrl(ServerBloc.buildHubUrl(serverUri, 'priceCatalogHub'))
         .build();
 
     await _hubConnection.start();

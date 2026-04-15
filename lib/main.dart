@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/server_selection/application/server_bloc.dart';
+import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -31,6 +33,10 @@ class HodlerApp extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (context) => getIt<LocaleBloc>()..add(const LoadLocale()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              getIt<ServerBloc>()..add(const LoadServerUri()),
         ),
         BlocProvider(
           create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
