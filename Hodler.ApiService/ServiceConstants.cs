@@ -9,8 +9,4 @@ public static class ServiceConstants
     public const string Title = "Hodler.Api";
     public const string CorsPolicyAllowAll = "AllowAll";
     public const string DatabaseName = "hodler-db";
-
-    // Auth: client-type detection
-    public const string ClientTypeHeader = "X-Client-Type";
-    public const string MobileClientType = "mobile";
 }

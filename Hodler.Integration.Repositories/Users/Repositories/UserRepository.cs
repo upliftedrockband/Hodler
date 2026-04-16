@@ -46,7 +46,13 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         if (!result.Succeeded)
             throw new RegistrationException(result.Errors.Select(e => e.Description));
 
-        await _userManager.AddToRoleAsync(user, AuthConfiguration.DefaultRole);
+        var roleResult = await _userManager.AddToRoleAsync(user, AuthConfiguration.DefaultRole);
+        if (!roleResult.Succeeded)
+        {
+            var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+            _logger.LogError(message: "Failed to assign default role to user {UserId}: {Errors}", user.Id, errors);
+            throw new RegistrationException(roleResult.Errors.Select(e => e.Description));
+        }
 
         return new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
     }
@@ -219,6 +225,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
     private IQueryable<User> IncludeAggregate() =>
         _dbContext.Users
+            .AsNoTracking()
             .AsSplitQuery()
             .Include(x => x.UserSettings)
             .Include(x => x.ApiKeys);

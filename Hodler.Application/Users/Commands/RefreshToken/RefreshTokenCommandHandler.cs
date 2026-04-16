@@ -5,6 +5,7 @@ using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Exceptions;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
+using Microsoft.Extensions.Internal;
 using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Users.Commands.RefreshToken;
@@ -13,6 +14,7 @@ public class RefreshTokenCommandHandler(
     IUserAuthRepository userAuthRepository,
     IAuthTokenIssuer authTokenIssuer,
     IJwtTokenService jwtTokenService,
+    ISystemClock systemClock,
     ITransactionService transactionService,
     ILogger<RefreshTokenCommandHandler> logger
 ) : CommandHandler<RefreshTokenCommand, AuthTokens>(transactionService, logger)
@@ -39,12 +41,12 @@ public class RefreshTokenCommandHandler(
         return await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
     }
 
-    private static bool IsRefreshTokenValidAndNotExpired(AuthUserData user, string incomingToken)
+    private bool IsRefreshTokenValidAndNotExpired(AuthUserData user, string incomingToken)
     {
         if (string.IsNullOrEmpty(user.RefreshTokenHash) || user.RefreshTokenExpiry is null)
             return false;
 
-        if (user.RefreshTokenExpiry < DateTimeOffset.UtcNow)
+        if (user.RefreshTokenExpiry < systemClock.UtcNow)
             return false;
 
         return AuthTokenHelper.VerifyToken(incomingToken, user.RefreshTokenHash);

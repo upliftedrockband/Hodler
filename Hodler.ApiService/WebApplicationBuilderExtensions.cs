@@ -28,10 +28,19 @@ public static class WebApplicationBuilderExtensions
         var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
                           ?? throw new InvalidOperationException("JWT settings ('Jwt' section) are missing from configuration.");
 
+        if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
+            throw new InvalidOperationException(
+                "JWT secret key is missing. Set the 'Jwt__SecretKey' environment variable with a secret that is at least 32 characters long.");
+
+        var secretKeyBytes = Encoding.UTF8.GetBytes(jwtSettings.SecretKey);
+        if (secretKeyBytes.Length < 32)
+            throw new InvalidOperationException(
+                "JWT secret key is too short. The secret must be at least 32 bytes long for HMAC-SHA256 signing.");
+
         builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey));
+        var key = new SymmetricSecurityKey(secretKeyBytes);
 
         builder.Services
             .AddAuthentication(options =>
