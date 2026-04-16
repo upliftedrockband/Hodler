@@ -4,13 +4,15 @@ using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.SyncWithExchange;
 
 public class SyncWithExchangeCommandHandler(
     IServiceProvider serviceProvider,
-    ITransactionService transactionService
-) : CommandHandler<SyncWithExchangeCommand, PortfolioInfo>(transactionService)
+    ITransactionService transactionService,
+    ILogger<SyncWithExchangeCommandHandler> logger
+) : CommandHandler<SyncWithExchangeCommand, PortfolioInfo>(transactionService, logger)
 {
     protected override async Task<PortfolioInfo> HandleCommandAsync(
         SyncWithExchangeCommand request,

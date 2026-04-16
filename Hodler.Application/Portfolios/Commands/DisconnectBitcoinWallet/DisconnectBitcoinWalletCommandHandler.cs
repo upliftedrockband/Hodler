@@ -3,13 +3,15 @@ using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
 
 public class DisconnectBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
-    ITransactionService transactionService
-) : CommandHandler<DisconnectBitcoinWalletCommand, IResult>(transactionService)
+    ITransactionService transactionService,
+    ILogger<DisconnectBitcoinWalletCommandHandler> logger
+) : CommandHandler<DisconnectBitcoinWalletCommand, IResult>(transactionService, logger)
 {
     protected override async Task<IResult> HandleCommandAsync(
         DisconnectBitcoinWalletCommand command,

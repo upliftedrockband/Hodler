@@ -2,11 +2,12 @@ using Hodler.Application.Shared.Queries;
 using Hodler.Domain.Portfolios.Services;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Queries.PortfolioInfo;
 
-public class PortfolioInfoQueryHandler(IServiceScopeFactory serviceScopeFactory)
-    : QueryHandler<PortfolioInfoQuery, Domain.Portfolios.Models.PortfolioInfo>
+public class PortfolioInfoQueryHandler(IServiceScopeFactory serviceScopeFactory, ILogger<PortfolioInfoQueryHandler> logger)
+    : QueryHandler<PortfolioInfoQuery, Domain.Portfolios.Models.PortfolioInfo>(logger)
 {
     protected override async Task<Domain.Portfolios.Models.PortfolioInfo> HandleQueryAsync(
         PortfolioInfoQuery request,

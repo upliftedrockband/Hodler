@@ -1,5 +1,7 @@
 using Hodler.Domain.Shared.Exceptions;
+using Hodler.Domain.Users.Exceptions;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Shared.Queries;
 
@@ -7,7 +9,7 @@ namespace Hodler.Application.Shared.Queries;
 /// Abstract base for query handlers that require retry logic on transient errors.
 /// Retries the query on transient failures with linear back-off.
 /// </summary>
-public abstract class QueryHandler<TRequest, TResponse>
+public abstract class QueryHandler<TRequest, TResponse>(ILogger logger)
     : IRequestHandler<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
@@ -34,7 +36,15 @@ public abstract class QueryHandler<TRequest, TResponse>
                     continue;
                 }
 
-                break;
+                logger.LogError(
+                    ex,
+                    message: "Attempt {Attempt} of {MaxRetries} failed while handling {RequestType}.",
+                    attempt,
+                    MaxRetries,
+                    typeof(TRequest).Name
+                );
+
+                throw;
             }
         }
 
@@ -49,5 +59,7 @@ public abstract class QueryHandler<TRequest, TResponse>
     /// Returns true when the exception is considered transient and the query should be retried.
     /// Override to add retry logic for specific exception types.
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException && ex is not OperationCanceledException;
+    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException
+                                                        && ex is not AuthenticationException
+                                                        && ex is not OperationCanceledException;
 }
