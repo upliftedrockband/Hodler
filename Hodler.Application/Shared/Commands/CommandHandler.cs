@@ -1,6 +1,8 @@
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Exceptions;
+using Hodler.Domain.Users.Exceptions;
 using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Shared.Commands;
 
@@ -9,7 +11,7 @@ namespace Hodler.Application.Shared.Commands;
 /// Begins a transaction before executing the command, commits on success,
 /// rolls back on failure, and retries on transient errors.
 /// </summary>
-public abstract class CommandHandler<TRequest, TResponse>(ITransactionService transactionService)
+public abstract class CommandHandler<TRequest, TResponse>(ITransactionService transactionService, ILogger logger)
     : IRequestHandler<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
 {
@@ -30,9 +32,9 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
                 await transaction.CommitAsync(cancellationToken);
                 return result;
             }
-            catch (Exception ex) when (ShouldRetry(ex))
+            catch (Exception exception) when (ShouldRetry(exception))
             {
-                lastException = ex;
+                lastException = exception;
 
                 if (attempt < MaxRetries)
                 {
@@ -41,7 +43,15 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
                     continue;
                 }
 
-                break;
+                logger.LogError(
+                    exception,
+                    message: "Attempt {Attempt} of {MaxRetries} failed while handling {RequestType}.",
+                    attempt,
+                    MaxRetries,
+                    typeof(TRequest).Name
+                );
+
+                throw;
             }
         }
 
@@ -56,5 +66,7 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
     /// Returns true when the exception is considered transient and the command should be retried.
     /// Override to add retry logic for specific exception types (e.g. serialization failures).
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException && ex is not OperationCanceledException;
+    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException
+                                                        && ex is not AuthenticationException
+                                                        && ex is not OperationCanceledException;
 }

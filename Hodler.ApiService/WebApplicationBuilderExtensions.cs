@@ -1,13 +1,21 @@
-﻿using Hodler.Integration.Repositories;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Hodler.Application.Auth;
+using Hodler.Application.Users.Services;
+using Hodler.Domain.Users.Models;
+using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
-using Hodler.Integration.Repositories.Users.Entities;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Npgsql;
+using Entities = Hodler.Integration.Repositories.Users.Entities;
 
 namespace Hodler.ApiService;
 
@@ -17,45 +25,86 @@ public static class WebApplicationBuilderExtensions
         this WebApplicationBuilder builder
     )
     {
-        var env = builder.Services
-            .BuildServiceProvider()
-            .GetService<IWebHostEnvironment>();
+        var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
+                          ?? throw new InvalidOperationException("JWT settings ('Jwt' section) are missing from configuration.");
+
+        if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
+            throw new InvalidOperationException(
+                "JWT secret key is missing. Set the 'Jwt__SecretKey' environment variable with a secret that is at least 32 characters long.");
+
+        var secretKeyBytes = Encoding.UTF8.GetBytes(jwtSettings.SecretKey);
+        if (secretKeyBytes.Length < 32)
+            throw new InvalidOperationException(
+                "JWT secret key is too short. The secret must be at least 32 bytes long for HMAC-SHA256 signing.");
+
+        builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+        builder.Services.AddSingleton<IJwtTokenService, JwtService>();
+
+        var key = new SymmetricSecurityKey(secretKeyBytes);
 
         builder.Services
             .AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = IdentityConstants.BearerScheme;
-                options.DefaultChallengeScheme = IdentityConstants.BearerScheme;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .AddCookie(
-                IdentityConstants.BearerScheme,
-                options =>
+            .AddJwtBearer(options =>
+            {
+                options.MapInboundClaims = false;
+
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    options.Cookie.SameSite = SameSiteMode.None;
-                    options.Cookie.HttpOnly = true;
-                    options.Cookie.SecurePolicy = env!.IsDevelopment()
-                        ? CookieSecurePolicy.SameAsRequest // Allow HTTP in dev
-                        : CookieSecurePolicy.Always; // Require HTTPS in prod
-                    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
-                    options.SlidingExpiration = true;
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = key,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero,
+                    NameClaimType = JwtRegisteredClaimNames.Sub,
+                    RoleClaimType = ClaimTypes.Role
+                };
 
-                    options.Events.OnRedirectToLogin = context =>
+                options.Events = new JwtBearerEvents
+                {
+                    OnAuthenticationFailed = context =>
                     {
-                        // Return 401 instead of redirecting to login page
-                        context.Response.StatusCode = 401;
-                        return Task.CompletedTask;
-                    };
+                        var logger = context.HttpContext.RequestServices
+                            .GetRequiredService<ILoggerFactory>()
+                            .CreateLogger("JwtBearerEvents");
 
-                    options.Events.OnRedirectToAccessDenied = context =>
+                        logger.LogWarning(context.Exception,
+                            message: "JWT authentication failed for request {Path}",
+                            context.HttpContext.Request.Path);
+
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
                     {
-                        // Return 403 instead of redirecting to access denied page
-                        context.Response.StatusCode = 403;
-                        return Task.CompletedTask;
-                    };
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 
-                    options.Cookie.Name = ".AspNetCore.Identity.Application";
-                    options.Cookie.Path = "/";
-                });
+                        if (!string.IsNullOrEmpty(context.Error) || !string.IsNullOrEmpty(context.ErrorDescription))
+                        {
+                            var logger = context.HttpContext.RequestServices
+                                .GetRequiredService<ILoggerFactory>()
+                                .CreateLogger("JwtBearerEvents");
+
+                            logger.LogWarning(
+                                message: "JWT challenge: Error={Error}, Description={Description}",
+                                context.Error, context.ErrorDescription);
+                        }
+
+                        return Task.CompletedTask;
+                    },
+                    OnForbidden = context =>
+                    {
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        return Task.CompletedTask;
+                    }
+                };
+            });
 
         builder.Services.AddAuthorizationBuilder();
 
@@ -68,36 +117,23 @@ public static class WebApplicationBuilderExtensions
                     policy
                         .AllowAnyMethod()
                         .AllowAnyHeader()
-                        .AllowCredentials(); // cookies
-
-                    var domainName = builder.Configuration["DomainName"] ?? "localhost:5469";
-                    if (env!.IsDevelopment())
-                    {
-                        policy.SetIsOriginAllowed(origin =>
-                            origin.StartsWith($"http://{domainName}:")
-                            || origin.StartsWith($"https://{domainName}:")
-                            || origin.StartsWith("http://127.0.0.1:")
-                            || origin.StartsWith("https://127.0.0.1:")
-                            || origin.StartsWith("http://10.0.2.2:"));
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrEmpty(domainName))
-                        {
-                            policy.WithOrigins(
-                                $"https://{domainName}",
-                                $"http://{domainName}"
-                            );
-                        }
-                    }
+                        .AllowAnyOrigin();
                 });
         });
 
         builder.Services
-            .AddIdentityCore<User>()
+            .AddIdentityCore<Entities.User>(options =>
+            {
+                options.Password.RequireDigit = AuthConfiguration.PasswordRequireDigit;
+                options.Password.RequireLowercase = AuthConfiguration.PasswordRequireLowercase;
+                options.Password.RequiredLength = AuthConfiguration.PasswordMinLength;
+                options.Password.RequireNonAlphanumeric = AuthConfiguration.PasswordRequireNonAlphanumeric;
+                options.Password.RequireUppercase = AuthConfiguration.PasswordRequireUppercase;
+            })
+            .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<UserDbContext>()
-            .AddDefaultTokenProviders()
-            .AddApiEndpoints();
+            .AddDefaultTokenProviders();
+
 
         return builder;
     }
@@ -148,6 +184,31 @@ public static class WebApplicationBuilderExtensions
                         License = null,
                         Extensions = null
                     });
+
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT"
+                });
+
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        []
+                    }
+                });
             });
 
         return builder;

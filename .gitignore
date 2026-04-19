@@ -32,4 +32,10 @@
 /Hodler.Domain.Tests/bin/*
 /Hodler.Domain.Tests/obj/*
 
+/Hodler.ApiService.Tests/bin/*
+/Hodler.ApiService.Tests/obj/*
+
 obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets
+
+# JetBrains Rider user-specific settings
+*.DotSettings.user

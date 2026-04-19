@@ -6,4 +6,7 @@ public class User : IdentityUser
 {
     public virtual UserSettings UserSettings { get; set; }
     public virtual ICollection<ApiKey> ApiKeys { get; set; }
+
+    public string? RefreshTokenHash { get; set; }
+    public DateTimeOffset? RefreshTokenExpiry { get; set; }
 }

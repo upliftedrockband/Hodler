@@ -1,0 +1,90 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using Hodler.Application.Users.Services;
+using Microsoft.Extensions.Internal;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+
+namespace Hodler.Application.Auth;
+
+public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock) : IJwtTokenService
+{
+    private const int RefreshTokenBytesLength = 64;
+
+    private readonly JwtSettings _settings = options.Value;
+
+    public (string Token, DateTimeOffset Expiry) GenerateAccessToken(
+        string userId,
+        string email,
+        IEnumerable<string> roles
+    )
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, userId),
+            new(JwtRegisteredClaimNames.Email, email),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+        };
+
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        var expiry = systemClock.UtcNow.AddMinutes(_settings.AccessTokenExpiryMinutes);
+
+        var token = new JwtSecurityToken(
+            issuer: _settings.Issuer,
+            audience: _settings.Audience,
+            claims: claims,
+            expires: expiry.UtcDateTime,
+            signingCredentials: credentials);
+
+        return (new JwtSecurityTokenHandler().WriteToken(token), expiry);
+    }
+
+    public (string Token, DateTimeOffset Expiry) GenerateRefreshToken()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(RefreshTokenBytesLength);
+        var expiry = systemClock.UtcNow.AddDays(_settings.RefreshTokenExpiryDays);
+        var token = Convert.ToBase64String(bytes);
+
+        return (token, expiry);
+    }
+
+    public ClaimsPrincipal? ValidateAccessToken(string token)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+
+        var validationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = _settings.Issuer,
+            ValidateAudience = true,
+            ValidAudience = _settings.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = key,
+            ValidateLifetime = false, // Allow expired tokens for refresh flows
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = JwtRegisteredClaimNames.Sub
+        };
+
+        try
+        {
+            var handler = new JwtSecurityTokenHandler
+            {
+                MapInboundClaims = false
+            };
+            return handler.ValidateToken(token, validationParameters, out _);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}
