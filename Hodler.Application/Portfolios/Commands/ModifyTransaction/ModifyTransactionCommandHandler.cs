@@ -2,13 +2,15 @@ using Hodler.Application.Portfolios.Services;
 using Hodler.Application.Shared.Commands;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.ModifyTransaction;
 
 public class ModifyTransactionCommandHandler(
     IPortfolioCommandService portfolioCommandService,
-    ITransactionService transactionService
-) : CommandHandler<ModifyTransactionCommand, IResult>(transactionService)
+    ITransactionService transactionService,
+    ILogger<ModifyTransactionCommandHandler> logger
+) : CommandHandler<ModifyTransactionCommand, IResult>(transactionService, logger)
 {
     protected override async Task<IResult> HandleCommandAsync(
         ModifyTransactionCommand request,

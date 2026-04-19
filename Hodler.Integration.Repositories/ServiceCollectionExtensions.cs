@@ -20,7 +20,9 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IPortfolioRepository, PortfolioRepository>();
         services.AddScoped<IBitcoinPriceRepository, BitcoinPriceRepository>();
-        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<UserRepository>();
+        services.AddScoped<IUserRepository>(sp => sp.GetRequiredService<UserRepository>());
+        services.AddScoped<IUserAuthRepository>(sp => sp.GetRequiredService<UserRepository>());
 
         // Database Initialization
         services.AddSingleton<HodlerDbInitializer>();

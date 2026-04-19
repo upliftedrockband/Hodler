@@ -1,10 +1,13 @@
 services:
-  hodler-api:
+  hodler:
     image: "ghcr.io/assemnabill/hodler:dev"
-    container_name: "hodler-api"
+    container_name: "hodler"
     environment:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       CACHE_PASSWORD: "${CACHE_PASSWORD}"
+      ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
+      ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
+      ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
     ports:
       - "5469:5469"
     depends_on:

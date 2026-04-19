@@ -4,14 +4,16 @@ using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.SyncBitcoinWallet;
 
 public class SyncBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
     IBitcoinBlockchainService blockchainService,
-    ITransactionService transactionService
-) : CommandHandler<SyncBitcoinWalletCommand, IResult>(transactionService)
+    ITransactionService transactionService,
+    ILogger<SyncBitcoinWalletCommandHandler> logger
+) : CommandHandler<SyncBitcoinWalletCommand, IResult>(transactionService, logger)
 {
     protected override async Task<IResult> HandleCommandAsync(
         SyncBitcoinWalletCommand command,
