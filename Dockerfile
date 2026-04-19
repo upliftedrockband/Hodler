@@ -1,3 +1,6 @@
+# Pull pre-built Flutter web client using an explicitly pinned image reference
+ARG HODLER_UI_IMAGE=ghcr.io/assemnabill/hodler-app:dev
+
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY Hodler.ApiService/Hodler.ApiService.csproj Hodler.ApiService/
@@ -5,8 +8,6 @@ RUN dotnet restore "Hodler.ApiService/Hodler.ApiService.csproj"
 COPY . .
 RUN dotnet publish "Hodler.ApiService/Hodler.ApiService.csproj" -c Release -o /app/publish
 
-# Pull pre-built Flutter web client using an explicitly pinned image reference
-ARG HODLER_UI_IMAGE=hodler/ui:latest
 FROM ${HODLER_UI_IMAGE} AS flutter
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
