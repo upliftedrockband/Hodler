@@ -5,12 +5,20 @@ RUN dotnet restore "Hodler.ApiService/Hodler.ApiService.csproj"
 COPY . .
 RUN dotnet publish "Hodler.ApiService/Hodler.ApiService.csproj" -c Release -o /app/publish
 
+# Pull pre-built Flutter web client using an explicitly pinned image reference
+ARG HODLER_UI_IMAGE=hodler/ui:latest
+FROM ${HODLER_UI_IMAGE} AS flutter
+
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 
 ARG ENVIRONMENT=Production
 
 WORKDIR /app
 COPY --from=build /app/publish .
+
+# Copy Flutter web client into wwwroot so the .NET app serves the SPA
+COPY --from=flutter /usr/share/nginx/html/ ./wwwroot/
+
 COPY entrypoint.sh .
 RUN chmod +x /app/entrypoint.sh
 
