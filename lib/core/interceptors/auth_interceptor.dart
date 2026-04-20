@@ -3,18 +3,20 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/token_parser.dart';
 import 'package:hodler/features/auth/application/auth_bloc.dart';
-import 'package:hodler/features/auth/application/auth_state.dart';
+import 'package:hodler/features/auth/application/auth_event.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
 /// Interceptor that handles JWT token refresh and authentication errors.
 class AuthInterceptor extends Interceptor {
   final TokenStorageService tokenStorage;
   final Dio dio;
+  final Dio authDio; // Separate Dio instance for auth calls to avoid recursion
   AuthBloc? authBloc;
 
   AuthInterceptor({
     required this.tokenStorage,
     required this.dio,
+    required this.authDio,
   });
 
   /// Call this after AuthBloc is created to enable automatic logout on auth failures.
@@ -44,9 +46,8 @@ class AuthInterceptor extends Interceptor {
       debugPrint('Token is expired or expiring soon, refreshing...');
       final refreshed = await _refreshToken();
       if (!refreshed) {
-        debugPrint('Token refresh failed, clearing tokens and logging out user');
-        await tokenStorage.clearTokens();
-        authBloc?.emit(const AuthUnauthenticated());
+        debugPrint('Token refresh failed, triggering logout');
+        authBloc?.add(LogoutEvent());
         return handler.reject(
           DioException(
             requestOptions: options,
@@ -71,6 +72,11 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    // Skip retry logic for auth endpoints to prevent infinite loops
+    if (err.requestOptions.path.contains('/api/Auth/')) {
+      return handler.next(err);
+    }
+
     // Handle 401 Unauthorized errors
     if (err.response?.statusCode == 401) {
       debugPrint('Received 401 error, attempting token refresh...');
@@ -91,16 +97,14 @@ class AuthInterceptor extends Interceptor {
           return handler.resolve(response);
         } catch (e) {
           debugPrint('Retry after token refresh failed: $e');
-          // Refresh failed, clear tokens and trigger logout
-          await tokenStorage.clearTokens();
-          authBloc?.emit(const AuthUnauthenticated());
+          // Refresh worked but retry failed, trigger logout
+          authBloc?.add(LogoutEvent());
           return handler.next(err);
         }
       } else {
-        // Token refresh failed, clear tokens and trigger logout
+        // Token refresh failed, trigger logout
         debugPrint('Token refresh failed on 401, logging out user');
-        await tokenStorage.clearTokens();
-        authBloc?.emit(const AuthUnauthenticated());
+        authBloc?.add(LogoutEvent());
       }
     }
 
@@ -144,7 +148,8 @@ class AuthInterceptor extends Interceptor {
         return false;
       }
 
-      final response = await dio.post(
+      // Use the separate authDio instance to avoid triggering this interceptor
+      final response = await authDio.post(
         '/api/Auth/refresh',
         data: {"refreshToken": refreshToken},
       );
