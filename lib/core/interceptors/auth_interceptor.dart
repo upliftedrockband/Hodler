@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/token_parser.dart';
 import 'package:hodler/features/auth/application/auth_bloc.dart';
-import 'package:hodler/features/auth/application/auth_event.dart';
+import 'package:hodler/features/auth/application/auth_state.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
 /// Interceptor that handles JWT token refresh and authentication errors.
@@ -44,8 +44,9 @@ class AuthInterceptor extends Interceptor {
       debugPrint('Token is expired or expiring soon, refreshing...');
       final refreshed = await _refreshToken();
       if (!refreshed) {
-        debugPrint('Token refresh failed, user needs to login again');
-        authBloc?.add(RefreshTokenEvent());
+        debugPrint('Token refresh failed, clearing tokens and logging out user');
+        await tokenStorage.clearTokens();
+        authBloc?.emit(const AuthUnauthenticated());
         return handler.reject(
           DioException(
             requestOptions: options,
@@ -69,7 +70,7 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     // Handle 401 Unauthorized errors
     if (err.response?.statusCode == 401) {
       debugPrint('Received 401 error, attempting token refresh...');
@@ -90,14 +91,16 @@ class AuthInterceptor extends Interceptor {
           return handler.resolve(response);
         } catch (e) {
           debugPrint('Retry after token refresh failed: $e');
-          // Trigger logout through AuthBloc
-          authBloc?.add(RefreshTokenEvent());
+          // Refresh failed, clear tokens and trigger logout
+          await tokenStorage.clearTokens();
+          authBloc?.emit(const AuthUnauthenticated());
           return handler.next(err);
         }
       } else {
-        // Token refresh failed, trigger logout
+        // Token refresh failed, clear tokens and trigger logout
         debugPrint('Token refresh failed on 401, logging out user');
-        authBloc?.add(RefreshTokenEvent());
+        await tokenStorage.clearTokens();
+        authBloc?.emit(const AuthUnauthenticated());
       }
     }
 
