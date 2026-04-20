@@ -1,0 +1,183 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:hodler/features/auth/application/auth_bloc.dart';
+import 'package:hodler/features/auth/application/auth_event.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+
+/// Interceptor that handles JWT token refresh and authentication errors.
+class AuthInterceptor extends Interceptor {
+  final TokenStorageService tokenStorage;
+  final Dio dio;
+  AuthBloc? authBloc;
+
+  AuthInterceptor({
+    required this.tokenStorage,
+    required this.dio,
+  });
+
+  /// Call this after AuthBloc is created to enable automatic logout on auth failures.
+  void setAuthBloc(AuthBloc bloc) {
+    authBloc = bloc;
+  }
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    // Skip token refresh for auth endpoints to avoid infinite loops
+    if (options.path.contains('/api/Auth/login') ||
+        options.path.contains('/api/Auth/register') ||
+        options.path.contains('/api/Auth/refresh')) {
+      final token = await tokenStorage.getAccessToken();
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
+      return handler.next(options);
+    }
+
+    // Check if token needs refresh before making the request
+    final shouldRefresh = await _shouldRefreshToken();
+    if (shouldRefresh) {
+      debugPrint('Token is expired or expiring soon, refreshing...');
+      final refreshed = await _refreshToken();
+      if (!refreshed) {
+        debugPrint('Token refresh failed, user needs to login again');
+        authBloc?.add(RefreshTokenEvent());
+        return handler.reject(
+          DioException(
+            requestOptions: options,
+            response: Response(
+              requestOptions: options,
+              statusCode: 401,
+              statusMessage: 'Token expired and refresh failed',
+            ),
+          ),
+        );
+      }
+    }
+
+    // Add access token to request
+    final token = await tokenStorage.getAccessToken();
+    if (token != null && token.isNotEmpty) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
+
+    return handler.next(options);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    // Handle 401 Unauthorized errors
+    if (err.response?.statusCode == 401) {
+      debugPrint('Received 401 error, attempting token refresh...');
+      
+      // Try to refresh the token
+      final refreshed = await _refreshToken();
+      
+      if (refreshed) {
+        // Retry the original request with the new token
+        try {
+          final token = await tokenStorage.getAccessToken();
+          final options = err.requestOptions;
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          
+          final response = await dio.fetch(options);
+          return handler.resolve(response);
+        } catch (e) {
+          debugPrint('Retry after token refresh failed: $e');
+          // Trigger logout through AuthBloc
+          authBloc?.add(RefreshTokenEvent());
+          return handler.next(err);
+        }
+      } else {
+        // Token refresh failed, trigger logout
+        debugPrint('Token refresh failed on 401, logging out user');
+        authBloc?.add(RefreshTokenEvent());
+      }
+    }
+
+    return handler.next(err);
+  }
+
+  /// Checks if the access token is expired or will expire soon (within 1 minute).
+  Future<bool> _shouldRefreshToken() async {
+    final token = await tokenStorage.getAccessToken();
+    if (token == null || token.isEmpty) {
+      return false;
+    }
+
+    try {
+      // Check if token is expired or will expire in the next 60 seconds
+      final isExpired = JwtDecoder.isExpired(token);
+      if (isExpired) {
+        return true;
+      }
+
+      // Get expiration date and check if within 60 seconds
+      final expirationDate = JwtDecoder.getExpirationDate(token);
+      final now = DateTime.now();
+      final difference = expirationDate.difference(now);
+      
+      // Refresh if token expires within 60 seconds
+      return difference.inSeconds < 60;
+    } catch (e) {
+      debugPrint('Error checking token expiration: $e');
+      return false;
+    }
+  }
+
+  /// Attempts to refresh the access token using the refresh token.
+  /// Returns true if successful, false otherwise.
+  Future<bool> _refreshToken() async {
+    try {
+      final refreshToken = await tokenStorage.getRefreshToken();
+      if (refreshToken == null || refreshToken.isEmpty) {
+        debugPrint('No refresh token available');
+        return false;
+      }
+
+      final response = await dio.post(
+        '/api/Auth/refresh',
+        data: {"refreshToken": refreshToken},
+      );
+
+      if (response.statusCode == 200) {
+        await _saveTokensFromResponse(response.data);
+        debugPrint('Token refreshed successfully');
+        return true;
+      }
+
+      debugPrint('Token refresh failed with status: ${response.statusCode}');
+      return false;
+    } catch (e) {
+      debugPrint('Token refresh error: $e');
+      return false;
+    }
+  }
+
+  /// Parses and saves tokens from the API response.
+  Future<void> _saveTokensFromResponse(dynamic data) async {
+    if (data is! Map<String, dynamic>) return;
+
+    final accessToken = (data['accessToken'] ??
+        data['AccessToken'] ??
+        data['access_token'] ??
+        data['token'] ??
+        data['Token']) as String?;
+
+    final refreshToken = (data['refreshToken'] ??
+        data['RefreshToken'] ??
+        data['refresh_token']) as String?;
+
+    if (accessToken != null && accessToken.isNotEmpty) {
+      await tokenStorage.saveTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
+    }
+  }
+}

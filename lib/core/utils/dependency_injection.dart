@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hodler/core/interceptors/auth_interceptor.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import '../../features/auth/application/auth_bloc.dart';
@@ -82,29 +83,25 @@ Future<void> registerAuthServices() async {
     },
   ));
 
-  // todo: redirect to login on unauthorized interceptor
-
-  dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) async {
-      var token = await tokenStorageService.getAccessToken();
-      if (token != null && token.isNotEmpty) {
-        options.headers['Authorization'] = 'Bearer $token';
-      }
-      return handler.next(options);
-    },
-    onResponse: (response, handler) => handler.next(response),
-    onError: (error, handler) => handler.next(error),
-  ));
+  // Create and add the auth interceptor
+  final authInterceptor = AuthInterceptor(
+    tokenStorage: tokenStorageService,
+    dio: dio,
+  );
+  dio.interceptors.add(authInterceptor);
 
   getIt.registerSingleton<Dio>(dio);
 
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
   getIt.registerSingleton<ServerStorageService>(serverStorageService);
 
-  getIt.registerSingleton<AuthBloc>(
-    AuthBloc(
-      getIt<Dio>(),
-      getIt<TokenStorageService>(), // both platforms
-    ),
+  final authBloc = AuthBloc(
+    getIt<Dio>(),
+    getIt<TokenStorageService>(),
   );
+  
+  // Set the AuthBloc reference in the interceptor for automatic logout
+  authInterceptor.setAuthBloc(authBloc);
+  
+  getIt.registerSingleton<AuthBloc>(authBloc);
 }

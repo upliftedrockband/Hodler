@@ -31,14 +31,28 @@ class AppWrapper extends StatelessWidget {
         }
 
         // Server is configured – delegate to auth state.
-        return BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            if (state is AuthAuthenticated) {
-              return _AppWrapperContent();
-            }
-
-            return LoginPage();
+        return BlocListener<AuthBloc, AuthState>(
+          listener: (context, authState) {
+            // This listener ensures the widget rebuilds when auth state changes
+            // particularly when transitioning to AuthUnauthenticated
           },
+          child: BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, state) {
+              // Show loading only during initial auth check
+              if (state is AuthInitial || state is AuthLoading) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              if (state is AuthAuthenticated) {
+                return _AppWrapperContent();
+              }
+
+              // For AuthUnauthenticated, AuthError, or any other state, show login
+              return LoginPage();
+            },
+          ),
         );
       },
     );

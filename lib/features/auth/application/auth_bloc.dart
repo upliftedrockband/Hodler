@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -18,6 +19,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LoginEvent>(_onLoginEvent);
     on<RegisterEvent>(_onRegisterEvent);
     on<CheckAuthEvent>(_onCheckAuthEvent);
+    on<RefreshTokenEvent>(_onRefreshTokenEvent);
     on<LogoutEvent>(_onLogoutEvent);
   }
 
@@ -91,6 +93,62 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return emit(AuthUnauthenticated());
     } on Exception {
       return emit(AuthUnauthenticated());
+    }
+  }
+
+  Future<void> _onRefreshTokenEvent(
+    RefreshTokenEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      final refreshToken = await _tokenStorage?.getRefreshToken();
+      if (refreshToken == null || refreshToken.isEmpty) {
+        return emit(AuthUnauthenticated());
+      }
+
+      final response = await _dio.post(
+        '/api/Auth/refresh',
+        data: {
+          "refreshToken": refreshToken,
+        },
+      );
+
+      if (response.statusCode == 200) {
+        await _saveTokensFromResponse(response.data);
+        return emit(AuthAuthenticated());
+      }
+      return emit(AuthUnauthenticated());
+    } on Exception catch (e) {
+      debugPrint('Token refresh error: $e');
+      return emit(AuthUnauthenticated());
+    }
+  }
+
+  /// Checks if the access token is expired or will expire soon (within 1 minute).
+  /// Returns true if token should be refreshed.
+  Future<bool> shouldRefreshToken() async {
+    final token = await _tokenStorage?.getAccessToken();
+    if (token == null || token.isEmpty) {
+      return false;
+    }
+
+    try {
+      // Check if token is expired or will expire in the next 60 seconds
+      final isExpired = JwtDecoder.isExpired(token);
+      if (isExpired) {
+        return true;
+      }
+
+      // Get expiration date and check if within 60 seconds
+      final expirationDate = JwtDecoder.getExpirationDate(token);
+      final now = DateTime.now();
+      final difference = expirationDate.difference(now);
+      
+      // Refresh if token expires within 60 seconds
+      return difference.inSeconds < 60;
+    } catch (e) {
+      debugPrint('Error checking token expiration: $e');
+      return false;
     }
   }
 
