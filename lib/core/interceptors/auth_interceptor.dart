@@ -13,6 +13,9 @@ class AuthInterceptor extends Interceptor {
   final Dio authDio; // Separate Dio instance for auth calls to avoid recursion
   AuthBloc? authBloc;
 
+  // Flag to prevent infinite retry loops
+  static final Set<String> _retryingRequests = {};
+
   AuthInterceptor({
     required this.tokenStorage,
     required this.dio,
@@ -77,6 +80,15 @@ class AuthInterceptor extends Interceptor {
       return handler.next(err);
     }
 
+    // Create a unique key for this request to prevent duplicate retries
+    final requestKey = '${err.requestOptions.method}:${err.requestOptions.path}';
+    
+    // If already retrying this request, don't retry again
+    if (_retryingRequests.contains(requestKey)) {
+      _retryingRequests.remove(requestKey);
+      return handler.next(err);
+    }
+
     // Handle 401 Unauthorized errors
     if (err.response?.statusCode == 401) {
       debugPrint('Received 401 error, attempting token refresh...');
@@ -85,7 +97,10 @@ class AuthInterceptor extends Interceptor {
       final refreshed = await _refreshToken();
       
       if (refreshed) {
-        // Retry the original request with the new token
+        // Mark this request as being retried to prevent loops
+        _retryingRequests.add(requestKey);
+        
+        // Retry the original request with the new token using authDio to bypass interceptor
         try {
           final token = await tokenStorage.getAccessToken();
           final options = err.requestOptions;
@@ -93,9 +108,12 @@ class AuthInterceptor extends Interceptor {
             options.headers['Authorization'] = 'Bearer $token';
           }
           
-          final response = await dio.fetch(options);
+          // Use authDio to bypass the interceptor and prevent infinite recursion
+          final response = await authDio.fetch(options);
+          _retryingRequests.remove(requestKey);
           return handler.resolve(response);
         } catch (e) {
+          _retryingRequests.remove(requestKey);
           debugPrint('Retry after token refresh failed: $e');
           // Refresh worked but retry failed, trigger logout
           authBloc?.add(LogoutEvent());
