@@ -83,7 +83,7 @@ jobs:
           # :latest and semver tags are Production — no env var needed in compose.
           build-args: |
             ENVIRONMENT=${{ github.ref == 'refs/heads/dev' && 'Development' || 'Production' }}
-            HODLER_UI_IMAGE=ghcr.io/assemnabill/hodler-app:${{ github.ref == 'refs/heads/dev' && 'dev' || 'latest' }}
+            HODLER_UI_IMAGE=ghcr.io/assemnabill/hodler-app:${{ github.ref == 'refs/heads/dev' && 'dev' || (github.ref_type == 'tag' && github.ref_name || 'latest') }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
