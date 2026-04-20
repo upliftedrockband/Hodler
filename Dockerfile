@@ -8,7 +8,7 @@ RUN dotnet restore "Hodler.ApiService/Hodler.ApiService.csproj"
 COPY . .
 RUN dotnet publish "Hodler.ApiService/Hodler.ApiService.csproj" -c Release -o /app/publish
 
-FROM --platform=linux/amd64 ${HODLER_UI_IMAGE} AS flutter
+FROM --platform=$BUILDPLATFORM ${HODLER_UI_IMAGE} AS flutter
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 
