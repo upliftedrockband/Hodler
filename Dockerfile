@@ -8,7 +8,7 @@ RUN dotnet restore "Hodler.ApiService/Hodler.ApiService.csproj"
 COPY . .
 RUN dotnet publish "Hodler.ApiService/Hodler.ApiService.csproj" -c Release -o /app/publish
 
-FROM --platform=$BUILDPLATFORM ${HODLER_UI_IMAGE} AS flutter
+FROM ${HODLER_UI_IMAGE} AS flutter
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 
@@ -20,6 +20,7 @@ COPY --from=build /app/publish .
 
 # Copy Flutter web client into wwwroot so the .NET app serves the SPA
 COPY --from=flutter /usr/share/nginx/html/ ./wwwroot/
+RUN test -f ./wwwroot/index.html || (echo "ERROR: Flutter web files missing from wwwroot!" && exit 1)
 
 COPY entrypoint.sh .
 RUN chmod +x /app/entrypoint.sh
