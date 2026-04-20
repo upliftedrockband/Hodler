@@ -59,6 +59,9 @@ app.UseResponseCompression();
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
 
+// Serve Flutter web client static files from wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>
@@ -82,8 +85,6 @@ app.UseSwaggerUI(c =>
 
 app.UseCors(ServiceConstants.CorsPolicyAllowAll);
 
-// Serve Flutter web client static files from wwwroot
-app.UseStaticFiles();
 
 app.MapDefaultEndpoints();
 app.UseAuthentication();
@@ -93,30 +94,6 @@ app.MapControllers();
 // app.MapHub<PriceCatalogHub>("/priceCatalog");
 
 // SPA fallback: serve index.html for non-API routes not matched by static files.
-// Unmatched /api/* requests still return 404 instead of the SPA shell.
-app.MapFallback(async context =>
-{
-    if (context.Request.Path.StartsWithSegments("/api"))
-    {
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        return;
-    }
-
-    var webRootPath = app.Environment.WebRootPath;
-    var indexFilePath = string.IsNullOrEmpty(webRootPath)
-        ? null
-        : Path.Combine(webRootPath, "index.html");
-
-    if (string.IsNullOrEmpty(indexFilePath) || !File.Exists(indexFilePath))
-    {
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        context.Response.ContentType = "text/plain";
-        await context.Response.WriteAsync("SPA entry point 'index.html' was not found.");
-        return;
-    }
-
-    context.Response.ContentType = "text/html";
-    await context.Response.SendFileAsync(indexFilePath);
-});
+app.MapFallbackToFile("index.html");
 
 app.Run();

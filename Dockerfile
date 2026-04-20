@@ -20,6 +20,7 @@ COPY --from=build /app/publish .
 
 # Copy Flutter web client into wwwroot so the .NET app serves the SPA
 COPY --from=flutter /usr/share/nginx/html/ ./wwwroot/
+RUN test -f ./wwwroot/index.html || (echo "ERROR: Flutter web files missing from wwwroot!" && exit 1)
 
 COPY entrypoint.sh .
 RUN chmod +x /app/entrypoint.sh
