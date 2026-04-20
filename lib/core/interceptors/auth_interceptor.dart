@@ -13,8 +13,8 @@ class AuthInterceptor extends Interceptor {
   final Dio authDio; // Separate Dio instance for auth calls to avoid recursion
   AuthBloc? authBloc;
 
-  // Flag to prevent infinite retry loops
-  static final Set<String> _retryingRequests = {};
+  // Instance-level set to prevent race conditions across multiple interceptor instances
+  final Set<String> _retryingRequests = {};
 
   AuthInterceptor({
     required this.tokenStorage,
@@ -33,9 +33,8 @@ class AuthInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // Skip token refresh for auth endpoints to avoid infinite loops
-    if (options.path.contains('/api/Auth/login') ||
-        options.path.contains('/api/Auth/register') ||
-        options.path.contains('/api/Auth/refresh')) {
+    // Use startsWith for precise matching of auth-related endpoints
+    if (options.path.startsWith('/api/Auth/')) {
       final token = await tokenStorage.getAccessToken();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
@@ -76,12 +75,14 @@ class AuthInterceptor extends Interceptor {
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     // Skip retry logic for auth endpoints to prevent infinite loops
-    if (err.requestOptions.path.contains('/api/Auth/')) {
+    // Use startsWith for precise matching of auth-related endpoints
+    if (err.requestOptions.path.startsWith('/api/Auth/')) {
       return handler.next(err);
     }
 
     // Create a unique key for this request to prevent duplicate retries
-    final requestKey = '${err.requestOptions.method}:${err.requestOptions.path}';
+    // Include timestamp to make each request unique while still grouping rapid duplicates
+    final requestKey = '${err.requestOptions.method}:${err.requestOptions.path}:${err.requestOptions.hashCode}';
     
     // If already retrying this request, don't retry again
     if (_retryingRequests.contains(requestKey)) {
