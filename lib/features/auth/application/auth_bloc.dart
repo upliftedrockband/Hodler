@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:hodler/core/utils/token_parser.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -124,34 +125,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// Checks if the access token is expired or will expire soon (within 1 minute).
-  /// Returns true if token should be refreshed.
-  Future<bool> shouldRefreshToken() async {
-    final token = await _tokenStorage?.getAccessToken();
-    if (token == null || token.isEmpty) {
-      return false;
-    }
-
-    try {
-      // Check if token is expired or will expire in the next 60 seconds
-      final isExpired = JwtDecoder.isExpired(token);
-      if (isExpired) {
-        return true;
-      }
-
-      // Get expiration date and check if within 60 seconds
-      final expirationDate = JwtDecoder.getExpirationDate(token);
-      final now = DateTime.now();
-      final difference = expirationDate.difference(now);
-      
-      // Refresh if token expires within 60 seconds
-      return difference.inSeconds < 60;
-    } catch (e) {
-      debugPrint('Error checking token expiration: $e');
-      return false;
-    }
-  }
-
   Future<void> _onLogoutEvent(
     LogoutEvent event,
     Emitter<AuthState> emit,
@@ -174,23 +147,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   /// Parses `accessToken` / `refreshToken` from the login response body
   /// and persists them via [_tokenStorage].
-  /// Handles common .NET JSON serialisation formats:
-  ///   camelCase → accessToken / refreshToken
-  ///   PascalCase → AccessToken / RefreshToken
-  ///   snake_case → access_token / refresh_token
   Future<void> _saveTokensFromResponse(dynamic data) async {
     if (_tokenStorage == null) return;
-    if (data is! Map<String, dynamic>) return;
 
-    final accessToken = (data['accessToken'] ??
-        data['AccessToken'] ??
-        data['access_token'] ??
-        data['token'] ??
-        data['Token']) as String?;
-
-    final refreshToken = (data['refreshToken'] ??
-        data['RefreshToken'] ??
-        data['refresh_token']) as String?;
+    final tokens = TokenParser.parseTokensFromResponse(data);
+    final accessToken = tokens['accessToken'];
+    final refreshToken = tokens['refreshToken'];
 
     if (accessToken != null && accessToken.isNotEmpty) {
       await _tokenStorage.saveTokens(

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:hodler/core/utils/token_parser.dart';
 import 'package:hodler/features/auth/application/auth_bloc.dart';
 import 'package:hodler/features/auth/application/auth_event.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
@@ -161,17 +162,9 @@ class AuthInterceptor extends Interceptor {
 
   /// Parses and saves tokens from the API response.
   Future<void> _saveTokensFromResponse(dynamic data) async {
-    if (data is! Map<String, dynamic>) return;
-
-    final accessToken = (data['accessToken'] ??
-        data['AccessToken'] ??
-        data['access_token'] ??
-        data['token'] ??
-        data['Token']) as String?;
-
-    final refreshToken = (data['refreshToken'] ??
-        data['RefreshToken'] ??
-        data['refresh_token']) as String?;
+    final tokens = TokenParser.parseTokensFromResponse(data);
+    final accessToken = tokens['accessToken'];
+    final refreshToken = tokens['refreshToken'];
 
     if (accessToken != null && accessToken.isNotEmpty) {
       await tokenStorage.saveTokens(
