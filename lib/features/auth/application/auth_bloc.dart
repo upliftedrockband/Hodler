@@ -241,8 +241,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   /// Safely complete a refresh completer if it hasn't been completed already.
   void _safeCompleteRefresh(Completer<bool> completer, bool value) {
-    if (!completer.isCompleted) {
-      completer.complete(value);
+    try {
+      if (!completer.isCompleted) {
+        completer.complete(value);
+      }
+    } catch (e) {
+      // Handle edge case where completer state changes during check
+      debugPrint('Completer already completed: $e');
     }
   }
 }
