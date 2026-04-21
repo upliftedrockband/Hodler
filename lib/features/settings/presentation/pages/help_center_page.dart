@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 class HelpCenterPage extends StatelessWidget {
   const HelpCenterPage({super.key});
   @override

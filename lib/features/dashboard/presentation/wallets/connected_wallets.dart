@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
@@ -13,14 +12,19 @@ import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_card_view.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
+
   @override
   State<ConnectedWallets> createState() => _ConnectedWalletsState();
 }
+
 class _ConnectedWalletsState extends State<ConnectedWallets> {
   final notificationService = getIt<NotificationService>();
   List<dynamic> _lastKnownWallets = [];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -100,6 +104,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
       ),
     );
   }
+
   Widget _buildConnectWalletButton(BuildContext context) {
     return IconButton(
       onPressed: _onConnectWallet,
@@ -112,6 +117,7 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
       ),
     );
   }
+
   void _onConnectWallet() async {
     Navigator.push(
       context,

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
+
 import '../application/settings_bloc.dart';
 import '../application/settings_event.dart';
 import '../application/settings_state.dart';
 import '../domain/add_api_key_request.dart';
+
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(

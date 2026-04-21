@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 class UiConstants {
   static const double radiusSm = 8;
   static const double radiusMd = 12;
@@ -17,6 +18,7 @@ class UiConstants {
   static const double chartMaxWidth = 1080;
   static const double portfolioChartAspect = 370 / 230;
 }
+
 class Gaps {
   static const gap4 = SizedBox(height: 4);
   static const gap8 = SizedBox(height: 8);

@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/widgets/input_decoration.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/server_selection/application/server_bloc.dart';
+import 'package:hodler/features/server_selection/application/server_event.dart';
+import 'package:hodler/features/server_selection/application/server_state.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-import '../../../core/constants/ui_constants.dart';
-import '../../../core/widgets/input_decoration.dart';
-import '../application/server_event.dart';
-import '../application/server_bloc.dart';
-import '../application/server_state.dart';
+
 class ServerSelectionPage extends StatelessWidget {
   final bool allowBack;
+
   const ServerSelectionPage({super.key, this.allowBack = false});
+
   static const separatorBox = Gaps.gap16;
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -43,6 +47,7 @@ class ServerSelectionPage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildBackground(BuildContext context, Size size) {
     final circle = Container(
       width: 100,
@@ -74,6 +79,7 @@ class ServerSelectionPage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildServerIcon(Size size) {
     return SafeArea(
       child: Container(
@@ -87,6 +93,7 @@ class ServerSelectionPage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildForm(Size size, BuildContext context) {
     return SingleChildScrollView(
       child: Column(
@@ -116,14 +123,18 @@ class ServerSelectionPage extends StatelessWidget {
     );
   }
 }
+
 class _ServerForm extends StatefulWidget {
   const _ServerForm();
+
   @override
   State<_ServerForm> createState() => _ServerFormState();
 }
+
 class _ServerFormState extends State<_ServerForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
+
   @override
   void initState() {
     super.initState();
@@ -131,11 +142,13 @@ class _ServerFormState extends State<_ServerForm> {
     final current = currentState is ServerConfigured ? currentState.uri : '';
     _controller = TextEditingController(text: current);
   }
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -188,7 +201,8 @@ class _ServerFormState extends State<_ServerForm> {
                   ),
                 ),
                 onPressed: isLoading ? null : () => _save(context),
-                child: isLoading ? const LoadingIndicator() : Text(l10n.connect),
+                child:
+                    isLoading ? const LoadingIndicator() : Text(l10n.connect),
               ),
             );
           },
@@ -196,11 +210,13 @@ class _ServerFormState extends State<_ServerForm> {
       ],
     );
   }
+
   void _save(BuildContext context) {
     if (_formKey.currentState!.validate()) {
       context.read<ServerBloc>().add(SaveServerUri(_controller.text.trim()));
     }
   }
+
   String? _validateUri(String? value) {
     final l10n = AppLocalizations.of(context)!;
     return switch (ServerBloc.checkUri(value)) {

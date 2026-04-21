@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hodler/core/interceptors/auth_interceptor.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/dashboard/application/portfolio/portfolio_bloc.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
@@ -10,12 +11,14 @@ import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
-import '../services/notification_service.dart';
+import '../application/locale_bloc.dart';
 import '../services/locale_storage_service.dart';
+import '../services/notification_service.dart';
 import '../services/server_storage_service.dart';
 import '../services/token_storage_service.dart';
-import '../application/locale_bloc.dart';
+
 final getIt = GetIt.instance;
+
 Future<void> registerServices() async {
   await registerAuthServices();
   registerLocaleServices();
@@ -24,6 +27,7 @@ Future<void> registerServices() async {
   registerTransactionServices();
   registerSettingsServices();
 }
+
 void registerPortfolioServices() {
   getIt.registerSingleton<PortfolioService>(PortfolioService(getIt<Dio>()));
   getIt.registerFactory<PortfolioBloc>(
@@ -33,23 +37,27 @@ void registerPortfolioServices() {
     ExchangeBloc(getIt<Dio>(), getIt<PortfolioBloc>()),
   );
 }
+
 void registerTransactionServices() {
   getIt.registerSingleton<TransactionService>(TransactionService(getIt<Dio>()));
   getIt.registerFactory<TransactionBloc>(
     () => TransactionBloc(getIt<TransactionService>()),
   );
 }
+
 void registerSettingsServices() {
   getIt.registerSingleton<SettingsService>(SettingsService(getIt<Dio>()));
   getIt.registerSingleton<SettingsBloc>(
       SettingsBloc(settingsService: getIt<SettingsService>()));
 }
+
 void registerLocaleServices() {
   getIt.registerSingleton<NotificationService>(NotificationService());
   getIt.registerSingleton<LocaleStorageService>(LocaleStorageServiceImpl());
   getIt
       .registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));
 }
+
 void registerServerServices() {
   getIt.registerSingleton<ServerBloc>(
     ServerBloc(
@@ -58,6 +66,7 @@ void registerServerServices() {
     ),
   );
 }
+
 Future<void> registerAuthServices() async {
   final serverStorageService = ServerStorageServiceImpl();
   final serverUri = await serverStorageService.getServerUri();

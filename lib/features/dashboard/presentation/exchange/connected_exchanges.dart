@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
@@ -12,13 +11,18 @@ import 'package:hodler/features/dashboard/application/exchange/exchange_event.da
 import 'package:hodler/features/dashboard/application/exchange/exchange_state.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_card_view.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 class ConnectedExchanges extends StatefulWidget {
   const ConnectedExchanges({super.key});
+
   @override
   State<ConnectedExchanges> createState() => _ConnectedExchangesState();
 }
+
 class _ConnectedExchangesState extends State<ConnectedExchanges> {
   final notificationService = getIt<NotificationService>();
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -100,6 +104,7 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
       },
     );
   }
+
   Widget _buildConnectExchangeButton(BuildContext context) {
     return IconButton(
       onPressed: _onConnectExchange,
@@ -112,6 +117,7 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
       ),
     );
   }
+
   void _onConnectExchange() {
     showModalBottomSheet(
       context: context,

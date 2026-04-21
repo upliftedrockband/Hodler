@@ -1,9 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+
 import '../domain/change_display_currency_request.dart';
+
 class SettingsService {
   final Dio _dio;
+
   SettingsService(this._dio);
+
   Future<Either<bool, String>> changeDisplayCurrency(
       ChangeDisplayCurrencyRequestContract request) async {
     try {

@@ -1,7 +1,11 @@
 part of 'transaction_bloc.dart';
+
 abstract class TransactionState {}
+
 class TransactionInitial extends TransactionState {}
+
 class TransactionLoading extends TransactionState {}
+
 class TransactionsLoaded extends TransactionState {
   final String portfolioId;
   final List<TransactionInfoDto> transactions;
@@ -16,6 +20,7 @@ class TransactionsLoaded extends TransactionState {
     this.sortOrder,
   );
 }
+
 class TransactionsFiltered extends TransactionState {
   final String portfolioId;
   final List<TransactionInfoDto> transactions;
@@ -32,9 +37,13 @@ class TransactionsFiltered extends TransactionState {
     this.sortOrder,
   );
 }
+
 class TransactionAdded extends TransactionState {}
+
 class TransactionUpdated extends TransactionState {}
+
 class TransactionDeleted extends TransactionState {}
+
 class TransactionError extends TransactionState {
   final String message;
   TransactionError(this.message);

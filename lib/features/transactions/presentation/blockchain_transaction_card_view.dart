@@ -4,12 +4,16 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+
 import '../domain/blockchain_transaction_dto.dart';
+
 class BlockchainTransactionCardView extends StatelessWidget {
   final BlockchainTransactionDto transaction;
   final VoidCallback? onTap;
+
   const BlockchainTransactionCardView(this.transaction,
       {super.key, this.onTap});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

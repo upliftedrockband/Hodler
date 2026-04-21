@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 abstract class TokenStorageService {
   Future<String?> getAccessToken();
   Future<String?> getRefreshToken();
@@ -8,6 +9,7 @@ abstract class TokenStorageService {
   });
   Future<void> clearTokens();
 }
+
 class TokenStorageServiceImpl implements TokenStorageService {
   static const String _accessTokenKey = 'access_token';
   static const String _refreshTokenKey = 'refresh_token';
@@ -21,6 +23,7 @@ class TokenStorageServiceImpl implements TokenStorageService {
       return null;
     }
   }
+
   @override
   Future<String?> getRefreshToken() async {
     try {
@@ -29,6 +32,7 @@ class TokenStorageServiceImpl implements TokenStorageService {
       return null;
     }
   }
+
   @override
   Future<void> saveTokens({
     required String accessToken,
@@ -39,6 +43,7 @@ class TokenStorageServiceImpl implements TokenStorageService {
       await _secureStorage.write(key: _refreshTokenKey, value: refreshToken);
     }
   }
+
   @override
   Future<void> clearTokens() async {
     await _secureStorage.delete(key: _accessTokenKey);

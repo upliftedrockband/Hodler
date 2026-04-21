@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+
 class SettingsSectionHeader extends StatelessWidget {
   final IconData icon;
   final String title;

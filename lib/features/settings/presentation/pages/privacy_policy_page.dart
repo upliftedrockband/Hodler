@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
   @override

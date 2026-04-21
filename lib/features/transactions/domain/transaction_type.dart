@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 enum TransactionType {
   unknown,
   buy,
@@ -6,6 +7,7 @@ enum TransactionType {
   sent,
   received,
 }
+
 extension TransactionTypeExtension on TransactionType {
   String get label {
     switch (this) {
@@ -21,6 +23,7 @@ extension TransactionTypeExtension on TransactionType {
         return 'Received';
     }
   }
+
   bool get isReceiveOrBuy =>
       this == TransactionType.received || this == TransactionType.buy;
   bool get isSendOrSell =>
@@ -41,6 +44,7 @@ extension TransactionTypeExtension on TransactionType {
         return Icons.help_outline;
     }
   }
+
   Color get color {
     switch (this) {
       case TransactionType.sell:
@@ -52,6 +56,7 @@ extension TransactionTypeExtension on TransactionType {
         return Color(0xFF19DB8A);
     }
   }
+
   static TransactionType fromValue(String value) {
     switch (value.toLowerCase()) {
       case 'buy':
@@ -66,5 +71,6 @@ extension TransactionTypeExtension on TransactionType {
         return TransactionType.unknown;
     }
   }
+
   int toJson() => index.toInt();
 }

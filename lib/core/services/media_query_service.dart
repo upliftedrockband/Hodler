@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+
 class MediaQueryService {
   static Size size(BuildContext context) => MediaQuery.of(context).size;
   static double width(BuildContext context) => size(context).width;
@@ -18,6 +19,7 @@ class MediaQueryService {
     final cap = maxWidth ?? UiConstants.chartMaxWidth;
     return desired > cap ? cap : desired;
   }
+
   static BoxConstraints centeredMaxWidthConstraints(
     BuildContext context, {
     double ratio = UiConstants.chartWidthRatio,
@@ -26,6 +28,7 @@ class MediaQueryService {
     return BoxConstraints(
         maxWidth: contentMaxWidth(context, ratio: ratio, maxWidth: maxWidth));
   }
+
   static const double breakpointCompact = 600;
   static const double breakpointMedium = 1024;
   static bool isCompact(BuildContext context) =>

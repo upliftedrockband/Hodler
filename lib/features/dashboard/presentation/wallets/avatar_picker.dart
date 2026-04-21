@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 class AvatarPicker extends StatefulWidget {
   final ValueChanged<String> onEmojiSelected;
   final ValueChanged<Color> onColorSelected;
@@ -15,6 +16,7 @@ class AvatarPicker extends StatefulWidget {
   @override
   State<AvatarPicker> createState() => _AvatarPickerState();
 }
+
 class _AvatarPickerState extends State<AvatarPicker> {
   late String _selectedEmoji;
   late Color _selectedColor;
@@ -67,6 +69,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
     _selectedEmoji = widget.initialEmoji;
     _selectedColor = widget.initialColor;
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

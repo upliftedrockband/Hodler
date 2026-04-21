@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
 import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/material.dart';
+
 @immutable
 class AppSpacing extends ThemeExtension<AppSpacing> {
   final double xs;
@@ -7,6 +9,7 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   final double md;
   final double lg;
   final double xl;
+
   const AppSpacing({
     required this.xs,
     required this.sm,
@@ -14,12 +17,14 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     required this.lg,
     required this.xl,
   });
+
   const AppSpacing.defaults()
       : xs = 4,
         sm = 8,
         md = 12,
         lg = 16,
         xl = 24;
+
   @override
   AppSpacing copyWith(
       {double? xs, double? sm, double? md, double? lg, double? xl}) {
@@ -31,6 +36,7 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
       xl: xl ?? this.xl,
     );
   }
+
   @override
   AppSpacing lerp(ThemeExtension<AppSpacing>? other, double t) {
     if (other is! AppSpacing) return this;
@@ -43,20 +49,24 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
     );
   }
 }
+
 @immutable
 class AppRadii extends ThemeExtension<AppRadii> {
   final double sm;
   final double md;
   final double lg;
+
   const AppRadii({
     required this.sm,
     required this.md,
     required this.lg,
   });
+
   const AppRadii.defaults()
       : sm = 8,
         md = 12,
         lg = 20;
+
   @override
   AppRadii copyWith({double? sm, double? md, double? lg}) {
     return AppRadii(
@@ -65,6 +75,7 @@ class AppRadii extends ThemeExtension<AppRadii> {
       lg: lg ?? this.lg,
     );
   }
+
   @override
   AppRadii lerp(ThemeExtension<AppRadii>? other, double t) {
     if (other is! AppRadii) return this;
@@ -75,6 +86,7 @@ class AppRadii extends ThemeExtension<AppRadii> {
     );
   }
 }
+
 @immutable
 class AppInsets extends ThemeExtension<AppInsets> {
   final EdgeInsets none;
@@ -89,6 +101,7 @@ class AppInsets extends ThemeExtension<AppInsets> {
   final EdgeInsets vSm;
   final EdgeInsets vMd;
   final EdgeInsets vLg;
+
   const AppInsets({
     required this.none,
     required this.xs,
@@ -103,6 +116,7 @@ class AppInsets extends ThemeExtension<AppInsets> {
     required this.vMd,
     required this.vLg,
   });
+
   factory AppInsets.fromSpacing(AppSpacing s) {
     return AppInsets(
       none: EdgeInsets.zero,
@@ -119,6 +133,7 @@ class AppInsets extends ThemeExtension<AppInsets> {
       vLg: EdgeInsets.symmetric(vertical: s.lg),
     );
   }
+
   @override
   AppInsets copyWith({
     EdgeInsets? none,
@@ -149,6 +164,7 @@ class AppInsets extends ThemeExtension<AppInsets> {
       vLg: vLg ?? this.vLg,
     );
   }
+
   @override
   AppInsets lerp(ThemeExtension<AppInsets>? other, double t) {
     if (other is! AppInsets) return this;
@@ -168,6 +184,7 @@ class AppInsets extends ThemeExtension<AppInsets> {
     );
   }
 }
+
 @immutable
 class AppSizes extends ThemeExtension<AppSizes> {
   final double iconSm;
@@ -175,6 +192,7 @@ class AppSizes extends ThemeExtension<AppSizes> {
   final double iconLg;
   final double inputHeight;
   final int sliderDivisions;
+
   const AppSizes({
     required this.iconSm,
     required this.iconMd,
@@ -182,12 +200,14 @@ class AppSizes extends ThemeExtension<AppSizes> {
     required this.inputHeight,
     required this.sliderDivisions,
   });
+
   const AppSizes.defaults()
       : iconSm = 16,
         iconMd = 20,
         iconLg = 24,
         inputHeight = 50,
         sliderDivisions = 100;
+
   @override
   AppSizes copyWith({
     double? iconSm,
@@ -204,6 +224,7 @@ class AppSizes extends ThemeExtension<AppSizes> {
       sliderDivisions: sliderDivisions ?? this.sliderDivisions,
     );
   }
+
   @override
   AppSizes lerp(ThemeExtension<AppSizes>? other, double t) {
     if (other is! AppSizes) return this;
@@ -218,31 +239,50 @@ class AppSizes extends ThemeExtension<AppSizes> {
     );
   }
 }
+
 extension ThemeDataTokens on ThemeData {
   AppSpacing get spacing =>
       extension<AppSpacing>() ?? const AppSpacing.defaults();
+
   AppRadii get radii => extension<AppRadii>() ?? const AppRadii.defaults();
+
   AppInsets get insets =>
       extension<AppInsets>() ??
       AppInsets.fromSpacing(const AppSpacing.defaults());
+
   AppSizes get sizes => extension<AppSizes>() ?? const AppSizes.defaults();
 }
+
 extension BuildContextTokens on BuildContext {
   ThemeData get theme => Theme.of(this);
+
   AppSpacing get spacing => theme.spacing;
+
   AppRadii get radii => theme.radii;
+
   AppInsets get insets => theme.insets;
+
   AppSizes get sizes => theme.sizes;
 }
+
 extension SpacingGaps on AppSpacing {
   SizedBox get gapXs => SizedBox(height: xs);
+
   SizedBox get gapSm => SizedBox(height: sm);
+
   SizedBox get gapMd => SizedBox(height: md);
+
   SizedBox get gapLg => SizedBox(height: lg);
+
   SizedBox get gapXl => SizedBox(height: xl);
+
   SizedBox get gapWXs => SizedBox(width: xs);
+
   SizedBox get gapWSm => SizedBox(width: sm);
+
   SizedBox get gapWMd => SizedBox(width: md);
+
   SizedBox get gapWLg => SizedBox(width: lg);
+
   SizedBox get gapWXl => SizedBox(width: xl);
 }

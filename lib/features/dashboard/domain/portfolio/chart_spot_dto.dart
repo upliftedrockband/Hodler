@@ -1,5 +1,6 @@
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+
 class ChartSpotDto {
   final DateTime date;
   final FiatAmountDto portfolioValue;
@@ -19,6 +20,7 @@ class ChartSpotDto {
       'portfolioValue': portfolioValue,
     };
   }
+
   static List<ChartSpotDto> generateTestData() {
     return [
       ChartSpotDto(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+
 class AppThemes {
   static const _primary = Color(0xFF19DB8A);
   static final ThemeData darkTheme = ThemeData(
@@ -101,8 +102,7 @@ class AppThemes {
       titleMedium: TextStyle(color: Color(0xFF101518)),
       titleSmall: TextStyle(color: Color(0xFF4d5155)),
     ),
-    iconTheme: const IconThemeData(color: Color(0xFF101518)
-        ),
+    iconTheme: const IconThemeData(color: Color(0xFF101518)),
     cardTheme: CardThemeData(
       color: const Color(0xFFf5fbfb),
       elevation: 2,

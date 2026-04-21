@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/extensions/widget_extensions.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+
 import '../../../core/models/fiat_amount_dto.dart';
 import '../../../core/theme/app_theme_extensions.dart';
 import '../../../core/widgets/content_wrapper.dart';
+
 class PortfolioValueCard extends StatelessWidget {
   final FiatAmountDto portfolioValueInFiat;
   final double fiatReturnOnInvestmentPercentage;
+
   isRoiPercentageNegative() => fiatReturnOnInvestmentPercentage < 0;
+
   const PortfolioValueCard({
     super.key,
     required this.portfolioValueInFiat,
     required this.fiatReturnOnInvestmentPercentage,
   });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

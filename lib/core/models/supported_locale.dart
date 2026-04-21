@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
 enum SupportedLocale {
   english('en', 'English', 'English', '🇬🇧'),
   german('de', 'German', 'Deutsch', '🇩🇪'),
   spanish('es', 'Spanish', 'Español', '🇪🇸'),
   persian('fa', 'Persian', 'فارسی', '🇮🇷'),
   arabic('ar', 'Arabic', 'العربية', '🇪🇬');
+
   const SupportedLocale(
     this.code,
     this.name,
@@ -23,9 +25,11 @@ enum SupportedLocale {
       return null;
     }
   }
+
   static SupportedLocale? fromLocale(Locale locale) {
     return fromCode(locale.languageCode);
   }
+
   static SupportedLocale get defaultLocale => SupportedLocale.english;
   static List<Locale> get supportedLocales =>
       SupportedLocale.values.map((e) => e.locale).toList();

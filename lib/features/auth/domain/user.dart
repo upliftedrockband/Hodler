@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 class UserModel extends Equatable {
   final String email;
   final bool isAuthenticated;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+
 class ExchangeItem extends StatelessWidget {
   final ExchangeDto exchange;
   final VoidCallback onDelete;
@@ -27,6 +28,7 @@ class ExchangeItem extends StatelessWidget {
       ),
     );
   }
+
   String _getExchangeLogo(String name) {
     switch (name) {
       case 'Binance':
@@ -39,6 +41,7 @@ class ExchangeItem extends StatelessWidget {
         return 'assets/exchange_default.png';
     }
   }
+
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
   }

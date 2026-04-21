@@ -1,15 +1,19 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/server_storage_service.dart';
+
 import 'server_event.dart';
 import 'server_state.dart';
+
 enum ServerUriError {
   empty,
   invalidFormat,
 }
+
 class ServerBloc extends Bloc<ServerEvent, ServerState> {
   final ServerStorageService _serverStorageService;
   final Dio _dio;
+
   ServerBloc(
     this._serverStorageService,
     this._dio,
@@ -18,6 +22,7 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
     on<SaveServerUri>(_onSaveServerUri);
     on<ClearServerUri>(_onClearServerUri);
   }
+
   Future<void> _onLoadServerUri(
     LoadServerUri event,
     Emitter<ServerState> emit,
@@ -35,6 +40,7 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
       emit(ServerUnconfigured());
     }
   }
+
   Future<void> _onSaveServerUri(
     SaveServerUri event,
     Emitter<ServerState> emit,
@@ -49,6 +55,7 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
       emit(ServerError('Failed to save server address.'));
     }
   }
+
   Future<void> _onClearServerUri(
     ClearServerUri event,
     Emitter<ServerState> emit,
@@ -57,9 +64,11 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
     _applyServerUri('');
     emit(ServerUnconfigured());
   }
+
   void _applyServerUri(String uri) {
     _dio.options.baseUrl = uri;
   }
+
   static String _normalizeUri(String raw) {
     var uri = raw.trim();
     if (uri.endsWith('/')) {
@@ -67,6 +76,7 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
     }
     return uri;
   }
+
   static ServerUriError? checkUri(String? uri) {
     if (uri == null || uri.trim().isEmpty) {
       return ServerUriError.empty;
@@ -80,6 +90,7 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
     }
     return null;
   }
+
   static String? validateUri(String? uri) {
     return switch (checkUri(uri)) {
       ServerUriError.empty => 'Server address is required.',
@@ -88,6 +99,7 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
       null => null,
     };
   }
+
   static String buildHubUrl(String serverBaseUri, String hubPath) {
     return Uri.parse('$serverBaseUri/').resolve(hubPath).toString();
   }

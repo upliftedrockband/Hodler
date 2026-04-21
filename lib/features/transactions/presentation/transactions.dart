@@ -1,37 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_event.dart';
-import 'package:hodler/features/transactions/presentation/transactions_view.dart';
-import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
-import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
-import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
+import 'package:hodler/features/transactions/presentation/transactions_view.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
+
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../application/transaction_bloc.dart';
-import '../domain/transaction_info_dto.dart';
-import '../domain/transaction_filter.dart';
-import '../domain/transaction_type.dart';
 import '../domain/sort_option.dart';
+import '../domain/transaction_filter.dart';
+import '../domain/transaction_info_dto.dart';
+import '../domain/transaction_type.dart';
 import 'add_transaction_form.dart';
-import 'sort_bottom_sheet.dart';
 import 'filter_bottom_sheet.dart';
+import 'sort_bottom_sheet.dart';
+
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
+
   @override
   State<TransactionsPage> createState() => _TransactionsPageState();
 }
+
 class _TransactionsPageState extends State<TransactionsPage> {
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
@@ -41,12 +45,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
   TransactionFilter _currentFilter = TransactionFilter.empty;
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
+
   @override
   void initState() {
     super.initState();
     _isLoading = true;
     context.read<TransactionBloc>().add(LoadTransactions());
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -144,6 +150,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
+
   Widget _buildTotalBalanceSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final netFiatSpent = _calculateNetFiatSpent();
@@ -231,6 +238,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
     return content;
   }
+
   int _getActiveFilterCount() {
     int count = 0;
     if (_currentFilter.type != null && _currentFilter.type!.isNotEmpty) {
@@ -246,6 +254,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     }
     return count;
   }
+
   Widget _buildActiveFilterChips(
       BuildContext context, TransactionFilter filter) {
     final chips = <Widget>[];
@@ -338,6 +347,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       children: chips,
     );
   }
+
   String _calculateNetFiatSpent() {
     double balance = 0.0;
     if (_transactions.isEmpty) {
@@ -353,6 +363,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final currency = _transactions.first.fiatAmount.fiatCurrency;
     return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
   }
+
   void _showSortBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -367,6 +378,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
+
   void _showFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -385,6 +397,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
+
   Widget _buildNoResultsMessage(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ContentWrapper(
@@ -420,6 +433,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
+
   void _navigateToConnectWallet() {
     Navigator.push(
       context,
@@ -441,6 +455,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
+
   void _navigateToConnectExchange() {
     showModalBottomSheet(
       context: context,
@@ -460,6 +475,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
+
   void _onAddTransaction(BuildContext context) {
     Navigator.push(
       context,

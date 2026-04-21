@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/l10n/app_localizations.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../../core/constants/ui_constants.dart';
 import '../../application/exchange/exchange_bloc.dart';
 import '../../application/exchange/exchange_event.dart';
+
 class ExchangeCardView extends StatelessWidget {
   final ExchangeDto exchange;
+
   const ExchangeCardView({super.key, required this.exchange});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -35,8 +39,7 @@ class ExchangeCardView extends StatelessWidget {
       confirmDismiss: (_) async {
         return await _showDisconnectDialog(context);
       },
-      onDismissed: (_) {
-      },
+      onDismissed: (_) {},
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -131,6 +134,7 @@ class ExchangeCardView extends StatelessWidget {
       ),
     );
   }
+
   Future<bool?> _showDisconnectDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     bool removeTransactions = false;

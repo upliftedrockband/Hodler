@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_details_page.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../application/portfolio/portfolio_bloc.dart';
 import '../../application/portfolio/portfolio_event.dart';
+
 class WalletCardView extends StatelessWidget {
   final BitcoinWalletDto wallet;
+
   const WalletCardView({super.key, required this.wallet});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -168,6 +172,7 @@ class WalletCardView extends StatelessWidget {
           ),
         ));
   }
+
   VoidCallback _onConnectedWalletTap(
     BuildContext context,
     BitcoinWalletDto wallet,

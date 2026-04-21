@@ -24,9 +24,11 @@ class TransactionSourceDto {
     };
   }
 }
+
 enum TransactionSourceType {
   wallet(0, 'Wallet'),
   cryptoExchange(1, 'Crypto Exchange');
+
   final int value;
   final String name;
   const TransactionSourceType(this.value, this.name);

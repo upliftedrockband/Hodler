@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+
 class RemovableChip extends StatelessWidget {
   final String label;
   final VoidCallback onDeleted;

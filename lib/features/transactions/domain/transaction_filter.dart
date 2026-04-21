@@ -1,5 +1,6 @@
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
+
 class TransactionFilter {
   final Set<TransactionType>? type;
   final double? minFiatAmount;
@@ -52,6 +53,7 @@ class TransactionFilter {
       sourceType: clearSourceType ? null : sourceType ?? this.sourceType,
     );
   }
+
   bool get isEmpty =>
       type == null &&
       minFiatAmount == null &&

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 class AddApiKeyRequestContract extends Equatable {
   final String userId;
   final String apiKeyValue;

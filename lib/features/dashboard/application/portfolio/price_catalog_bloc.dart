@@ -5,13 +5,17 @@ import 'package:hodler/features/dashboard/application/portfolio/price_catalog_ev
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_state.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:signalr_core/signalr_core.dart';
+
 import '../../domain/portfolio/bitcoin_price_catalog.dart';
+
 class PriceCatalogBloc extends Bloc<PriceCatalogEvent, PriceCatalogState> {
   late HubConnection _hubConnection;
+
   PriceCatalogBloc() : super(PriceCatalogInitial()) {
     on<ConnectToPriceCatalogHub>(_onConnectToPriceCatalogHub);
     on<BitcoinPriceUpdated>(_onBitcoinPriceUpdated);
   }
+
   Future<void> _onConnectToPriceCatalogHub(
     ConnectToPriceCatalogHub event,
     Emitter<PriceCatalogState> emit,
@@ -33,12 +37,14 @@ class PriceCatalogBloc extends Bloc<PriceCatalogEvent, PriceCatalogState> {
       emit(PriceCatalogError(message: e.toString()));
     }
   }
+
   void _onBitcoinPriceUpdated(
     BitcoinPriceUpdated event,
     Emitter<PriceCatalogState> emit,
   ) {
     emit(PriceCatalogUpdated(priceCatalog: event.priceCatalog));
   }
+
   @override
   Future<void> close() {
     _hubConnection.stop();

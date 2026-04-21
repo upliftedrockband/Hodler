@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
-import 'package:intl/intl.dart';
 import 'package:hodler/features/transactions/presentation/widgets/detail_row.dart';
 import 'package:hodler/features/transactions/presentation/widgets/surface_card.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+
 class TransactionDetailsPage extends StatelessWidget {
   final TransactionInfoDto transaction;
+
   const TransactionDetailsPage({super.key, required this.transaction});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

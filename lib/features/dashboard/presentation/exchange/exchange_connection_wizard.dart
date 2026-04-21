@@ -1,31 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../domain/exchange/crypto_exchange_names.dart';
+
 class ExchangeConnectionWizard extends StatefulWidget {
   final Function(CryptoExchangeId exchangeType, String apiKey, String? secret)
       onConnect;
+
   const ExchangeConnectionWizard({
     super.key,
     required this.onConnect,
   });
+
   @override
   State<ExchangeConnectionWizard> createState() =>
       _ExchangeConnectionWizardState();
 }
+
 class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   int _currentStep = 0;
   CryptoExchangeId? _selectedExchangeId;
   final _apiKeyController = TextEditingController();
   final _secretController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
   @override
   void dispose() {
     _apiKeyController.dispose();
     _secretController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -89,6 +96,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ),
     );
   }
+
   Widget _buildStepIndicator(int step, String label) {
     final isActive = _currentStep >= step;
     return Column(
@@ -124,6 +132,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ],
     );
   }
+
   Widget _buildStepLine(int step) {
     final isActive = _currentStep > step;
     return Container(
@@ -133,6 +142,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           isActive ? Theme.of(context).colorScheme.primary : Colors.grey[300],
     );
   }
+
   Widget _buildExchangeSelection() {
     var l10n = AppLocalizations.of(context)!;
     final exchanges = ExchangeData.getAllExchanges();
@@ -235,6 +245,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ],
     );
   }
+
   Widget _buildApiKeyForm() {
     final l10n = AppLocalizations.of(context)!;
     final exchangeInfo = ExchangeData.getExchangeById(_selectedExchangeId!);
@@ -382,6 +393,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ),
     );
   }
+
   void _onSubmit() {
     if (_formKey.currentState?.validate() ?? false) {
       widget.onConnect(

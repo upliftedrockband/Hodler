@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../core/constants/ui_constants.dart';
+
 class EmptyTransactionsView extends StatelessWidget {
   final VoidCallback onConnectCryptoWallet;
   final VoidCallback onConnectCryptoExchange;
+
   const EmptyTransactionsView({
     super.key,
     required this.onConnectCryptoWallet,
     required this.onConnectCryptoExchange,
   });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

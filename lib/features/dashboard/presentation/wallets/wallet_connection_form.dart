@@ -1,32 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import 'avatar_picker.dart';
+
 class ConnectWalletForm extends StatefulWidget {
   final Function(String, String, String, Color) onSubmit;
+
   const ConnectWalletForm({
     super.key,
     required this.onSubmit,
   });
+
   @override
   State<ConnectWalletForm> createState() => _ConnectWalletFormState();
 }
+
 class _ConnectWalletFormState extends State<ConnectWalletForm> {
   final _addressController = TextEditingController();
   final _nameController = TextEditingController();
   Color _avatarColor = Colors.blue;
   String _avatarEmoji = '👛';
+
   @override
   void dispose() {
     _addressController.dispose();
     _nameController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -83,6 +90,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       ),
     );
   }
+
   void _showAvatarPicker() async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -100,6 +108,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       });
     }
   }
+
   void _updateWalletName() {
     final address = _addressController.text.trim();
     if (address.length > 10) {
@@ -111,6 +120,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       setState(() {});
     }
   }
+
   void _onConnectWallet() {
     final l10n = AppLocalizations.of(context)!;
     final address = _addressController.text.trim();

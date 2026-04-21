@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
+
 class TransactionTypeIcon extends StatelessWidget {
   final TransactionType type;
   final double size;

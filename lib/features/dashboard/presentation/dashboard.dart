@@ -1,30 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/connected_exchanges.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_overview.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_value.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/connected_wallets.dart';
-import 'package:hodler/features/dashboard/presentation/exchange/connected_exchanges.dart';
+
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/page_wrapper.dart';
+import '../application/exchange/exchange_bloc.dart';
+import '../application/exchange/exchange_event.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
 import '../application/portfolio/portfolio_state.dart';
-import '../application/exchange/exchange_bloc.dart';
-import '../application/exchange/exchange_event.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
+
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
+
   @override
   State<DashboardPage> createState() => _DashboardPageState();
 }
+
 class _DashboardPageState extends State<DashboardPage> {
   PortfolioSummaryDto? _portfolioSummary;
   PortfolioChartLoaded? _portfolioChartData;
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String? selectedTimeInterval;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +39,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ..add(const LoadConnectedWallets());
     context.read<ExchangeBloc>().add(const LoadExchanges());
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<PortfolioBloc, PortfolioState>(
@@ -55,6 +61,7 @@ class _DashboardPageState extends State<DashboardPage> {
       child: buildDashboardPage(context, context.read<PortfolioBloc>().state),
     );
   }
+
   PageWrapper buildDashboardPage(
     BuildContext context,
     PortfolioState state,
@@ -97,8 +104,10 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 }
+
 class PortfolioValuePlaceholder extends StatelessWidget {
   const PortfolioValuePlaceholder({super.key});
+
   @override
   Widget build(BuildContext context) {
     return const LoadingIndicator();

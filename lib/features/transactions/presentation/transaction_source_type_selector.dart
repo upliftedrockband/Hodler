@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../core/models/transaction_source_dto.dart';
+
 class TransactionSourceTypeSelector extends StatelessWidget {
   final TransactionSourceType? selectedType;
   final ValueChanged<TransactionSourceType> onTypeSelected;
+
   const TransactionSourceTypeSelector({
     super.key,
     this.selectedType,
     required this.onTypeSelected,
   });
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -49,6 +53,7 @@ class TransactionSourceTypeSelector extends StatelessWidget {
     );
   }
 }
+
 extension on TransactionSourceType {
   String getLocalizedDisplayName(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

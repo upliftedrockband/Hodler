@@ -1,11 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
+
 import '../data/transaction_service.dart';
+import '../domain/sort_option.dart';
 import '../domain/transaction_dto.dart';
 import '../domain/transaction_filter.dart';
-import '../domain/sort_option.dart';
+
 part 'transaction_event.dart';
 part 'transaction_state.dart';
+
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   final TransactionService _transactionService;
   List<TransactionInfoDto> _allTransactions = [];
@@ -13,6 +16,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   SortOption _currentSortOption = SortOption.date;
   SortOrder _currentSortOrder = SortOrder.descending;
   String? _portfolioId;
+
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
     on<FilterTransactions>(_onFilterTransactions);
@@ -21,6 +25,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     on<DeleteTransaction>(_onDeleteTransaction);
     on<SortTransactions>(_onSortTransactions);
   }
+
   Future<void> _onLoadTransactions(
     LoadTransactions event,
     Emitter<TransactionState> emit,
@@ -48,6 +53,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       emit(TransactionError(e.toString()));
     }
   }
+
   void _onFilterTransactions(
     FilterTransactions event,
     Emitter<TransactionState> emit,
@@ -67,6 +73,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       _currentSortOrder,
     ));
   }
+
   Future<void> _onAddTransaction(
     AddTransaction event,
     Emitter<TransactionState> emit,
@@ -88,6 +95,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       emit(TransactionError(e.toString()));
     }
   }
+
   Future<void> _onUpdateTransaction(
     UpdateTransaction event,
     Emitter<TransactionState> emit,
@@ -112,6 +120,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       emit(TransactionError(e.toString()));
     }
   }
+
   Future<void> _onDeleteTransaction(
     DeleteTransaction event,
     Emitter<TransactionState> emit,
@@ -123,6 +132,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       emit(TransactionError(e.toString()));
     }
   }
+
   void _onSortTransactions(
     SortTransactions event,
     Emitter<TransactionState> emit,
@@ -154,6 +164,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       ));
     }
   }
+
   List<TransactionInfoDto> _applyFilter(List<TransactionInfoDto> transactions) {
     if (_currentFilter.isEmpty) {
       return transactions;
@@ -215,6 +226,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       return true;
     }).toList();
   }
+
   List<TransactionInfoDto> _applySort(List<TransactionInfoDto> transactions) {
     final list = List<TransactionInfoDto>.of(transactions);
     switch (_currentSortOption) {

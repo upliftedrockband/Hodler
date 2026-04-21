@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
-import 'package:hodler/l10n/app_localizations.dart';
-import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../../core/models/fiat_currency.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
+
 class CurrencyPage extends StatefulWidget {
   const CurrencyPage({super.key});
+
   @override
   State<CurrencyPage> createState() => _CurrencyPageState();
 }
+
 class _CurrencyPageState extends State<CurrencyPage> {
   String _selectedCurrency = 'USD';
   String _searchQuery = '';
@@ -31,6 +35,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
     FiatCurrency.swedishKrona,
     FiatCurrency.danishKrone,
   ];
+
   List<FiatCurrency> get _filteredCurrencies {
     if (_searchQuery.isEmpty) {
       return _supportedCurrencies;
@@ -42,11 +47,13 @@ class _CurrencyPageState extends State<CurrencyPage> {
       return name.contains(query) || code.contains(query);
     }).toList();
   }
+
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

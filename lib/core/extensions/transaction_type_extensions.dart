@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
+
 class TransactionTypeStyle {
   final IconData icon;
   final Color color;
@@ -8,6 +9,7 @@ class TransactionTypeStyle {
     required this.color,
   });
 }
+
 extension TransactionTypeStyleExtension on TransactionType {
   TransactionTypeStyle getStyle(BuildContext context) {
     final theme = Theme.of(context);

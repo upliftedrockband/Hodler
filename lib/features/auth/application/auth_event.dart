@@ -1,9 +1,11 @@
 import 'package:equatable/equatable.dart';
+
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
   @override
   List<Object?> get props => [];
 }
+
 class LoginEvent extends AuthEvent {
   final String email;
   final String password;
@@ -11,6 +13,7 @@ class LoginEvent extends AuthEvent {
   @override
   List<Object?> get props => [email, password];
 }
+
 class RegisterEvent extends AuthEvent {
   final String email;
   final String password;
@@ -18,6 +21,9 @@ class RegisterEvent extends AuthEvent {
   @override
   List<Object?> get props => [email, password];
 }
+
 class CheckAuthEvent extends AuthEvent {}
+
 class RefreshTokenEvent extends AuthEvent {}
+
 class LogoutEvent extends AuthEvent {}

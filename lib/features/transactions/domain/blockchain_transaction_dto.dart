@@ -1,7 +1,9 @@
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/blockchain_transaction_status.dart';
 import 'package:hodler/features/transactions/domain/transaction_details.dart';
+
 import 'transaction_type.dart';
+
 class BlockchainTransactionDto implements TransactionDetails {
   final double amount;
   final String transactionHash;
@@ -19,6 +21,7 @@ class BlockchainTransactionDto implements TransactionDetails {
   @override
   final TransactionType transactionType;
   final String bitcoinWalletId;
+
   BlockchainTransactionDto({
     required this.amount,
     required this.transactionHash,
@@ -34,6 +37,7 @@ class BlockchainTransactionDto implements TransactionDetails {
     required this.transactionType,
     required this.bitcoinWalletId,
   });
+
   factory BlockchainTransactionDto.fromJson(Map<String, dynamic> json) {
     return BlockchainTransactionDto(
       amount: (json['amount']).toDouble(),
@@ -51,10 +55,13 @@ class BlockchainTransactionDto implements TransactionDetails {
       bitcoinWalletId: json['bitcoinWalletId'].toString(),
     );
   }
+
   @override
   String get identifier => transactionHash;
+
   @override
   double get btcAmount => amount;
+
   @override
   FiatAmountDto get fiatAmountOrValue => fiatValue;
 }

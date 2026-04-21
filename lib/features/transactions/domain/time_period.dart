@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 enum TimePeriod {
   day('Last 24 hours', Duration(days: 1)),
   week('Last 7 Days', Duration(days: 7)),
@@ -7,6 +8,7 @@ enum TimePeriod {
   sixMonths('Last 6 Months', Duration(days: 180)),
   year('Last Year', Duration(days: 365)),
   all('All Time', null);
+
   final String label;
   final Duration? duration;
   const TimePeriod(this.label, this.duration);

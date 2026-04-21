@@ -1,30 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../core/widgets/section_header.dart';
 import '../domain/sort_option.dart';
+
 class SortBottomSheet extends StatefulWidget {
   final SortOption currentSortOption;
   final SortOrder currentSortOrder;
   final Function(SortOption, SortOrder) onSortChanged;
+
   const SortBottomSheet({
     super.key,
     required this.currentSortOption,
     required this.currentSortOrder,
     required this.onSortChanged,
   });
+
   @override
   State<SortBottomSheet> createState() => _SortBottomSheetState();
 }
+
 class _SortBottomSheetState extends State<SortBottomSheet> {
   late SortOption _sortOption;
   late SortOrder _sortOrder;
+
   @override
   void initState() {
     super.initState();
     _sortOption = widget.currentSortOption;
     _sortOrder = widget.currentSortOrder;
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -73,6 +80,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
       ),
     );
   }
+
   Widget _buildSortingButton(BuildContext context) {
     var theme = Theme.of(context);
     final options = SortOption.values;

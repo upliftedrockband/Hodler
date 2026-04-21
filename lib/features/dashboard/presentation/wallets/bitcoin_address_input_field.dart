@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 class BitcoinAddressInputField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;

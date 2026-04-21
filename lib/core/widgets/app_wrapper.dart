@@ -4,14 +4,17 @@ import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_state.dart';
 import 'package:hodler/features/server_selection/presentation/server_selection_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/auth/application/auth_state.dart';
 import '../../features/auth/presentation/login.dart';
 import '../../features/dashboard/presentation/dashboard.dart';
 import '../../features/settings/presentation/settings.dart';
 import '../../features/transactions/presentation/transactions.dart';
+
 class AppWrapper extends StatelessWidget {
   const AppWrapper({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ServerBloc, ServerState>(
@@ -41,10 +44,12 @@ class AppWrapper extends StatelessWidget {
     );
   }
 }
+
 class _AppWrapperContent extends StatefulWidget {
   @override
   State<_AppWrapperContent> createState() => _AppWrapperContentState();
 }
+
 class _AppWrapperContentState extends State<_AppWrapperContent> {
   int _selectedIndex = 1;
   final List<Widget> _pages = [
@@ -52,11 +57,13 @@ class _AppWrapperContentState extends State<_AppWrapperContent> {
     const DashboardPage(),
     const SettingsPage(),
   ];
+
   void _onBottomNavigationBarItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -64,6 +71,7 @@ class _AppWrapperContentState extends State<_AppWrapperContent> {
       bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
+
   Widget _buildBottomNavigationBar() {
     final l10n = AppLocalizations.of(context)!;
     return BottomNavigationBar(

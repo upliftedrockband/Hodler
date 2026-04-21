@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 extension GetDioErrorMessage on DioException {
   String getDioErrorMessage() {
     if (response?.data is String && response?.data.isNotEmpty) {

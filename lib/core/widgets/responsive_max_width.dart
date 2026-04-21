@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
+
 class ResponsiveMaxWidth extends StatelessWidget {
   final Widget child;
   final double ratio;

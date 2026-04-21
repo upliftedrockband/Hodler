@@ -1,4 +1,5 @@
 import '../../../core/models/fiat_currency.dart';
+
 class ChangeDisplayCurrencyRequestContract {
   final FiatCurrency newDisplayCurrency;
   ChangeDisplayCurrencyRequestContract({

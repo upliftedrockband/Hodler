@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 class MoneyInputField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;

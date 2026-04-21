@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+
 class SettingsListItem extends StatelessWidget {
   final IconData icon;
   final String title;

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/features/auth/application/auth_bloc.dart';
 import 'package:hodler/features/auth/application/auth_event.dart';
+
 class AuthInterceptor extends Interceptor {
   final TokenStorageService tokenStorage;
   AuthBloc? authBloc;
@@ -11,6 +12,7 @@ class AuthInterceptor extends Interceptor {
   void setAuthBloc(AuthBloc bloc) {
     authBloc = bloc;
   }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -22,6 +24,7 @@ class AuthInterceptor extends Interceptor {
     }
     return handler.next(options);
   }
+
   @override
   Future<void> onError(
       DioException err, ErrorInterceptorHandler handler) async {

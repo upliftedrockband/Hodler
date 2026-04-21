@@ -1,16 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../auth/domain/user.dart';
 import '../data/settings_service.dart';
 import '../domain/change_display_currency_request.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
+
 class SettingsErrorKeys {
   static const String serviceNotAvailable = 'settingsServiceNotAvailable';
   static const String failedToChangeDisplayCurrency =
       'failedToChangeDisplayCurrency';
 }
+
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsService? _settingsService;
+
   SettingsBloc({SettingsService? settingsService})
       : _settingsService = settingsService,
         super(SettingsInitial()) {
@@ -22,6 +26,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<UpdateProfile>(_onUpdateProfile);
     on<ChangePassword>(_onChangePassword);
   }
+
   Future<void> _onLoadSettings(
       LoadSettings event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
@@ -36,6 +41,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(SettingsError(message: e.toString()));
     }
   }
+
   Future<void> _onAddApiKey(
       AddApiKey event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
@@ -46,6 +52,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(SettingsError(message: e.toString()));
     }
   }
+
   Future<void> _onChangeThemeMode(
       ChangeThemeMode event, Emitter<SettingsState> emit) async {
     try {
@@ -55,6 +62,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(SettingsError(message: e.toString()));
     }
   }
+
   Future<void> _onChangeLanguage(
       ChangeLanguage event, Emitter<SettingsState> emit) async {
     try {
@@ -64,6 +72,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(SettingsError(message: e.toString()));
     }
   }
+
   Future<void> _onChangeDisplayCurrency(
       ChangeDisplayCurrency event, Emitter<SettingsState> emit) async {
     if (_settingsService == null) {
@@ -91,6 +100,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(SettingsError(message: e.toString()));
     }
   }
+
   Future<void> _onUpdateProfile(
       UpdateProfile event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
@@ -101,6 +111,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(SettingsError(message: e.toString()));
     }
   }
+
   Future<void> _onChangePassword(
       ChangePassword event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
@@ -8,10 +7,14 @@ import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/features/transactions/presentation/transaction_details_page.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+
 class TransactionView extends StatelessWidget {
   final TransactionInfoDto transaction;
+
   const TransactionView(this.transaction, {super.key});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -125,6 +128,7 @@ class TransactionView extends StatelessWidget {
       ),
     );
   }
+
   AlertDialog _buildDeleteTransactionConfirmationDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(

@@ -15,6 +15,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final TokenStorageService? _tokenStorage;
   Completer<bool>? _refreshCompleter;
   static const _tokenRefreshThresholdSeconds = 60;
+
   AuthBloc(this._dio, this._tokenStorage) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
     on<RegisterEvent>(_onRegisterEvent);
@@ -22,6 +23,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<RefreshTokenEvent>(_onRefreshTokenEvent);
     on<LogoutEvent>(_onLogoutEvent);
   }
+
   Future<void> _onLoginEvent(LoginEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
     try {

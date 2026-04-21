@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
@@ -15,15 +16,20 @@ import 'package:hodler/features/transactions/presentation/fiat_currency_autocomp
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+
 import '../domain/transaction_type.dart';
 import 'money_input_field.dart';
+
 class AddTransactionForm extends StatefulWidget {
   final TransactionInfoDto? transaction;
   List<dynamic> connectedWallets = [];
+
   AddTransactionForm({super.key, this.transaction});
+
   @override
   State<AddTransactionForm> createState() => _AddTransactionFormState();
 }
+
 class _AddTransactionFormState extends State<AddTransactionForm> {
   final _formKey = GlobalKey<FormState>();
   final _dateTimeController = TextEditingController();
@@ -51,7 +57,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     'walletName': false,
     'walletId': false,
   };
+
   get isEditMode => widget.transaction != null;
+
   @override
   void initState() {
     super.initState();
@@ -78,6 +86,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     _updateDateTimeController();
     _validateForm();
   }
+
   @override
   void dispose() {
     _dateTimeController.dispose();
@@ -87,15 +96,18 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     _walletIdController.dispose();
     super.dispose();
   }
+
   void _updateDateTimeController() {
     _dateTimeController.text =
         DateFormat('yyyy-MM-dd HH:mm').format(_selectedDateTime);
   }
+
   void _markDirty(String field) {
     setState(() {
       _dirtyFields[field] = true;
     });
   }
+
   void _validateForm() {
     setState(() {
       _isFormValid = _bitcoinAmountController.text.isNotEmpty &&
@@ -108,6 +120,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               : true);
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -205,6 +218,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       ),
     );
   }
+
   Widget _buildWalletFields() {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -255,6 +269,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       ],
     );
   }
+
   Widget _buildCryptoExchangeFields() {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -279,6 +294,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       ],
     );
   }
+
   Widget _buildTransactionTypeSegmentedControl(
       List<TransactionType> allowedTypes) {
     var theme = Theme.of(context);
@@ -325,6 +341,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       ),
     );
   }
+
   Widget _buildSubmitButton() {
     final l10n = AppLocalizations.of(context)!;
     return SizedBox(
@@ -343,6 +360,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       ),
     );
   }
+
   Future<void> _pickDateTime() async {
     final pickedDate = await showDatePicker(
       context: context,
@@ -370,6 +388,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       }
     }
   }
+
   Future<void> _submitTransaction() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSubmitting = true);
@@ -429,6 +448,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
+
   Future<void> _showDeleteConfirmation(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
@@ -457,6 +477,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     }
   }
 }
+
 extension on TransactionType {
   String getLocalizedDisplayName(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

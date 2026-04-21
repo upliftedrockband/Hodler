@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+
 extension Divide on List<Widget> {
   List<Widget> divide(Widget divider) {
     final List<Widget> dividedList = [];

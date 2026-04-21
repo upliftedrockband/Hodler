@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 class DetailRow extends StatelessWidget {
   final String label;
   final String value;
   final bool copyPostfix;
   final Color? valueColor;
+
   const DetailRow({
     super.key,
     required this.label,
@@ -13,10 +15,12 @@ class DetailRow extends StatelessWidget {
     this.copyPostfix = false,
     this.valueColor,
   });
+
   bool get _shouldShorten {
     final l = label.toLowerCase();
     return l.contains('address') || l.contains('hash') || l.contains('id');
   }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

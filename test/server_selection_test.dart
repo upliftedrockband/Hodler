@@ -53,8 +53,10 @@ void main() {
     });
 
     test('returns ServerUriError.invalidFormat for non-http schemes', () {
-      expect(ServerBloc.checkUri('ftp://example.com'), ServerUriError.invalidFormat);
-      expect(ServerBloc.checkUri('httpx://example.com'), ServerUriError.invalidFormat);
+      expect(ServerBloc.checkUri('ftp://example.com'),
+          ServerUriError.invalidFormat);
+      expect(ServerBloc.checkUri('httpx://example.com'),
+          ServerUriError.invalidFormat);
       expect(ServerBloc.checkUri('example.com'), ServerUriError.invalidFormat);
     });
 

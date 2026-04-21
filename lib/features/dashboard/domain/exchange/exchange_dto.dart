@@ -1,4 +1,5 @@
 import 'crypto_exchange_names.dart';
+
 class ExchangeDto {
   final String id;
   final CryptoExchangeId cryptoExchangeId;

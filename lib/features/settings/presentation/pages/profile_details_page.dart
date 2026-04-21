@@ -1,31 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
-import 'package:hodler/core/services/notification_service.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
+
 class ProfileDetailsPage extends StatefulWidget {
   const ProfileDetailsPage({super.key});
+
   @override
   State<ProfileDetailsPage> createState() => _ProfileDetailsPageState();
 }
+
 class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   final _formKey = GlobalKey<FormState>();
   final _displayNameController =
       TextEditingController(text: 'Satoshi Nakamoto');
   final _emailController =
       TextEditingController(text: 'satoshi.nakamoto@email.com');
+
   @override
   void dispose() {
     _displayNameController.dispose();
     _emailController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -197,6 +203,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
       ),
     );
   }
+
   void _saveProfile() {
     if (_formKey.currentState!.validate()) {
       context.read<SettingsBloc>().add(

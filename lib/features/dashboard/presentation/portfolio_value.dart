@@ -2,33 +2,40 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/widgets/content_wrapper.dart';
-import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_value_card.dart';
+
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
+
 class PortfolioValue extends StatefulWidget {
   final PortfolioChartLoaded chartData;
+
   const PortfolioValue({
     super.key,
     required this.chartData,
   });
+
   @override
   State<PortfolioValue> createState() => _PortfolioValueState();
 }
+
 class _PortfolioValueState extends State<PortfolioValue> {
   final notificationService = getIt<NotificationService>();
   List<ChartSpotDto> _spotsData = [];
   DateTime _intervalStart = GlobalConstants.bitcoinWhitePaperPublicationDate;
   Duration? selectedTimeInterval = timeIntervals['Max'];
+
   get portfolioValueDelta => _spotsData.isEmpty
       ? 0.0
       : _spotsData.last.portfolioValue.amount -
           _spotsData.first.portfolioValue.amount;
+
   get roiPercentageOfSelectedInterval => _spotsData.isEmpty
       ? 0.0
       : portfolioValueDelta / _spotsData.first.portfolioValue.amount * 100;
@@ -40,6 +47,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
     'Max': DateTime.now()
         .difference(GlobalConstants.bitcoinWhitePaperPublicationDate),
   };
+
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
@@ -63,6 +71,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
       ),
     );
   }
+
   PortfolioValueCard _buildPortfolioValueCard(PortfolioChartLoaded state) {
     var percentage = roiPercentageOfSelectedInterval;
     if (_spotsData.isEmpty) {
@@ -73,6 +82,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
       fiatReturnOnInvestmentPercentage: percentage,
     );
   }
+
   Widget _buildPortfolioValueChart(BuildContext context, PortfolioState state) {
     late Widget content;
     if (state is PortfolioChartLoading) {
@@ -139,6 +149,7 @@ class _PortfolioValueState extends State<PortfolioValue> {
       ],
     );
   }
+
   Widget buildChart(BuildContext context, PortfolioChartLoaded state) {
     var spots = List<FlSpot>.empty(growable: true);
     var timeNow = DateTime.now();

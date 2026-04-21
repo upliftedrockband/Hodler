@@ -5,23 +5,28 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/field_label.dart';
 import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
+
 import '../../../l10n/app_localizations.dart';
+import '../domain/time_period.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
-import '../domain/time_period.dart';
+
 class FilterBottomSheet extends StatefulWidget {
   final TransactionFilter currentFilter;
   final Function(TransactionFilter) onFilterApplied;
   final VoidCallback onFilterReset;
+
   const FilterBottomSheet({
     super.key,
     required this.currentFilter,
     required this.onFilterApplied,
     required this.onFilterReset,
   });
+
   @override
   State<FilterBottomSheet> createState() => _FilterBottomSheetState();
 }
+
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
@@ -33,11 +38,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
   TimePeriod? _selectedPeriod;
   DateTimeRange? _selectedDateRange;
   TransactionSourceType? _selectedSourceType;
+
   @override
   void initState() {
     super.initState();
     _syncFilterControlsFromFilter(widget.currentFilter);
   }
+
   void _syncFilterControlsFromFilter(TransactionFilter filter) {
     _selectedTransactionType = filter.type;
     _minFiatAmount = filter.minFiatAmount ?? 0;
@@ -54,6 +61,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       _selectedDateRange = null;
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -106,6 +114,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ),
     );
   }
+
   Widget _buildTransactionTypeFilter(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -116,6 +125,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ],
     );
   }
+
   Widget _buildTransactionTypeSegmentedControl() {
     var theme = Theme.of(context);
     var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
@@ -156,6 +166,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ),
     );
   }
+
   Widget _buildAmountRangeFilter(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -193,6 +204,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ],
     );
   }
+
   Widget _buildRangeSlider({
     required BuildContext context,
     required String label,
@@ -232,6 +244,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ],
     );
   }
+
   Widget _buildDateRangeFilter(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -290,6 +303,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ],
     );
   }
+
   Widget _buildPeriodFilter(BuildContext context) {
     return Wrap(
       spacing: 8,
@@ -320,6 +334,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       }).toList(),
     );
   }
+
   Widget _buildTransactionSourceFilter(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
@@ -338,6 +353,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ],
     );
   }
+
   Widget _buildFilterButtons(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return _buildButton(
@@ -347,6 +363,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       isSecondary: true,
     );
   }
+
   Widget _buildButton(
     BuildContext context, {
     required String text,
@@ -381,6 +398,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       ),
     );
   }
+
   void _resetFilters() {
     setState(() {
       _selectedTransactionType = null;
@@ -395,6 +413,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     widget.onFilterReset();
     Navigator.pop(context);
   }
+
   void _applyFilters() {
     final filter = TransactionFilter(
       type: _selectedTransactionType,

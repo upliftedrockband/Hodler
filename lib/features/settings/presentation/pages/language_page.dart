@@ -1,26 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/core/services/notification_service.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/application/locale_bloc.dart';
 import 'package:hodler/core/application/locale_event.dart';
 import 'package:hodler/core/application/locale_state.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/supported_locale.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
-import 'package:hodler/l10n/app_localizations.dart';
-import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
+
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
+
   @override
   State<LanguagePage> createState() => _LanguagePageState();
 }
+
 class _LanguagePageState extends State<LanguagePage> {
   String _selectedLanguage = SupportedLocale.defaultLocale.code;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+
   List<SupportedLocale> get _filteredLanguages {
     if (_searchQuery.isEmpty) {
       return SupportedLocale.values;
@@ -32,6 +37,7 @@ class _LanguagePageState extends State<LanguagePage> {
       return name.contains(query) || nativeName.contains(query);
     }).toList();
   }
+
   @override
   void initState() {
     super.initState();
@@ -45,11 +51,13 @@ class _LanguagePageState extends State<LanguagePage> {
       }
     });
   }
+
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

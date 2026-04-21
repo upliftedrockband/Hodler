@@ -1,10 +1,14 @@
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
+
 import 'portfolio_event.dart';
+
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   final PortfolioService _portfolioService;
+
   PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
     on<LoadPortfolioChart>(_onLoadPortfolioChart);
@@ -12,6 +16,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<DisconnectWallet>(_onDisconnectWallet);
     on<ConnectWallet>(_onConnectWallet);
   }
+
   Future<void> _onLoadPortfolioSummary(
     LoadPortfolioSummary event,
     Emitter<PortfolioState> emit,
@@ -23,6 +28,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       (error) => emit(PortfolioError(message: error)),
     );
   }
+
   Future<void> _onLoadPortfolioChart(
     LoadPortfolioChart event,
     Emitter<PortfolioState> emit,
@@ -41,6 +47,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       (error) => emit(PortfolioError(message: error)),
     );
   }
+
   Future<void> _onLoadConnectedWallets(
     LoadConnectedWallets event,
     Emitter<PortfolioState> emit,
@@ -52,6 +59,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       (error) => emit(WalletsError(error)),
     );
   }
+
   Future<void> _onDisconnectWallet(
     DisconnectWallet event,
     Emitter<PortfolioState> emit,
@@ -63,6 +71,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       (error) => emit(WalletsError(error)),
     );
   }
+
   Future<void> _onConnectWallet(
     ConnectWallet event,
     Emitter<PortfolioState> emit,
