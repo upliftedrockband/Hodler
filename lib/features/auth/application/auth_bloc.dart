@@ -1,12 +1,15 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/token_parser.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
+
 import 'auth_event.dart';
 import 'auth_state.dart';
+
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Dio _dio;
   final TokenStorageService? _tokenStorage;
@@ -40,6 +43,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           message: 'An unexpected error occurred. Please try again.'));
     }
   }
+
   Future<void> _onRegisterEvent(
     RegisterEvent event,
     Emitter<AuthState> emit,
@@ -65,6 +69,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           message: 'An unexpected error occurred. Please try again.'));
     }
   }
+
   Future<void> _onCheckAuthEvent(
     CheckAuthEvent event,
     Emitter<AuthState> emit,
@@ -90,6 +95,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return emit(AuthUnauthenticated());
     }
   }
+
   Future<void> _onRefreshTokenEvent(
     RefreshTokenEvent event,
     Emitter<AuthState> emit,
@@ -103,6 +109,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return emit(AuthUnauthenticated());
     }
   }
+
   Future<void> _onLogoutEvent(
     LogoutEvent event,
     Emitter<AuthState> emit,
@@ -110,14 +117,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       try {
         await _dio.post('/api/Auth/logout');
-      } catch (_) {
-      }
+      } catch (_) {}
       await _tokenStorage?.clearTokens();
       emit(AuthUnauthenticated());
     } on Exception {
       emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }
+
   Future<void> _saveTokensFromResponse(dynamic data) async {
     if (_tokenStorage == null) return;
     final tokens = TokenParser.parseTokensFromResponse(data);
@@ -130,6 +137,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
     }
   }
+
   Future<bool> _shouldRefreshToken() async {
     final token = await _tokenStorage?.getAccessToken();
     if (token == null || token.isEmpty) {
@@ -144,6 +152,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return false;
     }
   }
+
   Future<bool> _refreshTokenInternal() async {
     final currentCompleter = _refreshCompleter;
     if (currentCompleter != null && !currentCompleter.isCompleted) {
@@ -177,6 +186,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return false;
     }
   }
+
   void _safeCompleteRefresh(Completer<bool> completer, bool value) {
     if (!completer.isCompleted) {
       completer.complete(value);
