@@ -198,7 +198,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     // Create a new completer and start refresh operation
-    _refreshCompleter = Completer<bool>();
+    final newCompleter = Completer<bool>();
+    _refreshCompleter = newCompleter;
 
     try {
       final refreshToken = await _tokenStorage?.getRefreshToken();
@@ -206,7 +207,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (refreshToken == null || refreshToken.isEmpty) {
         debugPrint('No refresh token available');
-        _refreshCompleter!.complete(false);
+        if (!newCompleter.isCompleted) newCompleter.complete(false);
         return false;
       }
 
@@ -221,16 +222,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (response.statusCode == 200) {
         await _saveTokensFromResponse(response.data);
         debugPrint('Token refreshed successfully');
-        _refreshCompleter!.complete(true);
+        if (!newCompleter.isCompleted) newCompleter.complete(true);
         return true;
       }
 
       debugPrint('Token refresh failed with status: ${response.statusCode}');
-      _refreshCompleter!.complete(false);
+      if (!newCompleter.isCompleted) newCompleter.complete(false);
       return false;
     } catch (e) {
       debugPrint('Token refresh error: $e');
-      _refreshCompleter!.complete(false);
+      if (!newCompleter.isCompleted) newCompleter.complete(false);
       return false;
     }
   }
