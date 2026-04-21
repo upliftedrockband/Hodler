@@ -163,6 +163,7 @@ class AuthInterceptor extends Interceptor {
       _refreshCompleter!.complete(result);
       return result;
     } catch (e) {
+      debugPrint('Refresh operation failed with exception: $e');
       _refreshCompleter!.complete(false);
       return false;
     }
