@@ -18,6 +18,7 @@ class AuthInterceptor extends Interceptor {
   
   // Synchronization for refresh operations to prevent concurrent refresh calls
   Future<bool>? _refreshInProgress;
+  bool _isRefreshing = false;
 
   AuthInterceptor({
     required this.tokenStorage,
@@ -147,13 +148,22 @@ class AuthInterceptor extends Interceptor {
       return await _refreshInProgress!;
     }
 
-    // Start a new refresh operation
+    // Double-check with flag to prevent race condition
+    if (_isRefreshing) {
+      // Another call started refresh between our check, wait a bit and retry
+      await Future.delayed(const Duration(milliseconds: 50));
+      return _getOrStartRefresh();
+    }
+
+    // Mark as refreshing and start a new refresh operation
+    _isRefreshing = true;
     _refreshInProgress = _refreshToken();
     try {
       final result = await _refreshInProgress!;
       return result;
     } finally {
       // Clear the in-progress future once complete
+      _isRefreshing = false;
       _refreshInProgress = null;
     }
   }
