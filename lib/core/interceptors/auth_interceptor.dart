@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hodler/core/services/token_storage_service.dart';
@@ -16,9 +18,8 @@ class AuthInterceptor extends Interceptor {
   // Instance-level set to prevent race conditions across multiple interceptor instances
   final Set<String> _retryingRequests = {};
   
-  // Synchronization for refresh operations to prevent concurrent refresh calls
-  Future<bool>? _refreshInProgress;
-  bool _isRefreshing = false;
+  // Synchronization for refresh operations using Completer to prevent concurrent refresh calls
+  Completer<bool>? _refreshCompleter;
 
   AuthInterceptor({
     required this.tokenStorage,
@@ -29,6 +30,12 @@ class AuthInterceptor extends Interceptor {
   /// Call this after AuthBloc is created to enable automatic logout on auth failures.
   void setAuthBloc(AuthBloc bloc) {
     authBloc = bloc;
+  }
+
+  /// Update the base URL for both dio instances.
+  /// Called by ServerBloc when the server address changes.
+  void updateBaseUrl(String newBaseUrl) {
+    authDio.options.baseUrl = newBaseUrl;
   }
 
   @override
@@ -140,31 +147,24 @@ class AuthInterceptor extends Interceptor {
   }
 
   /// Gets the in-progress refresh future or starts a new one if none exists.
-  /// This ensures only one refresh operation happens at a time.
+  /// This ensures only one refresh operation happens at a time using a Completer.
   Future<bool> _getOrStartRefresh() async {
     // If refresh is already in progress, wait for it
-    if (_refreshInProgress != null) {
+    if (_refreshCompleter != null && !_refreshCompleter!.isCompleted) {
       debugPrint('Refresh already in progress, waiting...');
-      return await _refreshInProgress!;
+      return await _refreshCompleter!.future;
     }
 
-    // Double-check with flag to prevent race condition
-    if (_isRefreshing) {
-      // Another call started refresh between our check, wait a bit and retry
-      await Future.delayed(const Duration(milliseconds: 50));
-      return _getOrStartRefresh();
-    }
-
-    // Mark as refreshing and start a new refresh operation
-    _isRefreshing = true;
-    _refreshInProgress = _refreshToken();
+    // Create a new completer and start refresh operation
+    _refreshCompleter = Completer<bool>();
+    
     try {
-      final result = await _refreshInProgress!;
+      final result = await _refreshToken();
+      _refreshCompleter!.complete(result);
       return result;
-    } finally {
-      // Clear the in-progress future once complete
-      _isRefreshing = false;
-      _refreshInProgress = null;
+    } catch (e) {
+      _refreshCompleter!.complete(false);
+      return false;
     }
   }
 

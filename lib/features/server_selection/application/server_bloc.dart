@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/interceptors/auth_interceptor.dart';
 import 'package:hodler/core/services/server_storage_service.dart';
 import 'server_event.dart';
 import 'server_state.dart';
@@ -13,8 +14,13 @@ enum ServerUriError {
 class ServerBloc extends Bloc<ServerEvent, ServerState> {
   final ServerStorageService _serverStorageService;
   final Dio _dio;
+  final AuthInterceptor? _authInterceptor;
 
-  ServerBloc(this._serverStorageService, this._dio) : super(ServerInitial()) {
+  ServerBloc(
+    this._serverStorageService,
+    this._dio, [
+    this._authInterceptor,
+  ]) : super(ServerInitial()) {
     on<LoadServerUri>(_onLoadServerUri);
     on<SaveServerUri>(_onSaveServerUri);
     on<ClearServerUri>(_onClearServerUri);
@@ -66,6 +72,8 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
   /// Update the Dio instance to point at the new server URI.
   void _applyServerUri(String uri) {
     _dio.options.baseUrl = uri;
+    // Also update authDio in the interceptor to keep them in sync
+    _authInterceptor?.updateBaseUrl(uri);
   }
 
   /// Normalize the URI: trim whitespace and remove trailing slash.

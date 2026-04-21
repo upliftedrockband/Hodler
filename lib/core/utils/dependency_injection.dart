@@ -64,7 +64,11 @@ void registerLocaleServices() {
 
 void registerServerServices() {
   getIt.registerSingleton<ServerBloc>(
-    ServerBloc(getIt<ServerStorageService>(), getIt<Dio>()),
+    ServerBloc(
+      getIt<ServerStorageService>(),
+      getIt<Dio>(),
+      getIt<AuthInterceptor>(), // Pass interceptor so it can sync authDio baseUrl
+    ),
   );
 }
 
@@ -104,18 +108,8 @@ Future<void> registerAuthServices() async {
 
   dio.interceptors.add(authInterceptor);
   
-  // Add an interceptor to sync authDio baseUrl whenever dio baseUrl changes
-  dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) {
-      // Sync authDio baseUrl if it differs from dio baseUrl
-      if (authDio.options.baseUrl != dio.options.baseUrl) {
-        authDio.options.baseUrl = dio.options.baseUrl;
-      }
-      return handler.next(options);
-    },
-  ));
-  
   getIt.registerSingleton<Dio>(dio);
+  getIt.registerSingleton<AuthInterceptor>(authInterceptor);
 
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
   getIt.registerSingleton<ServerStorageService>(serverStorageService);
