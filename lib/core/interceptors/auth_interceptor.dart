@@ -15,6 +15,9 @@ class AuthInterceptor extends Interceptor {
 
   // Instance-level set to prevent race conditions across multiple interceptor instances
   final Set<String> _retryingRequests = {};
+  
+  // Synchronization for refresh operations to prevent concurrent refresh calls
+  Future<bool>? _refreshInProgress;
 
   AuthInterceptor({
     required this.tokenStorage,
@@ -46,7 +49,10 @@ class AuthInterceptor extends Interceptor {
     final shouldRefresh = await _shouldRefreshToken();
     if (shouldRefresh) {
       debugPrint('Token is expired or expiring soon, refreshing...');
-      final refreshed = await _refreshToken();
+      
+      // Use shared refresh future to prevent concurrent refresh calls
+      final refreshed = await _getOrStartRefresh();
+      
       if (!refreshed) {
         debugPrint('Token refresh failed, triggering logout');
         authBloc?.add(LogoutEvent());
@@ -82,7 +88,7 @@ class AuthInterceptor extends Interceptor {
     }
 
     // Create a unique key for this request to prevent duplicate retries
-    // Include timestamp to make each request unique while still grouping rapid duplicates
+    // Use the method, path, and request-specific hash code to identify this request instance
     final requestKey =
         '${err.requestOptions.method}:${err.requestOptions.path}:${err.requestOptions.hashCode}';
 
@@ -96,8 +102,8 @@ class AuthInterceptor extends Interceptor {
     if (err.response?.statusCode == 401) {
       debugPrint('Received 401 error, attempting token refresh...');
 
-      // Try to refresh the token
-      final refreshed = await _refreshToken();
+      // Use shared refresh future to prevent concurrent refresh calls
+      final refreshed = await _getOrStartRefresh();
 
       if (refreshed) {
         // Mark this request as being retried to prevent loops
@@ -130,6 +136,26 @@ class AuthInterceptor extends Interceptor {
     }
 
     return handler.next(err);
+  }
+
+  /// Gets the in-progress refresh future or starts a new one if none exists.
+  /// This ensures only one refresh operation happens at a time.
+  Future<bool> _getOrStartRefresh() async {
+    // If refresh is already in progress, wait for it
+    if (_refreshInProgress != null) {
+      debugPrint('Refresh already in progress, waiting...');
+      return await _refreshInProgress!;
+    }
+
+    // Start a new refresh operation
+    _refreshInProgress = _refreshToken();
+    try {
+      final result = await _refreshInProgress!;
+      return result;
+    } finally {
+      // Clear the in-progress future once complete
+      _refreshInProgress = null;
+    }
   }
 
   /// Checks if the access token is expired or will expire soon (within 1 minute).

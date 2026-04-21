@@ -87,7 +87,15 @@ Future<void> registerAuthServices() async {
 
   // Create a separate Dio instance for auth operations (no interceptors)
   // This prevents infinite recursion when refreshing tokens
-  final authDio = Dio(baseOptions);
+  final authDio = Dio(BaseOptions(
+    baseUrl: serverUri ?? '',
+    connectTimeout: const Duration(seconds: 30),
+    receiveTimeout: const Duration(seconds: 30),
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+  ));
 
   // Create and add the auth interceptor
   final authInterceptor = AuthInterceptor(
@@ -97,6 +105,18 @@ Future<void> registerAuthServices() async {
   );
 
   dio.interceptors.add(authInterceptor);
+  
+  // Add an interceptor to sync authDio baseUrl whenever dio baseUrl changes
+  dio.interceptors.add(InterceptorsWrapper(
+    onRequest: (options, handler) {
+      // Sync authDio baseUrl if it differs from dio baseUrl
+      if (authDio.options.baseUrl != dio.options.baseUrl) {
+        authDio.options.baseUrl = dio.options.baseUrl;
+      }
+      return handler.next(options);
+    },
+  ));
+  
   getIt.registerSingleton<Dio>(dio);
 
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
