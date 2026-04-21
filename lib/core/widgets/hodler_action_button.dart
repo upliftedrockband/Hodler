@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-
 class HodlerActionButton extends StatelessWidget {
   final String text;
   final IconData? icon;
   final VoidCallback onPressed;
   final bool isDestructive;
   final bool isPrimary;
-
   const HodlerActionButton({
     super.key,
     required this.text,
@@ -15,11 +13,9 @@ class HodlerActionButton extends StatelessWidget {
     this.isDestructive = false,
     this.isPrimary = false,
   });
-
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-
     return Container(
       margin: const EdgeInsets.all(5.0),
       child: ElevatedButton(

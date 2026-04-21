@@ -10,20 +10,15 @@ import '../../../../core/models/fiat_currency.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
-
 class CurrencyPage extends StatefulWidget {
   const CurrencyPage({super.key});
-
   @override
   State<CurrencyPage> createState() => _CurrencyPageState();
 }
-
 class _CurrencyPageState extends State<CurrencyPage> {
   String _selectedCurrency = 'USD';
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
-
-  // List of supported currencies - simply list the enum values
   static const List<FiatCurrency> _supportedCurrencies = [
     FiatCurrency.usDollar,
     FiatCurrency.euro,
@@ -36,7 +31,6 @@ class _CurrencyPageState extends State<CurrencyPage> {
     FiatCurrency.swedishKrona,
     FiatCurrency.danishKrone,
   ];
-
   List<FiatCurrency> get _filteredCurrencies {
     if (_searchQuery.isEmpty) {
       return _supportedCurrencies;
@@ -48,18 +42,15 @@ class _CurrencyPageState extends State<CurrencyPage> {
       return name.contains(query) || code.contains(query);
     }).toList();
   }
-
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
-
     return BlocProvider(
       create: (context) => getIt<SettingsBloc>(),
       child: Scaffold(
@@ -69,10 +60,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is DisplayCurrencyChanged) {
-              // Only show notification and navigate back if currency was actually changed
               if (state.wasChanged) {
                 notificationService.success(context, l10n.currencyUpdated);
-                // Return the selected currency code to the previous screen
                 Navigator.pop(context, state.currency.code);
               }
             } else if (state is SettingsError) {
@@ -85,7 +74,6 @@ class _CurrencyPageState extends State<CurrencyPage> {
           child: BlocBuilder<SettingsBloc, SettingsState>(
             builder: (context, state) {
               final isLoading = state is SettingsLoading;
-
               var theme = Theme.of(context);
               var colorScheme = theme.colorScheme;
               return Column(
@@ -167,7 +155,6 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                 final currency = _filteredCurrencies[index];
                                 final isSelected =
                                     _selectedCurrency == currency.code;
-
                                 return InkWell(
                                   onTap: isLoading
                                       ? null
@@ -175,8 +162,6 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                           setState(() {
                                             _selectedCurrency = currency.code;
                                           });
-
-                                          // Dispatch the change display currency event
                                           context.read<SettingsBloc>().add(
                                                 ChangeDisplayCurrency(
                                                     currency: currency),

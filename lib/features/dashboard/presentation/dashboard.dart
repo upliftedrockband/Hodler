@@ -14,22 +14,17 @@ import '../application/portfolio/portfolio_state.dart';
 import '../application/exchange/exchange_bloc.dart';
 import '../application/exchange/exchange_event.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
-
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
-
   @override
   State<DashboardPage> createState() => _DashboardPageState();
 }
-
 class _DashboardPageState extends State<DashboardPage> {
   PortfolioSummaryDto? _portfolioSummary;
   PortfolioChartLoaded? _portfolioChartData;
-
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String? selectedTimeInterval;
-
   @override
   void initState() {
     super.initState();
@@ -37,10 +32,8 @@ class _DashboardPageState extends State<DashboardPage> {
       ..add(const LoadPortfolioChart())
       ..add(const LoadPortfolioSummary())
       ..add(const LoadConnectedWallets());
-
     context.read<ExchangeBloc>().add(const LoadExchanges());
   }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<PortfolioBloc, PortfolioState>(
@@ -62,22 +55,18 @@ class _DashboardPageState extends State<DashboardPage> {
       child: buildDashboardPage(context, context.read<PortfolioBloc>().state),
     );
   }
-
   PageWrapper buildDashboardPage(
     BuildContext context,
     PortfolioState state,
   ) {
     final sections = [
-      // todo refactor analog to connected wallets
       _portfolioChartData != null
           ? PortfolioValue(chartData: _portfolioChartData!)
           : const PortfolioValuePlaceholder(),
-      // todo refactor analog to connected wallets
       PortfolioOverview(summaryData: _portfolioSummary),
       const ConnectedWallets(),
       const ConnectedExchanges(),
     ];
-
     return PageWrapper(
       child: GestureDetector(
         onTap: () {
@@ -108,10 +97,8 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 }
-
 class PortfolioValuePlaceholder extends StatelessWidget {
   const PortfolioValuePlaceholder({super.key});
-
   @override
   Widget build(BuildContext context) {
     return const LoadingIndicator();

@@ -1,29 +1,22 @@
 import 'package:flutter/material.dart';
-
 class FilterChoiceChip extends StatefulWidget {
   final List<String> values;
   final String? selectedValue;
   final Function(String?)? onSelectionChanged;
-
   const FilterChoiceChip({
     super.key,
     required this.values,
     this.selectedValue,
     this.onSelectionChanged,
   });
-
   @override
   State<FilterChoiceChip> createState() => _FilterChoiceChipState();
 }
-
 class _FilterChoiceChipState extends State<FilterChoiceChip> {
   String? _internalSelectedValue;
-
   List<String> get values => widget.values;
-
   String? get selectedValue =>
       widget.selectedValue ?? _internalSelectedValue;
-
   @override
   Widget build(BuildContext context) {
     return Wrap(

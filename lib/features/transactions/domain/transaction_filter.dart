@@ -1,6 +1,5 @@
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
-
 class TransactionFilter {
   final Set<TransactionType>? type;
   final double? minFiatAmount;
@@ -10,7 +9,6 @@ class TransactionFilter {
   final DateTime? startDate;
   final DateTime? endDate;
   final TransactionSourceType? sourceType;
-
   const TransactionFilter({
     this.type,
     this.minFiatAmount,
@@ -21,7 +19,6 @@ class TransactionFilter {
     this.endDate,
     this.sourceType,
   });
-
   TransactionFilter copyWith({
     Set<TransactionType>? type,
     double? minFiatAmount,
@@ -55,7 +52,6 @@ class TransactionFilter {
       sourceType: clearSourceType ? null : sourceType ?? this.sourceType,
     );
   }
-
   bool get isEmpty =>
       type == null &&
       minFiatAmount == null &&
@@ -65,6 +61,5 @@ class TransactionFilter {
       startDate == null &&
       endDate == null &&
       sourceType == null;
-
   static const empty = TransactionFilter();
 }

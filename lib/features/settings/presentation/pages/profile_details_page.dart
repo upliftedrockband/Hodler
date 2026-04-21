@@ -9,33 +9,27 @@ import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
-
 class ProfileDetailsPage extends StatefulWidget {
   const ProfileDetailsPage({super.key});
-
   @override
   State<ProfileDetailsPage> createState() => _ProfileDetailsPageState();
 }
-
 class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   final _formKey = GlobalKey<FormState>();
   final _displayNameController =
       TextEditingController(text: 'Satoshi Nakamoto');
   final _emailController =
       TextEditingController(text: 'satoshi.nakamoto@email.com');
-
   @override
   void dispose() {
     _displayNameController.dispose();
     _emailController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profileDetails),
@@ -203,7 +197,6 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
       ),
     );
   }
-
   void _saveProfile() {
     if (_formKey.currentState!.validate()) {
       context.read<SettingsBloc>().add(

@@ -6,7 +6,6 @@ import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-
 import 'core/application/locale_bloc.dart';
 import 'core/application/locale_event.dart';
 import 'core/application/locale_state.dart';
@@ -17,16 +16,13 @@ import 'core/widgets/app_wrapper.dart';
 import 'features/auth/application/auth_bloc.dart';
 import 'features/auth/application/auth_event.dart';
 import 'features/dashboard/application/portfolio/portfolio_bloc.dart';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await registerServices();
   runApp(const HodlerApp());
 }
-
 class HodlerApp extends StatelessWidget {
   const HodlerApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -56,7 +52,6 @@ class HodlerApp extends StatelessWidget {
           final currentLocale = localeState is LocaleLoaded
               ? localeState.locale
               : SupportedLocale.defaultLocale.locale;
-
           return MaterialApp(
             home: AppWrapper(),
             debugShowCheckedModeBanner: false,

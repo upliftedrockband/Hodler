@@ -9,19 +9,14 @@ import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
 import 'package:intl/intl.dart';
-
 class PortfolioOverview extends StatefulWidget {
   final PortfolioSummaryDto? summaryData;
-
   const PortfolioOverview({super.key, required this.summaryData});
-
   @override
   State<PortfolioOverview> createState() => _PortfolioValueViewState();
 }
-
 class _PortfolioValueViewState extends State<PortfolioOverview> {
   final notificationService = getIt<NotificationService>();
-
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -35,9 +30,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
       ),
     );
   }
-
   String? selectedTimeInterval;
-
   Widget _buildPortfolioOverviewSection(
     BuildContext context,
     PortfolioSummaryDto? summary,
@@ -46,18 +39,15 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     if (summary == null) {
       return const PortfolioOverviewPlaceholder();
     }
-
     var theme = Theme.of(context);
     var isRoiPercentageNegative = summary.fiatReturnOnInvestmentPercentage < 0;
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)
         .format(summary.totalBitcoin);
-
     var totalPL = summary.fiatReturnOnInvestment.toString();
     var taxFreeFiat = summary.taxFreeFiatReturnOnInvestment.toString();
     var netInvestment = summary.fiatNetInvested.toString();
     var currentBtcPrice = summary.currentBitcoinPrice.toString();
     var avgBtcPrice = summary.averageBitcoinPrice.toString();
-
     return Container(
       decoration: const BoxDecoration(
         color: Colors.transparent,
@@ -131,10 +121,8 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     );
   }
 }
-
 class PortfolioOverviewPlaceholder extends StatelessWidget {
   const PortfolioOverviewPlaceholder({super.key});
-
   @override
   Widget build(BuildContext context) {
     return const LoadingIndicator();

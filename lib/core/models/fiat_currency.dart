@@ -11,10 +11,8 @@ enum FiatCurrency {
   swedishKrona,
   danishKrone,
 }
-
 extension FiatCurrencyExtension on FiatCurrency {
   String get displayText => '$value − $name';
-
   String get value {
     switch (this) {
       case FiatCurrency.euro:
@@ -41,9 +39,7 @@ extension FiatCurrencyExtension on FiatCurrency {
         throw UnimplementedError();
     }
   }
-
   String get code => value;
-
   String get symbol {
     switch (this) {
       case FiatCurrency.euro:
@@ -70,7 +66,6 @@ extension FiatCurrencyExtension on FiatCurrency {
         throw UnimplementedError();
     }
   }
-
   String get name {
     switch (this) {
       case FiatCurrency.euro:
@@ -97,7 +92,6 @@ extension FiatCurrencyExtension on FiatCurrency {
         throw UnimplementedError();
     }
   }
-
   String get flag {
     switch (this) {
       case FiatCurrency.euro:
@@ -124,7 +118,6 @@ extension FiatCurrencyExtension on FiatCurrency {
         throw UnimplementedError();
     }
   }
-
   static FiatCurrency fromValue(int value) {
     return FiatCurrency.values.firstWhere((element) => element.index == value);
   }

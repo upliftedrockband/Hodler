@@ -1,14 +1,12 @@
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'transaction_type.dart';
-
 class AddTransactionRequestDto {
   final DateTime timestamp;
   final double bitcoinAmount;
   final FiatAmountDto fiatAmount;
   final TransactionType type;
   final TransactionSourceDto? transactionSource;
-
   AddTransactionRequestDto({
     required this.timestamp,
     required this.bitcoinAmount,
@@ -16,7 +14,6 @@ class AddTransactionRequestDto {
     required this.type,
     this.transactionSource,
   });
-
   factory AddTransactionRequestDto.fromJson(Map<String, dynamic> json) {
     return AddTransactionRequestDto(
       timestamp: DateTime.parse(json['timestamp'] as String),
@@ -30,7 +27,6 @@ class AddTransactionRequestDto {
           : null,
     );
   }
-
   Map<String, dynamic> toJson() {
     return {
       'timestamp': timestamp.toIso8601String(),
@@ -42,14 +38,12 @@ class AddTransactionRequestDto {
     };
   }
 }
-
 class ModifyTransactionRequestDto {
   final DateTime timestamp;
   final double bitcoinAmount;
   final FiatAmountDto fiatAmount;
   final TransactionType type;
   final TransactionSourceDto? transactionSource;
-
   ModifyTransactionRequestDto({
     required this.timestamp,
     required this.bitcoinAmount,
@@ -57,7 +51,6 @@ class ModifyTransactionRequestDto {
     required this.type,
     this.transactionSource,
   });
-
   factory ModifyTransactionRequestDto.fromJson(Map<String, dynamic> json) {
     return ModifyTransactionRequestDto(
       timestamp: DateTime.parse(json['timestamp'] as String),
@@ -71,7 +64,6 @@ class ModifyTransactionRequestDto {
           : null,
     );
   }
-
   Map<String, dynamic> toJson() {
     return {
       'timestamp': timestamp.toIso8601String(),

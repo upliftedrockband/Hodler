@@ -12,19 +12,15 @@ import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
-
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
-
   @override
   State<LanguagePage> createState() => _LanguagePageState();
 }
-
 class _LanguagePageState extends State<LanguagePage> {
   String _selectedLanguage = SupportedLocale.defaultLocale.code;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
-
   List<SupportedLocale> get _filteredLanguages {
     if (_searchQuery.isEmpty) {
       return SupportedLocale.values;
@@ -36,11 +32,9 @@ class _LanguagePageState extends State<LanguagePage> {
       return name.contains(query) || nativeName.contains(query);
     }).toList();
   }
-
   @override
   void initState() {
     super.initState();
-    // Load current locale after the first frame to avoid context issues
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final localeBloc = context.read<LocaleBloc>();
       if (localeBloc.state is LocaleLoaded) {
@@ -51,18 +45,15 @@ class _LanguagePageState extends State<LanguagePage> {
       }
     });
   }
-
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = NotificationService();
-
     return BlocProvider(
       create: (context) => SettingsBloc(),
       child: Scaffold(
@@ -72,11 +63,9 @@ class _LanguagePageState extends State<LanguagePage> {
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is LanguageChanged) {
-              // Update locale bloc
               context.read<LocaleBloc>().add(
                     ChangeLocale(languageCode: state.languageCode),
                   );
-
               notificationService.success(context, l10n.languageUpdated);
               Navigator.pop(context);
             } else if (state is SettingsError) {
@@ -161,7 +150,6 @@ class _LanguagePageState extends State<LanguagePage> {
                         itemBuilder: (context, index) {
                           final language = _filteredLanguages[index];
                           final isSelected = _selectedLanguage == language.code;
-
                           return InkWell(
                             onTap: () {
                               setState(() {

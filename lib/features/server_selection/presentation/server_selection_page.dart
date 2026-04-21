@@ -7,18 +7,13 @@ import '../../../core/widgets/input_decoration.dart';
 import '../application/server_event.dart';
 import '../application/server_bloc.dart';
 import '../application/server_state.dart';
-
 class ServerSelectionPage extends StatelessWidget {
   final bool allowBack;
-
   const ServerSelectionPage({super.key, this.allowBack = false});
-
   static const separatorBox = Gaps.gap16;
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return BlocListener<ServerBloc, ServerState>(
       listener: (context, state) {
         if (state is ServerError) {
@@ -48,7 +43,6 @@ class ServerSelectionPage extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildBackground(BuildContext context, Size size) {
     final circle = Container(
       width: 100,
@@ -58,7 +52,6 @@ class ServerSelectionPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(50),
       ),
     );
-
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -81,7 +74,6 @@ class ServerSelectionPage extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildServerIcon(Size size) {
     return SafeArea(
       child: Container(
@@ -95,7 +87,6 @@ class ServerSelectionPage extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildForm(Size size, BuildContext context) {
     return SingleChildScrollView(
       child: Column(
@@ -125,37 +116,29 @@ class ServerSelectionPage extends StatelessWidget {
     );
   }
 }
-
 class _ServerForm extends StatefulWidget {
   const _ServerForm();
-
   @override
   State<_ServerForm> createState() => _ServerFormState();
 }
-
 class _ServerFormState extends State<_ServerForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
-
   @override
   void initState() {
     super.initState();
-    // Pre-fill with the currently configured server URI if available.
     final currentState = context.read<ServerBloc>().state;
     final current = currentState is ServerConfigured ? currentState.uri : '';
     _controller = TextEditingController(text: current);
   }
-
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -213,13 +196,11 @@ class _ServerFormState extends State<_ServerForm> {
       ],
     );
   }
-
   void _save(BuildContext context) {
     if (_formKey.currentState!.validate()) {
       context.read<ServerBloc>().add(SaveServerUri(_controller.text.trim()));
     }
   }
-
   String? _validateUri(String? value) {
     final l10n = AppLocalizations.of(context)!;
     return switch (ServerBloc.checkUri(value)) {

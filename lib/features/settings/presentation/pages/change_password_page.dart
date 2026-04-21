@@ -9,24 +9,19 @@ import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
-
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
-
   @override
   State<ChangePasswordPage> createState() => _ChangePasswordPageState();
 }
-
 class _ChangePasswordPageState extends State<ChangePasswordPage> {
   final _formKey = GlobalKey<FormState>();
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-
   bool _currentPasswordVisible = false;
   bool _newPasswordVisible = false;
   bool _confirmPasswordVisible = false;
-
   @override
   void dispose() {
     _currentPasswordController.dispose();
@@ -34,12 +29,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     _confirmPasswordController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.changePassword),
@@ -275,7 +268,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       ),
     );
   }
-
   void _changePassword() {
     if (_formKey.currentState!.validate()) {
       context.read<SettingsBloc>().add(

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-
 class MoneyInputField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;
   final Widget suffixIcon;
   final String? validationMessage;
-
   final Null Function(dynamic value)? onChanged;
-
   const MoneyInputField({
     super.key,
     required this.controller,
@@ -17,7 +14,6 @@ class MoneyInputField extends StatelessWidget {
     required this.validationMessage,
     this.onChanged,
   });
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

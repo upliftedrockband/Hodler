@@ -1,5 +1,4 @@
 import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
-
 class ExchangeData {
   static const exchanges = {
     1: ExchangeInfo(
@@ -15,19 +14,15 @@ class ExchangeData {
       requiresSecret: true,
     ),
   };
-
   static ExchangeInfo? getExchangeById(CryptoExchangeId id) =>
       exchanges[id.index];
-
   static List<ExchangeInfo> getAllExchanges() => exchanges.values.toList();
 }
-
 class ExchangeInfo {
   final CryptoExchangeId id;
   final String name;
   final String logoPath;
   final bool requiresSecret;
-
   const ExchangeInfo({
     required this.id,
     required this.name,

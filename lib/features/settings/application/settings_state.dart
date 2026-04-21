@@ -2,29 +2,22 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import '../../../core/models/fiat_currency.dart';
 import '../../auth/domain/user.dart';
-
 abstract class SettingsState extends Equatable {
   const SettingsState();
-
   @override
   List<Object?> get props => [];
 }
-
 class SettingsInitial extends SettingsState {}
-
 class SettingsLoading extends SettingsState {}
-
 class SettingsLoaded extends SettingsState {
   final UserModel user;
   final ThemeMode themeMode;
   final String languageCode;
-
   const SettingsLoaded({
     required this.user,
     this.themeMode = ThemeMode.dark,
     this.languageCode = 'en',
   });
-
   SettingsLoaded copyWith({
     UserModel? user,
     ThemeMode? themeMode,
@@ -36,53 +29,37 @@ class SettingsLoaded extends SettingsState {
       languageCode: languageCode ?? this.languageCode,
     );
   }
-
   @override
   List<Object?> get props => [user, themeMode, languageCode];
 }
-
 class ApiKeyAdded extends SettingsState {}
-
 class ThemeModeChanged extends SettingsState {
   final ThemeMode themeMode;
-
   const ThemeModeChanged({required this.themeMode});
-
   @override
   List<Object?> get props => [themeMode];
 }
-
 class LanguageChanged extends SettingsState {
   final String languageCode;
-
   const LanguageChanged({required this.languageCode});
-
   @override
   List<Object?> get props => [languageCode];
 }
-
 class DisplayCurrencyChanged extends SettingsState {
   final FiatCurrency currency;
   final bool wasChanged;
-
   const DisplayCurrencyChanged({
     required this.currency,
     required this.wasChanged,
   });
-
   @override
   List<Object?> get props => [currency, wasChanged];
 }
-
 class ProfileUpdated extends SettingsState {}
-
 class PasswordChanged extends SettingsState {}
-
 class SettingsError extends SettingsState {
   final String message;
-
   const SettingsError({required this.message});
-
   @override
   List<Object?> get props => [message];
 }

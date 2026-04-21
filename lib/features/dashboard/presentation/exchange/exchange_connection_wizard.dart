@@ -2,37 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
-
 import '../../domain/exchange/crypto_exchange_names.dart';
-
 class ExchangeConnectionWizard extends StatefulWidget {
   final Function(CryptoExchangeId exchangeType, String apiKey, String? secret)
       onConnect;
-
   const ExchangeConnectionWizard({
     super.key,
     required this.onConnect,
   });
-
   @override
   State<ExchangeConnectionWizard> createState() =>
       _ExchangeConnectionWizardState();
 }
-
 class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   int _currentStep = 0;
   CryptoExchangeId? _selectedExchangeId;
   final _apiKeyController = TextEditingController();
   final _secretController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-
   @override
   void dispose() {
     _apiKeyController.dispose();
     _secretController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -51,7 +44,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle bar
             Container(
               width: 40,
               height: 4,
@@ -61,7 +53,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               ),
             ),
             Gaps.gap16,
-            // Title
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -78,7 +69,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               ],
             ),
             Gaps.gap8,
-            // Step indicator
             Row(
               children: [
                 _buildStepIndicator(0, l10n.choose),
@@ -87,7 +77,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               ],
             ),
             Gaps.gap24,
-            // Content
             Flexible(
               child: SingleChildScrollView(
                 child: _currentStep == 0
@@ -100,7 +89,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ),
     );
   }
-
   Widget _buildStepIndicator(int step, String label) {
     final isActive = _currentStep >= step;
     return Column(
@@ -136,7 +124,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ],
     );
   }
-
   Widget _buildStepLine(int step) {
     final isActive = _currentStep > step;
     return Container(
@@ -146,10 +133,8 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           isActive ? Theme.of(context).colorScheme.primary : Colors.grey[300],
     );
   }
-
   Widget _buildExchangeSelection() {
     var l10n = AppLocalizations.of(context)!;
-
     final exchanges = ExchangeData.getAllExchanges();
     return Column(
       children: [
@@ -250,7 +235,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ],
     );
   }
-
   Widget _buildApiKeyForm() {
     final l10n = AppLocalizations.of(context)!;
     final exchangeInfo = ExchangeData.getExchangeById(_selectedExchangeId!);
@@ -259,7 +243,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Exchange info
           Center(
             child: Column(
               children: [
@@ -284,7 +267,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
           ),
           const SizedBox(height: 24),
-          // Instructions
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -309,7 +291,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
           ),
           const SizedBox(height: 16),
-          // API Key field
           Text(
             l10n.apiKey,
             style: TextStyle(fontWeight: FontWeight.w500),
@@ -333,7 +314,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             },
           ),
           const SizedBox(height: 16),
-          // Secret field (if required)
           if (exchangeInfo?.requiresSecret ?? false) ...[
             Text(
               l10n.apiSecret,
@@ -362,7 +342,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
             const SizedBox(height: 16),
           ],
-          // Buttons
           Row(
             children: [
               Expanded(
@@ -403,7 +382,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       ),
     );
   }
-
   void _onSubmit() {
     if (_formKey.currentState?.validate() ?? false) {
       widget.onConnect(

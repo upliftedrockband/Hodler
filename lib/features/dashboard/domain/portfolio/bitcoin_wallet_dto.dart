@@ -1,5 +1,4 @@
 import 'package:hodler/features/transactions/domain/blockchain_transaction_dto.dart';
-
 class BitcoinWalletDto {
   final String id;
   final String walletName;
@@ -10,7 +9,6 @@ class BitcoinWalletDto {
   final List<BlockchainTransactionDto> transactions;
   final String icon;
   final String color;
-
   BitcoinWalletDto({
     required this.id,
     required this.walletName,
@@ -22,7 +20,6 @@ class BitcoinWalletDto {
     required this.icon,
     required this.color,
   });
-
   factory BitcoinWalletDto.fromJson(Map<String, dynamic> json) {
     return BitcoinWalletDto(
       id: json['id'] ?? json['Id'] ?? '',

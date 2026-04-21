@@ -12,21 +12,16 @@ import 'package:hodler/features/dashboard/application/exchange/exchange_event.da
 import 'package:hodler/features/dashboard/application/exchange/exchange_state.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_card_view.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
-
 class ConnectedExchanges extends StatefulWidget {
   const ConnectedExchanges({super.key});
-
   @override
   State<ConnectedExchanges> createState() => _ConnectedExchangesState();
 }
-
 class _ConnectedExchangesState extends State<ConnectedExchanges> {
   final notificationService = getIt<NotificationService>();
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     final emptyExchangesView = ResponsiveMaxWidth(
       child: Column(
         children: [
@@ -53,7 +48,6 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
         ],
       ),
     );
-
     return BlocConsumer<ExchangeBloc, ExchangeState>(
       listener: (context, state) {
         if (state is ExchangeError) {
@@ -102,12 +96,10 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
             ),
           );
         }
-        // Default fallback
         return const SizedBox.shrink();
       },
     );
   }
-
   Widget _buildConnectExchangeButton(BuildContext context) {
     return IconButton(
       onPressed: _onConnectExchange,
@@ -120,7 +112,6 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
       ),
     );
   }
-
   void _onConnectExchange() {
     showModalBottomSheet(
       context: context,

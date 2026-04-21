@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.privacyPolicy),

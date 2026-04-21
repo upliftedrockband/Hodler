@@ -8,19 +8,15 @@ import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
 import 'package:hodler/features/transactions/presentation/widgets/detail_row.dart';
 import 'package:hodler/features/transactions/presentation/widgets/surface_card.dart';
-
 class TransactionDetailsPage extends StatelessWidget {
   final TransactionInfoDto transaction;
-
   const TransactionDetailsPage({super.key, required this.transaction});
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transactionDetails),
@@ -35,7 +31,6 @@ class TransactionDetailsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Transaction type icon and label
               Center(
                 child: Column(
                   children: [
@@ -55,8 +50,6 @@ class TransactionDetailsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-
-              // Transaction details card
               SurfaceCard(
                 padding: const EdgeInsets.all(16),
                 borderRadius: 12,

@@ -5,10 +5,8 @@ import '../application/settings_bloc.dart';
 import '../application/settings_event.dart';
 import '../application/settings_state.dart';
 import '../domain/add_api_key_request.dart';
-
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(

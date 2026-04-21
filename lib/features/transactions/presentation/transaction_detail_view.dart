@@ -4,25 +4,21 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:intl/intl.dart';
-
 import '../../../core/constants/ui_constants.dart';
 import '../domain/blockchain_transaction_dto.dart';
 import '../domain/transaction_details.dart';
 import '../domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/widgets/detail_row.dart';
-
 class TransactionDetailView extends StatelessWidget {
   final TransactionDetails transaction;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
-
   const TransactionDetailView({
     super.key,
     required this.transaction,
     this.onEdit,
     this.onRemove,
   });
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -45,7 +41,6 @@ class TransactionDetailView extends StatelessWidget {
     final pricePerCoin =
         NumberFormat.simpleCurrency(name: marketPrice.fiatCurrency.symbol)
             .format(marketPrice.amount);
-
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

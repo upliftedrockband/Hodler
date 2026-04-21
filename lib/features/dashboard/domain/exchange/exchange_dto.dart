@@ -1,12 +1,10 @@
 import 'crypto_exchange_names.dart';
-
 class ExchangeDto {
   final String id;
   final CryptoExchangeId cryptoExchangeId;
   final String name;
   final DateTime connectedSince;
   final DateTime? lastSynced;
-
   ExchangeDto({
     required this.id,
     required this.cryptoExchangeId,
@@ -14,7 +12,6 @@ class ExchangeDto {
     required this.connectedSince,
     this.lastSynced,
   });
-
   factory ExchangeDto.fromJson(Map<String, dynamic> json) => ExchangeDto(
         id: json['id'],
         cryptoExchangeId: CryptoExchangeId.values.firstWhere(

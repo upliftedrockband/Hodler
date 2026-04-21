@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../../../core/models/fiat_amount_dto.dart';
 import '../../../../core/models/fiat_currency.dart';
-
 class PortfolioSummaryDto extends Equatable {
   final FiatAmountDto fiatNetInvested;
   final double totalBitcoin;
@@ -12,7 +11,6 @@ class PortfolioSummaryDto extends Equatable {
   final FiatAmountDto averageBitcoinPrice;
   final FiatAmountDto taxFreeFiatReturnOnInvestment;
   final double taxFreeFiatReturnOnInvestmentPercentage;
-
   const PortfolioSummaryDto({
     required this.fiatNetInvested,
     required this.totalBitcoin,
@@ -24,7 +22,6 @@ class PortfolioSummaryDto extends Equatable {
     required this.taxFreeFiatReturnOnInvestment,
     required this.taxFreeFiatReturnOnInvestmentPercentage,
   });
-
   @override
   List<Object?> get props => [
         fiatNetInvested,
@@ -37,7 +34,6 @@ class PortfolioSummaryDto extends Equatable {
         taxFreeFiatReturnOnInvestment,
         taxFreeFiatReturnOnInvestmentPercentage,
       ];
-
   static PortfolioSummaryDto createTestPortfolioSummary() {
     final fiatNetInvested =
         FiatAmountDto(amount: 232349.7823, fiatCurrency: FiatCurrency.euro);
@@ -51,7 +47,6 @@ class PortfolioSummaryDto extends Equatable {
         FiatAmountDto(amount: 84848.5235, fiatCurrency: FiatCurrency.euro);
     final taxFreeFiatReturnOnInvestment =
         FiatAmountDto(amount: 144245.523, fiatCurrency: FiatCurrency.euro);
-
     return PortfolioSummaryDto(
       fiatNetInvested: fiatNetInvested,
       totalBitcoin: 0.3892323462,
@@ -64,7 +59,6 @@ class PortfolioSummaryDto extends Equatable {
       taxFreeFiatReturnOnInvestmentPercentage: 23.768,
     );
   }
-
   factory PortfolioSummaryDto.fromJson(Map<String, dynamic> json) {
     return PortfolioSummaryDto(
       fiatNetInvested: FiatAmountDto.fromJson(json['fiatNetInvested']),

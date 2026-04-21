@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-
-/// A header widget for settings sections with an icon and title
 class SettingsSectionHeader extends StatelessWidget {
   final IconData icon;
   final String title;
-
   const SettingsSectionHeader({
     super.key,
     required this.icon,
     required this.title,
   });
-
   @override
   Widget build(BuildContext context) {
     return Padding(

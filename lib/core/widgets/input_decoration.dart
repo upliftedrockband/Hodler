@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 class FormFieldInputDecoration {
   static InputDecoration buildInputDecoration({
     required String labelText,

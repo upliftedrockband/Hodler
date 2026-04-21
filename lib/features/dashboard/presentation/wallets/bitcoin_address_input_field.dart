@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-
 class BitcoinAddressInputField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
-
   const BitcoinAddressInputField({
     super.key,
     required this.controller,
     this.onChanged,
   });
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

@@ -21,18 +21,14 @@ import 'pages/language_page.dart';
 import 'pages/privacy_policy_page.dart';
 import 'pages/profile_details_page.dart';
 import 'pages/two_factor_auth_page.dart';
-
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
-
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
-
 class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
-  String _currentDisplayCurrency = 'USD'; // Default currency
-
+  String _currentDisplayCurrency = 'USD';
   @override
   Widget build(BuildContext context) {
     return PageWrapper(
@@ -64,7 +60,6 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildProfileSection(BuildContext context) {
     return Padding(
       padding: context.insets.hLg,
@@ -109,10 +104,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildPersonalInformationSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -145,10 +138,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildSecuritySection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -203,10 +194,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildAppPreferencesSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -245,7 +234,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     languageName = supportedLocale.nativeName;
                   }
                 }
-
                 return SettingsListItem(
                   icon: Icons.language,
                   title: l10n.language,
@@ -272,7 +260,6 @@ class _SettingsPageState extends State<SettingsPage> {
                     builder: (context) => const CurrencyPage(),
                   ),
                 );
-                // Update the currency if changed
                 if (result != null && result is String) {
                   setState(() {
                     _currentDisplayCurrency = result;
@@ -285,10 +272,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildSupportAndLegalSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -334,10 +319,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildAppVersionItem(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.spacing.md,
@@ -378,10 +361,8 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
-
   Widget _buildLogoutButton(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Padding(
       padding: context.insets.xl,
       child: SizedBox(

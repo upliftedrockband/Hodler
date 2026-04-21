@@ -1,32 +1,24 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-
 class FiatCurrencyAutocompleteField extends StatefulWidget {
   FiatCurrencyAutocompleteField({super.key});
-
   FiatCurrency selectedFiatCurrency = FiatCurrency.usDollar;
-
   @override
   State<FiatCurrencyAutocompleteField> createState() =>
       _FiatCurrencyAutocompleteFieldState();
 }
-
 class _FiatCurrencyAutocompleteFieldState
     extends State<FiatCurrencyAutocompleteField> {
   List<FiatCurrency> _filteredCurrencies = FiatCurrency.values.skip(1).toList();
-
   final TextEditingController _currencySearchController =
       TextEditingController();
-
   @override
   void initState() {
     super.initState();
     _currencySearchController.addListener(_filterCurrencies);
   }
-
   void _filterCurrencies() {
     final query = _currencySearchController.text.toLowerCase();
     setState(() {
@@ -36,7 +28,6 @@ class _FiatCurrencyAutocompleteFieldState
       }).toList();
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -71,7 +62,7 @@ class _FiatCurrencyAutocompleteFieldState
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: (options.length > 3 ? 3 : options.length) *
-                    50.0, // Adjust height dynamically
+                    50.0,
               ),
               child: ListView.builder(
                 shrinkWrap: true,
@@ -90,15 +81,12 @@ class _FiatCurrencyAutocompleteFieldState
       },
     );
   }
-
   void _onCurrencySelected(FiatCurrency currency) {
     setState(() {
       widget.selectedFiatCurrency = currency;
     });
-
-    FocusScope.of(context).unfocus(); // Unfocus the field
+    FocusScope.of(context).unfocus();
   }
-
   FutureOr<Iterable<FiatCurrency>> _searchCurrency(TextEditingValue value) =>
       _filteredCurrencies.where((x) =>
           x.value.toLowerCase().contains(value.text.toLowerCase()) ||

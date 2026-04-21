@@ -1,12 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import '../domain/change_display_currency_request.dart';
-
 class SettingsService {
   final Dio _dio;
-
   SettingsService(this._dio);
-
   Future<Either<bool, String>> changeDisplayCurrency(
       ChangeDisplayCurrencyRequestContract request) async {
     try {
@@ -14,7 +11,6 @@ class SettingsService {
         '/api/portfolio/changeDisplayCurrency',
         data: request.toJson(),
       );
-
       if (response.statusCode == 200) {
         bool result;
         if (response.data is bool) {
@@ -26,7 +22,6 @@ class SettingsService {
         }
         return Left(result);
       }
-
       return const Right('failedToChangeDisplayCurrency');
     } on DioException catch (e) {
       if (e.response != null) {

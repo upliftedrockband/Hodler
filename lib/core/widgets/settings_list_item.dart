@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-
-/// A list item widget for settings with an icon, title, optional trailing value, and chevron
 class SettingsListItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? trailingValue;
   final VoidCallback? onTap;
   final Color? iconColor;
-
   const SettingsListItem({
     super.key,
     required this.icon,
@@ -18,7 +15,6 @@ class SettingsListItem extends StatelessWidget {
     this.onTap,
     this.iconColor,
   });
-
   @override
   Widget build(BuildContext context) {
     return InkWell(

@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
-
 class TransactionTypeStyle {
   final IconData icon;
   final Color color;
-
   const TransactionTypeStyle({
     required this.icon,
     required this.color,
   });
 }
-
 extension TransactionTypeStyleExtension on TransactionType {
   TransactionTypeStyle getStyle(BuildContext context) {
     final theme = Theme.of(context);
-
     switch (this) {
       case TransactionType.sent:
         return TransactionTypeStyle(

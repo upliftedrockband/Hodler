@@ -9,22 +9,17 @@ import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
-
 class AppearancePage extends StatefulWidget {
   const AppearancePage({super.key});
-
   @override
   State<AppearancePage> createState() => _AppearancePageState();
 }
-
 class _AppearancePageState extends State<AppearancePage> {
   ThemeMode _selectedThemeMode = ThemeMode.dark;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appearance),
@@ -82,7 +77,6 @@ class _AppearancePageState extends State<AppearancePage> {
       ),
     );
   }
-
   Widget _buildThemeOption(
     BuildContext context, {
     required String title,
@@ -91,7 +85,6 @@ class _AppearancePageState extends State<AppearancePage> {
     required ThemeMode themeMode,
   }) {
     final isSelected = _selectedThemeMode == themeMode;
-
     return InkWell(
       onTap: () {
         setState(() {

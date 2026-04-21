@@ -3,7 +3,6 @@ enum CryptoExchangeId {
   bitPanda,
   kraken,
 }
-
 extension CryptoExchangeNamesExtension on CryptoExchangeId {
   String get value {
     switch (this) {

@@ -10,20 +10,15 @@ import '../../../core/widgets/input_decoration.dart';
 import '../application/auth_bloc.dart';
 import '../application/auth_event.dart';
 import '../application/auth_state.dart';
-
 class LoginPage extends StatelessWidget {
   final notificationService = getIt<NotificationService>();
-
   LoginPage({super.key});
-
   static var emailController = TextEditingController();
   static var passwordController = TextEditingController();
   static const separatorBox = SizedBox(height: 20);
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
@@ -52,8 +47,6 @@ class LoginPage extends StatelessWidget {
       ),
     );
   }
-
-  // Background Widget
   Widget _buildBackground(BuildContext context, Size size) {
     var backgroundCircle = Container(
       width: 100,
@@ -63,7 +56,6 @@ class LoginPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(50),
       ),
     );
-
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -97,8 +89,6 @@ class LoginPage extends StatelessWidget {
       ),
     );
   }
-
-  // Person Icon Widget
   Widget _buildPersonIcon(Size size) {
     return SafeArea(
       child: Container(
@@ -112,8 +102,6 @@ class LoginPage extends StatelessWidget {
       ),
     );
   }
-
-  // Login Form Widget
   Widget _buildLoginForm(Size size, BuildContext context) {
     return SingleChildScrollView(
       child: Column(
@@ -146,39 +134,31 @@ class LoginPage extends StatelessWidget {
     );
   }
 }
-
-// Extracted Login Form Widget
 class _LoginForm extends StatefulWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
-
   const _LoginForm({
     required this.emailController,
     required this.passwordController,
   });
-
   @override
   State<_LoginForm> createState() => _LoginFormState();
 }
-
 class _LoginFormState extends State<_LoginForm> {
   final _loginFormKey = GlobalKey<FormState>();
   bool _isFormValid = false;
-
   @override
   void initState() {
     super.initState();
     widget.emailController.addListener(_onFieldChanged);
     widget.passwordController.addListener(_onFieldChanged);
   }
-
   @override
   void dispose() {
     widget.emailController.removeListener(_onFieldChanged);
     widget.passwordController.removeListener(_onFieldChanged);
     super.dispose();
   }
-
   void _onFieldChanged() {
     final valid = validateEmail(widget.emailController.text) == null &&
         validatePassword(widget.passwordController.text) == null;
@@ -186,11 +166,9 @@ class _LoginFormState extends State<_LoginForm> {
       setState(() => _isFormValid = valid);
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Column(
       children: [
         Text(
@@ -268,7 +246,6 @@ class _LoginFormState extends State<_LoginForm> {
       ],
     );
   }
-
   String? validatePassword(String? value) {
     final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || value.length < 6) {
@@ -276,7 +253,6 @@ class _LoginFormState extends State<_LoginForm> {
     }
     return null;
   }
-
   String? validateEmail(String? value) {
     final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || !value.contains('@')) {
@@ -284,13 +260,11 @@ class _LoginFormState extends State<_LoginForm> {
     }
     return null;
   }
-
   void login(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (_loginFormKey.currentState!.validate()) {
       final email = widget.emailController.text;
       final password = widget.passwordController.text;
-
       context.read<AuthBloc>().add(
             LoginEvent(email: email, password: password),
           );
@@ -302,14 +276,11 @@ class _LoginFormState extends State<_LoginForm> {
       );
     }
   }
-
   void register(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (_loginFormKey.currentState!.validate()) {
       final email = widget.emailController.text;
       final password = widget.passwordController.text;
-
-      // Dispatch RegisterEvent to AuthBloc
       context.read<AuthBloc>().add(
             RegisterEvent(email: email, password: password),
           );
@@ -321,10 +292,7 @@ class _LoginFormState extends State<_LoginForm> {
       );
     }
   }
-
   void _changeServer(BuildContext context) {
-    // Clear the server URI so AppWrapper navigates to ServerSelectionPage.
-    // The ServerSelectionPage will pre-fill with the previous URI for easy editing.
     context.read<ServerBloc>().add(const ClearServerUri());
   }
 }

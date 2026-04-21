@@ -9,19 +9,15 @@ import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/features/transactions/presentation/transaction_details_page.dart';
 import 'package:intl/intl.dart';
-
 class TransactionView extends StatelessWidget {
   final TransactionInfoDto transaction;
-
   const TransactionView(this.transaction, {super.key});
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
-
     return Dismissible(
       key: Key(transaction.timestamp.toIso8601String() +
           transaction.btcAmount.toString()),
@@ -48,7 +44,6 @@ class TransactionView extends StatelessWidget {
             builder: (BuildContext context) =>
                 _buildDeleteTransactionConfirmationDialog(context),
           );
-
           if (confirmDelete == true) {
             context.read<TransactionBloc>().add(DeleteTransaction(transaction));
             return true;
@@ -63,7 +58,6 @@ class TransactionView extends StatelessWidget {
           );
           return false;
         }
-
         return false;
       },
       child: GestureDetector(
@@ -131,7 +125,6 @@ class TransactionView extends StatelessWidget {
       ),
     );
   }
-
   AlertDialog _buildDeleteTransactionConfirmationDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(

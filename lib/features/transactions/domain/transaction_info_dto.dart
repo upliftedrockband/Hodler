@@ -2,7 +2,6 @@ import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_details.dart';
 import 'transaction_type.dart';
-
 class TransactionInfoDto implements TransactionDetails {
   final String id;
   @override
@@ -14,16 +13,12 @@ class TransactionInfoDto implements TransactionDetails {
   final FiatAmountDto marketPrice;
   final TransactionType type;
   final TransactionSourceDto? source;
-
   @override
   String get identifier => id;
-
   @override
   FiatAmountDto get fiatAmountOrValue => fiatAmount;
-
   @override
   TransactionType get transactionType => type;
-
   TransactionInfoDto({
     required this.id,
     required this.timestamp,
@@ -33,7 +28,6 @@ class TransactionInfoDto implements TransactionDetails {
     required this.type,
     this.source,
   });
-
   factory TransactionInfoDto.fromJson(Map<String, dynamic> json) {
     return TransactionInfoDto(
       id: json['id'] as String,
@@ -50,7 +44,6 @@ class TransactionInfoDto implements TransactionDetails {
           : null,
     );
   }
-
   Map<String, dynamic> toJson() {
     return {
       'id': id,

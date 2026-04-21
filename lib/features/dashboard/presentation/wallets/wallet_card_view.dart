@@ -5,15 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_details_page.dart';
-
 import '../../application/portfolio/portfolio_bloc.dart';
 import '../../application/portfolio/portfolio_event.dart';
-
 class WalletCardView extends StatelessWidget {
   final BitcoinWalletDto wallet;
-
   const WalletCardView({super.key, required this.wallet});
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -23,10 +19,7 @@ class WalletCardView extends StatelessWidget {
     final lastSynced = lastSyncedFormatted != null
         ? '${l10n.lastSynced}: $lastSyncedFormatted'
         : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
-
-    // TODO: Calculate actual USD value from wallet.balance * current BTC price
     var usdAmount = '\$--';
-
     return GestureDetector(
         onTap: _onConnectedWalletTap(context, wallet),
         child: Dismissible(
@@ -175,7 +168,6 @@ class WalletCardView extends StatelessWidget {
           ),
         ));
   }
-
   VoidCallback _onConnectedWalletTap(
     BuildContext context,
     BitcoinWalletDto wallet,

@@ -6,18 +6,14 @@ import 'package:hodler/features/transactions/presentation/blockchain_transaction
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:intl/intl.dart';
 import 'package:hodler/features/transactions/presentation/transaction_detail_view.dart';
-
 class WalletDetailsPage extends StatelessWidget {
   final BitcoinWalletDto wallet;
-
   const WalletDetailsPage({super.key, required this.wallet});
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     Color avatarColor;
-
     try {
       avatarColor = Color(int.parse(wallet.color.replaceFirst('#', '0xff')));
     } catch (_) {
@@ -58,7 +54,7 @@ class WalletDetailsPage extends StatelessWidget {
                               backgroundColor: Colors.transparent,
                               builder: (context) => TransactionDetailView(
                                 transaction: tx,
-                                onEdit: null, // Blockchain tx, no edit
+                                onEdit: null,
                               ),
                             );
                           },
@@ -71,7 +67,6 @@ class WalletDetailsPage extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildWalletSummary(BuildContext context, Color avatarColor) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);

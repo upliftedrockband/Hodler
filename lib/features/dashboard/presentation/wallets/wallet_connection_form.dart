@@ -6,34 +6,27 @@ import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
-
 import 'avatar_picker.dart';
-
 class ConnectWalletForm extends StatefulWidget {
   final Function(String, String, String, Color) onSubmit;
-
   const ConnectWalletForm({
     super.key,
     required this.onSubmit,
   });
-
   @override
   State<ConnectWalletForm> createState() => _ConnectWalletFormState();
 }
-
 class _ConnectWalletFormState extends State<ConnectWalletForm> {
   final _addressController = TextEditingController();
   final _nameController = TextEditingController();
   Color _avatarColor = Colors.blue;
   String _avatarEmoji = '👛';
-
   @override
   void dispose() {
     _addressController.dispose();
     _nameController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -59,15 +52,11 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
             const SizedBox(height: 16),
             Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
             const SizedBox(height: 16),
-
-            // Address input
             BitcoinAddressInputField(
               controller: _addressController,
               onChanged: (value) => _updateWalletName(),
             ),
             const SizedBox(height: 16),
-
-            // Name input
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
@@ -77,7 +66,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                 suffixText: '${_nameController.text.length}/24',
               ),
               maxLength: 24,
-              onChanged: (_) => setState(() {}), // Update char count
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 16),
             HodlerActionButton(
@@ -94,7 +83,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       ),
     );
   }
-
   void _showAvatarPicker() async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -105,7 +93,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
         onColorSelected: (color) => _avatarColor = color,
       ),
     );
-
     if (result != null) {
       setState(() {
         _avatarEmoji = result['emoji'] ?? _avatarEmoji;
@@ -113,7 +100,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       });
     }
   }
-
   void _updateWalletName() {
     final address = _addressController.text.trim();
     if (address.length > 10) {
@@ -122,15 +108,13 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       _nameController.selection = TextSelection.fromPosition(
         TextPosition(offset: shortened.length),
       );
-      setState(() {}); // Update char count
+      setState(() {});
     }
   }
-
   void _onConnectWallet() {
     final l10n = AppLocalizations.of(context)!;
     final address = _addressController.text.trim();
     final name = _nameController.text.trim();
-
     if (address.isEmpty || name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -139,13 +123,10 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       );
       return;
     }
-
     final avatarColor = FormattingService.colorToHex(_avatarColor);
-
     context
         .read<PortfolioBloc>()
         .add(ConnectWallet(address, name, _avatarEmoji, avatarColor));
-
     Navigator.pop(context);
   }
 }
