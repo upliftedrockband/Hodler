@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/token_parser.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -14,6 +17,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Web:    flutter_secure_storage → encrypted localStorage.
   /// Mobile: flutter_secure_storage → platform keychain/keystore.
   final TokenStorageService? _tokenStorage;
+
+  // Synchronization for refresh operations to prevent concurrent refresh calls
+  Completer<bool>? _refreshCompleter;
 
   AuthBloc(this._dio, this._tokenStorage) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
@@ -86,6 +92,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return emit(AuthUnauthenticated());
       }
 
+      // Check if token needs refresh before validating
+      if (await _shouldRefreshToken()) {
+        debugPrint('Token expiring soon, refreshing before check...');
+        final refreshed = await _refreshTokenInternal();
+        if (!refreshed) {
+          return emit(AuthUnauthenticated());
+        }
+      }
+
       final response = await _dio.get('/api/UserSettings/accountSettings');
       if (response.statusCode == 200) {
         return emit(AuthAuthenticated());
@@ -101,26 +116,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      final refreshToken = await _tokenStorage?.getRefreshToken();
-      final accessToken = await _tokenStorage?.getAccessToken();
-
-      if (refreshToken == null || refreshToken.isEmpty) {
+      final refreshed = await _refreshTokenInternal();
+      if (!refreshed) {
         return emit(AuthUnauthenticated());
       }
-
-      final response = await _dio.post(
-        '/api/Auth/refresh',
-        data: {
-          "refreshToken": refreshToken,
-          "accessToken": accessToken,
-        },
-      );
-
-      if (response.statusCode == 200) {
-        await _saveTokensFromResponse(response.data);
-        return emit(AuthAuthenticated());
-      }
-      return emit(AuthUnauthenticated());
+      // Keep current state if refresh succeeded
     } on Exception catch (e) {
       debugPrint('Token refresh error: $e');
       return emit(AuthUnauthenticated());
@@ -161,6 +161,83 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         accessToken: accessToken,
         refreshToken: refreshToken,
       );
+    }
+  }
+
+  /// Checks if the access token is expired or will expire soon (within 1 minute).
+  Future<bool> _shouldRefreshToken() async {
+    final token = await _tokenStorage?.getAccessToken();
+    if (token == null || token.isEmpty) {
+      return false;
+    }
+
+    try {
+      // Check if token is expired or will expire in the next 60 seconds
+      final isExpired = JwtDecoder.isExpired(token);
+      if (isExpired) {
+        return true;
+      }
+
+      // Get expiration date and check if within 60 seconds
+      final expirationDate = JwtDecoder.getExpirationDate(token);
+      final now = DateTime.now();
+      final difference = expirationDate.difference(now);
+
+      // Refresh if token expires within 60 seconds
+      return difference.inSeconds < 60;
+    } catch (e) {
+      debugPrint('Error checking token expiration: $e');
+      return false;
+    }
+  }
+
+  /// Internal method to refresh token with concurrency control.
+  /// Returns true if successful, false otherwise.
+  Future<bool> _refreshTokenInternal() async {
+    // If refresh is already in progress, wait for it
+    if (_refreshCompleter != null && !_refreshCompleter!.isCompleted) {
+      debugPrint('Refresh already in progress, waiting...');
+      return await _refreshCompleter!.future;
+    }
+
+    // Create a new completer and start refresh operation
+    _refreshCompleter = Completer<bool>();
+
+    try {
+      final refreshToken = await _tokenStorage?.getRefreshToken();
+      final accessToken = await _tokenStorage?.getAccessToken();
+
+      if (refreshToken == null ||
+          refreshToken.isEmpty ||
+          accessToken == null ||
+          accessToken.isEmpty) {
+        debugPrint('No refresh token available');
+        _refreshCompleter!.complete(false);
+        return false;
+      }
+
+      final response = await _dio.post(
+        '/api/Auth/refresh',
+        data: {
+          "refreshToken": refreshToken,
+          "accessToken": accessToken,
+        },
+      );
+
+      if (response.statusCode == 200) {
+        await _saveTokensFromResponse(response.data);
+        debugPrint('Token refreshed successfully');
+        _refreshCompleter!.complete(true);
+        return true;
+      }
+
+      debugPrint('Token refresh failed with status: ${response.statusCode}');
+      _refreshCompleter!.complete(false);
+      return false;
+    } catch (e) {
+      debugPrint('Token refresh error: $e');
+      _refreshCompleter!.complete(false);
+      return false;
     }
   }
 }

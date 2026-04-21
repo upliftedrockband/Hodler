@@ -67,7 +67,6 @@ void registerServerServices() {
     ServerBloc(
       getIt<ServerStorageService>(),
       getIt<Dio>(),
-      getIt<AuthInterceptor>(), // Pass interceptor so it can sync authDio baseUrl
     ),
   );
 }
@@ -89,16 +88,9 @@ Future<void> registerAuthServices() async {
 
   final dio = Dio(baseOptions);
 
-  // Create a separate Dio instance for auth operations (no interceptors)
-  // This prevents infinite recursion when refreshing tokens
-  // Reuse the same baseOptions since Dio makes its own copy internally
-  final authDio = Dio(baseOptions);
-
-  // Create and add the auth interceptor
+  // Create simplified auth interceptor
   final authInterceptor = AuthInterceptor(
     tokenStorage: tokenStorageService,
-    dio: dio,
-    authDio: authDio, // Pass the separate Dio instance for auth calls
   );
 
   dio.interceptors.add(authInterceptor);
