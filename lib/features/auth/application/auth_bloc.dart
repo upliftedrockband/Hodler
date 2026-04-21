@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
@@ -13,15 +12,10 @@ import 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Dio _dio;
 
-  /// Stores / retrieves the access token on both web and mobile.
-  /// Web:    flutter_secure_storage → encrypted localStorage.
-  /// Mobile: flutter_secure_storage → platform keychain/keystore.
   final TokenStorageService? _tokenStorage;
 
-  // Synchronization for refresh operations to prevent concurrent refresh calls
   Completer<bool>? _refreshCompleter;
 
-  // Token refresh threshold in seconds - refresh if token expires within this time
   static const _tokenRefreshThresholdSeconds = 60;
 
   AuthBloc(this._dio, this._tokenStorage) : super(AuthInitial()) {
@@ -50,8 +44,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               'Login failed. Please check your credentials and try again.'));
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
-    } on Exception catch (e) {
-      debugPrint('Login error: $e');
+    } on Exception {
       emit(AuthError(
           message: 'An unexpected error occurred. Please try again.'));
     }
@@ -95,9 +88,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return emit(AuthUnauthenticated());
       }
 
-      // Check if token needs refresh before validating
       if (await _shouldRefreshToken()) {
-        debugPrint('Token expiring soon, refreshing before check...');
         final refreshed = await _refreshTokenInternal();
         if (!refreshed) {
           return emit(AuthUnauthenticated());
@@ -124,8 +115,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return emit(AuthUnauthenticated());
       }
       // Keep current state if refresh succeeded
-    } on Exception catch (e) {
-      debugPrint('Token refresh error: $e');
+    } on Exception {
       return emit(AuthUnauthenticated());
     }
   }
@@ -144,8 +134,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await _tokenStorage?.clearTokens();
 
       emit(AuthUnauthenticated());
-    } on Exception catch (e) {
-      debugPrint('Logout error: $e');
+    } on Exception {
       emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }
@@ -175,15 +164,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     try {
-      // Get expiration date and check if token is expired or within threshold of expiring
       final expirationDate = JwtDecoder.getExpirationDate(token);
       final now = DateTime.now();
       final difference = expirationDate.difference(now);
 
-      // Refresh if token is expired or expires within threshold
       return difference.inSeconds < _tokenRefreshThresholdSeconds;
     } catch (e) {
-      debugPrint('Error checking token expiration: $e');
       return false;
     }
   }
@@ -191,16 +177,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Internal method to refresh token with concurrency control.
   /// Returns true if successful, false otherwise.
   Future<bool> _refreshTokenInternal() async {
-    // Capture completer reference to avoid race conditions
     final currentCompleter = _refreshCompleter;
 
-    // If refresh is already in progress, wait for it
     if (currentCompleter != null && !currentCompleter.isCompleted) {
-      debugPrint('Refresh already in progress, waiting...');
       return await currentCompleter.future;
     }
 
-    // Create a new completer and start refresh operation
     final newCompleter = Completer<bool>();
     _refreshCompleter = newCompleter;
 
@@ -209,7 +191,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final accessToken = await _tokenStorage?.getAccessToken();
 
       if (refreshToken == null || refreshToken.isEmpty) {
-        debugPrint('No refresh token available');
         _safeCompleteRefresh(newCompleter, false);
         return false;
       }
@@ -224,16 +205,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (response.statusCode == 200) {
         await _saveTokensFromResponse(response.data);
-        debugPrint('Token refreshed successfully');
         _safeCompleteRefresh(newCompleter, true);
         return true;
       }
 
-      debugPrint('Token refresh failed with status: ${response.statusCode}');
       _safeCompleteRefresh(newCompleter, false);
       return false;
     } catch (e) {
-      debugPrint('Token refresh error: $e');
       _safeCompleteRefresh(newCompleter, false);
       return false;
     }
@@ -246,8 +224,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         completer.complete(value);
       }
     } catch (e) {
-      // Handle edge case where completer state changes during check
-      debugPrint('Completer already completed: $e');
+      
     }
   }
 }
