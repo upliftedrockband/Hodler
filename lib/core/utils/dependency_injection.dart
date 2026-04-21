@@ -73,7 +73,7 @@ Future<void> registerAuthServices() async {
   final serverUri = await serverStorageService.getServerUri();
   final tokenStorageService = TokenStorageServiceImpl();
 
-  final dio = Dio(BaseOptions(
+  var baseOptions = BaseOptions(
     baseUrl: serverUri ?? '',
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 30),
@@ -81,19 +81,13 @@ Future<void> registerAuthServices() async {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
     },
-  ));
+  );
+
+  final dio = Dio(baseOptions);
 
   // Create a separate Dio instance for auth operations (no interceptors)
   // This prevents infinite recursion when refreshing tokens
-  final authDio = Dio(BaseOptions(
-    baseUrl: serverUri ?? '',
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
-  ));
+  final authDio = Dio(baseOptions);
 
   // Create and add the auth interceptor
   final authInterceptor = AuthInterceptor(
@@ -101,8 +95,8 @@ Future<void> registerAuthServices() async {
     dio: dio,
     authDio: authDio, // Pass the separate Dio instance for auth calls
   );
-  dio.interceptors.add(authInterceptor);
 
+  dio.interceptors.add(authInterceptor);
   getIt.registerSingleton<Dio>(dio);
 
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
@@ -112,9 +106,9 @@ Future<void> registerAuthServices() async {
     getIt<Dio>(),
     getIt<TokenStorageService>(),
   );
-  
+
   // Set the AuthBloc reference in the interceptor for automatic logout
   authInterceptor.setAuthBloc(authBloc);
-  
+
   getIt.registerSingleton<AuthBloc>(authBloc);
 }

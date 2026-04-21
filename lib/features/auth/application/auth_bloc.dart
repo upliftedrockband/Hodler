@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/token_parser.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
@@ -103,6 +102,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     try {
       final refreshToken = await _tokenStorage?.getRefreshToken();
+      final accessToken = await _tokenStorage?.getAccessToken();
+
       if (refreshToken == null || refreshToken.isEmpty) {
         return emit(AuthUnauthenticated());
       }
@@ -111,6 +112,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         '/api/Auth/refresh',
         data: {
           "refreshToken": refreshToken,
+          "accessToken": accessToken,
         },
       );
 

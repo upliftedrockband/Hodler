@@ -73,7 +73,8 @@ class AuthInterceptor extends Interceptor {
   }
 
   @override
-  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
     // Skip retry logic for auth endpoints to prevent infinite loops
     // Use startsWith for precise matching of auth-related endpoints
     if (err.requestOptions.path.startsWith('/api/Auth/')) {
@@ -82,8 +83,9 @@ class AuthInterceptor extends Interceptor {
 
     // Create a unique key for this request to prevent duplicate retries
     // Include timestamp to make each request unique while still grouping rapid duplicates
-    final requestKey = '${err.requestOptions.method}:${err.requestOptions.path}:${err.requestOptions.hashCode}';
-    
+    final requestKey =
+        '${err.requestOptions.method}:${err.requestOptions.path}:${err.requestOptions.hashCode}';
+
     // If already retrying this request, don't retry again
     if (_retryingRequests.contains(requestKey)) {
       _retryingRequests.remove(requestKey);
@@ -93,14 +95,14 @@ class AuthInterceptor extends Interceptor {
     // Handle 401 Unauthorized errors
     if (err.response?.statusCode == 401) {
       debugPrint('Received 401 error, attempting token refresh...');
-      
+
       // Try to refresh the token
       final refreshed = await _refreshToken();
-      
+
       if (refreshed) {
         // Mark this request as being retried to prevent loops
         _retryingRequests.add(requestKey);
-        
+
         // Retry the original request with the new token using authDio to bypass interceptor
         try {
           final token = await tokenStorage.getAccessToken();
@@ -108,7 +110,7 @@ class AuthInterceptor extends Interceptor {
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
-          
+
           // Use authDio to bypass the interceptor and prevent infinite recursion
           final response = await authDio.fetch(options);
           _retryingRequests.remove(requestKey);
@@ -148,7 +150,7 @@ class AuthInterceptor extends Interceptor {
       final expirationDate = JwtDecoder.getExpirationDate(token);
       final now = DateTime.now();
       final difference = expirationDate.difference(now);
-      
+
       // Refresh if token expires within 60 seconds
       return difference.inSeconds < 60;
     } catch (e) {
@@ -162,7 +164,12 @@ class AuthInterceptor extends Interceptor {
   Future<bool> _refreshToken() async {
     try {
       final refreshToken = await tokenStorage.getRefreshToken();
-      if (refreshToken == null || refreshToken.isEmpty) {
+      final accessToken = await tokenStorage.getAccessToken();
+
+      if (refreshToken == null ||
+          refreshToken.isEmpty ||
+          accessToken == null ||
+          accessToken.isEmpty) {
         debugPrint('No refresh token available');
         return false;
       }
@@ -170,7 +177,10 @@ class AuthInterceptor extends Interceptor {
       // Use the separate authDio instance to avoid triggering this interceptor
       final response = await authDio.post(
         '/api/Auth/refresh',
-        data: {"refreshToken": refreshToken},
+        data: {
+          "refreshToken": refreshToken,
+          "accessToken": accessToken,
+        },
       );
 
       if (response.statusCode == 200) {
