@@ -172,18 +172,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     try {
-      // Check if token is expired or will expire in the next 60 seconds
-      final isExpired = JwtDecoder.isExpired(token);
-      if (isExpired) {
-        return true;
-      }
-
-      // Get expiration date and check if within 60 seconds
+      // Get expiration date and check if token is expired or within 60 seconds of expiring
       final expirationDate = JwtDecoder.getExpirationDate(token);
       final now = DateTime.now();
       final difference = expirationDate.difference(now);
 
-      // Refresh if token expires within 60 seconds
+      // Refresh if token is expired or expires within 60 seconds
       return difference.inSeconds < 60;
     } catch (e) {
       debugPrint('Error checking token expiration: $e');
@@ -194,10 +188,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Internal method to refresh token with concurrency control.
   /// Returns true if successful, false otherwise.
   Future<bool> _refreshTokenInternal() async {
+    // Capture completer reference to avoid race conditions
+    final currentCompleter = _refreshCompleter;
+    
     // If refresh is already in progress, wait for it
-    if (_refreshCompleter != null && !_refreshCompleter!.isCompleted) {
+    if (currentCompleter != null && !currentCompleter.isCompleted) {
       debugPrint('Refresh already in progress, waiting...');
-      return await _refreshCompleter!.future;
+      return await currentCompleter.future;
     }
 
     // Create a new completer and start refresh operation
@@ -207,10 +204,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       final refreshToken = await _tokenStorage?.getRefreshToken();
       final accessToken = await _tokenStorage?.getAccessToken();
 
-      if (refreshToken == null ||
-          refreshToken.isEmpty ||
-          accessToken == null ||
-          accessToken.isEmpty) {
+      if (refreshToken == null || refreshToken.isEmpty) {
         debugPrint('No refresh token available');
         _refreshCompleter!.complete(false);
         return false;
