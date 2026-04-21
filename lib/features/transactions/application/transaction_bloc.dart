@@ -2,12 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 
 import '../data/transaction_service.dart';
+import '../domain/sort_option.dart';
 import '../domain/transaction_dto.dart';
 import '../domain/transaction_filter.dart';
-import '../domain/sort_option.dart';
 
 part 'transaction_event.dart';
-
 part 'transaction_state.dart';
 
 class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
@@ -34,7 +33,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     emit(TransactionLoading());
     try {
       final response = await _transactionService.getPortfolioTransactions();
-
       response.fold(
         (result) {
           _allTransactions = result.transactions;
@@ -61,7 +59,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     Emitter<TransactionState> emit,
   ) {
     _currentFilter = event.filter;
-
     if (_portfolioId == null || _allTransactions.isEmpty) {
       return;
     }
@@ -83,7 +80,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) async {
     try {
       var result = await _transactionService.addTransaction(event.request);
-
       result.fold(
         (success) {
           if (success) {
@@ -109,7 +105,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         event.transactionId,
         event.request,
       );
-
       result.fold(
         (success) {
           if (success) {
@@ -132,7 +127,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) async {
     try {
       await _transactionService.deleteTransaction(event.transaction.id);
-
       add(LoadTransactions());
     } catch (e) {
       emit(TransactionError(e.toString()));
@@ -145,16 +139,12 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) {
     _currentSortOption = event.option;
     _currentSortOrder = event.order;
-
     final filtered = _applyFilter(_allTransactions);
     final sorted = _applySort(filtered);
-
     if (_portfolioId == null) {
       emit(TransactionError('Portfolio id unknown'));
       return;
     }
-
-    // Emit appropriate state depending on whether a filter is active
     if (_currentFilter.isEmpty) {
       emit(TransactionsLoaded(
         _portfolioId!,
@@ -179,15 +169,11 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     if (_currentFilter.isEmpty) {
       return transactions;
     }
-
     return transactions.where((transaction) {
-      // Filter by type
       if (_currentFilter.type != null &&
           !_currentFilter.type!.contains(transaction.type)) {
         return false;
       }
-
-      // Filter by fiat amount range
       final fiatAmount = transaction.fiatAmount.amount.abs();
       if (_currentFilter.minFiatAmount != null &&
           fiatAmount < _currentFilter.minFiatAmount!) {
@@ -197,8 +183,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           fiatAmount > _currentFilter.maxFiatAmount!) {
         return false;
       }
-
-      // Filter by BTC amount range
       final btcAmount = transaction.btcAmount.abs();
       if (_currentFilter.minBtcAmount != null &&
           btcAmount < _currentFilter.minBtcAmount!) {
@@ -208,8 +192,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           btcAmount > _currentFilter.maxBtcAmount!) {
         return false;
       }
-
-      // Filter by date range
       if (_currentFilter.startDate != null) {
         final startOfDay = DateTime(
           _currentFilter.startDate!.year,
@@ -233,8 +215,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           return false;
         }
       }
-
-      // Filter by source type
       if (_currentFilter.sourceType != null) {
         if (transaction.source == null) {
           return false;
@@ -243,7 +223,6 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           return false;
         }
       }
-
       return true;
     }).toList();
   }

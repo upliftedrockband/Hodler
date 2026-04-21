@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'dart:ui' show lerpDouble;
 
-/// Spacing scale used across the app (in logical pixels)
+import 'package:flutter/material.dart';
+
 @immutable
 class AppSpacing extends ThemeExtension<AppSpacing> {
-  final double xs; // 4
-  final double sm; // 8
-  final double md; // 12
-  final double lg; // 16
-  final double xl; // 24
+  final double xs;
+  final double sm;
+  final double md;
+  final double lg;
+  final double xl;
 
   const AppSpacing({
     required this.xs,
@@ -50,12 +50,11 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   }
 }
 
-/// Corner radii used across the app
 @immutable
 class AppRadii extends ThemeExtension<AppRadii> {
-  final double sm; // 8
-  final double md; // 12
-  final double lg; // 20
+  final double sm;
+  final double md;
+  final double lg;
 
   const AppRadii({
     required this.sm,
@@ -88,23 +87,20 @@ class AppRadii extends ThemeExtension<AppRadii> {
   }
 }
 
-/// Insets (EdgeInsets presets) for common paddings
 @immutable
 class AppInsets extends ThemeExtension<AppInsets> {
   final EdgeInsets none;
-  final EdgeInsets xs; // 4 all
-  final EdgeInsets sm; // 8 all
-  final EdgeInsets md; // 12 all
-  final EdgeInsets lg; // 16 all
-  final EdgeInsets xl; // 24 all
-
-  final EdgeInsets hSm; // 8 horizontal
-  final EdgeInsets hMd; // 12 horizontal
-  final EdgeInsets hLg; // 16 horizontal
-
-  final EdgeInsets vSm; // 8 vertical
-  final EdgeInsets vMd; // 12 vertical
-  final EdgeInsets vLg; // 16 vertical
+  final EdgeInsets xs;
+  final EdgeInsets sm;
+  final EdgeInsets md;
+  final EdgeInsets lg;
+  final EdgeInsets xl;
+  final EdgeInsets hSm;
+  final EdgeInsets hMd;
+  final EdgeInsets hLg;
+  final EdgeInsets vSm;
+  final EdgeInsets vMd;
+  final EdgeInsets vLg;
 
   const AppInsets({
     required this.none,
@@ -189,15 +185,13 @@ class AppInsets extends ThemeExtension<AppInsets> {
   }
 }
 
-/// Misc component sizes
 @immutable
 class AppSizes extends ThemeExtension<AppSizes> {
-  final double iconSm; // 16
-  final double iconMd; // 20
-  final double iconLg; // 24
-
-  final double inputHeight; // 50
-  final int sliderDivisions; // 100
+  final double iconSm;
+  final double iconMd;
+  final double iconLg;
+  final double inputHeight;
+  final int sliderDivisions;
 
   const AppSizes({
     required this.iconSm,
@@ -246,7 +240,6 @@ class AppSizes extends ThemeExtension<AppSizes> {
   }
 }
 
-// Convenience getters
 extension ThemeDataTokens on ThemeData {
   AppSpacing get spacing =>
       extension<AppSpacing>() ?? const AppSpacing.defaults();
@@ -272,9 +265,7 @@ extension BuildContextTokens on BuildContext {
   AppSizes get sizes => theme.sizes;
 }
 
-// Gap helpers generated from spacing
 extension SpacingGaps on AppSpacing {
-  // Vertical gaps
   SizedBox get gapXs => SizedBox(height: xs);
 
   SizedBox get gapSm => SizedBox(height: sm);
@@ -285,7 +276,6 @@ extension SpacingGaps on AppSpacing {
 
   SizedBox get gapXl => SizedBox(height: xl);
 
-  // Horizontal gaps
   SizedBox get gapWXs => SizedBox(width: xs);
 
   SizedBox get gapWSm => SizedBox(width: sm);

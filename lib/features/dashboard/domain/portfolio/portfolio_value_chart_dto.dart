@@ -1,4 +1,5 @@
 import 'package:hodler/core/models/fiat_amount_dto.dart';
+
 import 'chart_spot_dto.dart';
 
 class PortfolioValueChartDto {

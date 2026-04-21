@@ -4,6 +4,7 @@ import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_state.dart';
 import 'package:hodler/features/server_selection/presentation/server_selection_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/auth/application/auth_state.dart';
 import '../../features/auth/presentation/login.dart';
@@ -18,25 +19,24 @@ class AppWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ServerBloc, ServerState>(
       builder: (context, serverState) {
-        // Show a loading indicator while determining server configuration.
         if (serverState is ServerInitial || serverState is ServerLoading) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
-
-        // No server configured – show server selection screen.
         if (serverState is ServerUnconfigured || serverState is ServerError) {
           return ServerSelectionPage();
         }
-
-        // Server is configured – delegate to auth state.
         return BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
+            if (state is AuthInitial || state is AuthLoading) {
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
+            }
             if (state is AuthAuthenticated) {
               return _AppWrapperContent();
             }
-
             return LoginPage();
           },
         );
@@ -52,7 +52,6 @@ class _AppWrapperContent extends StatefulWidget {
 
 class _AppWrapperContentState extends State<_AppWrapperContent> {
   int _selectedIndex = 1;
-
   final List<Widget> _pages = [
     const TransactionsPage(),
     const DashboardPage(),
@@ -75,7 +74,6 @@ class _AppWrapperContentState extends State<_AppWrapperContent> {
 
   Widget _buildBottomNavigationBar() {
     final l10n = AppLocalizations.of(context)!;
-
     return BottomNavigationBar(
       currentIndex: _selectedIndex,
       onTap: _onBottomNavigationBarItemTapped,

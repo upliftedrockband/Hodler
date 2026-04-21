@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
@@ -12,6 +11,7 @@ import 'package:hodler/features/dashboard/application/exchange/exchange_event.da
 import 'package:hodler/features/dashboard/application/exchange/exchange_state.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_card_view.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class ConnectedExchanges extends StatefulWidget {
   const ConnectedExchanges({super.key});
@@ -26,7 +26,6 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     final emptyExchangesView = ResponsiveMaxWidth(
       child: Column(
         children: [
@@ -53,7 +52,6 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
         ],
       ),
     );
-
     return BlocConsumer<ExchangeBloc, ExchangeState>(
       listener: (context, state) {
         if (state is ExchangeError) {
@@ -102,7 +100,6 @@ class _ConnectedExchangesState extends State<ConnectedExchanges> {
             ),
           );
         }
-        // Default fallback
         return const SizedBox.shrink();
       },
     );

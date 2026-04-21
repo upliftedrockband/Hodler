@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../../domain/portfolio/bitcoin_price_catalog.dart';
 
 abstract class PriceCatalogState extends Equatable {

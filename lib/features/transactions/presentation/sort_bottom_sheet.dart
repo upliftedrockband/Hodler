@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../core/widgets/section_header.dart';
 import '../domain/sort_option.dart';
 
@@ -47,7 +48,6 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Handle bar
               Container(
                 width: 40,
                 height: 4,
@@ -58,7 +58,6 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                 ),
               ),
               context.spacing.gapLg,
-              // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -73,7 +72,6 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                 ],
               ),
               context.spacing.gapLg,
-              // Sort options
               _buildSortingButton(context),
               context.spacing.gapLg,
             ],
@@ -91,17 +89,13 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
       color: theme.colorScheme.onPrimary,
       letterSpacing: 0.0,
     );
-
-    // Split options into rows of 2
     final rows = <List<SortOption>>[];
     for (int i = 0; i < options.length; i += 2) {
       rows.add(options.sublist(i, (i + 2).clamp(0, options.length)));
     }
-
     return Column(
       children: rows.map((rowOptions) {
         final isSelected = rowOptions.map((o) => o == _sortOption).toList();
-
         return Padding(
           padding: EdgeInsets.only(
               bottom: rows.last == rowOptions ? 0 : context.spacing.md),
@@ -118,7 +112,6 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                       .clamp(0.0, totalWidth);
               final double buttonWidth =
                   count > 0 ? (contentWidth / count).floorToDouble() : 0.0;
-
               return ToggleButtons(
                 isSelected: isSelected,
                 onPressed: (index) {

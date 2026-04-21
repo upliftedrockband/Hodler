@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
@@ -21,8 +22,6 @@ import 'money_input_field.dart';
 
 class AddTransactionForm extends StatefulWidget {
   final TransactionInfoDto? transaction;
-
-  // TODO: Add connected wallets from API
   List<dynamic> connectedWallets = [];
 
   AddTransactionForm({super.key, this.transaction});
@@ -38,20 +37,15 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   final _fiatAmountController = TextEditingController();
   final _walletNameController = TextEditingController();
   final _walletIdController = TextEditingController();
-
   final FiatCurrencyAutocompleteField _fiatCurrencyField =
       FiatCurrencyAutocompleteField();
-
   final CryptoExchangeAutocompleteField _cryptoExchangeField =
       CryptoExchangeAutocompleteField();
-
   DateTime _selectedDateTime = DateTime.now();
   TransactionType? _selectedTransactionType;
   TransactionSourceType? _selectedSourceType;
   bool _isSubmitting = false;
   bool _isFormValid = false;
-
-  // Track dirty state for each field
   final Map<String, bool> _dirtyFields = {
     'dateTime': false,
     'bitcoinAmount': false,
@@ -75,21 +69,17 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       _bitcoinAmountController.text = widget.transaction!.btcAmount.toString();
       _fiatAmountController.text =
           widget.transaction!.fiatAmount.amount.toString();
-
       _fiatCurrencyField.selectedFiatCurrency =
           widget.transaction!.fiatAmount.fiatCurrency;
-
       _cryptoExchangeField.selectedCryptoExchange =
           CryptoExchangeId.values.firstWhere(
         (exchange) => exchange.value == widget.transaction!.source?.identifier,
         orElse: () => CryptoExchangeId.unknown,
       );
-
       _selectedSourceType =
           widget.transaction!.source?.type == TransactionSourceType.wallet
               ? TransactionSourceType.wallet
               : TransactionSourceType.cryptoExchange;
-
       _walletNameController.text = widget.transaction!.source?.name ?? '';
       _walletIdController.text = widget.transaction!.source?.identifier ?? '';
     }
@@ -135,9 +125,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     const fieldPadding = EdgeInsets.all(10.0);
-
     var viewTitle = isEditMode ? l10n.editTransaction : l10n.addTransaction;
-
     var actions = isEditMode
         ? [
             IconButton(
@@ -146,7 +134,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
             ),
           ]
         : null;
-
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
         if (state is TransactionError) {
@@ -318,7 +305,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     );
-
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(
@@ -382,13 +368,11 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       firstDate: GlobalConstants.bitcoinWhitePaperPublicationDate,
       lastDate: DateTime.now(),
     );
-
     if (pickedDate != null) {
       final pickedTime = await showTimePicker(
         context: context,
         initialTime: TimeOfDay.fromDateTime(_selectedDateTime),
       );
-
       if (pickedTime != null) {
         setState(() {
           _selectedDateTime = DateTime(
@@ -407,13 +391,10 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   Future<void> _submitTransaction() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _isSubmitting = true);
-
     try {
       var isWalletTransaction =
           _selectedSourceType == TransactionSourceType.wallet;
-
       final transactionSource = isWalletTransaction
           ? TransactionSourceDto(
               identifier: _walletIdController.text,
@@ -426,14 +407,12 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               name: _cryptoExchangeField.selectedCryptoExchange?.name,
               type: TransactionSourceType.cryptoExchange,
             );
-
       final fiatAmount = isWalletTransaction
           ? FiatAmountDto(amount: 0, fiatCurrency: FiatCurrency.usDollar)
           : FiatAmountDto(
               amount: double.parse(_fiatAmountController.text),
               fiatCurrency: _fiatCurrencyField.selectedFiatCurrency,
             );
-
       final bitcoinAmount = double.parse(_bitcoinAmountController.text);
       final request = isEditMode
           ? ModifyTransactionRequestDto(
@@ -450,7 +429,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               type: _selectedTransactionType!,
               transactionSource: transactionSource,
             );
-
       if (isEditMode) {
         context.read<TransactionBloc>().add(
               UpdateTransaction(
@@ -465,7 +443,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               ),
             );
       }
-
       if (mounted) Navigator.pop(context);
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -492,7 +469,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
         ],
       ),
     );
-
     if (confirmed == true && mounted) {
       context
           .read<TransactionBloc>()

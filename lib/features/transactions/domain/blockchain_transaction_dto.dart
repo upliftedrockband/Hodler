@@ -1,6 +1,7 @@
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/blockchain_transaction_status.dart';
 import 'package:hodler/features/transactions/domain/transaction_details.dart';
+
 import 'transaction_type.dart';
 
 class BlockchainTransactionDto implements TransactionDetails {

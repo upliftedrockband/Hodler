@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class DetailRow extends StatelessWidget {
   final String label;
@@ -25,7 +25,6 @@ class DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final shortened = _shouldShorten ? FormattingService.shorten(value) : value;
-
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(

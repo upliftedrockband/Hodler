@@ -6,7 +6,6 @@ class AvatarPicker extends StatefulWidget {
   final ValueChanged<Color> onColorSelected;
   final String initialEmoji;
   final Color initialColor;
-
   const AvatarPicker({
     super.key,
     required this.onEmojiSelected,
@@ -14,7 +13,6 @@ class AvatarPicker extends StatefulWidget {
     this.initialEmoji = '👛',
     this.initialColor = Colors.blue,
   });
-
   @override
   State<AvatarPicker> createState() => _AvatarPickerState();
 }
@@ -22,7 +20,6 @@ class AvatarPicker extends StatefulWidget {
 class _AvatarPickerState extends State<AvatarPicker> {
   late String _selectedEmoji;
   late Color _selectedColor;
-
   static const List<String> emojis = [
     '🐻',
     '🦊',
@@ -57,17 +54,15 @@ class _AvatarPickerState extends State<AvatarPicker> {
     '🤖',
     '🌙',
   ];
-
   static const List<Color> colors = [
-    Color(0xFF4F8CFF), // blue
-    Color(0xFF3DD598), // green
-    Color(0xFFFFC542), // yellow
-    Color(0xFFFF6B6B), // red
-    Color(0xFF7D5FFF), // purple
-    Color(0xFF00B8D9), // teal
-    Color(0xFFBDBDBD), // gray
+    Color(0xFF4F8CFF),
+    Color(0xFF3DD598),
+    Color(0xFFFFC542),
+    Color(0xFFFF6B6B),
+    Color(0xFF7D5FFF),
+    Color(0xFF00B8D9),
+    Color(0xFFBDBDBD),
   ];
-
   @override
   void initState() {
     super.initState();
@@ -78,7 +73,6 @@ class _AvatarPickerState extends State<AvatarPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
@@ -88,14 +82,12 @@ class _AvatarPickerState extends State<AvatarPicker> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Preview
           CircleAvatar(
             radius: 40,
             backgroundColor: _selectedColor,
             child: Text(_selectedEmoji, style: const TextStyle(fontSize: 36)),
           ),
           const SizedBox(height: 24),
-          // Color row
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: colors.map((color) {
@@ -120,7 +112,6 @@ class _AvatarPickerState extends State<AvatarPicker> {
             }).toList(),
           ),
           const SizedBox(height: 24),
-          // Emoji grid
           Wrap(
             spacing: 12,
             runSpacing: 12,

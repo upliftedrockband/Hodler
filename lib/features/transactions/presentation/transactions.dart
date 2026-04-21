@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_event.dart';
-import 'package:hodler/features/transactions/presentation/transactions_view.dart';
-import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
-import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
-import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
+import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
+import 'package:hodler/features/transactions/presentation/transactions_view.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../application/transaction_bloc.dart';
-import '../domain/transaction_info_dto.dart';
-import '../domain/transaction_filter.dart';
-import '../domain/transaction_type.dart';
 import '../domain/sort_option.dart';
+import '../domain/transaction_filter.dart';
+import '../domain/transaction_info_dto.dart';
+import '../domain/transaction_type.dart';
 import 'add_transaction_form.dart';
-import 'sort_bottom_sheet.dart';
 import 'filter_bottom_sheet.dart';
+import 'sort_bottom_sheet.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -39,11 +39,9 @@ class TransactionsPage extends StatefulWidget {
 class _TransactionsPageState extends State<TransactionsPage> {
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
-
   List<TransactionInfoDto> _transactions = [];
   bool _isLoading = false;
   bool _hasActiveFilter = false;
-
   TransactionFilter _currentFilter = TransactionFilter.empty;
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
@@ -59,7 +57,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     Widget viewContent;
-
     if (_isLoading) {
       viewContent = const LoadingIndicator();
     } else if (_transactions.isEmpty && !_hasActiveFilter) {
@@ -81,7 +78,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ],
       );
     }
-
     return BlocListener<TransactionBloc, TransactionState>(
       listener: (context, state) {
         final l10n = AppLocalizations.of(context)!;
@@ -159,7 +155,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final l10n = AppLocalizations.of(context)!;
     final netFiatSpent = _calculateNetFiatSpent();
     final activeFilterCount = _getActiveFilterCount();
-
     var content = Column(
       children: [
         Row(
@@ -181,7 +176,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
           ],
         ),
         context.spacing.gapMd,
-        // Filter and Sort buttons
         Row(
           children: [
             Expanded(
@@ -233,7 +227,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
             ),
           ],
         ),
-        // Active filter chips
         if (!_currentFilter.isEmpty) ...[
           context.spacing.gapMd,
           Align(
@@ -256,20 +249,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_currentFilter.minBtcAmount != null) count++;
     if (_currentFilter.maxBtcAmount != null) count++;
     if (_currentFilter.sourceType != null) count++;
-
     if (_currentFilter.startDate != null || _currentFilter.endDate != null) {
       count++;
     }
-
     return count;
   }
 
-  // Build chips for active filters with ability to clear each filter independently
   Widget _buildActiveFilterChips(
       BuildContext context, TransactionFilter filter) {
     final chips = <Widget>[];
-
-    // Transaction types - one chip per type
     if (filter.type != null && filter.type!.isNotEmpty) {
       for (final t in filter.type!) {
         chips.add(RemovableChip(
@@ -285,8 +273,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ));
       }
     }
-
-    // Fiat amount min/max
     if (filter.minFiatAmount != null) {
       chips.add(RemovableChip(
         label: 'Fiat ≥ ${filter.minFiatAmount!.toStringAsFixed(0)}',
@@ -305,8 +291,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         },
       ));
     }
-
-    // BTC amount min/max
     if (filter.minBtcAmount != null) {
       chips.add(RemovableChip(
         label: 'BTC ≥ ${FormattingService.bitcoinAmount(filter.minBtcAmount!)}',
@@ -325,8 +309,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         },
       ));
     }
-
-    // Date range (single chip clears both start and end)
     if (filter.startDate != null || filter.endDate != null) {
       final df = DateFormat.Md().add_y();
       final start =
@@ -348,8 +330,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         },
       ));
     }
-
-    // Source type
     if (filter.sourceType != null) {
       final label = 'Source: ${filter.sourceType!.name}';
       chips.add(RemovableChip(
@@ -360,9 +340,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
         },
       ));
     }
-
     if (chips.isEmpty) return const SizedBox.shrink();
-
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -375,7 +353,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_transactions.isEmpty) {
       return '-';
     }
-
     for (var transaction in _transactions) {
       if (transaction.type.isReceiveOrBuy) {
         balance += transaction.fiatAmount.amount;
@@ -383,7 +360,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
         balance -= transaction.fiatAmount.amount;
       }
     }
-
     final currency = _transactions.first.fiatAmount.fiatCurrency;
     return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
   }

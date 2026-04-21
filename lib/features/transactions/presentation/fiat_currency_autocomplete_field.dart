@@ -17,7 +17,6 @@ class FiatCurrencyAutocompleteField extends StatefulWidget {
 class _FiatCurrencyAutocompleteFieldState
     extends State<FiatCurrencyAutocompleteField> {
   List<FiatCurrency> _filteredCurrencies = FiatCurrency.values.skip(1).toList();
-
   final TextEditingController _currencySearchController =
       TextEditingController();
 
@@ -70,8 +69,7 @@ class _FiatCurrencyAutocompleteFieldState
             elevation: 4,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: (options.length > 3 ? 3 : options.length) *
-                    50.0, // Adjust height dynamically
+                maxHeight: (options.length > 3 ? 3 : options.length) * 50.0,
               ),
               child: ListView.builder(
                 shrinkWrap: true,
@@ -95,8 +93,7 @@ class _FiatCurrencyAutocompleteFieldState
     setState(() {
       widget.selectedFiatCurrency = currency;
     });
-
-    FocusScope.of(context).unfocus(); // Unfocus the field
+    FocusScope.of(context).unfocus();
   }
 
   FutureOr<Iterable<FiatCurrency>> _searchCurrency(TextEditingValue value) =>

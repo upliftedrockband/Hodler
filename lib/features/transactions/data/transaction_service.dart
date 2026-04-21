@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
+
 import '../../dashboard/domain/portfolio/portfolio_transactions_dto.dart';
 
 class TransactionService {
@@ -12,16 +14,13 @@ class TransactionService {
   Future<Either<PortfolioTransactionsDto, String>>
       getPortfolioTransactions() async {
     const errorMessage = 'Failed to load portfolio transactions';
-
     try {
       final response = await _dio.get(
         '/api/Portfolio/transactions',
       );
-
       if (response.statusCode == 200) {
         return Left(PortfolioTransactionsDto.fromJson(response.data));
       }
-
       return Right(errorMessage);
     } on Exception {
       return Right(errorMessage);
@@ -36,7 +35,6 @@ class TransactionService {
         '/api/Portfolio/transactions',
         data: request.toJson(),
       );
-
       return Left(response.statusCode == 200);
     } catch (ex) {
       var msg = (ex as DioException).response?.data['title'] ??
@@ -54,7 +52,6 @@ class TransactionService {
         '/api/Portfolio/transactions/$transactionId',
         data: request.toJson(),
       );
-
       return Left(response.statusCode == 200);
     } catch (ex) {
       return Right("Something went wrong while updating the transaction");
@@ -66,7 +63,6 @@ class TransactionService {
       final response = await _dio.delete(
         '/api/Portfolio/transactions/$transactionId',
       );
-
       return Left(response.statusCode == 204);
     } catch (ex) {
       return Right(ex.toString());

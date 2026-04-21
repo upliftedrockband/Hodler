@@ -2,25 +2,19 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract class TokenStorageService {
   Future<String?> getAccessToken();
-
   Future<String?> getRefreshToken();
-
   Future<void> saveTokens({
     required String accessToken,
     String? refreshToken,
   });
-
   Future<void> clearTokens();
 }
 
 class TokenStorageServiceImpl implements TokenStorageService {
   static const String _accessTokenKey = 'access_token';
   static const String _refreshTokenKey = 'refresh_token';
-
   final FlutterSecureStorage _secureStorage;
-
   TokenStorageServiceImpl() : _secureStorage = const FlutterSecureStorage();
-
   @override
   Future<String?> getAccessToken() async {
     try {

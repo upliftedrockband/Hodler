@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/dashboard/presentation/exchange/connected_exchanges.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_overview.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_value.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/connected_wallets.dart';
-import 'package:hodler/features/dashboard/presentation/exchange/connected_exchanges.dart';
+
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/page_wrapper.dart';
+import '../application/exchange/exchange_bloc.dart';
+import '../application/exchange/exchange_event.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
 import '../application/portfolio/portfolio_state.dart';
-import '../application/exchange/exchange_bloc.dart';
-import '../application/exchange/exchange_event.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -25,7 +26,6 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   PortfolioSummaryDto? _portfolioSummary;
   PortfolioChartLoaded? _portfolioChartData;
-
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String? selectedTimeInterval;
@@ -37,7 +37,6 @@ class _DashboardPageState extends State<DashboardPage> {
       ..add(const LoadPortfolioChart())
       ..add(const LoadPortfolioSummary())
       ..add(const LoadConnectedWallets());
-
     context.read<ExchangeBloc>().add(const LoadExchanges());
   }
 
@@ -68,16 +67,13 @@ class _DashboardPageState extends State<DashboardPage> {
     PortfolioState state,
   ) {
     final sections = [
-      // todo refactor analog to connected wallets
       _portfolioChartData != null
           ? PortfolioValue(chartData: _portfolioChartData!)
           : const PortfolioValuePlaceholder(),
-      // todo refactor analog to connected wallets
       PortfolioOverview(summaryData: _portfolioSummary),
       const ConnectedWallets(),
       const ConnectedExchanges(),
     ];
-
     return PageWrapper(
       child: GestureDetector(
         onTap: () {

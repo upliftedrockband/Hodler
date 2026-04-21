@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
-import 'package:intl/intl.dart';
 import 'package:hodler/features/transactions/presentation/widgets/detail_row.dart';
 import 'package:hodler/features/transactions/presentation/widgets/surface_card.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 class TransactionDetailsPage extends StatelessWidget {
   final TransactionInfoDto transaction;
@@ -20,7 +20,6 @@ class TransactionDetailsPage extends StatelessWidget {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transactionDetails),
@@ -35,7 +34,6 @@ class TransactionDetailsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Transaction type icon and label
               Center(
                 child: Column(
                   children: [
@@ -55,8 +53,6 @@ class TransactionDetailsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 32),
-
-              // Transaction details card
               SurfaceCard(
                 padding: const EdgeInsets.all(16),
                 borderRadius: 12,

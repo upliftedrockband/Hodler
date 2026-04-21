@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/presentation/metric_card.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/section_header.dart';
-import 'package:intl/intl.dart';
 
 class PortfolioOverview extends StatefulWidget {
   final PortfolioSummaryDto? summaryData;
@@ -46,18 +47,15 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     if (summary == null) {
       return const PortfolioOverviewPlaceholder();
     }
-
     var theme = Theme.of(context);
     var isRoiPercentageNegative = summary.fiatReturnOnInvestmentPercentage < 0;
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)
         .format(summary.totalBitcoin);
-
     var totalPL = summary.fiatReturnOnInvestment.toString();
     var taxFreeFiat = summary.taxFreeFiatReturnOnInvestment.toString();
     var netInvestment = summary.fiatNetInvested.toString();
     var currentBtcPrice = summary.currentBitcoinPrice.toString();
     var avgBtcPrice = summary.averageBitcoinPrice.toString();
-
     return Container(
       decoration: const BoxDecoration(
         color: Colors.transparent,

@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 abstract class ServerEvent extends Equatable {
   const ServerEvent();
-
   @override
   List<Object?> get props => [];
 }
@@ -14,7 +13,6 @@ class LoadServerUri extends ServerEvent {
 class SaveServerUri extends ServerEvent {
   final String uri;
   const SaveServerUri(this.uri);
-
   @override
   List<Object?> get props => [uri];
 }

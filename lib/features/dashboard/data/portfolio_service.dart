@@ -1,10 +1,11 @@
 import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+
+import '../domain/portfolio/bitcoin_wallet_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
 import '../domain/portfolio/portfolio_value_chart_dto.dart';
-import '../domain/portfolio/bitcoin_wallet_dto.dart';
 
 class PortfolioService {
   final Dio _dio;
@@ -13,19 +14,15 @@ class PortfolioService {
 
   Future<Either<PortfolioSummaryDto, String>> getPortfolioSummary() async {
     const errorMessage = 'Failed to load portfolio summary';
-
     try {
       final response = await _dio.get(
         '/api/Portfolio/summary',
       );
-
       if (response.statusCode == 200) {
         return Left(PortfolioSummaryDto.fromJson(response.data));
       }
-
       return Right(errorMessage);
-    } on Exception catch (e) {
-      debugPrint('Error loading portfolio summary: $e');
+    } on Exception {
       return Right(errorMessage);
     }
   }
@@ -33,19 +30,15 @@ class PortfolioService {
   Future<Either<PortfolioValueChartDto, String>>
       getPortfolioValueChart() async {
     const errorMessage = 'Failed to load portfolio chart';
-
     try {
       final response = await _dio.get(
         '/api/Portfolio/valueChart',
       );
-
       if (response.statusCode == 200) {
         return Left(PortfolioValueChartDto.fromJson(response.data));
       }
-
       return Right(errorMessage);
-    } on Exception catch (e) {
-      debugPrint('Error loading portfolio chart: $e');
+    } on Exception {
       return Right(errorMessage);
     }
   }
@@ -66,8 +59,7 @@ class PortfolioService {
         return Left(wallets);
       }
       return Right(errorMessage);
-    } on Exception catch (e) {
-      debugPrint('Error loading connected wallets: $e');
+    } on Exception {
       return Right(errorMessage);
     }
   }
@@ -82,8 +74,7 @@ class PortfolioService {
         return const Left(true);
       }
       return Right(errorMessage);
-    } on Exception catch (e) {
-      debugPrint('Error disconnecting wallet: $e');
+    } on Exception {
       return Right(errorMessage);
     }
   }
@@ -105,13 +96,11 @@ class PortfolioService {
           'color': color,
         },
       );
-
       if (response.statusCode == 200) {
         return const Left(true);
       }
       return Right(errorMessage);
-    } on Exception catch (e) {
-      debugPrint('Error connecting wallet: $e');
+    } on Exception {
       return Right(errorMessage);
     }
   }

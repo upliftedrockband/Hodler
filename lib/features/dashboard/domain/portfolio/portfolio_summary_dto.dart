@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../../../../core/models/fiat_amount_dto.dart';
 import '../../../../core/models/fiat_currency.dart';
 
@@ -51,7 +52,6 @@ class PortfolioSummaryDto extends Equatable {
         FiatAmountDto(amount: 84848.5235, fiatCurrency: FiatCurrency.euro);
     final taxFreeFiatReturnOnInvestment =
         FiatAmountDto(amount: 144245.523, fiatCurrency: FiatCurrency.euro);
-
     return PortfolioSummaryDto(
       fiatNetInvested: fiatNetInvested,
       totalBitcoin: 0.3892323462,

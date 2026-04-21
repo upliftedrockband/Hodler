@@ -3,11 +3,9 @@ import 'package:hodler/l10n/app_localizations.dart';
 
 class HelpCenterPage extends StatelessWidget {
   const HelpCenterPage({super.key});
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.helpCenter),

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../../../transactions/domain/transaction_info_dto.dart';
 
 class PortfolioTransactionsDto extends Equatable {
@@ -18,7 +19,6 @@ class PortfolioTransactionsDto extends Equatable {
     List<TransactionInfoDto> transactionList = transactionsFromJson
         .map((transaction) => TransactionInfoDto.fromJson(transaction))
         .toList();
-
     return PortfolioTransactionsDto(
       id: json['id'],
       transactions: transactionList,

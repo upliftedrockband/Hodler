@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 import 'avatar_picker.dart';
 
@@ -59,15 +59,11 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
             const SizedBox(height: 16),
             Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
             const SizedBox(height: 16),
-
-            // Address input
             BitcoinAddressInputField(
               controller: _addressController,
               onChanged: (value) => _updateWalletName(),
             ),
             const SizedBox(height: 16),
-
-            // Name input
             TextField(
               controller: _nameController,
               decoration: InputDecoration(
@@ -77,7 +73,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                 suffixText: '${_nameController.text.length}/24',
               ),
               maxLength: 24,
-              onChanged: (_) => setState(() {}), // Update char count
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 16),
             HodlerActionButton(
@@ -105,7 +101,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
         onColorSelected: (color) => _avatarColor = color,
       ),
     );
-
     if (result != null) {
       setState(() {
         _avatarEmoji = result['emoji'] ?? _avatarEmoji;
@@ -122,7 +117,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       _nameController.selection = TextSelection.fromPosition(
         TextPosition(offset: shortened.length),
       );
-      setState(() {}); // Update char count
+      setState(() {});
     }
   }
 
@@ -130,7 +125,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     final l10n = AppLocalizations.of(context)!;
     final address = _addressController.text.trim();
     final name = _nameController.text.trim();
-
     if (address.isEmpty || name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -139,13 +133,10 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       );
       return;
     }
-
     final avatarColor = FormattingService.colorToHex(_avatarColor);
-
     context
         .read<PortfolioBloc>()
         .add(ConnectWallet(address, name, _avatarEmoji, avatarColor));
-
     Navigator.pop(context);
   }
 }

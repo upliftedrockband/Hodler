@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/l10n/app_localizations.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../../core/constants/ui_constants.dart';
 import '../../application/exchange/exchange_bloc.dart';
 import '../../application/exchange/exchange_event.dart';
@@ -24,7 +25,6 @@ class ExchangeCardView extends StatelessWidget {
     final lastSynced = exchange.lastSynced != null
         ? '${l10n.lastSynced}: ${FormattingService.formatDateTime(exchange.lastSynced!, locale)}'
         : l10n.notSyncedYet;
-
     return Dismissible(
       key: Key(exchange.id),
       direction: DismissDirection.endToStart,
@@ -39,9 +39,7 @@ class ExchangeCardView extends StatelessWidget {
       confirmDismiss: (_) async {
         return await _showDisconnectDialog(context);
       },
-      onDismissed: (_) {
-        // This won't be called since we handle it in the dialog
-      },
+      onDismissed: (_) {},
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
@@ -55,7 +53,6 @@ class ExchangeCardView extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              // Exchange logo
               if (exchangeInfo != null)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -85,7 +82,6 @@ class ExchangeCardView extends StatelessWidget {
                   child: const Icon(Icons.account_balance),
                 ),
               const SizedBox(width: 16),
-              // Exchange info
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,7 +113,6 @@ class ExchangeCardView extends StatelessWidget {
                   ],
                 ),
               ),
-              // Sync button
               IconButton(
                 onPressed: () {
                   context
@@ -143,7 +138,6 @@ class ExchangeCardView extends StatelessWidget {
   Future<bool?> _showDisconnectDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     bool removeTransactions = false;
-
     return await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(

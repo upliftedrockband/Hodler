@@ -3,85 +3,62 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 class AppThemes {
   static const _primary = Color(0xFF19DB8A);
-
-  // Dark Mode Theme
   static final ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     primaryColor: _primary,
-    // Primary
     colorScheme: const ColorScheme.dark(
       primary: _primary,
-      // Primary
       secondary: Color(0xff159283),
-      // Secondary
       tertiary: Color(0x1A4CAF50),
-      // Tertiary
       surface: Color(0xFF132121),
-      // Primary Background
       surfaceTint: Color(0xFF101818),
-      // Secondary Background
       onPrimary: Colors.white,
-      // Primary Text
       onSecondary: Color(0xFF95a1ac),
-      // Secondary Text
       onSurface: Colors.white,
-      // Secondary Text
-      error: Color(0xFFc4454d), // Error
+      error: Color(0xFFc4454d),
     ),
-    // Register design tokens as ThemeExtensions
     extensions: const <ThemeExtension<dynamic>>[
       AppSpacing.defaults(),
       AppRadii.defaults(),
       AppSizes.defaults(),
     ],
-    // Provide Insets derived from spacing
-    // Note: we append here using copyWith via ThemeData later if needed; for now,
-    // we can construct AppInsets from defaults (values identical across light/dark).
-    // There's no direct way to add non-const factory here, so we'll merge below.
-    // A small workaround is to use ThemeData.copyWith with extensions combined.
     scaffoldBackgroundColor: const Color(0xFF101818),
-    // Secondary Background
     appBarTheme: const AppBarTheme(
-      color: Color(0xFF132121), // Primary Background
+      color: Color(0xFF132121),
       elevation: 0,
-      iconTheme: IconThemeData(color: Colors.white), // Primary Text
+      iconTheme: IconThemeData(color: Colors.white),
       titleTextStyle: TextStyle(
-        color: Colors.white, // Primary Text
+        color: Colors.white,
         fontSize: 20,
         fontWeight: FontWeight.bold,
       ),
     ),
     textTheme: const TextTheme(
       bodyLarge: TextStyle(color: Colors.white),
-      // Primary Text
       bodyMedium: TextStyle(color: Color(0xFF95a1ac)),
-      // Secondary Text
       titleLarge: TextStyle(color: Colors.white),
-      // Primary Text
       titleMedium: TextStyle(color: Colors.white),
-      // Primary Text
-      titleSmall: TextStyle(color: Color(0xFF95a1ac)), // Secondary Text
+      titleSmall: TextStyle(color: Color(0xFF95a1ac)),
     ),
     iconTheme: const IconThemeData(
-      color: Colors.white, // Primary Text
+      color: Colors.white,
     ),
     cardTheme: CardThemeData(
-      color: const Color(0xFF132121), // Primary Background
+      color: const Color(0xFF132121),
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
       ),
     ),
     buttonTheme: const ButtonThemeData(
-      buttonColor: Color(0xFF06d5cd), // Primary
+      buttonColor: Color(0xFF06d5cd),
       textTheme: ButtonTextTheme.primary,
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Color(0xFF06d5cd), // Primary
+      backgroundColor: Color(0xFF06d5cd),
     ),
-    dividerColor: const Color(0xFF293d3e), // Alternate
+    dividerColor: const Color(0xFF293d3e),
   ).copyWith(
-    // Merge AppInsets derived from the spacing extension
     extensions: <ThemeExtension<dynamic>>[
       const AppSpacing.defaults(),
       const AppRadii.defaults(),
@@ -89,84 +66,65 @@ class AppThemes {
       AppInsets.fromSpacing(const AppSpacing.defaults()),
     ],
   );
-
-  // Light Mode Theme
   static final ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     primaryColor: _primary,
-    // Primary
     colorScheme: const ColorScheme.light(
       primary: _primary,
-      // Primary
       secondary: Color(0xFF18aa99),
-      // Secondary
       tertiary: Color(0xb725a2ea),
-      // Tertiary
       surface: Color(0xFFf5fbfb),
-      // Secondary Background
       onPrimary: Color(0xFF101518),
-      // Primary Text
       onSecondary: Color(0xFF4d5155),
-      // Secondary Text
       onSurface: Color(0xFF101518),
-      // Secondary Text
-      error: Color(0xFFc4454d), // Error
+      error: Color(0xFFc4454d),
     ),
-    // Register design tokens as ThemeExtensions
     extensions: const <ThemeExtension<dynamic>>[
       AppSpacing.defaults(),
       AppRadii.defaults(),
       AppSizes.defaults(),
     ],
     scaffoldBackgroundColor: Colors.white,
-    // Secondary Background
     appBarTheme: const AppBarTheme(
-      color: Color(0xFFf5fbfb), // Primary Background
+      color: Color(0xFFf5fbfb),
       elevation: 0,
-      iconTheme: IconThemeData(color: Color(0xFF101518)), // Primary Text
+      iconTheme: IconThemeData(color: Color(0xFF101518)),
       titleTextStyle: TextStyle(
-        color: Color(0xFF101518), // Primary Text
+        color: Color(0xFF101518),
         fontSize: 20,
         fontWeight: FontWeight.bold,
       ),
     ),
     textTheme: const TextTheme(
       bodyLarge: TextStyle(color: Color(0xFF101518)),
-      // Primary Text
       bodyMedium: TextStyle(color: Color(0xFF4d5155)),
-      // Secondary Text
       titleLarge: TextStyle(color: Color(0xFF101518)),
-      // Primary Text
       titleMedium: TextStyle(color: Color(0xFF101518)),
-      // Primary Text
-      titleSmall: TextStyle(color: Color(0xFF4d5155)), // Secondary Text
+      titleSmall: TextStyle(color: Color(0xFF4d5155)),
     ),
-    iconTheme: const IconThemeData(color: Color(0xFF101518) // Primary Text
-        ),
+    iconTheme: const IconThemeData(color: Color(0xFF101518)),
     cardTheme: CardThemeData(
-      color: const Color(0xFFf5fbfb), // Primary Background
+      color: const Color(0xFFf5fbfb),
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
       ),
     ),
     buttonTheme: const ButtonThemeData(
-      buttonColor: Color(0xFF06d5cd), // Primary
+      buttonColor: Color(0xFF06d5cd),
       textTheme: ButtonTextTheme.primary,
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Color(0xFF06d5cd), // Primary
+      backgroundColor: Color(0xFF06d5cd),
     ),
     dividerColor: const Color(0xFFdfedec),
-    // Alternate
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      selectedItemColor: _primary, // Green color for selected tab
-      unselectedItemColor: Color(0xFF57636C), // Gray color for unselected tabs
+      selectedItemColor: _primary,
+      unselectedItemColor: Color(0xFF57636C),
       showSelectedLabels: true,
       showUnselectedLabels: true,
     ),
   ).copyWith(
-    // Merge AppInsets derived from the spacing extension
     extensions: <ThemeExtension<dynamic>>[
       const AppSpacing.defaults(),
       const AppRadii.defaults(),

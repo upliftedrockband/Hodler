@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 
-/// A list item widget for settings with a switch toggle
 class SettingsSwitchItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final bool value;
   final ValueChanged<bool> onChanged;
-
   const SettingsSwitchItem({
     super.key,
     required this.icon,
@@ -16,7 +14,6 @@ class SettingsSwitchItem extends StatelessWidget {
     required this.value,
     required this.onChanged,
   });
-
   @override
   Widget build(BuildContext context) {
     return Padding(

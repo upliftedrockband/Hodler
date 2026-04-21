@@ -5,10 +5,11 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/field_label.dart';
 import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
+
 import '../../../l10n/app_localizations.dart';
+import '../domain/time_period.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
-import '../domain/time_period.dart';
 
 class FilterBottomSheet extends StatefulWidget {
   final TransactionFilter currentFilter;
@@ -29,7 +30,6 @@ class FilterBottomSheet extends StatefulWidget {
 class _FilterBottomSheetState extends State<FilterBottomSheet> {
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
-
   Set<TransactionType>? _selectedTransactionType;
   double _minFiatAmount = 0;
   double _maxFiatAmount = _maxFiatAmountLimit;
@@ -85,7 +85,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Handle bar
                     Container(
                       width: 40,
                       height: 4,
@@ -134,7 +133,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       color: theme.colorScheme.onPrimary,
       letterSpacing: 0.0,
     );
-
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(
@@ -374,7 +372,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     bool isSecondary = false,
   }) {
     var theme = Theme.of(context);
-
     return ResponsiveMaxWidth(
       child: ElevatedButton(
         onPressed: onPressed,
@@ -429,7 +426,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
       endDate: _selectedDateRange?.end,
       sourceType: _selectedSourceType,
     );
-
     widget.onFilterApplied(filter);
   }
 }

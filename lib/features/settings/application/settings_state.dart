@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+
 import '../../../core/models/fiat_currency.dart';
 import '../../auth/domain/user.dart';
 

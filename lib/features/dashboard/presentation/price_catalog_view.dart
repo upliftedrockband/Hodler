@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_event.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_state.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../application/portfolio/price_catalog_bloc.dart';
 
 class PriceCatalogScreen extends StatelessWidget {

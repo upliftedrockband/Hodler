@@ -5,7 +5,6 @@ enum SortOption {
   marketPrice('Market Price');
 
   final String label;
-
   const SortOption(this.label);
 }
 

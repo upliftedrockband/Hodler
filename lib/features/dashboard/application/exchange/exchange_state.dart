@@ -12,13 +12,11 @@ class ExchangesLoading extends ExchangeState {}
 
 class ExchangesLoaded extends ExchangeState {
   final List<ExchangeDto> exchanges;
-
   const ExchangesLoaded(this.exchanges);
 }
 
 class ExchangeError extends ExchangeState {
   final String message;
-
   const ExchangeError(this.message);
 }
 

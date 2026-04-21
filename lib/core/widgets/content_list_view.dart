@@ -3,9 +3,7 @@ import 'package:hodler/core/extensions/widget_extensions.dart';
 
 class ContentListView extends StatelessWidget {
   final List<Widget> items;
-
   const ContentListView({super.key, required this.items});
-
   @override
   Widget build(BuildContext context) {
     return ListView(

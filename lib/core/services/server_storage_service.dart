@@ -2,7 +2,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract class ServerStorageService {
   Future<String?> getServerUri();
+
   Future<void> setServerUri(String uri);
+
   Future<void> clearServerUri();
 }
 
@@ -10,8 +12,7 @@ class ServerStorageServiceImpl implements ServerStorageService {
   static const String _serverUriKey = 'server_uri';
   final FlutterSecureStorage _secureStorage;
 
-  ServerStorageServiceImpl()
-      : _secureStorage = const FlutterSecureStorage();
+  ServerStorageServiceImpl() : _secureStorage = const FlutterSecureStorage();
 
   @override
   Future<String?> getServerUri() async {

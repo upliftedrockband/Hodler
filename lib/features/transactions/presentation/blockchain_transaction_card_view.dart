@@ -36,7 +36,6 @@ class BlockchainTransactionCardView extends StatelessWidget {
             .format(marketPrice.amount);
     final idOrHash = transaction.transactionHash;
     final idShort = FormattingService.shorten(idOrHash);
-
     return InkWell(
       onTap: onTap,
       child: Container(

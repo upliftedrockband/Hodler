@@ -15,10 +15,8 @@ class ExchangeData {
       requiresSecret: true,
     ),
   };
-
   static ExchangeInfo? getExchangeById(CryptoExchangeId id) =>
       exchanges[id.index];
-
   static List<ExchangeInfo> getAllExchanges() => exchanges.values.toList();
 }
 
@@ -27,7 +25,6 @@ class ExchangeInfo {
   final String name;
   final String logoPath;
   final bool requiresSecret;
-
   const ExchangeInfo({
     required this.id,
     required this.name,

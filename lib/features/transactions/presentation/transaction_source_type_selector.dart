@@ -24,7 +24,6 @@ class TransactionSourceTypeSelector extends StatelessWidget {
       fontWeight: FontWeight.w600,
       letterSpacing: 0.0,
     );
-
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(

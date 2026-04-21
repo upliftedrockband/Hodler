@@ -5,7 +5,6 @@ class MetricCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
-
   const MetricCard({
     super.key,
     required this.title,
@@ -13,11 +12,9 @@ class MetricCard extends StatelessWidget {
     required this.icon,
     required this.color,
   });
-
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,

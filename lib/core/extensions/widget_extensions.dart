@@ -1,4 +1,3 @@
-// Extension for dividing widgets
 import 'package:flutter/cupertino.dart';
 
 extension Divide on List<Widget> {

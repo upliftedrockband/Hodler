@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
@@ -8,6 +7,7 @@ import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/features/transactions/presentation/transaction_details_page.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class TransactionView extends StatelessWidget {
@@ -21,7 +21,6 @@ class TransactionView extends StatelessWidget {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
-
     return Dismissible(
       key: Key(transaction.timestamp.toIso8601String() +
           transaction.btcAmount.toString()),
@@ -48,7 +47,6 @@ class TransactionView extends StatelessWidget {
             builder: (BuildContext context) =>
                 _buildDeleteTransactionConfirmationDialog(context),
           );
-
           if (confirmDelete == true) {
             context.read<TransactionBloc>().add(DeleteTransaction(transaction));
             return true;
@@ -63,7 +61,6 @@ class TransactionView extends StatelessWidget {
           );
           return false;
         }
-
         return false;
       },
       child: GestureDetector(

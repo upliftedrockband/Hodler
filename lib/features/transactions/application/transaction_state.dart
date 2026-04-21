@@ -12,7 +12,6 @@ class TransactionsLoaded extends TransactionState {
   final TransactionFilter filter;
   final SortOption sortOption;
   final SortOrder sortOrder;
-
   TransactionsLoaded(
     this.portfolioId,
     this.transactions,
@@ -29,7 +28,6 @@ class TransactionsFiltered extends TransactionState {
   final TransactionFilter filter;
   final SortOption sortOption;
   final SortOrder sortOrder;
-
   TransactionsFiltered(
     this.portfolioId,
     this.transactions,
@@ -48,6 +46,5 @@ class TransactionDeleted extends TransactionState {}
 
 class TransactionError extends TransactionState {
   final String message;
-
   TransactionError(this.message);
 }

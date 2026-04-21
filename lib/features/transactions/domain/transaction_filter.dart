@@ -10,7 +10,6 @@ class TransactionFilter {
   final DateTime? startDate;
   final DateTime? endDate;
   final TransactionSourceType? sourceType;
-
   const TransactionFilter({
     this.type,
     this.minFiatAmount,
@@ -21,7 +20,6 @@ class TransactionFilter {
     this.endDate,
     this.sourceType,
   });
-
   TransactionFilter copyWith({
     Set<TransactionType>? type,
     double? minFiatAmount,
@@ -65,6 +63,5 @@ class TransactionFilter {
       startDate == null &&
       endDate == null &&
       sourceType == null;
-
   static const empty = TransactionFilter();
 }

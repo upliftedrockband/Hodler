@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../../../../core/models/fiat_amount_dto.dart';
 
 class BitcoinPricePerCurrencyCatalogDto extends Equatable {

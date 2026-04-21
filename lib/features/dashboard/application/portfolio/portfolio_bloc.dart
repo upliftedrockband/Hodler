@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
+
 import 'portfolio_event.dart';
 
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
@@ -21,9 +22,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     Emitter<PortfolioState> emit,
   ) async {
     emit(PortfolioSummaryLoading());
-
     final summary = await _portfolioService.getPortfolioSummary();
-
     summary.fold(
       (result) => emit(PortfolioSummaryLoaded(portfolioSummary: result)),
       (error) => emit(PortfolioError(message: error)),
@@ -35,9 +34,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     Emitter<PortfolioState> emit,
   ) async {
     emit(PortfolioChartLoading());
-
     final portfolioInfo = await _portfolioService.getPortfolioValueChart();
-
     portfolioInfo.fold(
       (result) => emit(
         PortfolioChartLoaded(
@@ -86,7 +83,6 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       emoji: event.emoji,
       color: event.color,
     );
-
     result.fold(
       (_) => add(const LoadConnectedWallets()),
       (error) => emit(WalletsError(error)),

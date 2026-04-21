@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
 
 import 'exchange_event.dart';
 import 'exchange_state.dart';
@@ -29,11 +29,9 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
       final response = await _dio.get(
         '/api/Portfolio/connectedExchanges',
       );
-
       final exchanges = (response.data as List)
           .map((json) => ExchangeDto.fromJson(json))
           .toList();
-
       emit(ExchangesLoaded(exchanges));
     } catch (e) {
       emit(ExchangeError("Failed to retrieve connected exchanges"));
@@ -47,8 +45,6 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     emit(ExchangeConnecting());
     try {
       final exchangeInfo = ExchangeData.getExchangeById(event.cryptoExchangeId);
-
-      // First, save API key using UserSettings endpoint
       await _dio.post(
         '/api/UserSettings/apiKey',
         data: {
@@ -57,12 +53,9 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
           'secret': event.secret,
         },
       );
-
-      // Then sync transactions
       await _dio.post(
         '/api/Portfolio/sync/${event.cryptoExchangeId.index}',
       );
-
       emit(ExchangeConnected());
       reloadPortfolio();
     } catch (e) {
@@ -76,11 +69,8 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   ) async {
     emit(ExchangesLoading());
     try {
-      // todo: implement api to remove saved api keys and exchange
-      await _dio.delete(
-          '/api/Portfolio/exchange/${event.exchangeId.index}',
+      await _dio.delete('/api/Portfolio/exchange/${event.exchangeId.index}',
           queryParameters: {'removeTransactions': event.removeTransactions});
-
       add(const LoadExchanges());
     } catch (e) {
       emit(ExchangeError('Failed to disconnect exchange: ${e.toString()}'));
@@ -97,7 +87,6 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
       await _dio.post(
         '/api/Portfolio/sync/${event.exchangeId.index}',
       );
-
       reloadPortfolio();
     } catch (e) {
       if (currentState is ExchangesLoaded) {

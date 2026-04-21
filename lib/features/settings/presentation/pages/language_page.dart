@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/core/services/notification_service.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/application/locale_bloc.dart';
 import 'package:hodler/core/application/locale_event.dart';
 import 'package:hodler/core/application/locale_state.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/supported_locale.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
-import 'package:hodler/l10n/app_localizations.dart';
-import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
@@ -40,7 +41,6 @@ class _LanguagePageState extends State<LanguagePage> {
   @override
   void initState() {
     super.initState();
-    // Load current locale after the first frame to avoid context issues
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final localeBloc = context.read<LocaleBloc>();
       if (localeBloc.state is LocaleLoaded) {
@@ -62,7 +62,6 @@ class _LanguagePageState extends State<LanguagePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = NotificationService();
-
     return BlocProvider(
       create: (context) => SettingsBloc(),
       child: Scaffold(
@@ -72,11 +71,9 @@ class _LanguagePageState extends State<LanguagePage> {
         body: BlocListener<SettingsBloc, SettingsState>(
           listener: (context, state) {
             if (state is LanguageChanged) {
-              // Update locale bloc
               context.read<LocaleBloc>().add(
                     ChangeLocale(languageCode: state.languageCode),
                   );
-
               notificationService.success(context, l10n.languageUpdated);
               Navigator.pop(context);
             } else if (state is SettingsError) {
@@ -161,7 +158,6 @@ class _LanguagePageState extends State<LanguagePage> {
                         itemBuilder: (context, index) {
                           final language = _filteredLanguages[index];
                           final isSelected = _selectedLanguage == language.code;
-
                           return InkWell(
                             onTap: () {
                               setState(() {

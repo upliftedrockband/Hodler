@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/widgets/input_decoration.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/server_selection/application/server_bloc.dart';
+import 'package:hodler/features/server_selection/application/server_event.dart';
+import 'package:hodler/features/server_selection/application/server_state.dart';
 import 'package:hodler/l10n/app_localizations.dart';
-import '../../../core/constants/ui_constants.dart';
-import '../../../core/widgets/input_decoration.dart';
-import '../application/server_event.dart';
-import '../application/server_bloc.dart';
-import '../application/server_state.dart';
 
 class ServerSelectionPage extends StatelessWidget {
   final bool allowBack;
@@ -18,7 +18,6 @@ class ServerSelectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return BlocListener<ServerBloc, ServerState>(
       listener: (context, state) {
         if (state is ServerError) {
@@ -58,7 +57,6 @@ class ServerSelectionPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(50),
       ),
     );
-
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -140,7 +138,6 @@ class _ServerFormState extends State<_ServerForm> {
   @override
   void initState() {
     super.initState();
-    // Pre-fill with the currently configured server URI if available.
     final currentState = context.read<ServerBloc>().state;
     final current = currentState is ServerConfigured ? currentState.uri : '';
     _controller = TextEditingController(text: current);
@@ -155,7 +152,6 @@ class _ServerFormState extends State<_ServerForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -205,7 +201,8 @@ class _ServerFormState extends State<_ServerForm> {
                   ),
                 ),
                 onPressed: isLoading ? null : () => _save(context),
-                child: isLoading ? const LoadingIndicator() : Text(l10n.connect),
+                child:
+                    isLoading ? const LoadingIndicator() : Text(l10n.connect),
               ),
             );
           },

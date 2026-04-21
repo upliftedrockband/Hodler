@@ -5,14 +5,12 @@ class SurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final double? borderRadius;
-
   const SurfaceCard({
     super.key,
     required this.child,
     this.padding,
     this.borderRadius,
   });
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);

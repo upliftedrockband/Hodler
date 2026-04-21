@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
-import '../../domain/portfolio/portfolio_summary_dto.dart';
+
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
+import '../../domain/portfolio/portfolio_summary_dto.dart';
 
 abstract class PortfolioState extends Equatable {
   const PortfolioState();

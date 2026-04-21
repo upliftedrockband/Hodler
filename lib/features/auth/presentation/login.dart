@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/input_decoration.dart';
@@ -22,7 +24,6 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
@@ -52,23 +53,21 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  // Background Widget
   Widget _buildBackground(BuildContext context, Size size) {
     var backgroundCircle = Container(
       width: 100,
       height: 100,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: Colors.white.withAlpha(5),
         borderRadius: BorderRadius.circular(50),
       ),
     );
-
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
             Theme.of(context).colorScheme.secondary,
-            Theme.of(context).colorScheme.secondary.withOpacity(0.85),
+            Theme.of(context).colorScheme.secondary.withAlpha(85),
           ],
         ),
       ),
@@ -86,7 +85,7 @@ class LoginPage extends StatelessWidget {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withAlpha(10),
                 borderRadius: BorderRadius.circular(50),
               ),
             ),
@@ -97,7 +96,6 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  // Person Icon Widget
   Widget _buildPersonIcon(Size size) {
     return SafeArea(
       child: Container(
@@ -112,7 +110,6 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  // Login Form Widget
   Widget _buildLoginForm(Size size, BuildContext context) {
     return SingleChildScrollView(
       child: Column(
@@ -127,7 +124,7 @@ class LoginPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withAlpha(20),
                   blurRadius: 10,
                   spreadRadius: 5,
                 ),
@@ -146,7 +143,6 @@ class LoginPage extends StatelessWidget {
   }
 }
 
-// Extracted Login Form Widget
 class _LoginForm extends StatefulWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
@@ -162,18 +158,33 @@ class _LoginForm extends StatefulWidget {
 
 class _LoginFormState extends State<_LoginForm> {
   final _loginFormKey = GlobalKey<FormState>();
-  late bool _isButtonDisabled;
+  bool _isFormValid = false;
 
   @override
   void initState() {
     super.initState();
-    _isButtonDisabled = _loginFormKey.currentState?.validate() ?? false;
+    widget.emailController.addListener(_onFieldChanged);
+    widget.passwordController.addListener(_onFieldChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.emailController.removeListener(_onFieldChanged);
+    widget.passwordController.removeListener(_onFieldChanged);
+    super.dispose();
+  }
+
+  void _onFieldChanged() {
+    final valid = validateEmail(widget.emailController.text) == null &&
+        validatePassword(widget.passwordController.text) == null;
+    if (valid != _isFormValid) {
+      setState(() => _isFormValid = valid);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Column(
       children: [
         Text(
@@ -183,12 +194,6 @@ class _LoginFormState extends State<_LoginForm> {
         LoginPage.separatorBox,
         Form(
           key: _loginFormKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          onChanged: () {
-            setState(() {
-              _isButtonDisabled = !_loginFormKey.currentState!.validate();
-            });
-          },
           child: Column(
             children: [
               TextFormField(
@@ -201,6 +206,7 @@ class _LoginFormState extends State<_LoginForm> {
                   prefixIcon: const Icon(Icons.alternate_email),
                 ),
                 validator: validateEmail,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               LoginPage.separatorBox,
               TextFormField(
@@ -213,6 +219,7 @@ class _LoginFormState extends State<_LoginForm> {
                   prefixIcon: const Icon(Icons.lock),
                 ),
                 validator: validatePassword,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
               ),
               LoginPage.separatorBox,
             ],
@@ -227,19 +234,16 @@ class _LoginFormState extends State<_LoginForm> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
-                onPressed: _loginFormKey.currentState?.validate() ?? false
-                    ? () => login(context)
-                    : null,
+                onPressed: _isFormValid ? () => login(context) : null,
                 child: Text(l10n.login),
               ),
+              Gaps.gap12,
               MaterialButton(
                 padding: const EdgeInsets.symmetric(horizontal: 50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
-                onPressed: _loginFormKey.currentState?.validate() ?? false
-                    ? () => register(context)
-                    : null,
+                onPressed: _isFormValid ? () => register(context) : null,
                 child: Text(l10n.createNewAccount),
               ),
             ],
@@ -280,7 +284,6 @@ class _LoginFormState extends State<_LoginForm> {
     if (_loginFormKey.currentState!.validate()) {
       final email = widget.emailController.text;
       final password = widget.passwordController.text;
-
       context.read<AuthBloc>().add(
             LoginEvent(email: email, password: password),
           );
@@ -298,8 +301,6 @@ class _LoginFormState extends State<_LoginForm> {
     if (_loginFormKey.currentState!.validate()) {
       final email = widget.emailController.text;
       final password = widget.passwordController.text;
-
-      // Dispatch RegisterEvent to AuthBloc
       context.read<AuthBloc>().add(
             RegisterEvent(email: email, password: password),
           );
@@ -313,8 +314,6 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   void _changeServer(BuildContext context) {
-    // Clear the server URI so AppWrapper navigates to ServerSelectionPage.
-    // The ServerSelectionPage will pre-fill with the previous URI for easy editing.
     context.read<ServerBloc>().add(const ClearServerUri());
   }
 }

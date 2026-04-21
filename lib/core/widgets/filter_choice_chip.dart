@@ -21,8 +21,7 @@ class _FilterChoiceChipState extends State<FilterChoiceChip> {
 
   List<String> get values => widget.values;
 
-  String? get selectedValue =>
-      widget.selectedValue ?? _internalSelectedValue;
+  String? get selectedValue => widget.selectedValue ?? _internalSelectedValue;
 
   @override
   Widget build(BuildContext context) {

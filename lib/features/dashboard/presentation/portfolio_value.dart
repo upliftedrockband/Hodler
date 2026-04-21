@@ -2,12 +2,13 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/widgets/content_wrapper.dart';
-import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_value_card.dart';
+
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
@@ -26,7 +27,6 @@ class PortfolioValue extends StatefulWidget {
 
 class _PortfolioValueState extends State<PortfolioValue> {
   final notificationService = getIt<NotificationService>();
-
   List<ChartSpotDto> _spotsData = [];
   DateTime _intervalStart = GlobalConstants.bitcoinWhitePaperPublicationDate;
   Duration? selectedTimeInterval = timeIntervals['Max'];
@@ -39,7 +39,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
   get roiPercentageOfSelectedInterval => _spotsData.isEmpty
       ? 0.0
       : portfolioValueDelta / _spotsData.first.portfolioValue.amount * 100;
-
   static Map<String, Duration> timeIntervals = {
     '1M': Duration(days: 30),
     '6M': Duration(days: 180),
@@ -52,7 +51,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -76,11 +74,9 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
   PortfolioValueCard _buildPortfolioValueCard(PortfolioChartLoaded state) {
     var percentage = roiPercentageOfSelectedInterval;
-
     if (_spotsData.isEmpty) {
       percentage = state.fiatReturnOnInvestmentPercentage;
     }
-
     return PortfolioValueCard(
       portfolioValueInFiat: state.portfolioValueInFiat,
       fiatReturnOnInvestmentPercentage: percentage,
@@ -89,15 +85,12 @@ class _PortfolioValueState extends State<PortfolioValue> {
 
   Widget _buildPortfolioValueChart(BuildContext context, PortfolioState state) {
     late Widget content;
-
     if (state is PortfolioChartLoading) {
       content = LoadingIndicator();
     }
-
     if (state is PortfolioChartLoaded) {
       content = buildChart(context, state);
     }
-
     return Column(
       children: [
         LayoutBuilder(
@@ -122,7 +115,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
           runSpacing: UiConstants.spacingSm,
           children: timeIntervals.values.map((value) {
             var theme = Theme.of(context);
-
             return ChoiceChip(
               showCheckmark: false,
               label: Text(timeIntervals.keys
@@ -134,7 +126,6 @@ class _PortfolioValueState extends State<PortfolioValue> {
                   if (state is PortfolioChartLoaded) {
                     _intervalStart =
                         DateTime.now().subtract(selectedTimeInterval!);
-
                     _spotsData = state.spots
                         .where((x) => x.date.isAfter(_intervalStart))
                         .toList();
@@ -165,26 +156,21 @@ class _PortfolioValueState extends State<PortfolioValue> {
     _intervalStart = timeNow.subtract(selectedTimeInterval!);
     _spotsData =
         state.spots.where((x) => x.date.isAfter(_intervalStart)).toList();
-
     _spotsData.sort((a, b) => a.date.compareTo(b.date));
-
     _spotsData.add(ChartSpotDto(
       date: timeNow,
       portfolioValue: state.portfolioValueInFiat,
     ));
-
     for (var element in _spotsData) {
       spots.add(FlSpot(
         element.date.millisecondsSinceEpoch.toDouble(),
         element.portfolioValue.amount,
       ));
     }
-
     var theme = Theme.of(context);
     var chartColor = portfolioValueDelta >= 0
         ? theme.colorScheme.primary
         : theme.colorScheme.error;
-
     return LineChart(
       LineChartData(
         lineBarsData: [

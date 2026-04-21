@@ -17,7 +17,7 @@ class SectionHeader extends StatelessWidget {
           size: 24,
         ),
         const SizedBox(width: 5),
-        _buildSectionTitle(context,  title),
+        _buildSectionTitle(context, title),
       ],
     );
   }
@@ -26,10 +26,9 @@ class SectionHeader extends StatelessWidget {
     return Text(
       title,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-        fontFamily: 'Inter',
-        letterSpacing: 0.0,
-      ),
+            fontFamily: 'Inter',
+            letterSpacing: 0.0,
+          ),
     );
   }
-
 }

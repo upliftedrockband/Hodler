@@ -11,9 +11,7 @@ enum TimePeriod {
 
   final String label;
   final Duration? duration;
-
   const TimePeriod(this.label, this.duration);
-
   DateTimeRange? getDateRange() {
     if (duration == null) {
       return null;

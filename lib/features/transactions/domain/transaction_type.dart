@@ -26,13 +26,10 @@ extension TransactionTypeExtension on TransactionType {
 
   bool get isReceiveOrBuy =>
       this == TransactionType.received || this == TransactionType.buy;
-
   bool get isSendOrSell =>
       this == TransactionType.sent || this == TransactionType.sell;
-
   bool get isWalletTransaction =>
       this == TransactionType.sent || this == TransactionType.received;
-
   IconData get icon {
     switch (this) {
       case TransactionType.buy:

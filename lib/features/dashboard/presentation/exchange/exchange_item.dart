@@ -4,13 +4,11 @@ import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
 class ExchangeItem extends StatelessWidget {
   final ExchangeDto exchange;
   final VoidCallback onDelete;
-
   const ExchangeItem({
     super.key,
     required this.exchange,
     required this.onDelete,
   });
-
   @override
   Widget build(BuildContext context) {
     return Dismissible(
@@ -32,8 +30,6 @@ class ExchangeItem extends StatelessWidget {
   }
 
   String _getExchangeLogo(String name) {
-    // Hardcoded logo paths based on exchange name
-    // TODO: PROVIDE LOGOS
     switch (name) {
       case 'Binance':
         return 'assets/binance_logo.png';

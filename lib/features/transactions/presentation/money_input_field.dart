@@ -6,9 +6,7 @@ class MoneyInputField extends StatelessWidget {
   final String labelText;
   final Widget suffixIcon;
   final String? validationMessage;
-
   final Null Function(dynamic value)? onChanged;
-
   const MoneyInputField({
     super.key,
     required this.controller,
@@ -17,7 +15,6 @@ class MoneyInputField extends StatelessWidget {
     required this.validationMessage,
     this.onChanged,
   });
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

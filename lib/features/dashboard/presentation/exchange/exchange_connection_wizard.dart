@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../domain/exchange/crypto_exchange_names.dart';
 
@@ -51,7 +51,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle bar
             Container(
               width: 40,
               height: 4,
@@ -61,7 +60,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               ),
             ),
             Gaps.gap16,
-            // Title
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -78,7 +76,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               ],
             ),
             Gaps.gap8,
-            // Step indicator
             Row(
               children: [
                 _buildStepIndicator(0, l10n.choose),
@@ -87,7 +84,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               ],
             ),
             Gaps.gap24,
-            // Content
             Flexible(
               child: SingleChildScrollView(
                 child: _currentStep == 0
@@ -149,7 +145,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
 
   Widget _buildExchangeSelection() {
     var l10n = AppLocalizations.of(context)!;
-
     final exchanges = ExchangeData.getAllExchanges();
     return Column(
       children: [
@@ -259,7 +254,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Exchange info
           Center(
             child: Column(
               children: [
@@ -284,7 +278,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
           ),
           const SizedBox(height: 24),
-          // Instructions
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -309,7 +302,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
           ),
           const SizedBox(height: 16),
-          // API Key field
           Text(
             l10n.apiKey,
             style: TextStyle(fontWeight: FontWeight.w500),
@@ -333,7 +325,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             },
           ),
           const SizedBox(height: 16),
-          // Secret field (if required)
           if (exchangeInfo?.requiresSecret ?? false) ...[
             Text(
               l10n.apiSecret,
@@ -362,7 +353,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
             const SizedBox(height: 16),
           ],
-          // Buttons
           Row(
             children: [
               Expanded(

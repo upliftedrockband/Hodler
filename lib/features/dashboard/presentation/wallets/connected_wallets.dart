@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
@@ -13,6 +12,7 @@ import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_card_view.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
@@ -28,7 +28,6 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return BlocListener<PortfolioBloc, PortfolioState>(
       listener: (context, state) {
         if (state is WalletsError) {
@@ -41,26 +40,19 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
             curr is WalletsLoaded ||
             curr is WalletsError,
         builder: (context, state) {
-          // Update last known wallets when loaded
           if (state is WalletsLoaded) {
             _lastKnownWallets = state.wallets;
           }
-
-          // Use last known wallets for error state
           final wallets = state is WalletsLoaded
               ? state.wallets
               : (state is WalletsError ? _lastKnownWallets : []);
-
           final sectionHeader = SectionHeader(
             title: l10n.connectedWallets,
             icon: Icons.wallet,
           );
-
           if (state is WalletsLoading && _lastKnownWallets.isEmpty) {
             return const LoadingIndicator();
           }
-
-          // Show empty state or wallet list
           if (wallets.isEmpty) {
             return ResponsiveMaxWidth(
               child: Column(
@@ -84,7 +76,6 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
               ),
             );
           }
-
           return ResponsiveMaxWidth(
             child: Column(
               children: [
@@ -134,7 +125,6 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
         builder: (context) => ConnectWalletForm(
           onSubmit: (address, name, emoji, color) {
             final avatarColor = FormattingService.colorToHex(color);
-
             context
                 .read<PortfolioBloc>()
                 .add(ConnectWallet(address, name, emoji, avatarColor));

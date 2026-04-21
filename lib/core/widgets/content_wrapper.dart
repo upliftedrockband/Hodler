@@ -4,9 +4,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 class ContentWrapper extends StatelessWidget {
   final Widget child;
   final Color? backgroundColor;
-
   const ContentWrapper({super.key, required this.child, this.backgroundColor});
-
   @override
   Widget build(BuildContext context) {
     return Container(

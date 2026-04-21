@@ -18,7 +18,6 @@ class _CryptoExchangeAutocompleteFieldState
     extends State<CryptoExchangeAutocompleteField> {
   List<CryptoExchangeId> _filteredExchanges =
       CryptoExchangeId.values.skip(1).toList();
-
   final TextEditingController _cryptoExchangeSearchController =
       TextEditingController();
 
@@ -69,8 +68,7 @@ class _CryptoExchangeAutocompleteFieldState
             elevation: 4,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxHeight: (options.length > 3 ? 3 : options.length) *
-                    50.0, // Adjust height dynamically
+                maxHeight: (options.length > 3 ? 3 : options.length) * 50.0,
               ),
               child: ListView.builder(
                 shrinkWrap: true,
@@ -94,7 +92,6 @@ class _CryptoExchangeAutocompleteFieldState
     setState(() {
       widget.selectedCryptoExchange = exchangeName;
     });
-
     FocusScope.of(context).unfocus();
   }
 

@@ -1,23 +1,26 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:hodler/core/utils/token_parser.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Dio _dio;
-
-  /// Stores / retrieves the access token on both web and mobile.
-  /// Web:    flutter_secure_storage → encrypted localStorage.
-  /// Mobile: flutter_secure_storage → platform keychain/keystore.
   final TokenStorageService? _tokenStorage;
+  Completer<bool>? _refreshCompleter;
+  static const _tokenRefreshThresholdSeconds = 60;
 
   AuthBloc(this._dio, this._tokenStorage) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
     on<RegisterEvent>(_onRegisterEvent);
     on<CheckAuthEvent>(_onCheckAuthEvent);
+    on<RefreshTokenEvent>(_onRefreshTokenEvent);
     on<LogoutEvent>(_onLogoutEvent);
   }
 
@@ -28,19 +31,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         '/api/Auth/login',
         data: {"email": event.email, "password": event.password},
       );
-
       if (response.statusCode == 200) {
         await _saveTokensFromResponse(response.data);
         return emit(AuthAuthenticated());
       }
-
       return emit(AuthError(
           message:
               'Login failed. Please check your credentials and try again.'));
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
-    } on Exception catch (e) {
-      debugPrint('Login error: $e');
+    } on Exception {
       emit(AuthError(
           message: 'An unexpected error occurred. Please try again.'));
     }
@@ -60,7 +60,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           "confirmPassword": event.password,
         },
       );
-
       if (response.statusCode == 200) {
         return emit(AuthUserCreated());
       }
@@ -83,12 +82,31 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (token == null || token.isEmpty) {
         return emit(AuthUnauthenticated());
       }
-
+      if (await _shouldRefreshToken()) {
+        final refreshed = await _refreshTokenInternal();
+        if (!refreshed) {
+          return emit(AuthUnauthenticated());
+        }
+      }
       final response = await _dio.get('/api/UserSettings/accountSettings');
       if (response.statusCode == 200) {
         return emit(AuthAuthenticated());
       }
       return emit(AuthUnauthenticated());
+    } on Exception {
+      return emit(AuthUnauthenticated());
+    }
+  }
+
+  Future<void> _onRefreshTokenEvent(
+    RefreshTokenEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      final refreshed = await _refreshTokenInternal();
+      if (!refreshed) {
+        return emit(AuthUnauthenticated());
+      }
     } on Exception {
       return emit(AuthUnauthenticated());
     }
@@ -101,44 +119,79 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       try {
         await _dio.post('/api/Auth/logout');
-      } catch (_) {
-        // Best-effort – don't block local logout if the server is unreachable.
-      }
-
+      } catch (_) {}
       await _tokenStorage?.clearTokens();
-
       emit(AuthUnauthenticated());
-    } on Exception catch (e) {
-      debugPrint('Logout error: $e');
+    } on Exception {
       emit(AuthError(message: 'Failed to log out. Please try again.'));
     }
   }
 
-  /// Parses `accessToken` / `refreshToken` from the login response body
-  /// and persists them via [_tokenStorage].
-  /// Handles common .NET JSON serialisation formats:
-  ///   camelCase → accessToken / refreshToken
-  ///   PascalCase → AccessToken / RefreshToken
-  ///   snake_case → access_token / refresh_token
   Future<void> _saveTokensFromResponse(dynamic data) async {
     if (_tokenStorage == null) return;
-    if (data is! Map<String, dynamic>) return;
-
-    final accessToken = (data['accessToken'] ??
-        data['AccessToken'] ??
-        data['access_token'] ??
-        data['token'] ??
-        data['Token']) as String?;
-
-    final refreshToken = (data['refreshToken'] ??
-        data['RefreshToken'] ??
-        data['refresh_token']) as String?;
-
+    final tokens = TokenParser.parseTokensFromResponse(data);
+    final accessToken = tokens['accessToken'];
+    final refreshToken = tokens['refreshToken'];
     if (accessToken != null && accessToken.isNotEmpty) {
       await _tokenStorage.saveTokens(
         accessToken: accessToken,
         refreshToken: refreshToken,
       );
+    }
+  }
+
+  Future<bool> _shouldRefreshToken() async {
+    final token = await _tokenStorage?.getAccessToken();
+    if (token == null || token.isEmpty) {
+      return false;
+    }
+    try {
+      final expirationDate = JwtDecoder.getExpirationDate(token);
+      final now = DateTime.now();
+      final difference = expirationDate.difference(now);
+      return difference.inSeconds < _tokenRefreshThresholdSeconds;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> _refreshTokenInternal() async {
+    final currentCompleter = _refreshCompleter;
+    if (currentCompleter != null && !currentCompleter.isCompleted) {
+      return await currentCompleter.future;
+    }
+    final newCompleter = Completer<bool>();
+    _refreshCompleter = newCompleter;
+    try {
+      final refreshToken = await _tokenStorage?.getRefreshToken();
+      final accessToken = await _tokenStorage?.getAccessToken();
+      if (refreshToken == null || refreshToken.isEmpty) {
+        _safeCompleteRefresh(newCompleter, false);
+        return false;
+      }
+      final response = await _dio.post(
+        '/api/Auth/refresh',
+        data: {
+          "refreshToken": refreshToken,
+          "accessToken": accessToken,
+        },
+      );
+      if (response.statusCode == 200) {
+        await _saveTokensFromResponse(response.data);
+        _safeCompleteRefresh(newCompleter, true);
+        return true;
+      }
+      _safeCompleteRefresh(newCompleter, false);
+      return false;
+    } catch (e) {
+      _safeCompleteRefresh(newCompleter, false);
+      return false;
+    }
+  }
+
+  void _safeCompleteRefresh(Completer<bool> completer, bool value) {
+    if (!completer.isCompleted) {
+      completer.complete(value);
     }
   }
 }

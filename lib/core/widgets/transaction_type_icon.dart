@@ -6,18 +6,15 @@ class TransactionTypeIcon extends StatelessWidget {
   final TransactionType type;
   final double size;
   final double iconSize;
-
   const TransactionTypeIcon({
     super.key,
     required this.type,
     this.size = 40,
     this.iconSize = 24,
   });
-
   @override
   Widget build(BuildContext context) {
     final style = type.getStyle(context);
-
     return Container(
       width: size,
       height: size,

@@ -35,8 +35,7 @@ class HodlerApp extends StatelessWidget {
           create: (context) => getIt<LocaleBloc>()..add(const LoadLocale()),
         ),
         BlocProvider(
-          create: (context) =>
-              getIt<ServerBloc>()..add(const LoadServerUri()),
+          create: (context) => getIt<ServerBloc>()..add(const LoadServerUri()),
         ),
         BlocProvider(
           create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
@@ -56,7 +55,6 @@ class HodlerApp extends StatelessWidget {
           final currentLocale = localeState is LocaleLoaded
               ? localeState.locale
               : SupportedLocale.defaultLocale.locale;
-
           return MaterialApp(
             home: AppWrapper(),
             debugShowCheckedModeBanner: false,
