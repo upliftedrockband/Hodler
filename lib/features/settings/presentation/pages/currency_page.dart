@@ -41,7 +41,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
       return _supportedCurrencies;
     }
     return _supportedCurrencies.where((currency) {
-      final name = currency.name.toLowerCase();
+      final name = currency.longName.toLowerCase();
       final code = currency.code.toLowerCase();
       final query = _searchQuery.toLowerCase();
       return name.contains(query) || code.contains(query);
@@ -202,7 +202,7 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                currency.name,
+                                                currency.longName,
                                                 style: theme
                                                     .textTheme.titleMedium
                                                     ?.copyWith(

@@ -31,7 +31,7 @@ class _FiatCurrencyAutocompleteFieldState
     setState(() {
       _filteredCurrencies = FiatCurrency.values.skip(1).where((currency) {
         return currency.value.toLowerCase().contains(query) ||
-            currency.name.toLowerCase().contains(query);
+            currency.longName.toLowerCase().contains(query);
       }).toList();
     });
   }
@@ -99,5 +99,5 @@ class _FiatCurrencyAutocompleteFieldState
   FutureOr<Iterable<FiatCurrency>> _searchCurrency(TextEditingValue value) =>
       _filteredCurrencies.where((x) =>
           x.value.toLowerCase().contains(value.text.toLowerCase()) ||
-          x.name.toLowerCase().contains(value.text.toLowerCase()));
+          x.longName.toLowerCase().contains(value.text.toLowerCase()));
 }

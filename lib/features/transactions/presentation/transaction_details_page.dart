@@ -77,7 +77,7 @@ class TransactionDetailsPage extends StatelessWidget {
                     const SizedBox(height: 16),
                     DetailRow(
                         label: l10n.currency,
-                        value: transaction.fiatAmount.fiatCurrency.value),
+                        value: transaction.fiatAmount.fiatCurrency.longName),
                     const SizedBox(height: 16),
                     DetailRow(
                         label: l10n.dateTime,
