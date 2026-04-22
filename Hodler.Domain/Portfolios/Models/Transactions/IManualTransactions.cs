@@ -20,8 +20,9 @@ public interface IManualTransactions : IReadOnlyCollection<Transaction>
 
     SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions);
 
-    IManualTransactions Remove(TransactionId transactionId);
+    IManualTransactions MarkAsRemoved(TransactionId transactionId);
 
+    IManualTransactions MarkAsRemoved(IEnumerable<TransactionId> transactionIds);
     IManualTransactions Remove(IEnumerable<TransactionId> transactionIds);
 
     bool AlreadyExists(Transaction newTransaction);

@@ -2,6 +2,7 @@
 using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Shared.Models;
+using ZLinq;
 
 namespace Hodler.Domain.Portfolios.Models.Transactions;
 
@@ -32,6 +33,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     public SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions)
     {
         newTransactions = newTransactions
+            .AsValueEnumerable()
             .Where(transaction => !AlreadyExists(transaction))
             .ToList();
 
@@ -42,15 +44,39 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
         var currentTransactions = Items
             .AppendMany(newTransactions)
-            .ToList();
+            .ToHashSet();
 
         return new SyncResult<IManualTransactions>(true, new ManualTransactions(currentTransactions));
     }
 
-    public IManualTransactions Remove(TransactionId transactionId)
+    public IManualTransactions MarkAsRemoved(TransactionId transactionId)
     {
         var updatedTransactions = Items
-            .Select(x => x.Id == transactionId ? x with { IsRemoved = true } : x);
+            .AsValueEnumerable()
+            .Select(x => x.Id == transactionId
+                ? x with
+                {
+                    IsRemoved = true
+                }
+                : x)
+            .ToHashSet();
+
+        return new ManualTransactions(updatedTransactions);
+    }
+
+    public IManualTransactions MarkAsRemoved(IEnumerable<TransactionId> transactionIds)
+    {
+        var idsToRemove = transactionIds.ToHashSet();
+
+        var updatedTransactions = Items
+            .AsValueEnumerable()
+            .Select(x => idsToRemove.Contains(x.Id)
+                ? x with
+                {
+                    IsRemoved = true
+                }
+                : x)
+            .ToHashSet();
 
         return new ManualTransactions(updatedTransactions);
     }
@@ -60,7 +86,9 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         var idsToRemove = transactionIds.ToHashSet();
 
         var updatedTransactions = Items
-            .Select(x => idsToRemove.Contains(x.Id) ? x with { IsRemoved = true } : x);
+            .AsValueEnumerable()
+            .Where(x => !idsToRemove.Contains(x.Id))
+            .ToHashSet();
 
         return new ManualTransactions(updatedTransactions);
     }

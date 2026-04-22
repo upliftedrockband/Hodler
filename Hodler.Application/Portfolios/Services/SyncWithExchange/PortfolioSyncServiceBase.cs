@@ -56,10 +56,7 @@ public class PortfolioSyncServiceBase : IPortfolioSyncService
             cancellationToken
         );
 
-        if (syncResult.Changed)
-        {
-            await _portfolioRepository.StoreAsync(syncResult.CurrentState, cancellationToken);
-        }
+        await _portfolioRepository.StoreAsync(syncResult.CurrentState, cancellationToken);
 
         return syncResult.CurrentState;
     }

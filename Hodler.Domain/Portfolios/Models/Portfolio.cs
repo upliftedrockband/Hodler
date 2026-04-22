@@ -50,7 +50,6 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     public int TaxExemptionMinimumHoldingPeriod { get; } = 1;
 
 
-
     public async Task<SyncResult<IPortfolio>> SyncTransactionsFromExchangeAsync(
         IReadOnlyCollection<TransactionInfo> exchangeTransactions,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -177,7 +176,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         if (transaction is null)
             return new SuccessResult();
 
-        ManualTransactions = ManualTransactions.Remove(transactionId);
+        ManualTransactions = ManualTransactions.MarkAsRemoved(transactionId);
 
         return new SuccessResult();
     }
@@ -269,7 +268,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         ManualTransactions = new ManualTransactions(
             ManualTransactions
-                .Remove(transactionId)
+                .MarkAsRemoved(transactionId)
                 .Append(newTransaction)
         );
 
