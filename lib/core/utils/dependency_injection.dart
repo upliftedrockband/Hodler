@@ -30,8 +30,8 @@ Future<void> registerServices() async {
 
 void registerPortfolioServices() {
   getIt.registerSingleton<PortfolioService>(PortfolioService(getIt<Dio>()));
-  getIt.registerFactory<PortfolioBloc>(
-    () => PortfolioBloc(getIt<PortfolioService>()),
+  getIt.registerSingleton<PortfolioBloc>(
+    PortfolioBloc(getIt<PortfolioService>()),
   );
   getIt.registerSingleton<ExchangeBloc>(
     ExchangeBloc(getIt<Dio>(), getIt<PortfolioBloc>()),
