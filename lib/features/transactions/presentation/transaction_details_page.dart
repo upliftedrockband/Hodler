@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
@@ -76,7 +77,7 @@ class TransactionDetailsPage extends StatelessWidget {
                     const SizedBox(height: 16),
                     DetailRow(
                         label: l10n.currency,
-                        value: transaction.fiatAmount.fiatCurrency.name),
+                        value: transaction.fiatAmount.fiatCurrency.longName),
                     const SizedBox(height: 16),
                     DetailRow(
                         label: l10n.dateTime,
