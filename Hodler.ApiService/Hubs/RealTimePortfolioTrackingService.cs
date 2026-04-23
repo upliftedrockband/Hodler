@@ -7,14 +7,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.ApiService.Hubs;
 
-public class PriceCatalogBroadcastService : BackgroundService
+public class RealTimePortfolioTrackingService : BackgroundService
 {
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(5);
     private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
     private readonly IHubContext<PriceCatalogHub> _hubContext;
     private readonly IServiceScopeFactory _serviceScopeFactory;
 
-    public PriceCatalogBroadcastService(
+    public RealTimePortfolioTrackingService(
         IHubContext<PriceCatalogHub> hubContext,
         IConnectedPortfolioTracker connectedPortfolioTracker,
         IServiceScopeFactory serviceScopeFactory

@@ -40,7 +40,7 @@ builder.Services.AddResponseCompression(opts =>
     opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/octet-stream"]);
 });
 builder.Services.AddSingleton<IConnectedPortfolioTracker, ConnectedPortfolioTracker>();
-builder.Services.AddHostedService<PriceCatalogBroadcastService>();
+builder.Services.AddHostedService<RealTimePortfolioTrackingService>();
 
 var app = builder.Build();
 
