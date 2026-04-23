@@ -67,7 +67,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     emit(WalletsLoading());
     final result = await _portfolioService.disconnectWallet(event.walletId);
     result.fold(
-      (_) => add(const LoadConnectedWallets()),
+      (_) => reloadPortfolio(),
       (error) => emit(WalletsError(error)),
     );
   }
@@ -84,8 +84,14 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       color: event.color,
     );
     result.fold(
-      (_) => add(const LoadConnectedWallets()),
+      (_) => reloadPortfolio(),
       (error) => emit(WalletsError(error)),
     );
+  }
+
+  void reloadPortfolio() {
+    add(LoadConnectedWallets());
+    add(const LoadPortfolioChart());
+    add(const LoadPortfolioSummary());
   }
 }

@@ -71,7 +71,8 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     try {
       await _dio.delete('/api/Portfolio/exchange/${event.exchangeId.index}',
           queryParameters: {'removeTransactions': event.removeTransactions});
-      add(const LoadExchanges());
+
+      reloadPortfolio();
     } catch (e) {
       emit(ExchangeError('Failed to disconnect exchange: ${e.toString()}'));
     }
