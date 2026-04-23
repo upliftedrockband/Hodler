@@ -41,6 +41,18 @@ internal class PortfolioQueryService : IPortfolioQueryService
         return summary;
     }
 
+    public async Task<PortfolioSummaryInfo?> GetPortfolioSummaryAsync(PortfolioId portfolioId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var portfolio = await _portfolioRepository.FindByAsync(portfolioId, cancellationToken);
+
+        if (portfolio is null)
+            return null;
+
+        return await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, cancellationToken);
+    }
+
     public async Task<PortfolioValueChartInfo> CalculatePortfolioValueChartAsync(
         UserId userId,
         CancellationToken cancellationToken = default

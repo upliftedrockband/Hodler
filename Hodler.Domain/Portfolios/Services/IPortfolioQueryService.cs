@@ -17,6 +17,11 @@ public interface IPortfolioQueryService
         CancellationToken cancellationToken = default
     );
 
+    Task<PortfolioSummaryInfo?> GetPortfolioSummaryAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    );
+
     Task<PortfolioValueChartInfo> CalculatePortfolioValueChartAsync(
         UserId userId,
         CancellationToken cancellationToken = default

@@ -1,32 +1,30 @@
-using Microsoft.AspNetCore.Authorization;
+using Hodler.Domain.Portfolios.Models;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Hodler.ApiService.Hubs;
 
-[Authorize]
 public class PriceCatalogHub : Hub
 {
-    private readonly IConnectedUserTracker _connectedUserTracker;
+    private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
 
-    public PriceCatalogHub(IConnectedUserTracker connectedUserTracker)
+    public PriceCatalogHub(IConnectedPortfolioTracker connectedPortfolioTracker)
     {
-        _connectedUserTracker = connectedUserTracker;
+        _connectedPortfolioTracker = connectedPortfolioTracker;
     }
 
     public override Task OnConnectedAsync()
     {
-        var userId = Context.UserIdentifier;
-        if (userId is not null)
-            _connectedUserTracker.Add(userId);
+        var portfolioIdParam = Context.GetHttpContext()?.Request.Query["portfolioId"].ToString();
+
+        if (Guid.TryParse(portfolioIdParam, out var portfolioGuid))
+            _connectedPortfolioTracker.Add(Context.ConnectionId, new PortfolioId(portfolioGuid));
 
         return base.OnConnectedAsync();
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
-        var userId = Context.UserIdentifier;
-        if (userId is not null)
-            _connectedUserTracker.Remove(userId);
+        _connectedPortfolioTracker.Remove(Context.ConnectionId);
 
         return base.OnDisconnectedAsync(exception);
     }

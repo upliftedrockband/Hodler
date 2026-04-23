@@ -68,21 +68,6 @@ public static class WebApplicationBuilderExtensions
 
                 options.Events = new JwtBearerEvents
                 {
-                    // SignalR WebSocket connections cannot send custom headers, so the token
-                    // is passed via the "access_token" query string parameter instead.
-                    OnMessageReceived = context =>
-                    {
-                        var accessToken = context.Request.Query["access_token"];
-                        var path = context.HttpContext.Request.Path;
-
-                        if (!string.IsNullOrEmpty(accessToken)
-                            && path.StartsWithSegments("/hubs"))
-                        {
-                            context.Token = accessToken;
-                        }
-
-                        return Task.CompletedTask;
-                    },
                     OnAuthenticationFailed = context =>
                     {
                         var logger = context.HttpContext.RequestServices

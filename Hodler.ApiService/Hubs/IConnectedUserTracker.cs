@@ -1,21 +1,25 @@
 using System.Collections.Concurrent;
+using Hodler.Domain.Portfolios.Models;
 
 namespace Hodler.ApiService.Hubs;
 
-public interface IConnectedUserTracker
+public interface IConnectedPortfolioTracker
 {
-    void Add(string userId);
-    void Remove(string userId);
-    IEnumerable<string> GetConnectedUserIds();
+    void Add(string connectionId, PortfolioId portfolioId);
+    void Remove(string connectionId);
+    IEnumerable<KeyValuePair<string, PortfolioId>> GetConnections();
 }
 
-internal sealed class ConnectedUserTracker : IConnectedUserTracker
+internal sealed class ConnectedPortfolioTracker : IConnectedPortfolioTracker
 {
-    private readonly ConcurrentDictionary<string, byte> _connectedUsers = new();
+    private readonly ConcurrentDictionary<string, PortfolioId> _connections = new();
 
-    public void Add(string userId) => _connectedUsers.TryAdd(userId, 0);
+    public void Add(string connectionId, PortfolioId portfolioId) =>
+        _connections[connectionId] = portfolioId;
 
-    public void Remove(string userId) => _connectedUsers.TryRemove(userId, out _);
+    public void Remove(string connectionId) =>
+        _connections.TryRemove(connectionId, out _);
 
-    public IEnumerable<string> GetConnectedUserIds() => _connectedUsers.Keys;
+    public IEnumerable<KeyValuePair<string, PortfolioId>> GetConnections() =>
+        _connections;
 }

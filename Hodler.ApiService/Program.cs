@@ -39,7 +39,7 @@ builder.Services.AddResponseCompression(opts =>
 {
     opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/octet-stream"]);
 });
-builder.Services.AddSingleton<IConnectedUserTracker, ConnectedUserTracker>();
+builder.Services.AddSingleton<IConnectedPortfolioTracker, ConnectedPortfolioTracker>();
 builder.Services.AddHostedService<PriceCatalogBroadcastService>();
 
 var app = builder.Build();
@@ -80,7 +80,7 @@ app.MapDefaultEndpoints();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapHub<PriceCatalogHub>("/hubs/priceCatalog");
+app.MapHub<PriceCatalogHub>("/hub/lastSummary");
 
 // SPA fallback: serve index.html for non-API routes not matched by static files.
 app.MapFallbackToFile("index.html");
