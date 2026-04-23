@@ -2,13 +2,23 @@ import 'package:dio/dio.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/features/auth/application/auth_bloc.dart';
 import 'package:hodler/features/auth/application/auth_event.dart';
+import 'package:hodler/features/auth/application/auth_state.dart';
 
 class AuthInterceptor extends Interceptor {
   final TokenStorageService tokenStorage;
   AuthBloc? authBloc;
+
+  /// Paths that should never trigger an automatic logout on 401.
+  static const _authPaths = {
+    '/api/auth/login',
+    '/api/auth/logout',
+    '/api/auth/register',
+  };
+
   AuthInterceptor({
     required this.tokenStorage,
   });
+
   void setAuthBloc(AuthBloc bloc) {
     authBloc = bloc;
   }
@@ -29,7 +39,14 @@ class AuthInterceptor extends Interceptor {
   Future<void> onError(
       DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
-      authBloc?.add(LogoutEvent());
+      final path = err.requestOptions.path.toLowerCase();
+      final isAuthPath = _authPaths.any((p) => path.contains(p));
+      final alreadyLoggedOut = authBloc?.state is AuthUnauthenticated ||
+          authBloc?.state is AuthInitial;
+
+      if (!isAuthPath && !alreadyLoggedOut) {
+        authBloc?.add(LogoutEvent());
+      }
     }
     return handler.next(err);
   }
