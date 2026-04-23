@@ -1,24 +1,33 @@
-using Hodler.Contracts.PriceCatalogs;
-using Hodler.Domain.BitcoinPrices.Ports;
-using Mapster;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Hodler.ApiService.Hubs;
 
+[Authorize]
 public class PriceCatalogHub : Hub
 {
-    private readonly ICurrentBitcoinPriceProvider _currentBitcoinPriceProvider;
+    private readonly IConnectedUserTracker _connectedUserTracker;
 
-    public PriceCatalogHub(ICurrentBitcoinPriceProvider currentBitcoinPriceProvider)
+    public PriceCatalogHub(IConnectedUserTracker connectedUserTracker)
     {
-        _currentBitcoinPriceProvider = currentBitcoinPriceProvider;
+        _connectedUserTracker = connectedUserTracker;
     }
 
-    public async Task BitcoinPriceCatalog()
+    public override Task OnConnectedAsync()
     {
-        var currentPriceCatalog = await _currentBitcoinPriceProvider.GetBitcoinPriceCatalogAsync(CancellationToken.None);
-        var dto = currentPriceCatalog.Adapt<BitcoinPricePerCurrencyCatalogDto>();
+        var userId = Context.UserIdentifier;
+        if (userId is not null)
+            _connectedUserTracker.Add(userId);
 
-        await Clients.All.SendAsync("BitcoinPriceChanged", dto);
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        var userId = Context.UserIdentifier;
+        if (userId is not null)
+            _connectedUserTracker.Remove(userId);
+
+        return base.OnDisconnectedAsync(exception);
     }
 }
