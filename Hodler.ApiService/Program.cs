@@ -80,7 +80,7 @@ app.MapDefaultEndpoints();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapHub<PriceCatalogHub>("/hub/lastSummary");
+app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary");
 
 // SPA fallback: serve index.html for non-API routes not matched by static files.
 app.MapFallbackToFile("index.html");

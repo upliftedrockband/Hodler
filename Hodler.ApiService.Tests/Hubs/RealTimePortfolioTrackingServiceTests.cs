@@ -15,7 +15,7 @@ public class RealTimePortfolioTrackingServiceTests
 {
     static RealTimePortfolioTrackingServiceTests()
     {
-        TypeAdapterConfig.GlobalSettings.Scan(typeof(PriceCatalogHub).Assembly);
+        TypeAdapterConfig.GlobalSettings.Scan(typeof(TrackPortfolioSummaryHub).Assembly);
     }
 
     private static PortfolioSummaryInfo EmptySummary => PortfolioSummaryInfo.Empty;
@@ -43,7 +43,7 @@ public class RealTimePortfolioTrackingServiceTests
             .Setup(c => c.Client(It.IsAny<string>()))
             .Returns(clientProxyMock.Object);
 
-        var hubContextMock = new Mock<IHubContext<PriceCatalogHub>>();
+        var hubContextMock = new Mock<IHubContext<TrackPortfolioSummaryHub>>();
         hubContextMock.Setup(h => h.Clients).Returns(hubClientsMock.Object);
 
         var queryServiceMock = new Mock<IPortfolioQueryService>();

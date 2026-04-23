@@ -7,19 +7,19 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Hodler.ApiService.Tests.Hubs;
 
-public class PriceCatalogHubTests
+public class TrackPortfolioSummaryHubTests
 {
     private sealed class FakeHttpContextFeature : IHttpContextFeature
     {
         public HttpContext? HttpContext { get; set; }
     }
 
-    private static (PriceCatalogHub hub, Mock<IConnectedPortfolioTracker> tracker, Mock<HubCallerContext> context) CreateHub(
+    private static (TrackPortfolioSummaryHub hub, Mock<IConnectedPortfolioTracker> tracker, Mock<HubCallerContext> context) CreateHub(
         string connectionId,
         string? portfolioIdQueryParam)
     {
         var tracker = new Mock<IConnectedPortfolioTracker>();
-        var hub = new PriceCatalogHub(tracker.Object);
+        var hub = new TrackPortfolioSummaryHub(tracker.Object);
 
         var httpContext = new DefaultHttpContext();
         if (portfolioIdQueryParam is not null)

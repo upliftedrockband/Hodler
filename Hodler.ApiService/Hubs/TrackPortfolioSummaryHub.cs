@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Hodler.ApiService.Hubs;
 
-public class PriceCatalogHub : Hub
+public class TrackPortfolioSummaryHub : Hub
 {
     private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
 
-    public PriceCatalogHub(IConnectedPortfolioTracker connectedPortfolioTracker)
+    public TrackPortfolioSummaryHub(IConnectedPortfolioTracker connectedPortfolioTracker)
     {
         _connectedPortfolioTracker = connectedPortfolioTracker;
     }
