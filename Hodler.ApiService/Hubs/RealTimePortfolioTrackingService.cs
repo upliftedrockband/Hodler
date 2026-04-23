@@ -32,10 +32,15 @@ public class RealTimePortfolioTrackingService : BackgroundService
         while (!stoppingToken.IsCancellationRequested
                && await periodicTimer.WaitForNextTickAsync(stoppingToken))
         {
-            var connections = _connectedPortfolioTracker.GetConnections().ToList();
-            var tasks = connections.Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, stoppingToken));
-            await Task.WhenAll(tasks);
+            await BroadcastToAllConnectionsAsync(stoppingToken);
         }
+    }
+
+    internal async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
+    {
+        var connections = _connectedPortfolioTracker.GetConnections().ToList();
+        var tasks = connections.Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, cancellationToken));
+        await Task.WhenAll(tasks);
     }
 
     private async Task PushPortfolioSummaryAsync(
