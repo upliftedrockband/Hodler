@@ -136,6 +136,9 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             cancellationToken
         );
 
+    public PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice) =>
+        ManualTransactions.GetSummaryReport(currentBitcoinPrice, DisplayCurrency, TaxExemptionMinimumHoldingPeriod);
+
 
     public async Task<IResult> AddTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,

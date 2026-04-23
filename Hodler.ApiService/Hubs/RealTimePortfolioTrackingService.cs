@@ -1,9 +1,12 @@
 using Hodler.Contracts.Portfolios.PortfolioSummary;
+using Hodler.Domain.BitcoinPrices.Models;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Services;
 using Mapster;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.ApiService.Hubs;
 
@@ -12,17 +15,20 @@ public class RealTimePortfolioTrackingService : BackgroundService
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(5);
     private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
     private readonly IHubContext<PriceCatalogHub> _hubContext;
+    private readonly ILogger<RealTimePortfolioTrackingService> _logger;
     private readonly IServiceScopeFactory _serviceScopeFactory;
 
     public RealTimePortfolioTrackingService(
         IHubContext<PriceCatalogHub> hubContext,
         IConnectedPortfolioTracker connectedPortfolioTracker,
-        IServiceScopeFactory serviceScopeFactory
+        IServiceScopeFactory serviceScopeFactory,
+        ILogger<RealTimePortfolioTrackingService> logger
     )
     {
         _hubContext = hubContext;
         _connectedPortfolioTracker = connectedPortfolioTracker;
         _serviceScopeFactory = serviceScopeFactory;
+        _logger = logger;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -39,22 +45,35 @@ public class RealTimePortfolioTrackingService : BackgroundService
     internal async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
     {
         var connections = _connectedPortfolioTracker.GetConnections().ToList();
-        var tasks = connections.Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, cancellationToken));
+
+        if (connections.Count == 0)
+            return;
+
+        await using var scope = _serviceScopeFactory.CreateAsyncScope();
+
+        var priceProvider = scope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
+        var priceCatalog = await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
+
+        var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
+
+        var tasks = connections
+            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, portfolioQueryService, priceCatalog, cancellationToken))
+            .ToList();
+
         await Task.WhenAll(tasks);
     }
 
     private async Task PushPortfolioSummaryAsync(
         string connectionId,
         PortfolioId portfolioId,
+        IPortfolioQueryService portfolioQueryService,
+        IFiatAmountCatalog priceCatalog,
         CancellationToken cancellationToken
     )
     {
         try
         {
-            await using var scope = _serviceScopeFactory.CreateAsyncScope();
-            var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
-
-            var summary = await portfolioQueryService.GetPortfolioSummaryAsync(portfolioId, cancellationToken);
+            var summary = await portfolioQueryService.GetPortfolioSummaryAsync(portfolioId, priceCatalog, cancellationToken);
 
             if (summary is null)
                 return;
@@ -66,8 +85,11 @@ public class RealTimePortfolioTrackingService : BackgroundService
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Isolate failures per connection so one error does not affect others.
-            _ = ex;
+            _logger.LogWarning(
+                ex,
+                "Failed to push portfolio summary to connection {ConnectionId} for portfolio {PortfolioId}",
+                connectionId,
+                portfolioId);
         }
     }
 }

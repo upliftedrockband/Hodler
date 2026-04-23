@@ -40,6 +40,8 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         CancellationToken cancellationToken = default
     );
 
+    PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice);
+
     Task<IResult> AddTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         TransactionType transactionType,

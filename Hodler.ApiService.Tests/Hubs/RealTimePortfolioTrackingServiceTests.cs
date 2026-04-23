@@ -1,10 +1,13 @@
 using Hodler.ApiService.Hubs;
+using Hodler.Domain.BitcoinPrices.Models;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
 using Mapster;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Hodler.ApiService.Tests.Hubs;
 
@@ -20,7 +23,8 @@ public class RealTimePortfolioTrackingServiceTests
     private (
         RealTimePortfolioTrackingService sut,
         Mock<ISingleClientProxy> clientProxy,
-        Mock<IPortfolioQueryService> queryService
+        Mock<IPortfolioQueryService> queryService,
+        Mock<IFiatAmountCatalog> priceCatalog
         ) Create(IEnumerable<(string connectionId, PortfolioId portfolioId)>? connections = null)
     {
         var trackerMock = new Mock<IConnectedPortfolioTracker>();
@@ -44,10 +48,23 @@ public class RealTimePortfolioTrackingServiceTests
 
         var queryServiceMock = new Mock<IPortfolioQueryService>();
 
+        var priceCatalogMock = new Mock<IFiatAmountCatalog>();
+        priceCatalogMock
+            .Setup(c => c.GetPrice(It.IsAny<FiatCurrency>()))
+            .Returns(new FiatAmount(50_000m, FiatCurrency.UsDollar));
+
+        var priceProviderMock = new Mock<ICurrentBitcoinPriceProvider>();
+        priceProviderMock
+            .Setup(p => p.GetBitcoinPriceCatalogAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(priceCatalogMock.Object);
+
         var serviceProviderMock = new Mock<IServiceProvider>();
         serviceProviderMock
             .Setup(p => p.GetService(typeof(IPortfolioQueryService)))
             .Returns(queryServiceMock.Object);
+        serviceProviderMock
+            .Setup(p => p.GetService(typeof(ICurrentBitcoinPriceProvider)))
+            .Returns(priceProviderMock.Object);
 
         var scopeMock = new Mock<IServiceScope>();
         scopeMock.Setup(s => s.ServiceProvider).Returns(serviceProviderMock.Object);
@@ -58,16 +75,17 @@ public class RealTimePortfolioTrackingServiceTests
         var sut = new RealTimePortfolioTrackingService(
             hubContextMock.Object,
             trackerMock.Object,
-            scopeFactoryMock.Object);
+            scopeFactoryMock.Object,
+            NullLogger<RealTimePortfolioTrackingService>.Instance);
 
-        return (sut, clientProxyMock, queryServiceMock);
+        return (sut, clientProxyMock, queryServiceMock, priceCatalogMock);
     }
 
     [Fact]
     public async Task BroadcastToAllConnectionsAsync_WithNoConnections_SendsNothing()
     {
         // Arrange
-        var (sut, clientProxy, _) = Create();
+        var (sut, clientProxy, _, _) = Create();
 
         // Act
         await sut.BroadcastToAllConnectionsAsync();
@@ -83,10 +101,10 @@ public class RealTimePortfolioTrackingServiceTests
     {
         // Arrange
         var portfolioId = new PortfolioId(Guid.NewGuid());
-        var (sut, clientProxy, queryService) = Create([("conn-1", portfolioId)]);
+        var (sut, clientProxy, queryService, priceCatalog) = Create([("conn-1", portfolioId)]);
 
         queryService
-            .Setup(q => q.GetPortfolioSummaryAsync(portfolioId, It.IsAny<CancellationToken>()))
+            .Setup(q => q.GetPortfolioSummaryAsync(portfolioId, priceCatalog.Object, It.IsAny<CancellationToken>()))
             .ReturnsAsync(EmptySummary);
 
         // Act
@@ -107,11 +125,11 @@ public class RealTimePortfolioTrackingServiceTests
         // Arrange
         var portfolioId1 = new PortfolioId(Guid.NewGuid());
         var portfolioId2 = new PortfolioId(Guid.NewGuid());
-        var (sut, clientProxy, queryService) = Create(
+        var (sut, clientProxy, queryService, priceCatalog) = Create(
             [("conn-1", portfolioId1), ("conn-2", portfolioId2)]);
 
         queryService
-            .Setup(q => q.GetPortfolioSummaryAsync(It.IsAny<PortfolioId>(), It.IsAny<CancellationToken>()))
+            .Setup(q => q.GetPortfolioSummaryAsync(It.IsAny<PortfolioId>(), priceCatalog.Object, It.IsAny<CancellationToken>()))
             .ReturnsAsync(EmptySummary);
 
         // Act
@@ -128,10 +146,10 @@ public class RealTimePortfolioTrackingServiceTests
     {
         // Arrange
         var portfolioId = new PortfolioId(Guid.NewGuid());
-        var (sut, clientProxy, queryService) = Create([("conn-1", portfolioId)]);
+        var (sut, clientProxy, queryService, priceCatalog) = Create([("conn-1", portfolioId)]);
 
         queryService
-            .Setup(q => q.GetPortfolioSummaryAsync(portfolioId, It.IsAny<CancellationToken>()))
+            .Setup(q => q.GetPortfolioSummaryAsync(portfolioId, priceCatalog.Object, It.IsAny<CancellationToken>()))
             .ReturnsAsync((PortfolioSummaryInfo?)null);
 
         // Act
@@ -149,15 +167,15 @@ public class RealTimePortfolioTrackingServiceTests
         // Arrange
         var failingId = new PortfolioId(Guid.NewGuid());
         var successId = new PortfolioId(Guid.NewGuid());
-        var (sut, clientProxy, queryService) = Create(
+        var (sut, clientProxy, queryService, priceCatalog) = Create(
             [("conn-fail", failingId), ("conn-ok", successId)]);
 
         queryService
-            .Setup(q => q.GetPortfolioSummaryAsync(failingId, It.IsAny<CancellationToken>()))
+            .Setup(q => q.GetPortfolioSummaryAsync(failingId, priceCatalog.Object, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("transient error"));
 
         queryService
-            .Setup(q => q.GetPortfolioSummaryAsync(successId, It.IsAny<CancellationToken>()))
+            .Setup(q => q.GetPortfolioSummaryAsync(successId, priceCatalog.Object, It.IsAny<CancellationToken>()))
             .ReturnsAsync(EmptySummary);
 
         // Act — must not throw despite one connection failing
@@ -174,10 +192,10 @@ public class RealTimePortfolioTrackingServiceTests
     {
         // Arrange
         var portfolioId = new PortfolioId(Guid.NewGuid());
-        var (sut, _, queryService) = Create([("conn-1", portfolioId)]);
+        var (sut, _, queryService, priceCatalog) = Create([("conn-1", portfolioId)]);
 
         queryService
-            .Setup(q => q.GetPortfolioSummaryAsync(portfolioId, It.IsAny<CancellationToken>()))
+            .Setup(q => q.GetPortfolioSummaryAsync(portfolioId, priceCatalog.Object, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new OperationCanceledException());
 
         // Act & Assert — OperationCanceledException must not be swallowed

@@ -14,7 +14,7 @@ public class PriceCatalogHubTests
         public HttpContext? HttpContext { get; set; }
     }
 
-    private static (PriceCatalogHub hub, Mock<IConnectedPortfolioTracker> tracker) CreateHub(
+    private static (PriceCatalogHub hub, Mock<IConnectedPortfolioTracker> tracker, Mock<HubCallerContext> context) CreateHub(
         string connectionId,
         string? portfolioIdQueryParam)
     {
@@ -38,7 +38,7 @@ public class PriceCatalogHubTests
         hub.Clients = new Mock<IHubCallerClients>().Object;
         hub.Groups = new Mock<IGroupManager>().Object;
 
-        return (hub, tracker);
+        return (hub, tracker, contextMock);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class PriceCatalogHubTests
     {
         // Arrange
         var portfolioGuid = Guid.NewGuid();
-        var (hub, tracker) = CreateHub("conn-1", portfolioGuid.ToString());
+        var (hub, tracker, context) = CreateHub("conn-1", portfolioGuid.ToString());
 
         // Act
         await hub.OnConnectedAsync();
@@ -55,39 +55,42 @@ public class PriceCatalogHubTests
         tracker.Verify(
             t => t.Add("conn-1", It.Is<PortfolioId>(p => p.Value == portfolioGuid)),
             Times.Once);
+        context.Verify(c => c.Abort(), Times.Never);
     }
 
     [Fact]
-    public async Task OnConnectedAsync_WithInvalidPortfolioId_DoesNotRegisterConnection()
+    public async Task OnConnectedAsync_WithInvalidPortfolioId_DoesNotRegisterConnectionAndAborts()
     {
         // Arrange
-        var (hub, tracker) = CreateHub("conn-1", "not-a-guid");
+        var (hub, tracker, context) = CreateHub("conn-1", "not-a-guid");
 
         // Act
         await hub.OnConnectedAsync();
 
         // Assert
         tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
+        context.Verify(c => c.Abort(), Times.Once);
     }
 
     [Fact]
-    public async Task OnConnectedAsync_WithMissingPortfolioId_DoesNotRegisterConnection()
+    public async Task OnConnectedAsync_WithMissingPortfolioId_DoesNotRegisterConnectionAndAborts()
     {
         // Arrange
-        var (hub, tracker) = CreateHub("conn-1", null);
+        var (hub, tracker, context) = CreateHub("conn-1", null);
 
         // Act
         await hub.OnConnectedAsync();
 
         // Assert
         tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
+        context.Verify(c => c.Abort(), Times.Once);
     }
 
     [Fact]
     public async Task OnDisconnectedAsync_RemovesConnection()
     {
         // Arrange
-        var (hub, tracker) = CreateHub("conn-1", Guid.NewGuid().ToString());
+        var (hub, tracker, _) = CreateHub("conn-1", Guid.NewGuid().ToString());
 
         // Act
         await hub.OnDisconnectedAsync(null);
@@ -100,7 +103,7 @@ public class PriceCatalogHubTests
     public async Task OnDisconnectedAsync_WithException_StillRemovesConnection()
     {
         // Arrange
-        var (hub, tracker) = CreateHub("conn-1", Guid.NewGuid().ToString());
+        var (hub, tracker, _) = CreateHub("conn-1", Guid.NewGuid().ToString());
 
         // Act
         await hub.OnDisconnectedAsync(new InvalidOperationException("transport error"));

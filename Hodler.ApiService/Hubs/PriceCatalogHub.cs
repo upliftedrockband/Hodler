@@ -16,8 +16,13 @@ public class PriceCatalogHub : Hub
     {
         var portfolioIdParam = Context.GetHttpContext()?.Request.Query["portfolioId"].ToString();
 
-        if (Guid.TryParse(portfolioIdParam, out var portfolioGuid))
-            _connectedPortfolioTracker.Add(Context.ConnectionId, new PortfolioId(portfolioGuid));
+        if (!Guid.TryParse(portfolioIdParam, out var portfolioGuid))
+        {
+            Context.Abort();
+            return Task.CompletedTask;
+        }
+
+        _connectedPortfolioTracker.Add(Context.ConnectionId, new PortfolioId(portfolioGuid));
 
         return base.OnConnectedAsync();
     }
