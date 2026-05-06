@@ -122,22 +122,34 @@ public class PortfolioCommandService : IPortfolioCommandService
             var fiatAmount = new FiatAmount(dto.FiatAmountInUsd, FiatCurrency.UsDollar);
             var btcAmount = new BitcoinAmount(dto.BtcAmount);
 
-            ITransactionSource source = dto.Source?.Type switch
+            ITransactionSource source;
+
+            if (dto.Source?.Type == TransactionSourceType.Wallet)
             {
-                TransactionSourceType.Wallet => TransactionSource.FromWallet(
-                    string.IsNullOrWhiteSpace(dto.Source.Identifier)
-                        ? null
-                        : new BitcoinWalletId(Guid.Parse(dto.Source.Identifier)),
-                    dto.Source.Name
-                ),
-                TransactionSourceType.CryptoExchange => TransactionSource.FromExchange(
-                    string.IsNullOrWhiteSpace(dto.Source.Identifier)
-                        ? null
-                        : (CryptoExchangeName)int.Parse(dto.Source.Identifier),
-                    dto.Source.Name
-                ),
-                _ => TransactionSource.Unknown
-            };
+                BitcoinWalletId? walletId = null;
+                if (!string.IsNullOrWhiteSpace(dto.Source.Identifier)
+                    && Guid.TryParse(dto.Source.Identifier, out var walletGuid))
+                {
+                    walletId = new BitcoinWalletId(walletGuid);
+                }
+
+                source = TransactionSource.FromWallet(walletId, dto.Source.Name);
+            }
+            else if (dto.Source?.Type == TransactionSourceType.CryptoExchange)
+            {
+                CryptoExchangeName? exchangeName = null;
+                if (!string.IsNullOrWhiteSpace(dto.Source.Identifier)
+                    && int.TryParse(dto.Source.Identifier, out var exchangeId))
+                {
+                    exchangeName = (CryptoExchangeName)exchangeId;
+                }
+
+                source = TransactionSource.FromExchange(exchangeName, dto.Source?.Name);
+            }
+            else
+            {
+                source = TransactionSource.Unknown;
+            }
 
             // Silently skip duplicate transactions during import
             await portfolio.AddTransactionAsync(

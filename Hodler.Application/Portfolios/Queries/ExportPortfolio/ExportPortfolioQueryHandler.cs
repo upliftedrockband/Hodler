@@ -53,6 +53,7 @@ public class ExportPortfolioQueryHandler(
             })
             .ToList();
 
+        var exportedAt = DateTimeOffset.UtcNow;
         PortfolioBackup backup;
 
         if (!string.IsNullOrWhiteSpace(request.EncryptionKey))
@@ -64,7 +65,7 @@ public class ExportPortfolioQueryHandler(
             {
                 Version = "1.0",
                 Encrypted = true,
-                ExportedAt = DateTimeOffset.UtcNow,
+                ExportedAt = exportedAt,
                 EncryptedData = encryptedData
             };
         }
@@ -74,7 +75,7 @@ public class ExportPortfolioQueryHandler(
             {
                 Version = "1.0",
                 Encrypted = false,
-                ExportedAt = DateTimeOffset.UtcNow,
+                ExportedAt = exportedAt,
                 Transactions = transactions
             };
         }
