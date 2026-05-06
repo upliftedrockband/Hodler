@@ -72,7 +72,22 @@ jobs:
 
       # Verify the Flutter UI image is pullable (fail fast with a clear error)
       - name: Verify Flutter UI image exists
-        run: docker manifest inspect ghcr.io/assemnabill/hodler-app:${{ (github.ref == 'refs/heads/dev' && 'dev') || (github.ref_type == 'tag' && github.ref_name) || 'latest' }}
+        id: ui-image
+        shell: bash
+        run: |
+          set -euo pipefail
+          UI_TAG="${{ (github.ref == 'refs/heads/dev' && 'dev') || (github.ref_type == 'tag' && github.ref_name) || 'latest' }}"
+          UI_IMAGE="ghcr.io/assemnabill/hodler-app:${UI_TAG}"
+
+          # Resolve the mutable tag to an immutable digest to avoid stale pulls from cache.
+          UI_DIGEST="$(docker buildx imagetools inspect "${UI_IMAGE}" | awk '/Digest:/ {print $2; exit}')"
+          if [ -z "${UI_DIGEST}" ]; then
+            echo "Failed to resolve digest for ${UI_IMAGE}" >&2
+            exit 1
+          fi
+
+          echo "Using UI image: ghcr.io/assemnabill/hodler-app@${UI_DIGEST}"
+          echo "ui_image=ghcr.io/assemnabill/hodler-app@${UI_DIGEST}" >> "$GITHUB_OUTPUT"
 
       # Build and push Docker image with Buildx (don't push on PR)
       # https://github.com/docker/build-push-action
@@ -81,7 +96,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/amd64,linux/arm64/v8
+          platforms: linux/amd64
+          pull: true
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -90,7 +106,7 @@ jobs:
           # :latest and semver tags are Production — no env var needed in compose.
           build-args: |
             ENVIRONMENT=${{ github.ref == 'refs/heads/dev' && 'Development' || 'Production' }}
-            HODLER_UI_IMAGE=ghcr.io/assemnabill/hodler-app:${{ (github.ref == 'refs/heads/dev' && 'dev') || (github.ref_type == 'tag' && github.ref_name) || 'latest' }}
+            HODLER_UI_IMAGE=${{ steps.ui-image.outputs.ui_image }}
           # Pass Docker auth config so buildx builder can pull from GHCR
           no-cache-filters: flutter
           cache-from: type=gha

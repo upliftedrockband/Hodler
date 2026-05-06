@@ -1,11 +1,9 @@
 using Hodler.ApiService;
 using Hodler.Application;
 using Hodler.Domain;
-using Hodler.Domain.Users.Models;
 using Hodler.Integration.ExternalApis;
 using Hodler.ServiceDefaults;
 using Mapster;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,14 +43,6 @@ builder.Services.AddResponseCompression(opts =>
 });
 
 var app = builder.Build();
-
-// Seed default Identity roles
-using (var scope = app.Services.CreateScope())
-{
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    if (!await roleManager.RoleExistsAsync(AuthConfiguration.DefaultRole))
-        await roleManager.CreateAsync(new IdentityRole(AuthConfiguration.DefaultRole));
-}
 
 // SignalR
 app.UseResponseCompression();
