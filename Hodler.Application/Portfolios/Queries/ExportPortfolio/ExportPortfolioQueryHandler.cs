@@ -4,7 +4,7 @@ using Hodler.Application.Portfolios.Backup;
 using Hodler.Application.Portfolios.Services;
 using Hodler.Application.Shared.Queries;
 using Hodler.Domain.Portfolios.Services;
-using Hodler.Domain.Portfolios.Models.Transactions;
+using Mapster;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -34,23 +34,7 @@ public class ExportPortfolioQueryHandler(
         var portfolio = await portfolioQueryService.FindOrCreatePortfolioAsync(request.UserId, cancellationToken);
 
         var transactions = portfolio.ManualTransactions.NonRemovedTransactions
-            .Select(t => new BackupTransactionDto
-            {
-                Id = t.Id.Value,
-                Type = t.Type,
-                FiatAmountInUsd = t.FiatAmountInUsd.Amount,
-                BtcAmount = t.BtcAmount.Amount,
-                MarketPriceInUsd = t.MarketPriceInUsd.Amount,
-                Timestamp = t.Timestamp,
-                Source = t.TransactionSource.Type != TransactionSourceType.Unknown
-                    ? new BackupTransactionSourceDto
-                    {
-                        Type = t.TransactionSource.Type,
-                        Identifier = t.TransactionSource.Identifier,
-                        Name = t.TransactionSource.Name
-                    }
-                    : null
-            })
+            .Select(t => t.Adapt<BackupTransactionDto>())
             .ToList();
 
         var exportedAt = DateTimeOffset.UtcNow;
@@ -63,7 +47,7 @@ public class ExportPortfolioQueryHandler(
 
             backup = new PortfolioBackup
             {
-                Version = "1.0",
+                Version = PortfolioBackupConstants.Version,
                 Encrypted = true,
                 ExportedAt = exportedAt,
                 EncryptedData = encryptedData
@@ -73,7 +57,7 @@ public class ExportPortfolioQueryHandler(
         {
             backup = new PortfolioBackup
             {
-                Version = "1.0",
+                Version = PortfolioBackupConstants.Version,
                 Encrypted = false,
                 ExportedAt = exportedAt,
                 Transactions = transactions
@@ -83,6 +67,12 @@ public class ExportPortfolioQueryHandler(
         var json = JsonSerializer.Serialize(backup, JsonOptions);
         var fileContent = Encoding.UTF8.GetBytes(json);
 
-        return new ExportPortfolioResult(fileContent, "portfolio-backup.json", "application/json");
+        var file = new PortfolioBackupFile(
+            fileContent,
+            PortfolioBackupConstants.FileName,
+            PortfolioBackupConstants.MediaType
+        );
+
+        return new ExportPortfolioResult(file);
     }
 }

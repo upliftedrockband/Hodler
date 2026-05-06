@@ -320,7 +320,7 @@ public class PortfolioController(IMediator mediator) : ApiController
         var query = new ExportPortfolioQuery(UserId, request?.EncryptionKey);
         var result = await mediator.Send(query, cancellationToken);
 
-        return File(result.FileContent, result.ContentType, result.FileName);
+        return File(result.File.Content, result.File.MediaType, result.File.Name);
     }
 
     /// <summary>
