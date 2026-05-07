@@ -51,7 +51,7 @@ public class PortfolioCommandService : IPortfolioCommandService
             request.Timestamp,
             request.Price,
             request.Amount,
-            request.TransactionSource,
+            request.TransactionSource ?? TransactionSource.Unknown,
             cancellationToken
         );
 
