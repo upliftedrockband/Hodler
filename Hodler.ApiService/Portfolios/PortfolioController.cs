@@ -348,6 +348,9 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
+        if (portfolioBackup == null || portfolioBackup.Length == 0)
+            return BadRequest("No backup file provided.");
+
         using var reader = new StreamReader(portfolioBackup.OpenReadStream());
         var backupContent = await reader.ReadToEndAsync(cancellationToken);
 

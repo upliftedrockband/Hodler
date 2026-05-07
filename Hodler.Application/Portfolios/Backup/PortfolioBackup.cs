@@ -2,8 +2,9 @@ namespace Hodler.Application.Portfolios.Backup;
 
 /// <summary>
 /// Represents the portfolio backup file format.
-/// When <see cref="Encrypted"/> is false, <see cref="ExportedAt"/> and <see cref="Transactions"/> are populated.
-/// When <see cref="Encrypted"/> is true, <see cref="EncryptedData"/> contains the AES-256-CBC encrypted transactions JSON.
+/// <see cref="ExportedAt"/> is always populated.
+/// When <see cref="Encrypted"/> is false, <see cref="Transactions"/> contains the plain transaction list.
+/// When <see cref="Encrypted"/> is true, <see cref="EncryptedData"/> contains the AES-256-GCM encrypted transactions JSON.
 /// </summary>
 public class PortfolioBackup
 {

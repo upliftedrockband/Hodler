@@ -41,6 +41,9 @@ public class ImportPortfolioCommandHandler(
         if (backup is null)
             return new FailureResult(new InvalidBackupFormatFailure());
 
+        if (backup.Version != PortfolioBackupConstants.Version)
+            return new FailureResult(new InvalidBackupFormatFailure());
+
         List<BackupTransactionDto>? transactions;
 
         if (backup.Encrypted)

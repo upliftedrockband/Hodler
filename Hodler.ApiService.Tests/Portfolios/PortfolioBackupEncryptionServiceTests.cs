@@ -34,7 +34,7 @@ public class PortfolioBackupEncryptionServiceTests
 
         // Assert
         var bytes = Convert.FromBase64String(encrypted); // should not throw
-        Assert.True(bytes.Length > 32); // at least salt (16) + IV (16)
+        Assert.True(bytes.Length > 44); // at least salt (16) + nonce (12) + tag (16)
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class PortfolioBackupEncryptionServiceTests
         var encrypted = _sut.Encrypt(plainText, correctPassword);
 
         // Act & Assert
-        Assert.Throws<CryptographicException>(() => _sut.Decrypt(encrypted, wrongPassword));
+        Assert.ThrowsAny<CryptographicException>(() => _sut.Decrypt(encrypted, wrongPassword));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class PortfolioBackupEncryptionServiceTests
         var corruptData = Convert.ToBase64String(new byte[64]); // 64 zeroed bytes
 
         // Act & Assert
-        Assert.Throws<CryptographicException>(() => _sut.Decrypt(corruptData, "any-password"));
+        Assert.ThrowsAny<CryptographicException>(() => _sut.Decrypt(corruptData, "any-password"));
     }
 
     [Fact]

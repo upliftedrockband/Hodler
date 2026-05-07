@@ -119,8 +119,12 @@ public class PortfolioCommandService : IPortfolioCommandService
 
         foreach (var dto in transactions)
         {
+            var id = dto.Id != Guid.Empty
+                ? new TransactionId(dto.Id)
+                : new TransactionId(Guid.NewGuid());
             var fiatAmount = new FiatAmount(dto.FiatAmountInUsd, FiatCurrency.UsDollar);
             var btcAmount = new BitcoinAmount(dto.BtcAmount);
+            var marketPriceInUsd = new FiatAmount(dto.MarketPriceInUsd, FiatCurrency.UsDollar);
 
             ITransactionSource source;
 
@@ -151,16 +155,19 @@ public class PortfolioCommandService : IPortfolioCommandService
                 source = TransactionSource.Unknown;
             }
 
-            // Silently skip duplicate transactions during import
-            await portfolio.AddTransactionAsync(
-                _historicalBitcoinPriceProvider,
+            var transaction = Transaction.Restore(
+                portfolio.Id,
+                id,
                 dto.Type,
-                dto.Timestamp,
                 fiatAmount,
                 btcAmount,
-                source,
-                cancellationToken
+                dto.Timestamp,
+                marketPriceInUsd,
+                source
             );
+
+            // Silently skip duplicate transactions during import
+            portfolio.RestoreTransaction(transaction);
         }
 
         await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
