@@ -87,4 +87,32 @@ public record Transaction(
             cancellationToken
         );
     }
+
+    /// <summary>
+    /// Restores a transaction from a backup, preserving the original Id and market price
+    /// without fetching data from an external price provider.
+    /// </summary>
+    public static Transaction Restore(
+        PortfolioId portfolioId,
+        TransactionId id,
+        TransactionType type,
+        FiatAmount fiatAmountInUsd,
+        BitcoinAmount btcAmount,
+        DateTimeOffset timestamp,
+        FiatAmount marketPriceInUsd,
+        ITransactionSource transactionSource
+    )
+    {
+        return new Transaction(
+            portfolioId,
+            id,
+            type,
+            fiatAmountInUsd,
+            btcAmount,
+            timestamp,
+            marketPriceInUsd,
+            transactionSource,
+            fiatAmountInUsd // backup values are USD-denominated; display currency defaults to USD
+        );
+    }
 }

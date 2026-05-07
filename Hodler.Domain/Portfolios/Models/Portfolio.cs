@@ -181,6 +181,18 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new SuccessResult();
     }
 
+    public IResult RestoreTransaction(Transaction transaction)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+
+        if (ManualTransactions.AlreadyExists(transaction))
+            return new SuccessResult();
+
+        ManualTransactions = new ManualTransactions(ManualTransactions.Append(transaction));
+
+        return new SuccessResult();
+    }
+
     public async Task<IResult> ModifyTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         TransactionId transactionId,
