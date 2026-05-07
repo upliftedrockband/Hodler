@@ -349,7 +349,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     )
     {
         if (portfolioBackup == null || portfolioBackup.Length == 0)
-            return BadRequest("No backup file provided.");
+            return BadRequest("Backup file is required and cannot be empty.");
 
         using var reader = new StreamReader(portfolioBackup.OpenReadStream());
         var backupContent = await reader.ReadToEndAsync(cancellationToken);

@@ -119,7 +119,7 @@ public class PortfolioCommandService : IPortfolioCommandService
 
         foreach (var dto in transactions)
         {
-            var id = dto.Id != Guid.Empty
+            var id = dto.Id != default
                 ? new TransactionId(dto.Id)
                 : new TransactionId(Guid.NewGuid());
             var fiatAmount = new FiatAmount(dto.FiatAmountInUsd, FiatCurrency.UsDollar);
