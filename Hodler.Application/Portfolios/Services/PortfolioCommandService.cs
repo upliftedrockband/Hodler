@@ -117,6 +117,8 @@ public class PortfolioCommandService : IPortfolioCommandService
 
         var portfolio = await _portfolioQueryService.FindOrCreatePortfolioAsync(userId, cancellationToken);
 
+        var restoredTransactions = new List<Transaction>();
+
         foreach (var dto in transactions)
         {
             var id = dto.Id != default
@@ -143,7 +145,8 @@ public class PortfolioCommandService : IPortfolioCommandService
             {
                 CryptoExchangeName? exchangeName = null;
                 if (!string.IsNullOrWhiteSpace(dto.Source.Identifier)
-                    && int.TryParse(dto.Source.Identifier, out var exchangeId))
+                    && int.TryParse(dto.Source.Identifier, out var exchangeId)
+                    && Enum.IsDefined(typeof(CryptoExchangeName), exchangeId))
                 {
                     exchangeName = (CryptoExchangeName)exchangeId;
                 }
@@ -166,9 +169,11 @@ public class PortfolioCommandService : IPortfolioCommandService
                 source
             );
 
-            // Silently skip duplicate transactions during import
-            portfolio.RestoreTransaction(transaction);
+            restoredTransactions.Add(transaction);
         }
+
+        // Silently skip duplicate transactions during import
+        portfolio.RestoreTransactions(restoredTransactions);
 
         await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
 

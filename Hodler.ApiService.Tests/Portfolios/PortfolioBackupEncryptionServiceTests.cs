@@ -49,7 +49,7 @@ public class PortfolioBackupEncryptionServiceTests
         var encrypted2 = _sut.Encrypt(plainText, password);
 
         // Assert
-        Assert.NotEqual(encrypted1, encrypted2); // random salt + IV makes each encryption unique
+        Assert.NotEqual(encrypted1, encrypted2); // random salt + nonce/tag makes each encryption unique
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class PortfolioBackupEncryptionServiceTests
     public void Decrypt_WithTooShortData_ThrowsCryptographicException()
     {
         // Arrange
-        var shortData = Convert.ToBase64String(new byte[8]); // less than salt + IV
+        var shortData = Convert.ToBase64String(new byte[8]); // less than salt + nonce + tag
 
         // Act & Assert
         Assert.Throws<CryptographicException>(() => _sut.Decrypt(shortData, "password"));

@@ -54,6 +54,8 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
 
     IResult RestoreTransaction(Transaction transaction);
 
+    IResult RestoreTransactions(IEnumerable<Transaction> transactions);
+
     Task<IResult> ModifyTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         TransactionId transactionId,

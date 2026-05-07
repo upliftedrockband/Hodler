@@ -23,6 +23,7 @@ using Hodler.Domain.Shared.Models;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Hodler.ApiService.Portfolios;
 
@@ -313,7 +314,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     [HttpPost("export")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> ExportPortfolioAsync(
-        [FromBody] ExportPortfolioRequestContract? request,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ExportPortfolioRequestContract? request,
         CancellationToken cancellationToken
     )
     {
