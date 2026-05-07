@@ -21,7 +21,7 @@ We aim to empower Bitcoin holders with a secure and simple tool that demystifies
 
 Ensure you have the following installed:
 
-- [.NET SDK 9.0](https://dotnet.microsoft.com/download)
+- [.NET SDK 10.0](https://dotnet.microsoft.com/download)
 
 ## Installation
 
