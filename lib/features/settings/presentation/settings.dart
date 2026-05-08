@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
@@ -98,25 +99,22 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _onSettingsStateChanged(BuildContext context, SettingsState state) {
+    final notificationService = getIt<NotificationService>();
+    final l10n = AppLocalizations.of(context)!;
+
     if (state is PortfolioBackupCompleted) {
       _handleBackupCompleted(context, state.bytes);
     } else if (state is PortfolioRestoreCompleted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text(AppLocalizations.of(context)!.portfolioRestoreSuccess),
-        ),
-      );
+      notificationService.success(context, l10n.portfolioRestoreSuccess);
     } else if (state is SettingsError) {
       final message = localizedSettingsError(context, state.message);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      notificationService.error(context, message);
     }
   }
 
   Future<void> _handleBackupCompleted(
       BuildContext context, Uint8List bytes) async {
+    final notificationService = getIt<NotificationService>();
     final l10n = AppLocalizations.of(context)!;
     try {
       final outputFile = await FilePicker.platform.saveFile(
@@ -125,15 +123,11 @@ class _SettingsPageState extends State<SettingsPage> {
         bytes: bytes,
       );
       if (outputFile != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.portfolioBackupSuccess)),
-        );
+        notificationService.success(context, l10n.portfolioBackupSuccess);
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.portfolioBackupError)),
-        );
+        notificationService.error(context, l10n.portfolioBackupError);
       }
     }
   }
