@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -693,47 +692,42 @@ class AppLocalizationsFa extends AppLocalizations {
       'یک URL معتبر با http:// یا https:// وارد کنید.';
 
   @override
-  String get dataManagement => 'مدیریت داده';
+  String get dataManagement => 'Data Management';
 
   @override
-  String get backupPortfolio => 'پشتیبان‌گیری از پرتفوی';
+  String get backupPortfolio => 'Backup Portfolio';
 
   @override
   String get backupPortfolioInfo =>
-      'یک نسخه پشتیبان از داده‌های پرتفوی خود به صورت فایل JSON ذخیره کنید';
+      'Save a copy of your portfolio data as a JSON file';
 
   @override
-  String get restorePortfolio => 'بازیابی پرتفوی';
+  String get restorePortfolio => 'Restore Portfolio';
 
   @override
   String get restorePortfolioInfo =>
-      'پرتفوی خود را از یک فایل پشتیبان قبلی بازیابی کنید';
+      'Restore your portfolio from a previously saved backup file';
 
   @override
-  String get portfolioBackupSuccess =>
-      'پشتیبان‌گیری با موفقیت ذخیره شد';
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
 
   @override
-  String get portfolioRestoreSuccess =>
-      'پرتفوی با موفقیت بازیابی شد';
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
 
   @override
-  String get portfolioBackupError =>
-      'خطا در پشتیبان‌گیری از پرتفوی';
+  String get portfolioBackupError => 'Failed to backup portfolio';
 
   @override
-  String get portfolioRestoreError =>
-      'خطا در بازیابی پرتفوی';
+  String get portfolioRestoreError => 'Failed to restore portfolio';
 
   @override
-  String get encryptionKey => 'کلید رمزنگاری';
+  String get encryptionKey => 'Encryption Key';
 
   @override
-  String get encryptionKeyHint =>
-      'اختیاری - اگر پشتیبان شما رمزگذاری شده است استفاده کنید';
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
 
   @override
-  String get selectBackupFile => 'انتخاب فایل پشتیبان';
+  String get selectBackupFile => 'Select Backup File';
 
   @override
   String get backupFileName => 'portfolio-backup.json';

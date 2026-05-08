@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -708,47 +707,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ingresa una URL válida que comience con http:// o https://.';
 
   @override
-  String get dataManagement => 'Gestión de datos';
+  String get dataManagement => 'Data Management';
 
   @override
-  String get backupPortfolio => 'Respaldar cartera';
+  String get backupPortfolio => 'Backup Portfolio';
 
   @override
   String get backupPortfolioInfo =>
-      'Guarde una copia de los datos de su cartera como archivo JSON';
+      'Save a copy of your portfolio data as a JSON file';
 
   @override
-  String get restorePortfolio => 'Restaurar cartera';
+  String get restorePortfolio => 'Restore Portfolio';
 
   @override
   String get restorePortfolioInfo =>
-      'Restaurar su cartera desde una copia de seguridad anterior';
+      'Restore your portfolio from a previously saved backup file';
 
   @override
-  String get portfolioBackupSuccess =>
-      'Copia de seguridad guardada exitosamente';
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
 
   @override
-  String get portfolioRestoreSuccess =>
-      'Cartera restaurada exitosamente';
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
 
   @override
-  String get portfolioBackupError =>
-      'Error al crear la copia de seguridad';
+  String get portfolioBackupError => 'Failed to backup portfolio';
 
   @override
-  String get portfolioRestoreError =>
-      'Error al restaurar la cartera';
+  String get portfolioRestoreError => 'Failed to restore portfolio';
 
   @override
-  String get encryptionKey => 'Clave de cifrado';
+  String get encryptionKey => 'Encryption Key';
 
   @override
-  String get encryptionKeyHint =>
-      'Opcional - usar si su copia de seguridad está cifrada';
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
 
   @override
-  String get selectBackupFile => 'Seleccionar archivo de respaldo';
+  String get selectBackupFile => 'Select Backup File';
 
   @override
   String get backupFileName => 'portfolio-backup.json';

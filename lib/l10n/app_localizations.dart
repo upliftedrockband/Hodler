@@ -1484,7 +1484,7 @@ abstract class AppLocalizations {
   /// **'Encryption Key'**
   String get encryptionKey;
 
-  /// Encryption key hint text
+  /// Encryption key hint
   ///
   /// In en, this message translates to:
   /// **'Optional - use if your backup is encrypted'**

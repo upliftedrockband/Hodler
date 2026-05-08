@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -707,47 +706,42 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib eine gültige URL ein, die mit http:// oder https:// beginnt.';
 
   @override
-  String get dataManagement => 'Datenverwaltung';
+  String get dataManagement => 'Data Management';
 
   @override
-  String get backupPortfolio => 'Portfolio sichern';
+  String get backupPortfolio => 'Backup Portfolio';
 
   @override
   String get backupPortfolioInfo =>
-      'Eine Kopie Ihrer Portfolio-Daten als JSON-Datei speichern';
+      'Save a copy of your portfolio data as a JSON file';
 
   @override
-  String get restorePortfolio => 'Portfolio wiederherstellen';
+  String get restorePortfolio => 'Restore Portfolio';
 
   @override
   String get restorePortfolioInfo =>
-      'Portfolio aus einem zuvor gespeicherten Backup wiederherstellen';
+      'Restore your portfolio from a previously saved backup file';
 
   @override
-  String get portfolioBackupSuccess =>
-      'Portfolio-Backup erfolgreich gespeichert';
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
 
   @override
-  String get portfolioRestoreSuccess =>
-      'Portfolio erfolgreich wiederhergestellt';
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
 
   @override
-  String get portfolioBackupError =>
-      'Fehler beim Erstellen des Portfolio-Backups';
+  String get portfolioBackupError => 'Failed to backup portfolio';
 
   @override
-  String get portfolioRestoreError =>
-      'Fehler beim Wiederherstellen des Portfolios';
+  String get portfolioRestoreError => 'Failed to restore portfolio';
 
   @override
-  String get encryptionKey => 'Verschlüsselungsschlüssel';
+  String get encryptionKey => 'Encryption Key';
 
   @override
-  String get encryptionKeyHint =>
-      'Optional - verwenden, wenn Ihr Backup verschlüsselt ist';
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
 
   @override
-  String get selectBackupFile => 'Backup-Datei auswählen';
+  String get selectBackupFile => 'Select Backup File';
 
   @override
   String get backupFileName => 'portfolio-backup.json';

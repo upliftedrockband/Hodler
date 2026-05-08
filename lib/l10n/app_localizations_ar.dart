@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -694,47 +693,42 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://.';
 
   @override
-  String get dataManagement => 'إدارة البيانات';
+  String get dataManagement => 'Data Management';
 
   @override
-  String get backupPortfolio => 'نسخ احتياطي للمحفظة';
+  String get backupPortfolio => 'Backup Portfolio';
 
   @override
   String get backupPortfolioInfo =>
-      'احفظ نسخة من بيانات محفظتك كملف JSON';
+      'Save a copy of your portfolio data as a JSON file';
 
   @override
-  String get restorePortfolio => 'استعادة المحفظة';
+  String get restorePortfolio => 'Restore Portfolio';
 
   @override
   String get restorePortfolioInfo =>
-      'استعادة محفظتك من نسخة احتياطية سابقة';
+      'Restore your portfolio from a previously saved backup file';
 
   @override
-  String get portfolioBackupSuccess =>
-      'تم حفظ النسخة الاحتياطية بنجاح';
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
 
   @override
-  String get portfolioRestoreSuccess =>
-      'تمت استعادة المحفظة بنجاح';
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
 
   @override
-  String get portfolioBackupError =>
-      'فشل إنشاء النسخة الاحتياطية';
+  String get portfolioBackupError => 'Failed to backup portfolio';
 
   @override
-  String get portfolioRestoreError =>
-      'فشل استعادة المحفظة';
+  String get portfolioRestoreError => 'Failed to restore portfolio';
 
   @override
-  String get encryptionKey => 'مفتاح التشفير';
+  String get encryptionKey => 'Encryption Key';
 
   @override
-  String get encryptionKeyHint =>
-      'اختياري - استخدم إذا كانت النسخة الاحتياطية مشفرة';
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
 
   @override
-  String get selectBackupFile => 'اختيار ملف النسخة الاحتياطية';
+  String get selectBackupFile => 'Select Backup File';
 
   @override
   String get backupFileName => 'portfolio-backup.json';

@@ -174,26 +174,3 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     }
   }
 }
-
-    if (event.fileBytes.isEmpty) {
-      emit(SettingsError(message: SettingsErrorKeys.failedToRestorePortfolio));
-      return;
-    }
-
-    emit(SettingsLoading());
-
-    try {
-      final result = await _settingsService.importPortfolio(
-        event.fileBytes,
-        encryptionKey: event.encryptionKey,
-      );
-
-      result.fold(
-        (_) => emit(const PortfolioRestoreCompleted()),
-        (errorMessage) => emit(SettingsError(message: errorMessage)),
-      );
-    } catch (e) {
-      emit(SettingsError(message: e.toString()));
-    }
-  }
-}

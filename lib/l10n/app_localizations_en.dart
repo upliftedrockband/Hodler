@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -714,12 +713,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restore your portfolio from a previously saved backup file';
 
   @override
-  String get portfolioBackupSuccess =>
-      'Portfolio backup saved successfully';
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
 
   @override
-  String get portfolioRestoreSuccess =>
-      'Portfolio restored successfully';
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
 
   @override
   String get portfolioBackupError => 'Failed to backup portfolio';
@@ -731,8 +728,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get encryptionKey => 'Encryption Key';
 
   @override
-  String get encryptionKeyHint =>
-      'Optional - use if your backup is encrypted';
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
 
   @override
   String get selectBackupFile => 'Select Backup File';
