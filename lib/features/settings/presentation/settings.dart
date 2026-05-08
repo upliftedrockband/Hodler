@@ -1,12 +1,7 @@
-import 'dart:typed_data';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
 import 'package:hodler/core/widgets/settings_switch_item.dart';
@@ -19,17 +14,15 @@ import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
-import '../application/settings_bloc.dart';
-import '../application/settings_event.dart';
-import '../application/settings_state.dart';
-import '../domain/settings_error_mapper.dart';
 import 'pages/appearance_page.dart';
+import 'pages/backup_portfolio_page.dart';
 import 'pages/change_password_page.dart';
 import 'pages/currency_page.dart';
 import 'pages/help_center_page.dart';
 import 'pages/language_page.dart';
 import 'pages/privacy_policy_page.dart';
 import 'pages/profile_details_page.dart';
+import 'pages/restore_portfolio_page.dart';
 import 'pages/two_factor_auth_page.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -45,168 +38,34 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: getIt<SettingsBloc>(),
-      child: PageWrapper(
-        child: Scaffold(
-          body: BlocConsumer<SettingsBloc, SettingsState>(
-            listener: _onSettingsStateChanged,
-            builder: (context, state) {
-              final isLoading = state is SettingsLoading;
-              return Stack(
+    return PageWrapper(
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Center(
+            child: ResponsiveMaxWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SingleChildScrollView(
-                    child: Center(
-                      child: ResponsiveMaxWidth(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Gaps.gap16,
-                            _buildProfileSection(context),
-                            Gaps.gap16,
-                            _buildPersonalInformationSection(context),
-                            Gaps.gap16,
-                            _buildSecuritySection(context),
-                            Gaps.gap16,
-                            _buildAppPreferencesSection(context),
-                            Gaps.gap16,
-                            _buildDataManagementSection(context),
-                            Gaps.gap16,
-                            _buildSupportAndLegalSection(context),
-                            const SizedBox(height: 32),
-                            _buildLogoutButton(context),
-                            const SizedBox(height: 80),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (isLoading)
-                    Container(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surface
-                          .withAlpha(180),
-                      child: const Center(child: CircularProgressIndicator()),
-                    ),
+                  Gaps.gap16,
+                  _buildProfileSection(context),
+                  Gaps.gap16,
+                  _buildPersonalInformationSection(context),
+                  Gaps.gap16,
+                  _buildSecuritySection(context),
+                  Gaps.gap16,
+                  _buildAppPreferencesSection(context),
+                  Gaps.gap16,
+                  _buildDataManagementSection(context),
+                  Gaps.gap16,
+                  _buildSupportAndLegalSection(context),
+                  const SizedBox(height: 32),
+                  _buildLogoutButton(context),
+                  const SizedBox(height: 80),
                 ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _onSettingsStateChanged(BuildContext context, SettingsState state) {
-    final notificationService = getIt<NotificationService>();
-    final l10n = AppLocalizations.of(context)!;
-
-    if (state is PortfolioBackupCompleted) {
-      _handleBackupCompleted(context, state.bytes);
-    } else if (state is PortfolioRestoreCompleted) {
-      notificationService.success(context, l10n.portfolioRestoreSuccess);
-    } else if (state is SettingsError) {
-      final message = localizedSettingsError(context, state.message);
-      notificationService.error(context, message);
-    }
-  }
-
-  Future<void> _handleBackupCompleted(
-      BuildContext context, Uint8List bytes) async {
-    final notificationService = getIt<NotificationService>();
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      final outputFile = await FilePicker.platform.saveFile(
-        dialogTitle: l10n.backupPortfolio,
-        fileName: l10n.backupFileName,
-        bytes: bytes,
-      );
-      if (outputFile != null && context.mounted) {
-        notificationService.success(context, l10n.portfolioBackupSuccess);
-      }
-    } catch (e) {
-      if (context.mounted) {
-        notificationService.error(context, l10n.portfolioBackupError);
-      }
-    }
-  }
-
-  Future<void> _onBackupTap() async {
-    final l10n = AppLocalizations.of(context)!;
-    final encryptionKey = await _showEncryptionKeyDialog(
-      context,
-      l10n.backupPortfolio,
-    );
-    if (!context.mounted) return;
-    context
-        .read<SettingsBloc>()
-        .add(BackupPortfolio(encryptionKey: encryptionKey));
-  }
-
-  Future<void> _onRestoreTap() async {
-    final l10n = AppLocalizations.of(context)!;
-    final result = await FilePicker.platform.pickFiles(
-      dialogTitle: l10n.selectBackupFile,
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-    );
-    if (result == null || result.files.single.bytes == null) return;
-
-    final encryptionKey = await _showEncryptionKeyDialog(
-      context,
-      l10n.restorePortfolio,
-    );
-    if (!context.mounted) return;
-    context.read<SettingsBloc>().add(
-          RestorePortfolio(
-            fileBytes: result.files.single.bytes!,
-            encryptionKey: encryptionKey,
-          ),
-        );
-  }
-
-  Future<String?> _showEncryptionKeyDialog(
-      BuildContext context, String title) {
-    final controller = TextEditingController();
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              AppLocalizations.of(ctx)!.encryptionKeyHint,
-              style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(ctx).colorScheme.onSecondary,
-                  ),
-            ),
-            Gaps.gap8,
-            TextField(
-              controller: controller,
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(ctx)!.encryptionKey,
-                hintText: AppLocalizations.of(ctx)!.encryptionKeyHint,
-                border: const OutlineInputBorder(),
               ),
-              obscureText: true,
             ),
-          ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.of(ctx)!.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(
-              ctx,
-              controller.text.isEmpty ? null : controller.text,
-            ),
-            child: Text(AppLocalizations.of(ctx)!.save),
-          ),
-        ],
       ),
     );
   }
@@ -258,6 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildPersonalInformationSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -273,20 +133,17 @@ class _SettingsPageState extends State<SettingsPage> {
               title: l10n.personalInformation,
             ),
             Gaps.gap4,
-            Tooltip(
-              message: l10n.profileDetails,
-              child: SettingsListItem(
-                icon: Icons.person,
-                title: l10n.profileDetails,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ProfileDetailsPage(),
-                    ),
-                  );
-                },
-              ),
+            SettingsListItem(
+              icon: Icons.person,
+              title: l10n.profileDetails,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ProfileDetailsPage(),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -296,6 +153,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSecuritySection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -353,6 +211,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppPreferencesSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -391,6 +250,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     languageName = supportedLocale.nativeName;
                   }
                 }
+
                 return SettingsListItem(
                   icon: Icons.language,
                   title: l10n.language,
@@ -448,74 +308,39 @@ class _SettingsPageState extends State<SettingsPage> {
               title: l10n.dataManagement,
             ),
             Gaps.gap4,
-            _buildBackupItem(context, l10n),
-            _buildRestoreItem(context, l10n),
+            SettingsListItem(
+              icon: Icons.backup,
+              title: l10n.backupPortfolio,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const BackupPortfolioPage(),
+                  ),
+                );
+              },
+            ),
+            SettingsListItem(
+              icon: Icons.restore,
+              title: l10n.restorePortfolio,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const RestorePortfolioPage(),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBackupItem(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SettingsListItem(
-          icon: Icons.backup,
-          title: l10n.backupPortfolio,
-          onTap: _onBackupTap,
-        ),
-        Padding(
-          padding: EdgeInsets.only(
-            left: context.spacing.md + 56,
-            right: context.spacing.md,
-            bottom: context.spacing.sm,
-          ),
-          child: Tooltip(
-            message: l10n.backupPortfolioInfo,
-            child: Text(
-              l10n.backupPortfolioInfo,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRestoreItem(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SettingsListItem(
-          icon: Icons.restore,
-          title: l10n.restorePortfolio,
-          onTap: _onRestoreTap,
-        ),
-        Padding(
-          padding: EdgeInsets.only(
-            left: context.spacing.md + 56,
-            right: context.spacing.md,
-            bottom: context.spacing.sm,
-          ),
-          child: Tooltip(
-            message: l10n.restorePortfolioInfo,
-            child: Text(
-              l10n.restorePortfolioInfo,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSecondary,
-                  ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildSupportAndLegalSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -564,6 +389,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppVersionItem(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.spacing.md,
@@ -607,6 +433,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLogoutButton(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.xl,
       child: SizedBox(
