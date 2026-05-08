@@ -192,37 +192,43 @@ class _LoginFormState extends State<_LoginForm> {
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
         ),
         LoginPage.separatorBox,
-        Form(
-          key: _loginFormKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: widget.emailController,
-                autocorrect: false,
-                keyboardType: TextInputType.emailAddress,
-                decoration: FormFieldInputDecoration.buildInputDecoration(
-                  labelText: l10n.email,
-                  hintText: l10n.emailHint,
-                  prefixIcon: const Icon(Icons.alternate_email),
+        AutofillGroup(
+          child: Form(
+            key: _loginFormKey,
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: widget.emailController,
+                  autocorrect: false,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
+                  decoration: FormFieldInputDecoration.buildInputDecoration(
+                    labelText: l10n.email,
+                    hintText: l10n.emailHint,
+                    prefixIcon: const Icon(Icons.alternate_email),
+                  ),
+                  validator: validateEmail,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
-                validator: validateEmail,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              LoginPage.separatorBox,
-              TextFormField(
-                controller: widget.passwordController,
-                obscureText: true,
-                autocorrect: false,
-                decoration: FormFieldInputDecoration.buildInputDecoration(
-                  labelText: l10n.password,
-                  hintText: l10n.passwordHint,
-                  prefixIcon: const Icon(Icons.lock),
+                LoginPage.separatorBox,
+                TextFormField(
+                  controller: widget.passwordController,
+                  obscureText: true,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  decoration: FormFieldInputDecoration.buildInputDecoration(
+                    labelText: l10n.password,
+                    hintText: l10n.passwordHint,
+                    prefixIcon: const Icon(Icons.lock),
+                  ),
+                  validator: validatePassword,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
-                validator: validatePassword,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              LoginPage.separatorBox,
-            ],
+                LoginPage.separatorBox,
+              ],
+            ),
           ),
         ),
         SizedBox(

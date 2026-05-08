@@ -22,12 +22,14 @@ class SettingsLoaded extends SettingsState {
   final ThemeMode themeMode;
   final String languageCode;
   final FiatCurrency displayCurrency;
+  final int taxExemptionHoldingPeriod;
 
   const SettingsLoaded({
     required this.user,
     this.themeMode = ThemeMode.dark,
     this.languageCode = 'en',
     this.displayCurrency = FiatCurrency.usDollar,
+    this.taxExemptionHoldingPeriod = 1,
   });
 
   SettingsLoaded copyWith({
@@ -35,17 +37,21 @@ class SettingsLoaded extends SettingsState {
     ThemeMode? themeMode,
     String? languageCode,
     FiatCurrency? displayCurrency,
+    int? taxExemptionHoldingPeriod,
   }) {
     return SettingsLoaded(
       user: user ?? this.user,
       themeMode: themeMode ?? this.themeMode,
       languageCode: languageCode ?? this.languageCode,
       displayCurrency: displayCurrency ?? this.displayCurrency,
+      taxExemptionHoldingPeriod:
+          taxExemptionHoldingPeriod ?? this.taxExemptionHoldingPeriod,
     );
   }
 
   @override
-  List<Object?> get props => [user, themeMode, languageCode, displayCurrency];
+  List<Object?> get props =>
+      [user, themeMode, languageCode, displayCurrency, taxExemptionHoldingPeriod];
 }
 
 class ApiKeyAdded extends SettingsState {}

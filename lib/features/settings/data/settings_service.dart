@@ -6,17 +6,34 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/change_display_currency_request.dart';
 
+class AccountSettings {
+  final String displayCurrencyTicker;
+  final int taxExemptionHoldingPeriod;
+
+  const AccountSettings({
+    required this.displayCurrencyTicker,
+    required this.taxExemptionHoldingPeriod,
+  });
+
+  factory AccountSettings.fromJson(Map<String, dynamic> json) {
+    return AccountSettings(
+      displayCurrencyTicker: json['displayCurrency']['ticker'] as String,
+      taxExemptionHoldingPeriod:
+          json['portfolioTaxExemptionMinimumHoldingPeriod'] as int,
+    );
+  }
+}
+
 class SettingsService {
   final Dio _dio;
 
   SettingsService(this._dio);
 
-  Future<Either<String, String>> getAccountSettings() async {
+  Future<Either<AccountSettings, String>> getAccountSettings() async {
     try {
       final response = await _dio.get('/api/userSettings/accountSettings');
       if (response.statusCode == 200) {
-        final ticker = response.data['displayCurrency']['ticker'] as String;
-        return Left(ticker);
+        return Left(AccountSettings.fromJson(response.data));
       }
       return const Right('failedToLoadAccountSettings');
     } on DioException catch (e) {
@@ -66,8 +83,13 @@ class SettingsService {
         options: Options(responseType: ResponseType.bytes),
       );
 
-      if (response.statusCode == 200 && response.data is Uint8List) {
-        return Left(response.data as Uint8List);
+      if (response.statusCode == 200 && response.data != null) {
+        if (response.data is Uint8List) {
+          return Left(response.data as Uint8List);
+        }
+        if (response.data is List<int>) {
+          return Left(Uint8List.fromList(response.data as List<int>));
+        }
       }
 
       return const Right('portfolioBackupError');

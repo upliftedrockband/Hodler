@@ -9,11 +9,15 @@ import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/application/locale_bloc.dart';
 import '../../../core/application/locale_state.dart';
+import '../../../core/models/fiat_currency.dart';
 import '../../../core/models/supported_locale.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
+import '../application/settings_bloc.dart';
+import '../application/settings_event.dart';
+import '../application/settings_state.dart';
 import 'pages/appearance_page.dart';
 import 'pages/backup_portfolio_page.dart';
 import 'pages/change_password_page.dart';
@@ -34,7 +38,12 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
-  String _currentDisplayCurrency = 'USD';
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<SettingsBloc>().add(const LoadSettings(userId: ''));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -266,22 +275,29 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
-            SettingsListItem(
-              icon: Icons.attach_money,
-              title: l10n.displayCurrency,
-              trailingValue: _currentDisplayCurrency,
-              onTap: () async {
-                final result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const CurrencyPage(),
-                  ),
+            BlocBuilder<SettingsBloc, SettingsState>(
+              builder: (context, state) {
+                final displayCurrency = switch (state) {
+                  SettingsLoaded(:final displayCurrency) => displayCurrency,
+                  DisplayCurrencyChanged(:final currency) => currency,
+                  _ => null,
+                };
+                final code = displayCurrency?.code ?? 'USD';
+                final flag = displayCurrency?.flag ?? '';
+                final trailing = '$flag $code'.trim();
+                return SettingsListItem(
+                  icon: Icons.attach_money,
+                  title: l10n.displayCurrency,
+                  trailingValue: trailing,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const CurrencyPage(),
+                      ),
+                    );
+                  },
                 );
-                if (result != null && result is String) {
-                  setState(() {
-                    _currentDisplayCurrency = result;
-                  });
-                }
               },
             ),
           ],
@@ -308,6 +324,23 @@ class _SettingsPageState extends State<SettingsPage> {
               title: l10n.dataManagement,
             ),
             Gaps.gap4,
+            BlocBuilder<SettingsBloc, SettingsState>(
+              builder: (context, state) {
+                final holdingPeriod = switch (state) {
+                  SettingsLoaded(:final taxExemptionHoldingPeriod) =>
+                    taxExemptionHoldingPeriod,
+                  _ => null,
+                };
+                final trailing = holdingPeriod != null
+                    ? '$holdingPeriod year${holdingPeriod == 1 ? '' : 's'}'
+                    : '-';
+                return SettingsListItem(
+                  icon: Icons.timer,
+                  title: 'Tax Exemption Period',
+                  trailingValue: trailing,
+                );
+              },
+            ),
             SettingsListItem(
               icon: Icons.backup,
               title: l10n.backupPortfolio,

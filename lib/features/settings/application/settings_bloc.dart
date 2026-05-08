@@ -37,14 +37,16 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     emit(SettingsLoading());
     try {
       var displayCurrency = FiatCurrency.usDollar;
+      var holdingPeriod = 1;
       if (_settingsService != null) {
         final result = await _settingsService.getAccountSettings();
         result.fold(
-          (ticker) {
+          (settings) {
             displayCurrency = FiatCurrency.values.firstWhere(
-              (c) => c.code == ticker,
+              (c) => c.code == settings.displayCurrencyTicker,
               orElse: () => FiatCurrency.usDollar,
             );
+            holdingPeriod = settings.taxExemptionHoldingPeriod;
           },
           (_) {},
         );
@@ -53,7 +55,11 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         email: 'user@example.com',
         isAuthenticated: true,
       );
-      emit(SettingsLoaded(user: user, displayCurrency: displayCurrency));
+      emit(SettingsLoaded(
+        user: user,
+        displayCurrency: displayCurrency,
+        taxExemptionHoldingPeriod: holdingPeriod,
+      ));
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
