@@ -10,5 +10,15 @@ String localizedSettingsError(BuildContext context, String errorKey) {
   if (errorKey == SettingsErrorKeys.failedToChangeDisplayCurrency) {
     return l10n.failedToChangeDisplayCurrency;
   }
+
+  if (errorKey == SettingsErrorKeys.failedToBackupPortfolio) {
+    return l10n.portfolioBackupError;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToRestorePortfolio) {
+    return l10n.portfolioRestoreError;
+  }
+
+  // Fallback: treat the provided string as a message and wrap it
   return l10n.error(errorKey);
 }

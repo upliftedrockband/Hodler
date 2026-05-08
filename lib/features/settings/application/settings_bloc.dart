@@ -10,6 +10,8 @@ class SettingsErrorKeys {
   static const String serviceNotAvailable = 'settingsServiceNotAvailable';
   static const String failedToChangeDisplayCurrency =
       'failedToChangeDisplayCurrency';
+  static const String failedToBackupPortfolio = 'failedToBackupPortfolio';
+  static const String failedToRestorePortfolio = 'failedToRestorePortfolio';
 }
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
@@ -25,6 +27,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<ChangeDisplayCurrency>(_onChangeDisplayCurrency);
     on<UpdateProfile>(_onUpdateProfile);
     on<ChangePassword>(_onChangePassword);
+    on<BackupPortfolio>(_onBackupPortfolio);
+    on<RestorePortfolio>(_onRestorePortfolio);
   }
 
   Future<void> _onLoadSettings(
@@ -118,6 +122,76 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await Future.delayed(const Duration(seconds: 1));
       emit(PasswordChanged());
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onBackupPortfolio(
+      BackupPortfolio event, Emitter<SettingsState> emit) async {
+    if (_settingsService == null) {
+      emit(SettingsError(message: SettingsErrorKeys.serviceNotAvailable));
+      return;
+    }
+
+    emit(SettingsLoading());
+
+    try {
+      final result = await _settingsService.exportPortfolio(
+        encryptionKey: event.encryptionKey,
+      );
+
+      result.fold(
+        (bytes) => emit(PortfolioBackupCompleted(bytes: bytes)),
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onRestorePortfolio(
+      RestorePortfolio event, Emitter<SettingsState> emit) async {
+    if (_settingsService == null) {
+      emit(SettingsError(message: SettingsErrorKeys.serviceNotAvailable));
+      return;
+    }
+
+    emit(SettingsLoading());
+
+    try {
+      final result = await _settingsService.importPortfolio(
+        event.fileBytes,
+        encryptionKey: event.encryptionKey,
+      );
+
+      result.fold(
+        (_) => emit(const PortfolioRestoreCompleted()),
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+}
+
+    if (event.fileBytes.isEmpty) {
+      emit(SettingsError(message: SettingsErrorKeys.failedToRestorePortfolio));
+      return;
+    }
+
+    emit(SettingsLoading());
+
+    try {
+      final result = await _settingsService.importPortfolio(
+        event.fileBytes,
+        encryptionKey: event.encryptionKey,
+      );
+
+      result.fold(
+        (_) => emit(const PortfolioRestoreCompleted()),
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }

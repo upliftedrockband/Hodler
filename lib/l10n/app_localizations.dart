@@ -1423,6 +1423,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid URL starting with http:// or https://.'**
   String get serverUrlValidationInvalid;
+
+  /// Data management section header
+  ///
+  /// In en, this message translates to:
+  /// **'Data Management'**
+  String get dataManagement;
+
+  /// Backup portfolio menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Portfolio'**
+  String get backupPortfolio;
+
+  /// Backup portfolio info text
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of your portfolio data as a JSON file'**
+  String get backupPortfolioInfo;
+
+  /// Restore portfolio menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Portfolio'**
+  String get restorePortfolio;
+
+  /// Restore portfolio info text
+  ///
+  /// In en, this message translates to:
+  /// **'Restore your portfolio from a previously saved backup file'**
+  String get restorePortfolioInfo;
+
+  /// Portfolio backup success message
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio backup saved successfully'**
+  String get portfolioBackupSuccess;
+
+  /// Portfolio restore success message
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio restored successfully'**
+  String get portfolioRestoreSuccess;
+
+  /// Portfolio backup error message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to backup portfolio'**
+  String get portfolioBackupError;
+
+  /// Portfolio restore error message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore portfolio'**
+  String get portfolioRestoreError;
+
+  /// Encryption key label
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption Key'**
+  String get encryptionKey;
+
+  /// Encryption key hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Optional - use if your backup is encrypted'**
+  String get encryptionKeyHint;
+
+  /// Select backup file picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Select Backup File'**
+  String get selectBackupFile;
+
+  /// Default backup file name
+  ///
+  /// In en, this message translates to:
+  /// **'portfolio-backup.json'**
+  String get backupFileName;
 }
 
 class _AppLocalizationsDelegate

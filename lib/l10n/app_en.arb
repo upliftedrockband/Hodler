@@ -1176,5 +1176,44 @@
   "@serverUrlValidationRequired": { "description": "Validation error when server address is empty" },
 
   "serverUrlValidationInvalid": "Enter a valid URL starting with http:// or https://.",
-  "@serverUrlValidationInvalid": { "description": "Validation error when server address is invalid" }
+  "@serverUrlValidationInvalid": { "description": "Validation error when server address is invalid" },
+
+  "dataManagement": "Data Management",
+  "@dataManagement": { "description": "Data management section header" },
+
+  "backupPortfolio": "Backup Portfolio",
+  "@backupPortfolio": { "description": "Backup portfolio menu item" },
+
+  "backupPortfolioInfo": "Save a copy of your portfolio data as a JSON file",
+  "@backupPortfolioInfo": { "description": "Backup portfolio info text" },
+
+  "restorePortfolio": "Restore Portfolio",
+  "@restorePortfolio": { "description": "Restore portfolio menu item" },
+
+  "restorePortfolioInfo": "Restore your portfolio from a previously saved backup file",
+  "@restorePortfolioInfo": { "description": "Restore portfolio info text" },
+
+  "portfolioBackupSuccess": "Portfolio backup saved successfully",
+  "@portfolioBackupSuccess": { "description": "Portfolio backup success message" },
+
+  "portfolioRestoreSuccess": "Portfolio restored successfully",
+  "@portfolioRestoreSuccess": { "description": "Portfolio restore success message" },
+
+  "portfolioBackupError": "Failed to backup portfolio",
+  "@portfolioBackupError": { "description": "Portfolio backup error message" },
+
+  "portfolioRestoreError": "Failed to restore portfolio",
+  "@portfolioRestoreError": { "description": "Portfolio restore error message" },
+
+  "encryptionKey": "Encryption Key",
+  "@encryptionKey": { "description": "Encryption key label" },
+
+  "encryptionKeyHint": "Optional - use if your backup is encrypted",
+  "@encryptionKeyHint": { "description": "Encryption key hint" },
+
+  "selectBackupFile": "Select Backup File",
+  "@selectBackupFile": { "description": "Select backup file picker title" },
+
+  "backupFileName": "portfolio-backup.json",
+  "@backupFileName": { "description": "Default backup file name" }
 }

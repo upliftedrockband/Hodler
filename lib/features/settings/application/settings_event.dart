@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
@@ -77,4 +81,26 @@ class ChangePassword extends SettingsEvent {
 
   @override
   List<Object?> get props => [currentPassword, newPassword];
+}
+
+class BackupPortfolio extends SettingsEvent {
+  final String? encryptionKey;
+
+  const BackupPortfolio({this.encryptionKey});
+
+  @override
+  List<Object?> get props => [encryptionKey];
+}
+
+class RestorePortfolio extends SettingsEvent {
+  final Uint8List fileBytes;
+  final String? encryptionKey;
+
+  const RestorePortfolio({
+    required this.fileBytes,
+    this.encryptionKey,
+  });
+
+  @override
+  List<Object?> get props => [fileBytes, encryptionKey];
 }

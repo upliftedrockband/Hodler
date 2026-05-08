@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
@@ -35,6 +37,63 @@ class SettingsService {
       return const Right('failedToChangeDisplayCurrency');
     } on Exception {
       return const Right('failedToChangeDisplayCurrency');
+    }
+  }
+
+  Future<Either<Uint8List, String>> exportPortfolio({
+    String? encryptionKey,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/api/Portfolio/export',
+        data: encryptionKey != null ? {'encryptionKey': encryptionKey} : null,
+        options: Options(responseType: ResponseType.bytes),
+      );
+
+      if (response.statusCode == 200 && response.data is Uint8List) {
+        return Left(response.data as Uint8List);
+      }
+
+      return const Right('portfolioBackupError');
+    } on DioException catch (e) {
+      debugPrint('Error exporting portfolio: $e');
+      return Right(e.response?.data?.toString() ?? 'portfolioBackupError');
+    } on Exception catch (e) {
+      debugPrint('Error exporting portfolio: $e');
+      return const Right('portfolioBackupError');
+    }
+  }
+
+  Future<Either<bool, String>> importPortfolio(
+    Uint8List fileBytes, {
+    String? encryptionKey,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'portfolioBackup': MultipartFile.fromBytes(
+          fileBytes,
+          filename: 'portfolio-backup.json',
+        ),
+        if (encryptionKey != null && encryptionKey.isNotEmpty)
+          'encryptionKey': encryptionKey,
+      });
+
+      final response = await _dio.post(
+        '/api/Portfolio/import',
+        data: formData,
+      );
+
+      if (response.statusCode == 200) {
+        return const Left(true);
+      }
+
+      return const Right('portfolioRestoreError');
+    } on DioException catch (e) {
+      debugPrint('Error importing portfolio: $e');
+      return Right(e.response?.data?.toString() ?? 'portfolioRestoreError');
+    } on Exception catch (e) {
+      debugPrint('Error importing portfolio: $e');
+      return const Right('portfolioRestoreError');
     }
   }
 }

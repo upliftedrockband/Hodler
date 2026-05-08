@@ -705,4 +705,50 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get serverUrlValidationInvalid =>
       'Gib eine gültige URL ein, die mit http:// oder https:// beginnt.';
+
+  @override
+  String get dataManagement => 'Datenverwaltung';
+
+  @override
+  String get backupPortfolio => 'Portfolio sichern';
+
+  @override
+  String get backupPortfolioInfo =>
+      'Eine Kopie Ihrer Portfolio-Daten als JSON-Datei speichern';
+
+  @override
+  String get restorePortfolio => 'Portfolio wiederherstellen';
+
+  @override
+  String get restorePortfolioInfo =>
+      'Portfolio aus einem zuvor gespeicherten Backup wiederherstellen';
+
+  @override
+  String get portfolioBackupSuccess =>
+      'Portfolio-Backup erfolgreich gespeichert';
+
+  @override
+  String get portfolioRestoreSuccess =>
+      'Portfolio erfolgreich wiederhergestellt';
+
+  @override
+  String get portfolioBackupError =>
+      'Fehler beim Erstellen des Portfolio-Backups';
+
+  @override
+  String get portfolioRestoreError =>
+      'Fehler beim Wiederherstellen des Portfolios';
+
+  @override
+  String get encryptionKey => 'Verschlüsselungsschlüssel';
+
+  @override
+  String get encryptionKeyHint =>
+      'Optional - verwenden, wenn Ihr Backup verschlüsselt ist';
+
+  @override
+  String get selectBackupFile => 'Backup-Datei auswählen';
+
+  @override
+  String get backupFileName => 'portfolio-backup.json';
 }

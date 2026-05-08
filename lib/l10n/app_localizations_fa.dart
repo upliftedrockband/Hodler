@@ -691,4 +691,50 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get serverUrlValidationInvalid =>
       'یک URL معتبر با http:// یا https:// وارد کنید.';
+
+  @override
+  String get dataManagement => 'مدیریت داده';
+
+  @override
+  String get backupPortfolio => 'پشتیبان‌گیری از پرتفوی';
+
+  @override
+  String get backupPortfolioInfo =>
+      'یک نسخه پشتیبان از داده‌های پرتفوی خود به صورت فایل JSON ذخیره کنید';
+
+  @override
+  String get restorePortfolio => 'بازیابی پرتفوی';
+
+  @override
+  String get restorePortfolioInfo =>
+      'پرتفوی خود را از یک فایل پشتیبان قبلی بازیابی کنید';
+
+  @override
+  String get portfolioBackupSuccess =>
+      'پشتیبان‌گیری با موفقیت ذخیره شد';
+
+  @override
+  String get portfolioRestoreSuccess =>
+      'پرتفوی با موفقیت بازیابی شد';
+
+  @override
+  String get portfolioBackupError =>
+      'خطا در پشتیبان‌گیری از پرتفوی';
+
+  @override
+  String get portfolioRestoreError =>
+      'خطا در بازیابی پرتفوی';
+
+  @override
+  String get encryptionKey => 'کلید رمزنگاری';
+
+  @override
+  String get encryptionKeyHint =>
+      'اختیاری - اگر پشتیبان شما رمزگذاری شده است استفاده کنید';
+
+  @override
+  String get selectBackupFile => 'انتخاب فایل پشتیبان';
+
+  @override
+  String get backupFileName => 'portfolio-backup.json';
 }

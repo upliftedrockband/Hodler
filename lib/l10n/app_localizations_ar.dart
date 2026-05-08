@@ -692,4 +692,50 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get serverUrlValidationInvalid =>
       'أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://.';
+
+  @override
+  String get dataManagement => 'إدارة البيانات';
+
+  @override
+  String get backupPortfolio => 'نسخ احتياطي للمحفظة';
+
+  @override
+  String get backupPortfolioInfo =>
+      'احفظ نسخة من بيانات محفظتك كملف JSON';
+
+  @override
+  String get restorePortfolio => 'استعادة المحفظة';
+
+  @override
+  String get restorePortfolioInfo =>
+      'استعادة محفظتك من نسخة احتياطية سابقة';
+
+  @override
+  String get portfolioBackupSuccess =>
+      'تم حفظ النسخة الاحتياطية بنجاح';
+
+  @override
+  String get portfolioRestoreSuccess =>
+      'تمت استعادة المحفظة بنجاح';
+
+  @override
+  String get portfolioBackupError =>
+      'فشل إنشاء النسخة الاحتياطية';
+
+  @override
+  String get portfolioRestoreError =>
+      'فشل استعادة المحفظة';
+
+  @override
+  String get encryptionKey => 'مفتاح التشفير';
+
+  @override
+  String get encryptionKeyHint =>
+      'اختياري - استخدم إذا كانت النسخة الاحتياطية مشفرة';
+
+  @override
+  String get selectBackupFile => 'اختيار ملف النسخة الاحتياطية';
+
+  @override
+  String get backupFileName => 'portfolio-backup.json';
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
@@ -86,4 +88,20 @@ class SettingsError extends SettingsState {
 
   @override
   List<Object?> get props => [message];
+}
+
+class PortfolioBackupCompleted extends SettingsState {
+  final Uint8List bytes;
+
+  const PortfolioBackupCompleted({required this.bytes});
+
+  @override
+  List<Object?> get props => [bytes];
+}
+
+class PortfolioRestoreCompleted extends SettingsState {
+  const PortfolioRestoreCompleted();
+
+  @override
+  List<Object?> get props => [];
 }

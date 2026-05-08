@@ -706,4 +706,50 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get serverUrlValidationInvalid =>
       'Ingresa una URL válida que comience con http:// o https://.';
+
+  @override
+  String get dataManagement => 'Gestión de datos';
+
+  @override
+  String get backupPortfolio => 'Respaldar cartera';
+
+  @override
+  String get backupPortfolioInfo =>
+      'Guarde una copia de los datos de su cartera como archivo JSON';
+
+  @override
+  String get restorePortfolio => 'Restaurar cartera';
+
+  @override
+  String get restorePortfolioInfo =>
+      'Restaurar su cartera desde una copia de seguridad anterior';
+
+  @override
+  String get portfolioBackupSuccess =>
+      'Copia de seguridad guardada exitosamente';
+
+  @override
+  String get portfolioRestoreSuccess =>
+      'Cartera restaurada exitosamente';
+
+  @override
+  String get portfolioBackupError =>
+      'Error al crear la copia de seguridad';
+
+  @override
+  String get portfolioRestoreError =>
+      'Error al restaurar la cartera';
+
+  @override
+  String get encryptionKey => 'Clave de cifrado';
+
+  @override
+  String get encryptionKeyHint =>
+      'Opcional - usar si su copia de seguridad está cifrada';
+
+  @override
+  String get selectBackupFile => 'Seleccionar archivo de respaldo';
+
+  @override
+  String get backupFileName => 'portfolio-backup.json';
 }
