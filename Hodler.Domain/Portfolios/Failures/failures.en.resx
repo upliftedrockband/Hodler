@@ -45,4 +45,10 @@
     <data name="ExchangeIsNotConnectedFailure" xml:space="preserve">
         <value>The exchange ({ExchangeName}) is not connected.</value>
     </data>
+    <data name="InvalidBackupFormatFailure" xml:space="preserve">
+        <value>The backup file format is invalid or corrupted.</value>
+    </data>
+    <data name="InvalidEncryptionKeyFailure" xml:space="preserve">
+        <value>The provided encryption key is invalid or the backup data is corrupted.</value>
+    </data>
 </root>

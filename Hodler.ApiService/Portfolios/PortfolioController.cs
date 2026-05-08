@@ -1,16 +1,19 @@
 using Hodler.Application.Portfolios.Commands.AddTransaction;
 using Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 using Hodler.Application.Portfolios.Commands.DisconnectExchange;
+using Hodler.Application.Portfolios.Commands.ImportPortfolio;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
 using Hodler.Application.Portfolios.Commands.SyncWithExchange;
 using Hodler.Application.Portfolios.Queries.ConnectedExchanges;
+using Hodler.Application.Portfolios.Queries.ExportPortfolio;
 using Hodler.Application.Portfolios.Queries.PortfolioInfo;
 using Hodler.Application.Portfolios.Queries.PortfolioSummary;
 using Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 using Hodler.Contracts.Portfolios.AddTransaction;
 using Hodler.Contracts.Portfolios.ChangeDisplayCurrency;
 using Hodler.Contracts.Portfolios.ConnectedExchanges;
+using Hodler.Contracts.Portfolios.Export;
 using Hodler.Contracts.Portfolios.ModifyTransaction;
 using Hodler.Contracts.Portfolios.PortfolioSummary;
 using Hodler.Contracts.Portfolios.PortfolioValueChart;
@@ -20,6 +23,7 @@ using Hodler.Domain.Shared.Models;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Hodler.ApiService.Portfolios;
 
@@ -293,5 +297,67 @@ public class PortfolioController(IMediator mediator) : ApiController
         var result = await mediator.Send(command, cancellationToken);
 
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Exports the user's portfolio data as a JSON backup file, optionally encrypted with a user-provided password.
+    /// </summary>
+    /// <param name="request">
+    /// Optional request body containing an <c>encryptionKey</c> to encrypt the backup. If omitted, the backup is exported as plain JSON.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests.
+    /// </param>
+    /// <returns>
+    /// A downloadable <c>portfolio-backup.json</c> file containing the portfolio transactions.
+    /// </returns>
+    [HttpPost("export")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExportPortfolioAsync(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ExportPortfolioRequestContract? request,
+        CancellationToken cancellationToken
+    )
+    {
+        var query = new ExportPortfolioQuery(UserId, request?.EncryptionKey);
+        var result = await mediator.Send(query, cancellationToken);
+
+        return File(result.File.Content, result.File.MediaType, result.File.Name);
+    }
+
+    /// <summary>
+    /// Imports portfolio data from a previously exported JSON backup file, optionally decrypting with a user-provided password.
+    /// Duplicate transactions are silently skipped.
+    /// </summary>
+    /// <param name="portfolioBackup">
+    /// The portfolio backup JSON file to import.
+    /// </param>
+    /// <param name="encryptionKey">
+    /// The encryption key to decrypt the backup if it was exported with encryption.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// A token to monitor for cancellation requests.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IActionResult"/> indicating success (200 OK) or failure (400 Bad Request).
+    /// </returns>
+    [HttpPost("import")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ImportPortfolioAsync(
+        IFormFile portfolioBackup,
+        [FromForm] string? encryptionKey,
+        CancellationToken cancellationToken
+    )
+    {
+        if (portfolioBackup == null || portfolioBackup.Length == 0)
+            return BadRequest("Backup file is required and cannot be empty.");
+
+        using var reader = new StreamReader(portfolioBackup.OpenReadStream());
+        var backupContent = await reader.ReadToEndAsync(cancellationToken);
+
+        var command = new ImportPortfolioCommand(UserId, backupContent, encryptionKey);
+        var result = await mediator.Send(command, cancellationToken);
+
+        return result.IsSuccess ? Ok() : BadRequest(result.Failures);
     }
 }

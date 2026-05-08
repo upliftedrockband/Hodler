@@ -181,6 +181,47 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new SuccessResult();
     }
 
+    public IResult RestoreTransaction(Transaction transaction)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+
+        if (ManualTransactions.AlreadyExists(transaction))
+            return new SuccessResult();
+
+        ManualTransactions = new ManualTransactions(ManualTransactions.Append(transaction));
+
+        return new SuccessResult();
+    }
+
+    public IResult RestoreTransactions(IEnumerable<Transaction> transactions)
+    {
+        ArgumentNullException.ThrowIfNull(transactions);
+
+        var restoredTransactions = ManualTransactions.ToList();
+        var existingTransactions = restoredTransactions
+            .Select(CreateRestoreKey)
+            .ToHashSet();
+        var changed = false;
+
+        foreach (var transaction in transactions)
+        {
+            ArgumentNullException.ThrowIfNull(transaction);
+
+            if (!existingTransactions.Add(CreateRestoreKey(transaction)))
+                continue;
+
+            restoredTransactions.Add(transaction);
+            changed = true;
+        }
+
+        if (!changed)
+            return new SuccessResult();
+
+        ManualTransactions = new ManualTransactions(restoredTransactions);
+
+        return new SuccessResult();
+    }
+
     public async Task<IResult> ModifyTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         TransactionId transactionId,
@@ -410,6 +451,25 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         return new FiatAmount(netBtcOnDate * btcPriceOnDate.Price, btcPriceOnDate.Currency);
     }
+
+    private static (
+        DateTimeOffset Timestamp,
+        FiatAmount FiatAmountInUsd,
+        decimal BtcAmount,
+        TransactionType Type,
+        TransactionSourceType SourceType,
+        string? SourceIdentifier,
+        string? SourceName
+    ) CreateRestoreKey(Transaction transaction) =>
+        (
+            transaction.Timestamp,
+            transaction.FiatAmountInUsd,
+            transaction.BtcAmount.Amount,
+            transaction.Type,
+            transaction.TransactionSource.Type,
+            transaction.TransactionSource.Identifier,
+            transaction.TransactionSource.Name
+        );
 
     public static IPortfolio CreateNew(UserId userId)
     {
