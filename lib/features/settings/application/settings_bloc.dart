@@ -36,32 +36,35 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       LoadSettings event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
     try {
-      var displayCurrency = FiatCurrency.usDollar;
-      var holdingPeriod = 1;
-      if (_settingsService != null) {
-        final result = await _settingsService.getAccountSettings();
-        result.fold(
-          (settings) {
-            displayCurrency = FiatCurrency.values.firstWhere(
-              (c) => c.code == settings.displayCurrencyTicker,
-              orElse: () => FiatCurrency.usDollar,
-            );
-            holdingPeriod = settings.taxExemptionHoldingPeriod;
-          },
-          (_) {},
-        );
+      if (_settingsService == null) {
+        emit(SettingsLoaded(
+          user: const UserModel(email: 'user@example.com', isAuthenticated: true),
+        ));
+        return;
       }
-      final user = UserModel(
-        email: 'user@example.com',
-        isAuthenticated: true,
+      final result = await _settingsService.getAccountSettings();
+      await result.fold(
+        (settings) async {
+          final displayCurrency = FiatCurrency.values.firstWhere(
+            (c) => c.code == settings.displayCurrencyTicker,
+            orElse: () => FiatCurrency.usDollar,
+          );
+          emit(SettingsLoaded(
+            user: const UserModel(email: 'user@example.com', isAuthenticated: true),
+            displayCurrency: displayCurrency,
+            taxExemptionHoldingPeriod: settings.taxExemptionHoldingPeriod,
+          ));
+        },
+        (_) async {
+          emit(SettingsLoaded(
+            user: const UserModel(email: 'user@example.com', isAuthenticated: true),
+          ));
+        },
       );
-      emit(SettingsLoaded(
-        user: user,
-        displayCurrency: displayCurrency,
-        taxExemptionHoldingPeriod: holdingPeriod,
-      ));
     } catch (e) {
-      emit(SettingsError(message: e.toString()));
+      emit(SettingsLoaded(
+        user: const UserModel(email: 'user@example.com', isAuthenticated: true),
+      ));
     }
   }
 

@@ -7,7 +7,9 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/utils/file_downloader.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
@@ -40,7 +42,8 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
       body: BlocListener<SettingsBloc, SettingsState>(
         listener: (context, state) async {
           if (state is PortfolioBackupCompleted) {
-            await _saveBackupFile(context, state.bytes, l10n, notificationService);
+            await _handleBackupCompleted(
+                context, state.bytes, l10n, notificationService);
           } else if (state is SettingsError) {
             notificationService.error(
               context,
@@ -162,25 +165,37 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
     );
   }
 
-  Future<void> _saveBackupFile(
+  Future<void> _handleBackupCompleted(
     BuildContext context,
     Uint8List bytes,
     AppLocalizations l10n,
     NotificationService notificationService,
   ) async {
+    final timestamp = DateFormat('yyyyMMdd-HHmmss').format(DateTime.now());
+    final fileName = 'portfolio-backup-$timestamp.json';
+
     try {
-      final outputFile = await FilePicker.platform.saveFile(
-        dialogTitle: l10n.backupPortfolio,
-        fileName: l10n.backupFileName,
-        bytes: bytes,
-      );
-      if (outputFile != null && context.mounted) {
+      downloadFile(bytes, fileName);
+      if (context.mounted) {
         notificationService.success(context, l10n.portfolioBackupSuccess);
         Navigator.pop(context);
       }
-    } catch (e) {
-      if (context.mounted) {
-        notificationService.error(context, l10n.portfolioBackupError);
+    } catch (_) {
+      try {
+        final outputFile = await FilePicker.platform.saveFile(
+          dialogTitle: l10n.backupPortfolio,
+          fileName: fileName,
+          bytes: bytes,
+        );
+        if (outputFile != null && context.mounted) {
+          notificationService.success(context, l10n.portfolioBackupSuccess);
+          Navigator.pop(context);
+        }
+      } catch (e2, stack2) {
+        debugPrint('Error saving backup file: $e2\n$stack2');
+        if (context.mounted) {
+          notificationService.error(context, l10n.portfolioBackupError);
+        }
       }
     }
   }

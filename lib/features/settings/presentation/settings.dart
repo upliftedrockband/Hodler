@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
 import 'package:hodler/core/widgets/settings_switch_item.dart';
@@ -9,15 +10,12 @@ import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/application/locale_bloc.dart';
 import '../../../core/application/locale_state.dart';
-import '../../../core/models/fiat_currency.dart';
 import '../../../core/models/supported_locale.dart';
 import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
-import '../application/settings_bloc.dart';
-import '../application/settings_event.dart';
-import '../application/settings_state.dart';
+import '../data/settings_service.dart';
 import 'pages/appearance_page.dart';
 import 'pages/backup_portfolio_page.dart';
 import 'pages/change_password_page.dart';
@@ -38,11 +36,31 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
+  String _displayCurrency = 'USD';
+  int _holdingPeriod = 1;
 
   @override
   void initState() {
     super.initState();
-    context.read<SettingsBloc>().add(const LoadSettings(userId: ''));
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    try {
+      final service = getIt<SettingsService>();
+      final result = await service.getAccountSettings();
+      result.fold(
+        (settings) {
+          if (mounted) {
+            setState(() {
+              _displayCurrency = settings.displayCurrencyTicker;
+              _holdingPeriod = settings.taxExemptionHoldingPeriod;
+            });
+          }
+        },
+        (_) {},
+      );
+    } catch (_) {}
   }
 
   @override
@@ -275,29 +293,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 );
               },
             ),
-            BlocBuilder<SettingsBloc, SettingsState>(
-              builder: (context, state) {
-                final displayCurrency = switch (state) {
-                  SettingsLoaded(:final displayCurrency) => displayCurrency,
-                  DisplayCurrencyChanged(:final currency) => currency,
-                  _ => null,
-                };
-                final code = displayCurrency?.code ?? 'USD';
-                final flag = displayCurrency?.flag ?? '';
-                final trailing = '$flag $code'.trim();
-                return SettingsListItem(
-                  icon: Icons.attach_money,
-                  title: l10n.displayCurrency,
-                  trailingValue: trailing,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const CurrencyPage(),
-                      ),
-                    );
-                  },
+            SettingsListItem(
+              icon: Icons.attach_money,
+              title: l10n.displayCurrency,
+              trailingValue: _displayCurrency,
+              onTap: () async {
+                final result = await Navigator.push<String>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CurrencyPage(),
+                  ),
                 );
+                if (result != null && mounted) {
+                  setState(() {
+                    _displayCurrency = result;
+                  });
+                }
               },
             ),
           ],
@@ -324,22 +335,10 @@ class _SettingsPageState extends State<SettingsPage> {
               title: l10n.dataManagement,
             ),
             Gaps.gap4,
-            BlocBuilder<SettingsBloc, SettingsState>(
-              builder: (context, state) {
-                final holdingPeriod = switch (state) {
-                  SettingsLoaded(:final taxExemptionHoldingPeriod) =>
-                    taxExemptionHoldingPeriod,
-                  _ => null,
-                };
-                final trailing = holdingPeriod != null
-                    ? '$holdingPeriod year${holdingPeriod == 1 ? '' : 's'}'
-                    : '-';
-                return SettingsListItem(
-                  icon: Icons.timer,
-                  title: 'Tax Exemption Period',
-                  trailingValue: trailing,
-                );
-              },
+            SettingsListItem(
+              icon: Icons.timer,
+              title: 'Tax Exemption Period',
+              trailingValue: '$_holdingPeriod year${_holdingPeriod == 1 ? '' : 's'}',
             ),
             SettingsListItem(
               icon: Icons.backup,

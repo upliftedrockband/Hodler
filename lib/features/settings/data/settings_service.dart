@@ -33,14 +33,14 @@ class SettingsService {
   Future<Either<AccountSettings, String>> getAccountSettings() async {
     try {
       final response = await _dio.get('/api/userSettings/accountSettings');
-      if (response.statusCode == 200) {
-        return Left(AccountSettings.fromJson(response.data));
+      if (response.statusCode == 200 && response.data is Map) {
+        return Left(AccountSettings.fromJson(response.data as Map<String, dynamic>));
       }
       return const Right('failedToLoadAccountSettings');
     } on DioException catch (e) {
       return Right(e.response?.data?.toString() ?? 'failedToLoadAccountSettings');
-    } on Exception {
-      return const Right('failedToLoadAccountSettings');
+    } catch (e) {
+      return Right(e.toString());
     }
   }
 
