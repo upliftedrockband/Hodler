@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/models/fiat_currency.dart';
 import '../../auth/domain/user.dart';
 import '../data/settings_service.dart';
 import '../domain/change_display_currency_request.dart';
@@ -35,12 +36,24 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       LoadSettings event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
     try {
-      await Future.delayed(const Duration(seconds: 2));
+      var displayCurrency = FiatCurrency.usDollar;
+      if (_settingsService != null) {
+        final result = await _settingsService.getAccountSettings();
+        result.fold(
+          (ticker) {
+            displayCurrency = FiatCurrency.values.firstWhere(
+              (c) => c.code == ticker,
+              orElse: () => FiatCurrency.usDollar,
+            );
+          },
+          (_) {},
+        );
+      }
       final user = UserModel(
         email: 'user@example.com',
         isAuthenticated: true,
       );
-      emit(SettingsLoaded(user: user));
+      emit(SettingsLoaded(user: user, displayCurrency: displayCurrency));
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }

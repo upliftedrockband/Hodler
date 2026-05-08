@@ -11,6 +11,21 @@ class SettingsService {
 
   SettingsService(this._dio);
 
+  Future<Either<String, String>> getAccountSettings() async {
+    try {
+      final response = await _dio.get('/api/userSettings/accountSettings');
+      if (response.statusCode == 200) {
+        final ticker = response.data['displayCurrency']['ticker'] as String;
+        return Left(ticker);
+      }
+      return const Right('failedToLoadAccountSettings');
+    } on DioException catch (e) {
+      return Right(e.response?.data?.toString() ?? 'failedToLoadAccountSettings');
+    } on Exception {
+      return const Right('failedToLoadAccountSettings');
+    }
+  }
+
   Future<Either<bool, String>> changeDisplayCurrency(
       ChangeDisplayCurrencyRequestContract request) async {
     try {
