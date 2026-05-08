@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
@@ -79,17 +80,20 @@ class SettingsService {
     try {
       final response = await _dio.post(
         '/api/Portfolio/export',
-        data: encryptionKey != null ? {'encryptionKey': encryptionKey} : null,
+        data: encryptionKey != null ? {'encryptionKey': encryptionKey} : {},
         options: Options(responseType: ResponseType.bytes),
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        if (response.data is Uint8List) {
-          return Left(response.data as Uint8List);
-        }
-        if (response.data is List<int>) {
-          return Left(Uint8List.fromList(response.data as List<int>));
-        }
+        final data = response.data;
+
+        if (data is Uint8List) return Left(data);
+        if (data is List<int>) return Left(Uint8List.fromList(data));
+
+        // On web, dio_web_adapter may return parsed JSON (Map/List)
+        // Re-serialize to bytes for file download
+        final jsonString = data is String ? data : jsonEncode(data);
+        return Left(Uint8List.fromList(utf8.encode(jsonString)));
       }
 
       return const Right('portfolioBackupError');
