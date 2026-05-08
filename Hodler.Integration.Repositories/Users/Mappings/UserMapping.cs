@@ -15,14 +15,16 @@ public class UserMapping : IRegister
             .ForType<UserSettings, Entities.UserSettings>()
             .Map(dest => dest.UserSettingsId, src => src.UserSettingsId)
             .Map(dest => dest.UserId, src => src.UserId)
-            .Map(dest => dest.Theme, src => src.Theme);
+            .Map(dest => dest.Theme, src => src.Theme)
+            .Map(dest => dest.AvatarUrl, src => src.AvatarUrl);
 
         config
             .ForType<Entities.UserSettings, UserSettings>()
             .MapWith(x => new UserSettings(
                 x.UserSettingsId,
                 new UserId(Guid.Parse(x.UserId)),
-                x.Theme.ToEnum<AppTheme>()
+                x.Theme.ToEnum<AppTheme>(),
+                x.AvatarUrl
             ));
 
         config
@@ -35,12 +37,15 @@ public class UserMapping : IRegister
                         : new UserSettings(
                             x.UserSettings.UserSettingsId,
                             new UserId(Guid.Parse(x.UserSettings.UserId)),
-                            x.UserSettings.Theme.ToEnum<AppTheme>()
+                            x.UserSettings.Theme.ToEnum<AppTheme>(),
+                            x.UserSettings.AvatarUrl
                         )
                     ,
                     x.ApiKeys
                         .Select(y => y.Adapt<ApiKey>())
                         .ToList()
+                    ,
+                    x.DisplayName
                 )
             );
 
