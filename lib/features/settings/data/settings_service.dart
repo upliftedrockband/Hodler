@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../domain/change_display_currency_request.dart';
 import '../domain/change_password_request.dart';
@@ -93,18 +92,14 @@ class SettingsService {
         if (data is Uint8List) return Left(data);
         if (data is List<int>) return Left(Uint8List.fromList(data));
 
-        // On web, dio_web_adapter may return parsed JSON (Map/List)
-        // Re-serialize to bytes for file download
         final jsonString = data is String ? data : jsonEncode(data);
         return Left(Uint8List.fromList(utf8.encode(jsonString)));
       }
 
       return const Right('portfolioBackupError');
     } on DioException catch (e) {
-      debugPrint('Error exporting portfolio: $e');
       return Right(e.response?.data?.toString() ?? 'portfolioBackupError');
-    } on Exception catch (e) {
-      debugPrint('Error exporting portfolio: $e');
+    } on Exception {
       return const Right('portfolioBackupError');
     }
   }
@@ -134,10 +129,8 @@ class SettingsService {
 
       return const Right('portfolioRestoreError');
     } on DioException catch (e) {
-      debugPrint('Error importing portfolio: $e');
       return Right(e.response?.data?.toString() ?? 'portfolioRestoreError');
-    } on Exception catch (e) {
-      debugPrint('Error importing portfolio: $e');
+    } on Exception {
       return const Right('portfolioRestoreError');
     }
   }

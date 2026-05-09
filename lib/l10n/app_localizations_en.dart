@@ -699,6 +699,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataManagement => 'Data Management';
 
   @override
+  String get taxExemptionPeriod => 'Tax Exemption Period';
+
+  @override
   String get backupPortfolio => 'Backup Portfolio';
 
   @override

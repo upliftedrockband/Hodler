@@ -1181,6 +1181,9 @@
   "dataManagement": "Data Management",
   "@dataManagement": { "description": "Data management section header" },
 
+  "taxExemptionPeriod": "Tax Exemption Period",
+  "@taxExemptionPeriod": { "description": "Tax exemption period label" },
+
   "backupPortfolio": "Backup Portfolio",
   "@backupPortfolio": { "description": "Backup portfolio menu item" },
 

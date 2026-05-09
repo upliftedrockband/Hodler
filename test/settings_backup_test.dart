@@ -141,9 +141,9 @@ void main() {
       expect(SettingsErrorKeys.failedToChangeDisplayCurrency,
           'failedToChangeDisplayCurrency');
       expect(
-          SettingsErrorKeys.failedToBackupPortfolio, 'failedToBackupPortfolio');
+          SettingsErrorKeys.failedToBackupPortfolio, 'portfolioBackupError');
       expect(SettingsErrorKeys.failedToRestorePortfolio,
-          'failedToRestorePortfolio');
+          'portfolioRestoreError');
     });
   });
 }

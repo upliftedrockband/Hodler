@@ -19,6 +19,7 @@
   "twoFactorAuth": "Autenticación de dos factores",
   "biometricLogin": "Inicio de sesión biométrico",
   "appPreferences": "Preferencias de la aplicación",
+  "taxExemptionPeriod": "Tax Exemption Period",
   "appearance": "Apariencia",
   "language": "Idioma",
   "displayCurrency": "Moneda de visualización",

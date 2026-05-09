@@ -19,6 +19,7 @@
   "twoFactorAuth": "احراز هویت دو مرحله‌ای",
   "biometricLogin": "ورود بیومتریک",
   "appPreferences": "تنظیمات برنامه",
+  "taxExemptionPeriod": "Tax Exemption Period",
   "appearance": "ظاهر",
   "language": "زبان",
   "displayCurrency": "ارز نمایش",

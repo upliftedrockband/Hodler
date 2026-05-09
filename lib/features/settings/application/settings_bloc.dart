@@ -14,8 +14,8 @@ class SettingsErrorKeys {
   static const String serviceNotAvailable = 'settingsServiceNotAvailable';
   static const String failedToChangeDisplayCurrency =
       'failedToChangeDisplayCurrency';
-  static const String failedToBackupPortfolio = 'failedToBackupPortfolio';
-  static const String failedToRestorePortfolio = 'failedToRestorePortfolio';
+  static const String failedToBackupPortfolio = 'portfolioBackupError';
+  static const String failedToRestorePortfolio = 'portfolioRestoreError';
   static const String failedToLoadProfile = 'failedToLoadProfile';
   static const String failedToUpdateProfile = 'failedToUpdateProfile';
   static const String failedToChangePassword = 'failedToChangePassword';

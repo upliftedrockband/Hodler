@@ -215,6 +215,7 @@ class _RestorePortfolioPageState extends State<RestorePortfolioPage> {
       dialogTitle: AppLocalizations.of(context)!.selectBackupFile,
       type: FileType.custom,
       allowedExtensions: ['json'],
+      withData: true,
     );
     if (result != null && result.files.single.bytes != null) {
       setState(() {

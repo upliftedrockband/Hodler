@@ -21,7 +21,6 @@ import '../../auth/domain/user.dart';
 import '../application/settings_bloc.dart';
 import '../application/settings_event.dart';
 import '../application/settings_state.dart';
-import '../data/settings_service.dart';
 import 'pages/appearance_page.dart';
 import 'pages/backup_portfolio_page.dart';
 import 'pages/change_password_page.dart';
@@ -50,14 +49,20 @@ class _SettingsPageState extends State<SettingsPage> {
   void initState() {
     super.initState();
     _blocSubscription = context.read<SettingsBloc>().stream.listen((state) {
-      if (mounted) {
-        setState(() {
-          if (state is SettingsLoaded) {
-            _displayCurrency = state.displayCurrency.longName;
-            _holdingPeriod = state.taxExemptionHoldingPeriod;
-          }
-        });
+      if (!mounted || state is! SettingsLoaded) {
+        return;
       }
+
+      final displayCurrency = state.displayCurrency.longName;
+      final holdingPeriod = state.taxExemptionHoldingPeriod;
+      if (displayCurrency == _displayCurrency && holdingPeriod == _holdingPeriod) {
+        return;
+      }
+
+      setState(() {
+        _displayCurrency = displayCurrency;
+        _holdingPeriod = holdingPeriod;
+      });
     });
     _loadSettings();
   }
@@ -368,7 +373,7 @@ class _SettingsPageState extends State<SettingsPage> {
             Gaps.gap4,
             SettingsListItem(
               icon: Icons.timer,
-              title: 'Tax Exemption Period',
+              title: l10n.taxExemptionPeriod,
               trailingValue: '$_holdingPeriod year${_holdingPeriod == 1 ? '' : 's'}',
             ),
             SettingsListItem(

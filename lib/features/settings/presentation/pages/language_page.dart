@@ -7,7 +7,6 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -63,29 +62,27 @@ class _LanguagePageState extends State<LanguagePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = NotificationService();
-    return BlocProvider(
-      create: (context) => getIt<SettingsBloc>(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.language),
-        ),
-        body: BlocListener<SettingsBloc, SettingsState>(
-          listener: (context, state) {
-            if (state is LanguageChanged) {
-              context.read<LocaleBloc>().add(
-                    ChangeLocale(languageCode: state.languageCode),
-                  );
-              notificationService.success(context, l10n.languageUpdated);
-              Navigator.pop(context);
-            } else if (state is SettingsError) {
-              notificationService.error(
-                context,
-                localizedSettingsError(context, state.message),
-              );
-            }
-          },
-          child: Column(
-            children: [
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.language),
+      ),
+      body: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is LanguageChanged) {
+            context.read<LocaleBloc>().add(
+                  ChangeLocale(languageCode: state.languageCode),
+                );
+            notificationService.success(context, l10n.languageUpdated);
+            Navigator.pop(context);
+          } else if (state is SettingsError) {
+            notificationService.error(
+              context,
+              localizedSettingsError(context, state.message),
+            );
+          }
+        },
+        child: Column(
+          children: [
               Padding(
                 padding: context.insets.hLg.copyWith(
                   top: context.spacing.md,
@@ -233,8 +230,7 @@ class _LanguagePageState extends State<LanguagePage> {
                         },
                       ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

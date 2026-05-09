@@ -191,8 +191,7 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
           notificationService.success(context, l10n.portfolioBackupSuccess);
           Navigator.pop(context);
         }
-      } catch (e2, stack2) {
-        debugPrint('Error saving backup file: $e2\n$stack2');
+      } catch (_) {
         if (context.mounted) {
           notificationService.error(context, l10n.portfolioBackupError);
         }

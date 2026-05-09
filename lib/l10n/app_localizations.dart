@@ -1430,6 +1430,12 @@ abstract class AppLocalizations {
   /// **'Data Management'**
   String get dataManagement;
 
+  /// Tax exemption period label
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Exemption Period'**
+  String get taxExemptionPeriod;
+
   /// Backup portfolio menu item
   ///
   /// In en, this message translates to:

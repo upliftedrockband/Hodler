@@ -13,8 +13,8 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => getIt<SettingsBloc>()..add(LoadSettings(userId: '123')),
+    return BlocProvider.value(
+      value: getIt<SettingsBloc>()..add(LoadSettings(userId: '123')),
       child: Scaffold(
         appBar: AppBar(
           title: Text('Settings'),

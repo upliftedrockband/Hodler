@@ -25,9 +25,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   late final TextEditingController _displayNameController;
   late final TextEditingController _emailController;
   String? _avatarUrl;
-  bool _avatarChanged = false;
   List<int>? _newAvatarBytes;
-  String? _newAvatarFileName;
 
   @override
   void initState() {
