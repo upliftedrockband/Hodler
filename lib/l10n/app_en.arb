@@ -1176,5 +1176,80 @@
   "@serverUrlValidationRequired": { "description": "Validation error when server address is empty" },
 
   "serverUrlValidationInvalid": "Enter a valid URL starting with http:// or https://.",
-  "@serverUrlValidationInvalid": { "description": "Validation error when server address is invalid" }
+  "@serverUrlValidationInvalid": { "description": "Validation error when server address is invalid" },
+
+  "dataManagement": "Data Management",
+  "@dataManagement": { "description": "Data management section header" },
+
+  "taxExemptionPeriod": "Tax Exemption Period",
+  "@taxExemptionPeriod": { "description": "Tax exemption period label" },
+
+  "backupPortfolio": "Backup Portfolio",
+  "@backupPortfolio": { "description": "Backup portfolio menu item" },
+
+  "backupPortfolioInfo": "Save a copy of your portfolio data as a JSON file",
+  "@backupPortfolioInfo": { "description": "Backup portfolio info text" },
+
+  "restorePortfolio": "Restore Portfolio",
+  "@restorePortfolio": { "description": "Restore portfolio menu item" },
+
+  "restorePortfolioInfo": "Restore your portfolio from a previously saved backup file",
+  "@restorePortfolioInfo": { "description": "Restore portfolio info text" },
+
+  "restoreFromBackup": "Restore from a backup",
+  "@restoreFromBackup": { "description": "Restore from a backup button label" },
+
+  "portfolioBackupSuccess": "Portfolio backup saved successfully",
+  "@portfolioBackupSuccess": { "description": "Portfolio backup success message" },
+
+  "portfolioRestoreSuccess": "Portfolio restored successfully",
+  "@portfolioRestoreSuccess": { "description": "Portfolio restore success message" },
+
+  "portfolioBackupError": "Failed to backup portfolio",
+  "@portfolioBackupError": { "description": "Portfolio backup error message" },
+
+  "portfolioRestoreError": "Failed to restore portfolio",
+  "@portfolioRestoreError": { "description": "Portfolio restore error message" },
+
+  "encryptionKey": "Encryption Key",
+  "@encryptionKey": { "description": "Encryption key label" },
+
+  "encryptionKeyHint": "Optional - use if your backup is encrypted",
+  "@encryptionKeyHint": { "description": "Encryption key hint" },
+
+  "selectBackupFile": "Select Backup File",
+  "@selectBackupFile": { "description": "Select backup file picker title" },
+
+  "backupFileName": "portfolio-backup.json",
+  "@backupFileName": { "description": "Default backup file name" },
+
+  "failedToLoadProfile": "Failed to load profile",
+  "@failedToLoadProfile": { "description": "Error when loading profile fails" },
+
+  "failedToUpdateProfile": "Failed to update profile",
+  "@failedToUpdateProfile": { "description": "Error when updating profile fails" },
+
+  "failedToChangePassword": "Failed to change password",
+  "@failedToChangePassword": { "description": "Error when changing password fails" },
+
+  "failedToUploadAvatar": "Failed to upload avatar",
+  "@failedToUploadAvatar": { "description": "Error when uploading avatar fails" },
+
+  "currentPassword": "Current Password",
+  "@currentPassword": { "description": "Current password field label" },
+
+  "newPassword": "New Password",
+  "@newPassword": { "description": "New password field label" },
+
+  "confirmNewPassword": "Confirm New Password",
+  "@confirmNewPassword": { "description": "Confirm new password field label" },
+
+  "displayName": "Display Name",
+  "@displayName": { "description": "Display name field label" },
+
+  "changeAvatar": "Change Avatar",
+  "@changeAvatar": { "description": "Change avatar button label" },
+
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio",
+  "@connectWalletOrExchange": { "description": "Prompt to connect wallet or exchange on empty dashboard" }
 }

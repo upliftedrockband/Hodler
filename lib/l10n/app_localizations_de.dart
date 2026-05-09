@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -705,4 +704,82 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get serverUrlValidationInvalid =>
       'Gib eine gültige URL ein, die mit http:// oder https:// beginnt.';
+
+  @override
+  String get dataManagement => 'Data Management';
+
+  @override
+  String get taxExemptionPeriod => 'Steuerbefreiungszeitraum';
+
+  @override
+  String get backupPortfolio => 'Backup Portfolio';
+
+  @override
+  String get backupPortfolioInfo =>
+      'Save a copy of your portfolio data as a JSON file';
+
+  @override
+  String get restorePortfolio => 'Restore Portfolio';
+
+  @override
+  String get restorePortfolioInfo =>
+      'Restore your portfolio from a previously saved backup file';
+
+  @override
+  String get restoreFromBackup => 'Restore from a backup';
+
+  @override
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
+
+  @override
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
+
+  @override
+  String get portfolioBackupError => 'Failed to backup portfolio';
+
+  @override
+  String get portfolioRestoreError => 'Failed to restore portfolio';
+
+  @override
+  String get encryptionKey => 'Encryption Key';
+
+  @override
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
+
+  @override
+  String get selectBackupFile => 'Select Backup File';
+
+  @override
+  String get backupFileName => 'portfolio-backup.json';
+
+  @override
+  String get failedToLoadProfile => 'Failed to load profile';
+
+  @override
+  String get failedToUpdateProfile => 'Failed to update profile';
+
+  @override
+  String get failedToChangePassword => 'Failed to change password';
+
+  @override
+  String get failedToUploadAvatar => 'Failed to upload avatar';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get displayName => 'Display Name';
+
+  @override
+  String get changeAvatar => 'Change Avatar';
+
+  @override
+  String get connectWalletOrExchange =>
+      'Connect a wallet or exchange to start tracking your portfolio';
 }

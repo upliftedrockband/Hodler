@@ -10,5 +10,30 @@ String localizedSettingsError(BuildContext context, String errorKey) {
   if (errorKey == SettingsErrorKeys.failedToChangeDisplayCurrency) {
     return l10n.failedToChangeDisplayCurrency;
   }
+
+  if (errorKey == SettingsErrorKeys.failedToBackupPortfolio) {
+    return l10n.portfolioBackupError;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToRestorePortfolio) {
+    return l10n.portfolioRestoreError;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToLoadProfile) {
+    return l10n.failedToLoadProfile;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToUpdateProfile) {
+    return l10n.failedToUpdateProfile;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToChangePassword) {
+    return l10n.failedToChangePassword;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToUploadAvatar) {
+    return l10n.failedToUploadAvatar;
+  }
+
   return l10n.error(errorKey);
 }

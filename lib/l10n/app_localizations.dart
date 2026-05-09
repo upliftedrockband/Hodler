@@ -1423,6 +1423,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid URL starting with http:// or https://.'**
   String get serverUrlValidationInvalid;
+
+  /// Data management section header
+  ///
+  /// In en, this message translates to:
+  /// **'Data Management'**
+  String get dataManagement;
+
+  /// Tax exemption period label
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Exemption Period'**
+  String get taxExemptionPeriod;
+
+  /// Backup portfolio menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Portfolio'**
+  String get backupPortfolio;
+
+  /// Backup portfolio info text
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of your portfolio data as a JSON file'**
+  String get backupPortfolioInfo;
+
+  /// Restore portfolio menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Portfolio'**
+  String get restorePortfolio;
+
+  /// Restore portfolio info text
+  ///
+  /// In en, this message translates to:
+  /// **'Restore your portfolio from a previously saved backup file'**
+  String get restorePortfolioInfo;
+
+  /// Restore from a backup button label
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restoreFromBackup;
+
+  /// Portfolio backup success message
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio backup saved successfully'**
+  String get portfolioBackupSuccess;
+
+  /// Portfolio restore success message
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio restored successfully'**
+  String get portfolioRestoreSuccess;
+
+  /// Portfolio backup error message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to backup portfolio'**
+  String get portfolioBackupError;
+
+  /// Portfolio restore error message
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore portfolio'**
+  String get portfolioRestoreError;
+
+  /// Encryption key label
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption Key'**
+  String get encryptionKey;
+
+  /// Encryption key hint
+  ///
+  /// In en, this message translates to:
+  /// **'Optional - use if your backup is encrypted'**
+  String get encryptionKeyHint;
+
+  /// Select backup file picker title
+  ///
+  /// In en, this message translates to:
+  /// **'Select Backup File'**
+  String get selectBackupFile;
+
+  /// Default backup file name
+  ///
+  /// In en, this message translates to:
+  /// **'portfolio-backup.json'**
+  String get backupFileName;
+
+  /// Error when loading profile fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load profile'**
+  String get failedToLoadProfile;
+
+  /// Error when updating profile fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update profile'**
+  String get failedToUpdateProfile;
+
+  /// Error when changing password fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change password'**
+  String get failedToChangePassword;
+
+  /// Error when uploading avatar fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to upload avatar'**
+  String get failedToUploadAvatar;
+
+  /// Current password field label
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPassword;
+
+  /// New password field label
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// Confirm new password field label
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmNewPassword;
+
+  /// Display name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Display Name'**
+  String get displayName;
+
+  /// Change avatar button label
+  ///
+  /// In en, this message translates to:
+  /// **'Change Avatar'**
+  String get changeAvatar;
+
+  /// Prompt to connect wallet or exchange on empty dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a wallet or exchange to start tracking your portfolio'**
+  String get connectWalletOrExchange;
 }
 
 class _AppLocalizationsDelegate

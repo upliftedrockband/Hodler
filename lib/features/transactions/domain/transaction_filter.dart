@@ -10,6 +10,7 @@ class TransactionFilter {
   final DateTime? startDate;
   final DateTime? endDate;
   final TransactionSourceType? sourceType;
+  final String? sourceIdentifier;
   const TransactionFilter({
     this.type,
     this.minFiatAmount,
@@ -19,6 +20,7 @@ class TransactionFilter {
     this.startDate,
     this.endDate,
     this.sourceType,
+    this.sourceIdentifier,
   });
   TransactionFilter copyWith({
     Set<TransactionType>? type,
@@ -29,6 +31,7 @@ class TransactionFilter {
     DateTime? startDate,
     DateTime? endDate,
     TransactionSourceType? sourceType,
+    String? sourceIdentifier,
     bool clearType = false,
     bool clearMinFiatAmount = false,
     bool clearMaxFiatAmount = false,
@@ -37,6 +40,7 @@ class TransactionFilter {
     bool clearStartDate = false,
     bool clearEndDate = false,
     bool clearSourceType = false,
+    bool clearSourceIdentifier = false,
   }) {
     return TransactionFilter(
       type: clearType ? null : type ?? this.type,
@@ -51,6 +55,9 @@ class TransactionFilter {
       startDate: clearStartDate ? null : startDate ?? this.startDate,
       endDate: clearEndDate ? null : endDate ?? this.endDate,
       sourceType: clearSourceType ? null : sourceType ?? this.sourceType,
+      sourceIdentifier: clearSourceIdentifier
+          ? null
+          : sourceIdentifier ?? this.sourceIdentifier,
     );
   }
 
@@ -62,6 +69,7 @@ class TransactionFilter {
       maxBtcAmount == null &&
       startDate == null &&
       endDate == null &&
-      sourceType == null;
+      sourceType == null &&
+      sourceIdentifier == null;
   static const empty = TransactionFilter();
 }

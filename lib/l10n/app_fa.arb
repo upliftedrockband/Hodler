@@ -19,6 +19,7 @@
   "twoFactorAuth": "احراز هویت دو مرحله‌ای",
   "biometricLogin": "ورود بیومتریک",
   "appPreferences": "تنظیمات برنامه",
+  "taxExemptionPeriod": "دوره معافیت مالیاتی",
   "appearance": "ظاهر",
   "language": "زبان",
   "displayCurrency": "ارز نمایش",
@@ -294,5 +295,7 @@
   "connect": "اتصال",
   "changeServer": "تغییر سرور",
   "serverUrlValidationRequired": "آدرس سرور الزامی است.",
-  "serverUrlValidationInvalid": "یک URL معتبر با http:// یا https:// وارد کنید."
+  "serverUrlValidationInvalid": "یک URL معتبر با http:// یا https:// وارد کنید.",
+
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio"
 }

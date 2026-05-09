@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
@@ -19,27 +21,37 @@ class SettingsLoaded extends SettingsState {
   final UserModel user;
   final ThemeMode themeMode;
   final String languageCode;
+  final FiatCurrency displayCurrency;
+  final int taxExemptionHoldingPeriod;
 
   const SettingsLoaded({
     required this.user,
     this.themeMode = ThemeMode.dark,
     this.languageCode = 'en',
+    this.displayCurrency = FiatCurrency.usDollar,
+    this.taxExemptionHoldingPeriod = 1,
   });
 
   SettingsLoaded copyWith({
     UserModel? user,
     ThemeMode? themeMode,
     String? languageCode,
+    FiatCurrency? displayCurrency,
+    int? taxExemptionHoldingPeriod,
   }) {
     return SettingsLoaded(
       user: user ?? this.user,
       themeMode: themeMode ?? this.themeMode,
       languageCode: languageCode ?? this.languageCode,
+      displayCurrency: displayCurrency ?? this.displayCurrency,
+      taxExemptionHoldingPeriod:
+          taxExemptionHoldingPeriod ?? this.taxExemptionHoldingPeriod,
     );
   }
 
   @override
-  List<Object?> get props => [user, themeMode, languageCode];
+  List<Object?> get props =>
+      [user, themeMode, languageCode, displayCurrency, taxExemptionHoldingPeriod];
 }
 
 class ApiKeyAdded extends SettingsState {}
@@ -86,4 +98,20 @@ class SettingsError extends SettingsState {
 
   @override
   List<Object?> get props => [message];
+}
+
+class PortfolioBackupCompleted extends SettingsState {
+  final Uint8List bytes;
+
+  const PortfolioBackupCompleted({required this.bytes});
+
+  @override
+  List<Object?> get props => [bytes];
+}
+
+class PortfolioRestoreCompleted extends SettingsState {
+  const PortfolioRestoreCompleted();
+
+  @override
+  List<Object?> get props => [];
 }

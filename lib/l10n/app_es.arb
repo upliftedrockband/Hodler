@@ -19,6 +19,7 @@
   "twoFactorAuth": "Autenticación de dos factores",
   "biometricLogin": "Inicio de sesión biométrico",
   "appPreferences": "Preferencias de la aplicación",
+  "taxExemptionPeriod": "Período de exención fiscal",
   "appearance": "Apariencia",
   "language": "Idioma",
   "displayCurrency": "Moneda de visualización",
@@ -299,5 +300,7 @@
   "connect": "Conectar",
   "changeServer": "Cambiar servidor",
   "serverUrlValidationRequired": "La dirección del servidor es obligatoria.",
-  "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://."
+  "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://.",
+
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio"
 }

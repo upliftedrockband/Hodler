@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
@@ -14,13 +17,19 @@ import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
+import '../../auth/domain/user.dart';
+import '../application/settings_bloc.dart';
+import '../application/settings_event.dart';
+import '../application/settings_state.dart';
 import 'pages/appearance_page.dart';
+import 'pages/backup_portfolio_page.dart';
 import 'pages/change_password_page.dart';
 import 'pages/currency_page.dart';
 import 'pages/help_center_page.dart';
 import 'pages/language_page.dart';
 import 'pages/privacy_policy_page.dart';
 import 'pages/profile_details_page.dart';
+import 'pages/restore_portfolio_page.dart';
 import 'pages/two_factor_auth_page.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -32,7 +41,41 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
-  String _currentDisplayCurrency = 'USD';
+  String _displayCurrency = 'USD';
+  int _holdingPeriod = 1;
+  StreamSubscription? _blocSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _blocSubscription = context.read<SettingsBloc>().stream.listen((state) {
+      if (!mounted || state is! SettingsLoaded) {
+        return;
+      }
+
+      final displayCurrency = state.displayCurrency.longName;
+      final holdingPeriod = state.taxExemptionHoldingPeriod;
+      if (displayCurrency == _displayCurrency && holdingPeriod == _holdingPeriod) {
+        return;
+      }
+
+      setState(() {
+        _displayCurrency = displayCurrency;
+        _holdingPeriod = holdingPeriod;
+      });
+    });
+    _loadSettings();
+  }
+
+  @override
+  void dispose() {
+    _blocSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadSettings() async {
+    context.read<SettingsBloc>().add(const LoadSettings(userId: ''));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +96,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   Gaps.gap16,
                   _buildAppPreferencesSection(context),
                   Gaps.gap16,
+                  _buildDataManagementSection(context),
+                  Gaps.gap16,
                   _buildSupportAndLegalSection(context),
                   const SizedBox(height: 32),
                   _buildLogoutButton(context),
@@ -67,6 +112,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildProfileSection(BuildContext context) {
+    final state = context.read<SettingsBloc>().state;
+    final user = state is SettingsLoaded
+        ? state.user
+        : const UserModel(email: 'Loading...', isAuthenticated: true);
+
     return Padding(
       padding: context.insets.hLg,
       child: Row(
@@ -76,13 +126,30 @@ class _SettingsPageState extends State<SettingsPage> {
             height: 64,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(32),
-              image: const DecorationImage(
-                image: NetworkImage(
-                  'https://images.unsplash.com/photo-1579591919791-0e3737ae3808?w=800&h=800',
-                ),
-                fit: BoxFit.cover,
-              ),
+              image: user.avatarUrl != null && user.avatarUrl!.isNotEmpty
+                  ? DecorationImage(
+                      image: NetworkImage(user.avatarUrl!),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+              color: user.avatarUrl == null || user.avatarUrl!.isEmpty
+                  ? Theme.of(context).colorScheme.primary.withOpacity(0.2)
+                  : null,
             ),
+            child: user.avatarUrl == null || user.avatarUrl!.isEmpty
+                ? Center(
+                    child: Text(
+                      _avatarInitial(user),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  )
+                : null,
           ),
           Gaps.gapW16,
           Expanded(
@@ -90,7 +157,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Satoshi Nakamoto',
+                  user.displayName ?? user.email,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onPrimary,
@@ -98,7 +165,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Gaps.gap4,
                 Text(
-                  'satoshi.nakamoto@email.com',
+                  user.email,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSecondary,
                       ),
@@ -113,6 +180,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildPersonalInformationSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -148,6 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSecuritySection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -205,6 +274,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppPreferencesSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -243,6 +313,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     languageName = supportedLocale.nativeName;
                   }
                 }
+
                 return SettingsListItem(
                   icon: Icons.language,
                   title: l10n.language,
@@ -261,17 +332,17 @@ class _SettingsPageState extends State<SettingsPage> {
             SettingsListItem(
               icon: Icons.attach_money,
               title: l10n.displayCurrency,
-              trailingValue: _currentDisplayCurrency,
+              trailingValue: _displayCurrency,
               onTap: () async {
-                final result = await Navigator.push(
+                final result = await Navigator.push<String>(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const CurrencyPage(),
                   ),
                 );
-                if (result != null && result is String) {
+                if (result != null && mounted) {
                   setState(() {
-                    _currentDisplayCurrency = result;
+                    _displayCurrency = result;
                   });
                 }
               },
@@ -282,8 +353,62 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Widget _buildDataManagementSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: context.insets.hLg,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(context.radii.md),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SettingsSectionHeader(
+              icon: Icons.storage,
+              title: l10n.dataManagement,
+            ),
+            Gaps.gap4,
+            SettingsListItem(
+              icon: Icons.timer,
+              title: l10n.taxExemptionPeriod,
+              trailingValue: '$_holdingPeriod year${_holdingPeriod == 1 ? '' : 's'}',
+            ),
+            SettingsListItem(
+              icon: Icons.backup,
+              title: l10n.backupPortfolio,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const BackupPortfolioPage(),
+                  ),
+                );
+              },
+            ),
+            SettingsListItem(
+              icon: Icons.restore,
+              title: l10n.restorePortfolio,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const RestorePortfolioPage(),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSupportAndLegalSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.hLg,
       child: Container(
@@ -332,6 +457,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildAppVersionItem(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: context.spacing.md,
@@ -375,6 +501,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLogoutButton(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Padding(
       padding: context.insets.xl,
       child: SizedBox(
@@ -400,5 +527,11 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
+  }
+
+  String _avatarInitial(UserModel user) {
+    final name = user.displayName ?? user.email;
+    if (name.isEmpty) return '?';
+    return name[0].toUpperCase();
   }
 }

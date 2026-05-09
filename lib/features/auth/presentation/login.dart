@@ -17,8 +17,6 @@ class LoginPage extends StatelessWidget {
 
   LoginPage({super.key});
 
-  static var emailController = TextEditingController();
-  static var passwordController = TextEditingController();
   static const separatorBox = SizedBox(height: 20);
 
   @override
@@ -130,10 +128,7 @@ class LoginPage extends StatelessWidget {
                 ),
               ],
             ),
-            child: _LoginForm(
-              emailController: emailController,
-              passwordController: passwordController,
-            ),
+            child: const _LoginForm(),
           ),
           LoginPage.separatorBox,
           LoginPage.separatorBox,
@@ -144,13 +139,7 @@ class LoginPage extends StatelessWidget {
 }
 
 class _LoginForm extends StatefulWidget {
-  final TextEditingController emailController;
-  final TextEditingController passwordController;
-
-  const _LoginForm({
-    required this.emailController,
-    required this.passwordController,
-  });
+  const _LoginForm();
 
   @override
   State<_LoginForm> createState() => _LoginFormState();
@@ -159,24 +148,28 @@ class _LoginForm extends StatefulWidget {
 class _LoginFormState extends State<_LoginForm> {
   final _loginFormKey = GlobalKey<FormState>();
   bool _isFormValid = false;
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    widget.emailController.addListener(_onFieldChanged);
-    widget.passwordController.addListener(_onFieldChanged);
+    emailController.addListener(_onFieldChanged);
+    passwordController.addListener(_onFieldChanged);
   }
 
   @override
   void dispose() {
-    widget.emailController.removeListener(_onFieldChanged);
-    widget.passwordController.removeListener(_onFieldChanged);
+    emailController.removeListener(_onFieldChanged);
+    passwordController.removeListener(_onFieldChanged);
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
   void _onFieldChanged() {
-    final valid = validateEmail(widget.emailController.text) == null &&
-        validatePassword(widget.passwordController.text) == null;
+    final valid = validateEmail(emailController.text) == null &&
+        validatePassword(passwordController.text) == null;
     if (valid != _isFormValid) {
       setState(() => _isFormValid = valid);
     }
@@ -192,37 +185,47 @@ class _LoginFormState extends State<_LoginForm> {
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
         ),
         LoginPage.separatorBox,
-        Form(
-          key: _loginFormKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: widget.emailController,
-                autocorrect: false,
-                keyboardType: TextInputType.emailAddress,
-                decoration: FormFieldInputDecoration.buildInputDecoration(
-                  labelText: l10n.email,
-                  hintText: l10n.emailHint,
-                  prefixIcon: const Icon(Icons.alternate_email),
+        AutofillGroup(
+          child: Form(
+            key: _loginFormKey,
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: emailController,
+                  autocorrect: false,
+                  enableInteractiveSelection: true,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
+                  onChanged: (_) {},
+                  decoration: FormFieldInputDecoration.buildInputDecoration(
+                    labelText: l10n.email,
+                    hintText: l10n.emailHint,
+                    prefixIcon: const Icon(Icons.alternate_email),
+                  ),
+                  validator: validateEmail,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
-                validator: validateEmail,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              LoginPage.separatorBox,
-              TextFormField(
-                controller: widget.passwordController,
-                obscureText: true,
-                autocorrect: false,
-                decoration: FormFieldInputDecoration.buildInputDecoration(
-                  labelText: l10n.password,
-                  hintText: l10n.passwordHint,
-                  prefixIcon: const Icon(Icons.lock),
+                LoginPage.separatorBox,
+                TextFormField(
+                  controller: passwordController,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableInteractiveSelection: true,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  onChanged: (_) {},
+                  decoration: FormFieldInputDecoration.buildInputDecoration(
+                    labelText: l10n.password,
+                    hintText: l10n.passwordHint,
+                    prefixIcon: const Icon(Icons.lock),
+                  ),
+                  validator: validatePassword,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
-                validator: validatePassword,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              LoginPage.separatorBox,
-            ],
+                LoginPage.separatorBox,
+              ],
+            ),
           ),
         ),
         SizedBox(
@@ -282,8 +285,8 @@ class _LoginFormState extends State<_LoginForm> {
   void login(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (_loginFormKey.currentState!.validate()) {
-      final email = widget.emailController.text;
-      final password = widget.passwordController.text;
+      final email = emailController.text;
+      final password = passwordController.text;
       context.read<AuthBloc>().add(
             LoginEvent(email: email, password: password),
           );
@@ -299,8 +302,8 @@ class _LoginFormState extends State<_LoginForm> {
   void register(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (_loginFormKey.currentState!.validate()) {
-      final email = widget.emailController.text;
-      final password = widget.passwordController.text;
+      final email = emailController.text;
+      final password = passwordController.text;
       context.read<AuthBloc>().add(
             RegisterEvent(email: email, password: password),
           );
