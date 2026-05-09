@@ -695,7 +695,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dataManagement => 'Data Management';
 
   @override
-  String get taxExemptionPeriod => 'Tax Exemption Period';
+  String get taxExemptionPeriod => 'دوره معافیت مالیاتی';
 
   @override
   String get backupPortfolio => 'Backup Portfolio';

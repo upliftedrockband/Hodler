@@ -710,7 +710,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataManagement => 'Data Management';
 
   @override
-  String get taxExemptionPeriod => 'Tax Exemption Period';
+  String get taxExemptionPeriod => 'Período de exención fiscal';
 
   @override
   String get backupPortfolio => 'Backup Portfolio';

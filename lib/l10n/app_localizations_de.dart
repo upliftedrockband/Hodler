@@ -709,7 +709,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataManagement => 'Data Management';
 
   @override
-  String get taxExemptionPeriod => 'Tax Exemption Period';
+  String get taxExemptionPeriod => 'Steuerbefreiungszeitraum';
 
   @override
   String get backupPortfolio => 'Backup Portfolio';
