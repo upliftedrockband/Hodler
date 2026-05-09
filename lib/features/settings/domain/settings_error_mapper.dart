@@ -19,6 +19,21 @@ String localizedSettingsError(BuildContext context, String errorKey) {
     return l10n.portfolioRestoreError;
   }
 
-  // Fallback: treat the provided string as a message and wrap it
+  if (errorKey == SettingsErrorKeys.failedToLoadProfile) {
+    return l10n.failedToLoadProfile;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToUpdateProfile) {
+    return l10n.failedToUpdateProfile;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToChangePassword) {
+    return l10n.failedToChangePassword;
+  }
+
+  if (errorKey == SettingsErrorKeys.failedToUploadAvatar) {
+    return l10n.failedToUploadAvatar;
+  }
+
   return l10n.error(errorKey);
 }

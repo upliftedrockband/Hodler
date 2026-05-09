@@ -299,5 +299,7 @@
   "connect": "Conectar",
   "changeServer": "Cambiar servidor",
   "serverUrlValidationRequired": "La dirección del servidor es obligatoria.",
-  "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://."
+  "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://.",
+
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio"
 }

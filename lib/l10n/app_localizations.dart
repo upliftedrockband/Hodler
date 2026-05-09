@@ -1454,6 +1454,12 @@ abstract class AppLocalizations {
   /// **'Restore your portfolio from a previously saved backup file'**
   String get restorePortfolioInfo;
 
+  /// Restore from a backup button label
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup'**
+  String get restoreFromBackup;
+
   /// Portfolio backup success message
   ///
   /// In en, this message translates to:
@@ -1501,6 +1507,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'portfolio-backup.json'**
   String get backupFileName;
+
+  /// Error when loading profile fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load profile'**
+  String get failedToLoadProfile;
+
+  /// Error when updating profile fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update profile'**
+  String get failedToUpdateProfile;
+
+  /// Error when changing password fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change password'**
+  String get failedToChangePassword;
+
+  /// Error when uploading avatar fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to upload avatar'**
+  String get failedToUploadAvatar;
+
+  /// Current password field label
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPassword;
+
+  /// New password field label
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// Confirm new password field label
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmNewPassword;
+
+  /// Display name field label
+  ///
+  /// In en, this message translates to:
+  /// **'Display Name'**
+  String get displayName;
+
+  /// Change avatar button label
+  ///
+  /// In en, this message translates to:
+  /// **'Change Avatar'**
+  String get changeAvatar;
+
+  /// Prompt to connect wallet or exchange on empty dashboard
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a wallet or exchange to start tracking your portfolio'**
+  String get connectWalletOrExchange;
 }
 
 class _AppLocalizationsDelegate

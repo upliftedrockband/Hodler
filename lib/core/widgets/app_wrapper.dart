@@ -29,7 +29,7 @@ class AppWrapper extends StatelessWidget {
         }
         return BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
-            if (state is AuthInitial || state is AuthLoading) {
+            if (state is AuthInitial) {
               return const Scaffold(
                 body: Center(child: CircularProgressIndicator()),
               );

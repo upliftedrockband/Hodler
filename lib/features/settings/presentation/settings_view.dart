@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 
 import '../application/settings_bloc.dart';
@@ -13,7 +14,7 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SettingsBloc()..add(LoadSettings(userId: '123')),
+      create: (context) => getIt<SettingsBloc>()..add(LoadSettings(userId: '123')),
       child: Scaffold(
         appBar: AppBar(
           title: Text('Settings'),

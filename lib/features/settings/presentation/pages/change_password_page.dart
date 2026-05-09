@@ -63,7 +63,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Current Password',
+                  l10n.currentPassword,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -117,7 +117,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                 ),
                 Gaps.gap16,
                 Text(
-                  'New Password',
+                  l10n.newPassword,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -174,7 +174,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                 ),
                 Gaps.gap16,
                 Text(
-                  'Confirm New Password',
+                  l10n.confirmNewPassword,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -214,7 +214,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _confirmPasswordVisible = !_confirmPasswordVisible;
+                          _confirmPasswordVisible =
+                              !_confirmPasswordVisible;
                         });
                       },
                     ),
@@ -256,9 +257,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Change Password',
-                                style: TextStyle(
+                            : Text(
+                                l10n.changePassword,
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),

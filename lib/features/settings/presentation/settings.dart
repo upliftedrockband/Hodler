@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
 import 'package:hodler/core/widgets/settings_switch_item.dart';
@@ -15,6 +17,10 @@ import '../../../core/widgets/page_wrapper.dart';
 import '../../../core/widgets/responsive_max_width.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
+import '../../auth/domain/user.dart';
+import '../application/settings_bloc.dart';
+import '../application/settings_event.dart';
+import '../application/settings_state.dart';
 import '../data/settings_service.dart';
 import 'pages/appearance_page.dart';
 import 'pages/backup_portfolio_page.dart';
@@ -38,29 +44,32 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
   String _displayCurrency = 'USD';
   int _holdingPeriod = 1;
+  StreamSubscription? _blocSubscription;
 
   @override
   void initState() {
     super.initState();
+    _blocSubscription = context.read<SettingsBloc>().stream.listen((state) {
+      if (mounted) {
+        setState(() {
+          if (state is SettingsLoaded) {
+            _displayCurrency = state.displayCurrency.longName;
+            _holdingPeriod = state.taxExemptionHoldingPeriod;
+          }
+        });
+      }
+    });
     _loadSettings();
   }
 
+  @override
+  void dispose() {
+    _blocSubscription?.cancel();
+    super.dispose();
+  }
+
   Future<void> _loadSettings() async {
-    try {
-      final service = getIt<SettingsService>();
-      final result = await service.getAccountSettings();
-      result.fold(
-        (settings) {
-          if (mounted) {
-            setState(() {
-              _displayCurrency = settings.displayCurrencyTicker;
-              _holdingPeriod = settings.taxExemptionHoldingPeriod;
-            });
-          }
-        },
-        (_) {},
-      );
-    } catch (_) {}
+    context.read<SettingsBloc>().add(const LoadSettings(userId: ''));
   }
 
   @override
@@ -98,6 +107,11 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildProfileSection(BuildContext context) {
+    final state = context.read<SettingsBloc>().state;
+    final user = state is SettingsLoaded
+        ? state.user
+        : const UserModel(email: 'Loading...', isAuthenticated: true);
+
     return Padding(
       padding: context.insets.hLg,
       child: Row(
@@ -107,13 +121,30 @@ class _SettingsPageState extends State<SettingsPage> {
             height: 64,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(32),
-              image: const DecorationImage(
-                image: NetworkImage(
-                  'https://images.unsplash.com/photo-1579591919791-0e3737ae3808?w=800&h=800',
-                ),
-                fit: BoxFit.cover,
-              ),
+              image: user.avatarUrl != null && user.avatarUrl!.isNotEmpty
+                  ? DecorationImage(
+                      image: NetworkImage(user.avatarUrl!),
+                      fit: BoxFit.cover,
+                    )
+                  : null,
+              color: user.avatarUrl == null || user.avatarUrl!.isEmpty
+                  ? Theme.of(context).colorScheme.primary.withOpacity(0.2)
+                  : null,
             ),
+            child: user.avatarUrl == null || user.avatarUrl!.isEmpty
+                ? Center(
+                    child: Text(
+                      _avatarInitial(user),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  )
+                : null,
           ),
           Gaps.gapW16,
           Expanded(
@@ -121,7 +152,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Satoshi Nakamoto',
+                  user.displayName ?? user.email,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: Theme.of(context).colorScheme.onPrimary,
@@ -129,7 +160,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 Gaps.gap4,
                 Text(
-                  'satoshi.nakamoto@email.com',
+                  user.email,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSecondary,
                       ),
@@ -491,5 +522,11 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
+  }
+
+  String _avatarInitial(UserModel user) {
+    final name = user.displayName ?? user.email;
+    if (name.isEmpty) return '?';
+    return name[0].toUpperCase();
   }
 }

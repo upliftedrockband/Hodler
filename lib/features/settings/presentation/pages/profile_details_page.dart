@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
@@ -20,10 +22,27 @@ class ProfileDetailsPage extends StatefulWidget {
 
 class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   final _formKey = GlobalKey<FormState>();
-  final _displayNameController =
-      TextEditingController(text: 'Satoshi Nakamoto');
-  final _emailController =
-      TextEditingController(text: 'satoshi.nakamoto@email.com');
+  late final TextEditingController _displayNameController;
+  late final TextEditingController _emailController;
+  String? _avatarUrl;
+  bool _avatarChanged = false;
+  List<int>? _newAvatarBytes;
+  String? _newAvatarFileName;
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<SettingsBloc>().state;
+    if (state is SettingsLoaded) {
+      _displayNameController =
+          TextEditingController(text: state.user.displayName ?? '');
+      _emailController = TextEditingController(text: state.user.email);
+      _avatarUrl = state.user.avatarUrl;
+    } else {
+      _displayNameController = TextEditingController();
+      _emailController = TextEditingController();
+    }
+  }
 
   @override
   void dispose() {
@@ -39,22 +58,6 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profileDetails),
-        actions: [
-          BlocBuilder<SettingsBloc, SettingsState>(
-            builder: (context, state) {
-              return TextButton(
-                onPressed: state is SettingsLoading ? null : _saveProfile,
-                child: state is SettingsLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.save),
-              );
-            },
-          ),
-        ],
       ),
       body: BlocListener<SettingsBloc, SettingsState>(
         listener: (context, state) {
@@ -76,43 +79,72 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Stack(
-                    children: [
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(50),
-                          image: const DecorationImage(
-                            image: NetworkImage(
-                              'https://images.unsplash.com/photo-1579591919791-0e3737ae3808?w=800&h=800',
-                            ),
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
+                  child: GestureDetector(
+                    onTap: _pickAndUploadAvatar,
+                    child: Stack(
+                      children: [
+                        Container(
+                          width: 100,
+                          height: 100,
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(50),
+                            image: _newAvatarBytes != null
+                                ? DecorationImage(
+                                    image: MemoryImage(
+                                        Uint8List.fromList(_newAvatarBytes!)),
+                                    fit: BoxFit.cover,
+                                  )
+                                : (_avatarUrl != null &&
+                                        _avatarUrl!.isNotEmpty
+                                    ? DecorationImage(
+                                        image: NetworkImage(_avatarUrl!),
+                                        fit: BoxFit.cover,
+                                      )
+                                    : null),
+                            color: Theme.of(context).colorScheme.primary
+                                .withOpacity(0.1),
                           ),
-                          child: const Icon(
-                            Icons.camera_alt,
-                            size: 16,
-                            color: Colors.white,
+                          child: _newAvatarBytes == null &&
+                                  (_avatarUrl == null || _avatarUrl!.isEmpty)
+                              ? Center(
+                                  child: Text(
+                                    _avatarInitial(),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineMedium
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                )
+                              : null,
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Icon(
+                              Icons.camera_alt,
+                              size: 16,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Gaps.gap24,
                 Text(
-                  'Display Name',
+                  l10n.displayName,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -153,7 +185,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                 ),
                 Gaps.gap16,
                 Text(
-                  'Email',
+                  l10n.email,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -161,10 +193,13 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                 Gaps.gap8,
                 TextFormField(
                   controller: _emailController,
+                  readOnly: true,
                   decoration: InputDecoration(
-                    hintText: 'Enter your email',
                     filled: true,
-                    fillColor: Theme.of(context).colorScheme.surface,
+                    fillColor: Theme.of(context)
+                        .colorScheme
+                        .surface
+                        .withOpacity(0.5),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(context.radii.sm),
                       borderSide: BorderSide(
@@ -177,23 +212,45 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                         color: Theme.of(context).colorScheme.tertiary,
                       ),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(context.radii.sm),
-                      borderSide: BorderSide(
-                        color: Theme.of(context).colorScheme.primary,
-                        width: 2,
-                      ),
-                    ),
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter an email';
-                    }
-                    if (!value.contains('@')) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
+                ),
+                Gaps.gap24,
+                BlocBuilder<SettingsBloc, SettingsState>(
+                  builder: (context, state) {
+                    return SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed:
+                            state is SettingsLoading ? null : _saveProfile,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          foregroundColor: Colors.white,
+                          padding: context.insets.vMd,
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(context.radii.md),
+                          ),
+                        ),
+                        child: state is SettingsLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                l10n.save,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                      ),
+                    );
                   },
                 ),
               ],
@@ -201,6 +258,12 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _pickAndUploadAvatar() async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Avatar upload coming soon')),
     );
   }
 
@@ -213,5 +276,13 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             ),
           );
     }
+  }
+
+  String _avatarInitial() {
+    final name = _displayNameController.text.isNotEmpty
+        ? _displayNameController.text
+        : _emailController.text;
+    if (name.isEmpty) return '?';
+    return name[0].toUpperCase();
   }
 }

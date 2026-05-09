@@ -294,5 +294,7 @@
   "connect": "اتصال",
   "changeServer": "تغيير الخادم",
   "serverUrlValidationRequired": "عنوان الخادم مطلوب.",
-  "serverUrlValidationInvalid": "أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://."
+  "serverUrlValidationInvalid": "أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://.",
+
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio"
 }

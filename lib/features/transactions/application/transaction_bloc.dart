@@ -223,6 +223,14 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           return false;
         }
       }
+      if (_currentFilter.sourceIdentifier != null) {
+        if (transaction.source == null) {
+          return false;
+        }
+        if (transaction.source!.identifier != _currentFilter.sourceIdentifier) {
+          return false;
+        }
+      }
       return true;
     }).toList();
   }

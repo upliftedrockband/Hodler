@@ -7,11 +7,13 @@ import '../../../core/constants/ui_constants.dart';
 class EmptyTransactionsView extends StatelessWidget {
   final VoidCallback onConnectCryptoWallet;
   final VoidCallback onConnectCryptoExchange;
+  final VoidCallback onRestoreFromBackup;
 
   const EmptyTransactionsView({
     super.key,
     required this.onConnectCryptoWallet,
     required this.onConnectCryptoExchange,
+    required this.onRestoreFromBackup,
   });
 
   @override
@@ -61,6 +63,13 @@ class EmptyTransactionsView extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onConnectCryptoExchange,
                 child: Text(l10n.syncFromBitcoinWallet),
+              ),
+            ),
+            Gaps.gap16,
+            ResponsiveMaxWidth(
+              child: ElevatedButton(
+                onPressed: onRestoreFromBackup,
+                child: Text(l10n.restoreFromBackup),
               ),
             ),
           ],

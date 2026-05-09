@@ -4,6 +4,9 @@ import '../../../core/models/fiat_currency.dart';
 import '../../auth/domain/user.dart';
 import '../data/settings_service.dart';
 import '../domain/change_display_currency_request.dart';
+import '../domain/change_password_request.dart';
+import '../domain/profile_response.dart';
+import '../domain/update_profile_request.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
 
@@ -13,12 +16,17 @@ class SettingsErrorKeys {
       'failedToChangeDisplayCurrency';
   static const String failedToBackupPortfolio = 'failedToBackupPortfolio';
   static const String failedToRestorePortfolio = 'failedToRestorePortfolio';
+  static const String failedToLoadProfile = 'failedToLoadProfile';
+  static const String failedToUpdateProfile = 'failedToUpdateProfile';
+  static const String failedToChangePassword = 'failedToChangePassword';
+  static const String failedToUploadAvatar = 'failedToUploadAvatar';
 }
 
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
-  final SettingsService? _settingsService;
+  final SettingsService _settingsService;
+  SettingsLoaded? _lastLoadedState;
 
-  SettingsBloc({SettingsService? settingsService})
+  SettingsBloc({required SettingsService settingsService})
       : _settingsService = settingsService,
         super(SettingsInitial()) {
     on<LoadSettings>(_onLoadSettings);
@@ -32,40 +40,53 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<RestorePortfolio>(_onRestorePortfolio);
   }
 
+  void _restoreLoaded(Emitter<SettingsState> emit) {
+    if (_lastLoadedState != null) {
+      emit(_lastLoadedState!);
+    }
+  }
+
   Future<void> _onLoadSettings(
       LoadSettings event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
+
+    UserModel user = const UserModel(
+      email: 'user@example.com',
+      isAuthenticated: true,
+    );
+    FiatCurrency displayCurrency = FiatCurrency.usDollar;
+    int taxExemptionHoldingPeriod = 1;
+
     try {
-      if (_settingsService == null) {
-        emit(SettingsLoaded(
-          user: const UserModel(email: 'user@example.com', isAuthenticated: true),
-        ));
-        return;
-      }
-      final result = await _settingsService.getAccountSettings();
-      await result.fold(
-        (settings) async {
-          final displayCurrency = FiatCurrency.values.firstWhere(
+      final profileResult = await _settingsService.getProfile();
+      profileResult.fold(
+        (profile) {
+          user = profile.toUserModel();
+        },
+        (_) {},
+      );
+    } catch (_) {}
+
+    try {
+      final settingsResult = await _settingsService.getAccountSettings();
+      settingsResult.fold(
+        (settings) {
+          displayCurrency = FiatCurrency.values.firstWhere(
             (c) => c.code == settings.displayCurrencyTicker,
             orElse: () => FiatCurrency.usDollar,
           );
-          emit(SettingsLoaded(
-            user: const UserModel(email: 'user@example.com', isAuthenticated: true),
-            displayCurrency: displayCurrency,
-            taxExemptionHoldingPeriod: settings.taxExemptionHoldingPeriod,
-          ));
+          taxExemptionHoldingPeriod = settings.taxExemptionHoldingPeriod;
         },
-        (_) async {
-          emit(SettingsLoaded(
-            user: const UserModel(email: 'user@example.com', isAuthenticated: true),
-          ));
-        },
+        (_) {},
       );
-    } catch (e) {
-      emit(SettingsLoaded(
-        user: const UserModel(email: 'user@example.com', isAuthenticated: true),
-      ));
-    }
+    } catch (_) {}
+
+    _lastLoadedState = SettingsLoaded(
+      user: user,
+      displayCurrency: displayCurrency,
+      taxExemptionHoldingPeriod: taxExemptionHoldingPeriod,
+    );
+    emit(_lastLoadedState!);
   }
 
   Future<void> _onAddApiKey(
@@ -74,6 +95,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await Future.delayed(const Duration(seconds: 2));
       emit(ApiKeyAdded());
+      _restoreLoaded(emit);
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -84,6 +106,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
       emit(ThemeModeChanged(themeMode: event.themeMode));
+      _restoreLoaded(emit);
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -94,6 +117,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
       emit(LanguageChanged(languageCode: event.languageCode));
+      _restoreLoaded(emit);
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -101,10 +125,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onChangeDisplayCurrency(
       ChangeDisplayCurrency event, Emitter<SettingsState> emit) async {
-    if (_settingsService == null) {
-      emit(SettingsError(message: SettingsErrorKeys.serviceNotAvailable));
-      return;
-    }
     emit(SettingsLoading());
     try {
       final request = ChangeDisplayCurrencyRequestContract(
@@ -117,6 +137,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             currency: event.currency,
             wasChanged: wasChanged,
           ));
+          _restoreLoaded(emit);
         },
         (errorMessage) {
           emit(SettingsError(message: errorMessage));
@@ -131,8 +152,27 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       UpdateProfile event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
     try {
-      await Future.delayed(const Duration(seconds: 1));
-      emit(ProfileUpdated());
+      final request = UpdateProfileRequestContract(
+        displayName: event.displayName,
+      );
+      final result = await _settingsService.updateProfile(request);
+      result.fold(
+        (_) {
+          // Update the cached state with the new display name
+          if (_lastLoadedState != null) {
+            final updatedUser = UserModel(
+              email: _lastLoadedState!.user.email,
+              isAuthenticated: true,
+              displayName: event.displayName,
+              avatarUrl: _lastLoadedState!.user.avatarUrl,
+            );
+            _lastLoadedState = _lastLoadedState!.copyWith(user: updatedUser);
+          }
+          emit(ProfileUpdated());
+          _restoreLoaded(emit);
+        },
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -142,8 +182,18 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       ChangePassword event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
     try {
-      await Future.delayed(const Duration(seconds: 1));
-      emit(PasswordChanged());
+      final request = ChangePasswordRequestContract(
+        currentPassword: event.currentPassword,
+        newPassword: event.newPassword,
+      );
+      final result = await _settingsService.changePassword(request);
+      result.fold(
+        (_) {
+          emit(PasswordChanged());
+          _restoreLoaded(emit);
+        },
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -151,11 +201,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onBackupPortfolio(
       BackupPortfolio event, Emitter<SettingsState> emit) async {
-    if (_settingsService == null) {
-      emit(SettingsError(message: SettingsErrorKeys.serviceNotAvailable));
-      return;
-    }
-
     emit(SettingsLoading());
 
     try {
@@ -164,7 +209,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       );
 
       result.fold(
-        (bytes) => emit(PortfolioBackupCompleted(bytes: bytes)),
+        (bytes) {
+          emit(PortfolioBackupCompleted(bytes: bytes));
+          _restoreLoaded(emit);
+        },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );
     } catch (e) {
@@ -174,11 +222,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onRestorePortfolio(
       RestorePortfolio event, Emitter<SettingsState> emit) async {
-    if (_settingsService == null) {
-      emit(SettingsError(message: SettingsErrorKeys.serviceNotAvailable));
-      return;
-    }
-
     emit(SettingsLoading());
 
     try {
@@ -188,7 +231,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       );
 
       result.fold(
-        (_) => emit(const PortfolioRestoreCompleted()),
+        (_) {
+          emit(const PortfolioRestoreCompleted());
+          _restoreLoaded(emit);
+        },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );
     } catch (e) {

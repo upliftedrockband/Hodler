@@ -710,6 +710,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'Restore your portfolio from a previously saved backup file';
 
   @override
+  String get restoreFromBackup => 'Restore from a backup';
+
+  @override
   String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
 
   @override
@@ -732,4 +735,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupFileName => 'portfolio-backup.json';
+
+  @override
+  String get failedToLoadProfile => 'Failed to load profile';
+
+  @override
+  String get failedToUpdateProfile => 'Failed to update profile';
+
+  @override
+  String get failedToChangePassword => 'Failed to change password';
+
+  @override
+  String get failedToUploadAvatar => 'Failed to upload avatar';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get displayName => 'Display Name';
+
+  @override
+  String get changeAvatar => 'Change Avatar';
+
+  @override
+  String get connectWalletOrExchange =>
+      'Connect a wallet or exchange to start tracking your portfolio';
 }

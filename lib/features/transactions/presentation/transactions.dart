@@ -14,6 +14,7 @@ import 'package:hodler/features/dashboard/presentation/exchange/exchange_connect
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
 import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
 import 'package:hodler/features/transactions/presentation/transactions_view.dart';
+import 'package:hodler/features/settings/presentation/pages/restore_portfolio_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -61,9 +62,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
       viewContent = const LoadingIndicator();
     } else if (_transactions.isEmpty && !_hasActiveFilter) {
       viewContent = EmptyTransactionsView(
-        onConnectCryptoWallet: _navigateToConnectWallet,
-        onConnectCryptoExchange: _navigateToConnectExchange,
-      );
+          onConnectCryptoWallet: _navigateToConnectWallet,
+          onConnectCryptoExchange: _navigateToConnectExchange,
+          onRestoreFromBackup: _navigateToRestoreBackup,
+        );
     } else {
       viewContent = Column(
         mainAxisSize: MainAxisSize.min,
@@ -472,6 +474,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
           Navigator.pop(context);
           context.read<TransactionBloc>().add(LoadTransactions());
         },
+      ),
+    );
+  }
+
+  void _navigateToRestoreBackup() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const RestorePortfolioPage(),
       ),
     );
   }

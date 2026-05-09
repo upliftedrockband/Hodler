@@ -294,5 +294,7 @@
   "connect": "اتصال",
   "changeServer": "تغییر سرور",
   "serverUrlValidationRequired": "آدرس سرور الزامی است.",
-  "serverUrlValidationInvalid": "یک URL معتبر با http:// یا https:// وارد کنید."
+  "serverUrlValidationInvalid": "یک URL معتبر با http:// یا https:// وارد کنید.",
+
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio"
 }
