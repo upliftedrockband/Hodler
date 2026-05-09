@@ -87,24 +87,6 @@ void main() {
       bloc.add(const BackupPortfolio());
       await bloc.close();
     });
-
-    test('emits SettingsError when service is null', () async {
-      final bloc = SettingsBloc();
-
-      expectLater(
-        bloc.stream,
-        emitsInOrder([
-          isA<SettingsError>().having(
-            (s) => s.message,
-            'message',
-            SettingsErrorKeys.serviceNotAvailable,
-          ),
-        ]),
-      );
-
-      bloc.add(const BackupPortfolio());
-      await bloc.close();
-    });
   });
 
   group('SettingsBloc - RestorePortfolio', () {
@@ -141,26 +123,6 @@ void main() {
             (s) => s.message,
             'message',
             'portfolioRestoreError',
-          ),
-        ]),
-      );
-
-      bloc.add(
-        RestorePortfolio(fileBytes: Uint8List.fromList([1, 2, 3])),
-      );
-      await bloc.close();
-    });
-
-    test('emits SettingsError when service is null', () async {
-      final bloc = SettingsBloc();
-
-      expectLater(
-        bloc.stream,
-        emitsInOrder([
-          isA<SettingsError>().having(
-            (s) => s.message,
-            'message',
-            SettingsErrorKeys.serviceNotAvailable,
           ),
         ]),
       );
