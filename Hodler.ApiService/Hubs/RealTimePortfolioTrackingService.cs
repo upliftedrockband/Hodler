@@ -10,7 +10,7 @@ namespace Hodler.ApiService.Hubs;
 
 public class RealTimePortfolioTrackingService : BackgroundService
 {
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(10);
     private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
     private readonly IHubContext<TrackPortfolioSummaryHub> _hubContext;
     private readonly ILogger<RealTimePortfolioTrackingService> _logger;
