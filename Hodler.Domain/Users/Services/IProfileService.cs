@@ -11,7 +11,7 @@ public interface IProfileService
 
     Task ModifyDisplayNameAsync(
         UserId userId,
-        string? displayName,
+        DisplayName? displayName,
         CancellationToken cancellationToken = default
     );
 

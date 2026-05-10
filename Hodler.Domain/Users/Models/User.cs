@@ -9,7 +9,7 @@ public class User : AggregateRoot<User>, IUser
         UserId userId,
         UserSettings? userSettings,
         IReadOnlyCollection<ApiKey>? apiKeys = null,
-        string? displayName = null
+        DisplayName? displayName = null
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
@@ -21,11 +21,11 @@ public class User : AggregateRoot<User>, IUser
     }
 
     public UserId Id { get; }
-    public string? DisplayName { get; private set; }
+    public DisplayName? DisplayName { get; private set; }
     public UserSettings UserSettings { get; private set; }
     public IReadOnlyCollection<ApiKey> ApiKeys { get; private set; }
 
-    public void UpdateDisplayName(string? displayName)
+    public void UpdateDisplayName(DisplayName? displayName)
     {
         DisplayName = displayName;
     }

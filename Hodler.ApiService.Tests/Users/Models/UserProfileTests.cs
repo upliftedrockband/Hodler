@@ -8,11 +8,12 @@ public class UserProfileTests
     public void UserProfile_Creates_WithExpectedValues()
     {
         var userId = new UserId(Guid.Parse("11111111-1111-1111-1111-111111111111"));
-        var profile = new UserProfile(userId, "test@example.com", "Test User", "/avatar.png");
+        var displayName = new DisplayName("Test User");
+        var profile = new UserProfile(userId, "test@example.com", displayName, "/avatar.png");
 
         Assert.Equal(userId, profile.UserId);
         Assert.Equal("test@example.com", profile.Email);
-        Assert.Equal("Test User", profile.DisplayName);
+        Assert.Equal(displayName, profile.DisplayName);
         Assert.Equal("/avatar.png", profile.AvatarUrl);
     }
 

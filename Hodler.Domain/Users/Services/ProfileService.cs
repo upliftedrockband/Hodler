@@ -39,7 +39,7 @@ public class ProfileService : IProfileService
 
     public async Task ModifyDisplayNameAsync(
         UserId userId,
-        string? displayName,
+        DisplayName displayName,
         CancellationToken cancellationToken = default
     )
     {

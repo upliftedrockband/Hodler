@@ -1,7 +1,9 @@
 using Hodler.ApiService;
 using Hodler.ApiService.Hubs;
+using Hodler.ApiService.Services;
 using Hodler.Application;
 using Hodler.Domain;
+using Hodler.Domain.Users.Ports;
 using Hodler.Integration.ExternalApis;
 using Hodler.ServiceDefaults;
 using Mapster;
@@ -41,6 +43,7 @@ builder.Services.AddResponseCompression(opts =>
 });
 builder.Services.AddSingleton<IConnectedPortfolioTracker, ConnectedPortfolioTracker>();
 builder.Services.AddHostedService<RealTimePortfolioTrackingService>();
+builder.Services.AddSingleton<IAvatarStorage, AvatarStorageService>();
 
 var app = builder.Build();
 

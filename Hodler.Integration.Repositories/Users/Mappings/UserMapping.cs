@@ -45,7 +45,9 @@ public class UserMapping : IRegister
                         .Select(y => y.Adapt<ApiKey>())
                         .ToList()
                     ,
-                    x.DisplayName
+                    !string.IsNullOrWhiteSpace(x.DisplayName)
+                        ? new DisplayName(x.DisplayName)
+                        : null
                 )
             );
 

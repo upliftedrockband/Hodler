@@ -14,7 +14,7 @@ public class ProfileServiceTests
     private static UserId MakeUserId(string id = "11111111-1111-1111-1111-111111111111") =>
         new(Guid.Parse(id));
 
-    private static Domain.Users.Models.User MakeUser(UserId? userId = null, string? displayName = null, string? avatarUrl = null)
+    private static Domain.Users.Models.User MakeUser(UserId? userId = null, DisplayName? displayName = null, string? avatarUrl = null)
     {
         var id = userId ?? MakeUserId();
         var settings = UserSettings.Create(id, AppTheme.Dark, avatarUrl);
@@ -28,7 +28,8 @@ public class ProfileServiceTests
     public async Task GetProfileAsync_ReturnsProfile_WhenUserExists()
     {
         var userId = MakeUserId();
-        var user = MakeUser(userId, "Test User", "/uploads/avatars/test.png");
+        var displayName = new DisplayName("Test User");
+        var user = MakeUser(userId, displayName, "/uploads/avatars/test.png");
         var authData = MakeAuthData(userId.Value.ToString(), "test@example.com", "Test User");
 
         _userRepoMock.Setup(r => r.FindByAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
@@ -38,7 +39,7 @@ public class ProfileServiceTests
 
         Assert.Equal(userId, result.UserId);
         Assert.Equal("test@example.com", result.Email);
-        Assert.Equal("Test User", result.DisplayName);
+        Assert.Equal(displayName, result.DisplayName);
         Assert.Equal("/uploads/avatars/test.png", result.AvatarUrl);
     }
 
@@ -55,12 +56,14 @@ public class ProfileServiceTests
     public async Task UpdateProfileAsync_UpdatesDisplayName()
     {
         var userId = MakeUserId();
-        var user = MakeUser(userId, "Old Name");
+        var oldName = new DisplayName("Old Name");
+        var newName = new DisplayName("New Name");
+        var user = MakeUser(userId, oldName);
         _userRepoMock.Setup(r => r.FindByAsync(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
 
-        await CreateSut().ModifyDisplayNameAsync(userId, "New Name");
+        await CreateSut().ModifyDisplayNameAsync(userId, newName);
 
-        Assert.Equal("New Name", user.DisplayName);
+        Assert.Equal(newName, user.DisplayName);
         _userRepoMock.Verify(r => r.StoreAsync(user, It.IsAny<CancellationToken>()), Times.Once);
     }
 

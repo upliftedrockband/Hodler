@@ -3,7 +3,7 @@ using MediatR;
 
 namespace Hodler.Application.Users.Commands.UpdateAvatarUrl;
 
-public class UpdateAvatarUrlCommand : IRequest<bool>
+public class UpdateAvatarUrlCommand : IRequest<UserProfile>
 {
     public UserId UserId { get; }
     public string? AvatarUrl { get; }
