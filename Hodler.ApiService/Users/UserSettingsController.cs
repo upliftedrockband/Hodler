@@ -198,7 +198,10 @@ public class UserSettingsController(IMediator mediator, IWebHostEnvironment webH
             if (!await IsValidImageContentAsync(avatar, cancellationToken))
                 return BadRequest("Invalid image content.");
 
-            var webRootPath = webHostEnvironment.WebRootPath ?? Path.Combine(webHostEnvironment.ContentRootPath, "wwwroot");
+            var webRootPath = webHostEnvironment.WebRootPath;
+            if (string.IsNullOrWhiteSpace(webRootPath))
+                throw new InvalidOperationException("Web root path is not configured.");
+
             var uploadsFolder = Path.Combine(webRootPath, "uploads", "avatars");
             Directory.CreateDirectory(uploadsFolder);
 
@@ -283,8 +286,24 @@ public class UserSettingsController(IMediator mediator, IWebHostEnvironment webH
         if (string.IsNullOrWhiteSpace(existingFileName))
             return;
 
-        var existingFilePath = Path.Combine(uploadsFolder, existingFileName);
-        if (System.IO.File.Exists(existingFilePath))
-            System.IO.File.Delete(existingFilePath);
+        var uploadsFolderPath = Path.GetFullPath(uploadsFolder);
+        var existingFilePath = Path.GetFullPath(Path.Combine(uploadsFolderPath, existingFileName));
+        var uploadsRoot = uploadsFolderPath.EndsWith(Path.DirectorySeparatorChar)
+            ? uploadsFolderPath
+            : uploadsFolderPath + Path.DirectorySeparatorChar;
+        if (!existingFilePath.StartsWith(uploadsRoot, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        try
+        {
+            if (System.IO.File.Exists(existingFilePath))
+                System.IO.File.Delete(existingFilePath);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 }
