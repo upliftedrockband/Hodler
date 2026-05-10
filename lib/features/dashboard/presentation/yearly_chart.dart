@@ -38,22 +38,20 @@ class YearlyPerformanceChart extends StatelessWidget {
     final yearlyData = <_YearData>[];
     final sorted = List<ChartSpotDto>.from(spots)..sort((a, b) => a.date.compareTo(b.date));
 
-    int? prevYear;
-    double? yearStartValue;
     int? currentYear;
+    double? yearStartValue;
 
     for (int i = 0; i < sorted.length; i++) {
       final spot = sorted[i];
       final year = spot.date.year;
 
       if (currentYear != year) {
-        if (prevYear != null && yearStartValue != null) {
+        if (currentYear != null && yearStartValue != null) {
           final endVal = sorted[i - 1].portfolioValue.amount;
           final fiatDelta = endVal - yearStartValue;
           final pct = yearStartValue > 0 ? (fiatDelta / yearStartValue * 100) : 0.0;
-          yearlyData.add(_YearData(prevYear, pct, fiatDelta));
+          yearlyData.add(_YearData(currentYear!, pct, fiatDelta));
         }
-        prevYear = currentYear;
         currentYear = year;
         yearStartValue = spot.portfolioValue.amount;
       }
@@ -84,13 +82,13 @@ class YearlyPerformanceChart extends StatelessWidget {
           Row(
             children: [
               Text(l10n.yearlyPerformance,
-                  style: context.theme.textTheme.titleMedium),
+                  style: context.theme.textTheme.titleMedium,),
               const Spacer(),
               Tooltip(
                 message: l10n.netGainsLossesPerYear,
                 child: Icon(Icons.info_outline,
                     size: 16,
-                    color: context.theme.colorScheme.onSurfaceVariant),
+                    color: context.theme.colorScheme.onSurfaceVariant,),
               ),
             ],
           ),

@@ -692,7 +692,12 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
   void _onAddTransaction(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => AddTransactionForm()),
+      MaterialPageRoute(
+        builder: (context) => AddTransactionForm(
+          initialExchangeId: widget.exchange.cryptoExchangeId,
+          initialSourceType: TransactionSourceType.cryptoExchange,
+        ),
+      ),
     );
   }
 

@@ -46,6 +46,11 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
+    final currentState = context.read<SettingsBloc>().state;
+    if (currentState is SettingsLoaded) {
+      _displayCurrency = currentState.displayCurrency.longName;
+      _holdingPeriod = currentState.taxExemptionHoldingPeriod;
+    }
     _blocSubscription = context.read<SettingsBloc>().stream.listen((state) {
       if (!mounted || state is! SettingsLoaded) return;
       final displayCurrency = state.displayCurrency.longName;

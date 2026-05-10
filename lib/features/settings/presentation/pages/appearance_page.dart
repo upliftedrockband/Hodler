@@ -24,10 +24,12 @@ class _AppearancePageState extends State<AppearancePage> {
   @override
   void initState() {
     super.initState();
-    final state = context.read<SettingsBloc>().state;
-    if (state is SettingsLoaded) {
-      _selectedThemeMode = state.themeMode;
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final state = context.read<SettingsBloc>().state;
+      if (state is SettingsLoaded) {
+        setState(() => _selectedThemeMode = state.themeMode);
+      }
+    });
   }
 
   @override

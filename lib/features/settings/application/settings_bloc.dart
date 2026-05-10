@@ -56,6 +56,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       email: 'user@example.com',
       isAuthenticated: true,
     );
+
     FiatCurrency displayCurrency = FiatCurrency.usDollar;
     int taxExemptionHoldingPeriod = 1;
 
@@ -176,7 +177,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             _lastLoadedState = _lastLoadedState!.copyWith(user: updatedUser);
           }
           emit(ProfileUpdated());
-          _restoreLoaded(emit);
+          // _restoreLoaded(emit);
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );

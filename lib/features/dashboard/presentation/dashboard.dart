@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -46,6 +47,7 @@ class _DashboardPageState extends State<DashboardPage>
   bool _isWalletsEmpty = true;
   bool _isExchangesEmpty = true;
   bool _hubConnected = false;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -55,6 +57,23 @@ class _DashboardPageState extends State<DashboardPage>
       ..add(const LoadPortfolioSummary())
       ..add(const LoadConnectedWallets());
     context.read<ExchangeBloc>().add(const LoadExchanges());
+    _startPeriodicRefresh();
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startPeriodicRefresh() {
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) {
+        context.read<PortfolioBloc>()
+          ..add(const LoadPortfolioChart())
+          ..add(const LoadPortfolioSummary());
+      }
+    });
   }
 
   void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
@@ -339,6 +358,7 @@ class _DashboardPageState extends State<DashboardPage>
                   apiKey: apiKey,
                   secret: secret,
                 ));
+            Navigator.pop(context);
           },
         ),
       ),

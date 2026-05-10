@@ -22,9 +22,16 @@ import 'money_input_field.dart';
 
 class AddTransactionForm extends StatefulWidget {
   final TransactionInfoDto? transaction;
+  final CryptoExchangeId? initialExchangeId;
+  final TransactionSourceType? initialSourceType;
   List<dynamic> connectedWallets = [];
 
-  AddTransactionForm({super.key, this.transaction});
+  AddTransactionForm({
+    super.key,
+    this.transaction,
+    this.initialExchangeId,
+    this.initialSourceType,
+  });
 
   @override
   State<AddTransactionForm> createState() => _AddTransactionFormState();
@@ -82,6 +89,12 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               : TransactionSourceType.cryptoExchange;
       _walletNameController.text = widget.transaction!.source?.name ?? '';
       _walletIdController.text = widget.transaction!.source?.identifier ?? '';
+    } else if (widget.initialSourceType != null) {
+      _selectedSourceType = widget.initialSourceType;
+      if (widget.initialExchangeId != null) {
+        _cryptoExchangeField.selectedCryptoExchange = widget.initialExchangeId;
+      }
+      _dirtyFields['sourceType'] = true;
     }
     _updateDateTimeController();
     _validateForm();
