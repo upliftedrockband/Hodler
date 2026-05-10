@@ -125,19 +125,49 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return chartSpots;
     }
 
-    public Task<PortfolioSummaryInfo> GetSummaryReportAsync(
+    public async Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
-    ) =>
-        ManualTransactions.GetSummaryReportAsync(
+    )
+    {
+        var summary = await ManualTransactions.GetSummaryReportAsync(
             currentBitcoinPriceProvider,
             DisplayCurrency,
             TaxExemptionMinimumHoldingPeriod,
             cancellationToken
         );
 
-    public PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice) =>
-        ManualTransactions.GetSummaryReport(currentBitcoinPrice, DisplayCurrency, TaxExemptionMinimumHoldingPeriod);
+        return new PortfolioSummaryInfo(
+            summary.FiatNetInvested,
+            summary.TotalBitcoin,
+            summary.CurrentBitcoinPrice,
+            summary.PortfolioValue,
+            summary.FiatReturnOnInvestment,
+            summary.FiatReturnOnInvestmentPercentage,
+            summary.AverageBitcoinPriceInUsd,
+            summary.TaxFreeFiatReturnOnInvestment,
+            summary.TaxFreeFiatReturnOnInvestmentPercentage,
+            Id
+        );
+    }
+
+    public PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice)
+    {
+        var summary = ManualTransactions.GetSummaryReport(currentBitcoinPrice, DisplayCurrency, TaxExemptionMinimumHoldingPeriod);
+
+        return new PortfolioSummaryInfo(
+            summary.FiatNetInvested,
+            summary.TotalBitcoin,
+            summary.CurrentBitcoinPrice,
+            summary.PortfolioValue,
+            summary.FiatReturnOnInvestment,
+            summary.FiatReturnOnInvestmentPercentage,
+            summary.AverageBitcoinPriceInUsd,
+            summary.TaxFreeFiatReturnOnInvestment,
+            summary.TaxFreeFiatReturnOnInvestmentPercentage,
+            Id
+        );
+    }
 
 
     public async Task<IResult> AddTransactionAsync(

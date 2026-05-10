@@ -10,7 +10,6 @@ using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Users.Models;
 using Mapster;
 using MediatR;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hodler.ApiService.Users;
@@ -180,12 +179,14 @@ public class UserSettingsController(IMediator mediator, IWebHostEnvironment webH
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> UploadAvatarAsync(
-        [FromForm] IFormFile? avatar,
+        IFormFile? avatar,
         CancellationToken cancellationToken
     )
     {
         try
         {
+            // TODO: Refactor: validation belongs in application layer. UserProfile model should have strongly typed properties which then will be used in command as well.
+
             if (avatar is null || avatar.Length == 0)
                 return BadRequest("No file uploaded.");
 
@@ -217,8 +218,8 @@ public class UserSettingsController(IMediator mediator, IWebHostEnvironment webH
 
             var avatarUrl = $"/uploads/avatars/{fileName}";
 
+            // TODO: Instead of Command + Query, the UpdateAvatarUrlCommand should just return updated Profile.
             await mediator.Send(new UpdateAvatarUrlCommand(UserId, avatarUrl), cancellationToken);
-
             var profile = await mediator.Send(new ProfileQuery(UserId), cancellationToken);
             var dto = profile.Adapt<ProfileResponse>();
 

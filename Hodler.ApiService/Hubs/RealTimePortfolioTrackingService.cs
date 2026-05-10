@@ -5,14 +5,12 @@ using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Services;
 using Mapster;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Hodler.ApiService.Hubs;
 
 public class RealTimePortfolioTrackingService : BackgroundService
 {
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(3);
     private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
     private readonly IHubContext<TrackPortfolioSummaryHub> _hubContext;
     private readonly ILogger<RealTimePortfolioTrackingService> _logger;

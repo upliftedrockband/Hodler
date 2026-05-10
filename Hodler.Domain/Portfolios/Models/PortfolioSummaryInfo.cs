@@ -4,6 +4,7 @@ namespace Hodler.Domain.Portfolios.Models;
 
 public sealed class PortfolioSummaryInfo
 {
+    public PortfolioId? PortfolioId { get; }
     public FiatAmount FiatNetInvested { get; }
     public BitcoinAmount TotalBitcoin { get; }
     public FiatAmount CurrentBitcoinPrice { get; }
@@ -36,7 +37,8 @@ public sealed class PortfolioSummaryInfo
         double fiatReturnOnInvestmentPercentage,
         FiatAmount averageBitcoinPriceInUsd,
         FiatAmount taxFreeFiatReturnOnInvestment,
-        double taxFreeFiatReturnOnInvestmentPercentage
+        double taxFreeFiatReturnOnInvestmentPercentage,
+        PortfolioId? portfolioId = null
     )
     {
         FiatNetInvested = fiatNetInvested;
@@ -48,6 +50,7 @@ public sealed class PortfolioSummaryInfo
         AverageBitcoinPriceInUsd = averageBitcoinPriceInUsd;
         TaxFreeFiatReturnOnInvestment = taxFreeFiatReturnOnInvestment;
         TaxFreeFiatReturnOnInvestmentPercentage = taxFreeFiatReturnOnInvestmentPercentage;
+        PortfolioId = portfolioId;
     }
 
     public static PortfolioSummaryInfo CreateEmpty(FiatCurrency currency)
