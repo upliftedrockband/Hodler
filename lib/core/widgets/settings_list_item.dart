@@ -44,8 +44,6 @@ class SettingsListItem extends StatelessWidget {
               child: Text(
                 title,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color:
-                          iconColor ?? Theme.of(context).colorScheme.onPrimary,
                       fontWeight: FontWeight.w500,
                     ),
               ),
@@ -53,15 +51,13 @@ class SettingsListItem extends StatelessWidget {
             if (trailingValue != null) ...[
               Text(
                 trailingValue!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               Gaps.gapW4,
             ],
             Icon(
               Icons.chevron_right,
-              color: Theme.of(context).colorScheme.onSecondary.withAlpha(50),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               size: UiConstants.iconSizeMd,
             ),
           ],

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 class MetricCard extends StatelessWidget {
   final String title;
   final String value;
   final IconData icon;
   final Color color;
+
   const MetricCard({
     super.key,
     required this.title,
@@ -12,44 +14,49 @@ class MetricCard extends StatelessWidget {
     required this.icon,
     required this.color,
   });
+
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
     return Container(
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: context.theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontFamily: 'Inter',
-                    letterSpacing: 0.0,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                const SizedBox(width: 4),
-                Icon(icon, color: color, size: 20),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontFamily: 'Inter Tight',
-                letterSpacing: 0.0,
+                child: Icon(icon, color: color, size: 16),
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: context.theme.textTheme.bodySmall,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: context.theme.textTheme.titleMedium?.copyWith(
+              fontSize: 16,
             ),
-          ],
-        ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

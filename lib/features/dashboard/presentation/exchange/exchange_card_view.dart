@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../../../core/constants/ui_constants.dart';
 import '../../application/exchange/exchange_bloc.dart';
 import '../../application/exchange/exchange_event.dart';
 
@@ -26,100 +27,67 @@ class ExchangeCardView extends StatelessWidget {
     final lastSynced = exchange.lastSynced != null
         ? '${l10n.lastSynced}: ${FormattingService.formatDateTime(exchange.lastSynced!, locale)}'
         : l10n.notSyncedYet;
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ExchangeDetailsPage(exchange: exchange),
-          ),
-        );
-      },
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Dismissible(
         key: Key(exchange.id),
         direction: DismissDirection.endToStart,
         background: Container(
           alignment: Alignment.centerRight,
-          color: Colors.red,
-          child: const Padding(
-            padding: EdgeInsets.only(right: 20),
-            child: Icon(Icons.delete, color: Colors.white),
+          padding: const EdgeInsets.only(right: 20),
+          decoration: BoxDecoration(
+            color: AppThemes.error,
+            borderRadius: BorderRadius.circular(12),
           ),
+          child: const Icon(Icons.delete_outline, color: Colors.white),
         ),
         confirmDismiss: (_) async {
           return await _showDisconnectDialog(context);
         },
         onDismissed: (_) {},
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.tertiary,
-              width: 1,
+        child: GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ExchangeDetailsPage(exchange: exchange),
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: context.theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 if (exchangeInfo != null)
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                     child: Image.asset(
                       exchangeInfo.logoPath,
-                      width: 48,
-                      height: 48,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.tertiary,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.account_balance),
-                      ),
+                      width: 44,
+                      height: 44,
+                      errorBuilder: (context, error, stackTrace) => _placeholderIcon(),
                     ),
                   )
                 else
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.tertiary,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.account_balance),
-                  ),
-                const SizedBox(width: 16),
+                  _placeholderIcon(),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        exchange.name,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.0,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        connectedSince,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                      ),
+                      Text(exchange.name,
+                          style: context.theme.textTheme.titleSmall
+                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
-                      Text(
-                        lastSynced,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.grey,
-                              fontSize: 12,
-                            ),
-                      ),
+                      Text(connectedSince, style: context.theme.textTheme.bodySmall),
+                      const SizedBox(height: 2),
+                      Text(lastSynced,
+                          style: context.theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
                     ],
                   ),
                 ),
@@ -129,20 +97,35 @@ class ExchangeCardView extends StatelessWidget {
                         .read<ExchangeBloc>()
                         .add(SyncExchange(exchange.cryptoExchangeId));
                   },
-                  icon: const Icon(Icons.sync),
+                  icon: const Icon(Icons.sync, size: 20),
                   tooltip: 'Sync transactions',
                   style: IconButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.secondary,
+                    backgroundColor: AppThemes.primary.withValues(alpha: 0.15),
+                    foregroundColor: AppThemes.primary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(UiConstants.radiusSm),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                 ),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, size: 20, color: Color(0xFF94A3B8)),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _placeholderIcon() {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: AppThemes.primary.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Icon(Icons.account_balance, color: AppThemes.primary, size: 22),
     );
   }
 
@@ -167,9 +150,7 @@ class ExchangeCardView extends StatelessWidget {
                     onChanged: (val) =>
                         setState(() => removeTransactions = val ?? false),
                   ),
-                  Expanded(
-                    child: Text(l10n.removeAllTransactionsFromSource),
-                  ),
+                  Expanded(child: Text(l10n.removeAllTransactionsFromSource)),
                 ],
               ),
             ],

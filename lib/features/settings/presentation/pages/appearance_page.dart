@@ -22,6 +22,15 @@ class _AppearancePageState extends State<AppearancePage> {
   ThemeMode _selectedThemeMode = ThemeMode.dark;
 
   @override
+  void initState() {
+    super.initState();
+    final state = context.read<SettingsBloc>().state;
+    if (state is SettingsLoaded) {
+      _selectedThemeMode = state.themeMode;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
@@ -47,7 +56,7 @@ class _AppearancePageState extends State<AppearancePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Choose your preferred theme',
+                l10n.appearance,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: Theme.of(context).colorScheme.onSecondary,
                     ),
@@ -55,24 +64,21 @@ class _AppearancePageState extends State<AppearancePage> {
               Gaps.gap24,
               _buildThemeOption(
                 context,
-                title: 'Light',
-                description: 'Use light theme',
+                title: l10n.light,
                 icon: Icons.light_mode,
                 themeMode: ThemeMode.light,
               ),
               Gaps.gap16,
               _buildThemeOption(
                 context,
-                title: 'Dark',
-                description: 'Use dark theme',
+                title: l10n.dark,
                 icon: Icons.dark_mode,
                 themeMode: ThemeMode.dark,
               ),
               Gaps.gap16,
               _buildThemeOption(
                 context,
-                title: 'System',
-                description: 'Follow system settings',
+                title: l10n.system,
                 icon: Icons.settings_suggest,
                 themeMode: ThemeMode.system,
               ),
@@ -86,7 +92,6 @@ class _AppearancePageState extends State<AppearancePage> {
   Widget _buildThemeOption(
     BuildContext context, {
     required String title,
-    required String description,
     required IconData icon,
     required ThemeMode themeMode,
   }) {
@@ -127,24 +132,12 @@ class _AppearancePageState extends State<AppearancePage> {
               ),
             ),
             Gaps.gapW16,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  Gaps.gap4,
-                  Text(
-                    description,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSecondary,
-                        ),
-                  ),
-                ],
+              Expanded(
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
               ),
             ),
             if (isSelected)

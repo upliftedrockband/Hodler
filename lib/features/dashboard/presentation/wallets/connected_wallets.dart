@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
-import 'package:hodler/core/widgets/responsive_max_width.dart';
 import 'package:hodler/core/widgets/section_header.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
@@ -36,23 +34,24 @@ class ConnectedWallets extends StatelessWidget {
           if (wallets.isEmpty) {
             return const SizedBox.shrink();
           }
-          return ResponsiveMaxWidth(
-            child: Column(
-              children: [
-                SectionHeader(
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: SectionHeader(
                     title: l10n.connectedWallets, icon: Icons.wallet),
-                Gaps.gap16,
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: wallets.length,
-                  separatorBuilder: (_, __) => Gaps.gap12,
-                  itemBuilder: (context, i) =>
-                      WalletCardView(wallet: wallets[i]),
-                ),
-                Gaps.gap16
-              ],
-            ),
+              ),
+              const SizedBox(height: 8),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: wallets.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (context, i) =>
+                    WalletCardView(wallet: wallets[i]),
+              ),
+            ],
           );
         },
       ),

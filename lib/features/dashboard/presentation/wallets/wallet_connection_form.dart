@@ -24,7 +24,7 @@ class ConnectWalletForm extends StatefulWidget {
 class _ConnectWalletFormState extends State<ConnectWalletForm> {
   final _addressController = TextEditingController();
   final _nameController = TextEditingController();
-  Color _avatarColor = Colors.blue;
+  Color _avatarColor = const Color(0xFF2E1065);
   String _avatarEmoji = '👛';
 
   @override
@@ -38,54 +38,70 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.connectWallet)),
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 16),
-            GestureDetector(
-              onTap: _showAvatarPicker,
-              child: CircleAvatar(
-                radius: 40,
-                backgroundColor: _avatarColor,
-                child: Text(
-                  _avatarEmoji,
-                  style: const TextStyle(fontSize: 30),
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Text(l10n.connectWallet, style: theme.textTheme.titleLarge),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: _showAvatarPicker,
+                child: CircleAvatar(
+                  radius: 40,
+                  backgroundColor: _avatarColor,
+                  child: Text(
+                    _avatarEmoji,
+                    style: const TextStyle(fontSize: 30),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 16),
-            BitcoinAddressInputField(
-              controller: _addressController,
-              onChanged: (value) => _updateWalletName(),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: l10n.walletName,
-                hintText: l10n.enterWalletName,
-                suffixText: '${_nameController.text.length}/24',
+              const SizedBox(height: 16),
+              Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 16),
+              BitcoinAddressInputField(
+                controller: _addressController,
+                onChanged: (value) => _updateWalletName(),
               ),
-              maxLength: 24,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 16),
-            HodlerActionButton(
-              onPressed: _onConnectWallet,
-              text: l10n.connectWallet,
-              isPrimary: true,
-            ),
-            HodlerActionButton(
-              onPressed: () => Navigator.pop(context),
-              text: l10n.cancel,
-            ),
-          ],
+              const SizedBox(height: 16),
+              TextField(
+                controller: _nameController,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: l10n.walletName,
+                  hintText: l10n.enterWalletName,
+                  suffixText: '${_nameController.text.length}/24',
+                ),
+                maxLength: 24,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 16),
+              HodlerActionButton(
+                onPressed: _onConnectWallet,
+                text: l10n.connectWallet,
+                isPrimary: true,
+              ),
+              HodlerActionButton(
+                onPressed: () => Navigator.pop(context),
+                text: l10n.cancel,
+              ),
+            ],
+          ),
         ),
       ),
     );

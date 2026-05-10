@@ -13,6 +13,7 @@ class PortfolioSummaryDto extends Equatable {
   final FiatAmountDto averageBitcoinPrice;
   final FiatAmountDto taxFreeFiatReturnOnInvestment;
   final double taxFreeFiatReturnOnInvestmentPercentage;
+  final String? portfolioId;
 
   const PortfolioSummaryDto({
     required this.fiatNetInvested,
@@ -24,6 +25,7 @@ class PortfolioSummaryDto extends Equatable {
     required this.averageBitcoinPrice,
     required this.taxFreeFiatReturnOnInvestment,
     required this.taxFreeFiatReturnOnInvestmentPercentage,
+    this.portfolioId,
   });
 
   @override
@@ -37,6 +39,7 @@ class PortfolioSummaryDto extends Equatable {
         averageBitcoinPrice,
         taxFreeFiatReturnOnInvestment,
         taxFreeFiatReturnOnInvestmentPercentage,
+        portfolioId,
       ];
 
   static PortfolioSummaryDto createTestPortfolioSummary() {
@@ -66,6 +69,8 @@ class PortfolioSummaryDto extends Equatable {
   }
 
   factory PortfolioSummaryDto.fromJson(Map<String, dynamic> json) {
+    final portfolioId = json['portfolioId']?.toString();
+
     return PortfolioSummaryDto(
       fiatNetInvested: FiatAmountDto.fromJson(json['fiatNetInvested']),
       totalBitcoin: json['totalBitcoin'].toDouble(),
@@ -80,6 +85,9 @@ class PortfolioSummaryDto extends Equatable {
           FiatAmountDto.fromJson(json['taxFreeFiatReturnOnInvestment']),
       taxFreeFiatReturnOnInvestmentPercentage:
           json['taxFreeFiatReturnOnInvestmentPercentage'].toDouble(),
+      portfolioId: portfolioId != null && portfolioId != '00000000-0000-0000-0000-000000000000'
+          ? portfolioId
+          : null,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
 import 'package:hodler/features/dashboard/application/exchange/exchange_event.dart';
@@ -20,7 +21,6 @@ import 'package:intl/intl.dart';
 
 import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
-import '../../../core/widgets/page_wrapper.dart';
 import '../application/transaction_bloc.dart';
 import '../domain/sort_option.dart';
 import '../domain/transaction_filter.dart';
@@ -37,7 +37,8 @@ class TransactionsPage extends StatefulWidget {
   State<TransactionsPage> createState() => _TransactionsPageState();
 }
 
-class _TransactionsPageState extends State<TransactionsPage> {
+class _TransactionsPageState extends State<TransactionsPage>
+    {
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   List<TransactionInfoDto> _transactions = [];
@@ -52,6 +53,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
     super.initState();
     _isLoading = true;
     context.read<TransactionBloc>().add(LoadTransactions());
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override
@@ -71,7 +77,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildTotalBalanceSection(context),
-          if (_transactions.isEmpty && _hasActiveFilter) context.spacing.gapXl,
+          if (_transactions.isEmpty && _hasActiveFilter)
+            context.spacing.gapXl,
           if (_transactions.isEmpty && _hasActiveFilter)
             _buildNoResultsMessage(context)
           else
@@ -105,49 +112,42 @@ class _TransactionsPageState extends State<TransactionsPage> {
           });
         } else if (state is TransactionAdded) {
           notificationService.success(context, l10n.transactionAdded);
-          setState(() {
-            _isLoading = false;
-          });
+          setState(() => _isLoading = false);
         } else if (state is TransactionUpdated) {
           notificationService.success(context, l10n.transactionUpdated);
-          setState(() {
-            _isLoading = false;
-          });
+          setState(() => _isLoading = false);
         } else if (state is TransactionDeleted) {
           notificationService.success(context, l10n.transactionDeleted);
-          setState(() {
-            _isLoading = false;
-          });
+          setState(() => _isLoading = false);
         }
       },
-      child: PageWrapper(
-        child: GestureDetector(
-          onTap: () {
-            FocusScope.of(context).unfocus();
-            FocusManager.instance.primaryFocus?.unfocus();
+      child: Scaffold(
+        key: scaffoldKey,
+        appBar: AppBar(
+          title: Text(l10n.transactions),
+          centerTitle: true,
+        ),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            context.read<TransactionBloc>().add(LoadTransactions());
           },
-          child: Scaffold(
-            key: scaffoldKey,
-            appBar: AppBar(
-              title: Text(l10n.transactions),
-              centerTitle: true,
-              backgroundColor: Colors.transparent,
-            ),
-            body: RefreshIndicator(
-              onRefresh: () async {
-                context.read<TransactionBloc>().add(LoadTransactions());
-              },
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
               child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: viewContent,
-              ),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: viewContent,
             ),
-            floatingActionButton: FloatingActionButton(
-              backgroundColor: Theme.of(context).colorScheme.secondary,
-              child: const Icon(Icons.add, size: 30),
-              onPressed: () => _onAddTransaction(context),
             ),
           ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => AddTransactionForm()),
+          ),
+          child: const Icon(Icons.add_rounded),
         ),
       ),
     );
@@ -157,88 +157,81 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final l10n = AppLocalizations.of(context)!;
     final netFiatSpent = _calculateNetFiatSpent();
     final activeFilterCount = _getActiveFilterCount();
-    var content = Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.netFiatSpent,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                Text(
-                  netFiatSpent,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-              ],
-            ),
-          ],
-        ),
-        context.spacing.gapMd,
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => _showFilterBottomSheet(context),
-                icon: Icon(
-                  Icons.filter_list,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                label: Text(
-                  activeFilterCount > 0
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: context.glassCard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.netFiatSpent, style: context.theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(netFiatSpent,
+              style: context.theme.textTheme.displayLarge?.copyWith(fontSize: 28)),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.filter_list,
+                  label: activeFilterCount > 0
                       ? l10n.filterWithCount(activeFilterCount)
                       : l10n.filter,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  padding: Theme.of(context).insets.xl,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.radii.md),
-                  ),
+                  onTap: () => _showFilterBottomSheet(context),
                 ),
               ),
-            ),
-            context.spacing.gapWSm,
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => _showSortBottomSheet(context),
-                icon: Icon(
-                  Icons.swap_vert,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                label: Text(l10n.sort,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        )),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.surface,
-                  padding: Theme.of(context).insets.xl,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.radii.md),
-                  ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.swap_vert,
+                  label: l10n.sort,
+                  onTap: () => _showSortBottomSheet(context),
                 ),
               ),
-            ),
-          ],
-        ),
-        if (!_currentFilter.isEmpty) ...[
-          context.spacing.gapMd,
-          Align(
-            alignment: Alignment.centerLeft,
-            child: _buildActiveFilterChips(context, _currentFilter),
+            ],
           ),
+          if (!_currentFilter.isEmpty) ...[
+            const SizedBox(height: 12),
+            _buildActiveFilterChips(context, _currentFilter),
+          ],
         ],
-      ],
+      ),
     );
-    return content;
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: context.theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppThemes.primary.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: AppThemes.primary),
+              const SizedBox(width: 6),
+              Text(label,
+                  style: TextStyle(
+                      color: AppThemes.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   int _getActiveFilterCount() {
@@ -251,9 +244,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_currentFilter.minBtcAmount != null) count++;
     if (_currentFilter.maxBtcAmount != null) count++;
     if (_currentFilter.sourceType != null) count++;
-    if (_currentFilter.startDate != null || _currentFilter.endDate != null) {
-      count++;
-    }
+    if (_currentFilter.startDate != null || _currentFilter.endDate != null) count++;
     return count;
   }
 
@@ -313,12 +304,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
     }
     if (filter.startDate != null || filter.endDate != null) {
       final df = DateFormat.Md().add_y();
-      final start =
-          filter.startDate != null ? df.format(filter.startDate!) : '';
+      final start = filter.startDate != null ? df.format(filter.startDate!) : '';
       final end = filter.endDate != null ? df.format(filter.endDate!) : '';
       final label = (start.isNotEmpty && end.isNotEmpty)
           ? 'Date: $start - $end'
-          : (start.isNotEmpty)
+          : start.isNotEmpty
               ? 'Date: since $start'
               : 'Date: until $end';
       chips.add(RemovableChip(
@@ -333,9 +323,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ));
     }
     if (filter.sourceType != null) {
-      final label = 'Source: ${filter.sourceType!.name}';
       chips.add(RemovableChip(
-        label: label,
+        label: 'Source: ${filter.sourceType!.name}',
         onDeleted: () {
           final updated = filter.copyWith(clearSourceType: true);
           context.read<TransactionBloc>().add(FilterTransactions(updated));
@@ -343,24 +332,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ));
     }
     if (chips.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: chips,
-    );
+    return Wrap(spacing: 8, runSpacing: 8, children: chips);
   }
 
   String _calculateNetFiatSpent() {
     double balance = 0.0;
-    if (_transactions.isEmpty) {
-      return '-';
-    }
-    for (var transaction in _transactions) {
-      if (transaction.type.isReceiveOrBuy) {
-        balance += transaction.fiatAmount.amount;
-      } else if (transaction.type.isSendOrSell) {
-        balance -= transaction.fiatAmount.amount;
-      }
+    if (_transactions.isEmpty) return '-';
+    for (var t in _transactions) {
+      if (t.type.isReceiveOrBuy) balance += t.fiatAmount.amount;
+      else if (t.type.isSendOrSell) balance -= t.fiatAmount.amount;
     }
     final currency = _transactions.first.fiatAmount.fiatCurrency;
     return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
@@ -371,6 +351,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (context) => SortBottomSheet(
         currentSortOption: _sortOption,
         currentSortOrder: _sortOrder,
@@ -386,6 +367,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (context) => FilterBottomSheet(
         currentFilter: _currentFilter,
         onFilterApplied: (filter) {
@@ -406,30 +388,17 @@ class _TransactionsPageState extends State<TransactionsPage> {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.filter_alt_off,
-              size: 64,
-              color: Theme.of(context)
-                  .colorScheme
-                  .primary
-                  .withAlpha((0.5 * 255).round()),
-            ),
-            context.spacing.gapLg,
-            Text(
-              l10n.noTransactionsMatchFilters,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-            context.spacing.gapSm,
-            Text(
-              l10n.tryAdjustingFilters,
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
+            Icon(Icons.filter_alt_off, size: 64,
+                color: AppThemes.primary.withValues(alpha: 0.4)),
+            const SizedBox(height: 16),
+            Text(l10n.noTransactionsMatchFilters,
+                style: context.theme.textTheme.titleMedium,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(l10n.tryAdjustingFilters,
+                style: context.theme.textTheme.bodyMedium,
+                textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -443,12 +412,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
         builder: (context) => ConnectWalletForm(
           onSubmit: (address, name, emoji, color) {
             context.read<PortfolioBloc>().add(
-                  ConnectWallet(
-                    address,
-                    name,
-                    emoji,
-                    FormattingService.colorToHex(color),
-                  ),
+                  ConnectWallet(address, name, emoji,
+                      FormattingService.colorToHex(color)),
                 );
             Navigator.pop(context);
             context.read<TransactionBloc>().add(LoadTransactions());
@@ -462,14 +427,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (context) => ExchangeConnectionWizard(
         onConnect: (exchangeType, apiKey, secret) {
           context.read<ExchangeBloc>().add(
                 ConnectExchange(
-                  cryptoExchangeId: exchangeType,
-                  apiKey: apiKey,
-                  secret: secret,
-                ),
+                    cryptoExchangeId: exchangeType,
+                    apiKey: apiKey,
+                    secret: secret),
               );
           Navigator.pop(context);
           context.read<TransactionBloc>().add(LoadTransactions());
@@ -481,16 +447,8 @@ class _TransactionsPageState extends State<TransactionsPage> {
   void _navigateToRestoreBackup() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const RestorePortfolioPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const RestorePortfolioPage()),
     );
   }
 
-  void _onAddTransaction(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => AddTransactionForm()),
-    );
-  }
 }

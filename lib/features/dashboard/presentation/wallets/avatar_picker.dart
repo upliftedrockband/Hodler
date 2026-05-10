@@ -55,13 +55,13 @@ class _AvatarPickerState extends State<AvatarPicker> {
     '🌙',
   ];
   static const List<Color> colors = [
-    Color(0xFF4F8CFF),
-    Color(0xFF3DD598),
-    Color(0xFFFFC542),
-    Color(0xFFFF6B6B),
-    Color(0xFF7D5FFF),
-    Color(0xFF00B8D9),
-    Color(0xFFBDBDBD),
+    Color(0xFF2E1065),
+    Color(0xFF1A237E),
+    Color(0xFF1B5E20),
+    Color(0xFFB71C1C),
+    Color(0xFF4A148C),
+    Color(0xFF004D40),
+    Color(0xFF3E2723),
   ];
   @override
   void initState() {
@@ -105,7 +105,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
                         : null,
                   ),
                   child: _selectedColor == color
-                      ? const Icon(Icons.check, color: Colors.white, size: 18)
+                      ? const Icon(Icons.currency_bitcoin_outlined, color: Colors.white, size: 18)
                       : null,
                 ),
               );

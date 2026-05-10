@@ -1,5 +1,7 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/widgets/section_header.dart';
@@ -35,134 +37,128 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.radii.lg),
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(24),
+          ),
+          border: Border(
+            top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          ),
         ),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(context.spacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color:
-                      Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(context.spacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              context.spacing.gapLg,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SectionHeader(
-                    title: l10n.sortTransactions,
-                    icon: Icons.swap_vert,
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.close_rounded, size: context.sizes.iconLg),
-                  ),
-                ],
-              ),
-              context.spacing.gapLg,
-              _buildSortingButton(context),
-              context.spacing.gapLg,
-            ],
+                context.spacing.gapLg,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SectionHeader(
+                      title: l10n.sortTransactions,
+                      icon: Icons.swap_vert,
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon:
+                          Icon(Icons.close_rounded, size: context.sizes.iconLg),
+                    ),
+                  ],
+                ),
+                context.spacing.gapLg,
+                _buildSortButtons(context),
+                context.spacing.gapLg,
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildSortingButton(BuildContext context) {
-    var theme = Theme.of(context);
+  Widget _buildSortButtons(BuildContext context) {
     final options = SortOption.values;
-    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontFamily: 'Inter',
-      color: theme.colorScheme.onPrimary,
-      letterSpacing: 0.0,
-    );
     final rows = <List<SortOption>>[];
     for (int i = 0; i < options.length; i += 2) {
       rows.add(options.sublist(i, (i + 2).clamp(0, options.length)));
     }
+
     return Column(
       children: rows.map((rowOptions) {
-        final isSelected = rowOptions.map((o) => o == _sortOption).toList();
+        final selected = rowOptions.map((o) => o == _sortOption).toList();
         return Padding(
           padding: EdgeInsets.only(
               bottom: rows.last == rowOptions ? 0 : context.spacing.md),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final int count = rowOptions.length;
-              final double totalWidth = constraints.maxWidth;
-              const double borderW = 1.0;
-              final double reservedForBorders =
-                  count > 0 ? borderW * (count + 1) : 0.0;
-              const double safety = 2.0;
-              final double contentWidth =
-                  (totalWidth - reservedForBorders - safety)
-                      .clamp(0.0, totalWidth);
-              final double buttonWidth =
-                  count > 0 ? (contentWidth / count).floorToDouble() : 0.0;
+              final width = constraints.maxWidth;
+              final btnWidth =
+                  ((width - (rowOptions.length + 1) * 1) / rowOptions.length)
+                      .floorToDouble();
               return ToggleButtons(
-                isSelected: isSelected,
+                isSelected: selected,
                 onPressed: (index) {
-                  final selectedOption = rowOptions[index];
+                  final opt = rowOptions[index];
                   setState(() {
-                    if (_sortOption == selectedOption) {
+                    if (_sortOption == opt) {
                       _sortOrder = _sortOrder.toggle();
                     } else {
-                      _sortOption = selectedOption;
+                      _sortOption = opt;
                       _sortOrder = SortOrder.descending;
                     }
                   });
                   widget.onSortChanged(_sortOption, _sortOrder);
                 },
-                borderRadius: BorderRadius.circular(context.radii.lg),
-                borderWidth: borderW,
+                borderRadius: BorderRadius.circular(100),
+                borderWidth: 1,
+                selectedBorderColor: AppThemes.primary,
+                selectedColor: Colors.white,
+                fillColor: AppThemes.primary,
                 constraints: BoxConstraints.tightFor(
-                  width: buttonWidth,
-                  height: 40,
+                  width: btnWidth.clamp(80, double.infinity),
+                  height: 42,
                 ),
                 children: rowOptions.map((option) {
-                  final selected = option == _sortOption;
+                  final sel = option == _sortOption;
                   return Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.max,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Flexible(
-                          child: Text(
-                            option.label,
-                            style: optionTextStyle?.copyWith(
-                              color: selected
-                                  ? theme.colorScheme.onPrimary
-                                  : theme.textTheme.bodyMedium?.color,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            softWrap: false,
+                        Text(
+                          option.label,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: sel ? Colors.white : null,
                           ),
                         ),
-                        if (selected) context.spacing.gapWSm,
-                        if (selected)
+                        if (sel) ...[
+                          const SizedBox(width: 4),
                           Icon(
                             _sortOrder == SortOrder.descending
                                 ? Icons.arrow_downward
                                 : Icons.arrow_upward,
                             size: 14,
-                            color: theme.colorScheme.onPrimary,
+                            color: Colors.white,
                           ),
+                        ],
                       ],
                     ),
                   );

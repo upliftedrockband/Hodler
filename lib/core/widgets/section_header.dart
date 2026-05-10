@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
@@ -8,27 +10,18 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.max,
-      children: [
-        Icon(
-          icon,
-          color: Theme.of(context).colorScheme.onPrimary,
-          size: 24,
-        ),
-        const SizedBox(width: 5),
-        _buildSectionTitle(context, title),
-      ],
-    );
-  }
-
-  Text _buildSectionTitle(BuildContext context, String title) {
-    return Text(
-      title,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontFamily: 'Inter',
-            letterSpacing: 0.0,
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 12),
+      child: Row(
+        children: [
+          Icon(icon, color: AppThemes.primary, size: 20),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 17),
           ),
+        ],
+      ),
     );
   }
 }

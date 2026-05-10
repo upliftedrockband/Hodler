@@ -21,7 +21,6 @@ class SettingsSectionHeader extends StatelessWidget {
       child: Text(
         title.toUpperCase(),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSecondary,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.5,
             ),

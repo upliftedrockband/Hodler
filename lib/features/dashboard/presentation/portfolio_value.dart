@@ -2,9 +2,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/core/services/media_query_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/global_constants.dart';
-import 'package:hodler/core/widgets/content_wrapper.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/dashboard/presentation/portfolio_value_card.dart';
@@ -31,44 +31,32 @@ class _PortfolioValueState extends State<PortfolioValue> {
   DateTime _intervalStart = GlobalConstants.bitcoinWhitePaperPublicationDate;
   Duration? selectedTimeInterval = timeIntervals['Max'];
 
-  get portfolioValueDelta => _spotsData.isEmpty
+  double get portfolioValueDelta => _spotsData.isEmpty
       ? 0.0
       : _spotsData.last.portfolioValue.amount -
           _spotsData.first.portfolioValue.amount;
 
-  get roiPercentageOfSelectedInterval => _spotsData.isEmpty
+  double get roiPercentageOfSelectedInterval => _spotsData.isEmpty
       ? 0.0
       : portfolioValueDelta / _spotsData.first.portfolioValue.amount * 100;
+
   static Map<String, Duration> timeIntervals = {
-    '1M': Duration(days: 30),
-    '6M': Duration(days: 180),
-    '1Y': Duration(days: 365),
-    '3Y': Duration(days: 1095),
+    '1D': const Duration(days: 1),
+    '1W': const Duration(days: 7),
+    '1M': const Duration(days: 30),
+    '1Y': const Duration(days: 365),
     'Max': DateTime.now()
         .difference(GlobalConstants.bitcoinWhitePaperPublicationDate),
   };
 
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ContentWrapper(
-            backgroundColor: theme.colorScheme.surfaceTint,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildPortfolioValueCard(widget.chartData),
-                Gaps.gap16,
-                _buildPortfolioValueChart(context, widget.chartData),
-                Gaps.gap24,
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        _buildPortfolioValueCard(widget.chartData),
+        Gaps.gap8,
+        _buildPortfolioValueChart(context, widget.chartData),
+      ],
     );
   }
 
@@ -86,43 +74,45 @@ class _PortfolioValueState extends State<PortfolioValue> {
   Widget _buildPortfolioValueChart(BuildContext context, PortfolioState state) {
     late Widget content;
     if (state is PortfolioChartLoading) {
-      content = LoadingIndicator();
+      content = const LoadingIndicator();
     }
     if (state is PortfolioChartLoaded) {
       content = buildChart(context, state);
     }
-    return Column(
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = MediaQueryService.contentMaxWidth(
-              context,
-              ratio: UiConstants.chartWidthRatio,
-              maxWidth: UiConstants.chartMaxWidth,
-            );
-            return SizedBox(
-              width: width,
-              child: AspectRatio(
-                aspectRatio: UiConstants.portfolioChartAspect,
-                child: content,
-              ),
-            );
-          },
-        ),
-        Gaps.gap16,
-        Wrap(
-          spacing: UiConstants.spacingSm,
-          runSpacing: UiConstants.spacingSm,
-          children: timeIntervals.values.map((value) {
-            var theme = Theme.of(context);
-            return ChoiceChip(
-              showCheckmark: false,
-              label: Text(timeIntervals.keys
-                  .firstWhere((k) => timeIntervals[k] == value)),
-              selected: selectedTimeInterval == value,
-              onSelected: (selected) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: AspectRatio(
+              aspectRatio: UiConstants.portfolioChartAspect,
+              child: content,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildTimeframeSelector(state),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeframeSelector(PortfolioState state) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: context.theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: timeIntervals.values.map((value) {
+          final selected = selectedTimeInterval == value;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () {
                 setState(() {
-                  selectedTimeInterval = selected ? value : null;
+                  selectedTimeInterval = value;
                   if (state is PortfolioChartLoaded) {
                     _intervalStart =
                         DateTime.now().subtract(selectedTimeInterval!);
@@ -132,21 +122,26 @@ class _PortfolioValueState extends State<PortfolioValue> {
                   }
                 });
               },
-              selectedColor: theme.colorScheme.primary,
-              labelStyle: theme.textTheme.bodyMedium?.copyWith(
-                fontFamily: 'Inter',
-                color: theme.colorScheme.onPrimary,
-                fontSize: 12,
-                letterSpacing: 0.0,
-                fontWeight: FontWeight.bold,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: selected ? AppThemes.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Text(
+                  timeIntervals.keys.firstWhere((k) => timeIntervals[k] == value),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : context.theme.colorScheme.onSecondary,
+                  ),
+                ),
               ),
-              backgroundColor: const Color(0x1A4CAF50),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(UiConstants.radiusLg)),
-            );
-          }).toList(),
-        ),
-      ],
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -167,36 +162,35 @@ class _PortfolioValueState extends State<PortfolioValue> {
         element.portfolioValue.amount,
       ));
     }
-    var theme = Theme.of(context);
     var chartColor = portfolioValueDelta >= 0
-        ? theme.colorScheme.primary
-        : theme.colorScheme.error;
+        ? AppThemes.success
+        : context.theme.colorScheme.error;
     return LineChart(
       LineChartData(
         lineBarsData: [
           LineChartBarData(
             spots: spots,
-            isCurved: false,
+            isCurved: true,
+            preventCurveOverShooting: true,
             color: chartColor,
-            barWidth: 2,
+            barWidth: 3,
             belowBarData: BarAreaData(
               show: true,
               gradient: LinearGradient(
                 colors: [
-                  chartColor.withAlpha(30),
-                  chartColor.withAlpha(0),
+                  chartColor.withValues(alpha: 0.25),
+                  chartColor.withValues(alpha: 0.0),
                 ],
-                stops: const [0.5, 1.0],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
             ),
-            dotData: FlDotData(show: false),
+            dotData: const FlDotData(show: false),
           ),
         ],
         borderData: FlBorderData(show: false),
-        titlesData: FlTitlesData(show: false),
-        gridData: FlGridData(show: false),
+        titlesData: const FlTitlesData(show: false),
+        gridData: const FlGridData(show: false),
         lineTouchData: LineTouchData(
           touchSpotThreshold: 5,
           getTouchLineStart: (_, __) => -double.infinity,
@@ -208,16 +202,15 @@ class _PortfolioValueState extends State<PortfolioValue> {
                 FlLine(
                   color: chartColor,
                   strokeWidth: 1.5,
-                  dashArray: const [8, 2],
+                  dashArray: const [6, 3],
                 ),
                 FlDotData(
                   show: true,
                   getDotPainter: (spot, percent, barData, index) {
                     return FlDotCirclePainter(
-                      radius: 6,
+                      radius: 5,
                       color: chartColor,
                       strokeWidth: 0,
-                      strokeColor: chartColor,
                     );
                   },
                 ),
@@ -232,20 +225,21 @@ class _PortfolioValueState extends State<PortfolioValue> {
                 final spot = _spotsData[barSpot.spotIndex];
                 return LineTooltipItem(
                   '${spot.portfolioValue.toString()}\n',
-                  theme.textTheme.titleMedium!,
+                  context.theme.textTheme.titleMedium!,
                   children: [
                     TextSpan(
                       text: FormattingService.formatChartDate(
                         spot.date,
                         Localizations.localeOf(context),
                       ),
-                      style: theme.textTheme.bodyMedium,
+                      style: context.theme.textTheme.bodyMedium,
                     ),
                   ],
                 );
               }).toList();
             },
-            getTooltipColor: (LineBarSpot barSpot) => theme.colorScheme.surface,
+            getTooltipColor: (LineBarSpot barSpot) =>
+                context.theme.colorScheme.surface,
           ),
         ),
       ),

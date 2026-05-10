@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -64,15 +65,20 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(context.radii.lg),
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(24),
+          ),
+          border: Border(
+            top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          ),
         ),
-      ),
-      child: SafeArea(
-        child: DraggableScrollableSheet(
+        child: SafeArea(
+          child: DraggableScrollableSheet(
           initialChildSize: 0.9,
           minChildSize: 0.5,
           maxChildSize: 0.95,
@@ -111,6 +117,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
             );
           },
         ),
+      ),
       ),
     );
   }

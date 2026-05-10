@@ -769,4 +769,109 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get connectWalletOrExchange =>
       'Connect a wallet or exchange to start tracking your portfolio';
+
+  @override
+  String get helpAboutTitle => 'About Hodler';
+
+  @override
+  String get helpAboutBody =>
+      'Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.';
+
+  @override
+  String get helpWalletsTitle => 'Connecting Wallets';
+
+  @override
+  String get helpWalletsBody =>
+      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
+
+  @override
+  String get helpExchangesTitle => 'Connecting Exchanges';
+
+  @override
+  String get helpExchangesBody =>
+      'To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.';
+
+  @override
+  String get helpDashboardTitle => 'Understanding the Dashboard';
+
+  @override
+  String get helpDashboardBody =>
+      'The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart';
+
+  @override
+  String get helpTransactionsTitle => 'Transactions';
+
+  @override
+  String get helpTransactionsBody =>
+      'View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.';
+
+  @override
+  String get helpPrivacyTitle => 'Privacy & Security';
+
+  @override
+  String get helpPrivacyBody =>
+      'Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only';
+
+  @override
+  String get helpSupportTitle => 'Need More Help?';
+
+  @override
+  String get helpSupportBody =>
+      'For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile';
+
+  @override
+  String get privacyLastUpdated => 'Last updated: January 2025';
+
+  @override
+  String get privacyIntro =>
+      'Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.';
+
+  @override
+  String get privacyCollectTitle => 'Information We Collect';
+
+  @override
+  String get privacyCollectBody =>
+      'We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.';
+
+  @override
+  String get privacyUseTitle => 'How We Use Your Information';
+
+  @override
+  String get privacyUseBody =>
+      'Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.';
+
+  @override
+  String get privacySecurityTitle => 'Data Storage & Security';
+
+  @override
+  String get privacySecurityBody =>
+      'We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.';
+
+  @override
+  String get privacyThirdPartyTitle => 'Third-Party Services';
+
+  @override
+  String get privacyThirdPartyBody =>
+      'Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.';
+
+  @override
+  String get privacyRightsTitle => 'Your Rights';
+
+  @override
+  String get privacyRightsBody =>
+      'Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.';
+
+  @override
+  String get privacyChangesTitle => 'Changes to This Policy';
+
+  @override
+  String get privacyChangesBody =>
+      'We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get privacyContactBody =>
+      'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
 }

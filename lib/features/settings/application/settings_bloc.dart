@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/fiat_currency.dart';
@@ -83,6 +84,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
     _lastLoadedState = SettingsLoaded(
       user: user,
+      themeMode: _lastLoadedState?.themeMode ?? ThemeMode.dark,
       displayCurrency: displayCurrency,
       taxExemptionHoldingPeriod: taxExemptionHoldingPeriod,
     );
@@ -105,6 +107,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       ChangeThemeMode event, Emitter<SettingsState> emit) async {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
+      if (_lastLoadedState != null) {
+        _lastLoadedState = _lastLoadedState!.copyWith(themeMode: event.themeMode);
+      }
       emit(ThemeModeChanged(themeMode: event.themeMode));
       _restoreLoaded(emit);
     } catch (e) {

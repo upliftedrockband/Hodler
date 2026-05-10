@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
@@ -36,62 +37,68 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 16,
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(
+            top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[400],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Gaps.gap16,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _currentStep == 0 ? l10n.chooseExchange : l10n.enterApiKeys,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 16,
+            right: 16,
+            top: 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[400],
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            Gaps.gap8,
-            Row(
-              children: [
-                _buildStepIndicator(0, l10n.choose),
-                Expanded(child: _buildStepLine(0)),
-                _buildStepIndicator(1, l10n.configure),
-              ],
-            ),
-            Gaps.gap24,
-            Flexible(
-              child: SingleChildScrollView(
-                child: _currentStep == 0
-                    ? _buildExchangeSelection()
-                    : _buildApiKeyForm(),
               ),
-            ),
-          ],
+              Gaps.gap16,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _currentStep == 0 ? l10n.chooseExchange : l10n.enterApiKeys,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              Gaps.gap8,
+              Row(
+                children: [
+                  _buildStepIndicator(0, l10n.choose),
+                  Expanded(child: _buildStepLine(0)),
+                  _buildStepIndicator(1, l10n.configure),
+                ],
+              ),
+              Gaps.gap24,
+              Flexible(
+                child: SingleChildScrollView(
+                  child: _currentStep == 0
+                      ? _buildExchangeSelection()
+                      : _buildApiKeyForm(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -176,13 +183,13 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               child: Container(
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
-                      : Theme.of(context).colorScheme.surface,
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.white.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
                         ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.tertiary,
+                        : Colors.white.withValues(alpha: 0.08),
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -281,20 +288,23 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blue[50],
+              color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.blue[200]!),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.blue[700], size: 20),
+                Icon(Icons.info_outline,
+                    color: Colors.white.withValues(alpha: 0.7), size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.enterApiKeyHint,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.blue[900],
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                 ),
@@ -315,7 +325,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceTint,
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -339,7 +348,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceTint,
               ),
               obscureText: true,
               validator: (value) {

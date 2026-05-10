@@ -1,13 +1,15 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
-import '../../../core/widgets/input_decoration.dart';
 import '../application/auth_bloc.dart';
 import '../application/auth_event.dart';
 import '../application/auth_state.dart';
@@ -17,11 +19,8 @@ class LoginPage extends StatelessWidget {
 
   LoginPage({super.key});
 
-  static const separatorBox = SizedBox(height: 20);
-
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthError) {
@@ -36,103 +35,83 @@ class LoginPage extends StatelessWidget {
         }
       },
       child: Scaffold(
-        body: SizedBox(
+        body: Container(
           width: double.infinity,
           height: double.infinity,
-          child: Stack(
-            children: [
-              _buildBackground(context, size),
-              _buildPersonIcon(size),
-              _buildLoginForm(size, context),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBackground(BuildContext context, Size size) {
-    var backgroundCircle = Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        color: Colors.white.withAlpha(5),
-        borderRadius: BorderRadius.circular(50),
-      ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Theme.of(context).colorScheme.secondary,
-            Theme.of(context).colorScheme.secondary.withAlpha(85),
-          ],
-        ),
-      ),
-      width: double.infinity,
-      height: size.height * 0.4,
-      child: Stack(
-        children: [
-          Positioned(top: 50, left: 50, child: backgroundCircle),
-          Positioned(top: -40, left: -30, child: backgroundCircle),
-          Positioned(top: -50, right: -20, child: backgroundCircle),
-          Positioned(
-            bottom: 30,
-            left: 10,
-            child: backgroundCircle = Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(10),
-                borderRadius: BorderRadius.circular(50),
-              ),
-            ),
-          ),
-          Positioned(bottom: 120, right: 20, child: backgroundCircle),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPersonIcon(Size size) {
-    return SafeArea(
-      child: Container(
-        width: double.infinity,
-        margin: EdgeInsets.only(top: size.height * 0.05),
-        child: const Icon(
-          Icons.person_pin,
-          color: Colors.white,
-          size: 100,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoginForm(Size size, BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          SizedBox(height: size.height * 0.3),
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(20),
-                  blurRadius: 10,
-                  spreadRadius: 5,
-                ),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFF1A1A1A),
+                const Color(0xFF0D0D0D),
+                Theme.of(context).scaffoldBackgroundColor,
               ],
             ),
-            child: const _LoginForm(),
           ),
-          LoginPage.separatorBox,
-          LoginPage.separatorBox,
-        ],
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 60),
+                            Container(
+                              width: 80,
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color:
+                                    AppThemes.primary.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: const Icon(
+                                Icons.currency_bitcoin,
+                                color: AppThemes.primary,
+                                size: 44,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Hodler',
+                              style: context.theme.textTheme.displayMedium
+                                  ?.copyWith(
+                                      fontSize: 32, letterSpacing: -1),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Your Bitcoin portfolio tracker',
+                              style: context.theme.textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 48),
+                            const _LoginForm(),
+                            const SizedBox(height: 24),
+                            TextButton.icon(
+                              onPressed: () => context
+                                  .read<ServerBloc>()
+                                  .add(const ClearServerUri()),
+                              icon:
+                                  const Icon(Icons.dns_outlined, size: 14),
+                              label: Text(
+                                AppLocalizations.of(context)!.changeServer,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -146,7 +125,7 @@ class _LoginForm extends StatefulWidget {
 }
 
 class _LoginFormState extends State<_LoginForm> {
-  final _loginFormKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
   bool _isFormValid = false;
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -178,145 +157,94 @@ class _LoginFormState extends State<_LoginForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      children: [
-        Text(
-          l10n.login,
-          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-        ),
-        LoginPage.separatorBox,
-        AutofillGroup(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: context.glassCard,
           child: Form(
-            key: _loginFormKey,
+            key: _formKey,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Text(l10n.login,
+                    style: context.theme.textTheme.titleLarge,
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 24),
                 TextFormField(
                   controller: emailController,
                   autocorrect: false,
-                  enableInteractiveSelection: true,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
-                  onChanged: (_) {},
-                  decoration: FormFieldInputDecoration.buildInputDecoration(
-                    labelText: l10n.email,
-                    hintText: l10n.emailHint,
-                    prefixIcon: const Icon(Icons.alternate_email),
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'example@mail.com',
+                    prefixIcon: Icon(Icons.alternate_email),
                   ),
                   validator: validateEmail,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
-                LoginPage.separatorBox,
+                const SizedBox(height: 16),
                 TextFormField(
                   controller: passwordController,
                   obscureText: true,
                   autocorrect: false,
-                  enableInteractiveSelection: true,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
-                  onChanged: (_) {},
-                  decoration: FormFieldInputDecoration.buildInputDecoration(
-                    labelText: l10n.password,
-                    hintText: l10n.passwordHint,
-                    prefixIcon: const Icon(Icons.lock),
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    hintText: '********',
+                    prefixIcon: Icon(Icons.lock),
                   ),
                   validator: validatePassword,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
-                LoginPage.separatorBox,
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed:
+                      _isFormValid ? () => _submit(context, false) : null,
+                  child: Text(l10n.login),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed:
+                      _isFormValid ? () => _submit(context, true) : null,
+                  child: Text(l10n.createNewAccount),
+                ),
               ],
             ),
           ),
         ),
-        SizedBox(
-          child: Column(
-            children: [
-              MaterialButton(
-                padding: const EdgeInsets.symmetric(horizontal: 50),
-                color: Theme.of(context).colorScheme.primary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                onPressed: _isFormValid ? () => login(context) : null,
-                child: Text(l10n.login),
-              ),
-              Gaps.gap12,
-              MaterialButton(
-                padding: const EdgeInsets.symmetric(horizontal: 50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                onPressed: _isFormValid ? () => register(context) : null,
-                child: Text(l10n.createNewAccount),
-              ),
-            ],
-          ),
-        ),
-        LoginPage.separatorBox,
-        TextButton.icon(
-          onPressed: () => _changeServer(context),
-          icon: const Icon(Icons.dns_outlined, size: 16),
-          label: Text(
-            l10n.changeServer,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ),
-        LoginPage.separatorBox,
-      ],
+      ),
     );
   }
 
+  void _submit(BuildContext context, bool isRegister) {
+    if (_formKey.currentState!.validate()) {
+      final email = emailController.text;
+      final password = passwordController.text;
+      context.read<AuthBloc>().add(
+            isRegister
+                ? RegisterEvent(email: email, password: password)
+                : LoginEvent(email: email, password: password),
+          );
+    }
+  }
+
   String? validatePassword(String? value) {
-    final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || value.length < 6) {
-      return l10n.passwordValidation;
+      return 'Password must be at least 6 characters';
     }
     return null;
   }
 
   String? validateEmail(String? value) {
-    final l10n = AppLocalizations.of(context)!;
     if (value == null || value.isEmpty || !value.contains('@')) {
-      return l10n.emailValidation;
+      return 'Please enter a valid email';
     }
     return null;
-  }
-
-  void login(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    if (_loginFormKey.currentState!.validate()) {
-      final email = emailController.text;
-      final password = passwordController.text;
-      context.read<AuthBloc>().add(
-            LoginEvent(email: email, password: password),
-          );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.validationErrorInvalid),
-        ),
-      );
-    }
-  }
-
-  void register(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    if (_loginFormKey.currentState!.validate()) {
-      final email = emailController.text;
-      final password = passwordController.text;
-      context.read<AuthBloc>().add(
-            RegisterEvent(email: email, password: password),
-          );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.validationErrorInvalid),
-        ),
-      );
-    }
-  }
-
-  void _changeServer(BuildContext context) {
-    context.read<ServerBloc>().add(const ClearServerUri());
   }
 }

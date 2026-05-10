@@ -1,27 +1,34 @@
+import 'dart:math';
+import 'dart:ui';
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
-import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/connected_exchanges.dart';
 import 'package:hodler/features/dashboard/presentation/exchange/exchange_connection_wizard.dart';
-import 'package:hodler/features/dashboard/presentation/portfolio_overview.dart';
-import 'package:hodler/features/dashboard/presentation/portfolio_value.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/connected_wallets.dart';
 import 'package:hodler/features/dashboard/presentation/wallets/wallet_connection_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
-import '../../../core/widgets/page_wrapper.dart';
+import '../../../core/utils/global_constants.dart';
+import '../../settings/presentation/settings.dart';
+import '../../transactions/presentation/transactions.dart';
 import '../application/exchange/exchange_bloc.dart';
 import '../application/exchange/exchange_event.dart';
 import '../application/exchange/exchange_state.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
 import '../application/portfolio/portfolio_state.dart';
-import '../domain/portfolio/portfolio_summary_dto.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -30,18 +37,57 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> {
+class _DashboardPageState extends State<DashboardPage>
+    with TickerProviderStateMixin {
   PortfolioSummaryDto? _portfolioSummary;
   PortfolioChartLoaded? _portfolioChartData;
   final notificationService = getIt<NotificationService>();
-  final scaffoldKey = GlobalKey<ScaffoldState>();
-  String? selectedTimeInterval;
   bool _isWalletsEmpty = true;
   bool _isExchangesEmpty = true;
+  late AnimationController _fabController;
+  late AnimationController _flashController;
+  bool _hubConnected = false;
+  bool? _valueWentUp = null;
+  double? _previousPortfolioValue;
+
+  List<ChartSpotDto> _spotsData = [];
+  Duration selectedTimeInterval = _timeIntervals['1W']!;
+
+  static const Map<String, Duration> _timeIntervals = {
+    '1W': Duration(days: 7),
+    '1M': Duration(days: 30),
+    '6M': Duration(days: 180),
+    '1Y': Duration(days: 365),
+    '2Y': Duration(days: 730),
+    'Max': Duration(days: 99999),
+  };
+
+  String get _periodLabel {
+    final key = _timeIntervals.keys
+        .firstWhere((k) => _timeIntervals[k] == selectedTimeInterval);
+    return key;
+  }
+
+  double get portfolioValueDelta => _spotsData.length < 2
+      ? 0.0
+      : _spotsData.last.portfolioValue.amount -
+          _spotsData.first.portfolioValue.amount;
+
+  double get roiPercentage => _spotsData.length < 2
+      ? 0.0
+      : portfolioValueDelta / _spotsData.first.portfolioValue.amount * 100;
 
   @override
   void initState() {
     super.initState();
+    _fabController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+    );
+    _flashController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    );
     context.read<PortfolioBloc>()
       ..add(const LoadPortfolioChart())
       ..add(const LoadPortfolioSummary())
@@ -49,14 +95,46 @@ class _DashboardPageState extends State<DashboardPage> {
     context.read<ExchangeBloc>().add(const LoadExchanges());
   }
 
+  @override
+  void dispose() {
+    _fabController.dispose();
+    _flashController.dispose();
+    super.dispose();
+  }
+
   void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
     if (state is PortfolioChartLoaded) {
-      setState(() {
-        _portfolioChartData = state;
-      });
+      setState(() => _portfolioChartData = state);
     }
     if (state is PortfolioSummaryLoaded) {
-      setState(() => _portfolioSummary = state.portfolioSummary);
+      final newValue = state.portfolioSummary.portfolioValue.amount;
+      final previousValue = _previousPortfolioValue;
+      _previousPortfolioValue = newValue;
+
+      if (previousValue != null && previousValue != newValue) {
+        _valueWentUp = newValue >= previousValue;
+        _flashController.forward(from: 0);
+      }
+
+      setState(() {
+        _portfolioSummary = state.portfolioSummary;
+        if (_portfolioChartData != null) {
+          _portfolioChartData = PortfolioChartLoaded(
+            spots: _portfolioChartData!.spots,
+            portfolioValueInFiat: state.portfolioSummary.portfolioValue,
+            fiatReturnOnInvestmentPercentage:
+                state.portfolioSummary.fiatReturnOnInvestmentPercentage,
+          );
+        }
+        if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
+          _hubConnected = true;
+          context.read<PortfolioBloc>().add(
+            ConnectToPortfolioSummaryHub(
+              portfolioId: _portfolioSummary!.portfolioId!,
+            ),
+          );
+        }
+      });
     } else if (state is WalletsLoaded) {
       setState(() => _isWalletsEmpty = state.wallets.isEmpty);
     } else if (state is PortfolioError) {
@@ -81,230 +159,691 @@ class _DashboardPageState extends State<DashboardPage> {
       listener: _onPortfolioStateChanged,
       child: BlocListener<ExchangeBloc, ExchangeState>(
         listener: _onExchangeStateChanged,
-        child: buildDashboardPage(),
+        child: _buildPage(),
       ),
     );
   }
 
-  Widget buildDashboardPage() {
+  Widget _buildPage() {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final bothEmpty = _isWalletsEmpty && _isExchangesEmpty;
 
-    final sections = <Widget>[
-      _portfolioChartData != null
-          ? PortfolioValue(chartData: _portfolioChartData!)
-          : const PortfolioValuePlaceholder(),
-      PortfolioOverview(summaryData: _portfolioSummary),
-      if (bothEmpty)
-        _buildUnifiedEmptyState(l10n, theme)
-      else ...[
-        const ConnectedWallets(),
-        const ConnectedExchanges(),
-      ],
-    ];
-
-    return PageWrapper(
-      child: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-          FocusManager.instance.primaryFocus?.unfocus();
-        },
-        child: Scaffold(
-          key: scaffoldKey,
-          backgroundColor: Theme.of(context).colorScheme.surfaceTint,
-          floatingActionButton: FloatingActionButton(
-            backgroundColor: Theme.of(context).colorScheme.secondary,
-            onPressed: () => _showAddOptions(context),
-            child: const Icon(Icons.add_rounded),
+    return Scaffold(
+      backgroundColor: context.theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: const Text('Hodler'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
+            ),
           ),
-          body: RefreshIndicator(
-            onRefresh: () async {
-              context.read<PortfolioBloc>()
-                ..add(const LoadPortfolioChart())
-                ..add(const LoadPortfolioSummary())
-                ..add(const LoadConnectedWallets());
-              context.read<ExchangeBloc>().add(const LoadExchanges());
-            },
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          context.read<PortfolioBloc>()
+            ..add(const LoadPortfolioChart())
+            ..add(const LoadPortfolioSummary())
+            ..add(const LoadConnectedWallets());
+          context.read<ExchangeBloc>().add(const LoadExchanges());
+        },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
             child: SingleChildScrollView(
-              primary: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: sections,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_portfolioChartData != null)
+                  _buildPortfolioHeader(_portfolioChartData!)
+                else
+                  const SizedBox(height: 200, child: LoadingIndicator()),
+                const SizedBox(height: 20),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isWide = constraints.maxWidth >= 600;
+                    final metricsWidget = _portfolioSummary != null
+                        ? _buildSimplifiedMetrics(_portfolioSummary!)
+                        : const SizedBox(height: 100,
+                            child: LoadingIndicator());
+                    final chartWidget = _portfolioSummary != null
+                        ? _buildAnnualBarChart(_portfolioSummary!)
+                        : const SizedBox.shrink();
+                    final buttonWidget = _buildGlassButton(
+                      label: l10n.transactions,
+                      icon: Icons.receipt_long,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const TransactionsPage()),
+                      ),
+                    );
+
+                    if (isWide) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: metricsWidget),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                chartWidget,
+                                const SizedBox(height: 20),
+                                buttonWidget,
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        metricsWidget,
+                        const SizedBox(height: 20),
+                        chartWidget,
+                        const SizedBox(height: 20),
+                        buttonWidget,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 20),
+                if (bothEmpty)
+                  _buildEmptyState(l10n)
+                else ...[
+                  const ConnectedWallets(),
+                  const SizedBox(height: 16),
+                  const ConnectedExchanges(),
+                ],
+                const SizedBox(height: 100),
+              ],
+            ),
+          ),
+          ),
+        ),
+      ),
+      floatingActionButton: AnimatedBuilder(
+        animation: _fabController,
+        builder: (context, child) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              SizeTransition(
+                sizeFactor: _fabController,
+                axisAlignment: 1.0,
+                child: _fabAction(
+                  icon: Icons.account_balance,
+                  label: AppLocalizations.of(context)!.exchange,
+                  onTap: () { _fabController.reverse(); _onConnectExchange(); },
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizeTransition(
+                sizeFactor: _fabController,
+                axisAlignment: 1.0,
+                child: _fabAction(
+                  icon: Icons.wallet,
+                  label: AppLocalizations.of(context)!.wallet,
+                  onTap: () { _fabController.reverse(); _onConnectWallet(); },
+                ),
+              ),
+              const SizedBox(height: 12),
+              FloatingActionButton(
+                onPressed: () {
+                  if (_fabController.isCompleted) {
+                    _fabController.reverse();
+                  } else {
+                    _fabController.forward();
+                  }
+                },
+                child: Transform.rotate(
+                  angle: _fabController.value * 0.75,
+                  child: const Icon(Icons.add_rounded),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // ─── FAB ACTION WIDGET ──────────────────────────────────────────────
+
+  Widget _fabAction({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 18, color: AppThemes.primary),
+            const SizedBox(width: 8),
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  // ─── PORTFOLIO HEADER ──────────────────────────────────────────────
+
+  Widget _buildPortfolioHeader(PortfolioChartLoaded data) {
+    final l10n = AppLocalizations.of(context)!;
+
+    _recalculateSpots(data);
+    final isNegative = roiPercentage < 0;
+    final roiValue = NumberFormat.decimalPercentPattern(decimalDigits: 2)
+        .format(roiPercentage / 100);
+    final portfolioValue = data.portfolioValueInFiat.amount > 99999999
+        ? data.portfolioValueInFiat.toString()
+        : NumberFormat.currency(
+            symbol: data.portfolioValueInFiat.fiatCurrency.symbol,
+            decimalDigits: 2,
+          ).format(data.portfolioValueInFiat.amount);
+
+    final fiatDelta = NumberFormat.currency(
+      symbol: data.portfolioValueInFiat.fiatCurrency.symbol,
+      decimalDigits: 2,
+    ).format(portfolioValueDelta.abs());
+
+    final today = DateTime.now();
+    final yesterdayMidnight = DateTime(today.year, today.month, today.day);
+    final yesterdaySpots = data.spots
+        .where((s) => s.date.isBefore(today))
+        .toList();
+    yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
+    final yesterdayClose = yesterdaySpots.isNotEmpty
+        ? yesterdaySpots.last.portfolioValue.amount
+        : (_spotsData.isNotEmpty ? _spotsData.first.portfolioValue.amount : 0);
+    final todayDeltaAmount = data.portfolioValueInFiat.amount - yesterdayClose;
+    final todayDeltaFormatted = NumberFormat.currency(
+      symbol: data.portfolioValueInFiat.fiatCurrency.symbol,
+      decimalDigits: 2,
+    ).format(todayDeltaAmount.abs());
+    final todayIsPositive = todayDeltaAmount >= 0;
+
+    final flashColor = _valueWentUp == null
+        ? Colors.white
+        : (_valueWentUp as bool ? AppThemes.success : AppThemes.error);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: context.glassCard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Portfolio Value',
+                  style: context.theme.textTheme.titleSmall),
+            ],
+          ),
+          const SizedBox(height: 8),
+          AnimatedBuilder(
+            animation: _flashController,
+            builder: (context, child) {
+              final tint = Color.lerp(flashColor, Colors.white,
+                  Curves.easeOut.transform(_flashController.value))!;
+              return Text(portfolioValue,
+                  style: context.theme.textTheme.displayLarge
+                      ?.copyWith(fontSize: 36, letterSpacing: -1, color: tint));
+            },
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${l10n.today}: ${todayIsPositive ? '+' : ''}$todayDeltaFormatted',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: todayIsPositive ? AppThemes.success : AppThemes.error,
+            ),
+          ),
+          const SizedBox(height: 8),
+          AnimatedBuilder(
+            animation: _flashController,
+            builder: (context, child) {
+              final roiTint = Color.lerp(flashColor,
+                  (isNegative ? AppThemes.error : AppThemes.success),
+                  Curves.easeOut.transform(_flashController.value))!;
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: roiTint.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isNegative
+                          ? Icons.trending_down_rounded
+                          : Icons.trending_up_rounded,
+                      size: 14,
+                      color: roiTint,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$roiValue ($fiatDelta)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: roiTint,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          SizedBox(height: 160, child: _buildPortfolioValueChart(data)),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: _buildPeriodSelector(data),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPeriodSelector(PortfolioChartLoaded state) {
+    return Center(
+      child: Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: context.theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: _timeIntervals.keys.map((key) {
+          final selected = selectedTimeInterval == _timeIntervals[key];
+          return GestureDetector(
+            onTap: () => setState(() {
+              selectedTimeInterval = _timeIntervals[key]!;
+              _recalculateSpots(state);
+            }),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected ? AppThemes.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Text(
+                key,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? Colors.white
+                      : context.theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
+          );
+        }).toList(),
+      ),
+    ));
+  }
+
+  void _recalculateSpots(PortfolioChartLoaded state) {
+    final now = DateTime.now();
+    if (selectedTimeInterval == _timeIntervals['1D']) {
+      final todayMidnight = DateTime(now.year, now.month, now.day);
+      final yesterdaySpots =
+          state.spots.where((x) => x.date.isBefore(todayMidnight)).toList();
+      yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
+      if (yesterdaySpots.isNotEmpty) {
+        _spotsData = [yesterdaySpots.last];
+      } else {
+        _spotsData = [];
+      }
+      _spotsData.add(ChartSpotDto(
+        date: now,
+        portfolioValue: state.portfolioValueInFiat,
+      ));
+    } else {
+      final start = selectedTimeInterval == _timeIntervals['Max']
+          ? GlobalConstants.bitcoinWhitePaperPublicationDate
+          : now.subtract(selectedTimeInterval);
+      _spotsData = state.spots.where((x) => x.date.isAfter(start)).toList();
+      _spotsData.sort((a, b) => a.date.compareTo(b.date));
+      if (_spotsData.isNotEmpty) {
+        _spotsData.add(ChartSpotDto(
+          date: now,
+          portfolioValue: state.portfolioValueInFiat,
+        ));
+      }
+    }
+  }
+
+  Widget _buildPortfolioValueChart(PortfolioChartLoaded state) {
+    final spots = _spotsData.asMap().entries.map((e) {
+      return FlSpot(e.key.toDouble(), e.value.portfolioValue.amount);
+    }).toList();
+
+    final chartColor =
+        portfolioValueDelta >= 0 ? AppThemes.success : AppThemes.error;
+
+    return LineChart(
+      LineChartData(
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            preventCurveOverShooting: true,
+            color: chartColor,
+            barWidth: 2.5,
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                colors: [
+                  chartColor.withValues(alpha: 0.2),
+                  chartColor.withValues(alpha: 0.0),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            dotData: const FlDotData(show: false),
+          ),
+        ],
+        borderData: FlBorderData(show: false),
+        titlesData: const FlTitlesData(show: false),
+        gridData: const FlGridData(show: false),
+        lineTouchData: LineTouchData(
+          touchSpotThreshold: 5,
+          getTouchedSpotIndicator: (_, spotIndexes) {
+            return spotIndexes.map((i) {
+              return TouchedSpotIndicatorData(
+                FlLine(
+                    color: chartColor, strokeWidth: 1, dashArray: const [4, 2]),
+                FlDotData(
+                  show: true,
+                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+                      radius: 4, color: chartColor, strokeWidth: 0),
+                ),
+              );
+            }).toList();
+          },
+          touchTooltipData: LineTouchTooltipData(
+            fitInsideHorizontally: true,
+            fitInsideVertically: true,
+            getTooltipItems: (barSpots) {
+              return barSpots.map((spot) {
+                final s = _spotsData[spot.spotIndex];
+                return LineTooltipItem(
+                  '${s.portfolioValue.toString()}\n',
+                  context.theme.textTheme.titleMedium!,
+                  children: [
+                    TextSpan(
+                      text: FormattingService.formatChartDate(
+                          s.date, Localizations.localeOf(context)),
+                      style: context.theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                );
+              }).toList();
+            },
+            getTooltipColor: (_) => context.theme.colorScheme.surface,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildUnifiedEmptyState(
-      AppLocalizations l10n, ThemeData theme) {
-    return ResponsiveMaxWidth(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
-        child: Column(
+  // ─── METRICS ───────────────────────────────────────────────────────
+
+  Widget _buildSimplifiedMetrics(PortfolioSummaryDto summary) {
+    final totalBtc = NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4)
+        .format(summary.totalBitcoin);
+    final totalPL = summary.fiatReturnOnInvestment.toString();
+    final currentPrice = summary.currentBitcoinPrice.toString();
+    final avgPrice = summary.averageBitcoinPrice.toString();
+    final netInvested = summary.fiatNetInvested.toString();
+    final taxFree = summary.taxFreeFiatReturnOnInvestment.toString();
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: context.glassCard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Portfolio Metrics',
+              style: context.theme.textTheme.titleMedium),
+          const SizedBox(height: 16),
+          _MetricRow(label: 'Total Bitcoin', value: totalBtc, icon: Icons.currency_bitcoin, color: AppThemes.primary),
+          const SizedBox(height: 12),
+          _MetricRow(label: 'Total P/L', value: totalPL, icon: Icons.trending_up_rounded, color: AppThemes.success),
+          const SizedBox(height: 12),
+          _MetricRow(label: 'BTC Price', value: currentPrice, icon: Icons.monetization_on, color: Colors.teal),
+          const SizedBox(height: 12),
+          _MetricRow(label: 'Avg BTC Price', value: avgPrice, icon: Icons.show_chart, color: AppThemes.primaryLight),
+          const SizedBox(height: 12),
+          _MetricRow(label: 'Net Invested', value: netInvested, icon: Icons.account_balance_wallet_rounded, color: Colors.blue),
+          const SizedBox(height: 12),
+          _MetricRow(label: 'Tax-Free Gain', value: taxFree, icon: Icons.verified, color: AppThemes.success),
+        ],
+      ),
+    );
+  }
+
+  // ─── YEARLY BAR CHART ──────────────────────────────────────────────
+
+  Widget _buildAnnualBarChart(PortfolioSummaryDto summary) {
+    final totalPL = summary.fiatReturnOnInvestment.amount;
+    final mockYears = [
+      _YearData(DateTime.now().year - 4, 12.5),
+      _YearData(DateTime.now().year - 3, -8.3),
+      _YearData(DateTime.now().year - 2, 22.1),
+      _YearData(DateTime.now().year - 1, 15.7),
+      _YearData(DateTime.now().year, 31.2),
+    ];
+
+    final maxAbs = mockYears.fold<double>(
+        0, (m, y) => y.netGain.abs() > m ? y.netGain.abs() : m);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: context.glassCard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Yearly Performance',
+                  style: context.theme.textTheme.titleMedium),
+              const Spacer(),
+              Tooltip(
+                message: 'Net gains/losses per year',
+                child: Icon(Icons.info_outline,
+                    size: 16,
+                    color: context.theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 160,
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.center,
+                groupsSpace: 5,
+                maxY: maxAbs * 1.35,
+                minY: -maxAbs * 0.5,
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) =>
+                        context.theme.colorScheme.surface,
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      final y = mockYears[groupIndex];
+                      return BarTooltipItem(
+                        '${y.year}\n${y.formatted}',
+                        context.theme.textTheme.titleSmall!,
+                        children: [
+                          TextSpan(
+                            text: '',
+                            style: context.theme.textTheme.bodyMedium,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 24,
+                      getTitlesWidget: (value, meta) {
+                        final i = value.toInt();
+                        if (i < 0 || i >= mockYears.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text('${mockYears[i].year}',
+                              style: const TextStyle(fontSize: 10)),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                barGroups: List.generate(mockYears.length, (i) {
+                  final y = mockYears[i];
+                  return BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: y.netGain,
+                        color: y.netGain >= 0
+                            ? AppThemes.success
+                            : AppThemes.error,
+                        width: 32,
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(3)),
+                        backDrawRodData: BackgroundBarChartRodData(
+                          show: true,
+                          toY: 0,
+                          color: Colors.transparent,
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── GLASS BUTTON ──────────────────────────────────────────────────
+
+  Widget _buildGlassButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppThemes.primary.withValues(alpha: 0.2),
+              AppThemes.primary.withValues(alpha: 0.05),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border:
+              Border.all(color: AppThemes.primary.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/images/empty_wallet.png',
-              width: 140,
-              height: 140,
-            ),
-            Gaps.gap24,
-            Text(
-              l10n.connectWalletOrExchange,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            Gaps.gap8,
-            Text(
-              l10n.connectExchangeToSync,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-              ),
-              textAlign: TextAlign.center,
-            ),
+            Icon(icon, color: AppThemes.primary, size: 20),
+            const SizedBox(width: 8),
+            Text(label,
+                style: const TextStyle(
+                  color: AppThemes.primary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                )),
           ],
         ),
       ),
     );
   }
 
-  void _showAddOptions(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[400],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                l10n.connect,
-                style: theme.textTheme.titleLarge,
-              ),
-              Gaps.gap16,
-              _buildAddOption(
-                context,
-                icon: Icons.wallet,
-                title: l10n.wallet,
-                subtitle: l10n.connectWallet,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _onConnectWallet();
-                },
-              ),
-              Gaps.gap12,
-              _buildAddOption(
-                context,
-                icon: Icons.account_balance,
-                title: l10n.exchange,
-                subtitle: l10n.connectExchange,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _onConnectExchange();
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddOption(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      borderRadius: BorderRadius.circular(UiConstants.radiusMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(UiConstants.radiusMd),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(UiConstants.radiusSm),
-                ),
-                child: Icon(
-                  icon,
-                  color: theme.colorScheme.onPrimaryContainer,
-                  size: 24,
-                ),
-              ),
-              Gaps.gapW12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            Image.asset('assets/images/empty_wallet.png',
+                width: 100, height: 100),
+            const SizedBox(height: 16),
+            Text(l10n.connectWalletOrExchange,
+                style: context.theme.textTheme.titleMedium,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(l10n.connectExchangeToSync,
+                style: context.theme.textTheme.bodyMedium,
+                textAlign: TextAlign.center),
+          ],
         ),
       ),
     );
   }
 
   void _onConnectWallet() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ConnectWalletForm(
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (ctx) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: ConnectWalletForm(
           onSubmit: (address, name, emoji, color) {
             final avatarColor = FormattingService.colorToHex(color);
             context
                 .read<PortfolioBloc>()
                 .add(ConnectWallet(address, name, emoji, avatarColor));
+            Navigator.pop(ctx);
           },
         ),
       ),
@@ -316,24 +855,78 @@ class _DashboardPageState extends State<DashboardPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => ExchangeConnectionWizard(
-        onConnect: (exchangeType, apiKey, secret) {
-          context.read<ExchangeBloc>().add(ConnectExchange(
-                cryptoExchangeId: exchangeType,
-                apiKey: apiKey,
-                secret: secret,
-              ));
-        },
+      barrierColor: Colors.black54,
+      builder: (_) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: ExchangeConnectionWizard(
+          onConnect: (exchangeType, apiKey, secret) {
+            context.read<ExchangeBloc>().add(ConnectExchange(
+                  cryptoExchangeId: exchangeType,
+                  apiKey: apiKey,
+                  secret: secret,
+                ));
+          },
+        ),
       ),
     );
   }
 }
 
-class PortfolioValuePlaceholder extends StatelessWidget {
-  const PortfolioValuePlaceholder({super.key});
+// ─── METRIC ROW ──────────────────────────────────────────────────────
+
+class _MetricRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  const _MetricRow({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const LoadingIndicator();
+    return Row(
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: color, size: 16),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(value,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(color: Colors.white, fontSize: 13),
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end),
+        ),
+      ],
+    );
+  }
+}
+
+class _YearData {
+  final int year;
+  final double netGain;
+  _YearData(this.year, this.netGain);
+
+  String get formatted {
+    final sign = netGain >= 0 ? '+' : '';
+    final fiatFormatted = NumberFormat.compactCurrency(symbol: '\$').format(netGain);
+    return '$sign$fiatFormatted';
   }
 }
