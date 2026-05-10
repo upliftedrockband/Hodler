@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -34,73 +35,87 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     super.dispose();
   }
 
+  bool get _isValid =>
+      _addressController.text.trim().isNotEmpty &&
+      _nameController.text.trim().isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     var theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.06),
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(l10n.connectWallet, style: theme.textTheme.titleLarge),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.close),
+                  Row(
+                    children: [
+                      Text(l10n.connectWallet,
+                          style: theme.textTheme.titleLarge),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onTap: _showAvatarPicker,
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundColor: _avatarColor,
+                      child: Text(
+                        _avatarEmoji,
+                        style: const TextStyle(fontSize: 30),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(l10n.tapToChooseAvatar,
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 16),
+                  BitcoinAddressInputField(
+                    controller: _addressController,
+                    onChanged: (value) => _updateWalletName(),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _nameController,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: l10n.walletName,
+                      hintText: l10n.enterWalletName,
+                      suffixText: '${_nameController.text.length}/24',
+                    ),
+                    maxLength: 24,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 16),
+                  HodlerActionButton(
+                    onPressed: _isValid ? _onConnectWallet : null,
+                    text: l10n.connectWallet,
+                    isPrimary: true,
+                  ),
+                  HodlerActionButton(
                     onPressed: () => Navigator.pop(context),
+                    text: l10n.cancel,
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: _showAvatarPicker,
-                child: CircleAvatar(
-                  radius: 40,
-                  backgroundColor: _avatarColor,
-                  child: Text(
-                    _avatarEmoji,
-                    style: const TextStyle(fontSize: 30),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.tapToChooseAvatar, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 16),
-              BitcoinAddressInputField(
-                controller: _addressController,
-                onChanged: (value) => _updateWalletName(),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _nameController,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(),
-                  labelText: l10n.walletName,
-                  hintText: l10n.enterWalletName,
-                  suffixText: '${_nameController.text.length}/24',
-                ),
-                maxLength: 24,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 16),
-              HodlerActionButton(
-                onPressed: _onConnectWallet,
-                text: l10n.connectWallet,
-                isPrimary: true,
-              ),
-              HodlerActionButton(
-                onPressed: () => Navigator.pop(context),
-                text: l10n.cancel,
-              ),
-            ],
+            ),
           ),
         ),
       ),

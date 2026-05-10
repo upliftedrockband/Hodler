@@ -1753,6 +1753,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues'**
   String get privacyContactBody;
+
+  /// Current password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter current password'**
+  String get currentPasswordHint;
+
+  /// New password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new password'**
+  String get newPasswordHint;
+
+  /// Confirm new password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPasswordHint;
+
+  /// Validation error: empty current password
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your current password'**
+  String get pleaseEnterCurrentPassword;
+
+  /// Validation error: empty new password
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a new password'**
+  String get pleaseEnterNewPassword;
+
+  /// Validation error: password too short
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get passwordAtLeast8Characters;
+
+  /// Validation error: empty confirm password
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your new password'**
+  String get pleaseConfirmNewPassword;
+
+  /// Validation error: passwords mismatch
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// Display name field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your display name'**
+  String get enterDisplayName;
+
+  /// Validation error: empty display name
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a display name'**
+  String get pleaseEnterDisplayName;
+
+  /// Avatar upload placeholder message
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar upload coming soon'**
+  String get avatarUploadComingSoon;
+
+  /// Yearly performance bar chart title
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly Performance'**
+  String get yearlyPerformance;
+
+  /// Tooltip for yearly performance chart info icon
+  ///
+  /// In en, this message translates to:
+  /// **'Net gains/losses per year'**
+  String get netGainsLossesPerYear;
+
+  /// Year detail page title
+  ///
+  /// In en, this message translates to:
+  /// **'Year {year} Performance'**
+  String yearPerformanceTitle(int year);
 }
 
 class _AppLocalizationsDelegate

@@ -1326,5 +1326,54 @@
   "privacyContactTitle": "Contact",
   "@privacyContactTitle": { "description": "Privacy policy contact section title" },
   "privacyContactBody": "For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues",
-  "@privacyContactBody": { "description": "Privacy policy contact section body" }
+  "@privacyContactBody": { "description": "Privacy policy contact section body" },
+
+  "currentPasswordHint": "Enter current password",
+  "@currentPasswordHint": { "description": "Current password field hint text" },
+
+  "newPasswordHint": "Enter new password",
+  "@newPasswordHint": { "description": "New password field hint text" },
+
+  "confirmNewPasswordHint": "Confirm new password",
+  "@confirmNewPasswordHint": { "description": "Confirm new password field hint text" },
+
+  "pleaseEnterCurrentPassword": "Please enter your current password",
+  "@pleaseEnterCurrentPassword": { "description": "Validation error: empty current password" },
+
+  "pleaseEnterNewPassword": "Please enter a new password",
+  "@pleaseEnterNewPassword": { "description": "Validation error: empty new password" },
+
+  "passwordAtLeast8Characters": "Password must be at least 8 characters",
+  "@passwordAtLeast8Characters": { "description": "Validation error: password too short" },
+
+  "pleaseConfirmNewPassword": "Please confirm your new password",
+  "@pleaseConfirmNewPassword": { "description": "Validation error: empty confirm password" },
+
+  "passwordsDoNotMatch": "Passwords do not match",
+  "@passwordsDoNotMatch": { "description": "Validation error: passwords mismatch" },
+
+  "enterDisplayName": "Enter your display name",
+  "@enterDisplayName": { "description": "Display name field hint text" },
+
+  "pleaseEnterDisplayName": "Please enter a display name",
+  "@pleaseEnterDisplayName": { "description": "Validation error: empty display name" },
+
+  "avatarUploadComingSoon": "Avatar upload coming soon",
+  "@avatarUploadComingSoon": { "description": "Avatar upload placeholder message" },
+
+  "yearlyPerformance": "Yearly Performance",
+  "@yearlyPerformance": { "description": "Yearly performance bar chart title" },
+
+  "netGainsLossesPerYear": "Net gains/losses per year",
+  "@netGainsLossesPerYear": { "description": "Tooltip for yearly performance chart info icon" },
+
+  "yearPerformanceTitle": "Year {year} Performance",
+  "@yearPerformanceTitle": {
+    "description": "Year detail page title",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  }
 }

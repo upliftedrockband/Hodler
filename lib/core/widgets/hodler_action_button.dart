@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class HodlerActionButton extends StatelessWidget {
   final String text;
   final IconData? icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isDestructive;
   final bool isPrimary;
   const HodlerActionButton({

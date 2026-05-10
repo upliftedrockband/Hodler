@@ -73,7 +73,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   controller: _currentPasswordController,
                   obscureText: !_currentPasswordVisible,
                   decoration: InputDecoration(
-                    hintText: 'Enter current password',
+                    hintText: l10n.currentPasswordHint,
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -110,7 +110,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your current password';
+                      return l10n.pleaseEnterCurrentPassword;
                     }
                     return null;
                   },
@@ -127,7 +127,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   controller: _newPasswordController,
                   obscureText: !_newPasswordVisible,
                   decoration: InputDecoration(
-                    hintText: 'Enter new password',
+                    hintText: l10n.newPasswordHint,
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -164,10 +164,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter a new password';
+                      return l10n.pleaseEnterNewPassword;
                     }
                     if (value.length < 8) {
-                      return 'Password must be at least 8 characters';
+                      return l10n.passwordAtLeast8Characters;
                     }
                     return null;
                   },
@@ -184,7 +184,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   controller: _confirmPasswordController,
                   obscureText: !_confirmPasswordVisible,
                   decoration: InputDecoration(
-                    hintText: 'Confirm new password',
+                    hintText: l10n.confirmNewPasswordHint,
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -222,10 +222,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please confirm your new password';
+                      return l10n.pleaseConfirmNewPassword;
                     }
                     if (value != _newPasswordController.text) {
-                      return 'Passwords do not match';
+                      return l10n.passwordsDoNotMatch;
                     }
                     return null;
                   },

@@ -873,4 +873,49 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get privacyContactBody =>
       'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
+
+  @override
+  String get currentPasswordHint => 'Enter current password';
+
+  @override
+  String get newPasswordHint => 'Enter new password';
+
+  @override
+  String get confirmNewPasswordHint => 'Confirm new password';
+
+  @override
+  String get pleaseEnterCurrentPassword => 'Please enter your current password';
+
+  @override
+  String get pleaseEnterNewPassword => 'Please enter a new password';
+
+  @override
+  String get passwordAtLeast8Characters =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get pleaseConfirmNewPassword => 'Please confirm your new password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get enterDisplayName => 'Enter your display name';
+
+  @override
+  String get pleaseEnterDisplayName => 'Please enter a display name';
+
+  @override
+  String get avatarUploadComingSoon => 'Avatar upload coming soon';
+
+  @override
+  String get yearlyPerformance => 'Yearly Performance';
+
+  @override
+  String get netGainsLossesPerYear => 'Net gains/losses per year';
+
+  @override
+  String yearPerformanceTitle(int year) {
+    return 'Year $year Performance';
+  }
 }

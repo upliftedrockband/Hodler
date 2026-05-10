@@ -22,6 +22,9 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/utils/global_constants.dart';
 import '../../settings/presentation/settings.dart';
+import '../../transactions/application/transaction_bloc.dart';
+import '../../transactions/domain/transaction_info_dto.dart';
+import '../../transactions/presentation/transaction_view.dart';
 import '../../transactions/presentation/transactions.dart';
 import '../application/exchange/exchange_bloc.dart';
 import '../application/exchange/exchange_event.dart';
@@ -211,9 +214,7 @@ class _DashboardPageState extends State<DashboardPage>
                         ? _buildSimplifiedMetrics(_portfolioSummary!)
                         : const SizedBox(height: 100,
                             child: LoadingIndicator());
-                    final chartWidget = _portfolioSummary != null
-                        ? _buildAnnualBarChart(_portfolioSummary!)
-                        : const SizedBox.shrink();
+                    final chartWidget = _buildAnnualBarChart();
                     final buttonWidget = _buildGlassButton(
                       label: l10n.transactions,
                       icon: Icons.receipt_long,
@@ -650,18 +651,50 @@ class _DashboardPageState extends State<DashboardPage>
 
   // ─── YEARLY BAR CHART ──────────────────────────────────────────────
 
-  Widget _buildAnnualBarChart(PortfolioSummaryDto summary) {
-    final totalPL = summary.fiatReturnOnInvestment.amount;
-    final mockYears = [
-      _YearData(DateTime.now().year - 4, 12.5),
-      _YearData(DateTime.now().year - 3, -8.3),
-      _YearData(DateTime.now().year - 2, 22.1),
-      _YearData(DateTime.now().year - 1, 15.7),
-      _YearData(DateTime.now().year, 31.2),
-    ];
+  Widget _buildAnnualBarChart() {
+    final l10n = AppLocalizations.of(context)!;
+    final data = _portfolioChartData;
+    if (data == null || data.spots.isEmpty) return const SizedBox.shrink();
 
-    final maxAbs = mockYears.fold<double>(
-        0, (m, y) => y.netGain.abs() > m ? y.netGain.abs() : m);
+    final yearlyData = <_YearData>[];
+    final sorted = List<ChartSpotDto>.from(data.spots)..sort((a, b) => a.date.compareTo(b.date));
+
+    int? prevYear;
+    double? yearStartValue;
+    int? currentYear;
+
+    for (int i = 0; i < sorted.length; i++) {
+      final spot = sorted[i];
+      final year = spot.date.year;
+
+      if (currentYear != year) {
+        if (prevYear != null && yearStartValue != null) {
+          final endVal = sorted[i - 1].portfolioValue.amount;
+          final fiatDelta = endVal - yearStartValue;
+          final pct = yearStartValue > 0 ? (fiatDelta / yearStartValue * 100) : 0.0;
+          yearlyData.add(_YearData(prevYear, pct, fiatDelta));
+        }
+        prevYear = currentYear;
+        currentYear = year;
+        yearStartValue = spot.portfolioValue.amount;
+      }
+    }
+    if (currentYear != null && yearStartValue != null) {
+      final endVal = sorted.last.portfolioValue.amount;
+      final fiatDelta = endVal - yearStartValue;
+      final pct = yearStartValue > 0 ? (fiatDelta / yearStartValue * 100) : 0.0;
+      yearlyData.add(_YearData(currentYear, pct, fiatDelta));
+    }
+
+    if (yearlyData.isEmpty) return const SizedBox.shrink();
+
+    if (yearlyData.length > 5) {
+      yearlyData.removeRange(0, yearlyData.length - 5);
+    }
+
+    final maxAbs = yearlyData.fold<double>(
+        0, (m, y) => y.fiatDelta.abs() > m ? y.fiatDelta.abs() : m);
+    if (maxAbs == 0) return const SizedBox.shrink();
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -671,11 +704,11 @@ class _DashboardPageState extends State<DashboardPage>
         children: [
           Row(
             children: [
-              Text('Yearly Performance',
+              Text(l10n.yearlyPerformance,
                   style: context.theme.textTheme.titleMedium),
               const Spacer(),
               Tooltip(
-                message: 'Net gains/losses per year',
+                message: l10n.netGainsLossesPerYear,
                 child: Icon(Icons.info_outline,
                     size: 16,
                     color: context.theme.colorScheme.onSurfaceVariant),
@@ -692,20 +725,22 @@ class _DashboardPageState extends State<DashboardPage>
                 maxY: maxAbs * 1.35,
                 minY: -maxAbs * 0.5,
                 barTouchData: BarTouchData(
+                  touchCallback: (event, response) {
+                    if (response?.spot != null && event is FlTapUpEvent) {
+                      final i = response!.spot!.touchedBarGroupIndex;
+                      if (i >= 0 && i < yearlyData.length) {
+                        _showYearDetail(yearlyData[i].year);
+                      }
+                    }
+                  },
                   touchTooltipData: BarTouchTooltipData(
                     getTooltipColor: (_) =>
                         context.theme.colorScheme.surface,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                      final y = mockYears[groupIndex];
+                      final y = yearlyData[groupIndex];
                       return BarTooltipItem(
-                        '${y.year}\n${y.formatted}',
-                        context.theme.textTheme.titleSmall!,
-                        children: [
-                          TextSpan(
-                            text: '',
-                            style: context.theme.textTheme.bodyMedium,
-                          ),
-                        ],
+                        '${y.year}\n${y.tooltipLabel}',
+                        const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
                       );
                     },
                   ),
@@ -723,12 +758,12 @@ class _DashboardPageState extends State<DashboardPage>
                       reservedSize: 24,
                       getTitlesWidget: (value, meta) {
                         final i = value.toInt();
-                        if (i < 0 || i >= mockYears.length) {
+                        if (i < 0 || i >= yearlyData.length) {
                           return const SizedBox.shrink();
                         }
                         return Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text('${mockYears[i].year}',
+                          child: Text('${yearlyData[i].year}',
                               style: const TextStyle(fontSize: 10)),
                         );
                       },
@@ -737,14 +772,14 @@ class _DashboardPageState extends State<DashboardPage>
                 ),
                 gridData: const FlGridData(show: false),
                 borderData: FlBorderData(show: false),
-                barGroups: List.generate(mockYears.length, (i) {
-                  final y = mockYears[i];
+                barGroups: List.generate(yearlyData.length, (i) {
+                  final y = yearlyData[i];
                   return BarChartGroupData(
                     x: i,
                     barRods: [
                       BarChartRodData(
-                        toY: y.netGain,
-                        color: y.netGain >= 0
+                        toY: y.fiatDelta,
+                        color: y.pctChange >= 0
                             ? AppThemes.success
                             : AppThemes.error,
                         width: 32,
@@ -763,6 +798,20 @@ class _DashboardPageState extends State<DashboardPage>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showYearDetail(int year) {
+    // Ensure transactions are loaded
+    context.read<TransactionBloc>().add(LoadTransactions());
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _YearDetailPage(
+          year: year,
+          spots: _portfolioChartData?.spots ?? [],
+        ),
       ),
     );
   }
@@ -921,12 +970,217 @@ class _MetricRow extends StatelessWidget {
 
 class _YearData {
   final int year;
-  final double netGain;
-  _YearData(this.year, this.netGain);
+  final double pctChange;
+  final double fiatDelta;
+  _YearData(this.year, this.pctChange, this.fiatDelta);
 
-  String get formatted {
-    final sign = netGain >= 0 ? '+' : '';
-    final fiatFormatted = NumberFormat.compactCurrency(symbol: '\$').format(netGain);
-    return '$sign$fiatFormatted';
+  String get tooltipLabel {
+    final sign = pctChange >= 0 ? '+' : '';
+    final fiatFormatted = NumberFormat.compactCurrency(symbol: '\$').format(fiatDelta.abs());
+    final pctFormatted = '${sign}${pctChange.toStringAsFixed(1)}%';
+    return '$pctFormatted (${pctChange >= 0 ? '+' : '-'}$fiatFormatted)';
+  }
+}
+
+class _YearDetailPage extends StatelessWidget {
+  final int year;
+  final List<ChartSpotDto> spots;
+
+  const _YearDetailPage({required this.year, required this.spots});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final yearSpots = spots
+        .where((s) => s.date.year == year)
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+
+    final roiPercent = yearSpots.length >= 2
+        ? ((yearSpots.last.portfolioValue.amount - yearSpots.first.portfolioValue.amount) /
+                yearSpots.first.portfolioValue.amount * 100)
+            .toStringAsFixed(2)
+        : '0.00';
+    final fiatDelta = yearSpots.length >= 2
+        ? yearSpots.last.portfolioValue.amount - yearSpots.first.portfolioValue.amount
+        : 0.0;
+    final isPositive = fiatDelta >= 0;
+    final deltaFormatted = yearSpots.isNotEmpty
+        ? NumberFormat.currency(
+                symbol: yearSpots.first.portfolioValue.fiatCurrency.symbol,
+                decimalDigits: 2)
+            .format(fiatDelta.abs())
+        : '-';
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.yearPerformanceTitle(year))),
+      body: BlocBuilder<TransactionBloc, TransactionState>(
+        builder: (context, txState) {
+          final allTxs = txState is TransactionsLoaded
+              ? txState.transactions
+              : <TransactionInfoDto>[];
+          final yearTxs = allTxs
+              .where((tx) => tx.timestamp.year == year)
+              .toList();
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Year summary card
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  ),
+                  child: Column(
+                    children: [
+                      Text('$year Performance',
+                          style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isPositive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+                            size: 20,
+                            color: isPositive ? AppThemes.success : AppThemes.error,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${isPositive ? '+' : ''}$roiPercent% ($deltaFormatted)',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: isPositive ? AppThemes.success : AppThemes.error,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (yearSpots.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          height: 180,
+                          child: _buildYearChart(context, yearSpots),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Transactions section
+                Text(l10n.transactions,
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: 12),
+                if (yearTxs.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(32),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(l10n.noTransactions,
+                          style: theme.textTheme.bodyMedium),
+                    ),
+                  )
+                else
+                  ...yearTxs.map((tx) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: TransactionView(tx),
+                      )),
+                const SizedBox(height: 32),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildYearChart(BuildContext context, List<ChartSpotDto> yearSpots) {
+    final theme = Theme.of(context);
+    final delta = yearSpots.length < 2
+        ? 0.0
+        : yearSpots.last.portfolioValue.amount -
+            yearSpots.first.portfolioValue.amount;
+    final chartColor = delta >= 0 ? AppThemes.success : AppThemes.error;
+
+    final spots = yearSpots.asMap().entries.map((e) {
+      return FlSpot(e.key.toDouble(), e.value.portfolioValue.amount);
+    }).toList();
+
+    return LineChart(
+      LineChartData(
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            preventCurveOverShooting: true,
+            color: chartColor,
+            barWidth: 2.5,
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                colors: [
+                  chartColor.withValues(alpha: 0.2),
+                  chartColor.withValues(alpha: 0.0),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+            dotData: const FlDotData(show: false),
+          ),
+        ],
+        borderData: FlBorderData(show: false),
+        titlesData: const FlTitlesData(show: false),
+        gridData: const FlGridData(show: false),
+        lineTouchData: LineTouchData(
+          touchSpotThreshold: 5,
+          getTouchedSpotIndicator: (_, spotIndexes) {
+            return spotIndexes.map((i) {
+              return TouchedSpotIndicatorData(
+                FlLine(
+                    color: chartColor,
+                    strokeWidth: 1,
+                    dashArray: const [4, 2]),
+                FlDotData(
+                  show: true,
+                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+                      radius: 4, color: chartColor, strokeWidth: 0),
+                ),
+              );
+            }).toList();
+          },
+          touchTooltipData: LineTouchTooltipData(
+            fitInsideHorizontally: true,
+            fitInsideVertically: true,
+            getTooltipItems: (barSpots) {
+              return barSpots.map((spot) {
+                final s = yearSpots[spot.spotIndex];
+                return LineTooltipItem(
+                  '${s.portfolioValue.toString()}\n',
+                  theme.textTheme.titleMedium!,
+                  children: [
+                    TextSpan(
+                      text: FormattingService.formatChartDate(
+                          s.date, Localizations.localeOf(context)),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                );
+              }).toList();
+            },
+            getTooltipColor: (_) => theme.colorScheme.surface,
+          ),
+        ),
+      ),
+    );
   }
 }

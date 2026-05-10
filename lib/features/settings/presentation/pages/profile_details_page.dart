@@ -151,7 +151,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                 TextFormField(
                   controller: _displayNameController,
                   decoration: InputDecoration(
-                    hintText: 'Enter your display name',
+                    hintText: l10n.enterDisplayName,
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -176,7 +176,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter a display name';
+                      return l10n.pleaseEnterDisplayName;
                     }
                     return null;
                   },
@@ -260,8 +260,9 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   }
 
   Future<void> _pickAndUploadAvatar() async {
+    final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Avatar upload coming soon')),
+      SnackBar(content: Text(l10n.avatarUploadComingSoon)),
     );
   }
 
