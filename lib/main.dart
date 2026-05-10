@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/features/settings/application/settings_bloc.dart';

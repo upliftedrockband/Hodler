@@ -3,13 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
-import 'package:hodler/features/dashboard/presentation/exchange/exchange_details_page.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
+import 'package:hodler/features/exchange/domain/exchange_dto.dart';
+import 'package:hodler/features/exchange/presentation/exchange_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../application/exchange/exchange_bloc.dart';
-import '../../application/exchange/exchange_event.dart';
+import '../application/exchange_bloc.dart';
+import '../application/exchange_event.dart';
 
 class ExchangeCardView extends StatelessWidget {
   final ExchangeDto exchange;

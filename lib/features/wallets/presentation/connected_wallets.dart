@@ -6,7 +6,7 @@ import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/section_header.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
-import 'package:hodler/features/dashboard/presentation/wallets/wallet_card_view.dart';
+import 'package:hodler/features/wallets/presentation/wallet_card_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 class ConnectedWallets extends StatelessWidget {

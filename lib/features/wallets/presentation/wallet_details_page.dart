@@ -7,7 +7,7 @@ import 'package:hodler/features/transactions/presentation/blockchain_transaction
 import 'package:hodler/features/transactions/presentation/transaction_detail_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../domain/portfolio/bitcoin_wallet_dto.dart';
+import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 
 class WalletDetailsPage extends StatelessWidget {
   final BitcoinWalletDto wallet;

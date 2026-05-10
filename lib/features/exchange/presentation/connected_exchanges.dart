@@ -4,9 +4,9 @@ import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/section_header.dart';
-import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
-import 'package:hodler/features/dashboard/application/exchange/exchange_state.dart';
-import 'package:hodler/features/dashboard/presentation/exchange/exchange_card_view.dart';
+import 'package:hodler/features/exchange/application/exchange_bloc.dart';
+import 'package:hodler/features/exchange/application/exchange_state.dart';
+import 'package:hodler/features/exchange/presentation/exchange_card_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 class ConnectedExchanges extends StatelessWidget {

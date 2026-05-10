@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
+import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 
 import 'exchange_event.dart';
 import 'exchange_state.dart';
@@ -59,7 +59,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
       emit(ExchangeConnected());
       reloadPortfolio();
     } catch (e) {
-      emit(ExchangeError('Failed to connect exchange: ${e.toString()}'));
+      emit(ExchangeError('Failed to connect application: ${e.toString()}'));
     }
   }
 
@@ -69,12 +69,12 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   ) async {
     emit(ExchangesLoading());
     try {
-      await _dio.delete('/api/Portfolio/exchange/${event.exchangeId.index}',
+      await _dio.delete('/api/Portfolio/application/${event.exchangeId.index}',
           queryParameters: {'removeTransactions': event.removeTransactions});
 
       reloadPortfolio();
     } catch (e) {
-      emit(ExchangeError('Failed to disconnect exchange: ${e.toString()}'));
+      emit(ExchangeError('Failed to disconnect application: ${e.toString()}'));
     }
   }
 
@@ -93,7 +93,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
       if (currentState is ExchangesLoaded) {
         emit(currentState);
       }
-      emit(ExchangeError('Failed to sync exchange: ${e.toString()}'));
+      emit(ExchangeError('Failed to sync application: ${e.toString()}'));
     }
   }
 

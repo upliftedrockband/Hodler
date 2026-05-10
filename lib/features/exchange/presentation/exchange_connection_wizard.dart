@@ -1,10 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../domain/exchange/crypto_exchange_names.dart';
+import '../domain/crypto_exchange_names.dart';
 
 class ExchangeConnectionWizard extends StatefulWidget {
   final Function(CryptoExchangeId exchangeType, String apiKey, String? secret)

@@ -5,7 +5,7 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:hodler/features/dashboard/presentation/wallets/bitcoin_address_input_field.dart';
+import 'package:hodler/features/wallets/presentation/bitcoin_address_input_field.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import 'avatar_picker.dart';

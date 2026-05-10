@@ -1,4 +1,4 @@
-import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 
 class ExchangeData {
   static const exchanges = {

@@ -1,4 +1,4 @@
-import 'crypto_exchange_names.dart';
+import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 
 class ExchangeDto {
   final String id;

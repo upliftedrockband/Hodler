@@ -7,7 +7,7 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/widgets/field_label.dart';
-import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';

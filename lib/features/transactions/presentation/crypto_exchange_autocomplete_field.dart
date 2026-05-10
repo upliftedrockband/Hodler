@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 class CryptoExchangeAutocompleteField extends StatefulWidget {

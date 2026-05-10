@@ -4,11 +4,11 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
-import 'package:hodler/features/dashboard/presentation/wallets/wallet_details_page.dart';
+import 'package:hodler/features/wallets/presentation/wallet_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../application/portfolio/portfolio_bloc.dart';
-import '../../application/portfolio/portfolio_event.dart';
+import '../../dashboard/application/portfolio/portfolio_bloc.dart';
+import '../../dashboard/application/portfolio/portfolio_event.dart';
 
 class WalletCardView extends StatelessWidget {
   final BitcoinWalletDto wallet;
