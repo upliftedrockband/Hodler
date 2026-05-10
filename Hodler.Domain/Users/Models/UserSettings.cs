@@ -5,13 +5,15 @@ public class UserSettings
     public Guid UserSettingsId { get; }
     public UserId UserId { get; }
     public AppTheme Theme { get; }
-    public string? AvatarUrl { get; }
+    public byte[]? AvatarBlob { get; }
+    public string? AvatarContentType { get; }
 
     public UserSettings(
         Guid userSettingsId,
         UserId userId,
         AppTheme? theme = null,
-        string? avatarUrl = null
+        byte[]? avatarBlob = null,
+        string? avatarContentType = null
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
@@ -19,10 +21,17 @@ public class UserSettings
         UserSettingsId = userSettingsId;
         UserId = userId;
         Theme = theme ?? AppTheme.Dark;
-        AvatarUrl = avatarUrl;
+        AvatarBlob = avatarBlob;
+        AvatarContentType = avatarContentType;
     }
 
-    public static UserSettings Create(UserId userId, AppTheme theme = AppTheme.Dark, string? avatarUrl = null) => new(Guid.NewGuid(), userId, theme, avatarUrl);
+    public static UserSettings Create(
+        UserId userId,
+        AppTheme theme = AppTheme.Dark,
+        byte[]? avatarBlob = null,
+        string? avatarContentType = null
+    ) => new(Guid.NewGuid(), userId, theme, avatarBlob, avatarContentType);
 
-    public UserSettings WithAvatarUrl(string? avatarUrl) => new(UserSettingsId, UserId, Theme, avatarUrl);
+    public UserSettings WithAvatar(byte[]? blob, string? contentType) =>
+        new(UserSettingsId, UserId, Theme, blob, contentType);
 }

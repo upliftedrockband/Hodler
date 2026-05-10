@@ -1,3 +1,4 @@
+using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
@@ -14,6 +15,17 @@ public interface IPortfolioQueryService
 
     Task<PortfolioSummaryInfo> GetPortfolioSummaryAsync(
         UserId userId,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<PortfolioSummaryInfo?> GetPortfolioSummaryAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<PortfolioSummaryInfo?> GetPortfolioSummaryAsync(
+        PortfolioId portfolioId,
+        IFiatAmountCatalog priceCatalog,
         CancellationToken cancellationToken = default
     );
 

@@ -1,4 +1,5 @@
 using Hodler.ApiService;
+using Hodler.ApiService.Hubs;
 using Hodler.Application;
 using Hodler.Domain;
 using Hodler.Integration.ExternalApis;
@@ -32,15 +33,14 @@ builder.AddAuthentication();
 builder.AddRepositories();
 builder.AddSwagger();
 
-// TODO: NEED A RETRY POLICY
-// builder.Services.AddHostedService<PriceCatalogBroadcastService>();
-
 // SignalR
 builder.Services.AddSignalR();
 builder.Services.AddResponseCompression(opts =>
 {
     opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/octet-stream"]);
 });
+builder.Services.AddSingleton<IConnectedPortfolioTracker, ConnectedPortfolioTracker>();
+builder.Services.AddHostedService<RealTimePortfolioTrackingService>();
 
 var app = builder.Build();
 
@@ -69,8 +69,7 @@ app.MapDefaultEndpoints();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-// TODO: NEED A RETRY POLICY
-// app.MapHub<PriceCatalogHub>("/priceCatalog");
+app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary");
 
 // SPA fallback: serve index.html for non-API routes not matched by static files.
 app.MapFallbackToFile("index.html");

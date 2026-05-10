@@ -20,7 +20,8 @@ public class PortfolioSummaryMapping : IRegister
                 x.FiatReturnOnInvestmentPercentage,
                 x.AverageBitcoinPriceInUsd.Adapt<FiatAmountDto>(),
                 x.TaxFreeFiatReturnOnInvestment.Adapt<FiatAmountDto>(),
-                x.TaxFreeFiatReturnOnInvestmentPercentage
+                x.TaxFreeFiatReturnOnInvestmentPercentage,
+                x.PortfolioId != null ? x.PortfolioId.Value : Guid.Empty
             ));
     }
 }

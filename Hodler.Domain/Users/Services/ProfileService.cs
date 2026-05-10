@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Ports;
 
@@ -31,19 +32,21 @@ public class ProfileService : IProfileService
 
         return new UserProfile(
             userId,
-            authData.Email,
+            new Email(authData.Email),
             user.DisplayName,
-            user.UserSettings.AvatarUrl
+            user.UserSettings.AvatarBlob,
+            user.UserSettings.AvatarContentType
         );
     }
 
     public async Task ModifyDisplayNameAsync(
         UserId userId,
-        string? displayName,
+        DisplayName displayName,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
+        ArgumentNullException.ThrowIfNull(displayName);
 
         var user = await _userRepository.FindByAsync(userId, cancellationToken);
         if (user is null)
@@ -53,19 +56,20 @@ public class ProfileService : IProfileService
         await _userRepository.StoreAsync(user, cancellationToken);
     }
 
-    public async Task ChangeUserAvatarAsync(
+    public async Task SetAvatarAsync(
         UserId userId,
-        string? avatarUrl,
+        byte[]? blob,
+        string? contentType,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
-
+        
         var user = await _userRepository.FindByAsync(userId, cancellationToken);
         if (user is null)
             throw new InvalidOperationException($"User with id {userId} not found.");
 
-        user.UpdateAvatarUrl(avatarUrl);
+        user.SetAvatar(blob, contentType);
         await _userRepository.StoreAsync(user, cancellationToken);
     }
 }

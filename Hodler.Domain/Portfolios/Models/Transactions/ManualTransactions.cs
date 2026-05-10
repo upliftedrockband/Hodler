@@ -110,6 +110,20 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         var currentBtcPriceInDisplayCurrency = await currentBitcoinPriceProvider
             .GetCurrentBitcoinPriceAsync(displayCurrency, cancellationToken);
 
+        return GetSummaryReport(currentBtcPriceInDisplayCurrency, displayCurrency, taxExemptionMinimumHoldingPeriod);
+    }
+
+    public PortfolioSummaryInfo GetSummaryReport(
+        FiatAmount currentBtcPriceInDisplayCurrency,
+        FiatCurrency displayCurrency,
+        int taxExemptionMinimumHoldingPeriod
+    )
+    {
+        if (!NonRemovedTransactions.Any())
+            return PortfolioSummaryInfo.CreateEmpty(displayCurrency);
+
+        var activeTransactions = NonRemovedTransactions.ToList();
+
         var netInvestedFiat = NetInvestedFiatAmountInDisplayCurrency;
         var netBitcoinAmount = NetBitcoinAmount;
 

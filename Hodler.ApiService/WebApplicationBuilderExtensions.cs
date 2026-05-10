@@ -1,6 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Hodler.ApiService.Filters;
 using Hodler.Application.Auth;
 using Hodler.Application.Users.Services;
 using Hodler.Domain.Users.Models;
@@ -209,6 +210,8 @@ public static class WebApplicationBuilderExtensions
                         []
                     }
                 });
+
+                options.OperationFilter<FileUploadOperationFilter>();
             });
 
         return builder;

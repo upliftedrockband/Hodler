@@ -16,7 +16,8 @@ public class UserMapping : IRegister
             .Map(dest => dest.UserSettingsId, src => src.UserSettingsId)
             .Map(dest => dest.UserId, src => src.UserId)
             .Map(dest => dest.Theme, src => src.Theme)
-            .Map(dest => dest.AvatarUrl, src => src.AvatarUrl);
+            .Map(dest => dest.AvatarBlob, src => src.AvatarBlob)
+            .Map(dest => dest.AvatarContentType, src => src.AvatarContentType);
 
         config
             .ForType<Entities.UserSettings, UserSettings>()
@@ -24,7 +25,8 @@ public class UserMapping : IRegister
                 x.UserSettingsId,
                 new UserId(Guid.Parse(x.UserId)),
                 x.Theme.ToEnum<AppTheme>(),
-                x.AvatarUrl
+                x.AvatarBlob,
+                x.AvatarContentType
             ));
 
         config
@@ -32,20 +34,24 @@ public class UserMapping : IRegister
             .MapWith(x =>
                 new Domain.Users.Models.User(
                     new UserId(Guid.Parse(x.Id)),
+                    !string.IsNullOrWhiteSpace(x.Email) ? new Email(x.Email) : new Email(x.UserName!),
                     x.UserSettings == null
                         ? null
                         : new UserSettings(
                             x.UserSettings.UserSettingsId,
                             new UserId(Guid.Parse(x.UserSettings.UserId)),
                             x.UserSettings.Theme.ToEnum<AppTheme>(),
-                            x.UserSettings.AvatarUrl
+                            x.UserSettings.AvatarBlob,
+                            x.UserSettings.AvatarContentType
                         )
                     ,
                     x.ApiKeys
                         .Select(y => y.Adapt<ApiKey>())
                         .ToList()
                     ,
-                    x.DisplayName
+                    !string.IsNullOrWhiteSpace(x.DisplayName)
+                        ? new DisplayName(x.DisplayName)
+                        : null
                 )
             );
 
