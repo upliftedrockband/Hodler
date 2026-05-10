@@ -102,3 +102,16 @@ class RestorePortfolio extends SettingsEvent {
   @override
   List<Object?> get props => [fileBytes, encryptionKey];
 }
+
+class UploadAvatar extends SettingsEvent {
+  final Uint8List imageBytes;
+  final String fileName;
+
+  const UploadAvatar({
+    required this.imageBytes,
+    required this.fileName,
+  });
+
+  @override
+  List<Object?> get props => [imageBytes, fileName];
+}

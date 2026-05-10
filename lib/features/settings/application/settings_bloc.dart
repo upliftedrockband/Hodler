@@ -39,6 +39,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<ChangePassword>(_onChangePassword);
     on<BackupPortfolio>(_onBackupPortfolio);
     on<RestorePortfolio>(_onRestorePortfolio);
+    on<UploadAvatar>(_onUploadAvatar);
   }
 
   void _restoreLoaded(Emitter<SettingsState> emit) {
@@ -169,7 +170,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
               email: _lastLoadedState!.user.email,
               isAuthenticated: true,
               displayName: event.displayName,
-              avatarUrl: _lastLoadedState!.user.avatarUrl,
+              avatarBase64: _lastLoadedState!.user.avatarBase64,
+              avatarContentType: _lastLoadedState!.user.avatarContentType,
             );
             _lastLoadedState = _lastLoadedState!.copyWith(user: updatedUser);
           }
@@ -238,6 +240,28 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (_) {
           emit(const PortfolioRestoreCompleted());
+          _restoreLoaded(emit);
+        },
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onUploadAvatar(
+      UploadAvatar event, Emitter<SettingsState> emit) async {
+    emit(SettingsLoading());
+    try {
+      final result =
+          await _settingsService.uploadAvatar(event.imageBytes, event.fileName);
+      result.fold(
+        (profile) {
+          if (_lastLoadedState != null) {
+            _lastLoadedState = _lastLoadedState!.copyWith(
+                user: profile.toUserModel());
+          }
+          emit(ProfileUpdated());
           _restoreLoaded(emit);
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),

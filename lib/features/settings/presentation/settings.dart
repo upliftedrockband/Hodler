@@ -216,6 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final user = state is SettingsLoaded
         ? state.user
         : const UserModel(email: 'Loading...', isAuthenticated: true);
+    final hasAvatar = user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
     return GestureDetector(
       onTap: () => Navigator.push(context, MaterialPageRoute(
         builder: (_) => const ProfileDetailsPage(),
@@ -234,17 +235,27 @@ class _SettingsPageState extends State<SettingsPage> {
               height: 56,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(28),
-                color: AppThemes.primary.withValues(alpha: 0.15),
+                image: hasAvatar
+                    ? DecorationImage(
+                        image: MemoryImage(user.avatarBytes!),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
+                color: hasAvatar
+                    ? null
+                    : AppThemes.primary.withValues(alpha: 0.15),
               ),
-              child: Center(
-                child: Text(
-                  user.displayName?[0].toUpperCase() ?? user.email[0].toUpperCase(),
-                  style: context.theme.textTheme.headlineMedium?.copyWith(
-                    color: AppThemes.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              child: hasAvatar
+                  ? null
+                  : Center(
+                      child: Text(
+                        (user.displayName ?? user.email)[0].toUpperCase(),
+                        style: context.theme.textTheme.headlineMedium?.copyWith(
+                          color: AppThemes.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
             ),
             const SizedBox(width: 16),
             Expanded(

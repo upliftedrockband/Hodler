@@ -117,14 +117,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      try {
-        await _dio.post('/api/Auth/logout');
-      } catch (_) {}
+      await _dio.post('/api/Auth/logout');
+    } catch (_) {}
+    try {
       await _tokenStorage?.clearTokens();
-      emit(AuthUnauthenticated());
-    } on Exception {
-      emit(AuthError(message: 'Failed to log out. Please try again.'));
-    }
+    } catch (_) {}
+    emit(AuthUnauthenticated());
   }
 
   Future<void> _saveTokensFromResponse(dynamic data) async {
