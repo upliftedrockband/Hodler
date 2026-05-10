@@ -26,4 +26,12 @@ public interface IUserAuthRepository
         DateTimeOffset? expiry,
         CancellationToken cancellationToken
     );
+
+    /// <summary>Changes the user's password. Throws <see cref="Exceptions.AuthenticationException"/> on failure.</summary>
+    Task ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken
+    );
 }

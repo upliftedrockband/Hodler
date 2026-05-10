@@ -46,7 +46,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         if (!result.Succeeded)
             throw new RegistrationException(result.Errors.Select(e => e.Description));
 
-        return new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
+        return new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry);
     }
 
     public async Task<AuthUserData?> ValidateCredentialsAsync(
@@ -60,7 +60,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             return null;
 
         return await _userManager.CheckPasswordAsync(user, password)
-            ? new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry)
+            ? new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry)
             : null;
     }
 
@@ -72,7 +72,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         var user = await _userManager.FindByIdAsync(userId);
         return user is null
             ? null
-            : new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
+            : new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry);
     }
 
     public async Task<IReadOnlyCollection<string>> GetRolesAsync(
@@ -108,6 +108,25 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             _logger.LogError(message: "Failed to update refresh token for user {UserId}: {Errors}", userId, errors);
             throw new InvalidOperationException($"Failed to update refresh token: {errors}");
         }
+    }
+
+    public async Task ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new AuthenticationException("User not found.");
+
+        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (!result.Succeeded)
+            throw new AuthenticationException(
+                string.Join(", ", result.Errors.Select(e => e.Description)));
     }
 
     public async Task<IUser?> FindByAsync(
@@ -150,9 +169,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             }
             else
             {
-                // TODO: Adjust mapping to avoid setting all values, including user login data..
-                // _dbContext.Entry(existingEntity).CurrentValues.SetValues(newEntity);
-                _dbContext.Entry(existingEntity).State = EntityState.Modified;
+                existingEntity.DisplayName = aggregateRoot.DisplayName;
+                _dbContext.Entry(existingEntity).Property(x => x.DisplayName).IsModified = true;
             }
 
             await ChangeUserSettings(aggregateRoot, newEntity, cancellationToken);

@@ -13,7 +13,7 @@ public class AuthTokenIssuerTests
     private AuthTokenIssuer CreateSut() => new(_repoMock.Object, _jwtMock.Object);
 
     private static AuthUserData MakeUser(string id = "user-1", string email = "u@example.com") =>
-        new(id, email, null, null);
+        new(id, email, null, null, null);
 
     [Fact]
     public async Task IssueTokensAsync_ReturnsAuthTokens_WithExpectedValues()

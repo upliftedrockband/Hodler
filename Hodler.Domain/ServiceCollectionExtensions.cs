@@ -14,7 +14,8 @@ public static class ServiceCollectionExtensions
             .AddTransient<IBitcoinPriceSyncService, BitcoinPriceSyncService>()
             .AddTransient<IPriceCatalogService, PriceCatalogService>()
             .AddTransient<IUserSettingsQueryService, UserSettingsQueryService>()
-            .AddTransient<IUserSettingsService, UserSettingsService>();
+            .AddTransient<IUserSettingsService, UserSettingsService>()
+            .AddTransient<IProfileService, ProfileService>();
 
         services
             .AddSingleton<ISystemClock, SystemClock>();

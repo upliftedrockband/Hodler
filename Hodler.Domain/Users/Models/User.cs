@@ -8,7 +8,8 @@ public class User : AggregateRoot<User>, IUser
     public User(
         UserId userId,
         UserSettings? userSettings,
-        IReadOnlyCollection<ApiKey>? apiKeys = null
+        IReadOnlyCollection<ApiKey>? apiKeys = null,
+        string? displayName = null
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
@@ -16,11 +17,23 @@ public class User : AggregateRoot<User>, IUser
         Id = userId;
         UserSettings = userSettings ?? UserSettings.Create(userId);
         ApiKeys = apiKeys ?? [];
+        DisplayName = displayName;
     }
 
     public UserId Id { get; }
+    public string? DisplayName { get; private set; }
     public UserSettings UserSettings { get; private set; }
     public IReadOnlyCollection<ApiKey> ApiKeys { get; private set; }
+
+    public void UpdateDisplayName(string? displayName)
+    {
+        DisplayName = displayName;
+    }
+
+    public void UpdateAvatarUrl(string? avatarUrl)
+    {
+        UserSettings = UserSettings.WithAvatarUrl(avatarUrl);
+    }
 
     public bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret)
     {

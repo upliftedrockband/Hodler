@@ -60,17 +60,6 @@ app.UseSwaggerUI(c =>
         "/swagger/v1/swagger.json",
         ServiceConstants.SwaggerDocumentName
     );
-
-    // Auto-authorize: intercept auth responses and apply the Bearer token automatically
-    c.UseResponseInterceptor("""
-                                 (response) => {
-                                     if (response.ok && response.obj && response.obj.accessToken) {
-                                         const token = response.obj.accessToken;
-                                         window.ui.preauthorizeApiKey('Bearer', token);
-                                     }
-                                     return response;
-                                 }
-                             """);
 });
 
 app.UseCors(ServiceConstants.CorsPolicyAllowAll);
