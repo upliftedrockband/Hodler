@@ -141,7 +141,10 @@ namespace Hodler.Integration.Repositories.Migrations.User
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("AvatarUrl")
+                    b.Property<byte[]>("AvatarBlob")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("AvatarContentType")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("CreatedAt")

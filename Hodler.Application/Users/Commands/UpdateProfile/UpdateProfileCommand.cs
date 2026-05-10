@@ -6,9 +6,9 @@ namespace Hodler.Application.Users.Commands.UpdateProfile;
 public class UpdateProfileCommand : IRequest<bool>
 {
     public UserId UserId { get; }
-    public DisplayName DisplayName { get; }
+    public DisplayName? DisplayName { get; }
 
-    public UpdateProfileCommand(UserId userId, DisplayName displayName)
+    public UpdateProfileCommand(UserId userId, DisplayName? displayName)
     {
         ArgumentNullException.ThrowIfNull(userId);
 

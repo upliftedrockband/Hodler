@@ -3,7 +3,9 @@ namespace Hodler.Domain.Users.Models;
 public sealed class AvatarImage : IDisposable
 {
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
-    private const long MaxSizeBytes = 5 * 1024 * 1024;
+    private const int MaxSizeMegabytes = 5;
+    private const long MaxSizeBytes = MaxSizeMegabytes * 1024 * 1024;
+    private const int MagicBytesHeaderLength = 12;
 
     public string FileName { get; }
     public string Extension { get; }
@@ -12,9 +14,7 @@ public sealed class AvatarImage : IDisposable
     public AvatarImage(Stream stream, string fileName)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        
-        if (string.IsNullOrWhiteSpace(fileName))
-            throw new ArgumentException("File name cannot be empty.", nameof(fileName));
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
 
         FileName = fileName;
 
@@ -32,7 +32,7 @@ public sealed class AvatarImage : IDisposable
             throw new ArgumentException("File is empty.", nameof(stream));
 
         if (Content.Length > MaxSizeBytes)
-            throw new ArgumentException($"File is too large. Maximum size is {MaxSizeBytes / (1024 * 1024)} MB.", nameof(stream));
+            throw new ArgumentException($"File is too large. Maximum size is {MaxSizeMegabytes} MB.", nameof(stream));
 
         if (!HasValidMagicBytes())
             throw new ArgumentException("Invalid image content. The file does not match its declared type.", nameof(stream));
@@ -42,8 +42,8 @@ public sealed class AvatarImage : IDisposable
 
     private bool HasValidMagicBytes()
     {
-        var header = new byte[12];
-        var bytesRead = Content.Read(header, 0, header.Length);
+        var header = new byte[MagicBytesHeaderLength];
+        var bytesRead = Content.Read(header, 0, MagicBytesHeaderLength);
 
         return Extension switch
         {

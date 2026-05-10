@@ -6,11 +6,11 @@ namespace Hodler.Domain.Users.Models;
 public interface IUser : IAggregateRoot<IUser>
 {
     UserId Id { get; }
-    DisplayName? DisplayName { get; }
+    DisplayName DisplayName { get; }
     UserSettings UserSettings { get; }
     IReadOnlyCollection<ApiKey> ApiKeys { get; }
 
-    void UpdateDisplayName(DisplayName? displayName);
-    void UpdateAvatarUrl(string? avatarUrl);
+    void UpdateDisplayName(DisplayName displayName);
+    void SetAvatar(byte[]? blob, string? contentType);
     bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret);
 }

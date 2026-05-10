@@ -16,6 +16,9 @@ public class UpdateProfileCommandHandler(
         CancellationToken cancellationToken
     )
     {
+        if (request.DisplayName is null)
+            return false;
+
         await profileService.ModifyDisplayNameAsync(request.UserId, request.DisplayName, cancellationToken);
         return true;
     }

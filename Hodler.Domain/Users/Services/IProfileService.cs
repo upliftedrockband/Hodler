@@ -11,13 +11,14 @@ public interface IProfileService
 
     Task ModifyDisplayNameAsync(
         UserId userId,
-        DisplayName? displayName,
+        DisplayName displayName,
         CancellationToken cancellationToken = default
     );
 
-    Task ChangeUserAvatarAsync(
+    Task SetAvatarAsync(
         UserId userId,
-        string? avatarUrl,
+        byte[]? blob,
+        string? contentType,
         CancellationToken cancellationToken = default
     );
 }

@@ -1,6 +1,5 @@
 using Hodler.Application.Users.Commands.AddApiKey;
 using Hodler.Application.Users.Commands.ChangePassword;
-using Hodler.Application.Users.Commands.UpdateAvatarUrl;
 using Hodler.Application.Users.Commands.UpdateProfile;
 using Hodler.Application.Users.Commands.UploadAvatar;
 using Hodler.Application.Users.Queries.GetProfile;
@@ -20,7 +19,6 @@ namespace Hodler.ApiService.Users;
 /// </summary>
 public class UserSettingsController(IMediator mediator) : ApiController
 {
-
     /// <summary>
     /// Adds a new API key for the user.
     /// </summary>
@@ -139,6 +137,29 @@ public class UserSettingsController(IMediator mediator) : ApiController
     }
 
     /// <summary>
+    /// Retrieves the user's avatar image.
+    /// </summary>
+    [HttpGet("avatar")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetAvatarAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var profile = await mediator.Send(new ProfileQuery(UserId), cancellationToken);
+
+            if (profile.AvatarBlob is null || profile.AvatarBlob.Length == 0)
+                return NotFound();
+
+            return File(profile.AvatarBlob, profile.AvatarContentType ?? "image/png");
+        }
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
+    }
+
+    /// <summary>
     /// Changes the user's password.
     /// </summary>
     /// <param name="changePasswordRequest">The request data containing the current and new password.</param>
@@ -176,7 +197,7 @@ public class UserSettingsController(IMediator mediator) : ApiController
     /// </summary>
     /// <param name="avatar">The image file to use as the avatar.</param>
     /// <param name="cancellationToken">Token to monitor for cancellation requests.</param>
-    /// <returns>The URL of the uploaded avatar image.</returns>
+    /// <returns>The updated profile.</returns>
     [HttpPost("avatar")]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(ProfileResponse), StatusCodes.Status200OK)]

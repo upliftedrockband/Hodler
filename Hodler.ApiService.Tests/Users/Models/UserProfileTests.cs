@@ -8,22 +8,27 @@ public class UserProfileTests
     public void UserProfile_Creates_WithExpectedValues()
     {
         var userId = new UserId(Guid.Parse("11111111-1111-1111-1111-111111111111"));
+        var email = new Email("test@example.com");
         var displayName = new DisplayName("Test User");
-        var profile = new UserProfile(userId, "test@example.com", displayName, "/avatar.png");
+        var avatarBlob = new byte[] { 1, 2, 3 };
+        var profile = new UserProfile(userId, email, displayName, avatarBlob, "image/png");
 
         Assert.Equal(userId, profile.UserId);
-        Assert.Equal("test@example.com", profile.Email);
+        Assert.Equal(email, profile.Email);
         Assert.Equal(displayName, profile.DisplayName);
-        Assert.Equal("/avatar.png", profile.AvatarUrl);
+        Assert.Equal(avatarBlob, profile.AvatarBlob);
+        Assert.Equal("image/png", profile.AvatarContentType);
     }
 
     [Fact]
-    public void UserProfile_AllowsNullDisplayName()
+    public void UserProfile_AllowsNullAvatar()
     {
         var userId = new UserId(Guid.NewGuid());
-        var profile = new UserProfile(userId, "test@example.com", null, null);
+        var email = new Email("test@example.com");
+        var displayName = new DisplayName("Test");
+        var profile = new UserProfile(userId, email, displayName, null, null);
 
-        Assert.Null(profile.DisplayName);
-        Assert.Null(profile.AvatarUrl);
+        Assert.Null(profile.AvatarBlob);
+        Assert.Null(profile.AvatarContentType);
     }
 }
