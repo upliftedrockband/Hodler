@@ -41,12 +41,18 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+           color: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Theme.of(context).colorScheme.surface,
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(24),
           ),
           border: Border(
-            top: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+            top: BorderSide(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white.withValues(alpha: 0.1)
+                  : Colors.black.withValues(alpha: 0.1),
+            ),
           ),
         ),
         child: SafeArea(
@@ -128,7 +134,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                 borderRadius: BorderRadius.circular(100),
                 borderWidth: 1,
                 selectedBorderColor: AppThemes.primary,
-                selectedColor: Colors.white,
+                selectedColor: Theme.of(context).colorScheme.onPrimary,
                 fillColor: AppThemes.primary,
                 constraints: BoxConstraints.tightFor(
                   width: btnWidth.clamp(80, double.infinity),
@@ -146,7 +152,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
-                            color: sel ? Colors.white : null,
+                            color: sel ? Theme.of(context).colorScheme.onPrimary : null,
                           ),
                         ),
                         if (sel) ...[
@@ -156,7 +162,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                                 ? Icons.arrow_downward
                                 : Icons.arrow_upward,
                             size: 14,
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                           ),
                         ],
                       ],

@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
@@ -23,7 +24,11 @@ import '../../../core/utils/dependency_injection.dart';
 import '../../../core/utils/global_constants.dart';
 import '../../settings/presentation/settings.dart';
 import '../../transactions/application/transaction_bloc.dart';
+import '../../transactions/domain/sort_option.dart';
+import '../../transactions/domain/transaction_filter.dart';
 import '../../transactions/domain/transaction_info_dto.dart';
+import '../../transactions/presentation/filter_bottom_sheet.dart';
+import '../../transactions/presentation/sort_bottom_sheet.dart';
 import '../../transactions/presentation/transaction_view.dart';
 import '../../transactions/presentation/transactions.dart';
 import '../application/exchange/exchange_bloc.dart';
@@ -205,15 +210,24 @@ class _DashboardPageState extends State<DashboardPage>
                 if (_portfolioChartData != null)
                   _buildPortfolioHeader(_portfolioChartData!)
                 else
-                  const SizedBox(height: 200, child: LoadingIndicator()),
+                  Column(
+                    children: [
+                      const SizedBox(height: 8),
+                      ShimmerLoading(height: 200, borderRadius: 16),
+                    ],
+                  ),
                 const SizedBox(height: 20),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final isWide = constraints.maxWidth >= 600;
                     final metricsWidget = _portfolioSummary != null
                         ? _buildSimplifiedMetrics(_portfolioSummary!)
-                        : const SizedBox(height: 100,
-                            child: LoadingIndicator());
+                        : Column(
+                            children: [
+                              const SizedBox(height: 8),
+                              ShimmerLoading(height: 180, borderRadius: 16),
+                            ],
+                          );
                     final chartWidget = _buildAnnualBarChart();
                     final buttonWidget = _buildGlassButton(
                       label: l10n.transactions,
@@ -332,14 +346,20 @@ class _DashboardPageState extends State<DashboardPage>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: context.brightness == Brightness.dark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            border: Border.all(
+              color: context.brightness == Brightness.dark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08),
+            ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 18, color: AppThemes.primary),
             const SizedBox(width: 8),
-            Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            Text(label, style: context.theme.textTheme.titleSmall),
           ]),
         ),
       ),
@@ -384,7 +404,7 @@ class _DashboardPageState extends State<DashboardPage>
     final todayIsPositive = todayDeltaAmount >= 0;
 
     final flashColor = _valueWentUp == null
-        ? Colors.white
+        ? context.theme.colorScheme.onSurface
         : (_valueWentUp as bool ? AppThemes.success : AppThemes.error);
 
     return Container(
@@ -403,7 +423,7 @@ class _DashboardPageState extends State<DashboardPage>
           AnimatedBuilder(
             animation: _flashController,
             builder: (context, child) {
-              final tint = Color.lerp(flashColor, Colors.white,
+              final tint = Color.lerp(flashColor, context.theme.colorScheme.onSurface,
                   Curves.easeOut.transform(_flashController.value))!;
               return Text(portfolioValue,
                   style: context.theme.textTheme.displayLarge
@@ -716,12 +736,14 @@ class _DashboardPageState extends State<DashboardPage>
             ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 160,
-            child: BarChart(
+          Container(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: SizedBox(
+              height: 170,
+              child: BarChart(
               BarChartData(
                 alignment: BarChartAlignment.center,
-                groupsSpace: 5,
+                groupsSpace: 2,
                 maxY: maxAbs * 1.35,
                 minY: -maxAbs * 0.5,
                 barTouchData: BarTouchData(
@@ -740,7 +762,7 @@ class _DashboardPageState extends State<DashboardPage>
                       final y = yearlyData[groupIndex];
                       return BarTooltipItem(
                         '${y.year}\n${y.tooltipLabel}',
-                        const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                        context.theme.textTheme.titleSmall?.copyWith(fontSize: 13) ?? const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                       );
                     },
                   ),
@@ -764,7 +786,7 @@ class _DashboardPageState extends State<DashboardPage>
                         return Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text('${yearlyData[i].year}',
-                              style: const TextStyle(fontSize: 10)),
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                         );
                       },
                     ),
@@ -782,7 +804,7 @@ class _DashboardPageState extends State<DashboardPage>
                         color: y.pctChange >= 0
                             ? AppThemes.success
                             : AppThemes.error,
-                        width: 32,
+                        width: 40,
                         borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(3)),
                         backDrawRodData: BackgroundBarChartRodData(
@@ -796,6 +818,7 @@ class _DashboardPageState extends State<DashboardPage>
                 }),
               ),
             ),
+          ),
           ),
         ],
       ),
@@ -959,7 +982,7 @@ class _MetricRow extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .titleSmall
-                  ?.copyWith(color: Colors.white, fontSize: 13),
+                  ?.copyWith(fontSize: 13),
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end),
         ),
@@ -982,18 +1005,113 @@ class _YearData {
   }
 }
 
-class _YearDetailPage extends StatelessWidget {
+class _YearDetailPage extends StatefulWidget {
   final int year;
   final List<ChartSpotDto> spots;
 
   const _YearDetailPage({required this.year, required this.spots});
 
   @override
+  State<_YearDetailPage> createState() => _YearDetailPageState();
+}
+
+class _YearDetailPageState extends State<_YearDetailPage> {
+  TransactionFilter _currentFilter = TransactionFilter.empty;
+  SortOption _sortOption = SortOption.date;
+  SortOrder _sortOrder = SortOrder.descending;
+
+  List<TransactionInfoDto> _applyFilterAndSort(List<TransactionInfoDto> transactions) {
+    var filtered = transactions;
+    if (!_currentFilter.isEmpty) {
+      filtered = transactions.where((tx) {
+        if (_currentFilter.type != null && !_currentFilter.type!.contains(tx.type)) return false;
+        final fiatAmount = tx.fiatAmount.amount.abs();
+        if (_currentFilter.minFiatAmount != null && fiatAmount < _currentFilter.minFiatAmount!) return false;
+        if (_currentFilter.maxFiatAmount != null && fiatAmount > _currentFilter.maxFiatAmount!) return false;
+        final btcAmount = tx.btcAmount.abs();
+        if (_currentFilter.minBtcAmount != null && btcAmount < _currentFilter.minBtcAmount!) return false;
+        if (_currentFilter.maxBtcAmount != null && btcAmount > _currentFilter.maxBtcAmount!) return false;
+        if (_currentFilter.startDate != null) {
+          final startOfDay = DateTime(_currentFilter.startDate!.year, _currentFilter.startDate!.month, _currentFilter.startDate!.day);
+          if (tx.timestamp.isBefore(startOfDay)) return false;
+        }
+        if (_currentFilter.endDate != null) {
+          final endOfDay = DateTime(_currentFilter.endDate!.year, _currentFilter.endDate!.month, _currentFilter.endDate!.day, 23, 59, 59);
+          if (tx.timestamp.isAfter(endOfDay)) return false;
+        }
+        if (_currentFilter.sourceType != null && (tx.source == null || tx.source!.type != _currentFilter.sourceType)) return false;
+        return true;
+      }).toList();
+    }
+    final sorted = List<TransactionInfoDto>.of(filtered);
+    switch (_sortOption) {
+      case SortOption.date:
+        sorted.sort((a, b) {
+          final c = a.timestamp.compareTo(b.timestamp);
+          return _sortOrder == SortOrder.descending ? -c : c;
+        });
+      case SortOption.fiatAmount:
+        sorted.sort((a, b) {
+          final c = a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+          return _sortOrder == SortOrder.descending ? -c : c;
+        });
+      case SortOption.btcAmount:
+        sorted.sort((a, b) {
+          final c = a.btcAmount.abs().compareTo(b.btcAmount.abs());
+          return _sortOrder == SortOrder.descending ? -c : c;
+        });
+      case SortOption.marketPrice:
+        sorted.sort((a, b) {
+          final c = a.marketPrice.amount.compareTo(b.marketPrice.amount);
+          return _sortOrder == SortOrder.descending ? -c : c;
+        });
+    }
+    return sorted;
+  }
+
+  void _showSortSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (context) => SortBottomSheet(
+        currentSortOption: _sortOption,
+        currentSortOrder: _sortOrder,
+        onSortChanged: (option, order) {
+          setState(() {
+            _sortOption = option;
+            _sortOrder = order;
+          });
+        },
+      ),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (context) => FilterBottomSheet(
+        currentFilter: _currentFilter,
+        onFilterApplied: (filter) {
+          setState(() => _currentFilter = filter);
+        },
+        onFilterReset: () {
+          setState(() => _currentFilter = TransactionFilter.empty);
+        },
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final yearSpots = spots
-        .where((s) => s.date.year == year)
+    final yearSpots = widget.spots
+        .where((s) => s.date.year == widget.year)
         .toList()
       ..sort((a, b) => a.date.compareTo(b.date));
 
@@ -1014,67 +1132,73 @@ class _YearDetailPage extends StatelessWidget {
         : '-';
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.yearPerformanceTitle(year))),
+      appBar: AppBar(title: Text(l10n.yearPerformanceTitle(widget.year))),
       body: BlocBuilder<TransactionBloc, TransactionState>(
         builder: (context, txState) {
           final allTxs = txState is TransactionsLoaded
               ? txState.transactions
               : <TransactionInfoDto>[];
-          final yearTxs = allTxs
-              .where((tx) => tx.timestamp.year == year)
-              .toList();
+          final yearTxs = _applyFilterAndSort(
+            allTxs.where((tx) => tx.timestamp.year == widget.year).toList(),
+          );
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Year summary card
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                  ),
-                  child: Column(
-                    children: [
-                      Text('$year Performance',
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: context.glassCard,
+                      child: Column(
                         children: [
-                          Icon(
-                            isPositive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                            size: 20,
-                            color: isPositive ? AppThemes.success : AppThemes.error,
+                          Text('${widget.year} Performance',
+                              style: theme.textTheme.titleMedium,),
+                          Gaps.gap12,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                isPositive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+                                size: 20,
+                                color: isPositive ? AppThemes.success : AppThemes.error,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${isPositive ? '+' : ''}$roiPercent% ($deltaFormatted)',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: isPositive ? AppThemes.success : AppThemes.error,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${isPositive ? '+' : ''}$roiPercent% ($deltaFormatted)',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: isPositive ? AppThemes.success : AppThemes.error,
+                          if (yearSpots.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              height: 180,
+                              child: _buildYearChart(context, yearSpots),
                             ),
-                          ),
+                          ],
                         ],
                       ),
-                      if (yearSpots.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          height: 180,
-                          child: _buildYearChart(context, yearSpots),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                // Transactions section
-                Text(l10n.transactions,
-                    style: theme.textTheme.titleMedium),
+                Row(
+                  children: [
+                    Text(l10n.transactions, style: theme.textTheme.titleMedium),
+                    const Spacer(),
+                    IconButton(icon: Icon(Icons.filter_list, size: 20), onPressed: () => _showFilterSheet(context)),
+                    IconButton(icon: Icon(Icons.swap_vert, size: 20), onPressed: () => _showSortSheet(context)),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 if (yearTxs.isEmpty)
                   Container(
@@ -1139,7 +1263,27 @@ class _YearDetailPage extends StatelessWidget {
           ),
         ],
         borderData: FlBorderData(show: false),
-        titlesData: const FlTitlesData(show: false),
+        titlesData: FlTitlesData(
+          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 22,
+              interval: (yearSpots.length / 12).ceilToDouble().clamp(1, double.infinity),
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= yearSpots.length) return const SizedBox.shrink();
+                final date = yearSpots[i].date;
+                return Text(
+                  DateFormat('MMM').format(date),
+                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                );
+              },
+            ),
+          ),
+        ),
         gridData: const FlGridData(show: false),
         lineTouchData: LineTouchData(
           touchSpotThreshold: 5,
