@@ -10,6 +10,7 @@ using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Users.Models;
 using Mapster;
 using MediatR;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hodler.ApiService.Users;
@@ -17,8 +18,10 @@ namespace Hodler.ApiService.Users;
 /// <summary>
 /// A controller responsible for managing user-specific settings.
 /// </summary>
-public class UserSettingsController(IMediator mediator) : ApiController
+public class UserSettingsController(IMediator mediator, IWebHostEnvironment webHostEnvironment) : ApiController
 {
+    private const long MaxAvatarSizeBytes = 5 * 1024 * 1024;
+
     /// <summary>
     /// Adds a new API key for the user.
     /// </summary>
@@ -172,11 +175,12 @@ public class UserSettingsController(IMediator mediator) : ApiController
     /// <param name="cancellationToken">Token to monitor for cancellation requests.</param>
     /// <returns>The URL of the uploaded avatar image.</returns>
     [HttpPost("avatar")]
+    [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(ProfileResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> UploadAvatarAsync(
-        IFormFile avatar,
+        [FromForm] IFormFile? avatar,
         CancellationToken cancellationToken
     )
     {
@@ -185,11 +189,21 @@ public class UserSettingsController(IMediator mediator) : ApiController
             if (avatar is null || avatar.Length == 0)
                 return BadRequest("No file uploaded.");
 
+            if (avatar.Length > MaxAvatarSizeBytes)
+                return BadRequest("File is too large. Maximum size is 5 MB.");
+
             if (!IsImageFile(avatar.FileName))
                 return BadRequest("Invalid file type. Only image files are allowed.");
 
-            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
+            if (!await IsValidImageContentAsync(avatar, cancellationToken))
+                return BadRequest("Invalid image content.");
+
+            var webRootPath = webHostEnvironment.WebRootPath ?? Path.Combine(webHostEnvironment.ContentRootPath, "wwwroot");
+            var uploadsFolder = Path.Combine(webRootPath, "uploads", "avatars");
             Directory.CreateDirectory(uploadsFolder);
+
+            var currentProfile = await mediator.Send(new ProfileQuery(UserId), cancellationToken);
+            DeleteExistingAvatarFile(currentProfile.AvatarUrl, uploadsFolder);
 
             var fileExtension = Path.GetExtension(avatar.FileName);
             var fileName = $"{UserId.Value}{fileExtension}";
@@ -218,5 +232,59 @@ public class UserSettingsController(IMediator mediator) : ApiController
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
         var extension = Path.GetExtension(fileName)?.ToLowerInvariant();
         return allowedExtensions.Contains(extension);
+    }
+
+    private static async Task<bool> IsValidImageContentAsync(IFormFile file, CancellationToken cancellationToken)
+    {
+        var extension = Path.GetExtension(file.FileName)?.ToLowerInvariant();
+
+        await using var stream = file.OpenReadStream();
+        var header = new byte[12];
+        var bytesRead = await stream.ReadAsync(header.AsMemory(0, header.Length), cancellationToken);
+
+        return extension switch
+        {
+            ".jpg" or ".jpeg" => bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            ".png" => bytesRead >= 8
+                && header[0] == 0x89
+                && header[1] == 0x50
+                && header[2] == 0x4E
+                && header[3] == 0x47
+                && header[4] == 0x0D
+                && header[5] == 0x0A
+                && header[6] == 0x1A
+                && header[7] == 0x0A,
+            ".gif" => bytesRead >= 6
+                && header[0] == 0x47
+                && header[1] == 0x49
+                && header[2] == 0x46
+                && header[3] == 0x38
+                && (header[4] == 0x37 || header[4] == 0x39)
+                && header[5] == 0x61,
+            ".webp" => bytesRead >= 12
+                && header[0] == 0x52
+                && header[1] == 0x49
+                && header[2] == 0x46
+                && header[3] == 0x46
+                && header[8] == 0x57
+                && header[9] == 0x45
+                && header[10] == 0x42
+                && header[11] == 0x50,
+            _ => false
+        };
+    }
+
+    private static void DeleteExistingAvatarFile(string? avatarUrl, string uploadsFolder)
+    {
+        if (string.IsNullOrWhiteSpace(avatarUrl) || !avatarUrl.StartsWith("/uploads/avatars/", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var existingFileName = Path.GetFileName(avatarUrl);
+        if (string.IsNullOrWhiteSpace(existingFileName))
+            return;
+
+        var existingFilePath = Path.Combine(uploadsFolder, existingFileName);
+        if (System.IO.File.Exists(existingFilePath))
+            System.IO.File.Delete(existingFilePath);
     }
 }

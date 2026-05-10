@@ -117,6 +117,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         CancellationToken cancellationToken = default
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
             throw new AuthenticationException("User not found.");
