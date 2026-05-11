@@ -89,9 +89,11 @@ class WalletCardView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(wallet.walletName,
-                          style: context.theme.textTheme.titleSmall
-                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
+                      Text(
+                        wallet.walletName,
+                        style: context.theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         FormattingService.shorten(wallet.address),

@@ -147,8 +147,9 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   void _onFieldChanged() {
-    final valid = validateEmail(emailController.text) == null &&
-        validatePassword(passwordController.text) == null;
+    final l10n = AppLocalizations.of(context)!;
+    final valid = validateEmail(emailController.text, l10n) == null &&
+        validatePassword(passwordController.text, l10n) == null;
     if (valid != _isFormValid) {
       setState(() => _isFormValid = valid);
     }
@@ -179,12 +180,12 @@ class _LoginFormState extends State<_LoginForm> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    hintText: 'example@mail.com',
-                    prefixIcon: Icon(Icons.alternate_email),
+                  decoration: InputDecoration(
+                    labelText: l10n.email,
+                    hintText: l10n.emailHint,
+                    prefixIcon: const Icon(Icons.alternate_email),
                   ),
-                  validator: validateEmail,
+                  validator: (value) => validateEmail(value, l10n),
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
                 const SizedBox(height: 16),
@@ -194,12 +195,12 @@ class _LoginFormState extends State<_LoginForm> {
                   autocorrect: false,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    hintText: '********',
-                    prefixIcon: Icon(Icons.lock),
+                  decoration: InputDecoration(
+                    labelText: l10n.password,
+                    hintText: l10n.passwordHint,
+                    prefixIcon: const Icon(Icons.lock),
                   ),
-                  validator: validatePassword,
+                  validator: (value) => validatePassword(value, l10n),
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                 ),
                 const SizedBox(height: 24),
@@ -234,16 +235,16 @@ class _LoginFormState extends State<_LoginForm> {
     }
   }
 
-  String? validatePassword(String? value) {
+  String? validatePassword(String? value, AppLocalizations l10n) {
     if (value == null || value.isEmpty || value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return l10n.passwordValidation;
     }
     return null;
   }
 
-  String? validateEmail(String? value) {
+  String? validateEmail(String? value, AppLocalizations l10n) {
     if (value == null || value.isEmpty || !value.contains('@')) {
-      return 'Please enter a valid email';
+      return l10n.emailValidation;
     }
     return null;
   }

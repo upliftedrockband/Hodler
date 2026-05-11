@@ -102,7 +102,7 @@ class YearlyPerformanceChart extends StatelessWidget {
                 alignment: BarChartAlignment.center,
                 groupsSpace: 2,
                 maxY: maxAbs * 1.35,
-                minY: -maxAbs * 0.5,
+                minY: -maxAbs * 1.35,
                 barTouchData: BarTouchData(
                   touchCallback: onYearTap != null
                       ? (event, response) {

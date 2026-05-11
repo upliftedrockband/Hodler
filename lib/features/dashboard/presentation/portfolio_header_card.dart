@@ -34,6 +34,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   Duration selectedTimeInterval = _timeIntervals['1W']!;
 
   static const Map<String, Duration> _timeIntervals = {
+    '1D': Duration(days: 1),
     '1W': Duration(days: 7),
     '1M': Duration(days: 30),
     '6M': Duration(days: 180),

@@ -228,7 +228,7 @@
   "lastSynced": "Zuletzt synchronisiert",
   "@lastSynced": { "description": "Last synced label" },
 
-  "chooseExchange": "Exchange wählen",
+  "chooseExchange": "Börse wählen",
   "@chooseExchange": { "description": "Choose exchange title" },
 
   "selectExchangeHint": "Wählen Sie eine Börse aus der Liste aus, um fortzufahren.",
@@ -270,7 +270,7 @@
   "resetFilters": "Filter zurücksetzen",
   "@resetFilters": { "description": "Reset filters button" },
 
-  "chain": "Chain",
+  "chain": "Blockchain",
   "@chain": { "description": "Blockchain chain label" },
 
   "status": "Status",
@@ -306,5 +306,5 @@
   "serverUrlValidationRequired": "Serveradresse ist erforderlich.",
   "serverUrlValidationInvalid": "Gib eine gültige URL ein, die mit http:// oder https:// beginnt.",
 
-  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio"
+  "connectWalletOrExchange": "Verbinden Sie eine Wallet oder Börse, um mit dem Tracking Ihres Portfolios zu beginnen"
 }

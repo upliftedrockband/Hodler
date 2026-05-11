@@ -177,7 +177,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             _lastLoadedState = _lastLoadedState!.copyWith(user: updatedUser);
           }
           emit(ProfileUpdated());
-          // _restoreLoaded(emit);
+          _restoreLoaded(emit);
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );

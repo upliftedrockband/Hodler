@@ -169,8 +169,10 @@ class _YearDetailPageState extends State<YearDetailPage> {
                       decoration: context.glassCard,
                       child: Column(
                         children: [
-                          Text('${widget.year} Performance',
-                              style: theme.textTheme.titleMedium,),
+                          Text(
+                            l10n.yearPerformanceTitle(widget.year),
+                            style: theme.textTheme.titleMedium,
+                          ),
                           Gaps.gap12,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,

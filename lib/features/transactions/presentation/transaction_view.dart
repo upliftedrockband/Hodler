@@ -89,9 +89,11 @@ class TransactionView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(transaction.type.label,
-                        style: context.theme.textTheme.titleSmall
-                            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
+                    Text(
+                      transaction.type.label,
+                      style: context.theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
                     Text('${l10n.fiatPrice}: ${transaction.marketPrice}',
                         style: context.theme.textTheme.bodySmall),
                   ],

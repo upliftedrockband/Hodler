@@ -3,7 +3,6 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
@@ -330,15 +329,7 @@ class _DashboardPageState extends State<DashboardPage>
       barrierColor: Colors.black54,
       builder: (ctx) => BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: ConnectWalletForm(
-          onSubmit: (address, name, emoji, color) {
-            final avatarColor = FormattingService.colorToHex(color);
-            context
-                .read<PortfolioBloc>()
-                .add(ConnectWallet(address, name, emoji, avatarColor));
-            Navigator.pop(ctx);
-          },
-        ),
+        child: const ConnectWalletForm(),
       ),
     );
   }

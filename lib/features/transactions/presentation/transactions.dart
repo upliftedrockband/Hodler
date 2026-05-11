@@ -409,16 +409,7 @@ class _TransactionsPageState extends State<TransactionsPage>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ConnectWalletForm(
-          onSubmit: (address, name, emoji, color) {
-            context.read<PortfolioBloc>().add(
-                  ConnectWallet(address, name, emoji,
-                      FormattingService.colorToHex(color)),
-                );
-            Navigator.pop(context);
-            context.read<TransactionBloc>().add(LoadTransactions());
-          },
-        ),
+        builder: (context) => const ConnectWalletForm(),
       ),
     );
   }

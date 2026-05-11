@@ -11,11 +11,8 @@ import 'package:hodler/l10n/app_localizations.dart';
 import 'avatar_picker.dart';
 
 class ConnectWalletForm extends StatefulWidget {
-  final Function(String, String, String, Color) onSubmit;
-
   const ConnectWalletForm({
     super.key,
-    required this.onSubmit,
   });
 
   @override
