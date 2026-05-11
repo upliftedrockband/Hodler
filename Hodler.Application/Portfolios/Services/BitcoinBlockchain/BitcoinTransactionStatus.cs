@@ -11,7 +11,7 @@ public class BitcoinTransactionStatus
     public long BlockHeight { get; set; }
 
     [JsonPropertyName("block_hash")]
-    public string BlockHash { get; set; }
+    public string BlockHash { get; set; } = null!;
 
     [JsonPropertyName("block_time")]
     public long BlockTime { get; set; }

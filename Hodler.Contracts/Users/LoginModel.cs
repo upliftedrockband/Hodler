@@ -5,10 +5,10 @@ namespace Hodler.Contracts.Users
     public class LoginModel
     {
         [Required]
-        public string Email { get; set; }
+        public string Email { get; set; } = null!;
 
         [Required]
-        public string Password { get; set; }
+        public string Password { get; set; } = null!;
 
         public bool RememberMe { get; set; }
     }

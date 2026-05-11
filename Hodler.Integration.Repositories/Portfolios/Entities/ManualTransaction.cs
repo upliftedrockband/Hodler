@@ -17,5 +17,5 @@ public class ManualTransaction : Entity
     public bool IsRemoved { get; set; }
 
 
-    public virtual Portfolio Portfolio { get; init; }
+    public virtual Portfolio Portfolio { get; init; } = null!;
 }

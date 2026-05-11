@@ -48,7 +48,7 @@ internal sealed class DomainEventDispatcher : IDomainEventDispatcher
     {
         var method = serviceType.GetMethod("HandleAsync");
 
-        if ((object)method == null)
+        if ((object)method! == null)
             throw new InvalidOperationException("method HandleAsync not found");
 
         if (!(method.Invoke(service, [domainEvent, cancellationToken]) is Task task))

@@ -32,5 +32,5 @@ public class FailureResult<TValue> : FailureResult, IFailureResult<TValue>
     {
     }
 
-    public TValue Value { get; } = default;
+    public TValue Value { get; } = default!;
 }

@@ -21,7 +21,7 @@ public class RealTimePortfolioTrackingService(
     {
         try
         {
-            var periodicTimer = new PeriodicTimer(UpdateInterval);
+            using var periodicTimer = new PeriodicTimer(UpdateInterval);
 
             while (!stoppingToken.IsCancellationRequested
                    && await periodicTimer.WaitForNextTickAsync(stoppingToken))
