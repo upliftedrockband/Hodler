@@ -43,15 +43,12 @@ public class RealTimePortfolioTrackingService(
         if (connections.Count == 0)
             return;
 
-        await using var scope = serviceScopeFactory.CreateAsyncScope();
-
-        var priceProvider = scope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
+        await using var priceScope = serviceScopeFactory.CreateAsyncScope();
+        var priceProvider = priceScope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
         var priceCatalog = await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
 
-        var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
-
         var tasks = connections
-            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, portfolioQueryService, priceCatalog, cancellationToken))
+            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, priceCatalog, cancellationToken))
             .ToList();
 
         await Task.WhenAll(tasks);
@@ -60,13 +57,15 @@ public class RealTimePortfolioTrackingService(
     private async Task PushPortfolioSummaryAsync(
         string connectionId,
         PortfolioId portfolioId,
-        IPortfolioQueryService portfolioQueryService,
         IFiatAmountCatalog priceCatalog,
         CancellationToken cancellationToken
     )
     {
         try
         {
+            await using var scope = serviceScopeFactory.CreateAsyncScope();
+            var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
+
             var summary = await portfolioQueryService.GetPortfolioSummaryAsync(portfolioId, priceCatalog, cancellationToken);
 
             if (summary is null)
