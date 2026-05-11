@@ -8,54 +8,47 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Hodler.ApiService.Hubs;
 
-public class RealTimePortfolioTrackingService : BackgroundService
+public class RealTimePortfolioTrackingService(
+    IHubContext<TrackPortfolioSummaryHub> hubContext,
+    IConnectedPortfolioTracker connectedPortfolioTracker,
+    IServiceScopeFactory serviceScopeFactory,
+    ILogger<RealTimePortfolioTrackingService> logger)
+    : BackgroundService
 {
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(10);
-    private readonly IConnectedPortfolioTracker _connectedPortfolioTracker;
-    private readonly IHubContext<TrackPortfolioSummaryHub> _hubContext;
-    private readonly ILogger<RealTimePortfolioTrackingService> _logger;
-    private readonly IServiceScopeFactory _serviceScopeFactory;
-
-    public RealTimePortfolioTrackingService(
-        IHubContext<TrackPortfolioSummaryHub> hubContext,
-        IConnectedPortfolioTracker connectedPortfolioTracker,
-        IServiceScopeFactory serviceScopeFactory,
-        ILogger<RealTimePortfolioTrackingService> logger
-    )
-    {
-        _hubContext = hubContext;
-        _connectedPortfolioTracker = connectedPortfolioTracker;
-        _serviceScopeFactory = serviceScopeFactory;
-        _logger = logger;
-    }
+    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(30);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var periodicTimer = new PeriodicTimer(UpdateInterval);
-
-        while (!stoppingToken.IsCancellationRequested
-               && await periodicTimer.WaitForNextTickAsync(stoppingToken))
+        try
         {
-            await BroadcastToAllConnectionsAsync(stoppingToken);
+            var periodicTimer = new PeriodicTimer(UpdateInterval);
+
+            while (!stoppingToken.IsCancellationRequested
+                   && await periodicTimer.WaitForNextTickAsync(stoppingToken))
+            {
+                await BroadcastToAllConnectionsAsync(stoppingToken);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unhandled error in {ServiceName} background service. Retrying after delay.", nameof(RealTimePortfolioTrackingService));
+            await Task.Delay(UpdateInterval, stoppingToken);
         }
     }
 
     internal async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
     {
-        var connections = _connectedPortfolioTracker.GetConnections().ToList();
+        var connections = connectedPortfolioTracker.GetConnections().ToList();
 
         if (connections.Count == 0)
             return;
 
-        await using var scope = _serviceScopeFactory.CreateAsyncScope();
-
-        var priceProvider = scope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
+        await using var priceScope = serviceScopeFactory.CreateAsyncScope();
+        var priceProvider = priceScope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
         var priceCatalog = await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
 
-        var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
-
         var tasks = connections
-            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, portfolioQueryService, priceCatalog, cancellationToken))
+            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, priceCatalog, cancellationToken))
             .ToList();
 
         await Task.WhenAll(tasks);
@@ -64,13 +57,15 @@ public class RealTimePortfolioTrackingService : BackgroundService
     private async Task PushPortfolioSummaryAsync(
         string connectionId,
         PortfolioId portfolioId,
-        IPortfolioQueryService portfolioQueryService,
         IFiatAmountCatalog priceCatalog,
         CancellationToken cancellationToken
     )
     {
         try
         {
+            await using var scope = serviceScopeFactory.CreateAsyncScope();
+            var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
+
             var summary = await portfolioQueryService.GetPortfolioSummaryAsync(portfolioId, priceCatalog, cancellationToken);
 
             if (summary is null)
@@ -78,12 +73,12 @@ public class RealTimePortfolioTrackingService : BackgroundService
 
             var dto = summary.Adapt<PortfolioSummaryDto>();
 
-            await _hubContext.Clients.Client(connectionId)
+            await hubContext.Clients.Client(connectionId)
                 .SendAsync("PortfolioSummaryUpdated", dto, cancellationToken: cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 ex,
                 "Failed to push portfolio summary to connection {ConnectionId} for portfolio {PortfolioId}",
                 connectionId,
