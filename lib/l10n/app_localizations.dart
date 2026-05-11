@@ -1573,6 +1573,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect a wallet or exchange to start tracking your portfolio'**
   String get connectWalletOrExchange;
+
+  /// Help center about section title
+  ///
+  /// In en, this message translates to:
+  /// **'About Hodler'**
+  String get helpAboutTitle;
+
+  /// Help center about section body
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.'**
+  String get helpAboutBody;
+
+  /// Help center wallets section title
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting Wallets'**
+  String get helpWalletsTitle;
+
+  /// Help center wallets section body
+  ///
+  /// In en, this message translates to:
+  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
+  String get helpWalletsBody;
+
+  /// Help center exchanges section title
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting Exchanges'**
+  String get helpExchangesTitle;
+
+  /// Help center exchanges section body
+  ///
+  /// In en, this message translates to:
+  /// **'To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.'**
+  String get helpExchangesBody;
+
+  /// Help center dashboard section title
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding the Dashboard'**
+  String get helpDashboardTitle;
+
+  /// Help center dashboard section body
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart'**
+  String get helpDashboardBody;
+
+  /// Help center transactions section title
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get helpTransactionsTitle;
+
+  /// Help center transactions section body
+  ///
+  /// In en, this message translates to:
+  /// **'View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.'**
+  String get helpTransactionsBody;
+
+  /// Help center privacy section title
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Security'**
+  String get helpPrivacyTitle;
+
+  /// Help center privacy section body
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only'**
+  String get helpPrivacyBody;
+
+  /// Help center support section title
+  ///
+  /// In en, this message translates to:
+  /// **'Need More Help?'**
+  String get helpSupportTitle;
+
+  /// Help center support section body
+  ///
+  /// In en, this message translates to:
+  /// **'For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile'**
+  String get helpSupportBody;
+
+  /// Privacy policy last updated date
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: January 2025'**
+  String get privacyLastUpdated;
+
+  /// Privacy policy intro
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.'**
+  String get privacyIntro;
+
+  /// Privacy policy collect section title
+  ///
+  /// In en, this message translates to:
+  /// **'Information We Collect'**
+  String get privacyCollectTitle;
+
+  /// Privacy policy collect section body
+  ///
+  /// In en, this message translates to:
+  /// **'We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.'**
+  String get privacyCollectBody;
+
+  /// Privacy policy use section title
+  ///
+  /// In en, this message translates to:
+  /// **'How We Use Your Information'**
+  String get privacyUseTitle;
+
+  /// Privacy policy use section body
+  ///
+  /// In en, this message translates to:
+  /// **'Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.'**
+  String get privacyUseBody;
+
+  /// Privacy policy security section title
+  ///
+  /// In en, this message translates to:
+  /// **'Data Storage & Security'**
+  String get privacySecurityTitle;
+
+  /// Privacy policy security section body
+  ///
+  /// In en, this message translates to:
+  /// **'We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.'**
+  String get privacySecurityBody;
+
+  /// Privacy policy third party section title
+  ///
+  /// In en, this message translates to:
+  /// **'Third-Party Services'**
+  String get privacyThirdPartyTitle;
+
+  /// Privacy policy third party section body
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.'**
+  String get privacyThirdPartyBody;
+
+  /// Privacy policy rights section title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Rights'**
+  String get privacyRightsTitle;
+
+  /// Privacy policy rights section body
+  ///
+  /// In en, this message translates to:
+  /// **'Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.'**
+  String get privacyRightsBody;
+
+  /// Privacy policy changes section title
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to This Policy'**
+  String get privacyChangesTitle;
+
+  /// Privacy policy changes section body
+  ///
+  /// In en, this message translates to:
+  /// **'We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.'**
+  String get privacyChangesBody;
+
+  /// Privacy policy contact section title
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get privacyContactTitle;
+
+  /// Privacy policy contact section body
+  ///
+  /// In en, this message translates to:
+  /// **'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues'**
+  String get privacyContactBody;
+
+  /// Current password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter current password'**
+  String get currentPasswordHint;
+
+  /// New password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new password'**
+  String get newPasswordHint;
+
+  /// Confirm new password field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPasswordHint;
+
+  /// Validation error: empty current password
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your current password'**
+  String get pleaseEnterCurrentPassword;
+
+  /// Validation error: empty new password
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a new password'**
+  String get pleaseEnterNewPassword;
+
+  /// Validation error: password too short
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get passwordAtLeast8Characters;
+
+  /// Validation error: empty confirm password
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your new password'**
+  String get pleaseConfirmNewPassword;
+
+  /// Validation error: passwords mismatch
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// Display name field hint text
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your display name'**
+  String get enterDisplayName;
+
+  /// Validation error: empty display name
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a display name'**
+  String get pleaseEnterDisplayName;
+
+  /// Avatar upload placeholder message
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar upload coming soon'**
+  String get avatarUploadComingSoon;
+
+  /// Yearly performance bar chart title
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly Performance'**
+  String get yearlyPerformance;
+
+  /// Tooltip for yearly performance chart info icon
+  ///
+  /// In en, this message translates to:
+  /// **'Net gains/losses per year'**
+  String get netGainsLossesPerYear;
+
+  /// Year detail page title
+  ///
+  /// In en, this message translates to:
+  /// **'Year {year} Performance'**
+  String yearPerformanceTitle(int year);
 }
 
 class _AppLocalizationsDelegate

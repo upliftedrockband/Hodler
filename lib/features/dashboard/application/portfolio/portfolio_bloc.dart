@@ -1,13 +1,19 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
+import 'package:hodler/features/server_selection/application/server_bloc.dart';
+import 'package:signalr_core/signalr_core.dart';
 
+import '../../domain/portfolio/portfolio_summary_dto.dart';
 import 'portfolio_event.dart';
 
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   final PortfolioService _portfolioService;
+  HubConnection? _summaryHubConnection;
 
   PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
@@ -15,6 +21,8 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<LoadConnectedWallets>(_onLoadConnectedWallets);
     on<DisconnectWallet>(_onDisconnectWallet);
     on<ConnectWallet>(_onConnectWallet);
+    on<ConnectToPortfolioSummaryHub>(_onConnectToPortfolioSummaryHub);
+    on<PortfolioSummaryUpdatedFromHub>(_onPortfolioSummaryUpdatedFromHub);
   }
 
   Future<void> _onLoadPortfolioSummary(
@@ -89,9 +97,52 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     );
   }
 
+  Future<void> _onConnectToPortfolioSummaryHub(
+    ConnectToPortfolioSummaryHub event,
+    Emitter<PortfolioState> emit,
+  ) async {
+    await _summaryHubConnection?.stop();
+    try {
+      final serverUri = getIt<Dio>().options.baseUrl;
+      final hubUrl = Uri.parse(
+        ServerBloc.buildHubUrl(serverUri, 'hub/trackPortfolioSummary'),
+      ).replace(queryParameters: {'portfolioId': event.portfolioId}).toString();
+
+      _summaryHubConnection = HubConnectionBuilder()
+          .withUrl(hubUrl,
+              HttpConnectionOptions(
+                  transport: HttpTransportType.webSockets,
+                  skipNegotiation: true))
+          .build();
+
+      _summaryHubConnection!.on('PortfolioSummaryUpdated', (arguments) {
+        final data = arguments?.first as Map<String, dynamic>;
+        final summary = PortfolioSummaryDto.fromJson(data);
+        add(PortfolioSummaryUpdatedFromHub(portfolioSummary: summary));
+      });
+
+      await _summaryHubConnection!.start();
+    } catch (_) {
+      _summaryHubConnection = null;
+    }
+  }
+
+  void _onPortfolioSummaryUpdatedFromHub(
+    PortfolioSummaryUpdatedFromHub event,
+    Emitter<PortfolioState> emit,
+  ) {
+    emit(PortfolioSummaryLoaded(portfolioSummary: event.portfolioSummary));
+  }
+
   void reloadPortfolio() {
     add(LoadConnectedWallets());
     add(const LoadPortfolioChart());
     add(const LoadPortfolioSummary());
+  }
+
+  @override
+  Future<void> close() {
+    _summaryHubConnection?.stop();
+    return super.close();
   }
 }

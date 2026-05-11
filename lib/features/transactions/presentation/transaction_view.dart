@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/transaction_type_icon.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
@@ -18,34 +20,33 @@ class TransactionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     final typeStyle = transaction.type.getStyle(context);
     return Dismissible(
       key: Key(transaction.timestamp.toIso8601String() +
           transaction.btcAmount.toString()),
       background: Container(
-        color: theme.colorScheme.error,
-        alignment: Alignment.centerLeft,
-        child: const Padding(
-          padding: EdgeInsets.only(left: 20),
-          child: Icon(Icons.delete, color: Colors.white),
+        decoration: BoxDecoration(
+          color: AppThemes.error,
+          borderRadius: BorderRadius.circular(12),
         ),
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(left: 20),
+        child: const Icon(Icons.delete, color: Colors.white),
       ),
       secondaryBackground: Container(
-        color: theme.colorScheme.primary,
-        alignment: Alignment.centerRight,
-        child: const Padding(
-          padding: EdgeInsets.only(right: 20),
-          child: Icon(Icons.edit, color: Colors.white),
+        decoration: BoxDecoration(
+          color: AppThemes.primary,
+          borderRadius: BorderRadius.circular(12),
         ),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        child: const Icon(Icons.edit, color: Colors.white),
       ),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
           bool? confirmDelete = await showDialog<bool>(
             context: context,
-            builder: (BuildContext context) =>
-                _buildDeleteTransactionConfirmationDialog(context),
+            builder: (context) => _buildDeleteDialog(context),
           );
           if (confirmDelete == true) {
             context.read<TransactionBloc>().add(DeleteTransaction(transaction));
@@ -55,8 +56,7 @@ class TransactionView extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  AddTransactionForm(transaction: transaction),
+              builder: (_) => AddTransactionForm(transaction: transaction),
             ),
           );
           return false;
@@ -64,88 +64,76 @@ class TransactionView extends StatelessWidget {
         return false;
       },
       child: GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) =>
-                  TransactionDetailsPage(transaction: transaction),
-            ),
-          );
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: theme.colorScheme.surface, width: 2),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TransactionDetailsPage(transaction: transaction),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    TransactionTypeIcon(type: transaction.type),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          transaction.type.label,
-                          style: textTheme.bodyLarge,
-                        ),
-                        Text(
-                          '${l10n.fiatPrice}: ${transaction.marketPrice}',
-                          style: textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${transaction.btcAmount} ₿',
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: typeStyle.color,
-                      ),
-                    ),
-                    Text(
-                      DateFormat('yyyy-MM-dd HH:mm')
-                          .format(transaction.timestamp),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: context.theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: context.brightness == Brightness.dark
+                  ? const Color(0x1AFFFFFF)
+                  : const Color(0x1A000000),
             ),
+          ),
+          child: Row(
+            children: [
+              TransactionTypeIcon(type: transaction.type),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      transaction.type.label,
+                      style: context.theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    Text('${l10n.fiatPrice}: ${transaction.marketPrice}',
+                        style: context.theme.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${transaction.btcAmount} ₿',
+                    style: context.theme.textTheme.titleSmall
+                        ?.copyWith(color: typeStyle.color, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    DateFormat('yyyy-MM-dd HH:mm').format(transaction.timestamp),
+                    style: context.theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  AlertDialog _buildDeleteTransactionConfirmationDialog(BuildContext context) {
+  AlertDialog _buildDeleteDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
+      backgroundColor: context.theme.colorScheme.surface,
       title: Text(l10n.confirmDeletion),
       content: Text(l10n.confirmDeleteTransaction),
-      actions: <Widget>[
+      actions: [
         TextButton(
-          onPressed: () {
-            Navigator.of(context).pop(false);
-          },
+          onPressed: () => Navigator.pop(context, false),
           child: Text(l10n.cancel),
         ),
         TextButton(
-          onPressed: () {
-            Navigator.of(context).pop(true);
-          },
-          style: TextButton.styleFrom(foregroundColor: Colors.red),
+          onPressed: () => Navigator.pop(context, true),
+          style: TextButton.styleFrom(foregroundColor: AppThemes.error),
           child: Text(l10n.delete),
         ),
       ],

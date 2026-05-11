@@ -8,6 +8,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
@@ -24,8 +25,8 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _displayNameController;
   late final TextEditingController _emailController;
-  String? _avatarUrl;
-  List<int>? _newAvatarBytes;
+  Uint8List? _avatarBytes;
+  Uint8List? _newAvatarBytes;
 
   @override
   void initState() {
@@ -35,7 +36,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
       _displayNameController =
           TextEditingController(text: state.user.displayName ?? '');
       _emailController = TextEditingController(text: state.user.email);
-      _avatarUrl = state.user.avatarUrl;
+      _avatarBytes = state.user.avatarBytes;
     } else {
       _displayNameController = TextEditingController();
       _emailController = TextEditingController();
@@ -88,22 +89,20 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                             borderRadius: BorderRadius.circular(50),
                             image: _newAvatarBytes != null
                                 ? DecorationImage(
-                                    image: MemoryImage(
-                                        Uint8List.fromList(_newAvatarBytes!)),
+                                    image: MemoryImage(_newAvatarBytes!),
                                     fit: BoxFit.cover,
                                   )
-                                : (_avatarUrl != null &&
-                                        _avatarUrl!.isNotEmpty
+                                : _avatarBytes != null
                                     ? DecorationImage(
-                                        image: NetworkImage(_avatarUrl!),
+                                        image: MemoryImage(_avatarBytes!),
                                         fit: BoxFit.cover,
                                       )
-                                    : null),
+                                    : null,
                             color: Theme.of(context).colorScheme.primary
                                 .withOpacity(0.1),
                           ),
                           child: _newAvatarBytes == null &&
-                                  (_avatarUrl == null || _avatarUrl!.isEmpty)
+                                  _avatarBytes == null
                               ? Center(
                                   child: Text(
                                     _avatarInitial(),
@@ -151,7 +150,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                 TextFormField(
                   controller: _displayNameController,
                   decoration: InputDecoration(
-                    hintText: 'Enter your display name',
+                    hintText: l10n.enterDisplayName,
                     filled: true,
                     fillColor: Theme.of(context).colorScheme.surface,
                     border: OutlineInputBorder(
@@ -176,7 +175,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter a display name';
+                      return l10n.pleaseEnterDisplayName;
                     }
                     return null;
                   },
@@ -260,9 +259,29 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   }
 
   Future<void> _pickAndUploadAvatar() async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Avatar upload coming soon')),
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 512,
+      maxHeight: 512,
     );
+
+    if (picked == null || !mounted) return;
+
+    final bytes = await picked.readAsBytes();
+    final fileName = picked.name;
+
+    if (!mounted) return;
+
+    setState(() => _newAvatarBytes = Uint8List.fromList(bytes));
+
+    context.read<SettingsBloc>().add(
+          UploadAvatar(
+            imageBytes: Uint8List.fromList(bytes),
+            fileName: fileName,
+          ),
+        );
   }
 
   void _saveProfile() {

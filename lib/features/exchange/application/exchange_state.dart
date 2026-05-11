@@ -1,4 +1,4 @@
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 
 abstract class ExchangeState {
   const ExchangeState();

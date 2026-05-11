@@ -1,6 +1,10 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/input_decoration.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
@@ -13,11 +17,8 @@ class ServerSelectionPage extends StatelessWidget {
 
   const ServerSelectionPage({super.key, this.allowBack = false});
 
-  static const separatorBox = Gaps.gap16;
-
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return BlocListener<ServerBloc, ServerState>(
       listener: (context, state) {
         if (state is ServerError) {
@@ -33,92 +34,77 @@ class ServerSelectionPage extends StatelessWidget {
         }
       },
       child: Scaffold(
-        body: SizedBox(
+        body: Container(
           width: double.infinity,
           height: double.infinity,
-          child: Stack(
-            children: [
-              _buildBackground(context, size),
-              _buildServerIcon(size),
-              _buildForm(size, context),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBackground(BuildContext context, Size size) {
-    final circle = Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(50),
-      ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Theme.of(context).colorScheme.secondary,
-            Theme.of(context).colorScheme.secondary.withOpacity(0.85),
-          ],
-        ),
-      ),
-      width: double.infinity,
-      height: size.height * 0.4,
-      child: Stack(
-        children: [
-          Positioned(top: 50, left: 50, child: circle),
-          Positioned(top: -40, left: -30, child: circle),
-          Positioned(top: -50, right: -20, child: circle),
-          Positioned(bottom: 30, left: 10, child: circle),
-          Positioned(bottom: 120, right: 20, child: circle),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildServerIcon(Size size) {
-    return SafeArea(
-      child: Container(
-        width: double.infinity,
-        margin: EdgeInsets.only(top: size.height * 0.05),
-        child: const Icon(
-          Icons.dns_outlined,
-          color: Colors.white,
-          size: 100,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildForm(Size size, BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          SizedBox(height: size.height * 0.3),
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 10,
-                  spreadRadius: 5,
-                ),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFF1A1A1A),
+                const Color(0xFF0D0D0D),
+                Theme.of(context).scaffoldBackgroundColor,
               ],
             ),
-            child: const _ServerForm(),
           ),
-          separatorBox,
-          separatorBox,
-        ],
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 60),
+                            Container(
+                              width: 80,
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color:
+                                    AppThemes.primary.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: const Icon(
+                                Icons.currency_bitcoin,
+                                color: AppThemes.primary,
+                                size: 44,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Hodler',
+                              style: context.theme.textTheme.displayMedium
+                                  ?.copyWith(
+                                      fontSize: 32, letterSpacing: -1),
+                            ),
+                            const SizedBox(height: 48),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: BackdropFilter(
+                                filter:
+                                    ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                child: Container(
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: context.glassCard,
+                                  child: const _ServerForm(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -134,6 +120,8 @@ class _ServerForm extends StatefulWidget {
 class _ServerFormState extends State<_ServerForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
+
+  static const _separatorBox = Gaps.gap16;
 
   @override
   void initState() {
@@ -152,30 +140,30 @@ class _ServerFormState extends State<_ServerForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.selectServer,
-          style: Theme.of(context).textTheme.titleLarge,
-          textAlign: TextAlign.center,
-        ),
-        ServerSelectionPage.separatorBox,
-        Text(
-          l10n.selectServerSubtitle,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.selectServer,
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
-        ),
-        ServerSelectionPage.separatorBox,
-        Form(
-          key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: TextFormField(
+          _separatorBox,
+          Text(
+            l10n.selectServerSubtitle,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+            ),
+            textAlign: TextAlign.center,
+          ),
+          _separatorBox,
+          TextFormField(
             controller: _controller,
             autocorrect: false,
             keyboardType: TextInputType.url,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             decoration: FormFieldInputDecoration.buildInputDecoration(
               labelText: l10n.serverAddress,
               hintText: l10n.serverAddressHint,
@@ -183,37 +171,40 @@ class _ServerFormState extends State<_ServerForm> {
             ),
             validator: _validateUri,
           ),
-        ),
-        ServerSelectionPage.separatorBox,
-        BlocBuilder<ServerBloc, ServerState>(
-          builder: (context, state) {
-            final isLoading = state is ServerLoading;
-            return SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+          _separatorBox,
+          BlocBuilder<ServerBloc, ServerState>(
+            builder: (context, state) {
+              final isLoading = state is ServerLoading;
+              return SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 50, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
+                  onPressed: isLoading ? null : () => _save(context),
+                  child: isLoading
+                      ? const LoadingIndicator()
+                      : Text(l10n.connect),
                 ),
-                onPressed: isLoading ? null : () => _save(context),
-                child:
-                    isLoading ? const LoadingIndicator() : Text(l10n.connect),
-              ),
-            );
-          },
-        ),
-      ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
   void _save(BuildContext context) {
     if (_formKey.currentState!.validate()) {
-      context.read<ServerBloc>().add(SaveServerUri(_controller.text.trim()));
+      context
+          .read<ServerBloc>()
+          .add(SaveServerUri(_controller.text.trim()));
     }
   }
 

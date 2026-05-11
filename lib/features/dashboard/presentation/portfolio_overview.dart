@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/presentation/metric_card.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -9,7 +9,6 @@ import 'package:intl/intl.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../../core/widgets/loading_indicator.dart';
-import '../../../core/widgets/section_header.dart';
 
 class PortfolioOverview extends StatefulWidget {
   final PortfolioSummaryDto? summaryData;
@@ -25,19 +24,11 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ResponsiveMaxWidth(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildPortfolioOverviewSection(context, widget.summaryData),
-          ],
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      child: _buildPortfolioOverviewSection(context, widget.summaryData),
     );
   }
-
-  String? selectedTimeInterval;
 
   Widget _buildPortfolioOverviewSection(
     BuildContext context,
@@ -47,8 +38,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     if (summary == null) {
       return const PortfolioOverviewPlaceholder();
     }
-    var theme = Theme.of(context);
-    var isRoiPercentageNegative = summary.fiatReturnOnInvestmentPercentage < 0;
+    var isRoiNegative = summary.fiatReturnOnInvestmentPercentage < 0;
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)
         .format(summary.totalBitcoin);
     var totalPL = summary.fiatReturnOnInvestment.toString();
@@ -56,76 +46,71 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     var netInvestment = summary.fiatNetInvested.toString();
     var currentBtcPrice = summary.currentBitcoinPrice.toString();
     var avgBtcPrice = summary.averageBitcoinPrice.toString();
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.transparent,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          SectionHeader(
-            title: l10n.portfolioOverview,
-            icon: Icons.bar_chart,
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 12),
+          child: Text(
+            l10n.portfolioOverview,
+            style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 17),
           ),
-          Gaps.gap16,
-          GridView(
-            padding: EdgeInsets.zero,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: UiConstants.spacingMd,
-              mainAxisSpacing: UiConstants.spacingMd,
-              childAspectRatio: 2,
+        ),
+        GridView(
+          padding: EdgeInsets.zero,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 1.65,
+          ),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            MetricCard(
+              title: 'Total Bitcoin',
+              value: totalBtc,
+              icon: Icons.currency_bitcoin,
+              color: Colors.orange,
             ),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            scrollDirection: Axis.vertical,
-            children: [
-              MetricCard(
-                title: 'Total Bitcoin',
-                value: totalBtc,
-                icon: Icons.currency_bitcoin,
-                color: Colors.orange,
-              ),
-              MetricCard(
-                title: 'Total P/L',
-                value: totalPL,
-                icon: isRoiPercentageNegative
-                    ? Icons.trending_down_rounded
-                    : Icons.trending_up_rounded,
-                color: isRoiPercentageNegative
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.primary,
-              ),
-              MetricCard(
-                title: 'Avg BTC Price',
-                value: avgBtcPrice,
-                icon: Icons.monetization_on,
-                color: Colors.teal,
-              ),
-              MetricCard(
-                title: 'Net Investment',
-                value: netInvestment,
-                icon: Icons.account_balance_wallet_rounded,
-                color: Colors.green,
-              ),
-              MetricCard(
-                title: 'Current BTC Price',
-                value: currentBtcPrice,
-                icon: Icons.currency_bitcoin_rounded,
-                color: Colors.purple,
-              ),
-              MetricCard(
-                title: 'Tax-Free Fiat',
-                value: taxFreeFiat,
-                icon: Icons.attach_money_rounded,
-                color: Colors.blue,
-              ),
-            ],
-          ),
-          Gaps.gap16,
-        ],
-      ),
+            MetricCard(
+              title: 'Total P/L',
+              value: totalPL,
+              icon: isRoiNegative
+                  ? Icons.trending_down_rounded
+                  : Icons.trending_up_rounded,
+              color: isRoiNegative
+                  ? context.theme.colorScheme.error
+                  : AppThemes.primary,
+            ),
+            MetricCard(
+              title: 'Avg BTC Price',
+              value: avgBtcPrice,
+              icon: Icons.monetization_on,
+              color: Colors.teal,
+            ),
+            MetricCard(
+              title: 'Net Investment',
+              value: netInvestment,
+              icon: Icons.account_balance_wallet_rounded,
+              color: AppThemes.primary,
+            ),
+            MetricCard(
+              title: 'Current BTC Price',
+              value: currentBtcPrice,
+              icon: Icons.currency_bitcoin_rounded,
+              color: Colors.purple,
+            ),
+            MetricCard(
+              title: 'Tax-Free Fiat',
+              value: taxFreeFiat,
+              icon: Icons.attach_money_rounded,
+              color: Colors.blue,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

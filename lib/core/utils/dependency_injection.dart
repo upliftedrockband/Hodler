@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hodler/core/interceptors/auth_interceptor.dart';
-import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 
 import '../../features/auth/application/auth_bloc.dart';

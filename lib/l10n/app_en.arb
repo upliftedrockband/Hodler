@@ -1251,5 +1251,129 @@
   "@changeAvatar": { "description": "Change avatar button label" },
 
   "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio",
-  "@connectWalletOrExchange": { "description": "Prompt to connect wallet or exchange on empty dashboard" }
+  "@connectWalletOrExchange": { "description": "Prompt to connect wallet or exchange on empty dashboard" },
+
+  "helpAboutTitle": "About Hodler",
+  "@helpAboutTitle": { "description": "Help center about section title" },
+  "helpAboutBody": "Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.",
+  "@helpAboutBody": { "description": "Help center about section body" },
+
+  "helpWalletsTitle": "Connecting Wallets",
+  "@helpWalletsTitle": { "description": "Help center wallets section title" },
+  "helpWalletsBody": "To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.",
+  "@helpWalletsBody": { "description": "Help center wallets section body" },
+
+  "helpExchangesTitle": "Connecting Exchanges",
+  "@helpExchangesTitle": { "description": "Help center exchanges section title" },
+  "helpExchangesBody": "To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.",
+  "@helpExchangesBody": { "description": "Help center exchanges section body" },
+
+  "helpDashboardTitle": "Understanding the Dashboard",
+  "@helpDashboardTitle": { "description": "Help center dashboard section title" },
+  "helpDashboardBody": "The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart",
+  "@helpDashboardBody": { "description": "Help center dashboard section body" },
+
+  "helpTransactionsTitle": "Transactions",
+  "@helpTransactionsTitle": { "description": "Help center transactions section title" },
+  "helpTransactionsBody": "View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.",
+  "@helpTransactionsBody": { "description": "Help center transactions section body" },
+
+  "helpPrivacyTitle": "Privacy & Security",
+  "@helpPrivacyTitle": { "description": "Help center privacy section title" },
+  "helpPrivacyBody": "Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only",
+  "@helpPrivacyBody": { "description": "Help center privacy section body" },
+
+  "helpSupportTitle": "Need More Help?",
+  "@helpSupportTitle": { "description": "Help center support section title" },
+  "helpSupportBody": "For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile",
+  "@helpSupportBody": { "description": "Help center support section body" },
+
+  "privacyLastUpdated": "Last updated: January 2025",
+  "@privacyLastUpdated": { "description": "Privacy policy last updated date" },
+  "privacyIntro": "Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.",
+  "@privacyIntro": { "description": "Privacy policy intro" },
+
+  "privacyCollectTitle": "Information We Collect",
+  "@privacyCollectTitle": { "description": "Privacy policy collect section title" },
+  "privacyCollectBody": "We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.",
+  "@privacyCollectBody": { "description": "Privacy policy collect section body" },
+
+  "privacyUseTitle": "How We Use Your Information",
+  "@privacyUseTitle": { "description": "Privacy policy use section title" },
+  "privacyUseBody": "Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.",
+  "@privacyUseBody": { "description": "Privacy policy use section body" },
+
+  "privacySecurityTitle": "Data Storage & Security",
+  "@privacySecurityTitle": { "description": "Privacy policy security section title" },
+  "privacySecurityBody": "We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.",
+  "@privacySecurityBody": { "description": "Privacy policy security section body" },
+
+  "privacyThirdPartyTitle": "Third-Party Services",
+  "@privacyThirdPartyTitle": { "description": "Privacy policy third party section title" },
+  "privacyThirdPartyBody": "Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.",
+  "@privacyThirdPartyBody": { "description": "Privacy policy third party section body" },
+
+  "privacyRightsTitle": "Your Rights",
+  "@privacyRightsTitle": { "description": "Privacy policy rights section title" },
+  "privacyRightsBody": "Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.",
+  "@privacyRightsBody": { "description": "Privacy policy rights section body" },
+
+  "privacyChangesTitle": "Changes to This Policy",
+  "@privacyChangesTitle": { "description": "Privacy policy changes section title" },
+  "privacyChangesBody": "We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.",
+  "@privacyChangesBody": { "description": "Privacy policy changes section body" },
+
+  "privacyContactTitle": "Contact",
+  "@privacyContactTitle": { "description": "Privacy policy contact section title" },
+  "privacyContactBody": "For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues",
+  "@privacyContactBody": { "description": "Privacy policy contact section body" },
+
+  "currentPasswordHint": "Enter current password",
+  "@currentPasswordHint": { "description": "Current password field hint text" },
+
+  "newPasswordHint": "Enter new password",
+  "@newPasswordHint": { "description": "New password field hint text" },
+
+  "confirmNewPasswordHint": "Confirm new password",
+  "@confirmNewPasswordHint": { "description": "Confirm new password field hint text" },
+
+  "pleaseEnterCurrentPassword": "Please enter your current password",
+  "@pleaseEnterCurrentPassword": { "description": "Validation error: empty current password" },
+
+  "pleaseEnterNewPassword": "Please enter a new password",
+  "@pleaseEnterNewPassword": { "description": "Validation error: empty new password" },
+
+  "passwordAtLeast8Characters": "Password must be at least 8 characters",
+  "@passwordAtLeast8Characters": { "description": "Validation error: password too short" },
+
+  "pleaseConfirmNewPassword": "Please confirm your new password",
+  "@pleaseConfirmNewPassword": { "description": "Validation error: empty confirm password" },
+
+  "passwordsDoNotMatch": "Passwords do not match",
+  "@passwordsDoNotMatch": { "description": "Validation error: passwords mismatch" },
+
+  "enterDisplayName": "Enter your display name",
+  "@enterDisplayName": { "description": "Display name field hint text" },
+
+  "pleaseEnterDisplayName": "Please enter a display name",
+  "@pleaseEnterDisplayName": { "description": "Validation error: empty display name" },
+
+  "avatarUploadComingSoon": "Avatar upload coming soon",
+  "@avatarUploadComingSoon": { "description": "Avatar upload placeholder message" },
+
+  "yearlyPerformance": "Yearly Performance",
+  "@yearlyPerformance": { "description": "Yearly performance bar chart title" },
+
+  "netGainsLossesPerYear": "Net gains/losses per year",
+  "@netGainsLossesPerYear": { "description": "Tooltip for yearly performance chart info icon" },
+
+  "yearPerformanceTitle": "Year {year} Performance",
+  "@yearPerformanceTitle": {
+    "description": "Year detail page title",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  }
 }

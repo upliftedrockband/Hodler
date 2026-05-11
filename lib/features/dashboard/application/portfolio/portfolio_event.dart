@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../domain/portfolio/portfolio_summary_dto.dart';
+
 abstract class PortfolioEvent extends Equatable {
   const PortfolioEvent();
   @override
@@ -42,4 +44,18 @@ class DisconnectWallet extends PortfolioEvent {
   const DisconnectWallet(this.walletId);
   @override
   List<Object?> get props => [walletId];
+}
+
+class ConnectToPortfolioSummaryHub extends PortfolioEvent {
+  final String portfolioId;
+  const ConnectToPortfolioSummaryHub({required this.portfolioId});
+  @override
+  List<Object?> get props => [portfolioId];
+}
+
+class PortfolioSummaryUpdatedFromHub extends PortfolioEvent {
+  final PortfolioSummaryDto portfolioSummary;
+  const PortfolioSummaryUpdatedFromHub({required this.portfolioSummary});
+  @override
+  List<Object?> get props => [portfolioSummary];
 }

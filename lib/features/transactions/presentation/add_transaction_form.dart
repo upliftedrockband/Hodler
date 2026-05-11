@@ -7,7 +7,7 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/widgets/field_label.dart';
-import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
@@ -22,9 +22,16 @@ import 'money_input_field.dart';
 
 class AddTransactionForm extends StatefulWidget {
   final TransactionInfoDto? transaction;
+  final CryptoExchangeId? initialExchangeId;
+  final TransactionSourceType? initialSourceType;
   List<dynamic> connectedWallets = [];
 
-  AddTransactionForm({super.key, this.transaction});
+  AddTransactionForm({
+    super.key,
+    this.transaction,
+    this.initialExchangeId,
+    this.initialSourceType,
+  });
 
   @override
   State<AddTransactionForm> createState() => _AddTransactionFormState();
@@ -82,6 +89,12 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               : TransactionSourceType.cryptoExchange;
       _walletNameController.text = widget.transaction!.source?.name ?? '';
       _walletIdController.text = widget.transaction!.source?.identifier ?? '';
+    } else if (widget.initialSourceType != null) {
+      _selectedSourceType = widget.initialSourceType;
+      if (widget.initialExchangeId != null) {
+        _cryptoExchangeField.selectedCryptoExchange = widget.initialExchangeId;
+      }
+      _dirtyFields['sourceType'] = true;
     }
     _updateDateTimeController();
     _validateForm();

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:hodler/features/dashboard/application/exchange/exchange_bloc.dart';
+import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_event.dart';
 import 'package:hodler/features/settings/application/settings_bloc.dart';
+import 'package:hodler/features/settings/application/settings_event.dart';
+import 'package:hodler/features/settings/application/settings_state.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -32,48 +34,41 @@ class HodlerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (context) => getIt<LocaleBloc>()..add(const LoadLocale()),
-        ),
-        BlocProvider(
-          create: (context) => getIt<ServerBloc>()..add(const LoadServerUri()),
-        ),
-        BlocProvider(
-          create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent()),
-        ),
-        BlocProvider(
-          create: (context) => getIt<PortfolioBloc>(),
-        ),
-        BlocProvider(
-          create: (context) => getIt<ExchangeBloc>(),
-        ),
-        BlocProvider(
-          create: (context) => getIt<TransactionBloc>(),
-        ),
-        BlocProvider(
-          create: (context) => getIt<SettingsBloc>(),
-        ),
+        BlocProvider(create: (context) => getIt<LocaleBloc>()..add(const LoadLocale())),
+        BlocProvider(create: (context) => getIt<ServerBloc>()..add(const LoadServerUri())),
+        BlocProvider(create: (context) => getIt<AuthBloc>()..add(const CheckAuthEvent())),
+        BlocProvider(create: (context) => getIt<PortfolioBloc>()),
+        BlocProvider(create: (context) => getIt<ExchangeBloc>()),
+        BlocProvider(create: (context) => getIt<TransactionBloc>()),
+        BlocProvider(create: (context) => getIt<SettingsBloc>()..add(const LoadSettings())),
       ],
       child: BlocBuilder<LocaleBloc, LocaleState>(
         builder: (context, localeState) {
           final currentLocale = localeState is LocaleLoaded
               ? localeState.locale
               : SupportedLocale.defaultLocale.locale;
-          return MaterialApp(
-            home: AppWrapper(),
-            debugShowCheckedModeBanner: false,
-            title: 'Hodler',
-            theme: AppThemes.lightTheme,
-            darkTheme: AppThemes.darkTheme,
-            themeMode: ThemeMode.dark,
-            locale: currentLocale,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: SupportedLocale.supportedLocales,
+          return BlocBuilder<SettingsBloc, SettingsState>(
+            builder: (context, settingsState) {
+              final themeMode = settingsState is SettingsLoaded
+                  ? settingsState.themeMode
+                  : ThemeMode.dark;
+              return MaterialApp(
+                home: const AppWrapper(),
+                debugShowCheckedModeBanner: false,
+                title: 'Hodler',
+                theme: AppThemes.lightTheme,
+                darkTheme: AppThemes.darkTheme,
+                themeMode: themeMode,
+                locale: currentLocale,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                supportedLocales: SupportedLocale.supportedLocales,
+              );
+            },
           );
         },
       ),

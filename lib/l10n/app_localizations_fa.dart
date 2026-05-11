@@ -692,80 +692,232 @@ class AppLocalizationsFa extends AppLocalizations {
       'یک URL معتبر با http:// یا https:// وارد کنید.';
 
   @override
-  String get dataManagement => 'Data Management';
+  String get dataManagement => 'مدیریت داده‌ها';
 
   @override
   String get taxExemptionPeriod => 'دوره معافیت مالیاتی';
 
   @override
-  String get backupPortfolio => 'Backup Portfolio';
+  String get backupPortfolio => 'پشتیبان‌گیری از پرتفوی';
 
   @override
   String get backupPortfolioInfo =>
-      'Save a copy of your portfolio data as a JSON file';
+      'یک نسخه از داده‌های پرتفوی خود را به صورت فایل JSON ذخیره کنید';
 
   @override
-  String get restorePortfolio => 'Restore Portfolio';
+  String get restorePortfolio => 'بازیابی پرتفوی';
 
   @override
   String get restorePortfolioInfo =>
-      'Restore your portfolio from a previously saved backup file';
+      'پرتفوی خود را از یک فایل پشتیبان ذخیره‌شده قبلی بازیابی کنید';
 
   @override
-  String get restoreFromBackup => 'Restore from a backup';
+  String get restoreFromBackup => 'بازیابی از پشتیبان';
 
   @override
-  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
+  String get portfolioBackupSuccess => 'پشتیبان پرتفوی با موفقیت ذخیره شد';
 
   @override
-  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
+  String get portfolioRestoreSuccess => 'پرتفوی با موفقیت بازیابی شد';
 
   @override
-  String get portfolioBackupError => 'Failed to backup portfolio';
+  String get portfolioBackupError => 'پشتیبان‌گیری از پرتفوی ناموفق بود';
 
   @override
-  String get portfolioRestoreError => 'Failed to restore portfolio';
+  String get portfolioRestoreError => 'بازیابی پرتفوی ناموفق بود';
 
   @override
-  String get encryptionKey => 'Encryption Key';
+  String get encryptionKey => 'کلید رمزنگاری';
 
   @override
-  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
+  String get encryptionKeyHint =>
+      'اختیاری - اگر پشتیبان شما رمزنگاری شده است استفاده کنید';
 
   @override
-  String get selectBackupFile => 'Select Backup File';
+  String get selectBackupFile => 'انتخاب فایل پشتیبان';
 
   @override
   String get backupFileName => 'portfolio-backup.json';
 
   @override
-  String get failedToLoadProfile => 'Failed to load profile';
+  String get failedToLoadProfile => 'بارگذاری پروفایل ناموفق بود';
 
   @override
-  String get failedToUpdateProfile => 'Failed to update profile';
+  String get failedToUpdateProfile => 'به‌روزرسانی پروفایل ناموفق بود';
 
   @override
-  String get failedToChangePassword => 'Failed to change password';
+  String get failedToChangePassword => 'تغییر رمز عبور ناموفق بود';
 
   @override
-  String get failedToUploadAvatar => 'Failed to upload avatar';
+  String get failedToUploadAvatar => 'آپلود آواتار ناموفق بود';
 
   @override
-  String get currentPassword => 'Current Password';
+  String get currentPassword => 'رمز عبور فعلی';
 
   @override
-  String get newPassword => 'New Password';
+  String get newPassword => 'رمز عبور جدید';
 
   @override
-  String get confirmNewPassword => 'Confirm New Password';
+  String get confirmNewPassword => 'تأیید رمز عبور جدید';
 
   @override
-  String get displayName => 'Display Name';
+  String get displayName => 'نام نمایشی';
 
   @override
-  String get changeAvatar => 'Change Avatar';
+  String get changeAvatar => 'تغییر آواتار';
 
   @override
   String get connectWalletOrExchange =>
-      'Connect a wallet or exchange to start tracking your portfolio';
+      'برای شروع ردیابی پرتفوی خود، یک کیف پول یا صرافی متصل کنید';
+
+  @override
+  String get helpAboutTitle => 'درباره Hodler';
+
+  @override
+  String get helpAboutBody =>
+      'Hodler یک ردیاب پرتفوی بیت‌کوین با تمرکز بر حریم خصوصی است که به شما کمک می‌کند سرمایه‌گذاری‌های خود را در کیف‌پول‌ها و صرافی‌ها پایش کنید. موجودی BTC خود را دنبال کنید، سود و زیان را محاسبه کنید و همیشه از وضعیت پرتفوی خود آگاه باشید.';
+
+  @override
+  String get helpWalletsTitle => 'اتصال کیف‌پول‌ها';
+
+  @override
+  String get helpWalletsBody =>
+      'برای اتصال یک کیف‌پول بیت‌کوین:\n1. دکمه + را در داشبورد بزنید\n2. گزینه کیف‌پول را انتخاب کنید\n3. آدرس کیف‌پول بیت‌کوین خود را وارد کنید\n4. برای کیف‌پول نام بگذارید و آواتار انتخاب کنید\nموجودی و تراکنش‌های کیف‌پول شما به‌صورت خودکار همگام‌سازی می‌شود.';
+
+  @override
+  String get helpExchangesTitle => 'اتصال صرافی‌ها';
+
+  @override
+  String get helpExchangesBody =>
+      'برای اتصال یک صرافی ارز دیجیتال:\n1. دکمه + را در داشبورد بزنید\n2. گزینه صرافی را انتخاب کنید\n3. صرافی خود را از لیست انتخاب کنید\n4. کلید API و رمز را وارد کنید\nتراکنش‌های صرافی شما به‌صورت خودکار همگام‌سازی می‌شود.';
+
+  @override
+  String get helpDashboardTitle => 'درک داشبورد';
+
+  @override
+  String get helpDashboardBody =>
+      'داشبورد یک نمای کامل از پرتفوی بیت‌کوین شما ارائه می‌دهد:\nارزش پرتفوی - ارزش کل دارایی‌های BTC شما\nسود/زیان - سود یا زیان در بازه زمانی انتخاب‌شده\nنمودار - نمایش ارزش پرتفوی در طول زمان\nمعیارها - آمار کلیدی مانند مجموع BTC، میانگین قیمت و خالص سرمایه‌گذاری\nعملکرد سالانه - نمودار سود و زیان سالانه';
+
+  @override
+  String get helpTransactionsTitle => 'تراکنش‌ها';
+
+  @override
+  String get helpTransactionsBody =>
+      'همه تراکنش‌های بیت‌کوین خود را در صفحه تراکنش‌ها ببینید. می‌توانید بر اساس نوع، بازه تاریخ، مقدار و منبع فیلتر کنید. بر اساس تاریخ یا مقدار مرتب‌سازی کنید. تراکنش دستی اضافه کنید. برای حذف یا ویرایش، بکشید.';
+
+  @override
+  String get helpPrivacyTitle => 'حریم خصوصی و امنیت';
+
+  @override
+  String get helpPrivacyBody =>
+      'Hodler حریم خصوصی شما را جدی می‌گیرد:\nکلیدهای API شما به‌صورت امن و رمزنگاری‌شده ذخیره می‌شوند\nهمه داده‌ها از طریق HTTPS منتقل می‌شوند\nما داده‌های پرتفوی شما را ردیابی یا به اشتراک نمی‌گذاریم\nکنترل کامل دارایی‌ها با شماست - Hodler فقط خواندنی است';
+
+  @override
+  String get helpSupportTitle => 'به کمک بیشتری نیاز دارید؟';
+
+  @override
+  String get helpSupportBody =>
+      'برای پشتیبانی بیشتر از طریق GitHub با ما در ارتباط باشید:\nhttps://github.com/anomalyco/Hodler.Mobile';
+
+  @override
+  String get privacyLastUpdated => 'آخرین به‌روزرسانی: ژانویه 2025';
+
+  @override
+  String get privacyIntro =>
+      'Hodler متعهد به حفاظت از حریم خصوصی شماست. این سیاست حفظ حریم خصوصی توضیح می‌دهد چگونه اطلاعات شما را جمع‌آوری، استفاده و محافظت می‌کنیم.';
+
+  @override
+  String get privacyCollectTitle => 'اطلاعاتی که جمع‌آوری می‌کنیم';
+
+  @override
+  String get privacyCollectBody =>
+      'ما فقط حداقل اطلاعات لازم را جمع‌آوری می‌کنیم:\nاطلاعات حساب: ایمیل و رمز عبور برای احراز هویت\nداده‌های پرتفوی: آدرس‌های بیت‌کوین، تاریخچه تراکنش‌ها، کلیدهای API صرافی\nترجیحات: ارز نمایش، ترجیح تم، انتخاب زبان\nما اطلاعات شناسایی شخصی، داده مکانی، شناسه دستگاه یا تحلیل استفاده جمع‌آوری نمی‌کنیم.';
+
+  @override
+  String get privacyUseTitle => 'نحوه استفاده از اطلاعات شما';
+
+  @override
+  String get privacyUseBody =>
+      'اطلاعات شما صرفاً برای ارائه ردیابی و نمایش پرتفوی، همگام‌سازی داده‌های تراکنش از صرافی‌های متصل و شخصی‌سازی تجربه شما در برنامه استفاده می‌شود. ما هرگز اطلاعات شخصی شما را به شخص ثالث نمی‌فروشیم، مبادله نمی‌کنیم یا به اشتراک نمی‌گذاریم.';
+
+  @override
+  String get privacySecurityTitle => 'ذخیره‌سازی داده و امنیت';
+
+  @override
+  String get privacySecurityBody =>
+      'ما اقدامات امنیتی استاندارد صنعت را پیاده‌سازی می‌کنیم، از جمله رمزنگاری سرتاسری برای داده‌های حساس در حال انتقال، ذخیره‌سازی رمزنگاری‌شده برای کلیدهای API و اسرار، احراز هویت امن با توکن‌های JWT و ممیزی‌های امنیتی منظم.';
+
+  @override
+  String get privacyThirdPartyTitle => 'خدمات شخص ثالث';
+
+  @override
+  String get privacyThirdPartyBody =>
+      'Hodler فقط به درخواست شما با صرافی‌های رمزارزی شخص ثالث یکپارچه می‌شود. هر یکپارچه‌سازی نیازمند مجوز صریح از طریق کلید API است. ما فقط دسترسی خواندنی به داده‌های تراکنش شما داریم.';
+
+  @override
+  String get privacyRightsTitle => 'حقوق شما';
+
+  @override
+  String get privacyRightsBody =>
+      'بر اساس GDPR و قوانین حریم خصوصی قابل اجرا، شما حق دسترسی، اصلاح یا حذف داده‌های شخصی، خروجی گرفتن از داده‌ها و اعتراض به پردازش داده‌ها را دارید. برای استفاده از این حقوق، از طریق مخزن GitHub ما با ما تماس بگیرید.';
+
+  @override
+  String get privacyChangesTitle => 'تغییرات این سیاست';
+
+  @override
+  String get privacyChangesBody =>
+      'ممکن است این سیاست حفظ حریم خصوصی را هر از گاهی به‌روزرسانی کنیم. هرگونه تغییر را با انتشار سیاست جدید در برنامه به شما اطلاع می‌دهیم. ادامه استفاده از Hodler پس از تغییرات به منزله پذیرش آن است.';
+
+  @override
+  String get privacyContactTitle => 'تماس';
+
+  @override
+  String get privacyContactBody =>
+      'برای پرسش درباره این سیاست حفظ حریم خصوصی، لطفاً یک issue باز کنید:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
+
+  @override
+  String get currentPasswordHint => 'رمز عبور فعلی را وارد کنید';
+
+  @override
+  String get newPasswordHint => 'رمز عبور جدید را وارد کنید';
+
+  @override
+  String get confirmNewPasswordHint => 'رمز عبور جدید را تأیید کنید';
+
+  @override
+  String get pleaseEnterCurrentPassword =>
+      'لطفاً رمز عبور فعلی خود را وارد کنید';
+
+  @override
+  String get pleaseEnterNewPassword => 'لطفاً یک رمز عبور جدید وارد کنید';
+
+  @override
+  String get passwordAtLeast8Characters => 'رمز عبور باید حداقل ۸ کاراکتر باشد';
+
+  @override
+  String get pleaseConfirmNewPassword =>
+      'لطفاً رمز عبور جدید خود را تأیید کنید';
+
+  @override
+  String get passwordsDoNotMatch => 'رمزهای عبور مطابقت ندارند';
+
+  @override
+  String get enterDisplayName => 'نام نمایشی خود را وارد کنید';
+
+  @override
+  String get pleaseEnterDisplayName => 'لطفاً یک نام نمایشی وارد کنید';
+
+  @override
+  String get avatarUploadComingSoon => 'آپلود آواتار به‌زودی اضافه می‌شود';
+
+  @override
+  String get yearlyPerformance => 'عملکرد سالانه';
+
+  @override
+  String get netGainsLossesPerYear => 'خالص سود/زیان در هر سال';
+
+  @override
+  String yearPerformanceTitle(int year) {
+    return 'عملکرد سال $year';
+  }
 }

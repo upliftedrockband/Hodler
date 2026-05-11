@@ -10,8 +10,8 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/core/widgets/section_header.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_dto.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
+import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/data/transaction_service.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
@@ -692,7 +692,12 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
   void _onAddTransaction(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => AddTransactionForm()),
+      MaterialPageRoute(
+        builder: (context) => AddTransactionForm(
+          initialExchangeId: widget.exchange.cryptoExchangeId,
+          initialSourceType: TransactionSourceType.cryptoExchange,
+        ),
+      ),
     );
   }
 

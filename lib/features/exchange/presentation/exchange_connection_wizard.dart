@@ -1,9 +1,11 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/features/dashboard/domain/exchange/exchange_data.dart';
+import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../domain/exchange/crypto_exchange_names.dart';
+import '../domain/crypto_exchange_names.dart';
 
 class ExchangeConnectionWizard extends StatefulWidget {
   final Function(CryptoExchangeId exchangeType, String apiKey, String? secret)
@@ -36,62 +38,67 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 16,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[400],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            Gaps.gap16,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _currentStep == 0 ? l10n.chooseExchange : l10n.enterApiKeys,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: Container(
+        decoration: context.glassBottomSheet,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 16,
+            right: 16,
+            top: 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            Gaps.gap8,
-            Row(
-              children: [
-                _buildStepIndicator(0, l10n.choose),
-                Expanded(child: _buildStepLine(0)),
-                _buildStepIndicator(1, l10n.configure),
-              ],
-            ),
-            Gaps.gap24,
-            Flexible(
-              child: SingleChildScrollView(
-                child: _currentStep == 0
-                    ? _buildExchangeSelection()
-                    : _buildApiKeyForm(),
               ),
-            ),
-          ],
+              Gaps.gap16,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _currentStep == 0 ? l10n.chooseExchange : l10n.enterApiKeys,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              Gaps.gap8,
+              Row(
+                children: [
+                  _buildStepIndicator(0, l10n.choose),
+                  Expanded(child: _buildStepLine(0)),
+                  _buildStepIndicator(1, l10n.configure),
+                ],
+              ),
+              Gaps.gap24,
+              Flexible(
+                child: SingleChildScrollView(
+                  child: _currentStep == 0
+                      ? _buildExchangeSelection()
+                      : _buildApiKeyForm(),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -99,6 +106,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
 
   Widget _buildStepIndicator(int step, String label) {
     final isActive = _currentStep >= step;
+    final theme = Theme.of(context);
     return Column(
       children: [
         Container(
@@ -106,15 +114,17 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           height: 32,
           decoration: BoxDecoration(
             color: isActive
-                ? Theme.of(context).colorScheme.primary
-                : Colors.grey[300],
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurface.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Center(
             child: Text(
               '${step + 1}',
               style: TextStyle(
-                color: isActive ? Colors.white : Colors.grey[600],
+                color: isActive
+                    ? Colors.white
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.5),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -125,8 +135,9 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           label,
           style: TextStyle(
             fontSize: 12,
-            color:
-                isActive ? Theme.of(context).colorScheme.primary : Colors.grey,
+            color: isActive
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -138,19 +149,22 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
     return Container(
       height: 2,
       margin: const EdgeInsets.symmetric(horizontal: 8),
-      color:
-          isActive ? Theme.of(context).colorScheme.primary : Colors.grey[300],
+      color: isActive
+          ? Theme.of(context).colorScheme.primary
+          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
     );
   }
 
   Widget _buildExchangeSelection() {
     var l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final exchanges = ExchangeData.getAllExchanges();
     return Column(
       children: [
         Text(
           l10n.selectExchangeHint,
-          style: TextStyle(color: Colors.grey, fontSize: 14),
+          style: theme.textTheme.bodyMedium,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
@@ -176,13 +190,19 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
               child: Container(
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
-                      : Theme.of(context).colorScheme.surface,
+                      ? (isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : Colors.black.withValues(alpha: 0.06))
+                      : (isDark
+                          ? Colors.white.withValues(alpha: 0.04)
+                          : Colors.black.withValues(alpha: 0.03)),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.tertiary,
+                        ? theme.colorScheme.primary
+                        : (isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.08)),
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -248,7 +268,11 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
 
   Widget _buildApiKeyForm() {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final exchangeInfo = ExchangeData.getExchangeById(_selectedExchangeId!);
+    final hintBoxColor = theme.colorScheme.onSurface.withValues(alpha: 0.06);
+    final hintBorderColor = theme.colorScheme.onSurface.withValues(alpha: 0.1);
+    final hintTextColor = theme.colorScheme.onSurface.withValues(alpha: 0.7);
     return Form(
       key: _formKey,
       child: Column(
@@ -269,8 +293,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 const SizedBox(height: 8),
                 Text(
                   exchangeInfo?.name ?? l10n.exchange,
-                  style: const TextStyle(
-                    fontSize: 18,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -281,20 +304,21 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.blue[50],
+              color: hintBoxColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.blue[200]!),
+              border: Border.all(color: hintBorderColor),
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.blue[700], size: 20),
+                Icon(Icons.info_outline,
+                    color: hintTextColor, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l10n.enterApiKeyHint,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.blue[900],
+                      color: hintTextColor,
                     ),
                   ),
                 ),
@@ -304,7 +328,9 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           const SizedBox(height: 16),
           Text(
             l10n.apiKey,
-            style: TextStyle(fontWeight: FontWeight.w500),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 8),
           TextFormField(
@@ -315,7 +341,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                 borderRadius: BorderRadius.circular(12),
               ),
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceTint,
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
@@ -328,7 +353,9 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           if (exchangeInfo?.requiresSecret ?? false) ...[
             Text(
               l10n.apiSecret,
-              style: TextStyle(fontWeight: FontWeight.w500),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -339,7 +366,6 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceTint,
               ),
               obscureText: true,
               validator: (value) {

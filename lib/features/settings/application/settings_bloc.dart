@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/fiat_currency.dart';
@@ -5,7 +6,6 @@ import '../../auth/domain/user.dart';
 import '../data/settings_service.dart';
 import '../domain/change_display_currency_request.dart';
 import '../domain/change_password_request.dart';
-import '../domain/profile_response.dart';
 import '../domain/update_profile_request.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
@@ -38,22 +38,15 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<ChangePassword>(_onChangePassword);
     on<BackupPortfolio>(_onBackupPortfolio);
     on<RestorePortfolio>(_onRestorePortfolio);
-  }
-
-  void _restoreLoaded(Emitter<SettingsState> emit) {
-    if (_lastLoadedState != null) {
-      emit(_lastLoadedState!);
-    }
+    on<UploadAvatar>(_onUploadAvatar);
   }
 
   Future<void> _onLoadSettings(
       LoadSettings event, Emitter<SettingsState> emit) async {
     emit(SettingsLoading());
 
-    UserModel user = const UserModel(
-      email: 'user@example.com',
-      isAuthenticated: true,
-    );
+    UserModel? user;
+
     FiatCurrency displayCurrency = FiatCurrency.usDollar;
     int taxExemptionHoldingPeriod = 1;
 
@@ -65,7 +58,9 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         },
         (_) {},
       );
-    } catch (_) {}
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
 
     try {
       final settingsResult = await _settingsService.getAccountSettings();
@@ -79,10 +74,18 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
         },
         (_) {},
       );
-    } catch (_) {}
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+
+    if (user == null) {
+      emit(SettingsError(message: SettingsErrorKeys.failedToLoadProfile));
+      return;
+    }
 
     _lastLoadedState = SettingsLoaded(
-      user: user,
+      user: user!,
+      themeMode: _lastLoadedState?.themeMode ?? ThemeMode.dark,
       displayCurrency: displayCurrency,
       taxExemptionHoldingPeriod: taxExemptionHoldingPeriod,
     );
@@ -95,7 +98,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await Future.delayed(const Duration(seconds: 2));
       emit(ApiKeyAdded());
-      _restoreLoaded(emit);
+      add(const LoadSettings());
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -105,8 +108,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       ChangeThemeMode event, Emitter<SettingsState> emit) async {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
+      if (_lastLoadedState != null) {
+        _lastLoadedState =
+            _lastLoadedState!.copyWith(themeMode: event.themeMode);
+      }
       emit(ThemeModeChanged(themeMode: event.themeMode));
-      _restoreLoaded(emit);
+      add(const LoadSettings());
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -117,7 +124,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       await Future.delayed(const Duration(milliseconds: 300));
       emit(LanguageChanged(languageCode: event.languageCode));
-      _restoreLoaded(emit);
+      add(const LoadSettings());
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -137,7 +144,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             currency: event.currency,
             wasChanged: wasChanged,
           ));
-          _restoreLoaded(emit);
+          add(const LoadSettings());
         },
         (errorMessage) {
           emit(SettingsError(message: errorMessage));
@@ -164,12 +171,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
               email: _lastLoadedState!.user.email,
               isAuthenticated: true,
               displayName: event.displayName,
-              avatarUrl: _lastLoadedState!.user.avatarUrl,
+              avatarBase64: _lastLoadedState!.user.avatarBase64,
+              avatarContentType: _lastLoadedState!.user.avatarContentType,
             );
             _lastLoadedState = _lastLoadedState!.copyWith(user: updatedUser);
           }
           emit(ProfileUpdated());
-          _restoreLoaded(emit);
+          add(const LoadSettings());
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );
@@ -190,7 +198,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (_) {
           emit(PasswordChanged());
-          _restoreLoaded(emit);
+          add(const LoadSettings());
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );
@@ -211,7 +219,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (bytes) {
           emit(PortfolioBackupCompleted(bytes: bytes));
-          _restoreLoaded(emit);
+          add(const LoadSettings());
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );
@@ -233,7 +241,29 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (_) {
           emit(const PortfolioRestoreCompleted());
-          _restoreLoaded(emit);
+          add(const LoadSettings());
+        },
+        (errorMessage) => emit(SettingsError(message: errorMessage)),
+      );
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onUploadAvatar(
+      UploadAvatar event, Emitter<SettingsState> emit) async {
+    emit(SettingsLoading());
+    try {
+      final result =
+          await _settingsService.uploadAvatar(event.imageBytes, event.fileName);
+      result.fold(
+        (profile) {
+          if (_lastLoadedState != null) {
+            _lastLoadedState =
+                _lastLoadedState!.copyWith(user: profile.toUserModel());
+          }
+          emit(ProfileUpdated());
+          add(const LoadSettings());
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );

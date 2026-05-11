@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hodler/features/dashboard/domain/exchange/crypto_exchange_names.dart';
+import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 class CryptoExchangeAutocompleteField extends StatefulWidget {
@@ -47,15 +47,21 @@ class _CryptoExchangeAutocompleteFieldState
       onSelected: _onCurrencySelected,
       displayStringForOption: (CryptoExchangeId option) => option.value,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+        if (widget.selectedCryptoExchange != null && controller.text.isEmpty) {
+          controller.text = widget.selectedCryptoExchange!.value;
+        }
         return Padding(
           padding: const EdgeInsets.all(10.0),
           child: TextFormField(
             controller: controller,
             focusNode: focusNode,
+            readOnly: widget.selectedCryptoExchange != null,
             decoration: InputDecoration(
               border: const OutlineInputBorder(),
               labelText: l10n.exchange,
-              suffixIcon: const Icon(Icons.search),
+              suffixIcon: widget.selectedCryptoExchange != null
+                  ? const Icon(Icons.lock)
+                  : const Icon(Icons.search),
               hintText: l10n.optional,
             ),
           ),

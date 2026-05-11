@@ -14,12 +14,7 @@ abstract class SettingsEvent extends Equatable {
 }
 
 class LoadSettings extends SettingsEvent {
-  final String userId;
-
-  const LoadSettings({required this.userId});
-
-  @override
-  List<Object?> get props => [userId];
+  const LoadSettings();
 }
 
 class AddApiKey extends SettingsEvent {
@@ -101,4 +96,17 @@ class RestorePortfolio extends SettingsEvent {
 
   @override
   List<Object?> get props => [fileBytes, encryptionKey];
+}
+
+class UploadAvatar extends SettingsEvent {
+  final Uint8List imageBytes;
+  final String fileName;
+
+  const UploadAvatar({
+    required this.imageBytes,
+    required this.fileName,
+  });
+
+  @override
+  List<Object?> get props => [imageBytes, fileName];
 }

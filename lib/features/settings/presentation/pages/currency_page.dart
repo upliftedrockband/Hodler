@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -184,16 +185,26 @@ class _CurrencyPageState extends State<CurrencyPage> {
                                         color: isSelected
                                             ? colorScheme.primary
                                             : colorScheme.tertiary,
-                                        width: isSelected ? 2 : 1,
+                                        width: isSelected ? 2 : 0,
                                       ),
                                       borderRadius: BorderRadius.circular(
                                           context.radii.md),
                                     ),
                                     child: Row(
                                       children: [
-                                        Text(
-                                          currency.flag,
-                                          style: const TextStyle(fontSize: 32),
+                                        Container(
+                                          width: 44,
+                                          height: 44,
+                                          decoration: BoxDecoration(
+                                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              currency.flag,
+                                              style: const TextStyle(fontSize: 22),
+                                            ),
+                                          ),
                                         ),
                                         Gaps.gapW16,
                                         Expanded(
