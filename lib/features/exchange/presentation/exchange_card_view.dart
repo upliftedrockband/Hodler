@@ -81,8 +81,8 @@ class ExchangeCardView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(exchange.name,
-                          style: context.theme.textTheme.titleSmall
-                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
+                           style: context.theme.textTheme.titleSmall
+                               ?.copyWith(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 2),
                       Text(connectedSince, style: context.theme.textTheme.bodySmall),
                       const SizedBox(height: 2),

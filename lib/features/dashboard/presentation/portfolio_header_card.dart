@@ -34,7 +34,6 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   Duration selectedTimeInterval = _timeIntervals['1W']!;
 
   static const Map<String, Duration> _timeIntervals = {
-    '1D': Duration(days: 1),
     '1W': Duration(days: 7),
     '1M': Duration(days: 30),
     '6M': Duration(days: 180),
@@ -90,32 +89,16 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   void _recalculateSpots() {
     final now = DateTime.now();
     final data = widget.data;
-    if (selectedTimeInterval == _timeIntervals['1D']) {
-      final todayMidnight = DateTime(now.year, now.month, now.day);
-      final yesterdaySpots =
-          data.spots.where((x) => x.date.isBefore(todayMidnight)).toList();
-      yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
-      if (yesterdaySpots.isNotEmpty) {
-        _spotsData = [yesterdaySpots.last];
-      } else {
-        _spotsData = [];
-      }
+    final start = selectedTimeInterval == _timeIntervals['Max']
+        ? GlobalConstants.bitcoinWhitePaperPublicationDate
+        : now.subtract(selectedTimeInterval);
+    _spotsData = data.spots.where((x) => x.date.isAfter(start)).toList();
+    _spotsData.sort((a, b) => a.date.compareTo(b.date));
+    if (_spotsData.isNotEmpty) {
       _spotsData.add(ChartSpotDto(
-        date: now,
-        portfolioValue: data.portfolioValueInFiat,
-      ));
-    } else {
-      final start = selectedTimeInterval == _timeIntervals['Max']
-          ? GlobalConstants.bitcoinWhitePaperPublicationDate
-          : now.subtract(selectedTimeInterval);
-      _spotsData = data.spots.where((x) => x.date.isAfter(start)).toList();
-      _spotsData.sort((a, b) => a.date.compareTo(b.date));
-      if (_spotsData.isNotEmpty) {
-        _spotsData.add(ChartSpotDto(
           date: now,
           portfolioValue: data.portfolioValueInFiat,
         ));
-      }
     }
   }
 

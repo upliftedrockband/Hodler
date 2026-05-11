@@ -16,11 +16,11 @@ class PrivacyPolicyPage extends StatelessWidget {
         children: [
           Container(
             margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             decoration: context.glassCard,
             child: Text(
               '${l10n.privacyLastUpdated}\n\n${l10n.privacyIntro}',
-              style: context.theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+              style: context.theme.textTheme.bodyLarge?.copyWith(height: 1.7, fontSize: 14),
             ),
           ),
           _expandable(context, l10n.privacyCollectTitle, l10n.privacyCollectBody),
@@ -47,13 +47,13 @@ class PrivacyPolicyPage extends StatelessWidget {
           highlightColor: Colors.transparent,
         ),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           title: Text(title,
               style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
           children: [
             Text(body,
-                style: context.theme.textTheme.bodyMedium?.copyWith(height: 1.5)),
+                style: context.theme.textTheme.bodyLarge?.copyWith(height: 1.7, fontSize: 14)),
           ],
         ),
       ),
