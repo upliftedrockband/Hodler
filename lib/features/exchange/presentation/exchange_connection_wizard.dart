@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -42,19 +43,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
       child: Container(
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.04),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(
-            top: BorderSide(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.black.withValues(alpha: 0.08),
-            ),
-          ),
-        ),
+        decoration: context.glassBottomSheet,
         child: Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,

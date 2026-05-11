@@ -243,11 +243,8 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   void _showYearDetail(int year) {
-    final filter = TransactionFilter(
-      startDate: DateTime(year, 1, 1),
-      endDate: DateTime(year, 12, 31, 23, 59, 59),
-    );
-    context.read<TransactionBloc>().add(FilterTransactions(filter));
+    // Ensure transactions are loaded before filtering
+    context.read<TransactionBloc>().add(LoadTransactions());
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -257,7 +254,8 @@ class _DashboardPageState extends State<DashboardPage>
         ),
       ),
     ).then((_) {
-      context.read<TransactionBloc>().add(FilterTransactions(TransactionFilter.empty));
+      // Reset to unfiltered view
+      context.read<TransactionBloc>().add(LoadTransactions());
     });
   }
 

@@ -707,230 +707,236 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ingresa una URL válida que comience con http:// o https://.';
 
   @override
-  String get dataManagement => 'Data Management';
+  String get dataManagement => 'Gestión de datos';
 
   @override
   String get taxExemptionPeriod => 'Período de exención fiscal';
 
   @override
-  String get backupPortfolio => 'Backup Portfolio';
+  String get backupPortfolio => 'Respaldar portafolio';
 
   @override
   String get backupPortfolioInfo =>
-      'Save a copy of your portfolio data as a JSON file';
+      'Guarda una copia de los datos de tu portafolio como archivo JSON';
 
   @override
-  String get restorePortfolio => 'Restore Portfolio';
+  String get restorePortfolio => 'Restaurar portafolio';
 
   @override
   String get restorePortfolioInfo =>
-      'Restore your portfolio from a previously saved backup file';
+      'Restaura tu portafolio desde un archivo de respaldo guardado previamente';
 
   @override
-  String get restoreFromBackup => 'Restore from a backup';
+  String get restoreFromBackup => 'Restaurar desde un respaldo';
 
   @override
-  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
+  String get portfolioBackupSuccess =>
+      'Respaldo del portafolio guardado correctamente';
 
   @override
-  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
+  String get portfolioRestoreSuccess => 'Portafolio restaurado correctamente';
 
   @override
-  String get portfolioBackupError => 'Failed to backup portfolio';
+  String get portfolioBackupError => 'Error al respaldar el portafolio';
 
   @override
-  String get portfolioRestoreError => 'Failed to restore portfolio';
+  String get portfolioRestoreError => 'Error al restaurar el portafolio';
 
   @override
-  String get encryptionKey => 'Encryption Key';
+  String get encryptionKey => 'Clave de cifrado';
 
   @override
-  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
+  String get encryptionKeyHint => 'Opcional: úsala si tu respaldo está cifrado';
 
   @override
-  String get selectBackupFile => 'Select Backup File';
+  String get selectBackupFile => 'Seleccionar archivo de respaldo';
 
   @override
   String get backupFileName => 'portfolio-backup.json';
 
   @override
-  String get failedToLoadProfile => 'Failed to load profile';
+  String get failedToLoadProfile => 'No se pudo cargar el perfil';
 
   @override
-  String get failedToUpdateProfile => 'Failed to update profile';
+  String get failedToUpdateProfile => 'No se pudo actualizar el perfil';
 
   @override
-  String get failedToChangePassword => 'Failed to change password';
+  String get failedToChangePassword => 'No se pudo cambiar la contraseña';
 
   @override
-  String get failedToUploadAvatar => 'Failed to upload avatar';
+  String get failedToUploadAvatar => 'No se pudo subir el avatar';
 
   @override
-  String get currentPassword => 'Current Password';
+  String get currentPassword => 'Contraseña actual';
 
   @override
-  String get newPassword => 'New Password';
+  String get newPassword => 'Nueva contraseña';
 
   @override
-  String get confirmNewPassword => 'Confirm New Password';
+  String get confirmNewPassword => 'Confirmar nueva contraseña';
 
   @override
-  String get displayName => 'Display Name';
+  String get displayName => 'Nombre para mostrar';
 
   @override
-  String get changeAvatar => 'Change Avatar';
+  String get changeAvatar => 'Cambiar avatar';
 
   @override
   String get connectWalletOrExchange =>
-      'Connect a wallet or exchange to start tracking your portfolio';
+      'Conecta una billetera o un exchange para comenzar a seguir tu portafolio';
 
   @override
-  String get helpAboutTitle => 'About Hodler';
+  String get helpAboutTitle => 'Acerca de Hodler';
 
   @override
   String get helpAboutBody =>
-      'Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.';
+      'Hodler es un rastreador de portafolio de Bitcoin centrado en la privacidad que te ayuda a monitorear tus inversiones entre billeteras y exchanges. Sigue tus BTC, calcula ganancias y pérdidas, y mantén el control de tu portafolio.';
 
   @override
-  String get helpWalletsTitle => 'Connecting Wallets';
+  String get helpWalletsTitle => 'Conectar billeteras';
 
   @override
   String get helpWalletsBody =>
-      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
+      'Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Ingresa la dirección de tu billetera Bitcoin\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.';
 
   @override
-  String get helpExchangesTitle => 'Connecting Exchanges';
+  String get helpExchangesTitle => 'Conectar exchanges';
 
   @override
   String get helpExchangesBody =>
-      'To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.';
+      'Para conectar un exchange de criptomonedas:\n1. Toca el botón + en el panel\n2. Selecciona Exchange\n3. Elige tu exchange de la lista\n4. Ingresa tu clave API y secreto\nTus transacciones del exchange se sincronizarán automáticamente.';
 
   @override
-  String get helpDashboardTitle => 'Understanding the Dashboard';
+  String get helpDashboardTitle => 'Entender el panel';
 
   @override
   String get helpDashboardBody =>
-      'The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart';
+      'El panel te da una vista completa de tu portafolio de Bitcoin:\nValor del portafolio: valor total de tus BTC\nP/L: ganancia o pérdida en el período seleccionado\nGráfico: visualiza el valor del portafolio en el tiempo\nMétricas: estadísticas clave como BTC total, precio promedio y monto neto invertido\nRendimiento anual: gráfico de ganancias y pérdidas por año';
 
   @override
-  String get helpTransactionsTitle => 'Transactions';
+  String get helpTransactionsTitle => 'Transacciones';
 
   @override
   String get helpTransactionsBody =>
-      'View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.';
+      'Consulta todas tus transacciones de Bitcoin en la página de Transacciones. Puedes filtrar por tipo, rango de fechas, monto y fuente. Ordena por fecha o monto. Agrega transacciones manuales. Desliza para eliminar o editar.';
 
   @override
-  String get helpPrivacyTitle => 'Privacy & Security';
+  String get helpPrivacyTitle => 'Privacidad y seguridad';
 
   @override
   String get helpPrivacyBody =>
-      'Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only';
+      'Hodler se toma tu privacidad en serio:\nTus claves API se almacenan de forma segura y cifrada\nTodos los datos se transmiten por HTTPS\nNo rastreamos ni compartimos los datos de tu portafolio\nMantienes control total de tus fondos: Hodler es de solo lectura';
 
   @override
-  String get helpSupportTitle => 'Need More Help?';
+  String get helpSupportTitle => '¿Necesitas más ayuda?';
 
   @override
   String get helpSupportBody =>
-      'For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile';
+      'Para soporte adicional, contáctanos en GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile';
 
   @override
-  String get privacyLastUpdated => 'Last updated: January 2025';
+  String get privacyLastUpdated => 'Última actualización: enero de 2025';
 
   @override
   String get privacyIntro =>
-      'Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.';
+      'Hodler está comprometido con la protección de tu privacidad. Esta Política de privacidad explica cómo recopilamos, usamos y protegemos tu información.';
 
   @override
-  String get privacyCollectTitle => 'Information We Collect';
+  String get privacyCollectTitle => 'Información que recopilamos';
 
   @override
   String get privacyCollectBody =>
-      'We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.';
+      'Recopilamos solo la información mínima necesaria:\nInformación de cuenta: correo y contraseña para autenticación\nDatos del portafolio: direcciones de Bitcoin, historial de transacciones y claves API de exchanges\nPreferencias: moneda de visualización, tema y selección de idioma\nNO recopilamos información de identificación personal, ubicación, identificadores del dispositivo ni analíticas de uso.';
 
   @override
-  String get privacyUseTitle => 'How We Use Your Information';
+  String get privacyUseTitle => 'Cómo usamos tu información';
 
   @override
   String get privacyUseBody =>
-      'Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.';
+      'Tu información se usa únicamente para proporcionar seguimiento y visualización del portafolio, sincronizar datos de transacciones de exchanges conectados y personalizar tu experiencia en la app. Nunca vendemos, comercializamos ni compartimos tu información personal con terceros.';
 
   @override
-  String get privacySecurityTitle => 'Data Storage & Security';
+  String get privacySecurityTitle => 'Almacenamiento y seguridad de datos';
 
   @override
   String get privacySecurityBody =>
-      'We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.';
+      'Implementamos medidas de seguridad estándar de la industria, incluyendo cifrado de extremo a extremo para datos sensibles en tránsito, almacenamiento cifrado para claves API y secretos, autenticación segura con tokens JWT y auditorías de seguridad periódicas.';
 
   @override
-  String get privacyThirdPartyTitle => 'Third-Party Services';
+  String get privacyThirdPartyTitle => 'Servicios de terceros';
 
   @override
   String get privacyThirdPartyBody =>
-      'Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.';
+      'Hodler se integra con exchanges de criptomonedas de terceros solo cuando tú lo solicitas. Cada integración requiere autorización explícita mediante claves API. Solo tenemos acceso de solo lectura a tus datos de transacciones.';
 
   @override
-  String get privacyRightsTitle => 'Your Rights';
+  String get privacyRightsTitle => 'Tus derechos';
 
   @override
   String get privacyRightsBody =>
-      'Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.';
+      'Bajo el RGPD y leyes de privacidad aplicables, tienes derecho a acceder, corregir o eliminar tus datos personales, exportar tus datos y oponerte al procesamiento de datos. Para ejercer estos derechos, contáctanos a través de nuestro repositorio de GitHub.';
 
   @override
-  String get privacyChangesTitle => 'Changes to This Policy';
+  String get privacyChangesTitle => 'Cambios en esta política';
 
   @override
   String get privacyChangesBody =>
-      'We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.';
+      'Podemos actualizar esta Política de privacidad ocasionalmente. Te notificaremos cualquier cambio publicando la nueva política en la app. El uso continuado de Hodler después de los cambios constituye tu aceptación.';
 
   @override
-  String get privacyContactTitle => 'Contact';
+  String get privacyContactTitle => 'Contacto';
 
   @override
   String get privacyContactBody =>
-      'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
+      'Para preguntas sobre esta Política de privacidad, abre un issue en:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
 
   @override
-  String get currentPasswordHint => 'Enter current password';
+  String get currentPasswordHint => 'Ingresa la contraseña actual';
 
   @override
-  String get newPasswordHint => 'Enter new password';
+  String get newPasswordHint => 'Ingresa la nueva contraseña';
 
   @override
-  String get confirmNewPasswordHint => 'Confirm new password';
+  String get confirmNewPasswordHint => 'Confirma la nueva contraseña';
 
   @override
-  String get pleaseEnterCurrentPassword => 'Please enter your current password';
+  String get pleaseEnterCurrentPassword =>
+      'Por favor, ingresa tu contraseña actual';
 
   @override
-  String get pleaseEnterNewPassword => 'Please enter a new password';
+  String get pleaseEnterNewPassword =>
+      'Por favor, ingresa una nueva contraseña';
 
   @override
   String get passwordAtLeast8Characters =>
-      'Password must be at least 8 characters';
+      'La contraseña debe tener al menos 8 caracteres';
 
   @override
-  String get pleaseConfirmNewPassword => 'Please confirm your new password';
+  String get pleaseConfirmNewPassword =>
+      'Por favor, confirma tu nueva contraseña';
 
   @override
-  String get passwordsDoNotMatch => 'Passwords do not match';
+  String get passwordsDoNotMatch => 'Las contraseñas no coinciden';
 
   @override
-  String get enterDisplayName => 'Enter your display name';
+  String get enterDisplayName => 'Ingresa tu nombre para mostrar';
 
   @override
-  String get pleaseEnterDisplayName => 'Please enter a display name';
+  String get pleaseEnterDisplayName =>
+      'Por favor, ingresa un nombre para mostrar';
 
   @override
-  String get avatarUploadComingSoon => 'Avatar upload coming soon';
+  String get avatarUploadComingSoon =>
+      'La carga de avatar estará disponible pronto';
 
   @override
-  String get yearlyPerformance => 'Yearly Performance';
+  String get yearlyPerformance => 'Rendimiento anual';
 
   @override
-  String get netGainsLossesPerYear => 'Net gains/losses per year';
+  String get netGainsLossesPerYear => 'Ganancias/pérdidas netas por año';
 
   @override
   String yearPerformanceTitle(int year) {
-    return 'Year $year Performance';
+    return 'Rendimiento del año $year';
   }
 }

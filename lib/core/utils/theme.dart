@@ -98,6 +98,23 @@ class AppThemes {
     );
   }
 
+  static BoxDecoration glassBottomSheet(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return BoxDecoration(
+      color: isDark
+          ? Colors.white.withValues(alpha: 0.06)
+          : Colors.black.withValues(alpha: 0.04),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      border: Border(
+        top: BorderSide(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.black.withValues(alpha: 0.08),
+        ),
+      ),
+    );
+  }
+
   static const _textDarkTheme = TextTheme(
     displayLarge: TextStyle(color: textDark, fontWeight: FontWeight.w800),
     displayMedium: TextStyle(color: textDark, fontWeight: FontWeight.w700),
@@ -335,6 +352,7 @@ class AppThemes {
 
 extension GlassBuildContext on BuildContext {
   BoxDecoration get glassCard => AppThemes.glassCard(this);
+  BoxDecoration get glassBottomSheet => AppThemes.glassBottomSheet(this);
 
   Widget glassWrap({required Widget child, EdgeInsetsGeometry? padding}) =>
       GlassCard(padding: padding ?? const EdgeInsets.all(16), child: child);

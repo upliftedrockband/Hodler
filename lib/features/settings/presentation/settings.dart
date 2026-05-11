@@ -71,7 +71,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _loadSettings() async {
-    context.read<SettingsBloc>().add(const LoadSettings(userId: ''));
+    context.read<SettingsBloc>().add(const LoadSettings());
   }
 
   @override

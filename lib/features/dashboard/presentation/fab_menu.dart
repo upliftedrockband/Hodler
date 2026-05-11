@@ -169,20 +169,19 @@ class _DashboardFabState extends State<DashboardFab>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: context.brightness == Brightness.dark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.04),
+            color: AppThemes.primaryDark,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: context.brightness == Brightness.dark
-                  ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08),
+                  ? Colors.white.withValues(alpha: 0.12 * 2)
+                  : Colors.black.withValues(alpha: 0.08 * 2),
             ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 18, color: AppThemes.primary),
+            Icon(icon, size: 18, color: AppThemes.surfaceLight),
             const SizedBox(width: 8),
-            Text(label, style: context.theme.textTheme.titleSmall),
+            Text(label, style: context.theme.textTheme.titleSmall
+                ?.copyWith(color: AppThemes.textDark)),
           ]),
         ),
       ),

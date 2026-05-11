@@ -14,12 +14,7 @@ abstract class SettingsEvent extends Equatable {
 }
 
 class LoadSettings extends SettingsEvent {
-  final String userId;
-
-  const LoadSettings({required this.userId});
-
-  @override
-  List<Object?> get props => [userId];
+  const LoadSettings();
 }
 
 class AddApiKey extends SettingsEvent {

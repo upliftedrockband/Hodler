@@ -22,7 +22,9 @@ class RegisterEvent extends AuthEvent {
   List<Object?> get props => [email, password];
 }
 
-class CheckAuthEvent extends AuthEvent {}
+class CheckAuthEvent extends AuthEvent {
+  const CheckAuthEvent();
+}
 
 class RefreshTokenEvent extends AuthEvent {}
 

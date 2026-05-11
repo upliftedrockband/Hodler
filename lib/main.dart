@@ -36,11 +36,11 @@ class HodlerApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (context) => getIt<LocaleBloc>()..add(const LoadLocale())),
         BlocProvider(create: (context) => getIt<ServerBloc>()..add(const LoadServerUri())),
-        BlocProvider(create: (context) => getIt<AuthBloc>()..add(CheckAuthEvent())),
+        BlocProvider(create: (context) => getIt<AuthBloc>()..add(const CheckAuthEvent())),
         BlocProvider(create: (context) => getIt<PortfolioBloc>()),
         BlocProvider(create: (context) => getIt<ExchangeBloc>()),
         BlocProvider(create: (context) => getIt<TransactionBloc>()),
-        BlocProvider(create: (context) => getIt<SettingsBloc>()..add(const LoadSettings(userId: ''))),
+        BlocProvider(create: (context) => getIt<SettingsBloc>()..add(const LoadSettings())),
       ],
       child: BlocBuilder<LocaleBloc, LocaleState>(
         builder: (context, localeState) {
