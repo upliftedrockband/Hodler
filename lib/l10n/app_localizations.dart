@@ -1832,6 +1832,78 @@ abstract class AppLocalizations {
   /// **'Net gains/losses per year'**
   String get netGainsLossesPerYear;
 
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get portfolioTitle;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get live;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Total Bitcoin'**
+  String get totalBitcoin;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Total P/L'**
+  String get totalPL;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'BTC Price'**
+  String get btcPrice;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Avg BTC Price'**
+  String get avgBtcPrice;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Net Invested'**
+  String get netInvested;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Tax-Free Gain'**
+  String get taxFreeGain;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Gain'**
+  String get gain;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Loss'**
+  String get loss;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'View ledger'**
+  String get viewLedger;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the full ledger of buys, sells, and transfers across all sources.'**
+  String get browseLedgerDescription;
+
   /// Year detail page title
   ///
   /// In en, this message translates to:

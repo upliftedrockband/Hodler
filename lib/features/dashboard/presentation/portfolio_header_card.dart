@@ -36,6 +36,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   static const Map<String, Duration> _timeIntervals = {
     '1W': Duration(days: 7),
     '1M': Duration(days: 30),
+    '3M': Duration(days: 90),
     '6M': Duration(days: 180),
     '1Y': Duration(days: 365),
     '2Y': Duration(days: 730),
@@ -148,9 +149,28 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text('Portfolio Value',
                   style: context.theme.textTheme.titleSmall),
+              Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: AppThemes.success,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Live',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                  ),
+                ],
+              )
             ],
           ),
           const SizedBox(height: 8),

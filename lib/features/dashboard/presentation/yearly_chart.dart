@@ -21,12 +21,19 @@ class YearlyPerformanceChart extends StatelessWidget {
     final yearlyData = _computeYearlyData();
     if (yearlyData.isEmpty) return const SizedBox.shrink();
 
-    final maxAbs = yearlyData.fold<double>(
-        0, (m, y) => y.fiatDelta.abs() > m ? y.fiatDelta.abs() : m);
-    if (maxAbs == 0) return const SizedBox.shrink();
+    final maxPos = yearlyData
+        .where((y) => y.fiatDelta > 0)
+        .fold<double>(0, (m, y) => y.fiatDelta > m ? y.fiatDelta : m);
+    final maxNeg = yearlyData
+        .where((y) => y.fiatDelta < 0)
+        .fold<double>(0, (m, y) => y.fiatDelta.abs() > m ? y.fiatDelta.abs() : m);
+
+    if (maxPos == 0 && maxNeg == 0) return const SizedBox.shrink();
 
     final outline = Theme.of(context).colorScheme.outline;
+    const barAreaH = 224.0;
     const barMinH = 4.0;
+    final totalRange = maxPos + maxNeg;
 
     return Container(
       padding: const EdgeInsets.all(28),
@@ -68,9 +75,9 @@ class YearlyPerformanceChart extends StatelessWidget {
                   ],
                 ),
               ),
-              _LegendDot(color: AppThemes.success, label: 'Gain'),
+              _LegendDot(color: AppThemes.success, label: l10n.gain),
               const SizedBox(width: 12),
-              _LegendDot(color: AppThemes.error, label: 'Loss'),
+              _LegendDot(color: AppThemes.error, label: l10n.loss),
             ],
           ),
           const SizedBox(height: 4),
@@ -80,60 +87,93 @@ class YearlyPerformanceChart extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           SizedBox(
-            height: 224,
-            child: Column(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final availH = constraints.maxHeight - barMinH;
-                      return Row(
+            height: barAreaH,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final availH = constraints.maxHeight;
+                final posRatio =
+                    totalRange > 0 ? maxPos / totalRange : 0.5;
+                final posSpace =
+                    (availH * posRatio).clamp(barMinH, availH - barMinH - 1);
+                final negSpace = (availH - posSpace - 1).clamp(0.0, availH); // 1px baseline
+
+                return Column(
+                  children: [
+                    SizedBox(
+                      height: posSpace,
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: yearlyData.map((y) {
-                          final frac =
-                              (y.fiatDelta.abs() / maxAbs).clamp(0.0, 1.0);
-                          final barH = frac * availH + barMinH;
-                          final isPositive = y.fiatDelta >= 0;
+                          final absVal = y.fiatDelta.abs();
+                          final barH = maxPos > 0
+                              ? (absVal / maxPos * posSpace)
+                                  .clamp(barMinH, posSpace)
+                              : 0.0;
                           return Expanded(
                             child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 4),
-                              child: _Bar(
-                                height: barH,
-                                isPositive: isPositive,
-                                onTap: onYearTap != null
-                                    ? () => onYearTap!(y.year)
-                                    : null,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: y.fiatDelta > 0
+                                  ? _Bar(
+                                      height: barH,
+                                      isPositive: true,
+                                      onTap: onYearTap != null
+                                          ? () => onYearTap!(y.year) : null,
+                                    )
+                                  : const SizedBox.shrink(),
                             ),
                           );
                         }).toList(),
-                      );
-                    },
+                      ),
+                    ),
+                    Container(height: 1, color: outline),
+                    SizedBox(
+                      height: negSpace,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: yearlyData.map((y) {
+                          final absVal = y.fiatDelta.abs();
+                          final barH = maxNeg > 0
+                              ? (absVal / maxNeg * negSpace)
+                                  .clamp(barMinH, negSpace)
+                              : 0.0;
+                          return Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: y.fiatDelta < 0
+                                  ? _Bar(
+                                      height: barH,
+                                      isPositive: false,
+                                      onTap: onYearTap != null
+                                          ? () => onYearTap!(y.year) : null,
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: yearlyData.map((y) {
+              return Expanded(
+                child: Center(
+                  child: Text(
+                    '${y.year}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF94A3B8),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 2),
-                Container(height: 1, color: outline),
-                const SizedBox(height: 10),
-                Row(
-                  children: yearlyData.map((y) {
-                    return Expanded(
-                      child: Center(
-                        child: Text(
-                          '${y.year}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF94A3B8),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
+              );
+            }).toList(),
           ),
         ],
       ),
@@ -187,16 +227,16 @@ class _Bar extends StatelessWidget {
         ? AppThemes.success.withValues(alpha: 0.7)
         : AppThemes.error.withValues(alpha: 0.7);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: color.withValues(alpha: 0.15),
-        splashColor: color.withValues(alpha: 0.3),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Container(
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            hoverColor: color.withValues(alpha: 0.3),
+            splashColor: color.withValues(alpha: 0.5),
+            child: Container(
               height: height,
               width: double.infinity,
               decoration: BoxDecoration(
@@ -204,9 +244,9 @@ class _Bar extends StatelessWidget {
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -16,12 +16,9 @@ class TransactionsPromoCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
-        hoverColor:
-            AppThemes.primary.withValues(alpha: 0.08),
-        splashColor:
-            AppThemes.primary.withValues(alpha: 0.15),
-        highlightColor:
-            AppThemes.primary.withValues(alpha: 0.06),
+        hoverColor: AppThemes.primary.withValues(alpha: 0.08),
+        splashColor: AppThemes.primary.withValues(alpha: 0.15),
+        highlightColor: AppThemes.primary.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.all(28),
@@ -53,28 +50,28 @@ class TransactionsPromoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Browse the full ledger of buys, sells, and transfers across all sources.',
-                style: TextStyle(
+              Text(
+                l10n.browseLedgerDescription,
+                style: const TextStyle(
                   fontSize: 14,
                   height: 1.4,
                   color: Color(0xFF94A3B8),
                 ),
               ),
               const SizedBox(height: 32),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'View ledger',
-                    style: TextStyle(
+                    l10n.viewLedger,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
                       color: AppThemes.primary,
                     ),
                   ),
-                  Icon(Icons.chevron_right, size: 16, color: AppThemes.primary),
+                  const Icon(Icons.chevron_right, size: 16, color: AppThemes.primary),
                 ],
               ),
             ],

@@ -3,8 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
@@ -159,15 +159,13 @@ class _DashboardPageState extends State<DashboardPage>
                     PortfolioHeaderCard(data: _portfolioChartData!)
                   else
                     ShimmerLoading(height: 200, borderRadius: 16),
-                  const SizedBox(height: 20),
-                  _buildPageHeader(context),
-                  const SizedBox(height: 24),
+                  Gaps.gap16,
                   _portfolioSummary != null
                       ? PortfolioMetricsCard(summary: _portfolioSummary!)
                       : ShimmerLoading(height: 180, borderRadius: 16),
-                  const SizedBox(height: 16),
+                  Gaps.gap16,
                   _buildChartAndTransactions(),
-                  const SizedBox(height: 20),
+                  Gaps.gap16,
                   if (bothEmpty)
                     _buildEmptyState(l10n)
                   else
@@ -183,49 +181,6 @@ class _DashboardPageState extends State<DashboardPage>
         onWalletTap: _onConnectWallet,
         onExchangeTap: _onConnectExchange,
       ),
-    );
-  }
-
-  Widget _buildPageHeader(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              l10n!.portfolioOverview,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.5,
-                    color: const Color(0xFFF1F5F9),
-                  ),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: AppThemes.success,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 6),
-            const Text(
-              'Live',
-              style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-            ),
-          ],
-        ),
-      ],
     );
   }
 
@@ -257,22 +212,26 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildConnectedSources() {
-    final wallets = const ConnectedWallets();
-    final exchanges = const ConnectedExchanges();
+    const walletsKey = ValueKey('connected_wallets');
+    const exchangesKey = ValueKey('connected_exchanges');
+    final wallets = const ConnectedWallets(key: walletsKey);
+    final exchanges = const ConnectedExchanges(key: exchangesKey);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 600) {
-          return Column(
-            children: [wallets, const SizedBox(height: 16), exchanges],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        final isWide = constraints.maxWidth >= 600;
+        return Wrap(
+          runSpacing: 16,
+          spacing: isWide ? 16 : 0,
           children: [
-            Expanded(child: wallets),
-            const SizedBox(width: 16),
-            Expanded(child: exchanges),
+            SizedBox(
+              width: isWide ? (constraints.maxWidth - 16) / 2 : double.infinity,
+              child: wallets,
+            ),
+            SizedBox(
+              width: isWide ? (constraints.maxWidth - 16) / 2 : double.infinity,
+              child: exchanges,
+            ),
           ],
         );
       },

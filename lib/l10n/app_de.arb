@@ -1,6 +1,5 @@
 {
   "@@locale": "de",
-  
   "appTitle": "Hodler",
   "login": "Anmelden",
   "email": "E-Mail",
@@ -29,7 +28,7 @@
   "privacyPolicy": "Datenschutzrichtlinie",
   "appVersion": "App-Version",
   "logout": "Abmelden",
-  "searchLanguages": "Sprachen suchen...",
+  "searchLanguages": "Sprachen suchen",
   "noLanguagesFound": "Keine Sprachen gefunden",
   "noCurrenciesFound": "Keine Währungen gefunden",
   "languageUpdated": "Sprache erfolgreich aktualisiert",
@@ -37,18 +36,16 @@
   "@currencyUpdated": {
     "description": "Currency update success message"
   },
-
   "failedToChangeDisplayCurrency": "Fehler beim Ändern der Anzeigewährung",
   "@failedToChangeDisplayCurrency": {
     "description": "Error message shown when changing the display currency fails"
   },
-
   "themeUpdated": "Theme erfolgreich aktualisiert",
   "profileUpdated": "Profil erfolgreich aktualisiert",
   "passwordChanged": "Passwort erfolgreich geändert",
   "error": "Fehler: {message}",
   "settingsServiceNotAvailable": "Einstellungsdienst nicht verfügbar",
-  "portfolioValue": "Portfolio-Wert",
+  "portfolioValue": "Portfoliowert",
   "portfolioOverview": "Portfolio-Übersicht",
   "lastUpdated": "Zuletzt aktualisiert",
   "today": "Heute",
@@ -74,7 +71,7 @@
   "syncFromBitcoinWallet": "Mit Bitcoin-Wallet synchronisieren",
   "importFromExchange": "Von Börse importieren",
   "noWalletsConnected": "Noch keine Wallets verbunden.",
-  "connectFirstWallet": "Verbinden Sie Ihre erste Wallet, um zu beginnen!",
+  "connectFirstWallet": "Verbinden Sie Ihr erstes Wallet, um zu beginnen!",
   "noExchangesConnected": "Noch keine Börsen verbunden.",
   "disconnectWallet": "Wallet trennen",
   "disconnectExchange": "Börse trennen",
@@ -103,24 +100,11 @@
   "exchangeConnectedSuccess": "Börse erfolgreich verbunden!",
   "dashboard": "Dashboard",
   "account": "Konto",
-  "portfolioValue": "Portfoliowert",
-  "saveAvatar": "Avatar speichern",
-  "cancel": "Abbrechen",
-  "noTransactions": "Keine Transaktionen",
   "name": "Name",
-  "addressCopied": "Adresse kopiert!",
   "balance": "Guthaben",
-  "connectBitcoinWallet": "Bitcoin-Wallet verbinden",
-  "tapToChooseAvatar": "Tippen Sie, um ein Wallet-Avatar auszuwählen",
   "pleaseEnterBothAddressAndName": "Bitte geben Sie sowohl Adresse als auch Name ein",
-  "disconnectWallet": "Wallet trennen",
   "areYouSureDisconnectWallet": "Möchten Sie dieses Wallet wirklich trennen?",
-  "disconnect": "Trennen",
-  "disconnectExchange": "Börse trennen",
-  "removeAllTransactions": "Alle Transaktionen aus dieser Quelle entfernen",
   "connectedSince": "Verbunden seit {date}",
-  "next": "Weiter",
-  "sort": "Sortieren",
   "filter": "Filtern",
   "sortBy": "Sortieren nach",
   "date": "Datum",
@@ -134,8 +118,8 @@
   "transactionType": "Transaktionstyp",
   "buy": "Kaufen",
   "sell": "Verkaufen",
-  "sent" : "Gesendet",
-"received" : "Empfangen",
+  "sent": "Gesendet",
+  "received": "Empfangen",
   "all": "Alle",
   "dateRange": "Datumsbereich",
   "from": "Von",
@@ -144,7 +128,6 @@
   "wallet": "Wallet",
   "exchange": "Börse",
   "manual": "Manuell",
-  "addTransaction": "Transaktion hinzufügen",
   "editTransaction": "Transaktion bearbeiten",
   "bitcoinAmount": "Bitcoin-Betrag",
   "fiatAmount": "Fiat-Betrag",
@@ -153,8 +136,6 @@
   "walletName": "Wallet-Name",
   "walletAddress": "Wallet-Adresse",
   "exchangeName": "Börsenname",
-  "save": "Speichern",
-  "delete": "Löschen",
   "transactionAdded": "Transaktion erfolgreich hinzugefügt",
   "transactionUpdated": "Transaktion erfolgreich aktualisiert",
   "transactionDeleted": "Transaktion erfolgreich gelöscht",
@@ -164,7 +145,6 @@
   "pleaseSelectSourceType": "Bitte Quellentyp auswählen",
   "total": "Gesamt",
   "details": "Details",
-  "transactionDetails": "Transaktionsdetails",
   "timestamp": "Zeitstempel",
   "confirmDelete": "Löschen bestätigen",
   "areYouSureDeleteTransaction": "Möchten Sie diese Transaktion wirklich löschen?",
@@ -176,21 +156,16 @@
     "description": "Return label"
   },
   "roi": "ROI",
-  "noWalletsConnected": "Noch keine Wallets verbunden.",
-  "connectFirstWallet": "Verbinden Sie Ihr erstes Wallet, um zu beginnen!",
-  "noExchangesConnected": "Noch keine Börsen verbunden.",
   "connectExchange": "Börse verbinden",
   "connectWallet": "Wallet verbinden",
   "enterWalletAddress": "Wallet-Adresse eingeben",
   "enterWalletName": "Wallet-Namen eingeben",
-  "connect": "Verbinden",
-  "back": "Zurück",
   "finish": "Fertig",
   "step": "Schritt {current} von {total}",
   "selectExchange": "Börse auswählen",
   "enterApiKey": "API-Schlüssel eingeben",
   "enterApiSecret": "API-Secret eingeben",
-    "apiSecretRequired": "API-Secret ist erforderlich",
+  "apiSecretRequired": "API-Secret ist erforderlich",
   "apiKey": "API-Schlüssel",
   "apiSecret": "API-Secret",
   "verifying": "Überprüfung...",
@@ -200,11 +175,9 @@
   "noData": "Keine Daten verfügbar",
   "refresh": "Aktualisieren",
   "search": "Suchen",
-  "searchLanguages": "Sprachen suchen",
   "searchCurrencies": "Währungen suchen...",
   "searchCurrenciesHint": "Beginnen Sie mit der Eingabe für die Währung",
-   "optional": "Optional",
-  "noLanguagesFound": "Keine Sprachen gefunden",
+  "optional": "Optional",
   "fiatAmountRange": "Fiat-Betragsbereich",
   "bitcoinAmountRange": "Bitcoin-Betragsbereich",
   "filterWithCount": "Filter ({count})",
@@ -226,77 +199,96 @@
   "confirmDisconnectExchange": "Möchten Sie diese Börse wirklich trennen?",
   "removeAllTransactionsFromSource": "Alle Transaktionen aus dieser Quelle entfernen",
   "lastSynced": "Zuletzt synchronisiert",
-  "@lastSynced": { "description": "Last synced label" },
-
+  "@lastSynced": {
+    "description": "Last synced label"
+  },
   "chooseExchange": "Börse wählen",
-  "@chooseExchange": { "description": "Choose exchange title" },
-
+  "@chooseExchange": {
+    "description": "Choose exchange title"
+  },
   "selectExchangeHint": "Wählen Sie eine Börse aus der Liste aus, um fortzufahren.",
-
   "enterApiKeys": "API-Schlüssel eingeben",
-  "@enterApiKeys": { "description": "Enter API keys label" },
-
+  "@enterApiKeys": {
+    "description": "Enter API keys label"
+  },
   "enterApiKeyHint": "Sie finden Ihre API-Schlüssel in den Einstellungen Ihres Börsenkontos.",
   "apiKeyRequired": "API-Schlüssel ist erforderlich",
-
-
   "choose": "Wählen",
-  "@choose": { "description": "Short choose label" },
-
+  "@choose": {
+    "description": "Short choose label"
+  },
   "configure": "Konfigurieren",
-  "@configure": { "description": "Configure label" },
-
+  "@configure": {
+    "description": "Configure label"
+  },
   "enterAddressAndName": "Adresse und Namen eingeben",
-  "@enterAddressAndName": { "description": "Enter wallet address and name" },
-
+  "@enterAddressAndName": {
+    "description": "Enter wallet address and name"
+  },
   "walletDetails": "Wallet Details",
-  "@walletDetails": { "description": "Wallet details title" },
-
+  "@walletDetails": {
+    "description": "Wallet details title"
+  },
   "recentTransactions": "Letzte Transaktionen",
-  "@recentTransactions": { "description": "Recent transactions label" },
-
+  "@recentTransactions": {
+    "description": "Recent transactions label"
+  },
   "address": "Adresse",
-  "@address": { "description": "Address label" },
-
+  "@address": {
+    "description": "Address label"
+  },
   "copyAddress": "Adresse kopieren",
-  "@copyAddress": { "description": "Copy address action" },
-
+  "@copyAddress": {
+    "description": "Copy address action"
+  },
   "timePeriod": "Zeitraum",
-  "@timePeriod": { "description": "Time period label" },
-
+  "@timePeriod": {
+    "description": "Time period label"
+  },
   "selectDateRange": "Datumsbereich wählen",
-  "@selectDateRange": { "description": "Select date range label" },
-
+  "@selectDateRange": {
+    "description": "Select date range label"
+  },
   "resetFilters": "Filter zurücksetzen",
-  "@resetFilters": { "description": "Reset filters button" },
-
+  "@resetFilters": {
+    "description": "Reset filters button"
+  },
   "chain": "Blockchain",
-  "@chain": { "description": "Blockchain chain label" },
-
+  "@chain": {
+    "description": "Blockchain chain label"
+  },
   "status": "Status",
-  "@status": { "description": "Status label" },
-
+  "@status": {
+    "description": "Status label"
+  },
   "transactionHash": "Transaktionshash",
-  "@transactionHash": { "description": "Transaction hash label" },
-
+  "@transactionHash": {
+    "description": "Transaction hash label"
+  },
   "pricePerCoin": "Preis pro Coin",
-  "@pricePerCoin": { "description": "Price per coin label" },
-
+  "@pricePerCoin": {
+    "description": "Price per coin label"
+  },
   "fee": "Gebühr",
-  "@fee": { "description": "Fee label" },
-
+  "@fee": {
+    "description": "Fee label"
+  },
   "noFee": "Keine Gebühr",
-  "@noFee": { "description": "No fee label" },
-
+  "@noFee": {
+    "description": "No fee label"
+  },
   "marketPrice": "Marktpreis",
-  "@marketPrice": { "description": "Market price label" },
-
+  "@marketPrice": {
+    "description": "Market price label"
+  },
   "currency": "Währung",
-  "@currency": { "description": "Currency label" },
-
+  "@currency": {
+    "description": "Currency label"
+  },
   "transactionId": "Transaktions-ID",
-  "@transactionId": { "description": "Transaction id label" },
-
+  "@transactionId": {
+    "description": "Transaction id label"
+  },
   "dataManagement": "Datenverwaltung",
   "backupPortfolio": "Portfolio sichern",
   "backupPortfolioInfo": "Speichern Sie eine Kopie Ihrer Portfoliodaten als JSON-Datei",
@@ -368,10 +360,8 @@
   "selectServerSubtitle": "Gib die Adresse deines Hodler-Servers ein, um dich zu verbinden.",
   "serverAddress": "Serveradresse",
   "serverAddressHint": "https://your-server.com",
-  "connect": "Verbinden",
   "changeServer": "Server wechseln",
   "serverUrlValidationRequired": "Serveradresse ist erforderlich.",
   "serverUrlValidationInvalid": "Gib eine gültige URL ein, die mit http:// oder https:// beginnt.",
-
   "connectWalletOrExchange": "Verbinden Sie eine Wallet oder Börse, um mit dem Tracking Ihres Portfolios zu beginnen"
 }

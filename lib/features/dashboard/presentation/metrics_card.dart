@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class PortfolioMetricsCard extends StatelessWidget {
@@ -10,8 +11,10 @@ class PortfolioMetricsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalBtc = NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4)
-        .format(summary.totalBitcoin);
+    final l10n = AppLocalizations.of(context)!;
+    final totalBtc =
+        NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4)
+            .format(summary.totalBitcoin);
     final totalPL = summary.fiatReturnOnInvestment.toString();
     final currentPrice = summary.currentBitcoinPrice.toString();
     final avgPrice = summary.averageBitcoinPrice.toString();
@@ -21,26 +24,30 @@ class PortfolioMetricsCard extends StatelessWidget {
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
     final metrics = [
-      _Metric('Total Bitcoin', totalBtc, Icons.currency_bitcoin, AppThemes.primary),
+      _Metric(l10n.totalBitcoin, totalBtc, Icons.currency_bitcoin, AppThemes.primary),
       _Metric(
-        'Total P/L',
+        l10n.totalPL,
         totalPL,
         summary.fiatReturnOnInvestmentPercentage >= 0
             ? Icons.trending_up_rounded
             : Icons.trending_down_rounded,
         AppThemes.success,
       ),
-      _Metric('BTC Price', currentPrice, Icons.monetization_on, onSurface),
-      _Metric('Avg BTC Price', avgPrice, Icons.show_chart, onSurface),
-      _Metric('Net Invested', netInvested, Icons.account_balance_wallet_rounded, onSurface),
-      _Metric('Tax-Free Gain', taxFree, Icons.verified, AppThemes.success),
+      _Metric(l10n.btcPrice, currentPrice, Icons.monetization_on, onSurface),
+      _Metric(l10n.avgBtcPrice, avgPrice, Icons.show_chart, onSurface),
+      _Metric(l10n.netInvested, netInvested, Icons.account_balance_wallet_rounded, onSurface),
+      _Metric(l10n.taxFreeGain, taxFree, Icons.verified, AppThemes.success),
     ];
 
     final outline = Theme.of(context).colorScheme.outline;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cols = constraints.maxWidth < 600 ? 2 : constraints.maxWidth < 1024 ? 3 : 6;
+        final cols = constraints.maxWidth < 600
+            ? 2
+            : constraints.maxWidth < 1024
+                ? 3
+                : 6;
         final rows = (metrics.length / cols).ceil();
 
         return Container(
@@ -95,16 +102,23 @@ class _MetricTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        hoverColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
-        splashColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
-        highlightColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
+        hoverColor:
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
+        splashColor:
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+        highlightColor:
+            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
         onTap: () {},
         child: Container(
           decoration: BoxDecoration(
             color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
             border: Border(
-              right: showRightBorder ? BorderSide(color: outlineColor) : BorderSide.none,
-              bottom: showBottomBorder ? BorderSide(color: outlineColor) : BorderSide.none,
+              right: showRightBorder
+                  ? BorderSide(color: outlineColor)
+                  : BorderSide.none,
+              bottom: showBottomBorder
+                  ? BorderSide(color: outlineColor)
+                  : BorderSide.none,
             ),
           ),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -130,7 +144,10 @@ class _MetricTile extends StatelessWidget {
                   Icon(
                     metric.icon,
                     size: 14,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.4),
                   ),
                 ],
               ),

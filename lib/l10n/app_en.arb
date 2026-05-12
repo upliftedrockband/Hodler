@@ -1,186 +1,149 @@
 {
   "@@locale": "en",
-  
   "appTitle": "Hodler",
   "@appTitle": {
     "description": "The title of the application"
   },
-  
   "login": "Login",
   "@login": {
     "description": "Login button text"
   },
-  
   "email": "Email",
   "@email": {
     "description": "Email field label"
   },
-  
   "password": "Password",
   "@password": {
     "description": "Password field label"
   },
-  
   "emailHint": "example@mail.com",
   "@emailHint": {
     "description": "Email field hint text"
   },
-  
   "passwordHint": "********",
   "@passwordHint": {
     "description": "Password field hint text"
   },
-  
   "createNewAccount": "Create New Account",
   "@createNewAccount": {
     "description": "Create account button text"
   },
-  
   "validationErrorInvalid": "Ups, am afraid this is not enough..",
   "@validationErrorInvalid": {
     "description": "Form validation error message"
   },
-  
   "passwordValidation": "Password must be at least 6 characters long",
   "@passwordValidation": {
     "description": "Password validation message"
   },
-  
   "emailValidation": "Please enter a valid email",
   "@emailValidation": {
     "description": "Email validation message"
   },
-  
   "loading": "Loading...",
   "@loading": {
     "description": "Loading message"
   },
-  
   "settings": "Settings",
   "@settings": {
     "description": "Settings page title"
   },
-  
   "personalInformation": "Personal Information",
   "@personalInformation": {
     "description": "Personal information section header"
   },
-  
   "profileDetails": "Profile Details",
   "@profileDetails": {
     "description": "Profile details menu item"
   },
-  
   "security": "Security",
   "@security": {
     "description": "Security section header"
   },
-  
   "changePassword": "Change Password",
   "@changePassword": {
     "description": "Change password menu item"
   },
-  
   "twoFactorAuth": "Two-Factor Authentication",
   "@twoFactorAuth": {
     "description": "Two-factor authentication menu item"
   },
-  
   "biometricLogin": "Biometric Login",
   "@biometricLogin": {
     "description": "Biometric login switch item"
   },
-  
   "appPreferences": "App Preferences",
   "@appPreferences": {
     "description": "App preferences section header"
   },
-  
   "appearance": "Appearance",
   "@appearance": {
     "description": "Appearance menu item"
   },
-  
   "language": "Language",
   "@language": {
     "description": "Language menu item"
   },
-  
   "displayCurrency": "Display Currency",
   "@displayCurrency": {
     "description": "Display currency menu item"
   },
-  
   "supportAndLegal": "Support & Legal",
   "@supportAndLegal": {
     "description": "Support and legal section header"
   },
-  
   "helpCenter": "Help Center",
   "@helpCenter": {
     "description": "Help center menu item"
   },
-  
   "privacyPolicy": "Privacy Policy",
   "@privacyPolicy": {
     "description": "Privacy policy menu item"
   },
-  
   "appVersion": "App Version",
   "@appVersion": {
     "description": "App version label"
   },
-  
   "logout": "Logout",
   "@logout": {
     "description": "Logout button text"
   },
-  
-  "searchLanguages": "Search languages...",
+  "searchLanguages": "Search languages",
   "@searchLanguages": {
-    "description": "Language search field hint"
+    "description": "Search languages hint"
   },
-  
   "noLanguagesFound": "No languages found",
   "@noLanguagesFound": {
     "description": "No languages found message"
   },
-
   "noCurrenciesFound": "No currencies found",
   "@noCurrenciesFound": {
     "description": "No currencies found message"
   },
-  
   "languageUpdated": "Language updated successfully",
   "@languageUpdated": {
     "description": "Language update success message"
   },
-  
   "currencyUpdated": "Currency updated successfully",
   "@currencyUpdated": {
     "description": "Currency update success message"
   },
-
   "failedToChangeDisplayCurrency": "Failed to change display currency",
   "@failedToChangeDisplayCurrency": {
     "description": "Error message shown when changing the display currency fails"
   },
-
   "themeUpdated": "Theme updated successfully",
   "@themeUpdated": {
     "description": "Theme update success message"
   },
-  
   "profileUpdated": "Profile updated successfully",
   "@profileUpdated": {
     "description": "Profile update success message"
   },
-  
   "passwordChanged": "Password changed successfully",
   "@passwordChanged": {
     "description": "Password change success message"
   },
-  
   "error": "Error: {message}",
   "@error": {
     "description": "Error message",
@@ -191,174 +154,139 @@
       }
     }
   },
-
   "settingsServiceNotAvailable": "Settings service not available",
   "@settingsServiceNotAvailable": {
     "description": "Error message when settings service is not initialized"
   },
-  
   "portfolioValue": "Portfolio Value",
   "@portfolioValue": {
     "description": "Portfolio value label"
   },
-  
   "portfolioOverview": "Portfolio Overview",
   "@portfolioOverview": {
     "description": "Portfolio overview section title"
   },
-  
   "lastUpdated": "Last updated",
   "@lastUpdated": {
     "description": "Last updated label"
   },
-  
   "today": "Today",
   "@today": {
     "description": "Today label for dates"
   },
-  
   "transactions": "Transactions",
   "@transactions": {
     "description": "Transactions tab label"
   },
-  
   "noTransactions": "No transactions",
   "@noTransactions": {
     "description": "No transactions message"
   },
-  
   "addTransaction": "Add Transaction",
   "@addTransaction": {
-    "description": "Add transaction button"
+    "description": "Add transaction title"
   },
-  
   "updateTransaction": "Update Transaction",
   "@updateTransaction": {
     "description": "Update transaction button"
   },
-  
   "deleteTransaction": "Delete Transaction",
   "@deleteTransaction": {
     "description": "Delete transaction button"
   },
-  
   "confirmDeletion": "Confirm Deletion",
   "@confirmDeletion": {
     "description": "Confirm deletion dialog title"
   },
-  
   "deleteTransactionConfirm": "Are you sure you want to delete this transaction?",
   "@deleteTransactionConfirm": {
     "description": "Delete transaction confirmation message"
   },
-  
   "cancel": "Cancel",
   "@cancel": {
-    "description": "Cancel button text"
+    "description": "Cancel button"
   },
-  
   "delete": "Delete",
   "@delete": {
-    "description": "Delete button text"
+    "description": "Delete button"
   },
-  
   "save": "Save",
   "@save": {
-    "description": "Save button text"
+    "description": "Save button"
   },
-  
   "edit": "Edit",
   "@edit": {
     "description": "Edit button text"
   },
-  
   "next": "Next",
   "@next": {
-    "description": "Next button text"
+    "description": "Next button"
   },
-  
   "back": "Back",
   "@back": {
-    "description": "Back button text"
+    "description": "Back button"
   },
-  
   "connect": "Connect",
   "@connect": {
-    "description": "Connect button text"
+    "description": "Connect button text on server selection"
   },
-  
   "disconnect": "Disconnect",
   "@disconnect": {
-    "description": "Disconnect button text"
+    "description": "Disconnect button"
   },
-  
   "transactionDetails": "Transaction Details",
   "@transactionDetails": {
     "description": "Transaction details title"
   },
-  
   "fiatPrice": "Fiat Price",
   "@fiatPrice": {
     "description": "Fiat price label"
   },
-  
   "confirmDeleteTransaction": "Are you sure you want to delete this transaction?",
   "@confirmDeleteTransaction": {
     "description": "Confirm delete transaction message"
   },
-  
   "connectBitcoinWallet": "Connect Bitcoin Wallet",
   "@connectBitcoinWallet": {
     "description": "Connect Bitcoin wallet title"
   },
-  
   "syncFromBitcoinWallet": "Sync From Bitcoin Wallet",
   "@syncFromBitcoinWallet": {
     "description": "Sync from Bitcoin wallet button"
   },
-  
   "importFromExchange": "Import From Exchange",
   "@importFromExchange": {
     "description": "Import from exchange button"
   },
-
   "selectExchangeHint": "Select the exchange you want to connect",
-  
   "noWalletsConnected": "No wallets connected yet.",
   "@noWalletsConnected": {
     "description": "No wallets connected message"
   },
-  
   "connectFirstWallet": "Connect your first wallet to get started!",
   "@connectFirstWallet": {
-    "description": "Connect first wallet message"
+    "description": "Connect first wallet prompt"
   },
-  
   "noExchangesConnected": "No exchanges connected yet.",
   "@noExchangesConnected": {
     "description": "No exchanges connected message"
   },
-  
   "disconnectWallet": "Disconnect Wallet",
   "@disconnectWallet": {
-    "description": "Disconnect wallet button"
+    "description": "Disconnect wallet title"
   },
-  
   "disconnectExchange": "Disconnect Exchange",
   "@disconnectExchange": {
-    "description": "Disconnect exchange button"
+    "description": "Disconnect exchange title"
   },
-  
   "copied": "Copied!",
   "@copied": {
     "description": "Copied to clipboard message"
   },
-  
   "addressCopied": "Address copied!",
   "@addressCopied": {
-    "description": "Address copied to clipboard message"
+    "description": "Address copied notification"
   },
-  
   "labelCopied": "{label} copied!",
   "@labelCopied": {
     "description": "Label copied to clipboard message",
@@ -369,192 +297,110 @@
       }
     }
   },
-  
   "pleaseEnterAddressAndName": "Please enter both address and name",
   "@pleaseEnterAddressAndName": {
     "description": "Validation message for wallet form"
   },
-  
-  "tapToChooseAvatar": "Tap to choose a wallet avatar",
-  "@tapToChooseAvatar": {
-    "description": "Avatar picker hint"
-  },
-  
-  "saveAvatar": "Save Avatar",
-  "@saveAvatar": {
-    "description": "Save avatar button"
-  },
-  
-  "bitcoinPriceCatalog": "Bitcoin Price Catalog",
-  "@bitcoinPriceCatalog": {
-    "description": "Bitcoin price catalog title"
-  },
-  
-  "waitingForPriceUpdates": "Waiting for price updates...",
-  "@waitingForPriceUpdates": {
-    "description": "Waiting for price updates message"
-  },
-  
-  "sort": "Sort",
-  "@sort": {
-    "description": "Sort button text"
-  },
-  
-  "remove": "Remove",
-  "@remove": {
-    "description": "Remove button text"
-  },
-  
-  "removeAllTransactions": "Remove all transactions from this source",
-  "@removeAllTransactions": {
-    "description": "Remove all transactions from source message"
-  },
-  
-  "helpCenterComingSoon": "Help Center Page - Coming Soon",
-  "@helpCenterComingSoon": {
-    "description": "Help center coming soon message"
-  },
-  
-  "privacyPolicyComingSoon": "Privacy Policy Page - Coming Soon",
-  "@privacyPolicyComingSoon": {
-    "description": "Privacy policy coming soon message"
-  },
-  
-  "twoFactorAuthComingSoon": "Two-Factor Authentication Page - Coming Soon",
-  "@twoFactorAuthComingSoon": {
-    "description": "Two-factor authentication coming soon message"
-  },
-  
-  "dark": "Dark",
-  "@dark": {
-    "description": "Dark theme option"
-  },
-  
-  "light": "Light",
-  "@light": {
-    "description": "Light theme option"
-  },
-  
-  "system": "System",
-  "@system": {
-    "description": "System theme option"
-  },
-  
-  "noTransactionsTitle": "No Transactions",
-  "@noTransactionsTitle": {
-    "description": "Empty transactions title"
-  },
-  
-  "noTransactionsDescription": "You still didn't add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!",
-  "@noTransactionsDescription": {
-    "description": "Empty transactions description"
-  },
-  
-  "connectedWallets": "Connected Wallets",
-  "@connectedWallets": {
-    "description": "Connected wallets section title"
-  },
-  
-  "connectedExchanges": "Connected Exchanges",
-  "@connectedExchanges": {
-    "description": "Connected exchanges section title"
-  },
-  
-  "connectExchangeToSync": "Connect an exchange to automatically sync your transactions!",
-  "@connectExchangeToSync": {
-    "description": "Message to connect exchange for auto sync"
-  },
-  
-  "exchangeConnectedSuccess": "Exchange connected successfully!",
-  "@exchangeConnectedSuccess": {
-    "description": "Exchange connected success message"
-  },
-  
-  "dashboard": "Dashboard",
-  "@dashboard": {
-    "description": "Dashboard navigation label"
-  },
-  
-  "account": "Account",
-  "@account": {
-    "description": "Account/Settings navigation label"
-  },
-  
-  "portfolioValue": "Portfolio Value",
-  "@portfolioValue": {
-    "description": "Portfolio value label"
-  },
-  
-  "saveAvatar": "Save Avatar",
-  "@saveAvatar": {
-    "description": "Save avatar button"
-  },
-  
-  "cancel": "Cancel",
-  "@cancel": {
-    "description": "Cancel button"
-  },
-  
-  "noTransactions": "No transactions",
-  "@noTransactions": {
-    "description": "No transactions message"
-  },
-  
-  "name": "Name",
-  "@name": {
-    "description": "Name label"
-  },
-  
-  "addressCopied": "Address copied!",
-  "@addressCopied": {
-    "description": "Address copied notification"
-  },
-  
-  "balance": "Balance",
-  "@balance": {
-    "description": "Balance label"
-  },
-  
-  "connectBitcoinWallet": "Connect Bitcoin Wallet",
-  "@connectBitcoinWallet": {
-    "description": "Connect Bitcoin wallet title"
-  },
-  
   "tapToChooseAvatar": "Tap to choose a wallet avatar",
   "@tapToChooseAvatar": {
     "description": "Instruction to choose avatar"
   },
-  
-  "pleaseEnterBothAddressAndName": "Please enter both address and name",
-  "@pleaseEnterBothAddressAndName": {
-    "description": "Validation message for wallet form"
+  "saveAvatar": "Save Avatar",
+  "@saveAvatar": {
+    "description": "Save avatar button"
   },
-  
-  "disconnectWallet": "Disconnect Wallet",
-  "@disconnectWallet": {
-    "description": "Disconnect wallet title"
+  "bitcoinPriceCatalog": "Bitcoin Price Catalog",
+  "@bitcoinPriceCatalog": {
+    "description": "Bitcoin price catalog title"
   },
-  
-  "areYouSureDisconnectWallet": "Are you sure you want to disconnect this wallet?",
-  "@areYouSureDisconnectWallet": {
-    "description": "Confirm wallet disconnection"
+  "waitingForPriceUpdates": "Waiting for price updates...",
+  "@waitingForPriceUpdates": {
+    "description": "Waiting for price updates message"
   },
-  
-  "disconnect": "Disconnect",
-  "@disconnect": {
-    "description": "Disconnect button"
+  "sort": "Sort",
+  "@sort": {
+    "description": "Sort button/label"
   },
-  
-  "disconnectExchange": "Disconnect Exchange",
-  "@disconnectExchange": {
-    "description": "Disconnect exchange title"
+  "remove": "Remove",
+  "@remove": {
+    "description": "Remove button text"
   },
-  
   "removeAllTransactions": "Remove all transactions from this source",
   "@removeAllTransactions": {
     "description": "Warning about removing transactions"
   },
-  
+  "helpCenterComingSoon": "Help Center Page - Coming Soon",
+  "@helpCenterComingSoon": {
+    "description": "Help center coming soon message"
+  },
+  "privacyPolicyComingSoon": "Privacy Policy Page - Coming Soon",
+  "@privacyPolicyComingSoon": {
+    "description": "Privacy policy coming soon message"
+  },
+  "twoFactorAuthComingSoon": "Two-Factor Authentication Page - Coming Soon",
+  "@twoFactorAuthComingSoon": {
+    "description": "Two-factor authentication coming soon message"
+  },
+  "dark": "Dark",
+  "@dark": {
+    "description": "Dark theme option"
+  },
+  "light": "Light",
+  "@light": {
+    "description": "Light theme option"
+  },
+  "system": "System",
+  "@system": {
+    "description": "System theme option"
+  },
+  "noTransactionsTitle": "No Transactions",
+  "@noTransactionsTitle": {
+    "description": "Empty transactions title"
+  },
+  "noTransactionsDescription": "You still didn't add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!",
+  "@noTransactionsDescription": {
+    "description": "Empty transactions description"
+  },
+  "connectedWallets": "Connected Wallets",
+  "@connectedWallets": {
+    "description": "Connected wallets section title"
+  },
+  "connectedExchanges": "Connected Exchanges",
+  "@connectedExchanges": {
+    "description": "Connected exchanges section title"
+  },
+  "connectExchangeToSync": "Connect an exchange to automatically sync your transactions!",
+  "@connectExchangeToSync": {
+    "description": "Message to connect exchange for auto sync"
+  },
+  "exchangeConnectedSuccess": "Exchange connected successfully!",
+  "@exchangeConnectedSuccess": {
+    "description": "Exchange connected success message"
+  },
+  "dashboard": "Dashboard",
+  "@dashboard": {
+    "description": "Dashboard navigation label"
+  },
+  "account": "Account",
+  "@account": {
+    "description": "Account/Settings navigation label"
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Name label"
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "Balance label"
+  },
+  "pleaseEnterBothAddressAndName": "Please enter both address and name",
+  "@pleaseEnterBothAddressAndName": {
+    "description": "Validation message for wallet form"
+  },
+  "areYouSureDisconnectWallet": "Are you sure you want to disconnect this wallet?",
+  "@areYouSureDisconnectWallet": {
+    "description": "Confirm wallet disconnection"
+  },
   "connectedSince": "Connected since {date}",
   "@connectedSince": {
     "description": "Connected since date label",
@@ -564,327 +410,218 @@
       }
     }
   },
-  
-  "next": "Next",
-  "@next": {
-    "description": "Next button"
-  },
-  
-  "sort": "Sort",
-  "@sort": {
-    "description": "Sort button/label"
-  },
-  
   "filter": "Filter",
   "@filter": {
     "description": "Filter button/label"
   },
-  
   "sortBy": "Sort By",
   "@sortBy": {
     "description": "Sort by label"
   },
-  
   "date": "Date",
   "@date": {
     "description": "Date label"
   },
-  
   "amount": "Amount",
   "@amount": {
     "description": "Amount label"
   },
-  
   "type": "Type",
   "@type": {
     "description": "Type label"
   },
-  
   "ascending": "Ascending",
   "@ascending": {
     "description": "Ascending sort order"
   },
-  
   "descending": "Descending",
   "@descending": {
     "description": "Descending sort order"
   },
-  
   "apply": "Apply",
   "@apply": {
     "description": "Apply button"
   },
-  
   "reset": "Reset",
   "@reset": {
     "description": "Reset button"
   },
-  
   "filterTransactions": "Filter Transactions",
   "@filterTransactions": {
     "description": "Filter transactions title"
   },
-  
   "transactionType": "Transaction Type",
   "@transactionType": {
     "description": "Transaction type label"
   },
-  
   "buy": "Buy",
   "@buy": {
     "description": "Buy transaction type"
   },
-  
   "sell": "Sell",
   "@sell": {
     "description": "Sell transaction type"
   },
-
-  "sent" : "Sent",
-    "@sent": {
-        "description": "Sent transaction type"
-    },
-
-    "received" : "Received",
-    "@received": {
-        "description": "Received transaction type"
-    },
-  
+  "sent": "Sent",
+  "@sent": {
+    "description": "Sent transaction type"
+  },
+  "received": "Received",
+  "@received": {
+    "description": "Received transaction type"
+  },
   "all": "All",
   "@all": {
     "description": "All filter option"
   },
-  
   "dateRange": "Date Range",
   "@dateRange": {
     "description": "Date range label"
   },
-  
   "from": "From",
   "@from": {
     "description": "From label"
   },
-  
   "to": "To",
   "@to": {
     "description": "To label"
   },
-  
   "source": "Source",
   "@source": {
     "description": "Source label"
   },
-  
   "wallet": "Wallet",
   "@wallet": {
     "description": "Wallet label"
   },
-  
   "exchange": "Exchange",
   "@exchange": {
     "description": "Exchange label"
   },
-  
   "manual": "Manual",
   "@manual": {
     "description": "Manual entry label"
   },
-  
-  "addTransaction": "Add Transaction",
-  "@addTransaction": {
-    "description": "Add transaction title"
-  },
-  
   "editTransaction": "Edit Transaction",
   "@editTransaction": {
     "description": "Edit transaction title"
   },
-  
   "bitcoinAmount": "Bitcoin Amount",
   "@bitcoinAmount": {
     "description": "Bitcoin amount label"
   },
-  
   "fiatAmount": "Fiat Amount",
   "@fiatAmount": {
     "description": "Fiat amount label"
   },
-  
   "fiatCurrency": "Fiat Currency",
   "@fiatCurrency": {
     "description": "Fiat currency label"
   },
-  
   "sourceType": "Source Type",
   "@sourceType": {
     "description": "Source type label"
   },
-  
   "walletName": "Wallet Name",
   "@walletName": {
     "description": "Wallet name label"
   },
-  
   "walletAddress": "Wallet Address",
   "@walletAddress": {
     "description": "Wallet address label"
   },
-  
   "exchangeName": "Exchange Name",
   "@exchangeName": {
     "description": "Exchange name label"
   },
-  
-  "save": "Save",
-  "@save": {
-    "description": "Save button"
-  },
-  
-  "delete": "Delete",
-  "@delete": {
-    "description": "Delete button"
-  },
-  
   "transactionAdded": "Transaction added successfully",
   "@transactionAdded": {
     "description": "Transaction added notification"
   },
-  
   "transactionUpdated": "Transaction updated successfully",
   "@transactionUpdated": {
     "description": "Transaction updated notification"
   },
-  
   "transactionDeleted": "Transaction deleted successfully",
   "@transactionDeleted": {
     "description": "Transaction deleted notification"
   },
-  
   "pleaseSelectTransactionType": "Please select a transaction type",
   "@pleaseSelectTransactionType": {
     "description": "Validation for transaction type"
   },
-  
   "pleaseEnterBitcoinAmount": "Please enter Bitcoin amount",
   "@pleaseEnterBitcoinAmount": {
     "description": "Validation for Bitcoin amount"
   },
-  
   "pleaseEnterFiatAmount": "Please enter fiat amount",
   "@pleaseEnterFiatAmount": {
     "description": "Validation for fiat amount"
   },
-  
   "pleaseSelectSourceType": "Please select source type",
   "@pleaseSelectSourceType": {
     "description": "Validation for source type"
   },
-  
   "total": "Total",
   "@total": {
     "description": "Total label"
   },
-  
   "details": "Details",
   "@details": {
     "description": "Details label"
   },
-  
-  "transactionDetails": "Transaction Details",
-  "@transactionDetails": {
-    "description": "Transaction details title"
-  },
-  
   "timestamp": "Timestamp",
   "@timestamp": {
     "description": "Timestamp label"
   },
-  
   "confirmDelete": "Confirm Delete",
   "@confirmDelete": {
     "description": "Confirm delete title"
   },
-  
   "areYouSureDeleteTransaction": "Are you sure you want to delete this transaction?",
   "@areYouSureDeleteTransaction": {
     "description": "Confirm transaction deletion"
   },
-  
   "metrics": "Metrics",
   "@metrics": {
     "description": "Metrics label"
   },
-  
   "overview": "Overview",
   "@overview": {
     "description": "Overview label"
   },
-  
   "totalValue": "Total Value",
   "@totalValue": {
     "description": "Total value label"
   },
-  
   "returnLabel": "Return",
   "@returnLabel": {
     "description": "Return label"
   },
-  
   "roi": "ROI",
   "@roi": {
     "description": "Return on investment label"
   },
-  
-  "noWalletsConnected": "No wallets connected yet.",
-  "@noWalletsConnected": {
-    "description": "No wallets connected message"
-  },
-  
-  "connectFirstWallet": "Connect your first wallet to get started!",
-  "@connectFirstWallet": {
-    "description": "Connect first wallet prompt"
-  },
-  
-  "noExchangesConnected": "No exchanges connected yet.",
-  "@noExchangesConnected": {
-    "description": "No exchanges connected message"
-  },
-  
   "connectExchange": "Connect Exchange",
   "@connectExchange": {
     "description": "Connect exchange button"
   },
-  
   "connectWallet": "Connect Wallet",
   "@connectWallet": {
     "description": "Connect wallet button"
   },
-  
   "enterWalletAddress": "Enter wallet address",
   "@enterWalletAddress": {
     "description": "Enter wallet address hint"
   },
-  
   "enterWalletName": "Enter wallet name",
   "@enterWalletName": {
     "description": "Enter wallet name hint"
   },
-  
-  "connect": "Connect",
-  "@connect": {
-    "description": "Connect button"
-  },
-  
-  "back": "Back",
-  "@back": {
-    "description": "Back button"
-  },
-  
   "finish": "Finish",
   "@finish": {
     "description": "Finish button"
   },
-  
   "step": "Step {current} of {total}",
   "@step": {
     "description": "Step indicator",
@@ -897,101 +634,68 @@
       }
     }
   },
-  
   "selectExchange": "Select Exchange",
   "@selectExchange": {
     "description": "Select exchange label"
   },
-  
   "enterApiKey": "Enter API Key",
   "@enterApiKey": {
     "description": "Enter API key label"
   },
-
   "enterApiKeyHint": "You can find your API keys in your exchange account settings",
   "apiKeyRequired": "API Key is required",
-  
   "enterApiSecret": "Enter API Secret",
   "@enterApiSecret": {
     "description": "Enter API secret label"
   },
   "apiSecretRequired": "API Secret is required",
-  
   "apiKey": "API Key",
   "@apiKey": {
     "description": "API key label"
   },
-  
   "apiSecret": "API Secret",
   "@apiSecret": {
     "description": "API secret label"
   },
-  
   "verifying": "Verifying...",
   "@verifying": {
     "description": "Verifying status"
   },
-  
   "verified": "Verified",
   "@verified": {
     "description": "Verified status"
   },
-  
   "connectionFailed": "Connection failed",
   "@connectionFailed": {
     "description": "Connection failed message"
   },
-  
   "retry": "Retry",
   "@retry": {
     "description": "Retry button"
   },
-  
-  "loading": "Loading...",
-  "@loading": {
-    "description": "Loading message"
-  },
-  
   "noData": "No data available",
   "@noData": {
     "description": "No data message"
   },
-  
   "refresh": "Refresh",
   "@refresh": {
     "description": "Refresh button"
   },
-  
   "search": "Search",
   "@search": {
     "description": "Search label"
   },
-  
-  "searchLanguages": "Search languages",
-  "@searchLanguages": {
-    "description": "Search languages hint"
-  },
-
   "searchCurrencies": "Search currencies...",
   "searchCurrenciesHint": "Start typing for the currency",
-  
-  "noLanguagesFound": "No languages found",
-  "@noLanguagesFound": {
-    "description": "No languages found message"
-  },
-
   "optional": "Optional",
-  
   "fiatAmountRange": "Fiat Amount Range",
   "@fiatAmountRange": {
     "description": "Fiat amount range filter label"
   },
-  
   "bitcoinAmountRange": "Bitcoin Amount Range",
   "@bitcoinAmountRange": {
     "description": "Bitcoin amount range filter label"
   },
-  
   "filterWithCount": "Filter ({count})",
   "@filterWithCount": {
     "description": "Filter button with active filter count",
@@ -1002,371 +706,510 @@
       }
     }
   },
-  
   "netFiatSpent": "Net Fiat Spent",
   "@netFiatSpent": {
     "description": "Net fiat spent label"
   },
-  
   "noTransactionsMatchFilters": "No transactions match your filters",
   "@noTransactionsMatchFilters": {
     "description": "No transactions match filters message"
   },
-  
   "tryAdjustingFilters": "Try adjusting your filter criteria",
   "@tryAdjustingFilters": {
     "description": "Try adjusting filters suggestion"
   },
-  
   "transactionSource": "Transaction Source",
   "@transactionSource": {
     "description": "Transaction source label"
   },
-  
   "dateTime": "Date & Time",
   "@dateTime": {
     "description": "Date and time label"
   },
-  
   "whenDidYouBuySell": "When did you buy/sell?",
   "@whenDidYouBuySell": {
     "description": "Date validation message"
   },
-  
   "howMuchBitcoin": "How much bitcoin?",
   "@howMuchBitcoin": {
     "description": "Bitcoin amount validation"
   },
-  
   "howMuchFiat": "How much fiat?",
   "@howMuchFiat": {
     "description": "Fiat amount validation"
   },
-  
   "walletNameOptional": "Wallet Name (Optional)",
   "@walletNameOptional": {
     "description": "Wallet name optional field"
   },
-  
   "connectedWalletOptional": "Connected Wallet (Optional)",
   "@connectedWalletOptional": {
     "description": "Connected wallet optional field"
   },
-  
   "sortTransactions": "Sort Transactions",
   "@sortTransactions": {
     "description": "Sort transactions title"
   },
-  
   "pleaseEnterValidNumber": "Please enter a valid number",
   "@pleaseEnterValidNumber": {
     "description": "Number validation message"
   },
-  
   "connected": "Connected",
   "@connected": {
     "description": "Connected status label"
   },
-  
   "notSyncedYet": "Not synced yet",
   "@notSyncedYet": {
     "description": "Not synced yet status"
   },
-  
   "confirmDisconnectWallet": "Are you sure you want to disconnect this wallet?",
   "@confirmDisconnectWallet": {
     "description": "Confirm wallet disconnect dialog message"
   },
-  
   "confirmDisconnectExchange": "Are you sure you want to disconnect this exchange?",
   "@confirmDisconnectExchange": {
     "description": "Confirm exchange disconnect dialog message"
   },
-  
   "removeAllTransactionsFromSource": "Remove all transactions from this source",
   "@removeAllTransactionsFromSource": {
     "description": "Remove transactions from source checkbox label"
   },
-
   "lastSynced": "Last Synced",
-  "@lastSynced": { "description": "Last synced label" },
-
+  "@lastSynced": {
+    "description": "Last synced label"
+  },
   "chooseExchange": "Choose Exchange",
-  "@chooseExchange": { "description": "Choose exchange title" },
-
+  "@chooseExchange": {
+    "description": "Choose exchange title"
+  },
   "enterApiKeys": "Enter API Keys",
-  "@enterApiKeys": { "description": "Enter API keys label" },
-
+  "@enterApiKeys": {
+    "description": "Enter API keys label"
+  },
   "choose": "Choose",
-  "@choose": { "description": "Short choose label" },
-
+  "@choose": {
+    "description": "Short choose label"
+  },
   "configure": "Configure",
-  "@configure": { "description": "Configure label" },
-
+  "@configure": {
+    "description": "Configure label"
+  },
   "enterAddressAndName": "Enter address and name",
-  "@enterAddressAndName": { "description": "Enter wallet address and name" },
-
+  "@enterAddressAndName": {
+    "description": "Enter wallet address and name"
+  },
   "walletDetails": "Wallet Details",
-  "@walletDetails": { "description": "Wallet details title" },
-
+  "@walletDetails": {
+    "description": "Wallet details title"
+  },
   "recentTransactions": "Recent Transactions",
-  "@recentTransactions": { "description": "Recent transactions label" },
-
+  "@recentTransactions": {
+    "description": "Recent transactions label"
+  },
   "address": "Address",
-  "@address": { "description": "Address label" },
-
+  "@address": {
+    "description": "Address label"
+  },
   "copyAddress": "Copy Address",
-  "@copyAddress": { "description": "Copy address action" },
-
+  "@copyAddress": {
+    "description": "Copy address action"
+  },
   "timePeriod": "Time Period",
-  "@timePeriod": { "description": "Time period label" },
-
+  "@timePeriod": {
+    "description": "Time period label"
+  },
   "selectDateRange": "Select Date Range",
-  "@selectDateRange": { "description": "Select date range label" },
-
+  "@selectDateRange": {
+    "description": "Select date range label"
+  },
   "resetFilters": "Reset Filters",
-  "@resetFilters": { "description": "Reset filters button" },
-
+  "@resetFilters": {
+    "description": "Reset filters button"
+  },
   "chain": "Chain",
-  "@chain": { "description": "Blockchain chain label" },
-
+  "@chain": {
+    "description": "Blockchain chain label"
+  },
   "status": "Status",
-  "@status": { "description": "Status label" },
-
+  "@status": {
+    "description": "Status label"
+  },
   "transactionHash": "Transaction Hash",
-  "@transactionHash": { "description": "Transaction hash label" },
-
+  "@transactionHash": {
+    "description": "Transaction hash label"
+  },
   "pricePerCoin": "Price per Coin",
-  "@pricePerCoin": { "description": "Price per coin label" },
-
+  "@pricePerCoin": {
+    "description": "Price per coin label"
+  },
   "fee": "Fee",
-  "@fee": { "description": "Fee label" },
-
+  "@fee": {
+    "description": "Fee label"
+  },
   "noFee": "No fee",
-  "@noFee": { "description": "No fee label" },
-
+  "@noFee": {
+    "description": "No fee label"
+  },
   "marketPrice": "Market Price",
-  "@marketPrice": { "description": "Market price label" },
-
+  "@marketPrice": {
+    "description": "Market price label"
+  },
   "currency": "Currency",
-  "@currency": { "description": "Currency label" },
-
+  "@currency": {
+    "description": "Currency label"
+  },
   "transactionId": "Transaction ID",
-  "@transactionId": { "description": "Transaction id label" },
-
+  "@transactionId": {
+    "description": "Transaction id label"
+  },
   "selectServer": "Select Server",
-  "@selectServer": { "description": "Server selection screen title" },
-
+  "@selectServer": {
+    "description": "Server selection screen title"
+  },
   "selectServerSubtitle": "Enter your Hodler server address to connect.",
-  "@selectServerSubtitle": { "description": "Server selection screen subtitle" },
-
+  "@selectServerSubtitle": {
+    "description": "Server selection screen subtitle"
+  },
   "serverAddress": "Server Address",
-  "@serverAddress": { "description": "Server address field label" },
-
+  "@serverAddress": {
+    "description": "Server address field label"
+  },
   "serverAddressHint": "https://your-server.com",
-  "@serverAddressHint": { "description": "Server address field hint" },
-
-  "connect": "Connect",
-  "@connect": { "description": "Connect button text on server selection" },
-
+  "@serverAddressHint": {
+    "description": "Server address field hint"
+  },
   "changeServer": "Change Server",
-  "@changeServer": { "description": "Change server link on login page" },
-
+  "@changeServer": {
+    "description": "Change server link on login page"
+  },
   "serverUrlValidationRequired": "Server address is required.",
-  "@serverUrlValidationRequired": { "description": "Validation error when server address is empty" },
-
+  "@serverUrlValidationRequired": {
+    "description": "Validation error when server address is empty"
+  },
   "serverUrlValidationInvalid": "Enter a valid URL starting with http:// or https://.",
-  "@serverUrlValidationInvalid": { "description": "Validation error when server address is invalid" },
-
+  "@serverUrlValidationInvalid": {
+    "description": "Validation error when server address is invalid"
+  },
   "dataManagement": "Data Management",
-  "@dataManagement": { "description": "Data management section header" },
-
+  "@dataManagement": {
+    "description": "Data management section header"
+  },
   "taxExemptionPeriod": "Tax Exemption Period",
-  "@taxExemptionPeriod": { "description": "Tax exemption period label" },
-
+  "@taxExemptionPeriod": {
+    "description": "Tax exemption period label"
+  },
   "backupPortfolio": "Backup Portfolio",
-  "@backupPortfolio": { "description": "Backup portfolio menu item" },
-
+  "@backupPortfolio": {
+    "description": "Backup portfolio menu item"
+  },
   "backupPortfolioInfo": "Save a copy of your portfolio data as a JSON file",
-  "@backupPortfolioInfo": { "description": "Backup portfolio info text" },
-
+  "@backupPortfolioInfo": {
+    "description": "Backup portfolio info text"
+  },
   "restorePortfolio": "Restore Portfolio",
-  "@restorePortfolio": { "description": "Restore portfolio menu item" },
-
+  "@restorePortfolio": {
+    "description": "Restore portfolio menu item"
+  },
   "restorePortfolioInfo": "Restore your portfolio from a previously saved backup file",
-  "@restorePortfolioInfo": { "description": "Restore portfolio info text" },
-
+  "@restorePortfolioInfo": {
+    "description": "Restore portfolio info text"
+  },
   "restoreFromBackup": "Restore from a backup",
-  "@restoreFromBackup": { "description": "Restore from a backup button label" },
-
+  "@restoreFromBackup": {
+    "description": "Restore from a backup button label"
+  },
   "portfolioBackupSuccess": "Portfolio backup saved successfully",
-  "@portfolioBackupSuccess": { "description": "Portfolio backup success message" },
-
+  "@portfolioBackupSuccess": {
+    "description": "Portfolio backup success message"
+  },
   "portfolioRestoreSuccess": "Portfolio restored successfully",
-  "@portfolioRestoreSuccess": { "description": "Portfolio restore success message" },
-
+  "@portfolioRestoreSuccess": {
+    "description": "Portfolio restore success message"
+  },
   "portfolioBackupError": "Failed to backup portfolio",
-  "@portfolioBackupError": { "description": "Portfolio backup error message" },
-
+  "@portfolioBackupError": {
+    "description": "Portfolio backup error message"
+  },
   "portfolioRestoreError": "Failed to restore portfolio",
-  "@portfolioRestoreError": { "description": "Portfolio restore error message" },
-
+  "@portfolioRestoreError": {
+    "description": "Portfolio restore error message"
+  },
   "encryptionKey": "Encryption Key",
-  "@encryptionKey": { "description": "Encryption key label" },
-
+  "@encryptionKey": {
+    "description": "Encryption key label"
+  },
   "encryptionKeyHint": "Optional - use if your backup is encrypted",
-  "@encryptionKeyHint": { "description": "Encryption key hint" },
-
+  "@encryptionKeyHint": {
+    "description": "Encryption key hint"
+  },
   "selectBackupFile": "Select Backup File",
-  "@selectBackupFile": { "description": "Select backup file picker title" },
-
+  "@selectBackupFile": {
+    "description": "Select backup file picker title"
+  },
   "backupFileName": "portfolio-backup.json",
-  "@backupFileName": { "description": "Default backup file name" },
-
+  "@backupFileName": {
+    "description": "Default backup file name"
+  },
   "failedToLoadProfile": "Failed to load profile",
-  "@failedToLoadProfile": { "description": "Error when loading profile fails" },
-
+  "@failedToLoadProfile": {
+    "description": "Error when loading profile fails"
+  },
   "failedToUpdateProfile": "Failed to update profile",
-  "@failedToUpdateProfile": { "description": "Error when updating profile fails" },
-
+  "@failedToUpdateProfile": {
+    "description": "Error when updating profile fails"
+  },
   "failedToChangePassword": "Failed to change password",
-  "@failedToChangePassword": { "description": "Error when changing password fails" },
-
+  "@failedToChangePassword": {
+    "description": "Error when changing password fails"
+  },
   "failedToUploadAvatar": "Failed to upload avatar",
-  "@failedToUploadAvatar": { "description": "Error when uploading avatar fails" },
-
+  "@failedToUploadAvatar": {
+    "description": "Error when uploading avatar fails"
+  },
   "currentPassword": "Current Password",
-  "@currentPassword": { "description": "Current password field label" },
-
+  "@currentPassword": {
+    "description": "Current password field label"
+  },
   "newPassword": "New Password",
-  "@newPassword": { "description": "New password field label" },
-
+  "@newPassword": {
+    "description": "New password field label"
+  },
   "confirmNewPassword": "Confirm New Password",
-  "@confirmNewPassword": { "description": "Confirm new password field label" },
-
+  "@confirmNewPassword": {
+    "description": "Confirm new password field label"
+  },
   "displayName": "Display Name",
-  "@displayName": { "description": "Display name field label" },
-
+  "@displayName": {
+    "description": "Display name field label"
+  },
   "changeAvatar": "Change Avatar",
-  "@changeAvatar": { "description": "Change avatar button label" },
-
+  "@changeAvatar": {
+    "description": "Change avatar button label"
+  },
   "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio",
-  "@connectWalletOrExchange": { "description": "Prompt to connect wallet or exchange on empty dashboard" },
-
+  "@connectWalletOrExchange": {
+    "description": "Prompt to connect wallet or exchange on empty dashboard"
+  },
   "helpAboutTitle": "About Hodler",
-  "@helpAboutTitle": { "description": "Help center about section title" },
+  "@helpAboutTitle": {
+    "description": "Help center about section title"
+  },
   "helpAboutBody": "Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.",
-  "@helpAboutBody": { "description": "Help center about section body" },
-
+  "@helpAboutBody": {
+    "description": "Help center about section body"
+  },
   "helpWalletsTitle": "Connecting Wallets",
-  "@helpWalletsTitle": { "description": "Help center wallets section title" },
+  "@helpWalletsTitle": {
+    "description": "Help center wallets section title"
+  },
   "helpWalletsBody": "To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.",
-  "@helpWalletsBody": { "description": "Help center wallets section body" },
-
+  "@helpWalletsBody": {
+    "description": "Help center wallets section body"
+  },
   "helpExchangesTitle": "Connecting Exchanges",
-  "@helpExchangesTitle": { "description": "Help center exchanges section title" },
+  "@helpExchangesTitle": {
+    "description": "Help center exchanges section title"
+  },
   "helpExchangesBody": "To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.",
-  "@helpExchangesBody": { "description": "Help center exchanges section body" },
-
+  "@helpExchangesBody": {
+    "description": "Help center exchanges section body"
+  },
   "helpDashboardTitle": "Understanding the Dashboard",
-  "@helpDashboardTitle": { "description": "Help center dashboard section title" },
+  "@helpDashboardTitle": {
+    "description": "Help center dashboard section title"
+  },
   "helpDashboardBody": "The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart",
-  "@helpDashboardBody": { "description": "Help center dashboard section body" },
-
+  "@helpDashboardBody": {
+    "description": "Help center dashboard section body"
+  },
   "helpTransactionsTitle": "Transactions",
-  "@helpTransactionsTitle": { "description": "Help center transactions section title" },
+  "@helpTransactionsTitle": {
+    "description": "Help center transactions section title"
+  },
   "helpTransactionsBody": "View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.",
-  "@helpTransactionsBody": { "description": "Help center transactions section body" },
-
+  "@helpTransactionsBody": {
+    "description": "Help center transactions section body"
+  },
   "helpPrivacyTitle": "Privacy & Security",
-  "@helpPrivacyTitle": { "description": "Help center privacy section title" },
+  "@helpPrivacyTitle": {
+    "description": "Help center privacy section title"
+  },
   "helpPrivacyBody": "Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only",
-  "@helpPrivacyBody": { "description": "Help center privacy section body" },
-
+  "@helpPrivacyBody": {
+    "description": "Help center privacy section body"
+  },
   "helpSupportTitle": "Need More Help?",
-  "@helpSupportTitle": { "description": "Help center support section title" },
+  "@helpSupportTitle": {
+    "description": "Help center support section title"
+  },
   "helpSupportBody": "For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile",
-  "@helpSupportBody": { "description": "Help center support section body" },
-
+  "@helpSupportBody": {
+    "description": "Help center support section body"
+  },
   "privacyLastUpdated": "Last updated: January 2025",
-  "@privacyLastUpdated": { "description": "Privacy policy last updated date" },
+  "@privacyLastUpdated": {
+    "description": "Privacy policy last updated date"
+  },
   "privacyIntro": "Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.",
-  "@privacyIntro": { "description": "Privacy policy intro" },
-
+  "@privacyIntro": {
+    "description": "Privacy policy intro"
+  },
   "privacyCollectTitle": "Information We Collect",
-  "@privacyCollectTitle": { "description": "Privacy policy collect section title" },
+  "@privacyCollectTitle": {
+    "description": "Privacy policy collect section title"
+  },
   "privacyCollectBody": "We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.",
-  "@privacyCollectBody": { "description": "Privacy policy collect section body" },
-
+  "@privacyCollectBody": {
+    "description": "Privacy policy collect section body"
+  },
   "privacyUseTitle": "How We Use Your Information",
-  "@privacyUseTitle": { "description": "Privacy policy use section title" },
+  "@privacyUseTitle": {
+    "description": "Privacy policy use section title"
+  },
   "privacyUseBody": "Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.",
-  "@privacyUseBody": { "description": "Privacy policy use section body" },
-
+  "@privacyUseBody": {
+    "description": "Privacy policy use section body"
+  },
   "privacySecurityTitle": "Data Storage & Security",
-  "@privacySecurityTitle": { "description": "Privacy policy security section title" },
+  "@privacySecurityTitle": {
+    "description": "Privacy policy security section title"
+  },
   "privacySecurityBody": "We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.",
-  "@privacySecurityBody": { "description": "Privacy policy security section body" },
-
+  "@privacySecurityBody": {
+    "description": "Privacy policy security section body"
+  },
   "privacyThirdPartyTitle": "Third-Party Services",
-  "@privacyThirdPartyTitle": { "description": "Privacy policy third party section title" },
+  "@privacyThirdPartyTitle": {
+    "description": "Privacy policy third party section title"
+  },
   "privacyThirdPartyBody": "Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.",
-  "@privacyThirdPartyBody": { "description": "Privacy policy third party section body" },
-
+  "@privacyThirdPartyBody": {
+    "description": "Privacy policy third party section body"
+  },
   "privacyRightsTitle": "Your Rights",
-  "@privacyRightsTitle": { "description": "Privacy policy rights section title" },
+  "@privacyRightsTitle": {
+    "description": "Privacy policy rights section title"
+  },
   "privacyRightsBody": "Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.",
-  "@privacyRightsBody": { "description": "Privacy policy rights section body" },
-
+  "@privacyRightsBody": {
+    "description": "Privacy policy rights section body"
+  },
   "privacyChangesTitle": "Changes to This Policy",
-  "@privacyChangesTitle": { "description": "Privacy policy changes section title" },
+  "@privacyChangesTitle": {
+    "description": "Privacy policy changes section title"
+  },
   "privacyChangesBody": "We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.",
-  "@privacyChangesBody": { "description": "Privacy policy changes section body" },
-
+  "@privacyChangesBody": {
+    "description": "Privacy policy changes section body"
+  },
   "privacyContactTitle": "Contact",
-  "@privacyContactTitle": { "description": "Privacy policy contact section title" },
+  "@privacyContactTitle": {
+    "description": "Privacy policy contact section title"
+  },
   "privacyContactBody": "For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues",
-  "@privacyContactBody": { "description": "Privacy policy contact section body" },
-
+  "@privacyContactBody": {
+    "description": "Privacy policy contact section body"
+  },
   "currentPasswordHint": "Enter current password",
-  "@currentPasswordHint": { "description": "Current password field hint text" },
-
+  "@currentPasswordHint": {
+    "description": "Current password field hint text"
+  },
   "newPasswordHint": "Enter new password",
-  "@newPasswordHint": { "description": "New password field hint text" },
-
+  "@newPasswordHint": {
+    "description": "New password field hint text"
+  },
   "confirmNewPasswordHint": "Confirm new password",
-  "@confirmNewPasswordHint": { "description": "Confirm new password field hint text" },
-
+  "@confirmNewPasswordHint": {
+    "description": "Confirm new password field hint text"
+  },
   "pleaseEnterCurrentPassword": "Please enter your current password",
-  "@pleaseEnterCurrentPassword": { "description": "Validation error: empty current password" },
-
+  "@pleaseEnterCurrentPassword": {
+    "description": "Validation error: empty current password"
+  },
   "pleaseEnterNewPassword": "Please enter a new password",
-  "@pleaseEnterNewPassword": { "description": "Validation error: empty new password" },
-
+  "@pleaseEnterNewPassword": {
+    "description": "Validation error: empty new password"
+  },
   "passwordAtLeast8Characters": "Password must be at least 8 characters",
-  "@passwordAtLeast8Characters": { "description": "Validation error: password too short" },
-
+  "@passwordAtLeast8Characters": {
+    "description": "Validation error: password too short"
+  },
   "pleaseConfirmNewPassword": "Please confirm your new password",
-  "@pleaseConfirmNewPassword": { "description": "Validation error: empty confirm password" },
-
+  "@pleaseConfirmNewPassword": {
+    "description": "Validation error: empty confirm password"
+  },
   "passwordsDoNotMatch": "Passwords do not match",
-  "@passwordsDoNotMatch": { "description": "Validation error: passwords mismatch" },
-
+  "@passwordsDoNotMatch": {
+    "description": "Validation error: passwords mismatch"
+  },
   "enterDisplayName": "Enter your display name",
-  "@enterDisplayName": { "description": "Display name field hint text" },
-
+  "@enterDisplayName": {
+    "description": "Display name field hint text"
+  },
   "pleaseEnterDisplayName": "Please enter a display name",
-  "@pleaseEnterDisplayName": { "description": "Validation error: empty display name" },
-
+  "@pleaseEnterDisplayName": {
+    "description": "Validation error: empty display name"
+  },
   "avatarUploadComingSoon": "Avatar upload coming soon",
-  "@avatarUploadComingSoon": { "description": "Avatar upload placeholder message" },
-
+  "@avatarUploadComingSoon": {
+    "description": "Avatar upload placeholder message"
+  },
   "yearlyPerformance": "Yearly Performance",
-  "@yearlyPerformance": { "description": "Yearly performance bar chart title" },
-
+  "@yearlyPerformance": {
+    "description": "Yearly performance bar chart title"
+  },
   "netGainsLossesPerYear": "Net gains/losses per year",
-  "@netGainsLossesPerYear": { "description": "Tooltip for yearly performance chart info icon" },
-
+  "@netGainsLossesPerYear": {
+    "description": "Tooltip for yearly performance chart info icon"
+  },
+  "portfolioTitle": "Portfolio",
+  "@portfolioTitle": {
+    "description": ""
+  },
+  "live": "Live",
+  "@live": {
+    "description": ""
+  },
+  "totalBitcoin": "Total Bitcoin",
+  "@totalBitcoin": {
+    "description": ""
+  },
+  "totalPL": "Total P/L",
+  "@totalPL": {
+    "description": ""
+  },
+  "btcPrice": "BTC Price",
+  "@btcPrice": {
+    "description": ""
+  },
+  "avgBtcPrice": "Avg BTC Price",
+  "@avgBtcPrice": {
+    "description": ""
+  },
+  "netInvested": "Net Invested",
+  "@netInvested": {
+    "description": ""
+  },
+  "taxFreeGain": "Tax-Free Gain",
+  "@taxFreeGain": {
+    "description": ""
+  },
+  "gain": "Gain",
+  "@gain": {
+    "description": ""
+  },
+  "loss": "Loss",
+  "@loss": {
+    "description": ""
+  },
+  "viewLedger": "View ledger",
+  "@viewLedger": {
+    "description": ""
+  },
+  "browseLedgerDescription": "Browse the full ledger of buys, sells, and transfers across all sources.",
+  "@browseLedgerDescription": {
+    "description": ""
+  },
   "yearPerformanceTitle": "Year {year} Performance",
   "@yearPerformanceTitle": {
     "description": "Year detail page title",
