@@ -31,9 +31,7 @@ class BlockchainTransactionCardView extends StatelessWidget {
     final fiatString =
         NumberFormat.simpleCurrency(name: fiat.fiatCurrency.symbol)
             .format(fiat.amount);
-    final pricePerCoin =
-        NumberFormat.simpleCurrency(name: marketPrice.fiatCurrency.symbol)
-            .format(marketPrice.amount);
+
     final idOrHash = transaction.transactionHash;
     final idShort = FormattingService.shorten(idOrHash);
     return InkWell(
@@ -70,7 +68,7 @@ class BlockchainTransactionCardView extends StatelessWidget {
                         children: [
                           Text(idShort,
                               style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: Colors.grey)),
+                                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                           IconButton(
                             icon: const Icon(Icons.copy,
                                 size: 14, color: Colors.grey),
@@ -98,8 +96,8 @@ class BlockchainTransactionCardView extends StatelessWidget {
                   Text(
                     dateString,
                     style: theme.textTheme.bodySmall
-                        ?.copyWith(color: const Color(0xFF8AAABF)),
-                  ),
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
                 ],
               ),
             ],

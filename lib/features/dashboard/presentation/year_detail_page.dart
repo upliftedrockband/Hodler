@@ -293,7 +293,7 @@ class _YearDetailPageState extends State<YearDetailPage> {
                 final date = yearSpots[i].date;
                 return Text(
                   DateFormat('MMM').format(date),
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 );
               },
             ),

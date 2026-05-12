@@ -3,8 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
@@ -20,7 +20,6 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/utils/dependency_injection.dart';
 import '../../settings/presentation/settings.dart';
 import '../../transactions/application/transaction_bloc.dart';
-import '../../transactions/domain/transaction_filter.dart';
 import '../../transactions/presentation/transactions.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
@@ -28,6 +27,7 @@ import '../application/portfolio/portfolio_state.dart';
 import 'fab_menu.dart';
 import 'metrics_card.dart';
 import 'portfolio_header_card.dart';
+import 'transactions_promo_card.dart';
 import 'year_detail_page.dart';
 import 'yearly_chart.dart';
 
@@ -147,91 +147,33 @@ class _DashboardPageState extends State<DashboardPage>
           context.read<ExchangeBloc>().add(const LoadExchanges());
         },
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 1440),
             child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_portfolioChartData != null)
-                  PortfolioHeaderCard(data: _portfolioChartData!)
-                else
-                  Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      ShimmerLoading(height: 200, borderRadius: 16),
-                    ],
-                  ),
-                const SizedBox(height: 20),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWide = constraints.maxWidth >= 600;
-                    final metricsWidget = _portfolioSummary != null
-                        ? PortfolioMetricsCard(summary: _portfolioSummary!)
-                        : Column(
-                            children: [
-                              const SizedBox(height: 8),
-                              ShimmerLoading(height: 180, borderRadius: 16),
-                            ],
-                          );
-                    final chartWidget = YearlyPerformanceChart(
-                      spots: _portfolioChartData?.spots ?? [],
-                      onYearTap: _showYearDetail,
-                    );
-                    final buttonWidget = _buildGlassButton(
-                      label: l10n.transactions,
-                      icon: Icons.receipt_long,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const TransactionsPage()),
-                      ),
-                    );
-
-                    if (isWide) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: metricsWidget),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                chartWidget,
-                                const SizedBox(height: 20),
-                                buttonWidget,
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        metricsWidget,
-                        const SizedBox(height: 20),
-                        chartWidget,
-                        const SizedBox(height: 20),
-                        buttonWidget,
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 20),
-                if (bothEmpty)
-                  _buildEmptyState(l10n)
-                else ...[
-                  const ConnectedWallets(),
-                  const SizedBox(height: 16),
-                  const ConnectedExchanges(),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_portfolioChartData != null)
+                    PortfolioHeaderCard(data: _portfolioChartData!)
+                  else
+                    ShimmerLoading(height: 200, borderRadius: 16),
+                  Gaps.gap16,
+                  _portfolioSummary != null
+                      ? PortfolioMetricsCard(summary: _portfolioSummary!)
+                      : ShimmerLoading(height: 180, borderRadius: 16),
+                  Gaps.gap16,
+                  _buildChartAndTransactions(),
+                  Gaps.gap16,
+                  if (bothEmpty)
+                    _buildEmptyState(l10n)
+                  else
+                    _buildConnectedSources(),
+                  const SizedBox(height: 100),
                 ],
-                const SizedBox(height: 100),
-              ],
+              ),
             ),
-          ),
           ),
         ),
       ),
@@ -242,8 +184,66 @@ class _DashboardPageState extends State<DashboardPage>
     );
   }
 
+  Widget _buildChartAndTransactions() {
+    final spots = _portfolioChartData?.spots ?? [];
+    final chart = YearlyPerformanceChart(spots: spots, onYearTap: _showYearDetail);
+    final txCard = TransactionsPromoCard(onTap: _openTransactions);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 600) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [chart, const SizedBox(height: 16), txCard],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: chart),
+            const SizedBox(width: 16),
+            Expanded(child: txCard),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildConnectedSources() {
+    const walletsKey = ValueKey('connected_wallets');
+    const exchangesKey = ValueKey('connected_exchanges');
+    final wallets = const ConnectedWallets(key: walletsKey);
+    final exchanges = const ConnectedExchanges(key: exchangesKey);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 600;
+        return Wrap(
+          runSpacing: 16,
+          spacing: isWide ? 16 : 0,
+          children: [
+            SizedBox(
+              width: isWide ? (constraints.maxWidth - 16) / 2 : double.infinity,
+              child: wallets,
+            ),
+            SizedBox(
+              width: isWide ? (constraints.maxWidth - 16) / 2 : double.infinity,
+              child: exchanges,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _openTransactions() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const TransactionsPage()),
+    );
+  }
+
   void _showYearDetail(int year) {
-    // Ensure transactions are loaded before filtering
     context.read<TransactionBloc>().add(LoadTransactions());
     Navigator.push(
       context,
@@ -254,47 +254,8 @@ class _DashboardPageState extends State<DashboardPage>
         ),
       ),
     ).then((_) {
-      // Reset to unfiltered view
       context.read<TransactionBloc>().add(LoadTransactions());
     });
-  }
-
-  Widget _buildGlassButton({
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppThemes.primary.withValues(alpha: 0.2),
-              AppThemes.primary.withValues(alpha: 0.05),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(14),
-          border:
-              Border.all(color: AppThemes.primary.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: AppThemes.primary, size: 20),
-            const SizedBox(width: 8),
-            Text(label,
-                style: const TextStyle(
-                  color: AppThemes.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                )),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) {
@@ -303,8 +264,7 @@ class _DashboardPageState extends State<DashboardPage>
       child: Center(
         child: Column(
           children: [
-            Image.asset('assets/images/empty_wallet.png',
-                width: 100, height: 100),
+            Image.asset('assets/images/empty_wallet.png', width: 100, height: 100),
             const SizedBox(height: 16),
             Text(l10n.connectWalletOrExchange,
                 style: context.theme.textTheme.titleMedium,

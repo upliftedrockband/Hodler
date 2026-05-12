@@ -34,9 +34,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   Duration selectedTimeInterval = _timeIntervals['1W']!;
 
   static const Map<String, Duration> _timeIntervals = {
-    '1D': Duration(days: 1),
     '1W': Duration(days: 7),
     '1M': Duration(days: 30),
+    '3M': Duration(days: 90),
     '6M': Duration(days: 180),
     '1Y': Duration(days: 365),
     '2Y': Duration(days: 730),
@@ -90,32 +90,16 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   void _recalculateSpots() {
     final now = DateTime.now();
     final data = widget.data;
-    if (selectedTimeInterval == _timeIntervals['1D']) {
-      final todayMidnight = DateTime(now.year, now.month, now.day);
-      final yesterdaySpots =
-          data.spots.where((x) => x.date.isBefore(todayMidnight)).toList();
-      yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
-      if (yesterdaySpots.isNotEmpty) {
-        _spotsData = [yesterdaySpots.last];
-      } else {
-        _spotsData = [];
-      }
+    final start = selectedTimeInterval == _timeIntervals['Max']
+        ? GlobalConstants.bitcoinWhitePaperPublicationDate
+        : now.subtract(selectedTimeInterval);
+    _spotsData = data.spots.where((x) => x.date.isAfter(start)).toList();
+    _spotsData.sort((a, b) => a.date.compareTo(b.date));
+    if (_spotsData.isNotEmpty) {
       _spotsData.add(ChartSpotDto(
-        date: now,
-        portfolioValue: data.portfolioValueInFiat,
-      ));
-    } else {
-      final start = selectedTimeInterval == _timeIntervals['Max']
-          ? GlobalConstants.bitcoinWhitePaperPublicationDate
-          : now.subtract(selectedTimeInterval);
-      _spotsData = data.spots.where((x) => x.date.isAfter(start)).toList();
-      _spotsData.sort((a, b) => a.date.compareTo(b.date));
-      if (_spotsData.isNotEmpty) {
-        _spotsData.add(ChartSpotDto(
           date: now,
           portfolioValue: data.portfolioValueInFiat,
         ));
-      }
     }
   }
 
@@ -165,9 +149,29 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('Portfolio Value',
-                  style: context.theme.textTheme.titleSmall),
+              Text(l10n.portfolioValue, style: context.theme.textTheme.titleSmall),
+              Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: AppThemes.success,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.live,
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: context.theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              )
             ],
           ),
           const SizedBox(height: 8),

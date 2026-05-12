@@ -73,14 +73,17 @@ class HelpCenterPage extends StatelessWidget {
           highlightColor: Colors.transparent,
         ),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           leading: Icon(icon, color: AppThemes.primary, size: 22),
           title: Text(title,
               style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
           children: [
             Text(body,
-                style: context.theme.textTheme.bodyMedium?.copyWith(height: 1.5)),
+                style: context.theme.textTheme.bodyLarge?.copyWith(
+                  height: 1.7,
+                  fontSize: 14,
+                )),
           ],
         ),
       ),

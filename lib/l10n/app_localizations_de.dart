@@ -935,6 +935,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get netGainsLossesPerYear => 'Nettogewinne/-verluste pro Jahr';
 
   @override
+  String get portfolioTitle => 'Portfolio';
+
+  @override
+  String get live => 'Echtzeit';
+
+  @override
+  String get totalBitcoin => 'Gesamt-Bitcoin';
+
+  @override
+  String get totalPL => 'Gesamt G/V';
+
+  @override
+  String get btcPrice => 'BTC-Preis';
+
+  @override
+  String get avgBtcPrice => 'Durchschn. BTC-Preis';
+
+  @override
+  String get netInvested => 'Netto investiert';
+
+  @override
+  String get taxFreeGain => 'Steuerfreier Gewinn';
+
+  @override
+  String get gain => 'Gewinn';
+
+  @override
+  String get loss => 'Verlust';
+
+  @override
+  String get viewLedger => 'Ledger anzeigen';
+
+  @override
+  String get browseLedgerDescription =>
+      'Durchsuche das vollständige Ledger mit Käufen, Verkäufen und Transfers aus allen Quellen.';
+
+  @override
   String yearPerformanceTitle(int year) {
     return 'Performance Jahr $year';
   }

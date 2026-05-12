@@ -31,7 +31,7 @@
   "searchLanguages": "Buscar idiomas",
   "searchCurrencies": "...Buscar monedas",
   "searchCurrenciesHint": "Comienza a escribir para la moneda",
-   "optional": "Opcional",
+  "optional": "Opcional",
   "noLanguagesFound": "No se encontraron idiomas",
   "noCurrenciesFound": "No se encontraron monedas",
   "languageUpdated": "Idioma actualizado correctamente",
@@ -39,12 +39,10 @@
   "@currencyUpdated": {
     "description": "Currency update success message"
   },
-
   "failedToChangeDisplayCurrency": "No se pudo cambiar la moneda de visualización",
   "@failedToChangeDisplayCurrency": {
     "description": "Error message shown when changing the display currency fails"
   },
-
   "themeUpdated": "Tema actualizado correctamente",
   "profileUpdated": "Perfil actualizado correctamente",
   "passwordChanged": "Contraseña cambiada correctamente",
@@ -125,7 +123,7 @@
   "buy": "Comprar",
   "sell": "Vender",
   "sent": "Enviado",
-    "received": "Recibido",
+  "received": "Recibido",
   "all": "Todas",
   "dateRange": "Rango de Fechas",
   "from": "Desde",
@@ -170,10 +168,10 @@
   "step": "Paso {current} de {total}",
   "selectExchange": "Seleccionar Exchange",
   "enterApiKey": "Ingresar clave API",
-  "enterApiKeyHint":  "Puedes encontrar tus claves API en la configuración de tu cuenta de intercambio.",
+  "enterApiKeyHint": "Puedes encontrar tus claves API en la configuración de tu cuenta de intercambio.",
   "apiKeyRequired": "Clave API requerida",
   "enterApiSecret": "Ingresar secreto API",
-    "apiSecretRequired": "Secreto API requerido",
+  "apiSecretRequired": "Secreto API requerido",
   "apiKey": "Clave API",
   "apiSecret": "Secreto API",
   "verifying": "Verificando...",
@@ -358,16 +356,25 @@
   "avatarUploadComingSoon": "La carga de avatar estará disponible pronto",
   "yearlyPerformance": "Rendimiento anual",
   "netGainsLossesPerYear": "Ganancias/pérdidas netas por año",
+  "portfolioTitle": "Portafolio",
+  "live": "En vivo",
+  "totalBitcoin": "Bitcoin total",
+  "totalPL": "P/L total",
+  "btcPrice": "Precio de BTC",
+  "avgBtcPrice": "Precio promedio de BTC",
+  "netInvested": "Inversión neta",
+  "taxFreeGain": "Ganancia libre de impuestos",
+  "gain": "Ganancia",
+  "loss": "Pérdida",
+  "viewLedger": "Ver libro",
+  "browseLedgerDescription": "Consulta el libro completo de compras, ventas y transferencias en todas las fuentes.",
   "yearPerformanceTitle": "Rendimiento del año {year}",
-
   "selectServer": "Seleccionar servidor",
   "selectServerSubtitle": "Ingresa la dirección de tu servidor Hodler para conectarte.",
   "serverAddress": "Dirección del servidor",
   "serverAddressHint": "https://your-server.com",
-  "connect": "Conectar",
   "changeServer": "Cambiar servidor",
   "serverUrlValidationRequired": "La dirección del servidor es obligatoria.",
   "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://.",
-
   "connectWalletOrExchange": "Conecta una billetera o un exchange para comenzar a seguir tu portafolio"
 }

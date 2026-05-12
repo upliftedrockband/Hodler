@@ -916,6 +916,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get netGainsLossesPerYear => 'صافي الأرباح/الخسائر لكل سنة';
 
   @override
+  String get portfolioTitle => 'المحفظة';
+
+  @override
+  String get live => 'مباشر';
+
+  @override
+  String get totalBitcoin => 'إجمالي البيتكوين';
+
+  @override
+  String get totalPL => 'إجمالي الربح/الخسارة';
+
+  @override
+  String get btcPrice => 'سعر BTC';
+
+  @override
+  String get avgBtcPrice => 'متوسط سعر BTC';
+
+  @override
+  String get netInvested => 'صافي الاستثمار';
+
+  @override
+  String get taxFreeGain => 'ربح معفى من الضريبة';
+
+  @override
+  String get gain => 'ربح';
+
+  @override
+  String get loss => 'خسارة';
+
+  @override
+  String get viewLedger => 'عرض السجل';
+
+  @override
+  String get browseLedgerDescription =>
+      'تصفح السجل الكامل لعمليات الشراء والبيع والتحويل عبر جميع المصادر.';
+
+  @override
   String yearPerformanceTitle(int year) {
     return 'أداء سنة $year';
   }
