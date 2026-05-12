@@ -187,9 +187,9 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
     private async Task ChangeUserApiKeys(IUser aggregateRoot, User entity, CancellationToken cancellationToken)
     {
-        var existingEntities = _dbContext.ApiKeys
+        var existingEntities = await _dbContext.ApiKeys
             .Where(x => x.UserId == entity.Id)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         var newEntities = aggregateRoot.ApiKeys
             .Select(x => x.Adapt<ApiKey, Entities.ApiKey>());
@@ -218,8 +218,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         CancellationToken cancellationToken
     )
     {
-        var existingEntity = _dbContext.UserSettings
-            .FirstOrDefault(x => x.UserId == entity.Id);
+        var existingEntity = await _dbContext.UserSettings
+            .FirstOrDefaultAsync(x => x.UserId == entity.Id, cancellationToken);
 
         var userSettings = aggregateRoot.UserSettings.Adapt<UserSettings, Entities.UserSettings>();
 

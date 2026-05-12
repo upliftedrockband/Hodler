@@ -8,5 +8,5 @@ public class ConnectedExchange : Entity
     public DateTimeOffset ConnectedSince { get; set; }
     public DateTimeOffset? LastSynced { get; set; }
 
-    public virtual Portfolio Portfolio { get; set; }
+    public virtual Portfolio Portfolio { get; set; } = null!;
 }

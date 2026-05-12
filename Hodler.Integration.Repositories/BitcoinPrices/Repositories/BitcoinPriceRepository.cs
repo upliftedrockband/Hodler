@@ -64,17 +64,21 @@ public class BitcoinPriceRepository : IBitcoinPriceRepository
             foreach (var price in prices)
                 price.OnBeforeStore();
 
+            var priceDates = prices.Select(p => p.Date).ToHashSet();
+            var currencyIds = prices.Select(p => p.Currency.Id).ToHashSet();
+
+            var existingEntities = await _dbContext.BitcoinPrices
+                .Where(x => priceDates.Contains(x.Date) && currencyIds.Contains(x.Currency))
+                .ToListAsync(cancellationToken);
+
+            var existingByKey = existingEntities
+                .ToDictionary(x => (x.Date, x.Currency), x => x);
+
             var toBeInserted = new List<BitcoinPrice>();
 
             foreach (var price in prices)
             {
-                var existingEntity = await _dbContext.BitcoinPrices
-                    .FirstOrDefaultAsync(
-                        x => x.Date == price.Date && x.Currency == price.Currency.Id,
-                        cancellationToken: cancellationToken
-                    );
-
-                if (existingEntity is not null)
+                if (existingByKey.ContainsKey((price.Date, price.Currency.Id)))
                     continue;
 
                 var entity = price.Adapt<BitcoinPrice>();
