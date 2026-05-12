@@ -360,6 +360,18 @@
   "avatarUploadComingSoon": "آپلود آواتار به‌زودی اضافه می‌شود",
   "yearlyPerformance": "عملکرد سالانه",
   "netGainsLossesPerYear": "خالص سود/زیان در هر سال",
+  "portfolioTitle": "پرتفوی",
+  "live": "زنده",
+  "totalBitcoin": "کل بیت‌کوین",
+  "totalPL": "سود/زیان کل",
+  "btcPrice": "قیمت BTC",
+  "avgBtcPrice": "میانگین قیمت BTC",
+  "netInvested": "خالص سرمایه‌گذاری",
+  "taxFreeGain": "سود معاف از مالیات",
+  "gain": "سود",
+  "loss": "زیان",
+  "viewLedger": "مشاهده دفتر",
+  "browseLedgerDescription": "دفتر کامل خریدها، فروش‌ها و انتقال‌ها را در همه منابع مرور کنید.",
   "yearPerformanceTitle": "عملکرد سال {year}",
   "connectWalletOrExchange": "برای شروع ردیابی پرتفوی خود، یک کیف پول یا صرافی متصل کنید"
 }

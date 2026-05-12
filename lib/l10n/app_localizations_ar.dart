@@ -916,41 +916,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get netGainsLossesPerYear => 'صافي الأرباح/الخسائر لكل سنة';
 
   @override
-  String get portfolioTitle => 'Portfolio';
+  String get portfolioTitle => 'المحفظة';
 
   @override
-  String get live => 'Live';
+  String get live => 'مباشر';
 
   @override
-  String get totalBitcoin => 'Total Bitcoin';
+  String get totalBitcoin => 'إجمالي البيتكوين';
 
   @override
-  String get totalPL => 'Total P/L';
+  String get totalPL => 'إجمالي الربح/الخسارة';
 
   @override
-  String get btcPrice => 'BTC Price';
+  String get btcPrice => 'سعر BTC';
 
   @override
-  String get avgBtcPrice => 'Avg BTC Price';
+  String get avgBtcPrice => 'متوسط سعر BTC';
 
   @override
-  String get netInvested => 'Net Invested';
+  String get netInvested => 'صافي الاستثمار';
 
   @override
-  String get taxFreeGain => 'Tax-Free Gain';
+  String get taxFreeGain => 'ربح معفى من الضريبة';
 
   @override
-  String get gain => 'Gain';
+  String get gain => 'ربح';
 
   @override
-  String get loss => 'Loss';
+  String get loss => 'خسارة';
 
   @override
-  String get viewLedger => 'View ledger';
+  String get viewLedger => 'عرض السجل';
 
   @override
   String get browseLedgerDescription =>
-      'Browse the full ledger of buys, sells, and transfers across all sources.';
+      'تصفح السجل الكامل لعمليات الشراء والبيع والتحويل عبر جميع المصادر.';
 
   @override
   String yearPerformanceTitle(int year) {

@@ -1832,73 +1832,73 @@ abstract class AppLocalizations {
   /// **'Net gains/losses per year'**
   String get netGainsLossesPerYear;
 
-  ///
+  /// Short portfolio section title in dashboard header
   ///
   /// In en, this message translates to:
   /// **'Portfolio'**
   String get portfolioTitle;
 
-  ///
+  /// Live status badge text shown next to portfolio value
   ///
   /// In en, this message translates to:
   /// **'Live'**
   String get live;
 
-  ///
+  /// Metric label for total bitcoin amount held
   ///
   /// In en, this message translates to:
   /// **'Total Bitcoin'**
   String get totalBitcoin;
 
-  ///
+  /// Metric label for total profit and loss amount
   ///
   /// In en, this message translates to:
   /// **'Total P/L'**
   String get totalPL;
 
-  ///
+  /// Metric label for current Bitcoin market price
   ///
   /// In en, this message translates to:
   /// **'BTC Price'**
   String get btcPrice;
 
-  ///
+  /// Metric label for average Bitcoin purchase price
   ///
   /// In en, this message translates to:
   /// **'Avg BTC Price'**
   String get avgBtcPrice;
 
-  ///
+  /// Metric label for net fiat amount invested
   ///
   /// In en, this message translates to:
   /// **'Net Invested'**
   String get netInvested;
 
-  ///
+  /// Metric label for tax-exempt gains
   ///
   /// In en, this message translates to:
   /// **'Tax-Free Gain'**
   String get taxFreeGain;
 
-  ///
+  /// Legend label for positive yearly performance bars
   ///
   /// In en, this message translates to:
   /// **'Gain'**
   String get gain;
 
-  ///
+  /// Legend label for negative yearly performance bars
   ///
   /// In en, this message translates to:
   /// **'Loss'**
   String get loss;
 
-  ///
+  /// CTA label to open full transactions ledger
   ///
   /// In en, this message translates to:
   /// **'View ledger'**
   String get viewLedger;
 
-  ///
+  /// Supporting text under transactions promo card title
   ///
   /// In en, this message translates to:
   /// **'Browse the full ledger of buys, sells, and transfers across all sources.'**

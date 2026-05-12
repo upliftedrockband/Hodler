@@ -197,15 +197,13 @@ class _DashboardPageState extends State<DashboardPage>
             children: [chart, const SizedBox(height: 16), txCard],
           );
         }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 2, child: chart),
-              const SizedBox(width: 16),
-              Expanded(child: txCard),
-            ],
-          ),
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 2, child: chart),
+            const SizedBox(width: 16),
+            Expanded(child: txCard),
+          ],
         );
       },
     );

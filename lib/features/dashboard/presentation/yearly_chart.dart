@@ -56,21 +56,22 @@ class YearlyPerformanceChart extends StatelessWidget {
                     Flexible(
                       child: Text(
                         l10n.yearlyPerformance,
-                        style: const TextStyle(
-                          fontSize: 16,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFF1F5F9),
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Icon(
-                      Icons.info_outline,
-                      size: 14,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.4),
+                    Tooltip(
+                      message: l10n.netGainsLossesPerYear,
+                      child: Icon(
+                        Icons.info_outline,
+                        size: 14,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.4),
+                      ),
                     ),
                   ],
                 ),
@@ -83,7 +84,10 @@ class YearlyPerformanceChart extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             l10n.netGainsLossesPerYear,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -164,11 +168,11 @@ class YearlyPerformanceChart extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '${y.year}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontFamily: 'monospace',
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF94A3B8),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -279,11 +283,11 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.8,
-            color: Color(0xFF94A3B8),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],

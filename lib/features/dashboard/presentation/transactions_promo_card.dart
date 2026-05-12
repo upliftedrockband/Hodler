@@ -10,6 +10,8 @@ class TransactionsPromoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Material(
       color: Colors.transparent,
@@ -43,19 +45,19 @@ class TransactionsPromoCard extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 l10n.transactions,
-                style: const TextStyle(
+                style: textTheme.titleMedium?.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFFF1F5F9),
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.browseLedgerDescription,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.4,
-                  color: Color(0xFF94A3B8),
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 32),

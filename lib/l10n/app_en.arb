@@ -1164,51 +1164,51 @@
   },
   "portfolioTitle": "Portfolio",
   "@portfolioTitle": {
-    "description": ""
+    "description": "Short portfolio section title in dashboard header"
   },
   "live": "Live",
   "@live": {
-    "description": ""
+    "description": "Live status badge text shown next to portfolio value"
   },
   "totalBitcoin": "Total Bitcoin",
   "@totalBitcoin": {
-    "description": ""
+    "description": "Metric label for total bitcoin amount held"
   },
   "totalPL": "Total P/L",
   "@totalPL": {
-    "description": ""
+    "description": "Metric label for total profit and loss amount"
   },
   "btcPrice": "BTC Price",
   "@btcPrice": {
-    "description": ""
+    "description": "Metric label for current Bitcoin market price"
   },
   "avgBtcPrice": "Avg BTC Price",
   "@avgBtcPrice": {
-    "description": ""
+    "description": "Metric label for average Bitcoin purchase price"
   },
   "netInvested": "Net Invested",
   "@netInvested": {
-    "description": ""
+    "description": "Metric label for net fiat amount invested"
   },
   "taxFreeGain": "Tax-Free Gain",
   "@taxFreeGain": {
-    "description": ""
+    "description": "Metric label for tax-exempt gains"
   },
   "gain": "Gain",
   "@gain": {
-    "description": ""
+    "description": "Legend label for positive yearly performance bars"
   },
   "loss": "Loss",
   "@loss": {
-    "description": ""
+    "description": "Legend label for negative yearly performance bars"
   },
   "viewLedger": "View ledger",
   "@viewLedger": {
-    "description": ""
+    "description": "CTA label to open full transactions ledger"
   },
   "browseLedgerDescription": "Browse the full ledger of buys, sells, and transfers across all sources.",
   "@browseLedgerDescription": {
-    "description": ""
+    "description": "Supporting text under transactions promo card title"
   },
   "yearPerformanceTitle": "Year {year} Performance",
   "@yearPerformanceTitle": {

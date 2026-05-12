@@ -20,6 +20,7 @@ class PortfolioMetricsCard extends StatelessWidget {
     final avgPrice = summary.averageBitcoinPrice.toString();
     final netInvested = summary.fiatNetInvested.toString();
     final taxFree = summary.taxFreeFiatReturnOnInvestment.toString();
+    final isTotalPLPositive = summary.fiatReturnOnInvestmentPercentage >= 0;
 
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
@@ -28,10 +29,8 @@ class PortfolioMetricsCard extends StatelessWidget {
       _Metric(
         l10n.totalPL,
         totalPL,
-        summary.fiatReturnOnInvestmentPercentage >= 0
-            ? Icons.trending_up_rounded
-            : Icons.trending_down_rounded,
-        AppThemes.success,
+        isTotalPLPositive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+        isTotalPLPositive ? AppThemes.success : AppThemes.error,
       ),
       _Metric(l10n.btcPrice, currentPrice, Icons.monetization_on, onSurface),
       _Metric(l10n.avgBtcPrice, avgPrice, Icons.show_chart, onSurface),
@@ -108,7 +107,7 @@ class _MetricTile extends StatelessWidget {
             Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
         highlightColor:
             Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
-        onTap: () {},
+        onTap: null,
         child: Container(
           decoration: BoxDecoration(
             color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,

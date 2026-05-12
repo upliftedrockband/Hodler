@@ -360,6 +360,18 @@
   "avatarUploadComingSoon": "رفع الصورة الرمزية قريبًا",
   "yearlyPerformance": "الأداء السنوي",
   "netGainsLossesPerYear": "صافي الأرباح/الخسائر لكل سنة",
+  "portfolioTitle": "المحفظة",
+  "live": "مباشر",
+  "totalBitcoin": "إجمالي البيتكوين",
+  "totalPL": "إجمالي الربح/الخسارة",
+  "btcPrice": "سعر BTC",
+  "avgBtcPrice": "متوسط سعر BTC",
+  "netInvested": "صافي الاستثمار",
+  "taxFreeGain": "ربح معفى من الضريبة",
+  "gain": "ربح",
+  "loss": "خسارة",
+  "viewLedger": "عرض السجل",
+  "browseLedgerDescription": "تصفح السجل الكامل لعمليات الشراء والبيع والتحويل عبر جميع المصادر.",
   "yearPerformanceTitle": "أداء سنة {year}",
   "connectWalletOrExchange": "قم بتوصيل محفظة أو بورصة لبدء تتبع محفظتك الاستثمارية"
 }

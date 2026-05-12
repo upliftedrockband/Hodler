@@ -152,8 +152,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('Portfolio Value',
-                  style: context.theme.textTheme.titleSmall),
+              Text(l10n.portfolioValue, style: context.theme.textTheme.titleSmall),
               Row(
                 children: [
                   Container(
@@ -165,9 +164,11 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Live',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                  Text(
+                    l10n.live,
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: context.theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
               )
