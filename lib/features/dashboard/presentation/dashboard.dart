@@ -187,6 +187,8 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   Widget _buildPageHeader(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -194,18 +196,9 @@ class _DashboardPageState extends State<DashboardPage>
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Overview',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 1.44,
-                color: Color(0xFF94A3B8),
-              ),
-            ),
             const SizedBox(height: 4),
             Text(
-              'Portfolio',
+              l10n!.portfolioOverview,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontSize: 28,
                     fontWeight: FontWeight.w600,
