@@ -65,7 +65,7 @@ public class BitcoinPriceRepository : IBitcoinPriceRepository
                 price.OnBeforeStore();
 
             var priceDates = prices.Select(p => p.Date).ToHashSet();
-            var currencyIds = prices.Select(p => p.Currency.Id).Distinct().ToHashSet();
+            var currencyIds = prices.Select(p => p.Currency.Id).ToHashSet();
 
             var existingEntities = await _dbContext.BitcoinPrices
                 .Where(x => priceDates.Contains(x.Date) && currencyIds.Contains(x.Currency))

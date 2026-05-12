@@ -32,11 +32,11 @@ public abstract class Failure
 
     public IDictionary<string, DisplayValue> DisplayProperties =>
         GetPropertiesAsDictionary(x => new DisplayValue(
-                x.GetValue(this)!,
+                x.GetValue(this),
                 x.GetCustomAttributes(typeof(DisplayFormatAttribute), false)
                     .OfType<DisplayFormatAttribute>()
                     .FirstOrDefault()
-                    ?.DataFormatString!
+                    ?.DataFormatString
             )
         );
 
@@ -86,10 +86,10 @@ public abstract class Failure
 
 public class DisplayValue
 {
-    public object Value { get; }
+    public object? Value { get; }
     public string? Format { get; }
 
-    public DisplayValue(object value, string? format)
+    public DisplayValue(object? value, string? format)
     {
         Value = value;
         Format = format ?? string.Empty;
