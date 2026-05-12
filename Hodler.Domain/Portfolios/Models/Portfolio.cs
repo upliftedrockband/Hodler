@@ -100,7 +100,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     {
         var today = systemClock.UtcNow.ToDate();
 
-        if (ManualTransactions.IsNullOrEmpty())
+        if (ManualTransactions.IsNullOrEmpty()
+            || ManualTransactions.NonRemovedTransactions.IsNullOrEmpty())
         {
             return
             [
