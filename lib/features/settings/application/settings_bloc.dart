@@ -83,9 +83,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       return;
     }
 
+    var initialState = const SettingsInitial();
     _lastLoadedState = SettingsLoaded(
       user: user!,
-      themeMode: _lastLoadedState?.themeMode ?? ThemeMode.dark,
+      themeMode: _lastLoadedState?.themeMode ?? initialState.themeMode,
+      languageCode: _lastLoadedState?.languageCode
+          ?? initialState.languageCode,
       displayCurrency: displayCurrency,
       taxExemptionHoldingPeriod: taxExemptionHoldingPeriod,
     );

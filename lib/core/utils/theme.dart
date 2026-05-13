@@ -56,8 +56,8 @@ class AppThemes {
   static const primaryDark = Color(0xFFE07C0C);
 
   // Dark mode — true glassmorphism requires dark base
-  static const bgDark = Color(0xFF0A0C10);
-  static const surfaceDark = Color(0xFF111318);
+  static const bgDark = Color(0xFF0c090a); // Color(0xFF0A0C10);
+  static const surfaceDark = Color(0xFF161314);  //Color(0xFF111318);
   static const textDark = Color(0xFFF1F5F9);
   static const textMutedDark = Color(0xFF94A3B8);
 
@@ -95,6 +95,17 @@ class AppThemes {
           offset: const Offset(0, 8),
         ),
       ],
+    );
+  }
+
+  static BoxDecoration institutionalZincCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final outline = Theme.of(context).colorScheme.outline;
+
+    return BoxDecoration(
+      color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: outline),
     );
   }
 
@@ -352,6 +363,7 @@ class AppThemes {
 
 extension GlassBuildContext on BuildContext {
   BoxDecoration get glassCard => AppThemes.glassCard(this);
+  BoxDecoration get institutionalZincCard => AppThemes.institutionalZincCard(this);
   BoxDecoration get glassBottomSheet => AppThemes.glassBottomSheet(this);
 
   Widget glassWrap({required Widget child, EdgeInsetsGeometry? padding}) =>

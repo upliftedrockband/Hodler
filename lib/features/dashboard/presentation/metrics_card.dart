@@ -50,10 +50,7 @@ class PortfolioMetricsCard extends StatelessWidget {
         final rows = (metrics.length / cols).ceil();
 
         return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: outline),
-          ),
+          decoration: context.institutionalZincCard,
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,

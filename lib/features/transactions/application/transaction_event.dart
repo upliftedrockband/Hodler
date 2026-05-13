@@ -1,8 +1,12 @@
 part of 'transaction_bloc.dart';
 
-abstract class TransactionEvent {}
+abstract class TransactionEvent {
+  const TransactionEvent();
+}
 
-class LoadTransactions extends TransactionEvent {}
+class LoadTransactions extends TransactionEvent {
+  const LoadTransactions();
+}
 
 class FilterTransactions extends TransactionEvent {
   final TransactionFilter filter;

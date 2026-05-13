@@ -12,12 +12,12 @@ import '../domain/time_period.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
 
-class FilterBottomSheet extends StatefulWidget {
+class TransactionsFilterBottomSheet extends StatefulWidget {
   final TransactionFilter currentFilter;
   final Function(TransactionFilter) onFilterApplied;
   final VoidCallback onFilterReset;
 
-  const FilterBottomSheet({
+  const TransactionsFilterBottomSheet({
     super.key,
     required this.currentFilter,
     required this.onFilterApplied,
@@ -25,10 +25,10 @@ class FilterBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<FilterBottomSheet> createState() => _FilterBottomSheetState();
+  State<TransactionsFilterBottomSheet> createState() => _TransactionsFilterBottomSheetState();
 }
 
-class _FilterBottomSheetState extends State<FilterBottomSheet> {
+class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottomSheet> {
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
   Set<TransactionType>? _selectedTransactionType;

@@ -7,14 +7,14 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
 import 'package:hodler/features/transactions/domain/transaction_filter.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
-import 'package:hodler/features/transactions/presentation/filter_bottom_sheet.dart';
-import 'package:hodler/features/transactions/presentation/sort_bottom_sheet.dart';
 import 'package:hodler/features/transactions/presentation/transaction_view.dart';
+import 'package:hodler/features/transactions/presentation/transactions_filter_bottom_sheet.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -107,7 +107,7 @@ class _YearDetailPageState extends State<YearDetailPage> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
-      builder: (context) => FilterBottomSheet(
+      builder: (context) => TransactionsFilterBottomSheet(
         currentFilter: _currentFilter,
         onFilterApplied: (filter) {
           setState(() => _currentFilter = filter);

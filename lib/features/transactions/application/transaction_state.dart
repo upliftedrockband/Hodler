@@ -2,7 +2,12 @@ part of 'transaction_bloc.dart';
 
 abstract class TransactionState {}
 
-class TransactionInitial extends TransactionState {}
+class TransactionInitial extends TransactionState {
+  final List<TransactionInfoDto> transactions = [];
+  final TransactionFilter filter = TransactionFilter();
+  final SortOption sortOption = SortOption.date;
+  final SortOrder sortOrder = SortOrder.descending;
+}
 
 class TransactionLoading extends TransactionState {}
 

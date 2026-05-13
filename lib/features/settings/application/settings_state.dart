@@ -13,7 +13,14 @@ abstract class SettingsState extends Equatable {
   List<Object?> get props => [];
 }
 
-class SettingsInitial extends SettingsState {}
+class SettingsInitial extends SettingsState {
+  final ThemeMode themeMode = ThemeMode.system;
+  final String languageCode = 'en';
+  final FiatCurrency displayCurrency = FiatCurrency.usDollar;
+  final int taxExemptionHoldingPeriod = 1;
+
+  const SettingsInitial();
+}
 
 class SettingsLoading extends SettingsState {}
 
@@ -26,10 +33,10 @@ class SettingsLoaded extends SettingsState {
 
   const SettingsLoaded({
     required this.user,
-    this.themeMode = ThemeMode.dark,
-    this.languageCode = 'en',
-    this.displayCurrency = FiatCurrency.usDollar,
-    this.taxExemptionHoldingPeriod = 1,
+    required this.themeMode,
+    required this.languageCode,
+    required this.displayCurrency,
+    required this.taxExemptionHoldingPeriod,
   });
 
   SettingsLoaded copyWith({
@@ -50,8 +57,13 @@ class SettingsLoaded extends SettingsState {
   }
 
   @override
-  List<Object?> get props =>
-      [user, themeMode, languageCode, displayCurrency, taxExemptionHoldingPeriod];
+  List<Object?> get props => [
+        user,
+        themeMode,
+        languageCode,
+        displayCurrency,
+        taxExemptionHoldingPeriod
+      ];
 }
 
 class ApiKeyAdded extends SettingsState {}

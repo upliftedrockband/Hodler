@@ -10,6 +10,7 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/core/widgets/section_header.dart';
+import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
@@ -19,9 +20,8 @@ import 'package:hodler/features/transactions/domain/transaction_filter.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
-import 'package:hodler/features/transactions/presentation/filter_bottom_sheet.dart';
-import 'package:hodler/features/transactions/presentation/sort_bottom_sheet.dart';
 import 'package:hodler/features/transactions/presentation/transaction_details_page.dart';
+import 'package:hodler/features/transactions/presentation/transactions_filter_bottom_sheet.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -725,7 +725,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => FilterBottomSheet(
+      builder: (context) => TransactionsFilterBottomSheet(
         currentFilter: _currentFilter,
         onFilterApplied: (filter) {
           setState(() {

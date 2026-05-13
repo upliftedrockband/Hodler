@@ -7,11 +7,11 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
+import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
-import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
+import 'package:hodler/features/transactions/presentation/transactions_filter_bottom_sheet.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
 import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
 import 'package:hodler/features/transactions/presentation/transactions_view.dart';
@@ -27,8 +27,6 @@ import '../domain/transaction_filter.dart';
 import '../domain/transaction_info_dto.dart';
 import '../domain/transaction_type.dart';
 import 'add_transaction_form.dart';
-import 'filter_bottom_sheet.dart';
-import 'sort_bottom_sheet.dart';
 
 class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
@@ -368,7 +366,7 @@ class _TransactionsPageState extends State<TransactionsPage>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
-      builder: (context) => FilterBottomSheet(
+      builder: (context) => TransactionsFilterBottomSheet(
         currentFilter: _currentFilter,
         onFilterApplied: (filter) {
           context.read<TransactionBloc>().add(FilterTransactions(filter));
