@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -42,9 +43,9 @@ class PortfolioMetricsCard extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cols = constraints.maxWidth < 600
+        final cols = constraints.maxWidth < MediaQueryService.breakpointCompact
             ? 2
-            : constraints.maxWidth < 1024
+            : constraints.maxWidth < MediaQueryService.breakpointMedium
                 ? 3
                 : 6;
         final rows = (metrics.length / cols).ceil();

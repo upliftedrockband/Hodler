@@ -56,8 +56,8 @@ class AppThemes {
   static const primaryDark = Color(0xFFE07C0C);
 
   // Dark mode — true glassmorphism requires dark base
-  static const bgDark = Color(0xFF0c090a); // Color(0xFF0A0C10);
-  static const surfaceDark = Color(0xFF161314);  //Color(0xFF111318);
+  static const bgDark = Color(0xFF0A0A0C);
+  static const surfaceDark = Color(0xFF131315);
   static const textDark = Color(0xFFF1F5F9);
   static const textMutedDark = Color(0xFF94A3B8);
 
