@@ -231,6 +231,25 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           return false;
         }
       }
+      if (_currentFilter.searchQuery != null &&
+          _currentFilter.searchQuery!.isNotEmpty) {
+        final q = _currentFilter.searchQuery!.toLowerCase();
+        if (!transaction.id.toLowerCase().contains(q) &&
+            !(transaction.btcAmount.toString().toLowerCase().contains(q) ??
+                false) &&
+            !(transaction.fiatAmount.toString().toLowerCase().contains(q) ??
+                false) &&
+            !(transaction.fiatAmount.fiatCurrency.longName
+                    .toString()
+                    .toLowerCase()
+                    .contains(q) ??
+                false) &&
+            !(transaction.source?.name?.toLowerCase().contains(q) ?? false) &&
+            !(transaction.source?.identifier?.toLowerCase().contains(q) ??
+                false)) {
+          return false;
+        }
+      }
       return true;
     }).toList();
   }

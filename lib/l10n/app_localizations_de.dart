@@ -296,6 +296,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectedExchanges => 'Verbundene Börsen';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'Verbinden Sie eine Börse, um Ihre Transaktionen automatisch zu synchronisieren!';
 

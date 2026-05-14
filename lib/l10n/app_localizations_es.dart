@@ -297,6 +297,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectedExchanges => 'Exchanges conectados';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       '¡Conecta un exchange para sincronizar automáticamente tus transacciones!';
 

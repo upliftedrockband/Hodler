@@ -13,9 +13,8 @@ class PortfolioMetricsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final totalBtc =
-        NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4)
-            .format(summary.totalBitcoin);
+    final totalBtc = NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4)
+        .format(summary.totalBitcoin);
     final totalPL = summary.fiatReturnOnInvestment.toString();
     final currentPrice = summary.currentBitcoinPrice.toString();
     final avgPrice = summary.averageBitcoinPrice.toString();
@@ -26,16 +25,24 @@ class PortfolioMetricsCard extends StatelessWidget {
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
     final metrics = [
-      _Metric(l10n.totalBitcoin, totalBtc, Icons.currency_bitcoin, AppThemes.primary),
+      _Metric(
+        l10n.totalBitcoin,
+        totalBtc,
+        Icons.currency_bitcoin,
+        AppThemes.primary,
+      ),
       _Metric(
         l10n.totalPL,
         totalPL,
-        isTotalPLPositive ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+        isTotalPLPositive
+            ? Icons.trending_up_rounded
+            : Icons.trending_down_rounded,
         isTotalPLPositive ? AppThemes.success : AppThemes.error,
       ),
       _Metric(l10n.btcPrice, currentPrice, Icons.monetization_on, onSurface),
       _Metric(l10n.avgBtcPrice, avgPrice, Icons.show_chart, onSurface),
-      _Metric(l10n.netInvested, netInvested, Icons.account_balance_wallet_rounded, onSurface),
+      _Metric(l10n.netInvested, netInvested,
+          Icons.account_balance_wallet_rounded, onSurface),
       _Metric(l10n.taxFreeGain, taxFree, Icons.verified, AppThemes.success),
     ];
 
@@ -127,7 +134,7 @@ class _MetricTile extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      metric.label,
+                      metric.label.toUpperCase(),
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
@@ -173,5 +180,6 @@ class _Metric {
   final String value;
   final IconData icon;
   final Color color;
+
   const _Metric(this.label, this.value, this.icon, this.color);
 }

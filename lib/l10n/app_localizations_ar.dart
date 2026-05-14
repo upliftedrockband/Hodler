@@ -287,6 +287,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connectedExchanges => 'البورصات المتصلة';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'قم بتوصيل بورصة لمزامنة معاملاتك تلقائيًا!';
 

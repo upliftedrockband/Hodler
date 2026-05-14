@@ -286,6 +286,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectedExchanges => 'صرافی‌های متصل';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'یک صرافی را وصل کنید تا تراکنش‌های خود را به طور خودکار همگام‌سازی کنید!';
 

@@ -369,6 +369,8 @@
   "@connectedExchanges": {
     "description": "Connected exchanges section title"
   },
+  "connectedExchange": "Connected Exchange",
+  "active": "Active",
   "connectExchangeToSync": "Connect an exchange to automatically sync your transactions!",
   "@connectExchangeToSync": {
     "description": "Message to connect exchange for auto sync"
@@ -1170,7 +1172,7 @@
   "@live": {
     "description": "Live status badge text shown next to portfolio value"
   },
-  "totalBitcoin": "Total Bitcoin",
+  "totalBitcoin": "Total BTC acquired",
   "@totalBitcoin": {
     "description": "Metric label for total bitcoin amount held"
   },

@@ -11,6 +11,7 @@ class TransactionFilter {
   final DateTime? endDate;
   final TransactionSourceType? sourceType;
   final String? sourceIdentifier;
+  final String? searchQuery;
   const TransactionFilter({
     this.type,
     this.minFiatAmount,
@@ -21,6 +22,7 @@ class TransactionFilter {
     this.endDate,
     this.sourceType,
     this.sourceIdentifier,
+    this.searchQuery,
   });
   TransactionFilter copyWith({
     Set<TransactionType>? type,
@@ -41,6 +43,8 @@ class TransactionFilter {
     bool clearEndDate = false,
     bool clearSourceType = false,
     bool clearSourceIdentifier = false,
+    bool clearSearchQuery = false,
+    String? searchQuery,
   }) {
     return TransactionFilter(
       type: clearType ? null : type ?? this.type,
@@ -58,6 +62,7 @@ class TransactionFilter {
       sourceIdentifier: clearSourceIdentifier
           ? null
           : sourceIdentifier ?? this.sourceIdentifier,
+      searchQuery: clearSearchQuery ? null : searchQuery ?? this.searchQuery,
     );
   }
 
@@ -70,6 +75,7 @@ class TransactionFilter {
       startDate == null &&
       endDate == null &&
       sourceType == null &&
-      sourceIdentifier == null;
+      sourceIdentifier == null &&
+      searchQuery == null;
   static const empty = TransactionFilter();
 }

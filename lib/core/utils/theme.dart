@@ -51,21 +51,21 @@ class GlassCard extends StatelessWidget {
 
 class AppThemes {
   // Bitcoin orange — darker, more premium (#F7931A)
-  static const primary = Color(0xFFF7931A);
-  static const primaryLight = Color(0xFFFCAE4B);
+  static const primary = Color(0xFFFC9E30);
+  static const primaryLight = Color(0xFFFB9D30);
   static const primaryDark = Color(0xFFE07C0C);
 
   // Dark mode — true glassmorphism requires dark base
   static const bgDark = Color(0xFF0A0A0C);
   static const surfaceDark = Color(0xFF131315);
   static const textDark = Color(0xFFF1F5F9);
-  static const textMutedDark = Color(0xFF94A3B8);
+  static const textMutedDark = Color(0xFF71717C);
 
   // Light mode
   static const bgLight = Color(0xFFF8FAFC);
   static const surfaceLight = Color(0xFFFFFFFF);
-  static const textLight = Color(0xFF0F172A);
-  static const textMutedLight = Color(0xFF64748B);
+  static const textLight = Color(0xFF020000);
+  static const textMutedLight = Color(0xFF71717C);
 
   static const error = Color(0xFFEF4444);
   static const success = Color(0xFF22C55E);
@@ -73,10 +73,13 @@ class AppThemes {
   // Glass card backgrounds — more transparent, moodier
   static Color glassBgDark(double opacity) =>
       Color(0xFF1A1D24).withValues(alpha: opacity);
+
   static Color glassBgLight(double opacity) =>
       Colors.white.withValues(alpha: opacity);
+
   static Color glassBorderDark(double opacity) =>
       Colors.white.withValues(alpha: opacity);
+
   static Color glassBorderLight(double opacity) =>
       Colors.black.withValues(alpha: opacity);
 
@@ -133,7 +136,7 @@ class AppThemes {
     headlineMedium: TextStyle(color: textDark, fontWeight: FontWeight.w700),
     titleLarge: TextStyle(color: textDark, fontWeight: FontWeight.w600),
     titleMedium: TextStyle(color: textDark, fontWeight: FontWeight.w600),
-    titleSmall: TextStyle(color: textMutedDark, fontWeight: FontWeight.w500),
+    titleSmall: TextStyle(color: textDark, fontWeight: FontWeight.w500),
     bodyLarge: TextStyle(color: textDark),
     bodyMedium: TextStyle(color: textMutedDark),
     bodySmall: TextStyle(color: textMutedDark, fontSize: 12),
@@ -169,7 +172,7 @@ class AppThemes {
       surface: surfaceDark,
       surfaceContainerLow: bgDark,
       surfaceContainerHigh: surfaceDark,
-      onPrimary: Colors.white,
+      onPrimary: Colors.black,
       onSecondary: const Color(0xFF0F172A),
       onSurface: textDark,
       onSurfaceVariant: textMutedDark,
@@ -270,7 +273,7 @@ class AppThemes {
       surface: surfaceLight,
       surfaceContainerLow: bgLight,
       surfaceContainerHigh: surfaceLight,
-      onPrimary: Colors.white,
+      onPrimary: Colors.black,
       onSecondary: Colors.white,
       onSurface: textLight,
       onSurfaceVariant: textMutedLight,
@@ -363,7 +366,10 @@ class AppThemes {
 
 extension GlassBuildContext on BuildContext {
   BoxDecoration get glassCard => AppThemes.glassCard(this);
-  BoxDecoration get institutionalZincCard => AppThemes.institutionalZincCard(this);
+
+  BoxDecoration get institutionalZincCard =>
+      AppThemes.institutionalZincCard(this);
+
   BoxDecoration get glassBottomSheet => AppThemes.glassBottomSheet(this);
 
   Widget glassWrap({required Widget child, EdgeInsetsGeometry? padding}) =>

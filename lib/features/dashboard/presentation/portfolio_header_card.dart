@@ -1,12 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -97,9 +97,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     _spotsData.sort((a, b) => a.date.compareTo(b.date));
     if (_spotsData.isNotEmpty) {
       _spotsData.add(ChartSpotDto(
-          date: now,
-          portfolioValue: data.portfolioValueInFiat,
-        ));
+        date: now,
+        portfolioValue: data.portfolioValueInFiat,
+      ));
     }
   }
 
@@ -124,9 +124,8 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     ).format(portfolioValueDelta.abs());
 
     final today = DateTime.now();
-    final yesterdaySpots = data.spots
-        .where((s) => s.date.isBefore(today))
-        .toList();
+    final yesterdaySpots =
+        data.spots.where((s) => s.date.isBefore(today)).toList();
     yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
     final yesterdayClose = yesterdaySpots.isNotEmpty
         ? yesterdaySpots.last.portfolioValue.amount
@@ -152,7 +151,10 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(l10n.portfolioValue, style: context.theme.textTheme.titleSmall),
+              Text(
+                l10n.portfolioValue.toUpperCase(),
+                style: context.theme.textTheme.bodySmall,
+              ),
               Row(
                 children: [
                   Container(
@@ -178,7 +180,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
           AnimatedBuilder(
             animation: _flashController,
             builder: (context, child) {
-              final tint = Color.lerp(flashColor, context.theme.colorScheme.onSurface,
+              final tint = Color.lerp(
+                  flashColor,
+                  context.theme.colorScheme.onSurface,
                   Curves.easeOut.transform(_flashController.value))!;
               return Text(portfolioValue,
                   style: context.theme.textTheme.displayLarge
@@ -198,11 +202,13 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
           AnimatedBuilder(
             animation: _flashController,
             builder: (context, child) {
-              final roiTint = Color.lerp(flashColor,
+              final roiTint = Color.lerp(
+                  flashColor,
                   (isNegative ? AppThemes.error : AppThemes.success),
                   Curves.easeOut.transform(_flashController.value))!;
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: roiTint.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -244,7 +250,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
 
   Widget _buildPeriodSelector() {
     return Center(
-      child: Container(
+        child: Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: context.theme.colorScheme.surface,

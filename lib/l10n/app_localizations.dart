@@ -644,6 +644,18 @@ abstract class AppLocalizations {
   /// **'Connected Exchanges'**
   String get connectedExchanges;
 
+  /// No description provided for @connectedExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Exchange'**
+  String get connectedExchange;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
   /// Message to connect exchange for auto sync
   ///
   /// In en, this message translates to:
@@ -1847,7 +1859,7 @@ abstract class AppLocalizations {
   /// Metric label for total bitcoin amount held
   ///
   /// In en, this message translates to:
-  /// **'Total Bitcoin'**
+  /// **'Total BTC acquired'**
   String get totalBitcoin;
 
   /// Metric label for total profit and loss amount

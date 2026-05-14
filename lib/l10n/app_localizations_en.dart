@@ -290,6 +290,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectedExchanges => 'Connected Exchanges';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'Connect an exchange to automatically sync your transactions!';
 
@@ -925,7 +931,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get live => 'Live';
 
   @override
-  String get totalBitcoin => 'Total Bitcoin';
+  String get totalBitcoin => 'Total BTC acquired';
 
   @override
   String get totalPL => 'Total P/L';
