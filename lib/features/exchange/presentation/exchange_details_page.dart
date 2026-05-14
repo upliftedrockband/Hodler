@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
@@ -263,70 +265,31 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
   Widget _buildMetrics(bool isDark, Color outline, double nf, double btc) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final items = [
-      (
-        l10n.netFiatSpent.toUpperCase(),
-        '\u20AC${NumberFormat.currency(symbol: '\u20AC', decimalDigits: 2).format(nf.abs()).replaceAll('\u20AC', '')}',
-        Text('All currency'),
-        theme.textTheme.headlineMedium?.color
-      ),
-      (
-        l10n.totalBitcoin.toUpperCase(),
-        '\u20BF ${btc.toStringAsFixed(4)}',
-        Text('Net of buys & transfers'),
-        AppThemes.primary
-      ),
-      (
-        l10n.apiKey.toUpperCase(),
-        'kr........51d', // todo: placeholder till it's implemented in api
-        Row(
-          children: [
-            Icon(Icons.verified_user_outlined),
-            Text('AES-256 encrypted'),
-          ],
+
+    return MetricsGrid(
+      columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 3,
+      metrics: [
+        MetricEntry(
+          l10n.netFiatSpent,
+          subtitle: Text('All currency'),
+          // todo: use FiatCurrency and right symbol
+          '\u20AC${NumberFormat.currency(symbol: '\u20AC', decimalDigits: 2).format(nf.abs()).replaceAll('\u20AC', '')}',
+          // color: theme.textTheme.headlineMedium!.color,
         ),
-        theme.textTheme.headlineMedium?.color,
-      ),
-    ];
-    return Container(
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: outline)),
-      clipBehavior: Clip.antiAlias,
-      child: Row(children: [
-        for (int c = 0; c < 3; c++)
-          Expanded(
-              child: Container(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-            decoration: BoxDecoration(
-                color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
-                border: Border(
-                    right:
-                        c < 2 ? BorderSide(color: outline) : BorderSide.none)),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(items[c].$1,
-                  style: const TextStyle(
-                      // fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 1.12,
-                      fontFamily: '"Inter", sans-serif'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
-              Gaps.gap12,
-              Text(items[c].$2,
-                  style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.5,
-                      color: items[c].$4),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis),
-              Gaps.gap12,
-              items[c].$3,
-            ]),
-          )),
-      ]),
+        MetricEntry(l10n.totalBitcoin, '\u20BF ${btc.toStringAsFixed(4)}',
+            color: AppThemes.primary,
+            subtitle: Text('Net of buys & transfers')),
+        MetricEntry(
+          l10n.apiKey, 'kr........51d',
+          // todo: placeholder till it's implemented in api
+          subtitle: Row(
+            children: [
+              Icon(Icons.verified_user_outlined),
+              Text('AES-256 encrypted'),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

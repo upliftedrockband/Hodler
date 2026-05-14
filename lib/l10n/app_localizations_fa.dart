@@ -926,6 +926,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get portfolioTitle => 'پرتفوی';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'زنده';
 
   @override

@@ -1,8 +1,11 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/network_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
@@ -155,24 +158,39 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
                 l10n.portfolioValue.toUpperCase(),
                 style: context.theme.textTheme.bodySmall,
               ),
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppThemes.success,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.live,
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: context.theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
+              BlocBuilder<NetworkBloc, NetworkState>(
+                bloc: getIt<NetworkBloc>(),
+                builder: (context, s) {
+                  final connected = s is NetworkConnected;
+                  return Row(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 600),
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color:
+                              connected ? AppThemes.success : AppThemes.error,
+                          shape: BoxShape.circle,
+                          boxShadow: connected
+                              ? [
+                                  BoxShadow(
+                                    color: AppThemes.success,
+                                    blurRadius: 4,
+                                  )
+                                ]
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(connected ? l10n.live : l10n.offline,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color:
+                                  context.theme.colorScheme.onSurfaceVariant)),
+                    ],
+                  );
+                },
               )
             ],
           ),

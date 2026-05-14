@@ -945,6 +945,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioTitle => 'Portafolio';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'En vivo';
 
   @override

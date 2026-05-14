@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 
 import '../data/transaction_service.dart';
@@ -20,6 +21,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
     on<FilterTransactions>(_onFilterTransactions);
+    on<LoadYearTransactions>(_onLoadYearTransactions);
     on<AddTransaction>(_onAddTransaction);
     on<UpdateTransaction>(_onUpdateTransaction);
     on<DeleteTransaction>(_onDeleteTransaction);
@@ -30,6 +32,19 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     LoadTransactions event,
     Emitter<TransactionState> emit,
   ) async {
+    _currentFilter = TransactionFilter.empty;
+    _currentSortOption = SortOption.date;
+    _currentSortOrder = SortOrder.descending;
+
+    if (_allTransactions.isNotEmpty && _portfolioId != null) {
+      // Emit from cache without API call — preserves data during offline
+      final sorted = _applySort(List.from(_allTransactions));
+      emit(TransactionsLoaded(
+        _portfolioId!, sorted, _currentFilter,
+        _currentSortOption, _currentSortOrder));
+      return;
+    }
+
     emit(TransactionLoading());
     try {
       final response = await _transactionService.getPortfolioTransactions();
@@ -37,21 +52,58 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         (result) {
           _allTransactions = result.transactions;
           _portfolioId = result.id;
-          final filtered = _applyFilter(_allTransactions);
-          final sorted = _applySort(filtered);
-          emit(TransactionsLoaded(
-            _portfolioId!,
-            sorted,
-            _currentFilter,
-            _currentSortOption,
-            _currentSortOrder,
-          ));
+          final sorted = _applySort(List.from(_allTransactions));
+          emit(TransactionsLoaded(_portfolioId!, sorted, _currentFilter,
+              _currentSortOption, _currentSortOrder));
         },
         (error) => emit(TransactionError(error)),
       );
     } catch (e) {
-      emit(TransactionError(e.toString()));
+      if (_allTransactions.isNotEmpty && _portfolioId != null) {
+        final sorted = _applySort(List.from(_allTransactions));
+        emit(TransactionsLoaded(
+          _portfolioId!, sorted, _currentFilter,
+          _currentSortOption, _currentSortOrder));
+      } else {
+        emit(TransactionError(e.toString()));
+      }
     }
+  }
+
+  Future<void> _onLoadYearTransactions(
+    LoadYearTransactions event,
+    Emitter<TransactionState> emit,
+  ) async {
+    if (_allTransactions.isEmpty) {
+      emit(TransactionLoading());
+      try {
+        final response = await _transactionService.getPortfolioTransactions();
+        response.fold(
+          (result) {
+            _allTransactions = result.transactions;
+            _portfolioId = result.id;
+          },
+          (error) {
+            emit(TransactionError(error));
+            return;
+          },
+        );
+      } catch (e) {
+        emit(TransactionError(e.toString()));
+        return;
+      }
+    }
+    final filtered = _allTransactions
+        .where((t) => t.timestamp.year == event.year)
+        .toList();
+    final sorted = _applySort(filtered);
+    if (_portfolioId == null) {
+      emit(TransactionError('Portfolio id unknown'));
+      return;
+    }
+    emit(TransactionsLoaded(
+      _portfolioId!, sorted, TransactionFilter.empty,
+      _currentSortOption, _currentSortOrder));
   }
 
   void _onFilterTransactions(

@@ -254,7 +254,7 @@ class _DashboardPageState extends State<DashboardPage>
         ),
       ),
     ).then((_) {
-      context.read<TransactionBloc>().add(LoadTransactions());
+      context.read<TransactionBloc>().add(LoadYearTransactions(year));
     });
   }
 

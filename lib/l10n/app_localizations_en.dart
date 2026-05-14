@@ -928,6 +928,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioTitle => 'Portfolio';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'Live';
 
   @override

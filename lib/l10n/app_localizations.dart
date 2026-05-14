@@ -1850,6 +1850,18 @@ abstract class AppLocalizations {
   /// **'Portfolio'**
   String get portfolioTitle;
 
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'online'**
+  String get online;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
+
   /// Live status badge text shown next to portfolio value
   ///
   /// In en, this message translates to:

@@ -925,6 +925,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get portfolioTitle => 'المحفظة';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'مباشر';
 
   @override

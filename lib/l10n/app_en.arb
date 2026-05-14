@@ -1168,6 +1168,8 @@
   "@portfolioTitle": {
     "description": "Short portfolio section title in dashboard header"
   },
+  "online": "online",
+  "offline": "Offline",
   "live": "Live",
   "@live": {
     "description": "Live status badge text shown next to portfolio value"
