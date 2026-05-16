@@ -221,43 +221,27 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
             style: Theme.of(context).textTheme.headlineLarge,
           ),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              Icon(
-                size: 11,
-                Icons.sync,
-                color: AppThemes.success,
-              ),
-              Gaps.gapW4,
-              Text(
-                  ex.lastSynced != null
-                      ? '${l10n.lastSynced} ${DateFormat('MMM d, yyyy HH:mm').format(ex.lastSynced!)}'
-                      : '',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontFamily: 'JetBrains Mono, monospace',
-                  )),
-            ],
-          ),
-        ])),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: AppThemes.success.withValues(alpha: 0.1),
-              border:
-                  Border.all(color: AppThemes.success.withValues(alpha: 0.3))),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.verified_user, size: 12, color: AppThemes.success),
-            SizedBox(width: 4),
-            Text(l10n.active.toUpperCase(),
-                style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.8,
-                    color: AppThemes.success)),
+          Row(children: [
+            Icon(Icons.sync, size: 11, color: AppThemes.success),
+            Gaps.gapW4,
+            Text(ex.lastSynced != null ? '${l10n.lastSynced} ${DateFormat('MMM d, yyyy HH:mm').format(ex.lastSynced!)}' : '',
+                style: const TextStyle(fontSize: 11, fontFamily: 'JetBrains Mono, monospace')),
           ]),
-        ),
+          const SizedBox(height: 6),
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16),
+                  color: AppThemes.success.withValues(alpha: 0.1),
+                  border: Border.all(color: AppThemes.success.withValues(alpha: 0.3))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.verified_user, size: 12, color: AppThemes.success),
+                SizedBox(width: 4),
+                Text(l10n.active.toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: AppThemes.success)),
+              ]),
+            ),
+          ]),
+        ])),
       ]),
     );
   }

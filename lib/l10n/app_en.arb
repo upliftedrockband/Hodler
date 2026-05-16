@@ -812,6 +812,8 @@
   "@address": {
     "description": "Address label"
   },
+  "copy": "Copy",
+  "explore": "Explore",
   "copyAddress": "Copy Address",
   "@copyAddress": {
     "description": "Copy address action"

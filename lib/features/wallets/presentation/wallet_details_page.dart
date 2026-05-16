@@ -231,6 +231,7 @@ class WalletDetailsPage extends StatelessWidget {
   }
 
   Widget _address(BuildContext context, bool isDark, Color outline) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: context.institutionalZincCard,
@@ -254,9 +255,9 @@ class WalletDetailsPage extends StatelessWidget {
               overflow: TextOverflow.ellipsis),
         ])),
         const SizedBox(width: 12),
-        _btn(outline, Icons.copy, 'Copy'),
+        _btn(outline, Icons.copy, l10n.copy),
         const SizedBox(width: 8),
-        _btn(outline, Icons.open_in_new, 'Explorer'),
+        _btn(outline, Icons.open_in_new, l10n.explore),
       ]),
     );
   }
