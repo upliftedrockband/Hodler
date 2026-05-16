@@ -650,6 +650,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get address => 'Adresse';
 
   @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
   String get copyAddress => 'Adresse kopieren';
 
   @override

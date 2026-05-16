@@ -640,6 +640,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get address => 'Address';
 
   @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
   String get copyAddress => 'Copy Address';
 
   @override

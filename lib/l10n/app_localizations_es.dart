@@ -650,6 +650,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get address => 'Dirección';
 
   @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
   String get copyAddress => 'Copiar dirección';
 
   @override

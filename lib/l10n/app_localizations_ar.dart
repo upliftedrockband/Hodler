@@ -638,6 +638,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get address => 'العنوان';
 
   @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
   String get copyAddress => 'نسخ العنوان';
 
   @override

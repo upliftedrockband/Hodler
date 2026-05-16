@@ -637,6 +637,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get address => 'آدرس';
 
   @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
   String get copyAddress => 'کپی آدرس';
 
   @override
