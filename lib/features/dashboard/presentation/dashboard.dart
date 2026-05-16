@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
@@ -85,10 +86,10 @@ class _DashboardPageState extends State<DashboardPage>
         if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
           _hubConnected = true;
           context.read<PortfolioBloc>().add(
-            ConnectToPortfolioSummaryHub(
-              portfolioId: _portfolioSummary!.portfolioId!,
-            ),
-          );
+                ConnectToPortfolioSummaryHub(
+                  portfolioId: _portfolioSummary!.portfolioId!,
+                ),
+              );
         }
       });
     } else if (state is WalletsLoaded) {
@@ -186,24 +187,32 @@ class _DashboardPageState extends State<DashboardPage>
 
   Widget _buildChartAndTransactions() {
     final spots = _portfolioChartData?.spots ?? [];
-    final chart = YearlyPerformanceChart(spots: spots, onYearTap: _showYearDetail);
+    final chart =
+        YearlyPerformanceChart(spots: spots, onYearTap: _showYearDetail);
     final txCard = TransactionsPromoCard(onTap: _openTransactions);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 600) {
+        if (constraints.maxWidth < MediaQueryService.breakpointCompact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [chart, const SizedBox(height: 16), txCard],
           );
         }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 2, child: chart),
-            const SizedBox(width: 16),
-            Expanded(child: txCard),
-          ],
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 2,
+                child: chart,
+              ),
+              Gaps.gapW16,
+              Expanded(
+                child: txCard,
+              ),
+            ],
+          ),
         );
       },
     );
@@ -264,7 +273,11 @@ class _DashboardPageState extends State<DashboardPage>
       child: Center(
         child: Column(
           children: [
-            Image.asset('assets/images/empty_wallet.png', width: 100, height: 100),
+            Image.asset(
+              'assets/images/empty_wallet.png',
+              width: 100,
+              height: 100,
+            ),
             const SizedBox(height: 16),
             Text(l10n.connectWalletOrExchange,
                 style: context.theme.textTheme.titleMedium,
