@@ -33,7 +33,7 @@ class PriceCatalogScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final fiatAmount = priceCatalog.catalog[index];
                   return ListTile(
-                    title: Text(fiatAmount.fiatCurrency.value),
+                    title: Text(fiatAmount.fiatCurrency.shortName),
                     subtitle: Text('${fiatAmount.amount}'),
                   );
                 },

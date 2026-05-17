@@ -13,9 +13,9 @@ enum FiatCurrency {
 }
 
 extension FiatCurrencyExtension on FiatCurrency {
-  String get displayText => '$value − $longName';
+  String get displayText => '$shortName − $longName';
 
-  String get value {
+  String get shortName {
     switch (this) {
       case FiatCurrency.euro:
         return 'EUR';
@@ -42,7 +42,7 @@ extension FiatCurrencyExtension on FiatCurrency {
     }
   }
 
-  String get code => value;
+  String get code => shortName;
 
   String get symbol {
     switch (this) {

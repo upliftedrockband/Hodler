@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,19 +31,10 @@ class YearDetailPage extends StatefulWidget {
 }
 
 class _YearDetailPageState extends State<YearDetailPage> {
-  final _selectedPeriod = ValueNotifier<String>('1Y');
-  static const _periodLabels = <String, int>{'1M': 4, '3M': 3, '6M': 6, '1Y': 12};
-
   @override
   void initState() {
     super.initState();
     context.read<TransactionBloc>().add(LoadYearTransactions(widget.year));
-  }
-
-  @override
-  void dispose() {
-    _selectedPeriod.dispose();
-    super.dispose();
   }
 
   void _showSortSheet() {
@@ -89,7 +82,9 @@ class _YearDetailPageState extends State<YearDetailPage> {
           context.read<TransactionBloc>().add(FilterTransactions(flt));
         },
         onFilterReset: () {
-          context.read<TransactionBloc>().add(FilterTransactions(TransactionFilter.empty));
+          context
+              .read<TransactionBloc>()
+              .add(FilterTransactions(TransactionFilter.empty));
         },
       ),
     );
@@ -104,25 +99,35 @@ class _YearDetailPageState extends State<YearDetailPage> {
         .toList()
       ..sort((a, b) => a.date.compareTo(b.date));
     final delta = yearSpots.length >= 2
-        ? yearSpots.last.portfolioValue.amount - yearSpots.first.portfolioValue.amount
+        ? yearSpots.last.portfolioValue.amount -
+            yearSpots.first.portfolioValue.amount
         : 0.0;
     final isPositive = delta >= 0;
     final percent = yearSpots.length >= 2
-        ? (delta / yearSpots.first.portfolioValue.amount * 100).toStringAsFixed(2)
+        ? (delta / yearSpots.first.portfolioValue.amount * 100)
+            .toStringAsFixed(2)
         : '0.00';
     final symbol = yearSpots.isNotEmpty
         ? yearSpots.first.portfolioValue.fiatCurrency.symbol
         : '\u20AC';
     final deltaFormatted = yearSpots.isNotEmpty
-        ? NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(delta.abs())
+        ? NumberFormat.currency(symbol: symbol, decimalDigits: 2)
+            .format(delta.abs())
         : '-';
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context)),
-        title: Text('Fiscal year \u00B7 ${widget.year}',
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 1.44, color: theme.colorScheme.onSurfaceVariant)),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.pop(context)),
+        title: Text('${l10n.fiscalYear} \u00B7 ${widget.year}'.toUpperCase(),
+            style: theme.textTheme.titleMedium?.copyWith(
+              // fontSize: 10,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 2.5,
+              color: theme.colorScheme.onSurfaceVariant,
+            )),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -141,161 +146,255 @@ class _YearDetailPageState extends State<YearDetailPage> {
     );
   }
 
-  Widget _buildHero(AppLocalizations l10n, ThemeData theme, bool isPositive, String percent, String deltaFormatted) {
+  Widget _buildHero(
+    AppLocalizations l10n,
+    ThemeData theme,
+    bool isPositive,
+    String percent,
+    String deltaFormatted,
+  ) {
     final color = isPositive ? AppThemes.success : AppThemes.error;
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.calendar_today, size: 12, color: theme.colorScheme.onSurfaceVariant),
+          Icon(
+            Icons.calendar_today,
+            size: 12,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: 6),
-          Text('January \u2013 December ${widget.year}',
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 1.44, color: theme.colorScheme.onSurfaceVariant)),
-        ]),
-        const SizedBox(height: 8),
-        Text(l10n.yearPerformanceTitle(widget.year),
-            style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w600, letterSpacing: -0.5, color: Color(0xFFF1F5F9))),
-        const SizedBox(height: 16),
-        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 8, children: [
-          Text('${isPositive ? '+' : ''}$percent%',
-              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600, letterSpacing: -1, color: color)),
-          Text('(${isPositive ? '+' : '\u2212'}$deltaFormatted)',
-              style: TextStyle(fontSize: 16, fontFamily: 'monospace', color: color.withValues(alpha: 0.8))),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.colorScheme.outline)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(isPositive ? Icons.trending_up : Icons.trending_down, size: 12, color: color),
-              const SizedBox(width: 4),
-              Text(isPositive ? 'Net gain' : 'Net loss',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: theme.colorScheme.onSurfaceVariant)),
-            ]),
+          Text(
+            '${l10n.january} - ${l10n.december} ${widget.year}'.toUpperCase(),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              letterSpacing: 2.5,
+            ),
           ),
         ]),
+        const SizedBox(height: 8),
+        Text(
+          l10n.yearPerformanceTitle(widget.year),
+          style: theme.textTheme.displayMedium,
+
+          // style: const TextStyle(
+          //   fontSize: 36,
+          //   fontWeight: FontWeight.w600,
+          //   letterSpacing: -0.5,
+          // ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              Text('${isPositive ? '+' : ''}$percent%',
+                  style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -1,
+                      color: color)),
+              Text('(${isPositive ? '+' : '\u2212'}$deltaFormatted)',
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'monospace',
+                      color: color.withValues(alpha: 0.8))),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: theme.colorScheme.outline)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(isPositive ? Icons.trending_up : Icons.trending_down,
+                      size: 12, color: color),
+                  const SizedBox(width: 4),
+                  Text(
+                    isPositive ? 'Net gain' : 'Net loss',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.8,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ]),
+              ),
+            ]),
       ]),
     );
   }
 
   Widget _buildChartCard(ThemeData theme, List<ChartSpotDto> yearSpots) {
+    final l10n = AppLocalizations.of(context)!;
+    final currency = yearSpots.first.portfolioValue.fiatCurrency.shortName;
+
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: context.institutionalZincCard,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         LayoutBuilder(builder: (context, constraints) {
-          final label = const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Portfolio value \u00B7 monthly',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 1.12, color: Color(0xFF94A3B8))),
-            SizedBox(height: 4),
-            Text('12-month closing-price equivalent in EUR.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
-          ]);
-          final buttons = ValueListenableBuilder<String>(
-            valueListenable: _selectedPeriod,
-            builder: (context, selected, _) => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: _periodLabels.keys.map((period) {
-                final sel = selected == period;
-                return Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: GestureDetector(
-                    onTap: () => _selectedPeriod.value = period,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        color: sel ? AppThemes.primary.withValues(alpha: 0.15) : null,
-                        border: Border.all(color: sel ? AppThemes.primary.withValues(alpha: 0.3) : theme.colorScheme.outline),
-                      ),
-                      child: Text(period, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600,
-                          color: sel ? AppThemes.primary : const Color(0xFF94A3B8))),
-                    ),
-                  ),
-                );
-              }).toList(),
+          final label =
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              '${l10n.portfolioValue} \u00B7 ${l10n.monthly}'.toUpperCase(),
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 1.12,
+              ),
             ),
-          );
-          if (constraints.maxWidth >= 400) {
-            return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [label, buttons]);
-          }
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [label, const SizedBox(height: 12), buttons]);
+            SizedBox(height: 4),
+            Text(
+              '${l10n.chartMonthlySubtitle}$currency.',
+              style: theme.textTheme.bodyLarge,
+            ),
+          ]);
+
+          return label;
         }),
         const SizedBox(height: 20),
-        SizedBox(height: 200, child: yearSpots.isEmpty
-            ? const Center(child: Text('No data', style: TextStyle(color: Color(0xFF94A3B8))))
-            : _buildChart(theme, yearSpots)),
+        SizedBox(
+          height: 200,
+          child: yearSpots.isEmpty
+              ? Center(
+                  child: Text(l10n.noData),
+                )
+              : _buildYearChart(
+                  context,
+                  yearSpots,
+                ),
+        ),
       ]),
     );
   }
 
-  Widget _buildChart(ThemeData theme, List<ChartSpotDto> yearSpots) {
-    final delta = yearSpots.length >= 2
-        ? yearSpots.last.portfolioValue.amount - yearSpots.first.portfolioValue.amount
-        : 0.0;
+  Widget _buildYearChart(BuildContext context, List<ChartSpotDto> yearSpots) {
+    final theme = Theme.of(context);
+    final delta = yearSpots.length < 2
+        ? 0.0
+        : yearSpots.last.portfolioValue.amount -
+            yearSpots.first.portfolioValue.amount;
     final chartColor = delta >= 0 ? AppThemes.success : AppThemes.error;
-    final spots = yearSpots.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value.portfolioValue.amount)).toList();
 
-    return ValueListenableBuilder<String>(
-      valueListenable: _selectedPeriod,
-      builder: (context, period, _) {
-        final labelCount = _periodLabels[period] ?? 12;
-        final step = (yearSpots.length / labelCount).ceil().clamp(1, yearSpots.length);
+    final spots = yearSpots.asMap().entries.map((e) {
+      return FlSpot(e.key.toDouble(), e.value.portfolioValue.amount);
+    }).toList();
 
-        return LineChart(LineChartData(
-          lineBarsData: [
-            LineChartBarData(
-              spots: spots, isCurved: true, preventCurveOverShooting: true, color: chartColor, barWidth: 2,
-              belowBarData: BarAreaData(show: true, gradient: LinearGradient(
-                  colors: [chartColor.withValues(alpha: 0.2), chartColor.withValues(alpha: 0.0)],
-                  begin: Alignment.topCenter, end: Alignment.bottomCenter)),
-              dotData: const FlDotData(show: false),
+    return LineChart(
+      LineChartData(
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            preventCurveOverShooting: true,
+            color: chartColor,
+            barWidth: 2.5,
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                colors: [
+                  chartColor.withValues(alpha: 0.2),
+                  chartColor.withValues(alpha: 0.0),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
             ),
-          ],
-          borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(
-            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            bottomTitles: AxisTitles(sideTitles: SideTitles(
-              showTitles: true, reservedSize: 24, interval: step.toDouble(),
-              getTitlesWidget: (value, _) {
-                final i = value.toInt();
-                if (i < 0 || i >= yearSpots.length) return const SizedBox.shrink();
-                final date = yearSpots[i].date;
-                final label = period == '1M' ? DateFormat('d').format(date) : DateFormat('MMM').format(date);
-                return Padding(padding: const EdgeInsets.only(top: 4),
-                    child: Text(label, style: const TextStyle(fontSize: 10, fontFamily: 'monospace', color: Color(0xFF94A3B8))));
-              },
-            )),
+            dotData: const FlDotData(show: false),
           ),
-          gridData: const FlGridData(show: false),
-          lineTouchData: LineTouchData(touchTooltipData: LineTouchTooltipData(
-            getTooltipItems: (barSpots) => barSpots.map((spot) {
-              final chartSpot = yearSpots[spot.spotIndex];
-              return LineTooltipItem('${chartSpot.portfolioValue.toString()}\n', theme.textTheme.titleMedium!,
-                  children: [TextSpan(text: FormattingService.formatChartDate(chartSpot.date, Localizations.localeOf(context)),
-                      style: theme.textTheme.bodyMedium)]);
-            }).toList(),
+        ],
+        borderData: FlBorderData(show: false),
+        titlesData: FlTitlesData(
+          leftTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 22,
+              interval: (yearSpots.length / 12)
+                  .ceilToDouble()
+                  .clamp(1, double.infinity),
+              getTitlesWidget: (value, meta) {
+                final i = value.toInt();
+                if (i < 0 || i >= yearSpots.length)
+                  return const SizedBox.shrink();
+                final date = yearSpots[i].date;
+                return Text(
+                  DateFormat('MMM').format(date),
+                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                );
+              },
+            ),
+          ),
+        ),
+        gridData: const FlGridData(show: false),
+        lineTouchData: LineTouchData(
+          touchSpotThreshold: 5,
+          getTouchedSpotIndicator: (_, spotIndexes) {
+            return spotIndexes.map((i) {
+              return TouchedSpotIndicatorData(
+                FlLine(
+                    color: chartColor, strokeWidth: 1, dashArray: const [4, 2]),
+                FlDotData(
+                  show: true,
+                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+                      radius: 4, color: chartColor, strokeWidth: 0),
+                ),
+              );
+            }).toList();
+          },
+          touchTooltipData: LineTouchTooltipData(
+            fitInsideHorizontally: true,
+            fitInsideVertically: true,
+            getTooltipItems: (barSpots) {
+              return barSpots.map((spot) {
+                final s = yearSpots[spot.spotIndex];
+                return LineTooltipItem(
+                  '${s.portfolioValue.toString()}\n',
+                  theme.textTheme.titleMedium!,
+                  children: [
+                    TextSpan(
+                      text: FormattingService.formatChartDate(
+                          s.date, Localizations.localeOf(context)),
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                );
+              }).toList();
+            },
             getTooltipColor: (_) => theme.colorScheme.surface,
-          )),
-        ));
-      },
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _buildBreakdown(ThemeData theme, List<ChartSpotDto> yearSpots, String symbol, double delta) {
+  Widget _buildBreakdown(ThemeData theme, List<ChartSpotDto> yearSpots,
+      String symbol, double delta) {
     final l10n = AppLocalizations.of(context)!;
-    final lastValue = yearSpots.isNotEmpty ? yearSpots.last.portfolioValue : null;
-    final totalPL = '${delta >= 0 ? '+' : '\u2212'}${NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(delta.abs())}';
+    final lastValue =
+        yearSpots.isNotEmpty ? yearSpots.last.portfolioValue : null;
+    final totalPL =
+        '${delta >= 0 ? '+' : '\u2212'}${NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(delta.abs())}';
     final currentValue = lastValue?.toString() ?? '$symbol\u2014';
     final netInvested = lastValue != null
-        ? NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(lastValue.amount - delta)
+        ? NumberFormat.currency(symbol: symbol, decimalDigits: 2)
+            .format(lastValue.amount - delta)
         : '$symbol\u2014';
     final isPositive = delta >= 0;
 
     return MetricsGrid(columnsForWidth: (_) => 3, metrics: [
-      MetricEntry(l10n.netInvested, netInvested, color: theme.colorScheme.onSurface),
-      MetricEntry(l10n.totalValue, currentValue, color: theme.colorScheme.onSurface),
-      MetricEntry(l10n.totalPL, totalPL, color: isPositive ? AppThemes.success : AppThemes.error),
+      MetricEntry(l10n.netInvested, netInvested,
+          color: theme.colorScheme.onSurface),
+      MetricEntry(l10n.totalValue, currentValue,
+          color: theme.colorScheme.onSurface),
+      MetricEntry(l10n.totalPL, totalPL,
+          color: isPositive ? AppThemes.success : AppThemes.error),
     ]);
   }
 
@@ -305,60 +404,113 @@ class _YearDetailPageState extends State<YearDetailPage> {
       builder: (context, state) {
         final allTransactions = state is TransactionsLoaded
             ? state.transactions
-            : state is TransactionsFiltered ? state.transactions : <TransactionInfoDto>[];
+            : state is TransactionsFiltered
+                ? state.transactions
+                : <TransactionInfoDto>[];
         final filter = state is TransactionsLoaded
             ? state.filter
-            : state is TransactionsFiltered ? state.filter : TransactionFilter.empty;
-        final yearTransactions = allTransactions.where((t) => t.timestamp.year == widget.year).toList();
+            : state is TransactionsFiltered
+                ? state.filter
+                : TransactionFilter.empty;
+        final yearTransactions = allTransactions
+            .where((t) => t.timestamp.year == widget.year)
+            .toList();
         final sel = filter.type?.firstOrNull;
 
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Transactions in ${widget.year}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFF1F5F9))),
-              const SizedBox(height: 4),
-              Text('All buys, sells, and transfers booked to this fiscal year.',
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
-            ])),
+            Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Text('Transactions in ${widget.year}',
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFF1F5F9))),
+                  const SizedBox(height: 4),
+                  Text(
+                      'All buys, sells, and transfers booked to this fiscal year.',
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF94A3B8))),
+                ])),
             Row(children: [
-              IconButton(icon: const Icon(Icons.filter_list, size: 18), onPressed: _showFilterSheet, visualDensity: VisualDensity.compact),
-              IconButton(icon: const Icon(Icons.swap_vert, size: 18), onPressed: _showSortSheet, visualDensity: VisualDensity.compact),
+              IconButton(
+                  icon: const Icon(Icons.filter_list, size: 18),
+                  onPressed: _showFilterSheet,
+                  visualDensity: VisualDensity.compact),
+              IconButton(
+                  icon: const Icon(Icons.swap_vert, size: 18),
+                  onPressed: _showSortSheet,
+                  visualDensity: VisualDensity.compact),
             ]),
           ]),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: theme.colorScheme.outline)),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: theme.colorScheme.outline)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (final e in [(null, 'All'), (TransactionType.buy, 'Buy'), (TransactionType.sell, 'Sell'), (TransactionType.sent, 'Transfer')])
-                Padding(padding: const EdgeInsets.only(right: 4), child: GestureDetector(
-                  onTap: () {
-                    Set<TransactionType>? nt;
-                    if (e.$1 == null) nt = null;
-                    else if (e.$1 == TransactionType.sent) nt = {TransactionType.sent, TransactionType.received};
-                    else nt = {e.$1!};
-                    context.read<TransactionBloc>().add(FilterTransactions(filter.copyWith(type: nt, clearType: nt == null)));
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
-                        color: (e.$1 == sel || (e.$1 == null && filter.type == null)) ? AppThemes.primary : Colors.transparent),
-                    child: Text(e.$2, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8,
-                        color: (e.$1 == sel || (e.$1 == null && filter.type == null)) ? Colors.white : const Color(0xFF94A3B8))),
-                  ),
-                )),
+              for (final e in [
+                (null, 'All'),
+                (TransactionType.buy, 'Buy'),
+                (TransactionType.sell, 'Sell'),
+                (TransactionType.sent, 'Transfer')
+              ])
+                Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: GestureDetector(
+                      onTap: () {
+                        Set<TransactionType>? nt;
+                        if (e.$1 == null)
+                          nt = null;
+                        else if (e.$1 == TransactionType.sent)
+                          nt = {TransactionType.sent, TransactionType.received};
+                        else
+                          nt = {e.$1!};
+                        context.read<TransactionBloc>().add(FilterTransactions(
+                            filter.copyWith(type: nt, clearType: nt == null)));
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: (e.$1 == sel ||
+                                    (e.$1 == null && filter.type == null))
+                                ? AppThemes.primary
+                                : Colors.transparent),
+                        child: Text(e.$2,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.8,
+                                color: (e.$1 == sel ||
+                                        (e.$1 == null && filter.type == null))
+                                    ? Colors.white
+                                    : const Color(0xFF94A3B8))),
+                      ),
+                    )),
             ]),
           ),
           const SizedBox(height: 16),
           if (yearTransactions.isEmpty)
-            Center(child: Padding(padding: const EdgeInsets.all(32),
-                child: Text(l10n.noTransactions, style: const TextStyle(color: Color(0xFF94A3B8)))))
+            Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(l10n.noTransactions,
+                        style: const TextStyle(color: Color(0xFF94A3B8)))))
           else
             Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.colorScheme.outline)),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: theme.colorScheme.outline)),
               clipBehavior: Clip.antiAlias,
               child: Column(children: [
-                for (int i = 0; i < yearTransactions.length; i++) _transactionRow(context, yearTransactions[i], i < yearTransactions.length - 1),
+                for (int i = 0; i < yearTransactions.length; i++)
+                  _transactionRow(context, yearTransactions[i],
+                      i < yearTransactions.length - 1),
               ]),
             ),
         ]);
@@ -366,15 +518,31 @@ class _YearDetailPageState extends State<YearDetailPage> {
     );
   }
 
-  Widget _transactionRow(BuildContext context, TransactionInfoDto tx, bool divider) {
+  Widget _transactionRow(
+      BuildContext context, TransactionInfoDto tx, bool divider) {
     final isBuy = tx.type.isReceiveOrBuy;
     final isSell = tx.type.isSendOrSell;
-    final color = isBuy ? AppThemes.primary : isSell ? AppThemes.error : const Color(0xFF94A3B8);
-    final icon = isBuy ? Icons.arrow_downward : isSell ? Icons.arrow_upward : Icons.swap_horiz;
-    final sign = isBuy ? '+' : isSell ? '\u2212' : '\u00B1';
+    final color = isBuy
+        ? AppThemes.primary
+        : isSell
+            ? AppThemes.error
+            : const Color(0xFF94A3B8);
+    final icon = isBuy
+        ? Icons.arrow_downward
+        : isSell
+            ? Icons.arrow_upward
+            : Icons.swap_horiz;
+    final sign = isBuy
+        ? '+'
+        : isSell
+            ? '\u2212'
+            : '\u00B1';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionDetailsPage(transaction: tx))),
+      onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => TransactionDetailsPage(transaction: tx))),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -383,26 +551,60 @@ class _YearDetailPageState extends State<YearDetailPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
-              border: Border(bottom: divider ? BorderSide(color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.4)) : BorderSide.none),
+              border: Border(
+                  bottom: divider
+                      ? BorderSide(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .outline
+                              .withValues(alpha: 0.4))
+                      : BorderSide.none),
             ),
             child: Row(children: [
-              Container(width: 40, height: 40,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.1), border: Border.all(color: color.withValues(alpha: 0.3))),
+              Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color.withValues(alpha: 0.1),
+                      border: Border.all(color: color.withValues(alpha: 0.3))),
                   child: Icon(icon, size: 16, color: color)),
               const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Text(isBuy ? 'Buy' : isSell ? 'Sell' : 'Transfer', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
-                  const SizedBox(width: 6),
-                  Text(DateFormat('MMM d, yyyy HH:mm').format(tx.timestamp),
-                      style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: Color(0xFF94A3B8))),
-                ]),
-                const SizedBox(height: 2),
-                Text('Fiat price: ${tx.fiatAmount.toString()}',
-                    style: const TextStyle(fontSize: 11, fontFamily: 'monospace', color: Color(0xFF94A3B8))),
-              ])),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Row(children: [
+                      Text(
+                          isBuy
+                              ? 'Buy'
+                              : isSell
+                                  ? 'Sell'
+                                  : 'Transfer',
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: color)),
+                      const SizedBox(width: 6),
+                      Text(DateFormat('MMM d, yyyy HH:mm').format(tx.timestamp),
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                              color: Color(0xFF94A3B8))),
+                    ]),
+                    const SizedBox(height: 2),
+                    Text('Fiat price: ${tx.fiatAmount.toString()}',
+                        style: const TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                            color: Color(0xFF94A3B8))),
+                  ])),
               Text('$sign${tx.btcAmount.abs().toStringAsFixed(6)} \u20BF',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, fontFamily: 'monospace', color: color)),
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'monospace',
+                      color: color)),
               const SizedBox(width: 8),
               Icon(Icons.chevron_right, size: 16, color: Colors.white24),
             ]),

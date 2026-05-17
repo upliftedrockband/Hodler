@@ -11,11 +11,10 @@ import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
-import 'package:hodler/features/transactions/presentation/transactions_filter_bottom_sheet.dart';
-import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
+import 'package:hodler/features/settings/presentation/pages/restore_portfolio_page.dart';
 import 'package:hodler/features/transactions/presentation/empty_transactions_view.dart';
 import 'package:hodler/features/transactions/presentation/transactions_view.dart';
-import 'package:hodler/features/settings/presentation/pages/restore_portfolio_page.dart';
+import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -35,8 +34,7 @@ class TransactionsPage extends StatefulWidget {
   State<TransactionsPage> createState() => _TransactionsPageState();
 }
 
-class _TransactionsPageState extends State<TransactionsPage>
-    {
+class _TransactionsPageState extends State<TransactionsPage> {
   final notificationService = getIt<NotificationService>();
   final scaffoldKey = GlobalKey<ScaffoldState>();
   List<TransactionInfoDto> _transactions = [];
@@ -66,17 +64,16 @@ class _TransactionsPageState extends State<TransactionsPage>
       viewContent = const LoadingIndicator();
     } else if (_transactions.isEmpty && !_hasActiveFilter) {
       viewContent = EmptyTransactionsView(
-          onConnectCryptoWallet: _navigateToConnectWallet,
-          onConnectCryptoExchange: _navigateToConnectExchange,
-          onRestoreFromBackup: _navigateToRestoreBackup,
-        );
+        onConnectCryptoWallet: _navigateToConnectWallet,
+        onConnectCryptoExchange: _navigateToConnectExchange,
+        onRestoreFromBackup: _navigateToRestoreBackup,
+      );
     } else {
       viewContent = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildTotalBalanceSection(context),
-          if (_transactions.isEmpty && _hasActiveFilter)
-            context.spacing.gapXl,
+          // _buildTotalBalanceSection(context),
+          if (_transactions.isEmpty && _hasActiveFilter) context.spacing.gapXl,
           if (_transactions.isEmpty && _hasActiveFilter)
             _buildNoResultsMessage(context)
           else
@@ -133,10 +130,10 @@ class _TransactionsPageState extends State<TransactionsPage>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 800),
               child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: viewContent,
-            ),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: viewContent,
+              ),
             ),
           ),
         ),
@@ -154,41 +151,46 @@ class _TransactionsPageState extends State<TransactionsPage>
   Widget _buildTotalBalanceSection(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final netFiatSpent = _calculateNetFiatSpent();
-    final activeFilterCount = _getActiveFilterCount();
+    // final activeFilterCount = _getActiveFilterCount();
 
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(16),
-      decoration: context.glassCard,
+      decoration: context.institutionalZincCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.netFiatSpent, style: context.theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Text(netFiatSpent,
-              style: context.theme.textTheme.displayLarge?.copyWith(fontSize: 28)),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildActionButton(
-                  icon: Icons.filter_list,
-                  label: activeFilterCount > 0
-                      ? l10n.filterWithCount(activeFilterCount)
-                      : l10n.filter,
-                  onTap: () => _showFilterBottomSheet(context),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildActionButton(
-                  icon: Icons.swap_vert,
-                  label: l10n.sort,
-                  onTap: () => _showSortBottomSheet(context),
-                ),
-              ),
-            ],
+          Text(
+            l10n.netFiatSpent,
+            style: context.theme.textTheme.titleSmall,
           ),
+          const SizedBox(height: 4),
+          Text(
+            netFiatSpent,
+            style: context.theme.textTheme.displayLarge?.copyWith(fontSize: 28),
+          ),
+          const SizedBox(height: 16),
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _buildActionButton(
+          //         icon: Icons.filter_list,
+          //         label: activeFilterCount > 0
+          //             ? l10n.filterWithCount(activeFilterCount)
+          //             : l10n.filter,
+          //         onTap: () => _showFilterBottomSheet(context),
+          //       ),
+          //     ),
+          //     const SizedBox(width: 8),
+          //     Expanded(
+          //       child: _buildActionButton(
+          //         icon: Icons.swap_vert,
+          //         label: l10n.sort,
+          //         onTap: () => _showSortBottomSheet(context),
+          //       ),
+          //     ),
+          //   ],
+          // ),
           if (!_currentFilter.isEmpty) ...[
             const SizedBox(height: 12),
             _buildActiveFilterChips(context, _currentFilter),
@@ -198,39 +200,39 @@ class _TransactionsPageState extends State<TransactionsPage>
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: context.theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppThemes.primary.withValues(alpha: 0.2)),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 18, color: AppThemes.primary),
-              const SizedBox(width: 6),
-              Text(label,
-                  style: TextStyle(
-                      color: AppThemes.primary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  // Widget _buildActionButton({
+  //   required IconData icon,
+  //   required String label,
+  //   required VoidCallback onTap,
+  // }) {
+  //   return Material(
+  //     color: context.theme.colorScheme.surface,
+  //     borderRadius: BorderRadius.circular(10),
+  //     child: InkWell(
+  //       onTap: onTap,
+  //       borderRadius: BorderRadius.circular(10),
+  //       child: Container(
+  //         padding: const EdgeInsets.symmetric(vertical: 12),
+  //         decoration: BoxDecoration(
+  //           borderRadius: BorderRadius.circular(10),
+  //           border: Border.all(color: AppThemes.primary.withValues(alpha: 0.2)),
+  //         ),
+  //         child: Row(
+  //           mainAxisAlignment: MainAxisAlignment.center,
+  //           children: [
+  //             Icon(icon, size: 18, color: AppThemes.primary),
+  //             const SizedBox(width: 6),
+  //             Text(label,
+  //                 style: TextStyle(
+  //                     color: AppThemes.primary,
+  //                     fontWeight: FontWeight.w600,
+  //                     fontSize: 13)),
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   int _getActiveFilterCount() {
     int count = 0;
@@ -242,7 +244,8 @@ class _TransactionsPageState extends State<TransactionsPage>
     if (_currentFilter.minBtcAmount != null) count++;
     if (_currentFilter.maxBtcAmount != null) count++;
     if (_currentFilter.sourceType != null) count++;
-    if (_currentFilter.startDate != null || _currentFilter.endDate != null) count++;
+    if (_currentFilter.startDate != null || _currentFilter.endDate != null)
+      count++;
     return count;
   }
 
@@ -302,7 +305,8 @@ class _TransactionsPageState extends State<TransactionsPage>
     }
     if (filter.startDate != null || filter.endDate != null) {
       final df = DateFormat.Md().add_y();
-      final start = filter.startDate != null ? df.format(filter.startDate!) : '';
+      final start =
+          filter.startDate != null ? df.format(filter.startDate!) : '';
       final end = filter.endDate != null ? df.format(filter.endDate!) : '';
       final label = (start.isNotEmpty && end.isNotEmpty)
           ? 'Date: $start - $end'
@@ -337,7 +341,8 @@ class _TransactionsPageState extends State<TransactionsPage>
     double balance = 0.0;
     if (_transactions.isEmpty) return '-';
     for (var t in _transactions) {
-      if (t.type.isReceiveOrBuy) balance += t.fiatAmount.amount;
+      if (t.type.isReceiveOrBuy)
+        balance += t.fiatAmount.amount;
       else if (t.type.isSendOrSell) balance -= t.fiatAmount.amount;
     }
     final currency = _transactions.first.fiatAmount.fiatCurrency;
@@ -360,25 +365,25 @@ class _TransactionsPageState extends State<TransactionsPage>
     );
   }
 
-  void _showFilterBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
-      builder: (context) => TransactionsFilterBottomSheet(
-        currentFilter: _currentFilter,
-        onFilterApplied: (filter) {
-          context.read<TransactionBloc>().add(FilterTransactions(filter));
-        },
-        onFilterReset: () {
-          context.read<TransactionBloc>().add(
-                FilterTransactions(TransactionFilter.empty),
-              );
-        },
-      ),
-    );
-  }
+  // void _showFilterBottomSheet(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     backgroundColor: Colors.transparent,
+  //     barrierColor: Colors.black54,
+  //     builder: (context) => TransactionsFilterBottomSheet(
+  //       currentFilter: _currentFilter,
+  //       onFilterApplied: (filter) {
+  //         context.read<TransactionBloc>().add(FilterTransactions(filter));
+  //       },
+  //       onFilterReset: () {
+  //         context.read<TransactionBloc>().add(
+  //               FilterTransactions(TransactionFilter.empty),
+  //             );
+  //       },
+  //     ),
+  //   );
+  // }
 
   Widget _buildNoResultsMessage(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -387,8 +392,8 @@ class _TransactionsPageState extends State<TransactionsPage>
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            Icon(Icons.filter_alt_off, size: 64,
-                color: AppThemes.primary.withValues(alpha: 0.4)),
+            Icon(Icons.filter_alt_off,
+                size: 64, color: AppThemes.primary.withValues(alpha: 0.4)),
             const SizedBox(height: 16),
             Text(l10n.noTransactionsMatchFilters,
                 style: context.theme.textTheme.titleMedium,
@@ -439,5 +444,4 @@ class _TransactionsPageState extends State<TransactionsPage>
       MaterialPageRoute(builder: (_) => const RestorePortfolioPage()),
     );
   }
-
 }

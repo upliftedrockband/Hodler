@@ -382,7 +382,7 @@
   "@fiscalYear": { "description": "fiscalYear" },
   "portfolioValueMonthly": "Portfolio value · monthly",
   "@portfolioValueMonthly": { "description": "portfolioValueMonthly" },
-  "chartMonthlySubtitle": "12-month closing-price equivalent in EUR.",
+  "chartMonthlySubtitle": "12-month closing-price equivalent in ",
   "@chartMonthlySubtitle": { "description": "chartMonthlySubtitle" },
   "transactionsInYear": "Transactions in {year}",
   "@transactionsInYear": { "description": "transactionsInYear" },

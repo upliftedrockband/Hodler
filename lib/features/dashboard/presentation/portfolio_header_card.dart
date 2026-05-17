@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/application/network_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
-import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/chart_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/global_constants.dart';
@@ -312,73 +312,19 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
       return FlSpot(e.key.toDouble(), e.value.portfolioValue.amount);
     }).toList();
 
-    final chartColor =
-        portfolioValueDelta >= 0 ? AppThemes.success : AppThemes.error;
-
-    return LineChart(
-      LineChartData(
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: true,
-            preventCurveOverShooting: true,
-            color: chartColor,
-            barWidth: 2.5,
-            belowBarData: BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                colors: [
-                  chartColor.withValues(alpha: 0.2),
-                  chartColor.withValues(alpha: 0.0),
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-            dotData: const FlDotData(show: false),
-          ),
-        ],
-        borderData: FlBorderData(show: false),
-        titlesData: const FlTitlesData(show: false),
-        gridData: const FlGridData(show: false),
-        lineTouchData: LineTouchData(
-          touchSpotThreshold: 5,
-          getTouchedSpotIndicator: (_, spotIndexes) {
-            return spotIndexes.map((i) {
-              return TouchedSpotIndicatorData(
-                FlLine(
-                    color: chartColor, strokeWidth: 1, dashArray: const [4, 2]),
-                FlDotData(
-                  show: true,
-                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
-                      radius: 4, color: chartColor, strokeWidth: 0),
-                ),
-              );
-            }).toList();
-          },
-          touchTooltipData: LineTouchTooltipData(
-            fitInsideHorizontally: true,
-            fitInsideVertically: true,
-            getTooltipItems: (barSpots) {
-              return barSpots.map((spot) {
-                final s = _spotsData[spot.spotIndex];
-                return LineTooltipItem(
-                  '${s.portfolioValue.toString()}\n',
-                  context.theme.textTheme.titleMedium!,
-                  children: [
-                    TextSpan(
-                      text: FormattingService.formatChartDate(
-                          s.date, Localizations.localeOf(context)),
-                      style: context.theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                );
-              }).toList();
-            },
-            getTooltipColor: (_) => context.theme.colorScheme.surface,
-          ),
-        ),
-      ),
+    return ChartService.buildLineChart(
+      spots: spots,
+      delta: portfolioValueDelta,
+      context: context,
+      showTouchIndicators: true,
+      tooltipText: (index) {
+        final spot = _spotsData[index];
+        return '${spot.portfolioValue.toString()}\n${formatChartDate(spot.date)}';
+      },
     );
+  }
+
+  String formatChartDate(DateTime date) {
+    return DateFormat('MMM d, yyyy').format(date);
   }
 }

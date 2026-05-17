@@ -33,34 +33,35 @@ class ExchangeDetailsPage extends StatefulWidget {
 }
 
 class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
-  final _ns = getIt<NotificationService>();
-  final _sc = TextEditingController();
+  final _notificationService = getIt<NotificationService>();
+  final _searchController = TextEditingController();
 
   String get _srcId => widget.exchange.cryptoExchangeId.index.toString();
 
   @override
   void initState() {
     super.initState();
-    _sc.addListener(_onSearch);
+    _searchController.addListener(_onSearch);
     context.read<TransactionBloc>().add(LoadTransactions());
   }
 
   @override
   void dispose() {
-    _sc.removeListener(_onSearch);
-    _sc.dispose();
+    _searchController.removeListener(_onSearch);
+    _searchController.dispose();
     super.dispose();
   }
 
   void _onSearch() {
-    final s = context.read<TransactionBloc>().state;
-    final f = s is TransactionsLoaded
-        ? s.filter
-        : s is TransactionsFiltered
-            ? s.filter
+    final state = context.read<TransactionBloc>().state;
+    final f = state is TransactionsLoaded
+        ? state.filter
+        : state is TransactionsFiltered
+            ? state.filter
             : TransactionFilter.empty;
-    context.read<TransactionBloc>().add(FilterTransactions(
-        f.copyWith(searchQuery: _sc.text.isEmpty ? null : _sc.text)));
+    context.read<TransactionBloc>().add(FilterTransactions(f.copyWith(
+        searchQuery:
+            _searchController.text.isEmpty ? null : _searchController.text)));
   }
 
   void _showFilterSheet(TransactionFilter f) {
@@ -75,23 +76,23 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
               context.read<TransactionBloc>().add(FilterTransactions(flt));
             },
             onFilterReset: () {
-              context
-                  .read<TransactionBloc>()
-                  .add(FilterTransactions(TransactionFilter.empty));
+              context.read<TransactionBloc>().add(
+                    FilterTransactions(TransactionFilter.empty),
+                  );
             }));
   }
 
   void _showSortSheet() {
-    final s = context.read<TransactionBloc>().state;
-    final so = s is TransactionsLoaded
-        ? s.sortOption
-        : s is TransactionsFiltered
-            ? s.sortOption
+    final state = context.read<TransactionBloc>().state;
+    final sortOption = state is TransactionsLoaded
+        ? state.sortOption
+        : state is TransactionsFiltered
+            ? state.sortOption
             : SortOption.date;
-    final sord = s is TransactionsLoaded
-        ? s.sortOrder
-        : s is TransactionsFiltered
-            ? s.sortOrder
+    final sortOrder = state is TransactionsLoaded
+        ? state.sortOrder
+        : state is TransactionsFiltered
+            ? state.sortOrder
             : SortOrder.descending;
     showModalBottomSheet(
         context: context,
@@ -99,8 +100,8 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
         backgroundColor: Colors.transparent,
         barrierColor: Colors.black54,
         builder: (_) => SortBottomSheet(
-            currentSortOption: so,
-            currentSortOrder: sord,
+            currentSortOption: sortOption,
+            currentSortOrder: sortOrder,
             onSortChanged: (o, d) {
               context.read<TransactionBloc>().add(SortTransactions(o, d));
             }));
@@ -110,10 +111,13 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return BlocListener<TransactionBloc, TransactionState>(
-      listener: (c, s) {
-        if (s is TransactionAdded) _ns.success(c, l10n.transactionAdded);
-        if (s is TransactionUpdated) _ns.success(c, l10n.transactionUpdated);
-        if (s is TransactionDeleted) _ns.success(c, l10n.transactionDeleted);
+      listener: (context, state) {
+        if (state is TransactionAdded)
+          _notificationService.success(context, l10n.transactionAdded);
+        if (state is TransactionUpdated)
+          _notificationService.success(context, l10n.transactionUpdated);
+        if (state is TransactionDeleted)
+          _notificationService.success(context, l10n.transactionDeleted);
       },
       child: Scaffold(
         backgroundColor: context.theme.scaffoldBackgroundColor,
@@ -122,7 +126,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.pop(context)),
           title: Text(
-              'Exchange \u00B7 ${widget.exchange.cryptoExchangeId.name}',
+              '${l10n.exchange}} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
@@ -143,18 +147,18 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
         body: BlocBuilder<TransactionBloc, TransactionState>(
           buildWhen: (p, c) =>
               c is TransactionsLoaded || c is TransactionsFiltered,
-          builder: (context, s) {
-            final txs = s is TransactionsLoaded
-                ? s.transactions
-                : s is TransactionsFiltered
-                    ? s.transactions
+          builder: (context, state) {
+            final transactions = state is TransactionsLoaded
+                ? state.transactions
+                : state is TransactionsFiltered
+                    ? state.transactions
                     : <TransactionInfoDto>[];
-            final f = s is TransactionsLoaded
-                ? s.filter
-                : s is TransactionsFiltered
-                    ? s.filter
+            final filter = state is TransactionsLoaded
+                ? state.filter
+                : state is TransactionsFiltered
+                    ? state.filter
                     : TransactionFilter.empty;
-            final ex = txs
+            final ex = transactions
                 .where((t) =>
                     t.source != null &&
                     t.source!.type == TransactionSourceType.cryptoExchange &&
@@ -174,7 +178,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                     const SizedBox(height: 16),
                     _buildMetrics(isDark, outline, nf, btc),
                     const SizedBox(height: 32),
-                    _buildTxs(context, outline, isDark, ex, f),
+                    _buildtransactions(context, outline, isDark, ex, filter),
                     const SizedBox(height: 32),
                   ]),
             );
@@ -224,20 +228,31 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
           Row(children: [
             Icon(Icons.sync, size: 11, color: AppThemes.success),
             Gaps.gapW4,
-            Text(ex.lastSynced != null ? '${l10n.lastSynced} ${DateFormat('MMM d, yyyy HH:mm').format(ex.lastSynced!)}' : '',
-                style: const TextStyle(fontSize: 11, fontFamily: 'JetBrains Mono, monospace')),
+            Text(
+                ex.lastSynced != null
+                    ? '${l10n.lastSynced} ${DateFormat('MMM d, yyyy HH:mm').format(ex.lastSynced!)}'
+                    : '',
+                style: const TextStyle(
+                    fontSize: 11, fontFamily: 'JetBrains Mono, monospace')),
           ]),
           const SizedBox(height: 6),
           Row(children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
                   color: AppThemes.success.withValues(alpha: 0.1),
-                  border: Border.all(color: AppThemes.success.withValues(alpha: 0.3))),
+                  border: Border.all(
+                      color: AppThemes.success.withValues(alpha: 0.3))),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.verified_user, size: 12, color: AppThemes.success),
                 SizedBox(width: 4),
-                Text(l10n.active.toUpperCase(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: AppThemes.success)),
+                Text(l10n.active.toUpperCase(),
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.8,
+                        color: AppThemes.success)),
               ]),
             ),
           ]),
@@ -277,9 +292,14 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     );
   }
 
-  Widget _buildTxs(BuildContext context, Color outline, bool isDark,
-      List<TransactionInfoDto> ex, TransactionFilter f) {
-    final sel = f.type?.firstOrNull;
+  Widget _buildtransactions(
+    BuildContext context,
+    Color outline,
+    bool isDark,
+    List<TransactionInfoDto> transactions,
+    TransactionFilter filter,
+  ) {
+    final sel = filter.type?.firstOrNull;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Icon(Icons.swap_horiz, size: 16, color: AppThemes.primary),
@@ -290,7 +310,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                 fontWeight: FontWeight.w600,
                 color: Color(0xFFF1F5F9))),
         const Spacer(),
-        Text('${ex.length} of ${ex.length}',
+        Text('${transactions.length} of ${transactions.length}',
             style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
@@ -298,7 +318,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                 color: Color(0xFF94A3B8))),
       ]),
       const SizedBox(height: 4),
-      Text('${ex.length} on this exchange',
+      Text('${transactions.length} on this exchange',
           style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
       const SizedBox(height: 12),
       // Search + filter pills
@@ -307,7 +327,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
             child: SizedBox(
                 height: 40,
                 child: TextField(
-                  controller: _sc,
+                  controller: _searchController,
                   style:
                       const TextStyle(fontSize: 13, color: Color(0xFFF1F5F9)),
                   decoration: InputDecoration(
@@ -337,21 +357,21 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
               border: Border.all(color: outline)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             for (final t in [
-              (null, 'All', ex.length),
+              (null, 'All', transactions.length),
               (
                 TransactionType.buy,
                 'Buy',
-                ex.where((x) => x.type.isReceiveOrBuy).length
+                transactions.where((x) => x.type.isReceiveOrBuy).length
               ),
               (
                 TransactionType.sell,
                 'Sell',
-                ex.where((x) => x.type.isSendOrSell).length
+                transactions.where((x) => x.type.isSendOrSell).length
               ),
               (
                 TransactionType.sent,
                 'Transfer',
-                ex
+                transactions
                     .where(
                         (x) => !x.type.isReceiveOrBuy && !x.type.isSendOrSell)
                     .length
@@ -369,24 +389,24 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                       else
                         nt = {t.$1!};
                       context.read<TransactionBloc>().add(FilterTransactions(
-                          f.copyWith(type: nt, clearType: nt == null)));
+                          filter.copyWith(type: nt, clearType: nt == null)));
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 7),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          color:
-                              (t.$1 == sel || (t.$1 == null && f.type == null))
-                                  ? AppThemes.primary
-                                  : Colors.transparent),
+                          color: (t.$1 == sel ||
+                                  (t.$1 == null && filter.type == null))
+                              ? AppThemes.primary
+                              : Colors.transparent),
                       child: Text('${t.$2} ${t.$3}',
                           style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 0.8,
                               color: (t.$1 == sel ||
-                                      (t.$1 == null && f.type == null))
+                                      (t.$1 == null && filter.type == null))
                                   ? Colors.white
                                   : const Color(0xFF94A3B8))),
                     ),
@@ -399,32 +419,32 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
         const Spacer(),
         IconButton(
             icon: const Icon(Icons.filter_list, size: 18),
-            onPressed: () => _showFilterSheet(f),
+            onPressed: () => _showFilterSheet(filter),
             visualDensity: VisualDensity.compact),
         IconButton(
             icon: const Icon(Icons.swap_vert, size: 18),
             onPressed: _showSortSheet,
             visualDensity: VisualDensity.compact),
       ]),
-      if (f.type != null && f.type!.isNotEmpty) ...[
+      if (filter.type != null && filter.type!.isNotEmpty) ...[
         const SizedBox(height: 8),
         Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: f.type!
+            children: filter.type!
                 .map((t) => RemovableChip(
                     label: t.label,
                     onDeleted: () {
-                      final ns = {...f.type!}..remove(t);
+                      final ns = {...filter.type!}..remove(t);
                       context.read<TransactionBloc>().add(FilterTransactions(
-                          f.copyWith(
+                          filter.copyWith(
                               type: ns.isEmpty ? null : ns,
                               clearType: ns.isEmpty)));
                     }))
                 .toList()),
       ],
       const SizedBox(height: 12),
-      if (ex.isEmpty)
+      if (transactions.isEmpty)
         const Center(
             child: Padding(
                 padding: EdgeInsets.all(32),
@@ -437,16 +457,21 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
               border: Border.all(color: outline)),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
-            for (int i = 0; i < ex.length; i++)
-              _txRow(context, ex[i], i < ex.length - 1),
+            for (int i = 0; i < transactions.length; i++)
+              _transactionRow(
+                  context, transactions[i], i < transactions.length - 1),
           ]),
         ),
     ]);
   }
 
-  Widget _txRow(BuildContext context, TransactionInfoDto t, bool divider) {
-    final isB = t.type.isReceiveOrBuy;
-    final isS = t.type.isSendOrSell;
+  Widget _transactionRow(
+    BuildContext context,
+    TransactionInfoDto transaction,
+    bool divider,
+  ) {
+    final isB = transaction.type.isReceiveOrBuy;
+    final isS = transaction.type.isSendOrSell;
     final c = isB
         ? AppThemes.primary
         : isS
@@ -467,7 +492,8 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
       onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => TransactionDetailsPage(transaction: t))),
+              builder: (_) =>
+                  TransactionDetailsPage(transaction: transaction))),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -511,20 +537,23 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                               fontWeight: FontWeight.w600,
                               color: c)),
                       const SizedBox(width: 6),
-                      Text(DateFormat('MMM d, yyyy HH:mm').format(t.timestamp),
+                      Text(
+                          DateFormat('MMM d, yyyy HH:mm')
+                              .format(transaction.timestamp),
                           style: const TextStyle(
                               fontSize: 11,
                               fontFamily: 'monospace',
                               color: Color(0xFF94A3B8))),
                     ]),
                     const SizedBox(height: 2),
-                    Text('Fiat price: ${t.fiatAmount.toString()}',
+                    Text('Fiat price: ${transaction.fiatAmount.toString()}',
                         style: const TextStyle(
                             fontSize: 11,
                             fontFamily: 'monospace',
                             color: Color(0xFF94A3B8))),
                   ])),
-              Text('$sign${t.btcAmount.abs().toStringAsFixed(6)} \u20BF',
+              Text(
+                  '$sign${transaction.btcAmount.abs().toStringAsFixed(6)} \u20BF',
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -539,9 +568,9 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     );
   }
 
-  double _netFiat(List<TransactionInfoDto> txs) {
+  double _netFiat(List<TransactionInfoDto> transactions) {
     double n = 0;
-    for (final t in txs) {
+    for (final t in transactions) {
       if (t.type.isReceiveOrBuy)
         n += t.fiatAmount.amount.abs();
       else if (t.type.isSendOrSell) n -= t.fiatAmount.amount.abs();
@@ -549,9 +578,9 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     return n;
   }
 
-  double _totalBtc(List<TransactionInfoDto> txs) {
+  double _totalBtc(List<TransactionInfoDto> transactions) {
     double b = 0;
-    for (final t in txs) {
+    for (final t in transactions) {
       if (t.type.isReceiveOrBuy)
         b += t.btcAmount.abs();
       else if (t.type.isSendOrSell) b -= t.btcAmount.abs();

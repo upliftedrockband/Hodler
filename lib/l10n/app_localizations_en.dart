@@ -527,6 +527,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionFailed => 'Connection failed';
 
   @override
+  String get weekly => 'weekly';
+
+  @override
+  String get yearly => 'yearly';
+
+  @override
+  String get monthly => 'monthly';
+
+  @override
+  String get january => 'January';
+
+  @override
+  String get february => 'February';
+
+  @override
+  String get march => 'march';
+
+  @override
+  String get april => 'april';
+
+  @override
+  String get may => 'may';
+
+  @override
+  String get june => 'june';
+
+  @override
+  String get july => 'july';
+
+  @override
+  String get august => 'august';
+
+  @override
+  String get september => 'september';
+
+  @override
+  String get october => 'october';
+
+  @override
+  String get november => 'november';
+
+  @override
+  String get december => 'December';
+
+  @override
   String get retry => 'Retry';
 
   @override
@@ -991,8 +1036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioValueMonthly => 'Portfolio value · monthly';
 
   @override
-  String get chartMonthlySubtitle =>
-      '12-month closing-price equivalent in EUR.';
+  String get chartMonthlySubtitle => '12-month closing-price equivalent in ';
 
   @override
   String transactionsInYear(Object year) {
