@@ -324,17 +324,12 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
         width: double.infinity,
         child: SegmentedButton<TransactionType>(
           emptySelectionAllowed: true,
-          style: SegmentedButton.styleFrom(
-            backgroundColor: theme.colorScheme.surface,
-            selectedBackgroundColor: theme.colorScheme.secondary,
-          ),
           segments: allowedTypes
               .map(
                 (type) => ButtonSegment(
                   value: type,
                   label: Text(
                     type.getLocalizedDisplayName(context),
-                    style: optionTextStyle,
                   ),
                 ),
               )

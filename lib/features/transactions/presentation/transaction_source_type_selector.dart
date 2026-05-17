@@ -15,7 +15,6 @@ class TransactionSourceTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(
@@ -23,24 +22,13 @@ class TransactionSourceTypeSelector extends StatelessWidget {
         child: SegmentedButton<TransactionSourceType>(
           showSelectedIcon: false,
           emptySelectionAllowed: true,
-          style: SegmentedButton.styleFrom(
-            backgroundColor: theme.colorScheme.surface,
-            selectedBackgroundColor: theme.colorScheme.secondary,
-          ),
           segments: TransactionSourceType.values
               .map(
                 (type) => ButtonSegment(
                   value: type,
-                  label: Text(type.getLocalizedDisplayName(context),
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: selectedType == type
-                            ? theme.colorScheme.onPrimary
-                            : theme.colorScheme.onSurface,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.0,
-                      )),
+                  label: Text(
+                    type.getLocalizedDisplayName(context),
+                  ),
                 ),
               )
               .toList(),
