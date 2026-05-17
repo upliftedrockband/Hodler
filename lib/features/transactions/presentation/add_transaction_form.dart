@@ -411,7 +411,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
             )
           : TransactionSourceDto(
               identifier:
-                  _cryptoExchangeField.selectedCryptoExchange?.toString(),
+                  _cryptoExchangeField.selectedCryptoExchange?.index.toString(),
               name: _cryptoExchangeField.selectedCryptoExchange?.name,
               type: TransactionSourceType.cryptoExchange,
             );
