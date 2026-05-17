@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -25,10 +26,12 @@ class TransactionsFilterBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<TransactionsFilterBottomSheet> createState() => _TransactionsFilterBottomSheetState();
+  State<TransactionsFilterBottomSheet> createState() =>
+      _TransactionsFilterBottomSheetState();
 }
 
-class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottomSheet> {
+class _TransactionsFilterBottomSheetState
+    extends State<TransactionsFilterBottomSheet> {
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
   Set<TransactionType>? _selectedTransactionType;
@@ -85,45 +88,45 @@ class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottom
         ),
         child: SafeArea(
           child: DraggableScrollableSheet(
-          initialChildSize: 0.9,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          expand: false,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: Padding(
-                padding: EdgeInsets.all(context.spacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(2),
+            initialChildSize: 0.9,
+            minChildSize: 0.5,
+            maxChildSize: 0.95,
+            expand: false,
+            builder: (context, scrollController) {
+              return SingleChildScrollView(
+                controller: scrollController,
+                child: Padding(
+                  padding: EdgeInsets.all(context.spacing.lg),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
-                    ),
-                    _buildTransactionTypeFilter(context),
-                    context.spacing.gapLg,
-                    _buildAmountRangeFilter(context),
-                    context.spacing.gapLg,
-                    _buildDateRangeFilter(context),
-                    context.spacing.gapLg,
-                    _buildTransactionSourceFilter(context),
-                    context.spacing.gapLg,
-                    _buildFilterButtons(context),
-                  ],
+                      _buildTransactionTypeFilter(context),
+                      context.spacing.gapLg,
+                      _buildAmountRangeFilter(context),
+                      context.spacing.gapLg,
+                      _buildDateRangeFilter(context),
+                      context.spacing.gapLg,
+                      _buildTransactionSourceFilter(context),
+                      context.spacing.gapLg,
+                      _buildFilterButtons(context),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
-      ),
       ),
     );
   }
@@ -141,11 +144,6 @@ class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottom
 
   Widget _buildTransactionTypeSegmentedControl() {
     var theme = Theme.of(context);
-    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontFamily: 'Inter',
-      color: theme.colorScheme.onPrimary,
-      letterSpacing: 0.0,
-    );
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(
@@ -161,7 +159,13 @@ class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottom
                   value: type,
                   label: Text(
                     type.label,
-                    style: optionTextStyle,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: (_selectedTransactionType?.contains(type) ?? false)
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
+                      letterSpacing: 0.0,
+                    ),
                   ),
                 ),
               )
@@ -336,7 +340,9 @@ class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottom
           selectedColor: Theme.of(context).colorScheme.secondary,
           labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: _selectedPeriod == period
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : Theme.of(context).colorScheme.onSurface,
                 fontSize: 12,
                 letterSpacing: 0.0,
               ),
@@ -404,7 +410,9 @@ class _TransactionsFilterBottomSheetState extends State<TransactionsFilterBottom
             if (icon != null) context.spacing.gapWSm,
             Text(
               text,
-              style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onPrimary,
+              ),
             ),
           ],
         ),

@@ -376,5 +376,22 @@
   "changeServer": "Cambiar servidor",
   "serverUrlValidationRequired": "La dirección del servidor es obligatoria.",
   "serverUrlValidationInvalid": "Ingresa una URL válida que comience con http:// o https://.",
-  "connectWalletOrExchange": "Conecta una billetera o un exchange para comenzar a seguir tu portafolio"
+  "connectWalletOrExchange": "Conecta una billetera o un exchange para comenzar a seguir tu portafolio",
+  "netGain": "Net gain",
+  "@netGain": { "description": "netGain" },
+  "netLoss": "Net loss",
+  "@netLoss": { "description": "netLoss" },
+  "fiscalYear": "Fiscal year",
+  "@fiscalYear": { "description": "fiscalYear" },
+  "portfolioValueMonthly": "Portfolio value · monthly",
+  "@portfolioValueMonthly": { "description": "portfolioValueMonthly" },
+  "chartMonthlySubtitle": "12-month closing-price equivalent in EUR.",
+  "@chartMonthlySubtitle": { "description": "chartMonthlySubtitle" },
+  "transactionsInYear": "Transactions in {year}",
+  "@transactionsInYear": { "description": "transactionsInYear" },
+  "transactionsInYearSubtitle": "All buys, sells, and transfers booked to this fiscal year.",
+  "@transactionsInYearSubtitle": { "description": "transactionsInYearSubtitle" },
+  "fiatPriceLabel": "Fiat price:",
+  "@fiatPriceLabel": { "description": "fiatPriceLabel" }
+
 }

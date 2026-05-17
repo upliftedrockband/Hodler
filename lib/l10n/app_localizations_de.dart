@@ -993,4 +993,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String yearPerformanceTitle(int year) {
     return 'Performance Jahr $year';
   }
+
+  @override
+  String get netGain => 'Net gain';
+
+  @override
+  String get netLoss => 'Net loss';
+
+  @override
+  String get fiscalYear => 'Fiscal year';
+
+  @override
+  String get portfolioValueMonthly => 'Portfolio value · monthly';
+
+  @override
+  String get chartMonthlySubtitle =>
+      '12-month closing-price equivalent in EUR.';
+
+  @override
+  String transactionsInYear(Object year) {
+    return 'Transactions in $year';
+  }
+
+  @override
+  String get transactionsInYearSubtitle =>
+      'All buys, sells, and transfers booked to this fiscal year.';
+
+  @override
+  String get fiatPriceLabel => 'Fiat price:';
 }

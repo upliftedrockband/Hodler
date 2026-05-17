@@ -1945,6 +1945,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Year {year} Performance'**
   String yearPerformanceTitle(int year);
+
+  /// netGain
+  ///
+  /// In en, this message translates to:
+  /// **'Net gain'**
+  String get netGain;
+
+  /// netLoss
+  ///
+  /// In en, this message translates to:
+  /// **'Net loss'**
+  String get netLoss;
+
+  /// fiscalYear
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal year'**
+  String get fiscalYear;
+
+  /// portfolioValueMonthly
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio value · monthly'**
+  String get portfolioValueMonthly;
+
+  /// chartMonthlySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'12-month closing-price equivalent in EUR.'**
+  String get chartMonthlySubtitle;
+
+  /// transactionsInYear
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions in {year}'**
+  String transactionsInYear(Object year);
+
+  /// transactionsInYearSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'All buys, sells, and transfers booked to this fiscal year.'**
+  String get transactionsInYearSubtitle;
+
+  /// fiatPriceLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat price:'**
+  String get fiatPriceLabel;
 }
 
 class _AppLocalizationsDelegate
