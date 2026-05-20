@@ -187,29 +187,41 @@ class _DashboardPageState extends State<DashboardPage>
 
   Widget _buildChartAndTransactions() {
     final spots = _portfolioChartData?.spots ?? [];
-    final chart =
-        YearlyPerformanceChart(spots: spots, onYearTap: _showYearDetail);
-    final txCard = TransactionsPromoCard(onTap: _openTransactions);
+
+    final yearlyChart = YearlyPerformanceChart(
+      spots: spots,
+      onYearTap: _showYearDetail,
+    );
+
+    final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
+
+    final isInitial = spots.length == 2;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < MediaQueryService.breakpointCompact) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [chart, const SizedBox(height: 16), txCard],
+            children: [
+              if (!isInitial) yearlyChart,
+              if (!isInitial) const SizedBox(height: 16),
+              transactionCard,
+            ],
           );
         }
+
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!isInitial)
+                Expanded(
+                  flex: 2,
+                  child: yearlyChart,
+                ),
+              if (!isInitial) Gaps.gapW16,
               Expanded(
-                flex: 2,
-                child: chart,
-              ),
-              Gaps.gapW16,
-              Expanded(
-                child: txCard,
+                child: transactionCard,
               ),
             ],
           ),
