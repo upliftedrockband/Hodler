@@ -25,6 +25,34 @@ class _TransactionsViewState extends State<TransactionsView> {
   final _searchController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_onSearchChanged);
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged() {
+    final state = context.read<TransactionBloc>().state;
+    final filter = state is TransactionsLoaded
+        ? state.filter
+        : state is TransactionsFiltered
+            ? state.filter
+            : TransactionFilter.empty;
+    context.read<TransactionBloc>().add(FilterTransactions(
+          filter.copyWith(
+            searchQuery:
+                _searchController.text.isEmpty ? null : _searchController.text,
+          ),
+        ));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -47,18 +75,12 @@ class _TransactionsViewState extends State<TransactionsView> {
               height: 40,
               child: TextField(
                 controller: _searchController,
-                style: const TextStyle(fontSize: 13, color: Color(0xFFF1F5F9)),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.search,
                     size: 18,
-                    color: Color(0xFF94A3B8),
                   ),
                   hintText: l10n.search,
-                  hintStyle: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF71717A),
-                  ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
@@ -112,9 +134,9 @@ class _TransactionsViewState extends State<TransactionsView> {
               context.read<TransactionBloc>().add(FilterTransactions(flt));
             },
             onFilterReset: () {
-              context.read<TransactionBloc>().add(
-                    FilterTransactions(TransactionFilter.empty),
-                  );
+              context
+                  .read<TransactionBloc>()
+                  .add(FilterTransactions(TransactionFilter.empty));
             }));
   }
 

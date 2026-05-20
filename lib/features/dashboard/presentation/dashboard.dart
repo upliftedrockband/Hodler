@@ -165,7 +165,9 @@ class _DashboardPageState extends State<DashboardPage>
                       ? PortfolioMetricsCard(summary: _portfolioSummary!)
                       : ShimmerLoading(height: 180, borderRadius: 16),
                   Gaps.gap16,
-                  _buildChartAndTransactions(),
+                  _portfolioChartData != null
+                      ? _buildChartAndTransactions()
+                      : const ShimmerLoading(height: 350, borderRadius: 16),
                   Gaps.gap16,
                   if (bothEmpty)
                     _buildEmptyState(l10n)

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/features/transactions/presentation/transaction_detail_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -35,8 +37,8 @@ class WalletDetailsPage extends StatelessWidget {
         leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () => Navigator.pop(context)),
-        title: const Text('Wallet',
-            style: TextStyle(
+        title: Text(l10n.walletDetails,
+            style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 1.44)),
@@ -48,9 +50,9 @@ class WalletDetailsPage extends StatelessWidget {
           _identity(
               l10n, short, Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
-          _balance(isDark, outline),
+          _balance(l10n, isDark, outline),
           const SizedBox(height: 16),
-          _meta(isDark, outline, ntw),
+          _meta(context, l10n, ntw),
           const SizedBox(height: 16),
           _address(context, isDark, outline),
           const SizedBox(height: 24),
@@ -90,9 +92,9 @@ class WalletDetailsPage extends StatelessWidget {
       ),
       const SizedBox(height: 10),
       Row(children: [
-        _badge(AppThemes.success, Icons.circle, 'Synced'),
+        _badge(AppThemes.success, Icons.circle, l10n.synced),
         const SizedBox(width: 8),
-        _badge(muted, Icons.visibility, 'Watch-only'),
+        _badge(muted, Icons.visibility, l10n.watchOnly),
       ]),
     ]);
   }
@@ -117,7 +119,7 @@ class WalletDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _balance(bool isDark, Color outline) {
+  Widget _balance(AppLocalizations l10n, bool isDark, Color outline) {
     final btc = NumberFormat.currency(symbol: '\u20BF', decimalDigits: 8)
         .format(wallet.balance);
     return Container(
@@ -136,12 +138,7 @@ class WalletDetailsPage extends StatelessWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Balance',
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.44,
-                  color: Color(0xFF94A3B8))),
+          Text(l10n.balance),
           const SizedBox(height: 12),
           Text(btc,
               style: const TextStyle(
@@ -152,11 +149,8 @@ class WalletDetailsPage extends StatelessWidget {
                   color: AppThemes.primary)),
           const SizedBox(height: 8),
           Text(
-              'Last synced \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
-              style: const TextStyle(
-                  fontSize: 11,
-                  fontFamily: 'monospace',
-                  color: Color(0xFF94A3B8))),
+            '${l10n.lastSynced} \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
+          ),
         ])),
         Container(
             width: 80,
@@ -171,63 +165,23 @@ class WalletDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _meta(bool isDark, Color outline, String ntw) {
-    final items = [
-      ('Network', 'Bitcoin Mainnet'),
-      ('Derivation', ntw),
-      (
-        'Connected',
-        wallet.connectedDate != null
-            ? DateFormat('MMM d, yyyy').format(wallet.connectedDate)
-            : 'N/A'
-      ),
-      ('Transactions', '${wallet.transactions.length}')
-    ];
-    return Container(
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: outline)),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: [
-        Row(children: [
-          _cell(isDark, outline, items[0].$1, items[0].$2, true, true),
-          _cell(isDark, outline, items[1].$1, items[1].$2, false, true),
-        ]),
-        Row(children: [
-          _cell(isDark, outline, items[2].$1, items[2].$2, true, false),
-          _cell(isDark, outline, items[3].$1, items[3].$2, false, false),
-        ]),
-      ]),
+  Widget _meta(BuildContext context, AppLocalizations l10n, String ntw) {
+    final theme = Theme.of(context);
+    return MetricsGrid(
+      columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 2,
+      metrics: [
+        MetricEntry(l10n.network_label, 'Bitcoin Mainnet',
+            color: theme.colorScheme.onSurface),
+        MetricEntry(l10n.derivation, ntw, color: theme.colorScheme.onSurface),
+        MetricEntry(
+          l10n.connected,
+          DateFormat('MMM d, yyyy').format(wallet.connectedDate),
+          color: theme.colorScheme.onSurface,
+        ),
+        MetricEntry(l10n.transactions, '${wallet.transactions.length}',
+            color: theme.colorScheme.onSurface),
+      ],
     );
-  }
-
-  Widget _cell(bool isDark, Color outline, String label, String value,
-      bool right, bool bottom) {
-    return Expanded(
-        child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            decoration: BoxDecoration(
-                color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
-                border: Border(
-                    right: right ? BorderSide(color: outline) : BorderSide.none,
-                    bottom:
-                        bottom ? BorderSide(color: outline) : BorderSide.none)),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 1.12,
-                      color: Color(0xFF94A3B8))),
-              const SizedBox(height: 6),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: 'monospace',
-                      color: Color(0xFFF1F5F9))),
-            ])));
   }
 
   Widget _address(BuildContext context, bool isDark, Color outline) {
@@ -239,18 +193,20 @@ class WalletDetailsPage extends StatelessWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Public address',
+          Text(l10n.publicAddress,
               style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.12,
-                  color: Color(0xFF94A3B8))),
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 1.12,
+                color: Color(0xFF94A3B8),
+              )),
           const SizedBox(height: 4),
           Text(wallet.address,
               style: const TextStyle(
-                  fontSize: 14,
-                  fontFamily: 'monospace',
-                  color: Color(0xFFF1F5F9)),
+                fontSize: 14,
+                fontFamily: 'monospace',
+                color: Color(0xFFF1F5F9),
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis),
         ])),
@@ -286,8 +242,8 @@ class WalletDetailsPage extends StatelessWidget {
       Row(children: [
         const Icon(Icons.receipt_long, size: 16, color: Color(0xFF94A3B8)),
         const SizedBox(width: 8),
-        const Text('Recent Activity',
-            style: TextStyle(
+        Text(l10n.recentActivity,
+            style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFFF1F5F9))),
@@ -315,42 +271,42 @@ class WalletDetailsPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
                 color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight),
-            child: const Row(children: [
+            child: Row(children: [
               SizedBox(
                   width: 44,
-                  child: Text('Type',
-                      style: TextStyle(
+                  child: Text(l10n.type,
+                      style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.8,
                           color: Color(0xFF94A3B8)))),
               Expanded(
                   flex: 4,
-                  child: Text('Hash',
-                      style: TextStyle(
+                  child: Text(l10n.transactionHash,
+                      style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.8,
                           color: Color(0xFF94A3B8)))),
               Expanded(
                   flex: 3,
-                  child: Text('Date',
-                      style: TextStyle(
+                  child: Text(l10n.date,
+                      style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.8,
                           color: Color(0xFF94A3B8)))),
               SizedBox(
                   width: 50,
-                  child: Text('Status',
-                      style: TextStyle(
+                  child: Text(l10n.status,
+                      style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.8,
                           color: Color(0xFF94A3B8)))),
               Expanded(
-                  child: Text('Amount',
-                      style: TextStyle(
+                  child: Text(l10n.amount,
+                      style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.8,

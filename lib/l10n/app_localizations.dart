@@ -2083,6 +2083,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fiat price:'**
   String get fiatPriceLabel;
+
+  /// Synced status badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get synced;
+
+  /// Watch-only status badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Watch-only'**
+  String get watchOnly;
+
+  /// Public address label
+  ///
+  /// In en, this message translates to:
+  /// **'Public address'**
+  String get publicAddress;
+
+  /// Network label
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network_label;
+
+  /// Derivation path label
+  ///
+  /// In en, this message translates to:
+  /// **'Derivation'**
+  String get derivation;
+
+  /// Recent activity section title
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Activity'**
+  String get recentActivity;
 }
 
 class _AppLocalizationsDelegate

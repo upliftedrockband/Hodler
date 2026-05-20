@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_state.dart';
 import 'package:hodler/features/server_selection/presentation/server_selection_page.dart';
@@ -34,7 +35,14 @@ class AppWrapper extends StatelessWidget {
             if (state is AuthAuthenticated) {
               return const DashboardPage();
             }
-            return LoginPage();
+            if (state is AuthUnauthenticated || state is AuthError) {
+              // Pop all routes to prevent back-navigation to authenticated pages
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              });
+              return LoginPage();
+            }
+            return const Scaffold(body: Center(child: LoadingIndicator()));
           },
         );
       },

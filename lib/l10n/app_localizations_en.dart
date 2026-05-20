@@ -1049,4 +1049,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fiatPriceLabel => 'Fiat price:';
+
+  @override
+  String get synced => 'Synced';
+
+  @override
+  String get watchOnly => 'Watch-only';
+
+  @override
+  String get publicAddress => 'Public address';
+
+  @override
+  String get network_label => 'Network';
+
+  @override
+  String get derivation => 'Derivation';
+
+  @override
+  String get recentActivity => 'Recent Activity';
 }

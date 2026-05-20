@@ -1021,29 +1021,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get netGain => 'Net gain';
+  String get netGain => 'صافي الربح';
 
   @override
-  String get netLoss => 'Net loss';
+  String get netLoss => 'صافي الخسارة';
 
   @override
-  String get fiscalYear => 'Fiscal year';
+  String get fiscalYear => 'السنة المالية';
 
   @override
-  String get portfolioValueMonthly => 'Portfolio value · monthly';
+  String get portfolioValueMonthly => 'قيمة المحفظة · شهرياً';
 
   @override
-  String get chartMonthlySubtitle => '12-month closing-price equivalent in ';
+  String get chartMonthlySubtitle => 'ما يعادل سعر الإغلاق لـ 12 شهراً في ';
 
   @override
   String transactionsInYear(Object year) {
-    return 'Transactions in $year';
+    return 'المعاملات في $year';
   }
 
   @override
   String get transactionsInYearSubtitle =>
-      'All buys, sells, and transfers booked to this fiscal year.';
+      'جميع عمليات الشراء والبيع والتحويل المسجلة في هذه السنة المالية.';
 
   @override
-  String get fiatPriceLabel => 'Fiat price:';
+  String get fiatPriceLabel => 'السعر النقدي:';
+
+  @override
+  String get synced => 'متزامن';
+
+  @override
+  String get watchOnly => 'للمراقبة فقط';
+
+  @override
+  String get publicAddress => 'العنوان العام';
+
+  @override
+  String get network_label => 'الشبكة';
+
+  @override
+  String get derivation => 'الاشتقاق';
+
+  @override
+  String get recentActivity => 'النشاط الأخير';
 }
