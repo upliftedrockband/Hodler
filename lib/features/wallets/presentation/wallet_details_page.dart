@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/extensions/widget_extensions.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
-import 'package:hodler/features/transactions/presentation/transaction_detail_view.dart';
+import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/features/transactions/presentation/transaction_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/models/transaction_source_dto.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import '../../transactions/domain/blockchain_transaction_dto.dart';
-import '../../transactions/domain/transaction_type.dart';
 
 class WalletDetailsPage extends StatelessWidget {
   final BitcoinWalletDto wallet;
@@ -23,12 +25,6 @@ class WalletDetailsPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final outline = Theme.of(context).colorScheme.outline;
     final short = _short(wallet.address);
-    Color avColor;
-    try {
-      avColor = Color(int.parse(wallet.color.replaceFirst('#', '0xff')));
-    } catch (_) {
-      avColor = AppThemes.primary.withValues(alpha: 0.2);
-    }
     final ntw = _network(wallet.address);
 
     return Scaffold(
@@ -54,9 +50,9 @@ class WalletDetailsPage extends StatelessWidget {
           const SizedBox(height: 16),
           _meta(context, l10n, ntw),
           const SizedBox(height: 16),
-          _address(context, isDark, outline),
+          _addressMetrics(context, l10n),
           const SizedBox(height: 24),
-          _txSection(context, l10n, isDark, avColor, outline),
+          _txSection(context, l10n, outline),
           const SizedBox(height: 32),
         ]),
       ),
@@ -138,7 +134,12 @@ class WalletDetailsPage extends StatelessWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l10n.balance),
+          Text(l10n.balance,
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 1.44,
+                  color: Color(0xFF94A3B8))),
           const SizedBox(height: 12),
           Text(btc,
               style: const TextStyle(
@@ -149,8 +150,11 @@ class WalletDetailsPage extends StatelessWidget {
                   color: AppThemes.primary)),
           const SizedBox(height: 8),
           Text(
-            '${l10n.lastSynced} \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
-          ),
+              '${l10n.lastSynced} \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontFamily: 'monospace',
+                  color: Color(0xFF94A3B8))),
         ])),
         Container(
             width: 80,
@@ -172,7 +176,8 @@ class WalletDetailsPage extends StatelessWidget {
       metrics: [
         MetricEntry(l10n.network_label, 'Bitcoin Mainnet',
             color: theme.colorScheme.onSurface),
-        MetricEntry(l10n.derivation, ntw, color: theme.colorScheme.onSurface),
+        MetricEntry(l10n.derivation, ntw,
+            color: theme.colorScheme.onSurface),
         MetricEntry(
           l10n.connected,
           DateFormat('MMM d, yyyy').format(wallet.connectedDate),
@@ -184,42 +189,65 @@ class WalletDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _address(BuildContext context, bool isDark, Color outline) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: context.institutionalZincCard,
-      child: Row(children: [
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l10n.publicAddress,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 1.12,
-                color: Color(0xFF94A3B8),
-              )),
-          const SizedBox(height: 4),
-          Text(wallet.address,
-              style: const TextStyle(
-                fontSize: 14,
-                fontFamily: 'monospace',
-                color: Color(0xFFF1F5F9),
+  Widget _addressMetrics(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final outline = theme.colorScheme.outline;
+    return MetricsGrid(
+      columnsForWidth: (_) => 1,
+      metrics: [
+        MetricEntry(
+          l10n.publicAddress,
+          FormattingService.shorten(wallet.address),
+          icon: Icons.copy,
+          color: theme.colorScheme.onSurface,
+          onTap: () async {
+            await FormattingService.copyToClipboard(wallet.address);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(l10n.addressCopied),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            }
+          },
+          subtitle: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _actionChip(
+                outline,
+                Icons.copy,
+                l10n.copy,
+                () async {
+                  await FormattingService.copyToClipboard(wallet.address);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.addressCopied),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis),
-        ])),
-        const SizedBox(width: 12),
-        _btn(outline, Icons.copy, l10n.copy),
-        const SizedBox(width: 8),
-        _btn(outline, Icons.open_in_new, l10n.explore),
-      ]),
+              const SizedBox(width: 8),
+              _actionChip(
+                outline,
+                Icons.open_in_new,
+                l10n.explore,
+                () {},
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _btn(Color outline, IconData icon, String label) {
+  Widget _actionChip(
+      Color outline, IconData icon, String label, VoidCallback onTap) {
     return GestureDetector(
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
@@ -229,15 +257,18 @@ class WalletDetailsPage extends StatelessWidget {
           Icon(icon, size: 14, color: const Color(0xFF94A3B8)),
           const SizedBox(width: 4),
           Text(label,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+              style:
+                  const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
         ]),
       ),
     );
   }
 
-  Widget _txSection(BuildContext context, AppLocalizations l10n, bool isDark,
-      Color avColor, Color outline) {
-    final txs = wallet.transactions;
+  Widget _txSection(BuildContext context, AppLocalizations l10n,
+      Color outline) {
+    final txs = wallet.transactions
+        .map((btx) => _toTransactionInfoDto(btx))
+        .toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         const Icon(Icons.receipt_long, size: 16, color: Color(0xFF94A3B8)),
@@ -261,147 +292,35 @@ class WalletDetailsPage extends StatelessWidget {
                     color: Color(0xFF94A3B8)))),
       ]),
       const SizedBox(height: 12),
-      Container(
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: outline)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-                color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight),
-            child: Row(children: [
-              SizedBox(
-                  width: 44,
-                  child: Text(l10n.type,
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                          color: Color(0xFF94A3B8)))),
-              Expanded(
-                  flex: 4,
-                  child: Text(l10n.transactionHash,
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                          color: Color(0xFF94A3B8)))),
-              Expanded(
-                  flex: 3,
-                  child: Text(l10n.date,
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                          color: Color(0xFF94A3B8)))),
-              SizedBox(
-                  width: 50,
-                  child: Text(l10n.status,
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                          color: Color(0xFF94A3B8)))),
-              Expanded(
-                  child: Text(l10n.amount,
-                      style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                          color: Color(0xFF94A3B8)))),
-            ]),
-          ),
-          if (txs.isEmpty)
-            Padding(
-                padding: const EdgeInsets.all(32),
-                child: Center(child: Text(l10n.noTransactions))),
-          for (int i = 0; i < txs.length; i++)
-            _txRow(context, txs[i], i < txs.length - 1, outline),
-        ]),
-      ),
+      if (txs.isEmpty)
+        Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(child: Text(l10n.noTransactions)))
+      else
+        ListView(
+          padding: EdgeInsets.zero,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: txs
+              .map((transaction) => TransactionView(transaction))
+              .toList()
+              .divide(const SizedBox(height: 8)),
+        ),
     ]);
   }
 
-  Widget _txRow(BuildContext context, dynamic tx, bool divider, Color outline) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    if (tx is! BlockchainTransactionDto) return const SizedBox.shrink();
-    final hash = tx.transactionHash;
-    final shortHash = hash.length > 8 ? '${hash.substring(0, 8)}\u2026' : hash;
-    final date = tx.timestamp;
-    final amount = tx.amount;
-    final status = tx.status.label;
-    final isReceived = tx.transactionType == TransactionType.received ||
-        tx.transactionType == TransactionType.buy;
-    final c = isReceived ? AppThemes.success : AppThemes.error;
-    final icn = isReceived ? Icons.arrow_downward : Icons.arrow_upward;
-    final sign = isReceived ? '+' : '\u2212';
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        hoverColor: AppThemes.primary.withValues(alpha: 0.04),
-        onTap: () => showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            barrierColor: Colors.black54,
-            builder: (_) =>
-                TransactionDetailView(transaction: tx, onEdit: null)),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-              color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
-              border: Border(
-                  bottom: divider
-                      ? BorderSide(color: outline.withValues(alpha: 0.4))
-                      : BorderSide.none)),
-          child: Row(children: [
-            Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: c.withValues(alpha: 0.1),
-                    border: Border.all(color: c.withValues(alpha: 0.3))),
-                child: Icon(icn, size: 14, color: c)),
-            const SizedBox(width: 12),
-            Expanded(
-                flex: 4,
-                child: Text(shortHash,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontFamily: 'monospace',
-                        color: Color(0xFFD4D4D8)),
-                    overflow: TextOverflow.ellipsis)),
-            Expanded(
-                flex: 3,
-                child: Text(DateFormat('MMM d, yyyy').format(date),
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontFamily: 'monospace',
-                        color: Color(0xFF94A3B8)))),
-            SizedBox(
-                width: 50,
-                child: Text(status,
-                    style: const TextStyle(
-                        fontSize: 11,
-                        fontFamily: 'monospace',
-                        color: Color(0xFF94A3B8)))),
-            Expanded(
-                child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                        '$sign${FormattingService.bitcoinAmount(amount.abs())} \u20BF',
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'monospace',
-                            color: c)))),
-          ]),
-        ),
+  TransactionInfoDto _toTransactionInfoDto(BlockchainTransactionDto btx) {
+    return TransactionInfoDto(
+      id: btx.transactionHash,
+      timestamp: btx.timestamp,
+      btcAmount: btx.amount,
+      fiatAmount: btx.fiatValue,
+      marketPrice: btx.marketPrice,
+      type: btx.transactionType,
+      source: TransactionSourceDto(
+        identifier: wallet.id,
+        name: wallet.walletName,
+        type: TransactionSourceType.wallet,
       ),
     );
   }

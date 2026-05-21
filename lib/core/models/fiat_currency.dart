@@ -101,25 +101,25 @@ extension FiatCurrencyExtension on FiatCurrency {
   String get flag {
     switch (this) {
       case FiatCurrency.euro:
-        return '🇪🇺';
+        return 'DE';
       case FiatCurrency.usDollar:
-        return '🇺🇸';
+        return 'US';
       case FiatCurrency.swissFranc:
-        return '🇨🇭';
+        return 'CH';
       case FiatCurrency.britishPound:
-        return '🇬🇧';
+        return 'GB';
       case FiatCurrency.turkishLira:
-        return '🇹🇷';
+        return 'TR';
       case FiatCurrency.polishZloty:
-        return '🇵🇱';
+        return 'PL';
       case FiatCurrency.hungarianForint:
-        return '🇭🇺';
+        return 'HU';
       case FiatCurrency.czechKoruna:
-        return '🇨🇿';
+        return 'CZ';
       case FiatCurrency.swedishKrona:
-        return '🇸🇪';
+        return 'SE';
       case FiatCurrency.danishKrone:
-        return '🇩🇰';
+        return 'DK';
       case FiatCurrency.none:
         throw UnimplementedError();
     }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/wallets/presentation/wallet_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -69,7 +70,8 @@ class WalletCardView extends StatelessWidget {
         child: GestureDetector(
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => WalletDetailsPage(wallet: wallet)),
+            MaterialPageRoute(
+                builder: (_) => WalletDetailsPage(wallet: wallet)),
           ),
           child: Container(
             padding: const EdgeInsets.all(14),
@@ -82,7 +84,11 @@ class WalletCardView extends StatelessWidget {
                 CircleAvatar(
                   radius: 22,
                   backgroundColor: avatarColor,
-                  child: Text(wallet.icon, style: const TextStyle(fontSize: 20)),
+                  child: Icon(
+                    WalletIcons.fromCodePoint(wallet.icon),
+                    size: 20,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -100,8 +106,12 @@ class WalletCardView extends StatelessWidget {
                         style: context.theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 2),
-                      Text(lastSynced,
-                          style: context.theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
+                      Text(
+                        lastSynced,
+                        style: context.theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -109,16 +119,23 @@ class WalletCardView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      FormattingService.bitcoinAmount(wallet.balance, fractionDigits: 4),
-                      style: context.theme.textTheme.titleSmall
-                          ?.copyWith(color: AppThemes.success, fontWeight: FontWeight.w700),
+                      FormattingService.bitcoinAmount(wallet.balance,
+                          fractionDigits: 4),
+                      style: context.theme.textTheme.titleSmall?.copyWith(
+                        color: AppThemes.success,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text('\$--', style: context.theme.textTheme.bodySmall),
                   ],
                 ),
                 const SizedBox(width: 4),
-                Icon(Icons.chevron_right, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ],
             ),
           ),

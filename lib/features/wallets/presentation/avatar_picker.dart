@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 class AvatarPicker extends StatefulWidget {
@@ -6,54 +7,22 @@ class AvatarPicker extends StatefulWidget {
   final ValueChanged<Color> onColorSelected;
   final String initialEmoji;
   final Color initialColor;
+
   const AvatarPicker({
     super.key,
     required this.onEmojiSelected,
     required this.onColorSelected,
-    this.initialEmoji = '👛',
+    this.initialEmoji = '0',
     this.initialColor = Colors.blue,
   });
+
   @override
   State<AvatarPicker> createState() => _AvatarPickerState();
 }
 
 class _AvatarPickerState extends State<AvatarPicker> {
-  late String _selectedEmoji;
+  late int _selectedIndex;
   late Color _selectedColor;
-  static const List<String> emojis = [
-    '🐻',
-    '🦊',
-    '🐯',
-    '🐮',
-    '🐰',
-    '🐶',
-    '🦄',
-    '👑',
-    '🍕',
-    '🍔',
-    '🍟',
-    '🍩',
-    '🍦',
-    '🍉',
-    '🍎',
-    '🍋',
-    '💎',
-    '🚀',
-    '❤️',
-    '🔥',
-    '⚡',
-    '🏦',
-    '💰',
-    '👛',
-    '🔑',
-    '🔒',
-    '🔔',
-    '💳',
-    '🏅',
-    '🌈',
-    '🤖',
-    '🌙',
-  ];
   static const List<Color> colors = [
     Color(0xFF2E1065),
     Color(0xFF1A237E),
@@ -63,16 +32,18 @@ class _AvatarPickerState extends State<AvatarPicker> {
     Color(0xFF004D40),
     Color(0xFF3E2723),
   ];
+
   @override
   void initState() {
     super.initState();
-    _selectedEmoji = widget.initialEmoji;
+    _selectedIndex = int.tryParse(widget.initialEmoji) ?? 0;
     _selectedColor = widget.initialColor;
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final icons = WalletIcons.allIcons;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       decoration: BoxDecoration(
@@ -85,7 +56,11 @@ class _AvatarPickerState extends State<AvatarPicker> {
           CircleAvatar(
             radius: 40,
             backgroundColor: _selectedColor,
-            child: Text(_selectedEmoji, style: const TextStyle(fontSize: 36)),
+            child: Icon(
+              WalletIcons.fromCodePoint(_selectedIndex.toString()),
+              size: 36,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 24),
           Row(
@@ -105,7 +80,11 @@ class _AvatarPickerState extends State<AvatarPicker> {
                         : null,
                   ),
                   child: _selectedColor == color
-                      ? const Icon(Icons.currency_bitcoin_outlined, color: Colors.white, size: 18)
+                      ? const Icon(
+                          Icons.currency_bitcoin_outlined,
+                          color: Colors.white,
+                          size: 18,
+                        )
                       : null,
                 ),
               );
@@ -115,13 +94,13 @@ class _AvatarPickerState extends State<AvatarPicker> {
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: emojis.map((emoji) {
+            children: List.generate(icons.length, (index) {
               return GestureDetector(
-                onTap: () => setState(() => _selectedEmoji = emoji),
+                onTap: () => setState(() => _selectedIndex = index),
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: _selectedEmoji == emoji
+                    color: _selectedIndex == index
                         ? Theme.of(context)
                             .colorScheme
                             .secondary
@@ -129,28 +108,27 @@ class _AvatarPickerState extends State<AvatarPicker> {
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(
-                    emoji,
-                    style: TextStyle(
-                      fontSize: 28,
-                      color: _selectedEmoji == emoji
-                          ? Theme.of(context).colorScheme.secondary
-                          : null,
-                    ),
+                  child: Icon(
+                    icons[index],
+                    size: 28,
+                    color: _selectedIndex == index
+                        ? Theme.of(context).colorScheme.secondary
+                        : null,
                   ),
                 ),
               );
-            }).toList(),
+            }),
           ),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                widget.onEmojiSelected(_selectedEmoji);
+                final codePoint = WalletIcons.toCodePoint(_selectedIndex);
+                widget.onEmojiSelected(codePoint);
                 widget.onColorSelected(_selectedColor);
                 Navigator.pop(context, {
-                  'emoji': _selectedEmoji,
+                  'emoji': codePoint,
                   'color': _selectedColor,
                 });
               },
