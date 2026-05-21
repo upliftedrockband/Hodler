@@ -106,13 +106,20 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       final serverUri = getIt<Dio>().options.baseUrl;
       final hubUrl = Uri.parse(
         ServerBloc.buildHubUrl(serverUri, 'hub/trackPortfolioSummary'),
-      ).replace(queryParameters: {'portfolioId': event.portfolioId}).toString();
+      ).replace(
+        queryParameters: {
+          'portfolioId': event.portfolioId,
+        },
+      ).toString();
 
       _summaryHubConnection = HubConnectionBuilder()
-          .withUrl(hubUrl,
-              HttpConnectionOptions(
-                  transport: HttpTransportType.webSockets,
-                  skipNegotiation: true))
+          .withUrl(
+            hubUrl,
+            HttpConnectionOptions(
+              transport: HttpTransportType.webSockets,
+              skipNegotiation: true,
+            ),
+          )
           .build();
 
       _summaryHubConnection!.on('PortfolioSummaryUpdated', (arguments) {

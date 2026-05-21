@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -47,7 +46,6 @@ class _DashboardPageState extends State<DashboardPage>
   bool _isWalletsEmpty = true;
   bool _isExchangesEmpty = true;
   bool _hubConnected = false;
-  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -57,13 +55,6 @@ class _DashboardPageState extends State<DashboardPage>
       ..add(const LoadPortfolioSummary())
       ..add(const LoadConnectedWallets());
     context.read<ExchangeBloc>().add(const LoadExchanges());
-    _startPeriodicRefresh();
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    super.dispose();
   }
 
   @override
@@ -215,16 +206,6 @@ class _DashboardPageState extends State<DashboardPage>
     );
   }
 
-  void _startPeriodicRefresh() {
-    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) {
-        context.read<PortfolioBloc>()
-          ..add(const LoadPortfolioChart())
-          ..add(const LoadPortfolioSummary());
-      }
-    });
-  }
-
   void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
     if (state is PortfolioChartLoaded) {
       setState(() => _portfolioChartData = state);
@@ -232,6 +213,14 @@ class _DashboardPageState extends State<DashboardPage>
     if (state is PortfolioSummaryLoaded) {
       setState(() {
         _portfolioSummary = state.portfolioSummary;
+        if (_portfolioChartData != null) {
+          _portfolioChartData = PortfolioChartLoaded(
+            spots: _portfolioChartData!.spots,
+            portfolioValueInFiat: state.portfolioSummary.portfolioValue,
+            fiatReturnOnInvestmentPercentage:
+                state.portfolioSummary.fiatReturnOnInvestmentPercentage,
+          );
+        }
         if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
           _hubConnected = true;
           context.read<PortfolioBloc>().add(
