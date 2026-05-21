@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/extensions/widget_extensions.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/content_wrapper.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
@@ -37,21 +39,6 @@ class _TransactionsViewState extends State<TransactionsView> {
     super.dispose();
   }
 
-  void _onSearchChanged() {
-    final state = context.read<TransactionBloc>().state;
-    final filter = state is TransactionsLoaded
-        ? state.filter
-        : state is TransactionsFiltered
-            ? state.filter
-            : TransactionFilter.empty;
-    context.read<TransactionBloc>().add(FilterTransactions(
-          filter.copyWith(
-            searchQuery:
-                _searchController.text.isEmpty ? null : _searchController.text,
-          ),
-        ));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -63,6 +50,18 @@ class _TransactionsViewState extends State<TransactionsView> {
         : state is TransactionsFiltered
             ? state.filter
             : TransactionFilter.empty;
+
+    var transactionsResultsView = widget.transactions.isEmpty
+        ? _buildNoResultsMessage(context)
+        : ListView(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: widget.transactions
+                .map((transaction) => TransactionView(transaction))
+                .toList()
+                .divide(const SizedBox(height: 8)),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,17 +108,23 @@ class _TransactionsViewState extends State<TransactionsView> {
               visualDensity: VisualDensity.compact),
         ]),
         Gaps.gap24,
-        ListView(
-          padding: EdgeInsets.zero,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: widget.transactions
-              .map((transaction) => TransactionView(transaction))
-              .toList()
-              .divide(const SizedBox(height: 8)),
-        ),
+        transactionsResultsView,
       ],
     );
+  }
+
+  void _onSearchChanged() {
+    final state = context.read<TransactionBloc>().state;
+    final filter = state is TransactionsLoaded
+        ? state.filter
+        : state is TransactionsFiltered
+            ? state.filter
+            : TransactionFilter.empty;
+    context.read<TransactionBloc>().add(FilterTransactions(
+          filter.copyWith(
+            searchQuery: _searchController.text,
+          ),
+        ));
   }
 
   void _showFilterSheet(TransactionFilter f) {
@@ -165,5 +170,33 @@ class _TransactionsViewState extends State<TransactionsView> {
                   .read<TransactionBloc>()
                   .add(SortTransactions(sortOptions, d));
             }));
+  }
+
+  Widget _buildNoResultsMessage(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ContentWrapper(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          children: [
+            Icon(
+              Icons.filter_alt_off,
+              size: 64,
+              color: AppThemes.primary.withValues(alpha: 0.4),
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.noTransactionsMatchFilters,
+                style: context.theme.textTheme.titleMedium,
+                textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(
+              l10n.tryAdjustingFilters,
+              style: context.theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

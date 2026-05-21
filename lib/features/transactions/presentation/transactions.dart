@@ -5,9 +5,7 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
-import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
-import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
@@ -18,10 +16,8 @@ import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/widgets/content_wrapper.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../application/transaction_bloc.dart';
-import '../domain/sort_option.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_info_dto.dart';
 import '../domain/transaction_type.dart';
@@ -41,8 +37,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
   bool _isLoading = false;
   bool _hasActiveFilter = false;
   TransactionFilter _currentFilter = TransactionFilter.empty;
-  SortOption _sortOption = SortOption.date;
-  SortOrder _sortOrder = SortOrder.descending;
 
   @override
   void initState() {
@@ -63,7 +57,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
     if (_isLoading) {
       viewContent = const LoadingIndicator();
     } else if (_transactions.isEmpty && !_hasActiveFilter) {
-      viewContent = EmptyTransactionsView(
+      viewContent = NoTransactionsView(
         onConnectCryptoWallet: _navigateToConnectWallet,
         onConnectCryptoExchange: _navigateToConnectExchange,
         onRestoreFromBackup: _navigateToRestoreBackup,
@@ -72,12 +66,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       viewContent = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // _buildTotalBalanceSection(context),
-          if (_transactions.isEmpty && _hasActiveFilter) context.spacing.gapXl,
-          if (_transactions.isEmpty && _hasActiveFilter)
-            _buildNoResultsMessage(context)
-          else
-            TransactionsView(transactions: _transactions),
+          TransactionsView(transactions: _transactions),
           context.spacing.gapXl,
         ],
       );
@@ -93,8 +82,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
             _transactions = state.transactions;
             _hasActiveFilter = !state.filter.isEmpty;
             _currentFilter = state.filter;
-            _sortOption = state.sortOption;
-            _sortOrder = state.sortOrder;
           });
         } else if (state is TransactionsFiltered) {
           setState(() {
@@ -102,8 +89,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
             _transactions = state.transactions;
             _hasActiveFilter = state.hasActiveFilter;
             _currentFilter = state.filter;
-            _sortOption = state.sortOption;
-            _sortOrder = state.sortOrder;
           });
         } else if (state is TransactionAdded) {
           notificationService.success(context, l10n.transactionAdded);
@@ -127,8 +112,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
             context.read<TransactionBloc>().add(LoadTransactions());
           },
           child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 800),
+            child: Container(
+              alignment: AlignmentDirectional.topCenter,
+              constraints: const BoxConstraints(maxWidth: 1440),
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -147,92 +133,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
       ),
     );
   }
-
-  Widget _buildTotalBalanceSection(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final netFiatSpent = _calculateNetFiatSpent();
-    // final activeFilterCount = _getActiveFilterCount();
-
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: context.institutionalZincCard,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.netFiatSpent,
-            style: context.theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            netFiatSpent,
-            style: context.theme.textTheme.displayLarge?.copyWith(fontSize: 28),
-          ),
-          const SizedBox(height: 16),
-          // Row(
-          //   children: [
-          //     Expanded(
-          //       child: _buildActionButton(
-          //         icon: Icons.filter_list,
-          //         label: activeFilterCount > 0
-          //             ? l10n.filterWithCount(activeFilterCount)
-          //             : l10n.filter,
-          //         onTap: () => _showFilterBottomSheet(context),
-          //       ),
-          //     ),
-          //     const SizedBox(width: 8),
-          //     Expanded(
-          //       child: _buildActionButton(
-          //         icon: Icons.swap_vert,
-          //         label: l10n.sort,
-          //         onTap: () => _showSortBottomSheet(context),
-          //       ),
-          //     ),
-          //   ],
-          // ),
-          if (!_currentFilter.isEmpty) ...[
-            const SizedBox(height: 12),
-            _buildActiveFilterChips(context, _currentFilter),
-          ],
-        ],
-      ),
-    );
-  }
-
-  // Widget _buildActionButton({
-  //   required IconData icon,
-  //   required String label,
-  //   required VoidCallback onTap,
-  // }) {
-  //   return Material(
-  //     color: context.theme.colorScheme.surface,
-  //     borderRadius: BorderRadius.circular(10),
-  //     child: InkWell(
-  //       onTap: onTap,
-  //       borderRadius: BorderRadius.circular(10),
-  //       child: Container(
-  //         padding: const EdgeInsets.symmetric(vertical: 12),
-  //         decoration: BoxDecoration(
-  //           borderRadius: BorderRadius.circular(10),
-  //           border: Border.all(color: AppThemes.primary.withValues(alpha: 0.2)),
-  //         ),
-  //         child: Row(
-  //           mainAxisAlignment: MainAxisAlignment.center,
-  //           children: [
-  //             Icon(icon, size: 18, color: AppThemes.primary),
-  //             const SizedBox(width: 6),
-  //             Text(label,
-  //                 style: TextStyle(
-  //                     color: AppThemes.primary,
-  //                     fontWeight: FontWeight.w600,
-  //                     fontSize: 13)),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
 
   int _getActiveFilterCount() {
     int count = 0;
@@ -347,65 +247,6 @@ class _TransactionsPageState extends State<TransactionsPage> {
     }
     final currency = _transactions.first.fiatAmount.fiatCurrency;
     return FiatAmountDto(amount: balance, fiatCurrency: currency).toString();
-  }
-
-  void _showSortBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
-      builder: (context) => SortBottomSheet(
-        currentSortOption: _sortOption,
-        currentSortOrder: _sortOrder,
-        onSortChanged: (option, order) {
-          context.read<TransactionBloc>().add(SortTransactions(option, order));
-        },
-      ),
-    );
-  }
-
-  // void _showFilterBottomSheet(BuildContext context) {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     isScrollControlled: true,
-  //     backgroundColor: Colors.transparent,
-  //     barrierColor: Colors.black54,
-  //     builder: (context) => TransactionsFilterBottomSheet(
-  //       currentFilter: _currentFilter,
-  //       onFilterApplied: (filter) {
-  //         context.read<TransactionBloc>().add(FilterTransactions(filter));
-  //       },
-  //       onFilterReset: () {
-  //         context.read<TransactionBloc>().add(
-  //               FilterTransactions(TransactionFilter.empty),
-  //             );
-  //       },
-  //     ),
-  //   );
-  // }
-
-  Widget _buildNoResultsMessage(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ContentWrapper(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            Icon(Icons.filter_alt_off,
-                size: 64, color: AppThemes.primary.withValues(alpha: 0.4)),
-            const SizedBox(height: 16),
-            Text(l10n.noTransactionsMatchFilters,
-                style: context.theme.textTheme.titleMedium,
-                textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(l10n.tryAdjustingFilters,
-                style: context.theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center),
-          ],
-        ),
-      ),
-    );
   }
 
   void _navigateToConnectWallet() {

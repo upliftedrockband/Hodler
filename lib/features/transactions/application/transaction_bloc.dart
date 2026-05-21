@@ -39,9 +39,15 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     if (_allTransactions.isNotEmpty && _portfolioId != null) {
       // Emit from cache without API call — preserves data during offline
       final sorted = _applySort(List.from(_allTransactions));
-      emit(TransactionsLoaded(
-        _portfolioId!, sorted, _currentFilter,
-        _currentSortOption, _currentSortOrder));
+      emit(
+        TransactionsLoaded(
+          _portfolioId!,
+          sorted,
+          _currentFilter,
+          _currentSortOption,
+          _currentSortOrder,
+        ),
+      );
       return;
     }
 
@@ -61,9 +67,15 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     } catch (e) {
       if (_allTransactions.isNotEmpty && _portfolioId != null) {
         final sorted = _applySort(List.from(_allTransactions));
-        emit(TransactionsLoaded(
-          _portfolioId!, sorted, _currentFilter,
-          _currentSortOption, _currentSortOrder));
+        emit(
+          TransactionsLoaded(
+            _portfolioId!,
+            sorted,
+            _currentFilter,
+            _currentSortOption,
+            _currentSortOrder,
+          ),
+        );
       } else {
         emit(TransactionError(e.toString()));
       }
@@ -93,17 +105,22 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         return;
       }
     }
-    final filtered = _allTransactions
-        .where((t) => t.timestamp.year == event.year)
-        .toList();
+    final filtered =
+        _allTransactions.where((t) => t.timestamp.year == event.year).toList();
     final sorted = _applySort(filtered);
     if (_portfolioId == null) {
       emit(TransactionError('Portfolio id unknown'));
       return;
     }
-    emit(TransactionsLoaded(
-      _portfolioId!, sorted, TransactionFilter.empty,
-      _currentSortOption, _currentSortOrder));
+    emit(
+      TransactionsLoaded(
+        _portfolioId!,
+        sorted,
+        TransactionFilter.empty,
+        _currentSortOption,
+        _currentSortOrder,
+      ),
+    );
   }
 
   void _onFilterTransactions(
@@ -283,6 +300,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           return false;
         }
       }
+
       if (_currentFilter.searchQuery != null &&
           _currentFilter.searchQuery!.isNotEmpty) {
         final q = _currentFilter.searchQuery!.toLowerCase();
@@ -302,6 +320,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           return false;
         }
       }
+
       return true;
     }).toList();
   }

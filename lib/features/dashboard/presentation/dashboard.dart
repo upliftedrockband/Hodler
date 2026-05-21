@@ -66,50 +66,6 @@ class _DashboardPageState extends State<DashboardPage>
     super.dispose();
   }
 
-  void _startPeriodicRefresh() {
-    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) {
-        context.read<PortfolioBloc>()
-          ..add(const LoadPortfolioChart())
-          ..add(const LoadPortfolioSummary());
-      }
-    });
-  }
-
-  void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
-    if (state is PortfolioChartLoaded) {
-      setState(() => _portfolioChartData = state);
-    }
-    if (state is PortfolioSummaryLoaded) {
-      setState(() {
-        _portfolioSummary = state.portfolioSummary;
-        if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
-          _hubConnected = true;
-          context.read<PortfolioBloc>().add(
-                ConnectToPortfolioSummaryHub(
-                  portfolioId: _portfolioSummary!.portfolioId!,
-                ),
-              );
-        }
-      });
-    } else if (state is WalletsLoaded) {
-      setState(() => _isWalletsEmpty = state.wallets.isEmpty);
-    } else if (state is PortfolioError) {
-      notificationService.error(context, state.message);
-    } else {
-      notificationService.hideCurrentSnackBar(context);
-      setState(() {});
-    }
-  }
-
-  void _onExchangeStateChanged(BuildContext context, ExchangeState state) {
-    if (state is ExchangesLoaded) {
-      setState(() => _isExchangesEmpty = state.exchanges.isEmpty);
-    } else if (state is ExchangeError) {
-      notificationService.error(context, state.message);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<PortfolioBloc, PortfolioState>(
@@ -257,6 +213,50 @@ class _DashboardPageState extends State<DashboardPage>
         );
       },
     );
+  }
+
+  void _startPeriodicRefresh() {
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) {
+        context.read<PortfolioBloc>()
+          ..add(const LoadPortfolioChart())
+          ..add(const LoadPortfolioSummary());
+      }
+    });
+  }
+
+  void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
+    if (state is PortfolioChartLoaded) {
+      setState(() => _portfolioChartData = state);
+    }
+    if (state is PortfolioSummaryLoaded) {
+      setState(() {
+        _portfolioSummary = state.portfolioSummary;
+        if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
+          _hubConnected = true;
+          context.read<PortfolioBloc>().add(
+                ConnectToPortfolioSummaryHub(
+                  portfolioId: _portfolioSummary!.portfolioId!,
+                ),
+              );
+        }
+      });
+    } else if (state is WalletsLoaded) {
+      setState(() => _isWalletsEmpty = state.wallets.isEmpty);
+    } else if (state is PortfolioError) {
+      notificationService.error(context, state.message);
+    } else {
+      notificationService.hideCurrentSnackBar(context);
+      setState(() {});
+    }
+  }
+
+  void _onExchangeStateChanged(BuildContext context, ExchangeState state) {
+    if (state is ExchangesLoaded) {
+      setState(() => _isExchangesEmpty = state.exchanges.isEmpty);
+    } else if (state is ExchangeError) {
+      notificationService.error(context, state.message);
+    }
   }
 
   void _openTransactions() {

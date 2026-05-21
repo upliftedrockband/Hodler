@@ -4,12 +4,12 @@ import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/constants/ui_constants.dart';
 
-class EmptyTransactionsView extends StatelessWidget {
+class NoTransactionsView extends StatelessWidget {
   final VoidCallback onConnectCryptoWallet;
   final VoidCallback onConnectCryptoExchange;
   final VoidCallback onRestoreFromBackup;
 
-  const EmptyTransactionsView({
+  const NoTransactionsView({
     super.key,
     required this.onConnectCryptoWallet,
     required this.onConnectCryptoExchange,
