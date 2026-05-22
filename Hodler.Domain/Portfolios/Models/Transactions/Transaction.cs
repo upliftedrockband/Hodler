@@ -15,6 +15,7 @@ public record Transaction(
     ITransactionSource TransactionSource,
     FiatAmount FiatAmountInDisplayCurrency,
     BitcoinAmount? TransactionFee = null,
+    string? Note = null,
     bool IsRemoved = false
 )
 {
@@ -100,7 +101,8 @@ public record Transaction(
         BitcoinAmount btcAmount,
         DateTimeOffset timestamp,
         FiatAmount marketPriceInUsd,
-        ITransactionSource transactionSource
+        ITransactionSource transactionSource,
+        string? note = null
     )
     {
         return new Transaction(
@@ -112,7 +114,8 @@ public record Transaction(
             timestamp,
             marketPriceInUsd,
             transactionSource,
-            fiatAmountInUsd // backup values are USD-denominated; display currency defaults to USD
+            fiatAmountInUsd, // backup values are USD-denominated; display currency defaults to USD
+            Note: note
         );
     }
 }

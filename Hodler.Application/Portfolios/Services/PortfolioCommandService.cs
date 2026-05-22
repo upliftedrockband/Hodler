@@ -166,7 +166,8 @@ public class PortfolioCommandService : IPortfolioCommandService
                 btcAmount,
                 dto.Timestamp,
                 marketPriceInUsd,
-                source
+                source,
+                note: dto.Note
             );
 
             restoredTransactions.Add(transaction);

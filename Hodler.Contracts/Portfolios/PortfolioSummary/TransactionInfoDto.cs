@@ -11,5 +11,6 @@ public record TransactionInfoDto(
     decimal BtcAmount,
     FiatAmountDto MarketPrice,
     DateTimeOffset Timestamp,
-    TransactionSourceDto? Source
+    TransactionSourceDto? Source,
+    string? Notes
 );

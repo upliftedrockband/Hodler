@@ -81,6 +81,7 @@ public class PortfolioMapping : IRegister
                     ? new FiatAmount(transaction.FiatAmountInDisplayCurrency.Value, FiatCurrency.GetById(transaction.Portfolio.DisplayCurrency))
                     : new FiatAmount(transaction.FiatAmountInUsd, FiatCurrency.UsDollar),
                 transaction.Fee == null ? null : new BitcoinAmount(transaction.Fee.Value),
+                transaction.Note,
                 transaction.IsRemoved)
             );
 
@@ -99,6 +100,7 @@ public class PortfolioMapping : IRegister
                 SourceType = x.TransactionSource.Type == TransactionSourceType.Unknown ? null : (int?)x.TransactionSource.Type,
                 SourceIdentifier = x.TransactionSource.Identifier,
                 SourceName = x.TransactionSource.Name,
+                Note = x.Note,
                 IsRemoved = x.IsRemoved,
                 FiatAmountInDisplayCurrency = x.FiatAmountInDisplayCurrency.Amount
             });

@@ -31,7 +31,8 @@ public class PortfolioInfoMapping : IRegister
                     src.BtcAmount.Amount,
                     src.MarketPrice.Adapt<FiatAmountDto>(),
                     src.Timestamp,
-                    src.TransactionSource.Adapt<TransactionSourceDto>()
+                    src.TransactionSource.Adapt<TransactionSourceDto>(),
+                    src.Notes
                 ));
 
         config
@@ -43,13 +44,15 @@ public class PortfolioInfoMapping : IRegister
         config
             .NewConfig<TransactionSourceDto, ITransactionSource>()
             .MapWith(src =>
-                src.Type == TransactionSourceType.Wallet
-                    ? TransactionSource.FromWallet(string.IsNullOrWhiteSpace(src.Identifier)
-                        ? null
-                        : new BitcoinWalletId(Guid.Parse(src.Identifier)), src.Name)
-                    : TransactionSource.FromExchange(string.IsNullOrWhiteSpace(src.Identifier)
-                        ? null
-                        : (CryptoExchangeName)int.Parse(src.Identifier), src.Name)
+                src.Type == TransactionSourceType.Unknown
+                    ? TransactionSource.Unknown
+                    : src.Type == TransactionSourceType.Wallet
+                        ? TransactionSource.FromWallet(string.IsNullOrWhiteSpace(src.Identifier)
+                            ? null
+                            : new BitcoinWalletId(Guid.Parse(src.Identifier)), src.Name)
+                        : TransactionSource.FromExchange(string.IsNullOrWhiteSpace(src.Identifier)
+                            ? null
+                            : (CryptoExchangeName)int.Parse(src.Identifier), src.Name)
             );
     }
 }

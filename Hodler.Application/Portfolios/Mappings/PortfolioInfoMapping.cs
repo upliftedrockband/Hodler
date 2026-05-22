@@ -26,7 +26,8 @@ public class PortfolioInfoMapping : IRegister
                 src.BtcAmount,
                 src.MarketPriceInUsd,
                 src.Timestamp,
-                src.TransactionSource
+                src.TransactionSource,
+                src.Note
             ));
 
         config
