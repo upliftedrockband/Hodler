@@ -15,6 +15,7 @@ public record Transaction(
     ITransactionSource TransactionSource,
     FiatAmount FiatAmountInDisplayCurrency,
     BitcoinAmount? TransactionFee = null,
+    string? Note = null,
     bool IsRemoved = false
 )
 {
@@ -27,7 +28,8 @@ public record Transaction(
         ITransactionSource transactionSource,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         FiatCurrency displayCurrency,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     )
     {
         var fiatAmountInDisplayCurrency = fiatAmount;
@@ -64,7 +66,8 @@ public record Transaction(
             timestamp,
             marketPriceOnTransactionDateInUsd.Price,
             transactionSource,
-            fiatAmountInDisplayCurrency
+            fiatAmountInDisplayCurrency,
+            Note: note
         );
     }
 
@@ -84,7 +87,8 @@ public record Transaction(
             transactionInfo.TransactionSource,
             historicalBitcoinPriceProvider,
             displayCurrency,
-            cancellationToken
+            cancellationToken,
+            note: transactionInfo.Notes
         );
     }
 
@@ -100,7 +104,8 @@ public record Transaction(
         BitcoinAmount btcAmount,
         DateTimeOffset timestamp,
         FiatAmount marketPriceInUsd,
-        ITransactionSource transactionSource
+        ITransactionSource transactionSource,
+        string? note = null
     )
     {
         return new Transaction(
@@ -112,7 +117,8 @@ public record Transaction(
             timestamp,
             marketPriceInUsd,
             transactionSource,
-            fiatAmountInUsd // backup values are USD-denominated; display currency defaults to USD
+            fiatAmountInUsd, // backup values are USD-denominated; display currency defaults to USD
+            Note: note
         );
     }
 }

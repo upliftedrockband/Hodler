@@ -169,6 +169,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
             && x.BtcAmount.Amount == newTransaction.BtcAmount.Amount
             && x.Type == newTransaction.Type
             && x.TransactionSource.Equals(newTransaction.TransactionSource)
+            && x.Note == newTransaction.Note
         );
 
     private static IList<Transaction> EnsureIsValid(IEnumerable<Transaction> transactions)
@@ -188,7 +189,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     {
         foreach (var transaction in transactions)
         {
-            if (transaction.FiatAmountInUsd == FiatAmount.ZeroUsDollars || !transaction.FiatAmountInUsd.IsInCurrency(FiatCurrency.UsDollar))
+            if (!transaction.FiatAmountInUsd.IsInCurrency(FiatCurrency.UsDollar))
             {
                 throw new ArgumentException(
                     $"All transactions must have FiatAmountInUsd in USD. Transaction {transaction.Id} has {transaction.FiatAmountInUsd.FiatCurrency}"

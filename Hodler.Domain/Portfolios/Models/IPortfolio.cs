@@ -49,7 +49,8 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
         ITransactionSource transactionSource,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     );
 
     IResult RemoveTransaction(TransactionId transactionId);
@@ -66,7 +67,8 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         FiatAmount newAmount,
         BitcoinAmount newBitcoinAmount,
         ITransactionSource? source,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     );
 
     Task<IResult> ConnectBitcoinWallet(

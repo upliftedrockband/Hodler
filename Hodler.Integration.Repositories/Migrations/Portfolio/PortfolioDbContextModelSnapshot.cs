@@ -17,7 +17,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.7")
+                .HasAnnotation("ProductVersion", "10.0.7")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -219,6 +219,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
                     b.Property<decimal>("MarketPriceInUsd")
                         .HasColumnType("numeric");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
 
                     b.Property<Guid>("PortfolioId")
                         .HasColumnType("uuid");

@@ -11,4 +11,5 @@ public class BackupTransactionDto
     public decimal MarketPriceInUsd { get; set; }
     public DateTimeOffset Timestamp { get; set; }
     public BackupTransactionSourceDto? Source { get; set; }
+    public string? Note { get; set; }
 }

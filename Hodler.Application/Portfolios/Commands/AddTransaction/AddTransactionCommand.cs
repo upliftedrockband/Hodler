@@ -14,6 +14,7 @@ public class AddTransactionCommand : IRequest<IResult>
     public FiatAmount Price { get; }
     public TransactionType Type { get; }
     public ITransactionSource? TransactionSource { get; }
+    public string? Note { get; }
 
     public AddTransactionCommand(
         UserId userId,
@@ -21,7 +22,8 @@ public class AddTransactionCommand : IRequest<IResult>
         BitcoinAmount amount,
         FiatAmount price,
         TransactionType type,
-        ITransactionSource? transactionSource
+        ITransactionSource? transactionSource,
+        string? note = null
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
@@ -32,5 +34,6 @@ public class AddTransactionCommand : IRequest<IResult>
         Price = price;
         Type = type;
         TransactionSource = transactionSource;
+        Note = note;
     }
 }

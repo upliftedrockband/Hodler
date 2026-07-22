@@ -126,7 +126,8 @@ public class PortfolioController(IMediator mediator) : ApiController
             request.BitcoinAmount,
             request.FiatAmount.Adapt<FiatAmount>(),
             request.Type,
-            request.TransactionSource?.Adapt<ITransactionSource>()
+            request.TransactionSource?.Adapt<ITransactionSource>(),
+            note: request.Note
         );
 
         var result = await mediator.Send(command, cancellationToken);
@@ -167,7 +168,8 @@ public class PortfolioController(IMediator mediator) : ApiController
             modifyTransactionRequestContract.BitcoinAmount,
             modifyTransactionRequestContract.FiatAmount.Adapt<FiatAmount>(),
             modifyTransactionRequestContract.Type,
-            modifyTransactionRequestContract.TransactionSource.Adapt<ITransactionSource>()
+            modifyTransactionRequestContract.TransactionSource.Adapt<ITransactionSource>(),
+            note: modifyTransactionRequestContract.Note
         );
 
         var result = await mediator.Send(request, cancellationToken);
