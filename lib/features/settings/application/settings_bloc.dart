@@ -210,8 +210,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onBackupPortfolio(
       BackupPortfolio event, Emitter<SettingsState> emit) async {
-    emit(SettingsLoading());
-
     try {
       final result = await _settingsService.exportPortfolio(
         encryptionKey: event.encryptionKey,
@@ -221,6 +219,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (bytes) {
           emit(PortfolioBackupCompleted(bytes: bytes));
+          emit(_lastLoadedState!);
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );

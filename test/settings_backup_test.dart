@@ -48,7 +48,7 @@ void main() {
       bloc.close();
     });
 
-    test('emits [SettingsLoading, PortfolioBackupCompleted] on success',
+    test('emits [PortfolioBackupCompleted] on success',
         () async {
       final mockBytes = Uint8List.fromList([10, 20, 30]);
       final bloc = SettingsBloc(
@@ -58,7 +58,6 @@ void main() {
       expectLater(
         bloc.stream,
         emitsInOrder([
-          isA<SettingsLoading>(),
           isA<PortfolioBackupCompleted>()
               .having((s) => s.bytes, 'bytes', mockBytes),
         ]),
@@ -68,7 +67,7 @@ void main() {
       await bloc.close();
     });
 
-    test('emits [SettingsLoading, SettingsError] on failure', () async {
+    test('emits [SettingsError] on failure', () async {
       final bloc = SettingsBloc(
         settingsService: MockSettingsService(shouldSucceed: false),
       );
@@ -76,7 +75,6 @@ void main() {
       expectLater(
         bloc.stream,
         emitsInOrder([
-          isA<SettingsLoading>(),
           isA<SettingsError>().having(
             (s) => s.message,
             'message',
