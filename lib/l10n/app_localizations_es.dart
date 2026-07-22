@@ -297,6 +297,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectedExchanges => 'Exchanges conectados';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       '¡Conecta un exchange para sincronizar automáticamente tus transacciones!';
 
@@ -530,6 +536,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectionFailed => 'Conexión fallida';
 
   @override
+  String get weekly => 'weekly';
+
+  @override
+  String get yearly => 'yearly';
+
+  @override
+  String get monthly => 'monthly';
+
+  @override
+  String get january => 'January';
+
+  @override
+  String get february => 'February';
+
+  @override
+  String get march => 'march';
+
+  @override
+  String get april => 'april';
+
+  @override
+  String get may => 'may';
+
+  @override
+  String get june => 'june';
+
+  @override
+  String get july => 'july';
+
+  @override
+  String get august => 'august';
+
+  @override
+  String get september => 'september';
+
+  @override
+  String get october => 'october';
+
+  @override
+  String get november => 'november';
+
+  @override
+  String get december => 'December';
+
+  @override
   String get retry => 'Reintentar';
 
   @override
@@ -642,6 +693,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get address => 'Dirección';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
 
   @override
   String get copyAddress => 'Copiar dirección';
@@ -939,6 +996,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioTitle => 'Portafolio';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'En vivo';
 
   @override
@@ -976,4 +1039,125 @@ class AppLocalizationsEs extends AppLocalizations {
   String yearPerformanceTitle(int year) {
     return 'Rendimiento del año $year';
   }
+
+  @override
+  String get netGain => 'Ganancia neta';
+
+  @override
+  String get netLoss => 'Pérdida neta';
+
+  @override
+  String get fiscalYear => 'Año fiscal';
+
+  @override
+  String get portfolioValueMonthly => 'Valor del portafolio · mensual';
+
+  @override
+  String get chartMonthlySubtitle =>
+      'Equivalente al precio de cierre de 12 meses en ';
+
+  @override
+  String transactionsInYear(Object year) {
+    return 'Transacciones en $year';
+  }
+
+  @override
+  String get transactionsInYearSubtitle =>
+      'Todas las compras, ventas y transferencias registradas en este año fiscal.';
+
+  @override
+  String get fiatPriceLabel => 'Precio fiat:';
+
+  @override
+  String get synced => 'Sincronizado';
+
+  @override
+  String get watchOnly => 'Solo observación';
+
+  @override
+  String get publicAddress => 'Dirección pública';
+
+  @override
+  String get network_label => 'Red';
+
+  @override
+  String get derivation => 'Derivación';
+
+  @override
+  String get recentActivity => 'Actividad reciente';
+
+  @override
+  String get ledger => 'Libro mayor';
+
+  @override
+  String get transactionLedgerDescription =>
+      'Un registro consolidado de cada compra, venta y movimiento en cadena a través de sus fuentes conectadas.';
+
+  @override
+  String get netBtc => 'BTC neto';
+
+  @override
+  String get netFiat => 'Fiat neto';
+
+  @override
+  String get searchTransactionsHint => 'Buscar ID, fuente, hash...';
+
+  @override
+  String get transactionColumn => 'Transacción';
+
+  @override
+  String get valueColumn => 'Valor';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'Mostrando $count de $total transacciones';
+  }
+
+  @override
+  String get statusOK => 'OK';
+
+  @override
+  String get totalProceeds => 'Ingresos totales';
+
+  @override
+  String get totalCost => 'Costo total';
+
+  @override
+  String get netMoved => 'Neto movido';
+
+  @override
+  String get unitPrice => 'Precio unitario';
+
+  @override
+  String get onChain => 'En cadena';
+
+  @override
+  String get txHash => 'Hash de tx';
+
+  @override
+  String get copiedToClipboard => 'Copiado al portapapeles';
+
+  @override
+  String get viewOnExplorer => 'Ver en explorador';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'Verificado contra el libro fuente';
+
+  @override
+  String get closeAction => 'Cerrar';
+
+  @override
+  String get newest => 'Más reciente';
+
+  @override
+  String get oldest => 'Más antiguo';
+
+  @override
+  String get highAmount => 'Más alto';
+
+  @override
+  String get lowAmount => 'Más bajo';
+
+  @override
+  String get amountSection => 'Cantidad';
 }

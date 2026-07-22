@@ -55,7 +55,8 @@ class _SettingsPageState extends State<SettingsPage> {
       if (!mounted || state is! SettingsLoaded) return;
       final displayCurrency = state.displayCurrency.longName;
       final holdingPeriod = state.taxExemptionHoldingPeriod;
-      if (displayCurrency == _displayCurrency && holdingPeriod == _holdingPeriod) return;
+      if (displayCurrency == _displayCurrency &&
+          holdingPeriod == _holdingPeriod) return;
       setState(() {
         _displayCurrency = displayCurrency;
         _holdingPeriod = holdingPeriod;
@@ -99,14 +100,20 @@ class _SettingsPageState extends State<SettingsPage> {
                 SettingsListItem(
                   icon: Icons.lock,
                   title: AppLocalizations.of(context)!.changePassword,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const ChangePasswordPage())),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const ChangePasswordPage())),
                 ),
                 SettingsListItem(
                   icon: Icons.verified_user,
                   title: AppLocalizations.of(context)!.twoFactorAuth,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const TwoFactorAuthPage())),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const TwoFactorAuthPage(),
+                    ),
+                  ),
                 ),
                 SettingsSwitchItem(
                   icon: Icons.fingerprint,
@@ -126,8 +133,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   icon: Icons.contrast,
                   title: AppLocalizations.of(context)!.appearance,
                   trailingValue: AppLocalizations.of(context)!.dark,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const AppearancePage())),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AppearancePage(),
+                    ),
+                  ),
                 ),
                 BlocBuilder<LocaleBloc, LocaleState>(
                   builder: (context, state) {
@@ -140,8 +151,12 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.language,
                       title: AppLocalizations.of(context)!.language,
                       trailingValue: lang,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const LanguagePage())),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LanguagePage(),
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -170,19 +185,24 @@ class _SettingsPageState extends State<SettingsPage> {
                 SettingsListItem(
                   icon: Icons.timer,
                   title: AppLocalizations.of(context)!.taxExemptionPeriod,
-                  trailingValue: '$_holdingPeriod year${_holdingPeriod == 1 ? '' : 's'}',
+                  trailingValue:
+                      '$_holdingPeriod year${_holdingPeriod == 1 ? '' : 's'}',
                 ),
                 SettingsListItem(
                   icon: Icons.backup,
                   title: AppLocalizations.of(context)!.backupPortfolio,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const BackupPortfolioPage())),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const BackupPortfolioPage())),
                 ),
                 SettingsListItem(
                   icon: Icons.restore,
                   title: AppLocalizations.of(context)!.restorePortfolio,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const RestorePortfolioPage())),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const RestorePortfolioPage())),
                 ),
               ],
             ),
@@ -195,14 +215,18 @@ class _SettingsPageState extends State<SettingsPage> {
                 SettingsListItem(
                   icon: Icons.help,
                   title: AppLocalizations.of(context)!.helpCenter,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const HelpCenterPage())),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const HelpCenterPage())),
                 ),
                 SettingsListItem(
                   icon: Icons.policy,
                   title: AppLocalizations.of(context)!.privacyPolicy,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const PrivacyPolicyPage())),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const PrivacyPolicyPage())),
                 ),
                 _buildAppVersionItem(context),
               ],
@@ -222,11 +246,14 @@ class _SettingsPageState extends State<SettingsPage> {
         final user = state is SettingsLoaded
             ? state.user
             : const UserModel(email: 'Loading...', isAuthenticated: true);
-        final hasAvatar = user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
+        final hasAvatar =
+            user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
         return GestureDetector(
-          onTap: () => Navigator.push(context, MaterialPageRoute(
-            builder: (_) => const ProfileDetailsPage(),
-          )),
+          onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ProfileDetailsPage(),
+              )),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: context.glassCard,
@@ -252,7 +279,8 @@ class _SettingsPageState extends State<SettingsPage> {
                       : Center(
                           child: Text(
                             (user.displayName ?? user.email)[0].toUpperCase(),
-                            style: context.theme.textTheme.headlineMedium?.copyWith(
+                            style: context.theme.textTheme.headlineMedium
+                                ?.copyWith(
                               color: AppThemes.primary,
                               fontWeight: FontWeight.w600,
                             ),
@@ -268,7 +296,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         user.displayName ?? user.email,
                         style: context.theme.textTheme.titleMedium,
                       ),
-                      Text(user.email, style: context.theme.textTheme.bodySmall),
+                      Text(user.email,
+                          style: context.theme.textTheme.bodySmall),
                     ],
                   ),
                 ),
@@ -281,8 +310,8 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildSection(
-      BuildContext context, IconData icon, String title, List<Widget> children) {
+  Widget _buildSection(BuildContext context, IconData icon, String title,
+      List<Widget> children) {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: context.glassCard,
@@ -329,7 +358,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
-        onPressed: () => context.read<AuthBloc>().add(LogoutEvent()),
+        onPressed: () => context.read<AuthBloc>()..add(LogoutEvent()),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppThemes.error,
           side: BorderSide(color: AppThemes.error.withValues(alpha: 0.3)),

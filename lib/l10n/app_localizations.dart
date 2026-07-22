@@ -644,6 +644,18 @@ abstract class AppLocalizations {
   /// **'Connected Exchanges'**
   String get connectedExchanges;
 
+  /// No description provided for @connectedExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected Exchange'**
+  String get connectedExchange;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
   /// Message to connect exchange for auto sync
   ///
   /// In en, this message translates to:
@@ -1088,6 +1100,96 @@ abstract class AppLocalizations {
   /// **'Connection failed'**
   String get connectionFailed;
 
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'weekly'**
+  String get weekly;
+
+  /// No description provided for @yearly.
+  ///
+  /// In en, this message translates to:
+  /// **'yearly'**
+  String get yearly;
+
+  /// No description provided for @monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'monthly'**
+  String get monthly;
+
+  /// No description provided for @january.
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get january;
+
+  /// No description provided for @february.
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get february;
+
+  /// No description provided for @march.
+  ///
+  /// In en, this message translates to:
+  /// **'march'**
+  String get march;
+
+  /// No description provided for @april.
+  ///
+  /// In en, this message translates to:
+  /// **'april'**
+  String get april;
+
+  /// No description provided for @may.
+  ///
+  /// In en, this message translates to:
+  /// **'may'**
+  String get may;
+
+  /// No description provided for @june.
+  ///
+  /// In en, this message translates to:
+  /// **'june'**
+  String get june;
+
+  /// No description provided for @july.
+  ///
+  /// In en, this message translates to:
+  /// **'july'**
+  String get july;
+
+  /// No description provided for @august.
+  ///
+  /// In en, this message translates to:
+  /// **'august'**
+  String get august;
+
+  /// No description provided for @september.
+  ///
+  /// In en, this message translates to:
+  /// **'september'**
+  String get september;
+
+  /// No description provided for @october.
+  ///
+  /// In en, this message translates to:
+  /// **'october'**
+  String get october;
+
+  /// No description provided for @november.
+  ///
+  /// In en, this message translates to:
+  /// **'november'**
+  String get november;
+
+  /// No description provided for @december.
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get december;
+
   /// Retry button
   ///
   /// In en, this message translates to:
@@ -1303,6 +1405,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Address'**
   String get address;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @explore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get explore;
 
   /// Copy address action
   ///
@@ -1838,6 +1952,18 @@ abstract class AppLocalizations {
   /// **'Portfolio'**
   String get portfolioTitle;
 
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'online'**
+  String get online;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
+
   /// Live status badge text shown next to portfolio value
   ///
   /// In en, this message translates to:
@@ -1847,7 +1973,7 @@ abstract class AppLocalizations {
   /// Metric label for total bitcoin amount held
   ///
   /// In en, this message translates to:
-  /// **'Total Bitcoin'**
+  /// **'Total BTC acquired'**
   String get totalBitcoin;
 
   /// Metric label for total profit and loss amount
@@ -1909,6 +2035,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Year {year} Performance'**
   String yearPerformanceTitle(int year);
+
+  /// netGain
+  ///
+  /// In en, this message translates to:
+  /// **'Net gain'**
+  String get netGain;
+
+  /// netLoss
+  ///
+  /// In en, this message translates to:
+  /// **'Net loss'**
+  String get netLoss;
+
+  /// fiscalYear
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal year'**
+  String get fiscalYear;
+
+  /// portfolioValueMonthly
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio value · monthly'**
+  String get portfolioValueMonthly;
+
+  /// chartMonthlySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'12-month closing-price equivalent in '**
+  String get chartMonthlySubtitle;
+
+  /// transactionsInYear
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions in {year}'**
+  String transactionsInYear(Object year);
+
+  /// transactionsInYearSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'All buys, sells, and transfers booked to this fiscal year.'**
+  String get transactionsInYearSubtitle;
+
+  /// fiatPriceLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat price:'**
+  String get fiatPriceLabel;
+
+  /// Synced status badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get synced;
+
+  /// Watch-only status badge label
+  ///
+  /// In en, this message translates to:
+  /// **'Watch-only'**
+  String get watchOnly;
+
+  /// Public address label
+  ///
+  /// In en, this message translates to:
+  /// **'Public address'**
+  String get publicAddress;
+
+  /// Network label
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network_label;
+
+  /// Derivation path label
+  ///
+  /// In en, this message translates to:
+  /// **'Derivation'**
+  String get derivation;
+
+  /// Recent activity section title
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Activity'**
+  String get recentActivity;
+
+  /// Ledger section header
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get ledger;
+
+  /// Description text under the transactions page title
+  ///
+  /// In en, this message translates to:
+  /// **'A consolidated record of every buy, sell, and on-chain movement across your connected sources.'**
+  String get transactionLedgerDescription;
+
+  /// Net BTC metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Net BTC'**
+  String get netBtc;
+
+  /// Net fiat metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Net Fiat'**
+  String get netFiat;
+
+  /// Search bar hint text on transactions page
+  ///
+  /// In en, this message translates to:
+  /// **'Search ID, source, hash...'**
+  String get searchTransactionsHint;
+
+  /// Column header for transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get transactionColumn;
+
+  /// Column header for value
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get valueColumn;
+
+  /// Footer showing how many filtered transactions out of total
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} of {total} transactions'**
+  String showingTransactionsCount(int count, int total);
+
+  /// Status badge for confirmed transaction
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get statusOK;
+
+  /// Total proceeds label for sell/sent transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Total proceeds'**
+  String get totalProceeds;
+
+  /// Total cost label for buy/receive transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get totalCost;
+
+  /// Net moved label for unknown transaction types
+  ///
+  /// In en, this message translates to:
+  /// **'Net moved'**
+  String get netMoved;
+
+  /// Unit price detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get unitPrice;
+
+  /// On-chain section header in transaction details
+  ///
+  /// In en, this message translates to:
+  /// **'On-chain'**
+  String get onChain;
+
+  /// Transaction hash label (abbreviated)
+  ///
+  /// In en, this message translates to:
+  /// **'Tx hash'**
+  String get txHash;
+
+  /// Snackbar message after copy
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copiedToClipboard;
+
+  /// Link text to view transaction on blockchain explorer
+  ///
+  /// In en, this message translates to:
+  /// **'View on explorer'**
+  String get viewOnExplorer;
+
+  /// Verification badge text in transaction details
+  ///
+  /// In en, this message translates to:
+  /// **'Verified against source ledger'**
+  String get verifiedAgainstSourceLedger;
+
+  /// Close button label
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// Sort direction: newest first
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get newest;
+
+  /// Sort direction: oldest first
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get oldest;
+
+  /// Sort direction: highest amount first
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get highAmount;
+
+  /// Sort direction: lowest amount first
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get lowAmount;
+
+  /// Amount section label in transaction details
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountSection;
 }
 
 class _AppLocalizationsDelegate

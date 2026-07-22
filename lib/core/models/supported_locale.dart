@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 enum SupportedLocale {
-  english('en', 'English', 'English', '🇬🇧'),
-  german('de', 'German', 'Deutsch', '🇩🇪'),
-  spanish('es', 'Spanish', 'Español', '🇪🇸'),
-  persian('fa', 'Persian', 'فارسی', '🇮🇷'),
-  arabic('ar', 'Arabic', 'العربية', '🇪🇬');
+  english('en', 'English', 'English', 'GB'),
+  german('de', 'German', 'Deutsch', 'DE'),
+  spanish('es', 'Spanish', 'Español', 'ES'),
+  persian('fa', 'Persian', 'فارسی', 'IR'),
+  arabic('ar', 'Arabic', 'العربية', 'EG');
 
   const SupportedLocale(
     this.code,

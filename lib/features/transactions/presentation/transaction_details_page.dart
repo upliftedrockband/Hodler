@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
-import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/core/widgets/transaction_type_icon.dart';
+import 'package:hodler/core/services/media_query_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_buttons.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
-import 'package:hodler/features/transactions/presentation/widgets/detail_row.dart';
-import 'package:hodler/features/transactions/presentation/widgets/surface_card.dart';
+import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -15,94 +18,601 @@ class TransactionDetailsPage extends StatelessWidget {
 
   const TransactionDetailsPage({super.key, required this.transaction});
 
+  static void show(BuildContext context, TransactionInfoDto transaction) {
+    final isWide = MediaQuery.of(context).size.width >= 768;
+    if (isWide) {
+      showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: '',
+        barrierColor: Colors.transparent,
+        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
+        transitionBuilder: (context, anim, secondaryAnim, child) {
+          final panelWidth =
+              MediaQuery.of(context).size.width.clamp(0.0, 480.0);
+          return Stack(
+            children: [
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(color: Colors.black54),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: panelWidth,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(1, 0),
+                    end: Offset.zero,
+                  ).animate(
+                      CurvedAnimation(parent: anim, curve: Curves.easeOut)),
+                  child: Material(
+                    child: _TransactionDetailDrawer(transaction: transaction),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => TransactionDetailsPage(transaction: transaction),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.theme.colorScheme.surface,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_rounded,
+              size: 22, color: Theme.of(context).colorScheme.onSurface),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          context.l10n.transactionDetails,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          Gaps.gap24,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _HeaderRow(transaction),
+                if (!MediaQueryService.isCompact(context)) Gaps.gap24,
+                if (!MediaQueryService.isCompact(context))
+                  SizedBox(
+                    width: 44,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                                color: context.theme.colorScheme.outline
+                                    .withValues(alpha: 0.12)),
+                          ),
+                          child: Icon(Icons.close_rounded,
+                              size: 18,
+                              color: context.theme.colorScheme.onSurface),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Gaps.gap24,
+          Divider(
+            thickness: 2,
+            height: 5,
+            // color: Colors.white,
+          ),
+          Gaps.gap24,
+          Expanded(
+            child: _DetailBody(transaction: transaction),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TransactionDetailDrawer extends StatelessWidget {
+  final TransactionInfoDto transaction;
+
+  const _TransactionDetailDrawer({required this.transaction});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    return Container(
+      color: cs.surface,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Gaps.gap24,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _HeaderRow(transaction),
+                  Gaps.gap24,
+                  SizedBox(
+                    width: 44,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                                color: cs.outline.withValues(alpha: 0.12)),
+                          ),
+                          child: Icon(Icons.close_rounded,
+                              size: 18, color: cs.onSurface),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Gaps.gap24,
+            Divider(
+              thickness: 2,
+              height: 5,
+              // color: Colors.white,
+            ),
+            Gaps.gap24,
+            Expanded(
+              child: _DetailBody(transaction: transaction),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailBody extends StatelessWidget {
+  final TransactionInfoDto transaction;
+
+  const _DetailBody({required this.transaction});
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final typeStyle = transaction.type.getStyle(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.transactionDetails),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final style = transaction.type.getStyle(context);
+    final sign = transaction.type.sign;
+    final dateStr =
+        DateFormat('dd MMM yyyy, HH:mm').format(transaction.timestamp);
+    final fiatStr = transaction.fiatAmount.toString();
+    final marketPriceStr = transaction.marketPrice.toString();
+    final totalValue = transaction.totalFiatAmount ?? transaction.fiatAmount;
+    final totalStr = totalValue.toString();
+    final totalLabel = transaction.type.isSendOrSell
+        ? l10n.totalProceeds
+        : transaction.type.isReceiveOrBuy
+            ? l10n.totalCost
+            : l10n.netMoved;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionLabel(context, l10n.amountSection),
+          Gaps.gap8,
+          _buildAmountValue(context, style, sign),
+          Gaps.gap24,
+          _buildDetailRows(l10n, cs, isDark, dateStr, fiatStr, marketPriceStr,
+              totalLabel, totalStr),
+          Gaps.gap24,
+          _buildSectionLabel(context, l10n.onChain),
+          Gaps.gap8,
+          _buildOnChainSection(context, l10n, cs, isDark),
+          if (transaction.notes != null && transaction.notes!.isNotEmpty) ...[
+            Gaps.gap24,
+            _buildSectionLabel(context, 'Notes'),
+            Gaps.gap8,
+            _buildNotesSection(context, cs, isDark),
+          ],
+          Gaps.gap24,
+          _buildVerificationBadge(context, l10n, cs),
+          const SizedBox(height: 32),
+          _buildFooter(context, l10n, cs),
+          const SizedBox(height: 32),
+        ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    );
+  }
+
+  Widget _buildSectionLabel(BuildContext context, String label) {
+    return Text(
+      label.toUpperCase(),
+      style: TextStyle(
+        letterSpacing: 1.2,
+      ),
+    );
+  }
+
+  Widget _buildAmountValue(
+      BuildContext context, TransactionTypeStyle style, String sign) {
+    final cs = Theme.of(context).colorScheme;
+    final fiatStr = transaction.fiatAmount.toString();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RichText(
+          text: TextSpan(
             children: [
-              Center(
-                child: Column(
-                  children: [
-                    TransactionTypeIcon(
-                      type: transaction.type,
-                      size: 80,
-                      iconSize: 40,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      transaction.type.label,
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+              TextSpan(
+                text:
+                    '$sign${FormattingService.bitcoinAmount(transaction.btcAmount.abs(), showSymbol: false)} ',
+                style: AppThemes.mono(28, style.color,
+                    fontWeight: FontWeight.w600, height: 1.1),
               ),
-              const SizedBox(height: 32),
-              SurfaceCard(
-                padding: const EdgeInsets.all(16),
-                borderRadius: 12,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DetailRow(
-                      label: l10n.bitcoinAmount,
-                      value: FormattingService.bitcoinAmount(
-                          transaction.btcAmount),
-                      valueColor: typeStyle.color,
-                    ),
-                    const SizedBox(height: 16),
-                    DetailRow(
-                        label: l10n.fiatAmount,
-                        value: transaction.fiatAmount.toString()),
-                    const SizedBox(height: 16),
-                    DetailRow(
-                        label: l10n.marketPrice,
-                        value: transaction.marketPrice.toString()),
-                    const SizedBox(height: 16),
-                    DetailRow(
-                        label: l10n.currency,
-                        value: transaction.fiatAmount.fiatCurrency.longName),
-                    const SizedBox(height: 16),
-                    DetailRow(
-                        label: l10n.dateTime,
-                        value: DateFormat('yyyy-MM-dd HH:mm:ss')
-                            .format(transaction.timestamp)),
-                    if (transaction.source != null) ...[
-                      const SizedBox(height: 16),
-                      DetailRow(
-                          label: l10n.source,
-                          value: transaction.source!.name ??
-                              transaction.source!.type.name),
-                    ],
-                    const SizedBox(height: 16),
-                    DetailRow(
-                      label: l10n.transactionId,
-                      value: transaction.id,
-                      copyPostfix: true,
-                    ),
-                  ],
+              TextSpan(
+                text: 'BTC',
+                style: AppThemes.mono(
+                  20,
+                  cs.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
         ),
+        const SizedBox(height: 4),
+        Text(
+          '\u2248 $fiatStr',
+          style: AppThemes.mono(
+            16,
+            cs.onSurface.withAlpha(150),
+            fontWeight: FontWeight.normal,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailRows(
+      AppLocalizations l10n,
+      ColorScheme cs,
+      bool isDark,
+      String dateStr,
+      String fiatStr,
+      String marketPriceStr,
+      String totalLabel,
+      String total) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainerLow : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.outline.withValues(alpha: 0.12)),
       ),
+      child: Column(
+        children: [
+          _DetailRow(
+              icon: Icons.calendar_today_rounded,
+              label: l10n.date,
+              value: dateStr,
+              isMono: true),
+          _DetailRow(
+              icon: Icons.layers_rounded,
+              label: l10n.source,
+              value: transaction.source?.name ?? '\u2014'),
+          _DetailRow(
+              label: l10n.unitPrice, value: marketPriceStr, isMono: true),
+          _DetailRow(label: l10n.fee, value: '\u2014', isMono: true),
+          _DetailRow(
+              label: totalLabel, value: total, isMono: true, isBold: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOnChainSection(BuildContext context, AppLocalizations l10n,
+      ColorScheme cs, bool isDark) {
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainerLow : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.outline.withValues(alpha: 0.12)),
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.tag_rounded,
+                            size: 14, color: cs.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.txHash,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      FormattingService.shorten(transaction.id),
+                      style: AppThemes.mono(13, cs.onSurface),
+                    ),
+                  ],
+                ),
+              ),
+              InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: transaction.id));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                        content: Text(l10n.copiedToClipboard),
+                        duration: const Duration(seconds: 1)),
+                  );
+                },
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    border:
+                        Border.all(color: cs.outline.withValues(alpha: 0.12)),
+                  ),
+                  child: Icon(Icons.copy_rounded,
+                      size: 14, color: cs.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          InkWell(
+            onTap: () {},
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.viewOnExplorer,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppThemes.primary,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.open_in_new_rounded,
+                    size: 13, color: AppThemes.primary),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVerificationBadge(
+      BuildContext context, AppLocalizations l10n, ColorScheme cs) {
+    return Row(
+      children: [
+        Icon(Icons.verified_user_rounded, size: 14, color: AppThemes.success),
+        const SizedBox(width: 6),
+        Text(
+          l10n.verifiedAgainstSourceLedger,
+          style: TextStyle(
+            fontSize: 11,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFooter(
+      BuildContext context, AppLocalizations l10n, ColorScheme cs) {
+    return Row(
+      children: [
+        Expanded(
+          child: SecondaryButton(
+            label: l10n.closeAction,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: PrimaryButton(
+            label: l10n.edit,
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => AddTransactionForm(transaction: transaction),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNotesSection(BuildContext context, ColorScheme cs, bool isDark) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? cs.surfaceContainerLow : cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.outline.withValues(alpha: 0.12)),
+      ),
+      child: Text(
+        transaction.notes!,
+        style: TextStyle(
+          fontSize: 13,
+          color: cs.onSurface,
+          height: 1.5,
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final String value;
+  final bool isMono;
+  final bool isBold;
+
+  const _DetailRow({
+    this.icon,
+    required this.label,
+    required this.value,
+    this.isMono = false,
+    this.isBold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: cs.outline.withValues(alpha: 0.12)),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 14, color: cs.onSurfaceVariant),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          Flexible(
+            child: Text(
+              value,
+              style: isMono
+                  ? AppThemes.mono(14, cs.onSurface,
+                      fontWeight: isBold ? FontWeight.w600 : FontWeight.w400)
+                  : TextStyle(
+                      fontSize: 14,
+                      fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
+                      color: cs.onSurface,
+                    ),
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderRow extends StatelessWidget {
+  final TransactionInfoDto transaction;
+
+  const _HeaderRow(this.transaction, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final style = transaction.type.getStyle(context);
+
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: style.bgColor,
+            border: Border.all(color: style.ringColor, width: 1),
+          ),
+          child: Icon(style.icon, size: 20, color: style.color),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              transaction.type.label.toUpperCase(),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: cs.onSurfaceVariant,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              FormattingService.shorten(transaction.id).toUpperCase(),
+              style:
+                  AppThemes.mono(16, cs.onSurface, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

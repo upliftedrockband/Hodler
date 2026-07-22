@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/theme.dart';
 
 class ContentWrapper extends StatelessWidget {
   final Widget child;
@@ -12,10 +12,7 @@ class ContentWrapper extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: backgroundColor ?? context.theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(context.radii.md),
-      ),
+      decoration: context.institutionalZincCard,
       child: child,
     );
   }

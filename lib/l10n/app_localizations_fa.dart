@@ -286,6 +286,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectedExchanges => 'صرافی‌های متصل';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'یک صرافی را وصل کنید تا تراکنش‌های خود را به طور خودکار همگام‌سازی کنید!';
 
@@ -517,6 +523,51 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectionFailed => 'اتصال ناموفق';
 
   @override
+  String get weekly => 'weekly';
+
+  @override
+  String get yearly => 'yearly';
+
+  @override
+  String get monthly => 'monthly';
+
+  @override
+  String get january => 'January';
+
+  @override
+  String get february => 'February';
+
+  @override
+  String get march => 'march';
+
+  @override
+  String get april => 'april';
+
+  @override
+  String get may => 'may';
+
+  @override
+  String get june => 'june';
+
+  @override
+  String get july => 'july';
+
+  @override
+  String get august => 'august';
+
+  @override
+  String get september => 'september';
+
+  @override
+  String get october => 'october';
+
+  @override
+  String get november => 'november';
+
+  @override
+  String get december => 'December';
+
+  @override
   String get retry => 'تلاش مجدد';
 
   @override
@@ -629,6 +680,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get address => 'آدرس';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
 
   @override
   String get copyAddress => 'کپی آدرس';
@@ -920,6 +977,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get portfolioTitle => 'پرتفوی';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'زنده';
 
   @override
@@ -957,4 +1020,124 @@ class AppLocalizationsFa extends AppLocalizations {
   String yearPerformanceTitle(int year) {
     return 'عملکرد سال $year';
   }
+
+  @override
+  String get netGain => 'سود خالص';
+
+  @override
+  String get netLoss => 'زیان خالص';
+
+  @override
+  String get fiscalYear => 'سال مالی';
+
+  @override
+  String get portfolioValueMonthly => 'ارزش پرتفوی · ماهانه';
+
+  @override
+  String get chartMonthlySubtitle => 'معادل قیمت بسته شدن ۱۲ ماهه در ';
+
+  @override
+  String transactionsInYear(Object year) {
+    return 'تراکنش‌ها در $year';
+  }
+
+  @override
+  String get transactionsInYearSubtitle =>
+      'تمام خریدها، فروش‌ها و انتقال‌های ثبت‌شده در این سال مالی.';
+
+  @override
+  String get fiatPriceLabel => 'قیمت فیات:';
+
+  @override
+  String get synced => 'همگام‌سازی شده';
+
+  @override
+  String get watchOnly => 'فقط مشاهده';
+
+  @override
+  String get publicAddress => 'آدرس عمومی';
+
+  @override
+  String get network_label => 'شبکه';
+
+  @override
+  String get derivation => 'اشتقاق';
+
+  @override
+  String get recentActivity => 'فعالیت‌های اخیر';
+
+  @override
+  String get ledger => 'دفتر کل';
+
+  @override
+  String get transactionLedgerDescription =>
+      'ثبت یکپارچه از هر خرید، فروش و جابجایی درون‌زنجیره‌ای در تمام منابع متصل شما.';
+
+  @override
+  String get netBtc => 'بیت‌کوین خالص';
+
+  @override
+  String get netFiat => 'فیات خالص';
+
+  @override
+  String get searchTransactionsHint => 'جستجوی شناسه، منبع، هش...';
+
+  @override
+  String get transactionColumn => 'تراکنش';
+
+  @override
+  String get valueColumn => 'ارزش';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'نمایش $count از $total تراکنش';
+  }
+
+  @override
+  String get statusOK => 'تایید';
+
+  @override
+  String get totalProceeds => 'درآمد کل';
+
+  @override
+  String get totalCost => 'هزینه کل';
+
+  @override
+  String get netMoved => 'خالص جابجا شده';
+
+  @override
+  String get unitPrice => 'قیمت واحد';
+
+  @override
+  String get onChain => 'درون‌زنجیره‌ای';
+
+  @override
+  String get txHash => 'هش تراکنش';
+
+  @override
+  String get copiedToClipboard => 'در کلیپ‌بورد کپی شد';
+
+  @override
+  String get viewOnExplorer => 'مشاهده در کاوشگر';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'تایید شده در برابر دفتر منبع';
+
+  @override
+  String get closeAction => 'بستن';
+
+  @override
+  String get newest => 'جدیدترین';
+
+  @override
+  String get oldest => 'قدیمی‌ترین';
+
+  @override
+  String get highAmount => 'بالاترین';
+
+  @override
+  String get lowAmount => 'پایین‌ترین';
+
+  @override
+  String get amountSection => 'مقدار';
 }

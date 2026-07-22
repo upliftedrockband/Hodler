@@ -17,8 +17,10 @@ class FiatAmountDto extends Equatable {
 
   factory FiatAmountDto.fromJson(Map<String, dynamic> json) {
     return FiatAmountDto(
-      amount: json['amount'].toDouble(),
-      fiatCurrency: FiatCurrencyExtension.fromValue(json['fiatCurrency']),
+      amount: (json['amount'] as num?)?.toDouble() ?? 0,
+      fiatCurrency: FiatCurrencyExtension.fromValue(
+        json['fiatCurrency'] is int ? json['fiatCurrency'] as int : null,
+      ),
     );
   }
 

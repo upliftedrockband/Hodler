@@ -290,6 +290,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectedExchanges => 'Connected Exchanges';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'Connect an exchange to automatically sync your transactions!';
 
@@ -521,6 +527,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionFailed => 'Connection failed';
 
   @override
+  String get weekly => 'weekly';
+
+  @override
+  String get yearly => 'yearly';
+
+  @override
+  String get monthly => 'monthly';
+
+  @override
+  String get january => 'January';
+
+  @override
+  String get february => 'February';
+
+  @override
+  String get march => 'march';
+
+  @override
+  String get april => 'april';
+
+  @override
+  String get may => 'may';
+
+  @override
+  String get june => 'june';
+
+  @override
+  String get july => 'july';
+
+  @override
+  String get august => 'august';
+
+  @override
+  String get september => 'september';
+
+  @override
+  String get october => 'october';
+
+  @override
+  String get november => 'november';
+
+  @override
+  String get december => 'December';
+
+  @override
   String get retry => 'Retry';
 
   @override
@@ -632,6 +683,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get address => 'Address';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
 
   @override
   String get copyAddress => 'Copy Address';
@@ -922,10 +979,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioTitle => 'Portfolio';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'Live';
 
   @override
-  String get totalBitcoin => 'Total Bitcoin';
+  String get totalBitcoin => 'Total BTC acquired';
 
   @override
   String get totalPL => 'Total P/L';
@@ -959,4 +1022,124 @@ class AppLocalizationsEn extends AppLocalizations {
   String yearPerformanceTitle(int year) {
     return 'Year $year Performance';
   }
+
+  @override
+  String get netGain => 'Net gain';
+
+  @override
+  String get netLoss => 'Net loss';
+
+  @override
+  String get fiscalYear => 'Fiscal year';
+
+  @override
+  String get portfolioValueMonthly => 'Portfolio value · monthly';
+
+  @override
+  String get chartMonthlySubtitle => '12-month closing-price equivalent in ';
+
+  @override
+  String transactionsInYear(Object year) {
+    return 'Transactions in $year';
+  }
+
+  @override
+  String get transactionsInYearSubtitle =>
+      'All buys, sells, and transfers booked to this fiscal year.';
+
+  @override
+  String get fiatPriceLabel => 'Fiat price:';
+
+  @override
+  String get synced => 'Synced';
+
+  @override
+  String get watchOnly => 'Watch-only';
+
+  @override
+  String get publicAddress => 'Public address';
+
+  @override
+  String get network_label => 'Network';
+
+  @override
+  String get derivation => 'Derivation';
+
+  @override
+  String get recentActivity => 'Recent Activity';
+
+  @override
+  String get ledger => 'Ledger';
+
+  @override
+  String get transactionLedgerDescription =>
+      'A consolidated record of every buy, sell, and on-chain movement across your connected sources.';
+
+  @override
+  String get netBtc => 'Net BTC';
+
+  @override
+  String get netFiat => 'Net Fiat';
+
+  @override
+  String get searchTransactionsHint => 'Search ID, source, hash...';
+
+  @override
+  String get transactionColumn => 'Transaction';
+
+  @override
+  String get valueColumn => 'Value';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'Showing $count of $total transactions';
+  }
+
+  @override
+  String get statusOK => 'OK';
+
+  @override
+  String get totalProceeds => 'Total proceeds';
+
+  @override
+  String get totalCost => 'Total cost';
+
+  @override
+  String get netMoved => 'Net moved';
+
+  @override
+  String get unitPrice => 'Unit price';
+
+  @override
+  String get onChain => 'On-chain';
+
+  @override
+  String get txHash => 'Tx hash';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get viewOnExplorer => 'View on explorer';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'Verified against source ledger';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get newest => 'Newest';
+
+  @override
+  String get oldest => 'Oldest';
+
+  @override
+  String get highAmount => 'High';
+
+  @override
+  String get lowAmount => 'Low';
+
+  @override
+  String get amountSection => 'Amount';
 }

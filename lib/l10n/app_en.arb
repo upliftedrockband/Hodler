@@ -369,6 +369,8 @@
   "@connectedExchanges": {
     "description": "Connected exchanges section title"
   },
+  "connectedExchange": "Connected Exchange",
+  "active": "Active",
   "connectExchangeToSync": "Connect an exchange to automatically sync your transactions!",
   "@connectExchangeToSync": {
     "description": "Message to connect exchange for auto sync"
@@ -669,6 +671,21 @@
   "@connectionFailed": {
     "description": "Connection failed message"
   },
+  "weekly": "weekly",
+  "yearly": "yearly",
+  "monthly": "monthly",
+  "january": "January",
+  "february": "February",
+  "march": "march",
+  "april": "april",
+  "may" :"may",
+  "june": "june",
+  "july" :"july",
+  "august": "august",
+  "september": "september",
+  "october" :"october",
+  "november": "november",
+  "december": "December",
   "retry": "Retry",
   "@retry": {
     "description": "Retry button"
@@ -810,6 +827,8 @@
   "@address": {
     "description": "Address label"
   },
+  "copy": "Copy",
+  "explore": "Explore",
   "copyAddress": "Copy Address",
   "@copyAddress": {
     "description": "Copy address action"
@@ -1166,11 +1185,13 @@
   "@portfolioTitle": {
     "description": "Short portfolio section title in dashboard header"
   },
+  "online": "online",
+  "offline": "Offline",
   "live": "Live",
   "@live": {
     "description": "Live status badge text shown next to portfolio value"
   },
-  "totalBitcoin": "Total Bitcoin",
+  "totalBitcoin": "Total BTC acquired",
   "@totalBitcoin": {
     "description": "Metric label for total bitcoin amount held"
   },
@@ -1218,5 +1239,87 @@
         "type": "int"
       }
     }
-  }
+  },
+  "netGain": "Net gain",
+  "@netGain": { "description": "netGain" },
+  "netLoss": "Net loss",
+  "@netLoss": { "description": "netLoss" },
+  "fiscalYear": "Fiscal year",
+  "@fiscalYear": { "description": "fiscalYear" },
+  "portfolioValueMonthly": "Portfolio value · monthly",
+  "@portfolioValueMonthly": { "description": "portfolioValueMonthly" },
+  "chartMonthlySubtitle": "12-month closing-price equivalent in ",
+  "@chartMonthlySubtitle": { "description": "chartMonthlySubtitle" },
+  "transactionsInYear": "Transactions in {year}",
+  "@transactionsInYear": { "description": "transactionsInYear" },
+  "transactionsInYearSubtitle": "All buys, sells, and transfers booked to this fiscal year.",
+  "@transactionsInYearSubtitle": { "description": "transactionsInYearSubtitle" },
+  "fiatPriceLabel": "Fiat price:",
+  "@fiatPriceLabel": { "description": "fiatPriceLabel" },
+  "synced": "Synced",
+  "@synced": { "description": "Synced status badge label" },
+  "watchOnly": "Watch-only",
+  "@watchOnly": { "description": "Watch-only status badge label" },
+  "publicAddress": "Public address",
+  "@publicAddress": { "description": "Public address label" },
+  "network_label": "Network",
+  "@network_label": { "description": "Network label" },
+  "derivation": "Derivation",
+  "@derivation": { "description": "Derivation path label" },
+  "recentActivity": "Recent Activity",
+  "@recentActivity": { "description": "Recent activity section title" },
+  "ledger": "Ledger",
+  "@ledger": { "description": "Ledger section header" },
+  "transactionLedgerDescription": "A consolidated record of every buy, sell, and on-chain movement across your connected sources.",
+  "@transactionLedgerDescription": { "description": "Description text under the transactions page title" },
+  "netBtc": "Net BTC",
+  "@netBtc": { "description": "Net BTC metric label" },
+  "netFiat": "Net Fiat",
+  "@netFiat": { "description": "Net fiat metric label" },
+  "searchTransactionsHint": "Search ID, source, hash...",
+  "@searchTransactionsHint": { "description": "Search bar hint text on transactions page" },
+  "transactionColumn": "Transaction",
+  "@transactionColumn": { "description": "Column header for transaction" },
+  "valueColumn": "Value",
+  "@valueColumn": { "description": "Column header for value" },
+  "showingTransactionsCount": "Showing {count} of {total} transactions",
+  "@showingTransactionsCount": {
+    "description": "Footer showing how many filtered transactions out of total",
+    "placeholders": {
+      "count": { "type": "int", "example": "5" },
+      "total": { "type": "int", "example": "12" }
+    }
+  },
+  "statusOK": "OK",
+  "@statusOK": { "description": "Status badge for confirmed transaction" },
+  "totalProceeds": "Total proceeds",
+  "@totalProceeds": { "description": "Total proceeds label for sell/sent transactions" },
+  "totalCost": "Total cost",
+  "@totalCost": { "description": "Total cost label for buy/receive transactions" },
+  "netMoved": "Net moved",
+  "@netMoved": { "description": "Net moved label for unknown transaction types" },
+  "unitPrice": "Unit price",
+  "@unitPrice": { "description": "Unit price detail row label" },
+  "onChain": "On-chain",
+  "@onChain": { "description": "On-chain section header in transaction details" },
+  "txHash": "Tx hash",
+  "@txHash": { "description": "Transaction hash label (abbreviated)" },
+  "copiedToClipboard": "Copied to clipboard",
+  "@copiedToClipboard": { "description": "Snackbar message after copy" },
+  "viewOnExplorer": "View on explorer",
+  "@viewOnExplorer": { "description": "Link text to view transaction on blockchain explorer" },
+  "verifiedAgainstSourceLedger": "Verified against source ledger",
+  "@verifiedAgainstSourceLedger": { "description": "Verification badge text in transaction details" },
+  "closeAction": "Close",
+  "@closeAction": { "description": "Close button label" },
+  "newest": "Newest",
+  "@newest": { "description": "Sort direction: newest first" },
+  "oldest": "Oldest",
+  "@oldest": { "description": "Sort direction: oldest first" },
+  "highAmount": "High",
+  "@highAmount": { "description": "Sort direction: highest amount first" },
+  "lowAmount": "Low",
+  "@lowAmount": { "description": "Sort direction: lowest amount first" },
+  "amountSection": "Amount",
+  "@amountSection": { "description": "Amount section label in transaction details" }
 }

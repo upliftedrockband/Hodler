@@ -1,12 +1,15 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/network_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/chart_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/core/services/formatting_service.dart';
-import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -97,9 +100,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     _spotsData.sort((a, b) => a.date.compareTo(b.date));
     if (_spotsData.isNotEmpty) {
       _spotsData.add(ChartSpotDto(
-          date: now,
-          portfolioValue: data.portfolioValueInFiat,
-        ));
+        date: now,
+        portfolioValue: data.portfolioValueInFiat,
+      ));
     }
   }
 
@@ -124,9 +127,8 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     ).format(portfolioValueDelta.abs());
 
     final today = DateTime.now();
-    final yesterdaySpots = data.spots
-        .where((s) => s.date.isBefore(today))
-        .toList();
+    final yesterdaySpots =
+        data.spots.where((s) => s.date.isBefore(today)).toList();
     yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
     final yesterdayClose = yesterdaySpots.isNotEmpty
         ? yesterdaySpots.last.portfolioValue.amount
@@ -152,25 +154,43 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(l10n.portfolioValue, style: context.theme.textTheme.titleSmall),
-              Row(
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: AppThemes.success,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.live,
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: context.theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
+              Text(
+                l10n.portfolioValue.toUpperCase(),
+                style: context.theme.textTheme.bodySmall,
+              ),
+              BlocBuilder<NetworkBloc, NetworkState>(
+                bloc: getIt<NetworkBloc>(),
+                builder: (context, s) {
+                  final connected = s is NetworkConnected;
+                  return Row(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 600),
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color:
+                              connected ? AppThemes.success : AppThemes.error,
+                          shape: BoxShape.circle,
+                          boxShadow: connected
+                              ? [
+                                  BoxShadow(
+                                    color: AppThemes.success,
+                                    blurRadius: 4,
+                                  )
+                                ]
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(connected ? l10n.live : l10n.offline,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color:
+                                  context.theme.colorScheme.onSurfaceVariant)),
+                    ],
+                  );
+                },
               )
             ],
           ),
@@ -178,7 +198,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
           AnimatedBuilder(
             animation: _flashController,
             builder: (context, child) {
-              final tint = Color.lerp(flashColor, context.theme.colorScheme.onSurface,
+              final tint = Color.lerp(
+                  flashColor,
+                  context.theme.colorScheme.onSurface,
                   Curves.easeOut.transform(_flashController.value))!;
               return Text(portfolioValue,
                   style: context.theme.textTheme.displayLarge
@@ -198,11 +220,13 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
           AnimatedBuilder(
             animation: _flashController,
             builder: (context, child) {
-              final roiTint = Color.lerp(flashColor,
+              final roiTint = Color.lerp(
+                  flashColor,
                   (isNegative ? AppThemes.error : AppThemes.success),
                   Curves.easeOut.transform(_flashController.value))!;
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: roiTint.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -244,7 +268,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
 
   Widget _buildPeriodSelector() {
     return Center(
-      child: Container(
+        child: Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: context.theme.colorScheme.surface,
@@ -288,73 +312,19 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
       return FlSpot(e.key.toDouble(), e.value.portfolioValue.amount);
     }).toList();
 
-    final chartColor =
-        portfolioValueDelta >= 0 ? AppThemes.success : AppThemes.error;
-
-    return LineChart(
-      LineChartData(
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: true,
-            preventCurveOverShooting: true,
-            color: chartColor,
-            barWidth: 2.5,
-            belowBarData: BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                colors: [
-                  chartColor.withValues(alpha: 0.2),
-                  chartColor.withValues(alpha: 0.0),
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-            dotData: const FlDotData(show: false),
-          ),
-        ],
-        borderData: FlBorderData(show: false),
-        titlesData: const FlTitlesData(show: false),
-        gridData: const FlGridData(show: false),
-        lineTouchData: LineTouchData(
-          touchSpotThreshold: 5,
-          getTouchedSpotIndicator: (_, spotIndexes) {
-            return spotIndexes.map((i) {
-              return TouchedSpotIndicatorData(
-                FlLine(
-                    color: chartColor, strokeWidth: 1, dashArray: const [4, 2]),
-                FlDotData(
-                  show: true,
-                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
-                      radius: 4, color: chartColor, strokeWidth: 0),
-                ),
-              );
-            }).toList();
-          },
-          touchTooltipData: LineTouchTooltipData(
-            fitInsideHorizontally: true,
-            fitInsideVertically: true,
-            getTooltipItems: (barSpots) {
-              return barSpots.map((spot) {
-                final s = _spotsData[spot.spotIndex];
-                return LineTooltipItem(
-                  '${s.portfolioValue.toString()}\n',
-                  context.theme.textTheme.titleMedium!,
-                  children: [
-                    TextSpan(
-                      text: FormattingService.formatChartDate(
-                          s.date, Localizations.localeOf(context)),
-                      style: context.theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                );
-              }).toList();
-            },
-            getTooltipColor: (_) => context.theme.colorScheme.surface,
-          ),
-        ),
-      ),
+    return ChartService.buildLineChart(
+      spots: spots,
+      delta: portfolioValueDelta,
+      context: context,
+      showTouchIndicators: true,
+      tooltipText: (index) {
+        final spot = _spotsData[index];
+        return '${spot.portfolioValue.toString()}\n${formatChartDate(spot.date)}';
+      },
     );
+  }
+
+  String formatChartDate(DateTime date) {
+    return DateFormat('MMM d, yyyy').format(date);
   }
 }

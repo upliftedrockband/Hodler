@@ -4,8 +4,8 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-import '../../../core/widgets/section_header.dart';
-import '../domain/sort_option.dart';
+import 'section_header.dart';
+import '../../features/transactions/domain/sort_option.dart';
 
 class SortBottomSheet extends StatefulWidget {
   final SortOption currentSortOption;

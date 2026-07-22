@@ -37,13 +37,7 @@ class YearlyPerformanceChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.dark
-            ? AppThemes.surfaceDark
-            : AppThemes.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: outline),
-      ),
+      decoration: context.institutionalZincCard,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

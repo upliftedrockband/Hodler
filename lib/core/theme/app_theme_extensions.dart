@@ -1,6 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 @immutable
 class AppSpacing extends ThemeExtension<AppSpacing> {
@@ -255,6 +256,8 @@ extension ThemeDataTokens on ThemeData {
 
 extension BuildContextTokens on BuildContext {
   ThemeData get theme => Theme.of(this);
+
+  AppLocalizations get l10n => AppLocalizations.of(this)!;
 
   AppSpacing get spacing => theme.spacing;
 

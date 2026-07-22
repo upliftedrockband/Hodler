@@ -287,6 +287,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connectedExchanges => 'البورصات المتصلة';
 
   @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
   String get connectExchangeToSync =>
       'قم بتوصيل بورصة لمزامنة معاملاتك تلقائيًا!';
 
@@ -518,6 +524,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connectionFailed => 'فشل الاتصال';
 
   @override
+  String get weekly => 'weekly';
+
+  @override
+  String get yearly => 'yearly';
+
+  @override
+  String get monthly => 'monthly';
+
+  @override
+  String get january => 'January';
+
+  @override
+  String get february => 'February';
+
+  @override
+  String get march => 'march';
+
+  @override
+  String get april => 'april';
+
+  @override
+  String get may => 'may';
+
+  @override
+  String get june => 'june';
+
+  @override
+  String get july => 'july';
+
+  @override
+  String get august => 'august';
+
+  @override
+  String get september => 'september';
+
+  @override
+  String get october => 'october';
+
+  @override
+  String get november => 'november';
+
+  @override
+  String get december => 'December';
+
+  @override
   String get retry => 'إعادة المحاولة';
 
   @override
@@ -630,6 +681,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get address => 'العنوان';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
 
   @override
   String get copyAddress => 'نسخ العنوان';
@@ -919,6 +976,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get portfolioTitle => 'المحفظة';
 
   @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
   String get live => 'مباشر';
 
   @override
@@ -956,4 +1019,124 @@ class AppLocalizationsAr extends AppLocalizations {
   String yearPerformanceTitle(int year) {
     return 'أداء سنة $year';
   }
+
+  @override
+  String get netGain => 'صافي الربح';
+
+  @override
+  String get netLoss => 'صافي الخسارة';
+
+  @override
+  String get fiscalYear => 'السنة المالية';
+
+  @override
+  String get portfolioValueMonthly => 'قيمة المحفظة · شهرياً';
+
+  @override
+  String get chartMonthlySubtitle => 'ما يعادل سعر الإغلاق لـ 12 شهراً في ';
+
+  @override
+  String transactionsInYear(Object year) {
+    return 'المعاملات في $year';
+  }
+
+  @override
+  String get transactionsInYearSubtitle =>
+      'جميع عمليات الشراء والبيع والتحويل المسجلة في هذه السنة المالية.';
+
+  @override
+  String get fiatPriceLabel => 'السعر النقدي:';
+
+  @override
+  String get synced => 'متزامن';
+
+  @override
+  String get watchOnly => 'للمراقبة فقط';
+
+  @override
+  String get publicAddress => 'العنوان العام';
+
+  @override
+  String get network_label => 'الشبكة';
+
+  @override
+  String get derivation => 'الاشتقاق';
+
+  @override
+  String get recentActivity => 'النشاط الأخير';
+
+  @override
+  String get ledger => 'دفتر';
+
+  @override
+  String get transactionLedgerDescription =>
+      'سجل موحد لكل عملية شراء وبيع وحركة على السلسلة عبر جميع مصادرك المتصلة.';
+
+  @override
+  String get netBtc => 'صافي BTC';
+
+  @override
+  String get netFiat => 'صافي العملة الورقية';
+
+  @override
+  String get searchTransactionsHint => 'بحث عن معرف، مصدر، تجزئة...';
+
+  @override
+  String get transactionColumn => 'المعاملة';
+
+  @override
+  String get valueColumn => 'القيمة';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'عرض $count من $total معاملة';
+  }
+
+  @override
+  String get statusOK => 'موافق';
+
+  @override
+  String get totalProceeds => 'إجمالي العوائد';
+
+  @override
+  String get totalCost => 'إجمالي التكلفة';
+
+  @override
+  String get netMoved => 'صافي المنقول';
+
+  @override
+  String get unitPrice => 'سعر الوحدة';
+
+  @override
+  String get onChain => 'على السلسلة';
+
+  @override
+  String get txHash => 'تجزئة المعاملة';
+
+  @override
+  String get copiedToClipboard => 'تم النسخ إلى الحافظة';
+
+  @override
+  String get viewOnExplorer => 'عرض في المستكشف';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'تم التحقق مقابل دفتر المصدر';
+
+  @override
+  String get closeAction => 'إغلاق';
+
+  @override
+  String get newest => 'الأحدث';
+
+  @override
+  String get oldest => 'الأقدم';
+
+  @override
+  String get highAmount => 'الأعلى';
+
+  @override
+  String get lowAmount => 'الأدنى';
+
+  @override
+  String get amountSection => 'المبلغ';
 }

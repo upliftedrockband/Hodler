@@ -12,6 +12,7 @@ import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../application/locale_bloc.dart';
+import '../application/network_bloc.dart';
 import '../services/locale_storage_service.dart';
 import '../services/notification_service.dart';
 import '../services/server_storage_service.dart';
@@ -53,6 +54,7 @@ void registerSettingsServices() {
 
 void registerLocaleServices() {
   getIt.registerSingleton<NotificationService>(NotificationService());
+  getIt.registerSingleton<NetworkBloc>(NetworkBloc());
   getIt.registerSingleton<LocaleStorageService>(LocaleStorageServiceImpl());
   getIt
       .registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));

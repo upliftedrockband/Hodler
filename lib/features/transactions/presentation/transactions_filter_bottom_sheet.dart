@@ -1,10 +1,11 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/field_label.dart';
-import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -12,12 +13,12 @@ import '../domain/time_period.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_type.dart';
 
-class FilterBottomSheet extends StatefulWidget {
+class TransactionsFilterBottomSheet extends StatefulWidget {
   final TransactionFilter currentFilter;
   final Function(TransactionFilter) onFilterApplied;
   final VoidCallback onFilterReset;
 
-  const FilterBottomSheet({
+  const TransactionsFilterBottomSheet({
     super.key,
     required this.currentFilter,
     required this.onFilterApplied,
@@ -25,10 +26,12 @@ class FilterBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<FilterBottomSheet> createState() => _FilterBottomSheetState();
+  State<TransactionsFilterBottomSheet> createState() =>
+      _TransactionsFilterBottomSheetState();
 }
 
-class _FilterBottomSheetState extends State<FilterBottomSheet> {
+class _TransactionsFilterBottomSheetState
+    extends State<TransactionsFilterBottomSheet> {
   static const double _maxFiatAmountLimit = 10000;
   static const double _maxBtcAmountLimit = 1.0;
   Set<TransactionType>? _selectedTransactionType;
@@ -85,45 +88,49 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         ),
         child: SafeArea(
           child: DraggableScrollableSheet(
-          initialChildSize: 0.9,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          expand: false,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: Padding(
-                padding: EdgeInsets.all(context.spacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(2),
+            initialChildSize: 0.9,
+            minChildSize: 0.5,
+            maxChildSize: 0.95,
+            expand: false,
+            builder: (context, scrollController) {
+              return SingleChildScrollView(
+                controller: scrollController,
+                child: Padding(
+                  padding: EdgeInsets.all(context.spacing.lg),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
-                    ),
-                    _buildTransactionTypeFilter(context),
-                    context.spacing.gapLg,
-                    _buildAmountRangeFilter(context),
-                    context.spacing.gapLg,
-                    _buildDateRangeFilter(context),
-                    context.spacing.gapLg,
-                    _buildTransactionSourceFilter(context),
-                    context.spacing.gapLg,
-                    _buildFilterButtons(context),
-                  ],
+                      _buildTransactionTypeFilter(context),
+                      context.spacing.gapLg,
+                      _buildAmountRangeFilter(context),
+                      context.spacing.gapLg,
+                      _buildDateRangeFilter(context),
+                      context.spacing.gapLg,
+                      _buildTransactionSourceFilter(context),
+                      context.spacing.gapLg,
+                      HodlerActionButton(
+                        text: context.l10n.resetFilters,
+                        onPressed: _resetFilters,
+                        icon: Icons.filter_alt_off,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
-      ),
       ),
     );
   }
@@ -141,11 +148,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
   Widget _buildTransactionTypeSegmentedControl() {
     var theme = Theme.of(context);
-    var optionTextStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontFamily: 'Inter',
-      color: theme.colorScheme.onPrimary,
-      letterSpacing: 0.0,
-    );
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(
@@ -161,7 +163,13 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   value: type,
                   label: Text(
                     type.label,
-                    style: optionTextStyle,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: (_selectedTransactionType?.contains(type) ?? false)
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
+                      letterSpacing: 0.0,
+                    ),
                   ),
                 ),
               )
@@ -336,7 +344,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           selectedColor: Theme.of(context).colorScheme.secondary,
           labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontFamily: 'Inter',
-                color: Theme.of(context).colorScheme.onPrimary,
+                color: _selectedPeriod == period
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : Theme.of(context).colorScheme.onSurface,
                 fontSize: 12,
                 letterSpacing: 0.0,
               ),
@@ -364,51 +374,6 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildFilterButtons(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return _buildButton(
-      context,
-      text: l10n.resetFilters,
-      onPressed: _resetFilters,
-      isSecondary: true,
-    );
-  }
-
-  Widget _buildButton(
-    BuildContext context, {
-    required String text,
-    IconData? icon,
-    required VoidCallback onPressed,
-    bool isSecondary = false,
-  }) {
-    var theme = Theme.of(context);
-    return ResponsiveMaxWidth(
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isSecondary
-              ? theme.colorScheme.secondary
-              : theme.colorScheme.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(context.radii.lg),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) Icon(icon, size: 15),
-            if (icon != null) context.spacing.gapWSm,
-            Text(
-              text,
-              style: theme.textTheme.labelMedium?.copyWith(fontSize: 14),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

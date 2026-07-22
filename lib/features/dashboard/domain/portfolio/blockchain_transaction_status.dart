@@ -7,7 +7,7 @@ enum BlockchainTransactionStatus {
   final int value;
   final String label;
   const BlockchainTransactionStatus(this.value, this.label);
-  factory BlockchainTransactionStatus.fromValue(int value) {
+  factory BlockchainTransactionStatus.fromValue(int? value) {
     return values.firstWhere(
       (e) => e.value == value,
       orElse: () => BlockchainTransactionStatus.pending,

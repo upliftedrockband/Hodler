@@ -1,8 +1,10 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
@@ -24,7 +26,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
   final _addressController = TextEditingController();
   final _nameController = TextEditingController();
   Color _avatarColor = const Color(0xFF2E1065);
-  String _avatarEmoji = '👛';
+  String _avatarEmoji = '0';
 
   @override
   void dispose() {
@@ -70,9 +72,10 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                     child: CircleAvatar(
                       radius: 40,
                       backgroundColor: _avatarColor,
-                      child: Text(
-                        _avatarEmoji,
-                        style: const TextStyle(fontSize: 30),
+                      child: Icon(
+                        WalletIcons.fromCodePoint(_avatarEmoji),
+                        color: Colors.white,
+                        size: 30,
                       ),
                     ),
                   ),

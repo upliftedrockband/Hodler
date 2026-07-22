@@ -30,7 +30,7 @@ class _FiatCurrencyAutocompleteFieldState
     final query = _currencySearchController.text.toLowerCase();
     setState(() {
       _filteredCurrencies = FiatCurrency.values.skip(1).where((currency) {
-        return currency.value.toLowerCase().contains(query) ||
+        return currency.shortName.toLowerCase().contains(query) ||
             currency.longName.toLowerCase().contains(query);
       }).toList();
     });
@@ -42,7 +42,8 @@ class _FiatCurrencyAutocompleteFieldState
     return Autocomplete<FiatCurrency>(
       optionsBuilder: _searchCurrency,
       onSelected: _onCurrencySelected,
-      initialValue: TextEditingValue(text: widget.selectedFiatCurrency.value),
+      initialValue:
+          TextEditingValue(text: widget.selectedFiatCurrency.shortName),
       displayStringForOption: (FiatCurrency option) => option.displayText,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
         return Padding(
@@ -98,6 +99,6 @@ class _FiatCurrencyAutocompleteFieldState
 
   FutureOr<Iterable<FiatCurrency>> _searchCurrency(TextEditingValue value) =>
       _filteredCurrencies.where((x) =>
-          x.value.toLowerCase().contains(value.text.toLowerCase()) ||
+          x.shortName.toLowerCase().contains(value.text.toLowerCase()) ||
           x.longName.toLowerCase().contains(value.text.toLowerCase()));
 }

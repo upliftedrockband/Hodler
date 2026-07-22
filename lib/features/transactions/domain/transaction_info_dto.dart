@@ -15,6 +15,8 @@ class TransactionInfoDto implements TransactionDetails {
   final FiatAmountDto marketPrice;
   final TransactionType type;
   final TransactionSourceDto? source;
+  final String? notes;
+  final FiatAmountDto? totalFiatAmount;
 
   @override
   String get identifier => id;
@@ -33,21 +35,30 @@ class TransactionInfoDto implements TransactionDetails {
     required this.marketPrice,
     required this.type,
     this.source,
+    this.notes,
+    this.totalFiatAmount,
   });
 
   factory TransactionInfoDto.fromJson(Map<String, dynamic> json) {
     return TransactionInfoDto(
-      id: json['id'] as String,
-      timestamp: DateTime.parse(json['timestamp'] as String),
-      btcAmount: json['btcAmount'].toDouble(),
-      fiatAmount:
-          FiatAmountDto.fromJson(json['fiatAmount'] as Map<String, dynamic>),
-      marketPrice:
-          FiatAmountDto.fromJson(json['marketPrice'] as Map<String, dynamic>),
-      type: TransactionType.values[json['type'] as int],
+      id: json['id'] as String? ?? '',
+      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
+      btcAmount: (json['btcAmount'] as num?)?.toDouble() ?? 0,
+      fiatAmount: FiatAmountDto.fromJson(
+          json['fiatAmount'] as Map<String, dynamic>? ?? {}),
+      marketPrice: FiatAmountDto.fromJson(
+          json['marketPrice'] as Map<String, dynamic>? ?? {}),
+      type: json['type'] is int
+          ? TransactionType.values[json['type'] as int]
+          : TransactionType.unknown,
       source: json['source'] != null
           ? TransactionSourceDto.fromJson(
               json['source'] as Map<String, dynamic>)
+          : null,
+      notes: json['notes'] as String?,
+      totalFiatAmount: json['totalFiatAmount'] != null
+          ? FiatAmountDto.fromJson(
+              json['totalFiatAmount'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -61,6 +72,9 @@ class TransactionInfoDto implements TransactionDetails {
       'marketPrice': marketPrice.toJson(),
       'type': type.toJson(),
       if (source != null) 'source': source!.toJson(),
+      if (notes != null) 'notes': notes,
+      if (totalFiatAmount != null)
+        'totalFiatAmount': totalFiatAmount!.toJson(),
     };
   }
 }

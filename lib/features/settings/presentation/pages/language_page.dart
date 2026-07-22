@@ -5,8 +5,8 @@ import 'package:hodler/core/application/locale_event.dart';
 import 'package:hodler/core/application/locale_state.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/supported_locale.dart';
+import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/services/notification_service.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -113,19 +113,9 @@ class _LanguagePageState extends State<LanguagePage> {
                             ),
                             child: Row(
                               children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      language.flag,
-                                      style: const TextStyle(fontSize: 22),
-                                    ),
-                                  ),
+                                FlagIcon(
+                                  countryCode: language.flag,
+                                  size: 44,
                                 ),
                                 const SizedBox(width: 16),
                                 Expanded(

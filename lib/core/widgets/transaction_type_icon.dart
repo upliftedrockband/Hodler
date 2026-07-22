@@ -19,8 +19,9 @@ class TransactionTypeIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: style.color.withValues(alpha: 0.2),
+        color: style.bgColor,
         borderRadius: BorderRadius.circular(size / 2),
+        border: Border.all(color: style.ringColor, width: 1),
       ),
       child: Icon(style.icon, color: style.color, size: iconSize),
     );
