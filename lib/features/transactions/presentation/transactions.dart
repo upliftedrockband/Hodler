@@ -78,9 +78,10 @@ class _TransactionsPageState extends State<TransactionsPage> {
     _searchDebounce = Timer(const Duration(milliseconds: 250), () {
       if (!mounted) return;
       final f = _currentFilter;
+      final text = _searchController.text;
       context.read<TransactionBloc>().add(FilterTransactions(f.copyWith(
-            searchQuery:
-                _searchController.text.isEmpty ? null : _searchController.text,
+            searchQuery: text.isEmpty ? null : text,
+            clearSearchQuery: text.isEmpty,
           )));
     });
   }
