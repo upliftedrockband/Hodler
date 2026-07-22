@@ -20,6 +20,7 @@ class MockSettingsService extends SettingsService {
   @override
   Future<Either<Uint8List, String>> exportPortfolio({
     String? encryptionKey,
+    String format = 'json',
   }) async {
     if (shouldSucceed) {
       return Left(mockBackupBytes ?? Uint8List.fromList([1, 2, 3]));

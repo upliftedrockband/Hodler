@@ -221,7 +221,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (bytes) {
           emit(PortfolioBackupCompleted(bytes: bytes));
-          add(const LoadSettings());
         },
         (errorMessage) => emit(SettingsError(message: errorMessage)),
       );
