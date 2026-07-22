@@ -78,11 +78,14 @@ class SettingsService {
 
   Future<Either<Uint8List, String>> exportPortfolio({
     String? encryptionKey,
+    String format = 'json',
   }) async {
     try {
+      final body = <String, dynamic>{'format': format};
+      if (encryptionKey != null) body['encryptionKey'] = encryptionKey;
       final response = await _dio.post(
         '/api/Portfolio/export',
-        data: encryptionKey != null ? {'encryptionKey': encryptionKey} : {},
+        data: body,
         options: Options(responseType: ResponseType.bytes),
       );
 

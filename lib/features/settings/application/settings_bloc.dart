@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/fiat_currency.dart';
@@ -87,8 +86,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     _lastLoadedState = SettingsLoaded(
       user: user!,
       themeMode: _lastLoadedState?.themeMode ?? initialState.themeMode,
-      languageCode: _lastLoadedState?.languageCode
-          ?? initialState.languageCode,
+      languageCode: _lastLoadedState?.languageCode ?? initialState.languageCode,
       displayCurrency: displayCurrency,
       taxExemptionHoldingPeriod: taxExemptionHoldingPeriod,
     );
@@ -217,6 +215,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       final result = await _settingsService.exportPortfolio(
         encryptionKey: event.encryptionKey,
+        format: event.format,
       );
 
       result.fold(
