@@ -25,6 +25,7 @@ class BackupPortfolioPage extends StatefulWidget {
 
 class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
   final _encryptionKeyController = TextEditingController();
+  String _selectedFormat = 'json';
 
   @override
   void dispose() {
@@ -36,6 +37,7 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
+    final isJson = _selectedFormat == 'json';
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.backupPortfolio)),
@@ -58,13 +60,30 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
             children: [
               _buildInfoSection(context),
               Gaps.gap24,
-              _buildEncryptionKeyField(context),
+              _buildFormatSelector(context),
+              if (isJson) ...[
+                Gaps.gap24,
+                _buildEncryptionKeyField(context),
+              ],
               Gaps.gap24,
               _buildBackupButton(context),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFormatSelector(BuildContext context) {
+    return SegmentedButton<String>(
+      segments: const [
+        ButtonSegment(value: 'json', label: Text('JSON')),
+        ButtonSegment(value: 'csv', label: Text('CSV')),
+      ],
+      selected: {_selectedFormat},
+      onSelectionChanged: (selected) {
+        setState(() => _selectedFormat = selected.first);
+      },
     );
   }
 
@@ -172,7 +191,8 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
     NotificationService notificationService,
   ) async {
     final timestamp = DateFormat('yyyyMMdd-HHmmss').format(DateTime.now());
-    final fileName = 'portfolio-backup-$timestamp.json';
+    final ext = _selectedFormat == 'csv' ? 'csv' : 'json';
+    final fileName = 'portfolio-backup-$timestamp.$ext';
 
     try {
       downloadFile(bytes, fileName);
@@ -204,6 +224,7 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
     context.read<SettingsBloc>().add(
           BackupPortfolio(
             encryptionKey: encryptionKey.isEmpty ? null : encryptionKey,
+            format: _selectedFormat,
           ),
         );
   }
