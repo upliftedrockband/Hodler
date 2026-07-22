@@ -52,7 +52,8 @@ public class PortfolioCommandService : IPortfolioCommandService
             request.Price,
             request.Amount,
             request.TransactionSource ?? TransactionSource.Unknown,
-            cancellationToken
+            cancellationToken,
+            note: request.Note
         );
 
         if (result.IsSuccess)
@@ -95,7 +96,8 @@ public class PortfolioCommandService : IPortfolioCommandService
             request.Price,
             request.Amount,
             request.TransactionSource,
-            cancellationToken
+            cancellationToken,
+            note: request.Note
         );
 
         if (result.IsSuccess)

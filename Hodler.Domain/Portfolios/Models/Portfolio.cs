@@ -178,7 +178,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
         ITransactionSource transactionSource,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     )
     {
         var newTransaction = await Transaction.CreateAsync(
@@ -190,7 +191,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             transactionSource,
             historicalBitcoinPriceProvider,
             DisplayCurrency,
-            cancellationToken
+            cancellationToken,
+            note: note
         );
 
         if (ManualTransactions.AlreadyExists(newTransaction))
@@ -264,7 +266,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         FiatAmount newAmount,
         BitcoinAmount newBitcoinAmount,
         ITransactionSource? source,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     )
     {
         ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
@@ -281,7 +284,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
                                 && transaction.Timestamp == newTimestamp
                                 && transaction.FiatAmountInUsd == newAmount
                                 && transaction.BtcAmount == newBitcoinAmount
-                                && (source == null || transaction.TransactionSource.Is(source));
+                                && (source == null || transaction.TransactionSource.Is(source))
+                                && transaction.Note == note;
 
         if (isSameTransaction)
         {
@@ -335,7 +339,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             Timestamp = newTimestamp,
             MarketPriceInUsd = marketPriceInUsd,
             TransactionSource = source ?? transaction.TransactionSource,
-            FiatAmountInDisplayCurrency = fiatAmountInDisplayCurrency
+            FiatAmountInDisplayCurrency = fiatAmountInDisplayCurrency,
+            Note = note ?? transaction.Note
         };
 
         if (ManualTransactions.AlreadyExists(newTransaction))

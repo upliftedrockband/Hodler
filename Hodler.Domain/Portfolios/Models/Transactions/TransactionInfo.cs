@@ -11,4 +11,8 @@ public record TransactionInfo(
     DateTimeOffset Timestamp,
     ITransactionSource TransactionSource,
     string? Notes = null
-);
+)
+{
+    public FiatAmount TotalFiatAmount =>
+        FiatAmount.Amount > 0 ? FiatAmount : MarketPrice * BtcAmount.Amount;
+}

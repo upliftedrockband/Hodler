@@ -28,7 +28,8 @@ public record Transaction(
         ITransactionSource transactionSource,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         FiatCurrency displayCurrency,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     )
     {
         var fiatAmountInDisplayCurrency = fiatAmount;
@@ -65,7 +66,8 @@ public record Transaction(
             timestamp,
             marketPriceOnTransactionDateInUsd.Price,
             transactionSource,
-            fiatAmountInDisplayCurrency
+            fiatAmountInDisplayCurrency,
+            Note: note
         );
     }
 
@@ -85,7 +87,8 @@ public record Transaction(
             transactionInfo.TransactionSource,
             historicalBitcoinPriceProvider,
             displayCurrency,
-            cancellationToken
+            cancellationToken,
+            note: transactionInfo.Notes
         );
     }
 

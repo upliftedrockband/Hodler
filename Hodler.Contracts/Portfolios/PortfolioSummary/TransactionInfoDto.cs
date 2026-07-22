@@ -12,5 +12,6 @@ public record TransactionInfoDto(
     FiatAmountDto MarketPrice,
     DateTimeOffset Timestamp,
     TransactionSourceDto? Source,
-    string? Notes
+    string? Notes,
+    FiatAmountDto TotalFiatAmount
 );
