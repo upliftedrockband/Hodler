@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 class GlassCard extends StatelessWidget {
@@ -52,7 +53,7 @@ class GlassCard extends StatelessWidget {
 class AppThemes {
   // Bitcoin orange — darker, more premium (#F7931A)
   static const primary = Color(0xFFFC9E30);
-  static const primaryLight = Color(0xFFFB9D30);
+  static const secondary = Color(0xFFFB9D30);
   static const primaryDark = Color(0xFFE07C0C);
 
   // Dark mode — true glassmorphism requires dark base
@@ -69,6 +70,26 @@ class AppThemes {
 
   static const error = Color(0xFFEF4444);
   static const success = Color(0xFF22C55E);
+
+  static TextStyle mono(double fontSize, Color color,
+          {FontWeight? fontWeight, double? height, double? letterSpacing}) =>
+      GoogleFonts.jetBrainsMono(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+        height: height,
+        letterSpacing: letterSpacing,
+      );
+
+  static TextStyle monoCaption(Color color) => mono(10, color);
+
+  static TextStyle monoBody(Color color) => mono(13, color);
+
+  static TextStyle monoTitle(Color color) =>
+      mono(15, color, fontWeight: FontWeight.w500);
+
+  static TextStyle monoHeadline(Color color) =>
+      mono(28, color, fontWeight: FontWeight.w600);
 
   // Glass card backgrounds — more transparent, moodier
   static Color glassBgDark(double opacity) =>
@@ -168,7 +189,7 @@ class AppThemes {
     scaffoldBackgroundColor: bgDark,
     colorScheme: ColorScheme.dark(
       primary: primary,
-      secondary: primaryLight,
+      secondary: secondary,
       surface: surfaceDark,
       surfaceContainerLow: bgDark,
       surfaceContainerHigh: surfaceDark,
@@ -195,7 +216,7 @@ class AppThemes {
         fontWeight: FontWeight.w700,
       ),
     ),
-    textTheme: _textDarkTheme,
+    textTheme: GoogleFonts.interTextTheme(_textDarkTheme),
     iconTheme: const IconThemeData(color: textMutedDark),
     dividerTheme: DividerThemeData(
       color: Colors.white.withValues(alpha: 0.06),
@@ -296,7 +317,7 @@ class AppThemes {
         fontWeight: FontWeight.w700,
       ),
     ),
-    textTheme: _textLightTheme,
+    textTheme: GoogleFonts.interTextTheme(_textLightTheme),
     iconTheme: const IconThemeData(color: textMutedLight),
     dividerTheme: DividerThemeData(
       color: Colors.black.withValues(alpha: 0.06),

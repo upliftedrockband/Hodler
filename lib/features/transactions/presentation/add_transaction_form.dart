@@ -44,6 +44,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   final _fiatAmountController = TextEditingController();
   final _walletNameController = TextEditingController();
   final _walletIdController = TextEditingController();
+  final _notesController = TextEditingController();
   final FiatCurrencyAutocompleteField _fiatCurrencyField =
       FiatCurrencyAutocompleteField();
   final CryptoExchangeAutocompleteField _cryptoExchangeField =
@@ -63,6 +64,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     'cryptoExchange': false,
     'walletName': false,
     'walletId': false,
+    'notes': false,
   };
 
   get isEditMode => widget.transaction != null;
@@ -80,7 +82,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           widget.transaction!.fiatAmount.fiatCurrency;
       _cryptoExchangeField.selectedCryptoExchange =
           CryptoExchangeId.values.firstWhere(
-        (exchange) => exchange.value == widget.transaction!.source?.identifier,
+        (exchange) =>
+            exchange.index.toString() ==
+            widget.transaction!.source?.identifier,
         orElse: () => CryptoExchangeId.unknown,
       );
       _selectedSourceType =
@@ -89,6 +93,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               : TransactionSourceType.cryptoExchange;
       _walletNameController.text = widget.transaction!.source?.name ?? '';
       _walletIdController.text = widget.transaction!.source?.identifier ?? '';
+      _notesController.text = widget.transaction!.notes ?? '';
     } else if (widget.initialSourceType != null) {
       _selectedSourceType = widget.initialSourceType;
       if (widget.initialExchangeId != null) {
@@ -107,6 +112,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     _fiatAmountController.dispose();
     _walletNameController.dispose();
     _walletIdController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -222,6 +228,20 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                     TransactionSourceType.cryptoExchange) ...[
                   _buildCryptoExchangeFields(),
                 ],
+                const SizedBox(height: 12),
+                Padding(
+                  padding: fieldPadding,
+                  child: TextFormField(
+                    controller: _notesController,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      border: const OutlineInputBorder(),
+                      labelText: 'Notes',
+                      hintText: 'Optional notes...',
+                    ),
+                    onChanged: (value) => _markDirty('notes'),
+                  ),
+                ),
                 const SizedBox(height: 30),
                 _buildSubmitButton(),
               ],
@@ -412,7 +432,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           : TransactionSourceDto(
               identifier:
                   _cryptoExchangeField.selectedCryptoExchange?.index.toString(),
-              name: _cryptoExchangeField.selectedCryptoExchange?.name,
+              name: _cryptoExchangeField.selectedCryptoExchange?.value,
               type: TransactionSourceType.cryptoExchange,
             );
       final fiatAmount = isWalletTransaction
@@ -422,6 +442,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               fiatCurrency: _fiatCurrencyField.selectedFiatCurrency,
             );
       final bitcoinAmount = double.parse(_bitcoinAmountController.text);
+      final note = _notesController.text.trim().isEmpty
+          ? null
+          : _notesController.text.trim();
       final request = isEditMode
           ? ModifyTransactionRequestDto(
               timestamp: _selectedDateTime,
@@ -429,6 +452,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               fiatAmount: fiatAmount,
               type: _selectedTransactionType!,
               transactionSource: transactionSource,
+              note: note,
             )
           : AddTransactionRequestDto(
               timestamp: _selectedDateTime,
@@ -436,6 +460,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               fiatAmount: fiatAmount,
               type: _selectedTransactionType!,
               transactionSource: transactionSource,
+              note: note,
             );
       if (isEditMode) {
         context.read<TransactionBloc>().add(

@@ -6,7 +6,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
-import 'package:hodler/features/transactions/presentation/transaction_view.dart';
+import 'package:hodler/features/transactions/presentation/transaction_row.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -176,8 +176,11 @@ class WalletDetailsPage extends StatelessWidget {
       metrics: [
         MetricEntry(l10n.network_label, 'Bitcoin Mainnet',
             color: theme.colorScheme.onSurface),
-        MetricEntry(l10n.derivation, ntw,
-            color: theme.colorScheme.onSurface),
+        MetricEntry(
+          l10n.derivation,
+          ntw,
+          color: theme.colorScheme.onSurface,
+        ),
         MetricEntry(
           l10n.connected,
           DateFormat('MMM d, yyyy').format(wallet.connectedDate),
@@ -257,18 +260,16 @@ class WalletDetailsPage extends StatelessWidget {
           Icon(icon, size: 14, color: const Color(0xFF94A3B8)),
           const SizedBox(width: 4),
           Text(label,
-              style:
-                  const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
         ]),
       ),
     );
   }
 
-  Widget _txSection(BuildContext context, AppLocalizations l10n,
-      Color outline) {
-    final txs = wallet.transactions
-        .map((btx) => _toTransactionInfoDto(btx))
-        .toList();
+  Widget _txSection(
+      BuildContext context, AppLocalizations l10n, Color outline) {
+    final txs =
+        wallet.transactions.map((btx) => _toTransactionInfoDto(btx)).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         const Icon(Icons.receipt_long, size: 16, color: Color(0xFF94A3B8)),
@@ -302,7 +303,7 @@ class WalletDetailsPage extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           children: txs
-              .map((transaction) => TransactionView(transaction))
+              .map((transaction) => TransactionRow(transaction))
               .toList()
               .divide(const SizedBox(height: 8)),
         ),

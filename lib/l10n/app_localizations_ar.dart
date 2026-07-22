@@ -1064,4 +1064,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recentActivity => 'النشاط الأخير';
+
+  @override
+  String get ledger => 'دفتر';
+
+  @override
+  String get transactionLedgerDescription =>
+      'سجل موحد لكل عملية شراء وبيع وحركة على السلسلة عبر جميع مصادرك المتصلة.';
+
+  @override
+  String get netBtc => 'صافي BTC';
+
+  @override
+  String get netFiat => 'صافي العملة الورقية';
+
+  @override
+  String get searchTransactionsHint => 'بحث عن معرف، مصدر، تجزئة...';
+
+  @override
+  String get transactionColumn => 'المعاملة';
+
+  @override
+  String get valueColumn => 'القيمة';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'عرض $count من $total معاملة';
+  }
+
+  @override
+  String get statusOK => 'موافق';
+
+  @override
+  String get totalProceeds => 'إجمالي العوائد';
+
+  @override
+  String get totalCost => 'إجمالي التكلفة';
+
+  @override
+  String get netMoved => 'صافي المنقول';
+
+  @override
+  String get unitPrice => 'سعر الوحدة';
+
+  @override
+  String get onChain => 'على السلسلة';
+
+  @override
+  String get txHash => 'تجزئة المعاملة';
+
+  @override
+  String get copiedToClipboard => 'تم النسخ إلى الحافظة';
+
+  @override
+  String get viewOnExplorer => 'عرض في المستكشف';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'تم التحقق مقابل دفتر المصدر';
+
+  @override
+  String get closeAction => 'إغلاق';
+
+  @override
+  String get newest => 'الأحدث';
+
+  @override
+  String get oldest => 'الأقدم';
+
+  @override
+  String get highAmount => 'الأعلى';
+
+  @override
+  String get lowAmount => 'الأدنى';
+
+  @override
+  String get amountSection => 'المبلغ';
 }

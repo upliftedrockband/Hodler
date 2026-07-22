@@ -5,7 +5,8 @@ abstract class TransactionEvent {
 }
 
 class LoadTransactions extends TransactionEvent {
-  const LoadTransactions();
+  final bool forceReload;
+  const LoadTransactions({this.forceReload = false});
 }
 
 class LoadYearTransactions extends TransactionEvent {

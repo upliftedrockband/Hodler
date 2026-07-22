@@ -1065,4 +1065,79 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get recentActivity => 'فعالیت‌های اخیر';
+
+  @override
+  String get ledger => 'دفتر کل';
+
+  @override
+  String get transactionLedgerDescription =>
+      'ثبت یکپارچه از هر خرید، فروش و جابجایی درون‌زنجیره‌ای در تمام منابع متصل شما.';
+
+  @override
+  String get netBtc => 'بیت‌کوین خالص';
+
+  @override
+  String get netFiat => 'فیات خالص';
+
+  @override
+  String get searchTransactionsHint => 'جستجوی شناسه، منبع، هش...';
+
+  @override
+  String get transactionColumn => 'تراکنش';
+
+  @override
+  String get valueColumn => 'ارزش';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'نمایش $count از $total تراکنش';
+  }
+
+  @override
+  String get statusOK => 'تایید';
+
+  @override
+  String get totalProceeds => 'درآمد کل';
+
+  @override
+  String get totalCost => 'هزینه کل';
+
+  @override
+  String get netMoved => 'خالص جابجا شده';
+
+  @override
+  String get unitPrice => 'قیمت واحد';
+
+  @override
+  String get onChain => 'درون‌زنجیره‌ای';
+
+  @override
+  String get txHash => 'هش تراکنش';
+
+  @override
+  String get copiedToClipboard => 'در کلیپ‌بورد کپی شد';
+
+  @override
+  String get viewOnExplorer => 'مشاهده در کاوشگر';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'تایید شده در برابر دفتر منبع';
+
+  @override
+  String get closeAction => 'بستن';
+
+  @override
+  String get newest => 'جدیدترین';
+
+  @override
+  String get oldest => 'قدیمی‌ترین';
+
+  @override
+  String get highAmount => 'بالاترین';
+
+  @override
+  String get lowAmount => 'پایین‌ترین';
+
+  @override
+  String get amountSection => 'مقدار';
 }

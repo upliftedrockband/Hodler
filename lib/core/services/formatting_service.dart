@@ -12,8 +12,10 @@ class FormattingService {
     await Clipboard.setData(ClipboardData(text: value));
   }
 
-  static String bitcoinAmount(double amount, {int fractionDigits = 8}) =>
-      '₿ ${amount.toStringAsFixed(fractionDigits)}';
+  static String bitcoinAmount(double amount,
+          {int fractionDigits = 8, bool showSymbol = true}) =>
+      '${showSymbol ? '₿' : ''}${amount.toStringAsFixed(fractionDigits)}';
+
   static String colorToHex(Color color) {
     return '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
   }

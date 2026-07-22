@@ -36,7 +36,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     _currentSortOption = SortOption.date;
     _currentSortOrder = SortOrder.descending;
 
-    if (_allTransactions.isNotEmpty && _portfolioId != null) {
+    if (!event.forceReload && _allTransactions.isNotEmpty && _portfolioId != null) {
       // Emit from cache without API call — preserves data during offline
       final sorted = _applySort(List.from(_allTransactions));
       emit(
@@ -60,12 +60,14 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           _portfolioId = result.id;
           final sorted = _applySort(List.from(_allTransactions));
           emit(TransactionsLoaded(_portfolioId!, sorted, _currentFilter,
-              _currentSortOption, _currentSortOrder));
+              _currentSortOption, _currentSortOrder,
+              netBtc: result.netBtc,
+              netFiatAmount: result.netFiatAmount?.amount));
         },
         (error) => emit(TransactionError(error)),
       );
     } catch (e) {
-      if (_allTransactions.isNotEmpty && _portfolioId != null) {
+    if (!event.forceReload && _allTransactions.isNotEmpty && _portfolioId != null) {
         final sorted = _applySort(List.from(_allTransactions));
         emit(
           TransactionsLoaded(
@@ -153,7 +155,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         (success) {
           if (success) {
             emit(TransactionAdded());
-            add(LoadTransactions());
+            add(LoadTransactions(forceReload: true));
           } else {
             emit(TransactionError('Failed to add transaction'));
           }
@@ -178,7 +180,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         (success) {
           if (success) {
             emit(TransactionUpdated());
-            add(LoadTransactions());
+            add(LoadTransactions(forceReload: true));
           } else {
             emit(TransactionError('Failed to update transaction'));
           }
@@ -196,7 +198,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) async {
     try {
       await _transactionService.deleteTransaction(event.transaction.id);
-      add(LoadTransactions());
+      add(LoadTransactions(forceReload: true));
     } catch (e) {
       emit(TransactionError(e.toString()));
     }

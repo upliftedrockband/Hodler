@@ -40,18 +40,21 @@ class BlockchainTransactionDto implements TransactionDetails {
 
   factory BlockchainTransactionDto.fromJson(Map<String, dynamic> json) {
     return BlockchainTransactionDto(
-      amount: (json['amount']).toDouble(),
+      amount: (json['amount'] as num?)?.toDouble() ?? 0,
       transactionHash: json['transactionHash'],
       marketPrice: FiatAmountDto.fromJson(json['marketPrice']),
       fiatValue: FiatAmountDto.fromJson(json['fiatValue']),
       timestamp: DateTime.parse(json['timestamp']),
-      status: BlockchainTransactionStatus.fromValue(json['status']),
+      status: BlockchainTransactionStatus.fromValue(
+          json['status'] is int ? json['status'] as int : null),
       fromAddress: json['fromAddress'],
       toAddress: json['toAddress'],
       networkFee: (json['networkFee'] ?? 0).toDouble(),
       fiatFee: FiatAmountDto.fromJson(json['fiatFee']),
       note: json['note'],
-      transactionType: TransactionType.values[json['transactionType'] as int],
+      transactionType: json['transactionType'] is int
+          ? TransactionType.values[json['transactionType'] as int]
+          : TransactionType.unknown,
       bitcoinWalletId: json['bitcoinWalletId'].toString(),
     );
   }

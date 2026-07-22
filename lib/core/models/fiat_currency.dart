@@ -125,7 +125,10 @@ extension FiatCurrencyExtension on FiatCurrency {
     }
   }
 
-  static FiatCurrency fromValue(int value) {
-    return FiatCurrency.values.firstWhere((element) => element.index == value);
+  static FiatCurrency fromValue(int? value) {
+    return FiatCurrency.values.firstWhere(
+      (element) => element.index == value,
+      orElse: () => FiatCurrency.usDollar,
+    );
   }
 }

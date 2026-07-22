@@ -1085,4 +1085,79 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recentActivity => 'Actividad reciente';
+
+  @override
+  String get ledger => 'Libro mayor';
+
+  @override
+  String get transactionLedgerDescription =>
+      'Un registro consolidado de cada compra, venta y movimiento en cadena a través de sus fuentes conectadas.';
+
+  @override
+  String get netBtc => 'BTC neto';
+
+  @override
+  String get netFiat => 'Fiat neto';
+
+  @override
+  String get searchTransactionsHint => 'Buscar ID, fuente, hash...';
+
+  @override
+  String get transactionColumn => 'Transacción';
+
+  @override
+  String get valueColumn => 'Valor';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'Mostrando $count de $total transacciones';
+  }
+
+  @override
+  String get statusOK => 'OK';
+
+  @override
+  String get totalProceeds => 'Ingresos totales';
+
+  @override
+  String get totalCost => 'Costo total';
+
+  @override
+  String get netMoved => 'Neto movido';
+
+  @override
+  String get unitPrice => 'Precio unitario';
+
+  @override
+  String get onChain => 'En cadena';
+
+  @override
+  String get txHash => 'Hash de tx';
+
+  @override
+  String get copiedToClipboard => 'Copiado al portapapeles';
+
+  @override
+  String get viewOnExplorer => 'Ver en explorador';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'Verificado contra el libro fuente';
+
+  @override
+  String get closeAction => 'Cerrar';
+
+  @override
+  String get newest => 'Más reciente';
+
+  @override
+  String get oldest => 'Más antiguo';
+
+  @override
+  String get highAmount => 'Más alto';
+
+  @override
+  String get lowAmount => 'Más bajo';
+
+  @override
+  String get amountSection => 'Cantidad';
 }

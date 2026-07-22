@@ -2119,6 +2119,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recent Activity'**
   String get recentActivity;
+
+  /// Ledger section header
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get ledger;
+
+  /// Description text under the transactions page title
+  ///
+  /// In en, this message translates to:
+  /// **'A consolidated record of every buy, sell, and on-chain movement across your connected sources.'**
+  String get transactionLedgerDescription;
+
+  /// Net BTC metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Net BTC'**
+  String get netBtc;
+
+  /// Net fiat metric label
+  ///
+  /// In en, this message translates to:
+  /// **'Net Fiat'**
+  String get netFiat;
+
+  /// Search bar hint text on transactions page
+  ///
+  /// In en, this message translates to:
+  /// **'Search ID, source, hash...'**
+  String get searchTransactionsHint;
+
+  /// Column header for transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get transactionColumn;
+
+  /// Column header for value
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get valueColumn;
+
+  /// Footer showing how many filtered transactions out of total
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} of {total} transactions'**
+  String showingTransactionsCount(int count, int total);
+
+  /// Status badge for confirmed transaction
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get statusOK;
+
+  /// Total proceeds label for sell/sent transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Total proceeds'**
+  String get totalProceeds;
+
+  /// Total cost label for buy/receive transactions
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get totalCost;
+
+  /// Net moved label for unknown transaction types
+  ///
+  /// In en, this message translates to:
+  /// **'Net moved'**
+  String get netMoved;
+
+  /// Unit price detail row label
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get unitPrice;
+
+  /// On-chain section header in transaction details
+  ///
+  /// In en, this message translates to:
+  /// **'On-chain'**
+  String get onChain;
+
+  /// Transaction hash label (abbreviated)
+  ///
+  /// In en, this message translates to:
+  /// **'Tx hash'**
+  String get txHash;
+
+  /// Snackbar message after copy
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copiedToClipboard;
+
+  /// Link text to view transaction on blockchain explorer
+  ///
+  /// In en, this message translates to:
+  /// **'View on explorer'**
+  String get viewOnExplorer;
+
+  /// Verification badge text in transaction details
+  ///
+  /// In en, this message translates to:
+  /// **'Verified against source ledger'**
+  String get verifiedAgainstSourceLedger;
+
+  /// Close button label
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// Sort direction: newest first
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get newest;
+
+  /// Sort direction: oldest first
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get oldest;
+
+  /// Sort direction: highest amount first
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get highAmount;
+
+  /// Sort direction: lowest amount first
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get lowAmount;
+
+  /// Amount section label in transaction details
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amountSection;
 }
 
 class _AppLocalizationsDelegate

@@ -1067,4 +1067,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recentActivity => 'Recent Activity';
+
+  @override
+  String get ledger => 'Ledger';
+
+  @override
+  String get transactionLedgerDescription =>
+      'A consolidated record of every buy, sell, and on-chain movement across your connected sources.';
+
+  @override
+  String get netBtc => 'Net BTC';
+
+  @override
+  String get netFiat => 'Net Fiat';
+
+  @override
+  String get searchTransactionsHint => 'Search ID, source, hash...';
+
+  @override
+  String get transactionColumn => 'Transaction';
+
+  @override
+  String get valueColumn => 'Value';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'Showing $count of $total transactions';
+  }
+
+  @override
+  String get statusOK => 'OK';
+
+  @override
+  String get totalProceeds => 'Total proceeds';
+
+  @override
+  String get totalCost => 'Total cost';
+
+  @override
+  String get netMoved => 'Net moved';
+
+  @override
+  String get unitPrice => 'Unit price';
+
+  @override
+  String get onChain => 'On-chain';
+
+  @override
+  String get txHash => 'Tx hash';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get viewOnExplorer => 'View on explorer';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'Verified against source ledger';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get newest => 'Newest';
+
+  @override
+  String get oldest => 'Oldest';
+
+  @override
+  String get highAmount => 'High';
+
+  @override
+  String get lowAmount => 'Low';
+
+  @override
+  String get amountSection => 'Amount';
 }

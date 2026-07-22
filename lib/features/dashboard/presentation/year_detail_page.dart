@@ -316,17 +316,25 @@ class _YearDetailPageState extends State<YearDetailPage> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 22,
-              interval: (yearSpots.length / 12)
-                  .ceilToDouble()
-                  .clamp(1, double.infinity),
+              interval: 1,
               getTitlesWidget: (value, meta) {
                 final i = value.toInt();
                 if (i < 0 || i >= yearSpots.length)
                   return const SizedBox.shrink();
+                if (i > 0) {
+                  final prevMonth = DateTime(
+                      yearSpots[i - 1].date.year,
+                      yearSpots[i - 1].date.month);
+                  final currMonth = DateTime(
+                      yearSpots[i].date.year, yearSpots[i].date.month);
+                  if (prevMonth == currMonth)
+                    return const SizedBox.shrink();
+                }
                 final date = yearSpots[i].date;
                 return Text(
                   DateFormat('MMM').format(date),
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                  style:
+                      const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
                 );
               },
             ),

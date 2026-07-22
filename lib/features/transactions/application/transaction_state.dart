@@ -17,13 +17,17 @@ class TransactionsLoaded extends TransactionState {
   final TransactionFilter filter;
   final SortOption sortOption;
   final SortOrder sortOrder;
+  final double netBtc;
+  final double? netFiatAmount;
   TransactionsLoaded(
     this.portfolioId,
     this.transactions,
     this.filter,
     this.sortOption,
-    this.sortOrder,
-  );
+    this.sortOrder, {
+    this.netBtc = 0,
+    this.netFiatAmount,
+  });
 }
 
 class TransactionsFiltered extends TransactionState {
@@ -33,14 +37,18 @@ class TransactionsFiltered extends TransactionState {
   final TransactionFilter filter;
   final SortOption sortOption;
   final SortOrder sortOrder;
+  final double netBtc;
+  final double? netFiatAmount;
   TransactionsFiltered(
     this.portfolioId,
     this.transactions,
     this.hasActiveFilter,
     this.filter,
     this.sortOption,
-    this.sortOrder,
-  );
+    this.sortOrder, {
+    this.netBtc = 0,
+    this.netFiatAmount,
+  });
 }
 
 class TransactionAdded extends TransactionState {}

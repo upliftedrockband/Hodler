@@ -9,6 +9,7 @@ class AddTransactionRequestDto {
   final FiatAmountDto fiatAmount;
   final TransactionType type;
   final TransactionSourceDto? transactionSource;
+  final String? note;
 
   AddTransactionRequestDto({
     required this.timestamp,
@@ -16,6 +17,7 @@ class AddTransactionRequestDto {
     required this.fiatAmount,
     required this.type,
     this.transactionSource,
+    this.note,
   });
 
   factory AddTransactionRequestDto.fromJson(Map<String, dynamic> json) {
@@ -29,6 +31,7 @@ class AddTransactionRequestDto {
           ? TransactionSourceDto.fromJson(
               json['transactionSource'] as Map<String, dynamic>)
           : null,
+      note: json['note'] as String?,
     );
   }
 
@@ -40,6 +43,7 @@ class AddTransactionRequestDto {
       'type': type.toJson(),
       if (transactionSource != null)
         'transactionSource': transactionSource!.toJson(),
+      if (note != null) 'note': note,
     };
   }
 }
@@ -50,6 +54,7 @@ class ModifyTransactionRequestDto {
   final FiatAmountDto fiatAmount;
   final TransactionType type;
   final TransactionSourceDto? transactionSource;
+  final String? note;
 
   ModifyTransactionRequestDto({
     required this.timestamp,
@@ -57,6 +62,7 @@ class ModifyTransactionRequestDto {
     required this.fiatAmount,
     required this.type,
     this.transactionSource,
+    this.note,
   });
 
   factory ModifyTransactionRequestDto.fromJson(Map<String, dynamic> json) {
@@ -70,6 +76,7 @@ class ModifyTransactionRequestDto {
           ? TransactionSourceDto.fromJson(
               json['transactionSource'] as Map<String, dynamic>)
           : null,
+      note: json['note'] as String?,
     );
   }
 
@@ -81,6 +88,7 @@ class ModifyTransactionRequestDto {
       'type': type.toJson(),
       if (transactionSource != null)
         'transactionSource': transactionSource!.toJson(),
+      if (note != null) 'note': note,
     };
   }
 }

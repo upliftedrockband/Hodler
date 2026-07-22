@@ -9,8 +9,15 @@ import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.
 import 'package:hodler/features/wallets/presentation/wallet_card_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-class ConnectedWallets extends StatelessWidget {
+class ConnectedWallets extends StatefulWidget {
   const ConnectedWallets({super.key});
+
+  @override
+  State<ConnectedWallets> createState() => _ConnectedWalletsState();
+}
+
+class _ConnectedWalletsState extends State<ConnectedWallets> {
+  List<dynamic>? _wallets;
 
   @override
   Widget build(BuildContext context) {
@@ -22,16 +29,17 @@ class ConnectedWallets extends StatelessWidget {
         }
       },
       child: BlocBuilder<PortfolioBloc, PortfolioState>(
-        buildWhen: (prev, curr) =>
-            curr is WalletsLoading ||
-            curr is WalletsLoaded ||
-            curr is WalletsError,
+        buildWhen: (prev, curr) {
+          if (curr is WalletsLoaded) _wallets = curr.wallets;
+          return true;
+        },
         builder: (context, state) {
-          if (state is WalletsLoading) {
+          if (state is WalletsLoaded) _wallets = state.wallets;
+          if (_wallets == null && state is WalletsLoading) {
             return const LoadingIndicator();
           }
-          final wallets = state is WalletsLoaded ? state.wallets : <dynamic>[];
-          if (wallets.isEmpty) {
+          final wallets = _wallets;
+          if (wallets == null || wallets.isEmpty) {
             return const SizedBox.shrink();
           }
           return Column(

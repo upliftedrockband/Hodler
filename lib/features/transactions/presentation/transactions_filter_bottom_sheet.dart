@@ -5,7 +5,7 @@ import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/field_label.dart';
-import 'package:hodler/core/widgets/responsive_max_width.dart';
+import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/transactions/presentation/transaction_source_type_selector.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -119,7 +119,11 @@ class _TransactionsFilterBottomSheetState
                       context.spacing.gapLg,
                       _buildTransactionSourceFilter(context),
                       context.spacing.gapLg,
-                      _buildFilterButtons(context),
+                      HodlerActionButton(
+                        text: context.l10n.resetFilters,
+                        onPressed: _resetFilters,
+                        icon: Icons.filter_alt_off,
+                      ),
                     ],
                   ),
                 ),
@@ -370,53 +374,6 @@ class _TransactionsFilterBottomSheetState
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildFilterButtons(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return _buildButton(
-      context,
-      text: l10n.resetFilters,
-      onPressed: _resetFilters,
-      isSecondary: true,
-    );
-  }
-
-  Widget _buildButton(
-    BuildContext context, {
-    required String text,
-    IconData? icon,
-    required VoidCallback onPressed,
-    bool isSecondary = false,
-  }) {
-    var theme = Theme.of(context);
-    return ResponsiveMaxWidth(
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isSecondary
-              ? theme.colorScheme.secondary
-              : theme.colorScheme.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(context.radii.lg),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) Icon(icon, size: 15),
-            if (icon != null) context.spacing.gapWSm,
-            Text(
-              text,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

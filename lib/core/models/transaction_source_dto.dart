@@ -10,8 +10,9 @@ class TransactionSourceDto {
   });
 
   factory TransactionSourceDto.fromJson(Map<String, dynamic> json) {
+    final typeValue = json['type'] is int ? json['type'] as int : null;
     var type = TransactionSourceType.values.firstWhere(
-      (e) => e.value == (json['type'] as int),
+      (e) => e.value == typeValue,
       orElse: () => TransactionSourceType.cryptoExchange,
     );
     var identifier = json['identifier'] as String?;
