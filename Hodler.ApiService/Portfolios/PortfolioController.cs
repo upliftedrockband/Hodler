@@ -320,7 +320,10 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
-        var query = new ExportPortfolioQuery(UserId, request?.EncryptionKey);
+        var format = string.Equals(request?.Format, "csv", StringComparison.OrdinalIgnoreCase)
+            ? ExportFormat.Csv
+            : ExportFormat.Json;
+        var query = new ExportPortfolioQuery(UserId, request?.EncryptionKey, format);
         var result = await mediator.Send(query, cancellationToken);
 
         return File(result.File.Content, result.File.MediaType, result.File.Name);
