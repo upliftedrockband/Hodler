@@ -101,7 +101,7 @@ extension FiatCurrencyExtension on FiatCurrency {
   String get flag {
     switch (this) {
       case FiatCurrency.euro:
-        return 'DE';
+        return 'EU';
       case FiatCurrency.usDollar:
         return 'US';
       case FiatCurrency.swissFranc:
