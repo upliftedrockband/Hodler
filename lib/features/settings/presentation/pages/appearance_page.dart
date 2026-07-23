@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -24,22 +22,19 @@ class _AppearancePageState extends State<AppearancePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final state = context.read<SettingsBloc>().state;
-      if (state is SettingsLoaded) {
-        setState(() => _selectedThemeMode = state.themeMode);
-      }
-    });
+    final state = context.read<SettingsBloc>().state;
+    if (state is SettingsLoaded) {
+      _selectedThemeMode = state.themeMode;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appearance),
-      ),
+      appBar: AppBar(title: Text(l10n.appearance)),
       body: BlocListener<SettingsBloc, SettingsState>(
         listener: (context, state) {
           if (state is ThemeModeChanged) {
@@ -47,107 +42,58 @@ class _AppearancePageState extends State<AppearancePage> {
             Navigator.pop(context);
           } else if (state is SettingsError) {
             notificationService.error(
-              context,
-              localizedSettingsError(context, state.message),
-            );
+                context, localizedSettingsError(context, state.message));
           }
         },
-        child: Padding(
-          padding: context.insets.lg,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.appearance,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondary,
-                    ),
-              ),
-              Gaps.gap24,
-              _buildThemeOption(
-                context,
-                title: l10n.light,
-                icon: Icons.light_mode,
-                themeMode: ThemeMode.light,
-              ),
-              Gaps.gap16,
-              _buildThemeOption(
-                context,
-                title: l10n.dark,
-                icon: Icons.dark_mode,
-                themeMode: ThemeMode.dark,
-              ),
-              Gaps.gap16,
-              _buildThemeOption(
-                context,
-                title: l10n.system,
-                icon: Icons.settings_suggest,
-                themeMode: ThemeMode.system,
-              ),
-            ],
-          ),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          children: [
+            _buildOption(context, l10n.light, Icons.light_mode, ThemeMode.light),
+            const SizedBox(height: 8),
+            _buildOption(context, l10n.dark, Icons.dark_mode, ThemeMode.dark),
+            const SizedBox(height: 8),
+            _buildOption(context, l10n.system, Icons.settings_suggest, ThemeMode.system),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildThemeOption(
-    BuildContext context, {
-    required String title,
-    required IconData icon,
-    required ThemeMode themeMode,
-  }) {
-    final isSelected = _selectedThemeMode == themeMode;
+  Widget _buildOption(BuildContext context, String title, IconData icon, ThemeMode mode) {
+    final isSelected = _selectedThemeMode == mode;
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: () {
-        setState(() {
-          _selectedThemeMode = themeMode;
-        });
-        context.read<SettingsBloc>().add(ChangeThemeMode(themeMode: themeMode));
+        setState(() => _selectedThemeMode = mode);
+        context.read<SettingsBloc>().add(ChangeThemeMode(themeMode: mode));
       },
-      borderRadius: BorderRadius.circular(context.radii.md),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: context.insets.lg,
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.tertiary,
+            color: isSelected ? cs.primary : Colors.transparent,
             width: isSelected ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(context.radii.md),
         ),
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withAlpha(51),
-                borderRadius: BorderRadius.circular(24),
+                color: cs.primary.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
-                icon,
-                color: Theme.of(context).colorScheme.primary,
-                size: UiConstants.iconSizeLg,
-              ),
+              child: Icon(icon, color: cs.primary, size: 24),
             ),
-            Gaps.gapW16,
-              Expanded(
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(title, style: Theme.of(context).textTheme.titleSmall),
             ),
-            if (isSelected)
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-                size: UiConstants.iconSizeLg,
-              ),
+            if (isSelected) Icon(Icons.check_circle, color: cs.primary, size: 24),
           ],
         ),
       ),

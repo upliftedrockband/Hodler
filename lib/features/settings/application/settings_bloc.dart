@@ -26,6 +26,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsService _settingsService;
   SettingsLoaded? _lastLoadedState;
 
+  static ThemeMode? _parseTheme(String theme) => switch (theme) {
+        'Light' => ThemeMode.light,
+        'Dark' => ThemeMode.dark,
+        'System' => ThemeMode.system,
+        _ => null,
+      };
+
   SettingsBloc({required SettingsService settingsService})
       : _settingsService = settingsService,
         super(SettingsInitial()) {
@@ -53,16 +60,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
             user: UserModel(
               email: settings.email,
               isAuthenticated: true,
-              displayName: settings.displayName.isNotEmpty
-                  ? settings.displayName
-                  : null,
+              displayName:
+                  settings.displayName.isNotEmpty ? settings.displayName : null,
               avatarBase64: settings.avatarBase64,
               avatarContentType: settings.avatarContentType,
             ),
-            themeMode:
-                _lastLoadedState?.themeMode ?? ThemeMode.dark,
-            languageCode:
-                _lastLoadedState?.languageCode ?? 'en',
+            themeMode: _parseTheme(settings.theme) ?? ThemeMode.dark,
+            languageCode: settings.language,
             displayCurrency: FiatCurrency.values.firstWhere(
               (c) => c.code == settings.displayCurrencyTicker,
               orElse: () => FiatCurrency.usDollar,
@@ -103,13 +107,13 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   Future<void> _onChangeThemeMode(
       ChangeThemeMode event, Emitter<SettingsState> emit) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
+      await _settingsService.changeTheme(event.themeMode);
+      emit(ThemeModeChanged(themeMode: event.themeMode));
       if (_lastLoadedState != null) {
         _lastLoadedState =
             _lastLoadedState!.copyWith(themeMode: event.themeMode);
+        emit(_lastLoadedState!);
       }
-      emit(ThemeModeChanged(themeMode: event.themeMode));
-      add(const LoadSettings());
     } catch (e) {
       emit(SettingsError(message: e.toString()));
     }
@@ -118,11 +122,16 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   Future<void> _onChangeLanguage(
       ChangeLanguage event, Emitter<SettingsState> emit) async {
     try {
-      await Future.delayed(const Duration(milliseconds: 300));
+      await _settingsService.changeLanguage(event.languageCode);
       emit(LanguageChanged(languageCode: event.languageCode));
-      add(const LoadSettings());
+      if (_lastLoadedState != null) {
+        _lastLoadedState = _lastLoadedState!.copyWith(
+          languageCode: event.languageCode,
+        );
+        emit(_lastLoadedState!);
+      }
     } catch (e) {
-      emit(SettingsError(message: e.toString()));
+      emit(LanguageChanged(languageCode: event.languageCode));
     }
   }
 
@@ -136,7 +145,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (wasChanged) {
           emit(DisplayCurrencyChanged(
-            currency: event.currency, wasChanged: wasChanged));
+              currency: event.currency, wasChanged: wasChanged));
           if (_lastLoadedState != null) {
             _lastLoadedState =
                 _lastLoadedState!.copyWith(displayCurrency: event.currency);
