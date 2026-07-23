@@ -114,16 +114,27 @@ class _SettingsPageState extends State<SettingsPage> {
               Icons.tune,
               AppLocalizations.of(context)!.appPreferences,
               [
-                SettingsListItem(
-                  icon: Icons.contrast,
-                  title: AppLocalizations.of(context)!.appearance,
-                  trailingValue: AppLocalizations.of(context)!.dark,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AppearancePage(),
-                    ),
-                  ),
+                BlocBuilder<SettingsBloc, SettingsState>(
+                  builder: (context, state) {
+                    final themeName = state is SettingsLoaded
+                        ? switch (state.themeMode) {
+                            ThemeMode.light => AppLocalizations.of(context)!.light,
+                            ThemeMode.dark => AppLocalizations.of(context)!.dark,
+                            ThemeMode.system => AppLocalizations.of(context)!.system,
+                          }
+                        : AppLocalizations.of(context)!.dark;
+                    return SettingsListItem(
+                      icon: Icons.contrast,
+                      title: AppLocalizations.of(context)!.appearance,
+                      trailingValue: themeName,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AppearancePage(),
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 BlocBuilder<LocaleBloc, LocaleState>(
                   builder: (context, state) {
