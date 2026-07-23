@@ -2,6 +2,8 @@ using Corz.Extensions.Enumeration;
 using Hodler.Application.Users.Commands.AddApiKey;
 using Hodler.Application.Users.Commands.ChangePassword;
 using Hodler.Application.Users.Commands.UpdateProfile;
+using Hodler.Application.Users.Commands.UpdateUserLanguage;
+using Hodler.Application.Users.Commands.UpdateUserTheme;
 using Hodler.Application.Users.Commands.UploadAvatar;
 using Hodler.Application.Users.Queries.GetProfile;
 using Hodler.Application.Users.Queries.UserAccountSettings;
@@ -9,12 +11,9 @@ using Hodler.Contracts.Users;
 using Hodler.Contracts.Users.AddApiKey;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Users.Models;
-using Hodler.Domain.Users.Ports;
-using Hodler.Domain.Users.Services;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.ApiService.Users;
 
@@ -236,20 +235,9 @@ public class UserSettingsController(IMediator mediator) : ApiController
     {
         try
         {
-            await using var scope = HttpContext.RequestServices
-                .GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
-            var queryService = scope.ServiceProvider
-                .GetRequiredService<IUserSettingsQueryService>();
-            var userRepo = scope.ServiceProvider
-                .GetRequiredService<IUserRepository>();
-
-            var user = await queryService.GetUserAsync(UserId, cancellationToken);
-            var theme = Enum.Parse<AppTheme>(request.Theme);
-            user.UpdateUserSettings(
-                user.UserSettings.WithTheme(theme));
-            await userRepo.StoreAsync(user, cancellationToken);
-
-            return Ok();
+            var cmd = new UpdateUserThemeCommand(UserId, Enum.Parse<AppTheme>(request.Theme));
+            var result = await mediator.Send(cmd, cancellationToken);
+            return result.IsSuccess ? Ok() : BadRequest(result.Failures);
         }
         catch (Exception e) { return HandleException(e); }
     }
@@ -261,19 +249,9 @@ public class UserSettingsController(IMediator mediator) : ApiController
     {
         try
         {
-            await using var scope = HttpContext.RequestServices
-                .GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
-            var queryService = scope.ServiceProvider
-                .GetRequiredService<IUserSettingsQueryService>();
-            var userRepo = scope.ServiceProvider
-                .GetRequiredService<IUserRepository>();
-
-            var user = await queryService.GetUserAsync(UserId, cancellationToken);
-            user.UpdateUserSettings(
-                user.UserSettings.WithLanguage(request.Language ?? "en"));
-            await userRepo.StoreAsync(user, cancellationToken);
-
-            return Ok();
+            var cmd = new UpdateUserLanguageCommand(UserId, request.Language ?? "en");
+            var result = await mediator.Send(cmd, cancellationToken);
+            return result.IsSuccess ? Ok() : BadRequest(result.Failures);
         }
         catch (Exception e) { return HandleException(e); }
     }
