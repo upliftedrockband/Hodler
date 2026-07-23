@@ -12,17 +12,29 @@ import '../domain/update_profile_request.dart';
 class AccountSettings {
   final String displayCurrencyTicker;
   final int taxExemptionHoldingPeriod;
+  final String email;
+  final String displayName;
+  final String? avatarBase64;
+  final String? avatarContentType;
 
-  const AccountSettings({
+  AccountSettings({
     required this.displayCurrencyTicker,
     required this.taxExemptionHoldingPeriod,
+    required this.email,
+    required this.displayName,
+    this.avatarBase64,
+    this.avatarContentType,
   });
 
   factory AccountSettings.fromJson(Map<String, dynamic> json) {
     return AccountSettings(
-      displayCurrencyTicker: json['displayCurrency']['ticker'] as String,
+      displayCurrencyTicker: json['displayCurrency']?['ticker'] as String? ?? 'USD',
       taxExemptionHoldingPeriod:
-          json['portfolioTaxExemptionMinimumHoldingPeriod'] as int,
+          json['portfolioTaxExemptionMinimumHoldingPeriod'] as int? ?? 1,
+      email: json['email'] as String? ?? '',
+      displayName: json['displayName'] as String? ?? '',
+      avatarBase64: json['avatarBase64'] as String?,
+      avatarContentType: json['avatarContentType'] as String?,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/models/fiat_currency.dart';
@@ -41,56 +42,50 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   }
 
   Future<void> _onLoadSettings(
-      LoadSettings event, Emitter<SettingsState> emit) async {
-    emit(SettingsLoading());
-
-    UserModel? user;
-
-    FiatCurrency displayCurrency = FiatCurrency.usDollar;
-    int taxExemptionHoldingPeriod = 1;
-
+    LoadSettings event,
+    Emitter<SettingsState> emit,
+  ) async {
     try {
-      final profileResult = await _settingsService.getProfile();
-      profileResult.fold(
-        (profile) {
-          user = profile.toUserModel();
-        },
-        (_) {},
-      );
-    } catch (e) {
-      emit(SettingsError(message: e.toString()));
-    }
-
-    try {
-      final settingsResult = await _settingsService.getAccountSettings();
-      settingsResult.fold(
+      final result = await _settingsService.getAccountSettings();
+      result.fold(
         (settings) {
-          displayCurrency = FiatCurrency.values.firstWhere(
-            (c) => c.code == settings.displayCurrencyTicker,
-            orElse: () => FiatCurrency.usDollar,
+          _lastLoadedState = SettingsLoaded(
+            user: UserModel(
+              email: settings.email,
+              isAuthenticated: true,
+              displayName: settings.displayName.isNotEmpty
+                  ? settings.displayName
+                  : null,
+              avatarBase64: settings.avatarBase64,
+              avatarContentType: settings.avatarContentType,
+            ),
+            themeMode:
+                _lastLoadedState?.themeMode ?? ThemeMode.dark,
+            languageCode:
+                _lastLoadedState?.languageCode ?? 'en',
+            displayCurrency: FiatCurrency.values.firstWhere(
+              (c) => c.code == settings.displayCurrencyTicker,
+              orElse: () => FiatCurrency.usDollar,
+            ),
+            taxExemptionHoldingPeriod: settings.taxExemptionHoldingPeriod,
           );
-          taxExemptionHoldingPeriod = settings.taxExemptionHoldingPeriod;
+          emit(_lastLoadedState!);
         },
-        (_) {},
+        (error) {
+          if (_lastLoadedState != null) {
+            emit(_lastLoadedState!);
+          } else {
+            emit(SettingsError(message: error));
+          }
+        },
       );
     } catch (e) {
-      emit(SettingsError(message: e.toString()));
+      if (_lastLoadedState != null) {
+        emit(_lastLoadedState!);
+      } else {
+        emit(SettingsError(message: e.toString()));
+      }
     }
-
-    if (user == null) {
-      emit(SettingsError(message: SettingsErrorKeys.failedToLoadProfile));
-      return;
-    }
-
-    var initialState = const SettingsInitial();
-    _lastLoadedState = SettingsLoaded(
-      user: user!,
-      themeMode: _lastLoadedState?.themeMode ?? initialState.themeMode,
-      languageCode: _lastLoadedState?.languageCode ?? initialState.languageCode,
-      displayCurrency: displayCurrency,
-      taxExemptionHoldingPeriod: taxExemptionHoldingPeriod,
-    );
-    emit(_lastLoadedState!);
   }
 
   Future<void> _onAddApiKey(
@@ -133,7 +128,6 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onChangeDisplayCurrency(
       ChangeDisplayCurrency event, Emitter<SettingsState> emit) async {
-    emit(SettingsLoading());
     try {
       final request = ChangeDisplayCurrencyRequestContract(
         newDisplayCurrency: event.currency,
@@ -142,10 +136,12 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       result.fold(
         (wasChanged) {
           emit(DisplayCurrencyChanged(
-            currency: event.currency,
-            wasChanged: wasChanged,
-          ));
-          add(const LoadSettings());
+            currency: event.currency, wasChanged: wasChanged));
+          if (_lastLoadedState != null) {
+            _lastLoadedState =
+                _lastLoadedState!.copyWith(displayCurrency: event.currency);
+            emit(_lastLoadedState!);
+          }
         },
         (errorMessage) {
           emit(SettingsError(message: errorMessage));
