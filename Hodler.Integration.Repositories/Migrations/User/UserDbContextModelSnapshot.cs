@@ -153,6 +153,10 @@ namespace Hodler.Integration.Repositories.Migrations.User
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("Theme")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")

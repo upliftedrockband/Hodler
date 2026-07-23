@@ -20,7 +20,8 @@ public class UserAccountSettingsQueryHandler(IServiceScopeFactory serviceScopeFa
         using var scope = serviceScopeFactory.CreateScope();
         var userSettingsQueryService = scope.ServiceProvider.GetRequiredService<IUserSettingsQueryService>();
 
-        var userSettings = await userSettingsQueryService.GetAccountSettings(request.UserId, cancellationToken);
+        var user = await userSettingsQueryService.GetUserAsync(request.UserId, cancellationToken);
+        var userSettings = user.UserSettings;
 
         var portfolioQueryService = scope.ServiceProvider.GetRequiredService<IPortfolioQueryService>();
         var portfolio = await portfolioQueryService.FindPortfolioAsync(request.UserId, cancellationToken);
@@ -35,7 +36,12 @@ public class UserAccountSettingsQueryHandler(IServiceScopeFactory serviceScopeFa
             request.UserId,
             userSettings.Theme,
             portfolio.DisplayCurrency,
-            portfolio.TaxExemptionMinimumHoldingPeriod
+            portfolio.TaxExemptionMinimumHoldingPeriod,
+            user.Email.Value,
+            user.DisplayName.Value,
+            userSettings.AvatarBlob,
+            userSettings.AvatarContentType,
+            userSettings.Language
         );
     }
 }

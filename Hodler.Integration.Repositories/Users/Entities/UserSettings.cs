@@ -7,4 +7,5 @@ public class UserSettings : Entity
     public int Theme { get; set; }
     public byte[]? AvatarBlob { get; set; }
     public string? AvatarContentType { get; set; }
+    public string Language { get; set; } = "en";
 }

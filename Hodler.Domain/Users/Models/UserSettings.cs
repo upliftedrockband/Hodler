@@ -7,13 +7,15 @@ public class UserSettings
     public AppTheme Theme { get; }
     public byte[]? AvatarBlob { get; }
     public string? AvatarContentType { get; }
+    public string Language { get; }
 
     public UserSettings(
         Guid userSettingsId,
         UserId userId,
         AppTheme? theme = null,
         byte[]? avatarBlob = null,
-        string? avatarContentType = null
+        string? avatarContentType = null,
+        string language = "en"
     )
     {
         ArgumentNullException.ThrowIfNull(userId);
@@ -23,6 +25,7 @@ public class UserSettings
         Theme = theme ?? AppTheme.Dark;
         AvatarBlob = avatarBlob;
         AvatarContentType = avatarContentType;
+        Language = language;
     }
 
     public static UserSettings Create(
@@ -33,5 +36,11 @@ public class UserSettings
     ) => new(Guid.NewGuid(), userId, theme, avatarBlob, avatarContentType);
 
     public UserSettings WithAvatar(byte[]? blob, string? contentType) =>
-        new(UserSettingsId, UserId, Theme, blob, contentType);
+        new(UserSettingsId, UserId, Theme, blob, contentType, Language);
+
+    public UserSettings WithTheme(AppTheme theme) =>
+        new(UserSettingsId, UserId, theme, AvatarBlob, AvatarContentType, Language);
+
+    public UserSettings WithLanguage(string language) =>
+        new(UserSettingsId, UserId, Theme, AvatarBlob, AvatarContentType, language);
 }

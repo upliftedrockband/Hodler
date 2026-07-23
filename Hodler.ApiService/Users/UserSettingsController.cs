@@ -1,3 +1,4 @@
+using Corz.Extensions.Enumeration;
 using Hodler.Application.Users.Commands.AddApiKey;
 using Hodler.Application.Users.Commands.ChangePassword;
 using Hodler.Application.Users.Commands.UpdateProfile;
@@ -8,9 +9,12 @@ using Hodler.Contracts.Users;
 using Hodler.Contracts.Users.AddApiKey;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Users.Models;
+using Hodler.Domain.Users.Ports;
+using Hodler.Domain.Users.Services;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.ApiService.Users;
 
@@ -224,4 +228,56 @@ public class UserSettingsController(IMediator mediator) : ApiController
             return HandleException(e);
         }
     }
+
+    [HttpPut("theme")]
+    public async Task<IActionResult> UpdateThemeAsync(
+        [FromBody] UpdateThemeRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var scope = HttpContext.RequestServices
+                .GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
+            var queryService = scope.ServiceProvider
+                .GetRequiredService<IUserSettingsQueryService>();
+            var userRepo = scope.ServiceProvider
+                .GetRequiredService<IUserRepository>();
+
+            var user = await queryService.GetUserAsync(UserId, cancellationToken);
+            var theme = Enum.Parse<AppTheme>(request.Theme);
+            user.UpdateUserSettings(
+                user.UserSettings.WithTheme(theme));
+            await userRepo.StoreAsync(user, cancellationToken);
+
+            return Ok();
+        }
+        catch (Exception e) { return HandleException(e); }
+    }
+
+    [HttpPut("language")]
+    public async Task<IActionResult> UpdateLanguageAsync(
+        [FromBody] UpdateLanguageRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var scope = HttpContext.RequestServices
+                .GetRequiredService<IServiceScopeFactory>().CreateAsyncScope();
+            var queryService = scope.ServiceProvider
+                .GetRequiredService<IUserSettingsQueryService>();
+            var userRepo = scope.ServiceProvider
+                .GetRequiredService<IUserRepository>();
+
+            var user = await queryService.GetUserAsync(UserId, cancellationToken);
+            user.UpdateUserSettings(
+                user.UserSettings.WithLanguage(request.Language ?? "en"));
+            await userRepo.StoreAsync(user, cancellationToken);
+
+            return Ok();
+        }
+        catch (Exception e) { return HandleException(e); }
+    }
+
+    public class UpdateThemeRequest { public string Theme { get; set; } = ""; }
+    public class UpdateLanguageRequest { public string? Language { get; set; } }
 }
