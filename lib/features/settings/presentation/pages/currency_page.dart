@@ -24,6 +24,15 @@ class _CurrencyPageState extends State<CurrencyPage> {
   String _selectedCurrency = 'USD';
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<SettingsBloc>().state;
+    if (state is SettingsLoaded) {
+      _selectedCurrency = state.displayCurrency.code;
+    }
+  }
   static const List<FiatCurrency> _supportedCurrencies = [
     FiatCurrency.usDollar,
     FiatCurrency.euro,
