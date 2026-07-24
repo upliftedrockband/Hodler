@@ -21,6 +21,9 @@ class FlagIcon extends StatelessWidget {
       'CZ' => const CountryCze(),
       'SE' => const CountrySwe(),
       'DK' => const CountryDnk(),
+      'ES' => const CountryEsp(),
+      'EG' => const CountryEgy(),
+      'IR' => const CountryIrn(),
       _ => null,
     };
     if (country == null) return const SizedBox.shrink();
