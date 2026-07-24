@@ -1,5 +1,5 @@
 # Stage 1: Build Flutter web app
-FROM ghcr.io/cirruslabs/flutter:3.35.7 AS build
+FROM ghcr.io/cirruslabs/flutter:3.44.8 AS build
 
 WORKDIR /app
 
