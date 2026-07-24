@@ -9,18 +9,8 @@ class FlagIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (countryCode.toUpperCase() == 'EU') {
-      return ClipOval(
-        child: CurrencyFlag.fromFlagMap(
-          FiatEur(),
-          height: size,
-          width: size,
-          clipBehavior: Clip.antiAliasWithSaveLayer,
-        ),
-      );
-    }
-
     final country = switch (countryCode.toUpperCase()) {
+      'EU' => const CountryDeu(),
       'DE' => const CountryDeu(),
       'US' => const CountryUsa(),
       'CH' => const CountryChe(),
@@ -31,9 +21,6 @@ class FlagIcon extends StatelessWidget {
       'CZ' => const CountryCze(),
       'SE' => const CountrySwe(),
       'DK' => const CountryDnk(),
-      'ES' => const CountryEsp(),
-      'EG' => const CountryEgy(),
-      'IR' => const CountryIrn(),
       _ => null,
     };
     if (country == null) return const SizedBox.shrink();
