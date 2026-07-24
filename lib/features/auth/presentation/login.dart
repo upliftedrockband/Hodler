@@ -79,8 +79,7 @@ class LoginPage extends StatelessWidget {
                             Text(
                               'Hodler',
                               style: context.theme.textTheme.displayMedium
-                                  ?.copyWith(
-                                      fontSize: 32, letterSpacing: -1),
+                                  ?.copyWith(fontSize: 32, letterSpacing: -1),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -94,8 +93,7 @@ class LoginPage extends StatelessWidget {
                               onPressed: () => context
                                   .read<ServerBloc>()
                                   .add(const ClearServerUri()),
-                              icon:
-                                  const Icon(Icons.dns_outlined, size: 14),
+                              icon: const Icon(Icons.dns_outlined, size: 14),
                               label: Text(
                                 AppLocalizations.of(context)!.changeServer,
                                 style: const TextStyle(fontSize: 12),
@@ -165,57 +163,65 @@ class _LoginFormState extends State<_LoginForm> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: context.glassCard,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.login,
-                    style: context.theme.textTheme.titleLarge,
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: emailController,
-                  autocorrect: false,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: InputDecoration(
-                    labelText: l10n.email,
-                    hintText: l10n.emailHint,
-                    prefixIcon: const Icon(Icons.alternate_email),
+          child: AutofillGroup(
+            key: const ValueKey('loginForm'),
+            onDisposeAction: AutofillContextAction.commit,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.login,
+                      style: context.theme.textTheme.titleLarge,
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: emailController,
+                    autofocus: true,
+                    autocorrect: false,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [
+                      AutofillHints.username,
+                      AutofillHints.email
+                    ],
+                    decoration: InputDecoration(
+                      labelText: l10n.email,
+                      hintText: l10n.emailHint,
+                      prefixIcon: const Icon(Icons.alternate_email),
+                    ),
+                    validator: (value) => validateEmail(value, l10n),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                   ),
-                  validator: (value) => validateEmail(value, l10n),
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: passwordController,
-                  obscureText: true,
-                  autocorrect: false,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(
-                    labelText: l10n.password,
-                    hintText: l10n.passwordHint,
-                    prefixIcon: const Icon(Icons.lock),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: passwordController,
+                    obscureText: true,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
+                    decoration: InputDecoration(
+                      labelText: l10n.password,
+                      hintText: l10n.passwordHint,
+                      prefixIcon: const Icon(Icons.lock),
+                    ),
+                    validator: (value) => validatePassword(value, l10n),
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                   ),
-                  validator: (value) => validatePassword(value, l10n),
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed:
-                      _isFormValid ? () => _submit(context, false) : null,
-                  child: Text(l10n.login),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed:
-                      _isFormValid ? () => _submit(context, true) : null,
-                  child: Text(l10n.createNewAccount),
-                ),
-              ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed:
+                        _isFormValid ? () => _submit(context, false) : null,
+                    child: Text(l10n.login),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed:
+                        _isFormValid ? () => _submit(context, true) : null,
+                    child: Text(l10n.createNewAccount),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
@@ -41,7 +39,6 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginEnabled = true;
   String _displayCurrency = 'USD';
   int _holdingPeriod = 1;
-  StreamSubscription? _blocSubscription;
 
   @override
   void initState() {
@@ -51,23 +48,11 @@ class _SettingsPageState extends State<SettingsPage> {
       _displayCurrency = currentState.displayCurrency.longName;
       _holdingPeriod = currentState.taxExemptionHoldingPeriod;
     }
-    _blocSubscription = context.read<SettingsBloc>().stream.listen((state) {
-      if (!mounted || state is! SettingsLoaded) return;
-      final displayCurrency = state.displayCurrency.longName;
-      final holdingPeriod = state.taxExemptionHoldingPeriod;
-      if (displayCurrency == _displayCurrency &&
-          holdingPeriod == _holdingPeriod) return;
-      setState(() {
-        _displayCurrency = displayCurrency;
-        _holdingPeriod = holdingPeriod;
-      });
-    });
     _loadSettings();
   }
 
   @override
   void dispose() {
-    _blocSubscription?.cancel();
     super.dispose();
   }
 
@@ -129,16 +114,27 @@ class _SettingsPageState extends State<SettingsPage> {
               Icons.tune,
               AppLocalizations.of(context)!.appPreferences,
               [
-                SettingsListItem(
-                  icon: Icons.contrast,
-                  title: AppLocalizations.of(context)!.appearance,
-                  trailingValue: AppLocalizations.of(context)!.dark,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AppearancePage(),
-                    ),
-                  ),
+                BlocBuilder<SettingsBloc, SettingsState>(
+                  builder: (context, state) {
+                    final themeName = state is SettingsLoaded
+                        ? switch (state.themeMode) {
+                            ThemeMode.light => AppLocalizations.of(context)!.light,
+                            ThemeMode.dark => AppLocalizations.of(context)!.dark,
+                            ThemeMode.system => AppLocalizations.of(context)!.system,
+                          }
+                        : AppLocalizations.of(context)!.dark;
+                    return SettingsListItem(
+                      icon: Icons.contrast,
+                      title: AppLocalizations.of(context)!.appearance,
+                      trailingValue: themeName,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AppearancePage(),
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 BlocBuilder<LocaleBloc, LocaleState>(
                   builder: (context, state) {
@@ -160,18 +156,26 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   },
                 ),
-                SettingsListItem(
-                  icon: Icons.attach_money,
-                  title: AppLocalizations.of(context)!.displayCurrency,
-                  trailingValue: _displayCurrency,
-                  onTap: () async {
-                    final result = await Navigator.push<String>(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CurrencyPage()),
+                BlocBuilder<SettingsBloc, SettingsState>(
+                  builder: (context, state) {
+                    final currency = state is SettingsLoaded
+                        ? state.displayCurrency.longName
+                        : _displayCurrency;
+                    return SettingsListItem(
+                      icon: Icons.attach_money,
+                      title: AppLocalizations.of(context)!.displayCurrency,
+                      trailingValue: currency,
+                      onTap: () async {
+                        final result = await Navigator.push<String>(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CurrencyPage()),
+                        );
+                        if (result != null && mounted) {
+                          setState(() => _displayCurrency = result);
+                        }
+                      },
                     );
-                    if (result != null && mounted) {
-                      setState(() => _displayCurrency = result);
-                    }
                   },
                 ),
               ],
@@ -242,12 +246,17 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildProfileSection(BuildContext context) {
     return BlocBuilder<SettingsBloc, SettingsState>(
+      buildWhen: (prev, curr) => prev != curr,
       builder: (context, state) {
+        final isLoading = state is! SettingsLoaded;
         final user = state is SettingsLoaded
             ? state.user
-            : const UserModel(email: 'Loading...', isAuthenticated: true);
+            : const UserModel(email: '', isAuthenticated: true);
+        final displayName = user.displayName ?? user.email;
+        final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
         final hasAvatar =
             user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
+
         return GestureDetector(
           onTap: () => Navigator.push(
               context,
@@ -278,7 +287,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ? null
                       : Center(
                           child: Text(
-                            (user.displayName ?? user.email)[0].toUpperCase(),
+                            initial,
                             style: context.theme.textTheme.headlineMedium
                                 ?.copyWith(
                               color: AppThemes.primary,
@@ -292,12 +301,16 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        user.displayName ?? user.email,
-                        style: context.theme.textTheme.titleMedium,
-                      ),
-                      Text(user.email,
-                          style: context.theme.textTheme.bodySmall),
+                      if (isLoading)
+                        const LinearProgressIndicator()
+                      else ...[
+                        Text(
+                          user.displayName ?? user.email,
+                          style: context.theme.textTheme.titleMedium,
+                        ),
+                        Text(user.email,
+                            style: context.theme.textTheme.bodySmall),
+                      ],
                     ],
                   ),
                 ),

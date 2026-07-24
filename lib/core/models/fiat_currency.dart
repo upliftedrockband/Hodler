@@ -38,7 +38,7 @@ extension FiatCurrencyExtension on FiatCurrency {
       case FiatCurrency.danishKrone:
         return 'DKK';
       case FiatCurrency.none:
-        throw UnimplementedError();
+        return '';
     }
   }
 
@@ -67,7 +67,7 @@ extension FiatCurrencyExtension on FiatCurrency {
       case FiatCurrency.danishKrone:
         return 'DKK';
       case FiatCurrency.none:
-        throw UnimplementedError();
+        return '';
     }
   }
 
@@ -94,14 +94,14 @@ extension FiatCurrencyExtension on FiatCurrency {
       case FiatCurrency.danishKrone:
         return 'Danish Krone';
       case FiatCurrency.none:
-        throw UnimplementedError();
+        return '';
     }
   }
 
   String get flag {
     switch (this) {
       case FiatCurrency.euro:
-        return 'DE';
+        return 'EU';
       case FiatCurrency.usDollar:
         return 'US';
       case FiatCurrency.swissFranc:
@@ -121,7 +121,7 @@ extension FiatCurrencyExtension on FiatCurrency {
       case FiatCurrency.danishKrone:
         return 'DK';
       case FiatCurrency.none:
-        throw UnimplementedError();
+        return '';
     }
   }
 

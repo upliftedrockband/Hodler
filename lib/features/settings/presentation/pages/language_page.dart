@@ -5,8 +5,8 @@ import 'package:hodler/core/application/locale_event.dart';
 import 'package:hodler/core/application/locale_state.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/supported_locale.dart';
-import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -61,11 +61,14 @@ class _LanguagePageState extends State<LanguagePage> {
       body: BlocListener<SettingsBloc, SettingsState>(
         listener: (context, state) {
           if (state is LanguageChanged) {
-            context.read<LocaleBloc>().add(ChangeLocale(languageCode: state.languageCode));
+            context
+                .read<LocaleBloc>()
+                .add(ChangeLocale(languageCode: state.languageCode));
             notificationService.success(context, l10n.languageUpdated);
             Navigator.pop(context);
           } else if (state is SettingsError) {
-            notificationService.error(context, localizedSettingsError(context, state.message));
+            notificationService.error(
+                context, localizedSettingsError(context, state.message));
           }
         },
         child: Column(
@@ -107,7 +110,7 @@ class _LanguagePageState extends State<LanguagePage> {
                               border: Border.all(
                                 color: isSelected
                                     ? Theme.of(context).colorScheme.primary
-                                    : Colors.white.withValues(alpha: 0.1),
+                                    : Colors.transparent,
                                 width: isSelected ? 2 : 1,
                               ),
                             ),
@@ -120,18 +123,24 @@ class _LanguagePageState extends State<LanguagePage> {
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(language.name,
-                                          style: Theme.of(context).textTheme.titleSmall),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall),
                                       Text(language.nativeName,
-                                          style: Theme.of(context).textTheme.bodySmall),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall),
                                     ],
                                   ),
                                 ),
                                 if (isSelected)
                                   Icon(Icons.check_circle,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                       size: UiConstants.iconSizeLg),
                               ],
                             ),

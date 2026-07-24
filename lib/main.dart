@@ -42,7 +42,14 @@ class HodlerApp extends StatelessWidget {
         BlocProvider(create: (context) => getIt<TransactionBloc>()),
         BlocProvider(create: (context) => getIt<SettingsBloc>()..add(const LoadSettings())),
       ],
-      child: BlocBuilder<LocaleBloc, LocaleState>(
+      child: BlocListener<SettingsBloc, SettingsState>(
+        listener: (context, state) {
+          if (state is SettingsLoaded) {
+            context.read<LocaleBloc>().add(
+                ChangeLocale(languageCode: state.languageCode));
+          }
+        },
+        child: BlocBuilder<LocaleBloc, LocaleState>(
         builder: (context, localeState) {
           final currentLocale = localeState is LocaleLoaded
               ? localeState.locale
@@ -71,6 +78,7 @@ class HodlerApp extends StatelessWidget {
             },
           );
         },
+      ),
       ),
     );
   }

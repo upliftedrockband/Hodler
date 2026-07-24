@@ -9,47 +9,36 @@ class FlagIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final country = _countryFromCode(countryCode);
+    if (countryCode.toUpperCase() == 'EU') {
+      return ClipOval(
+        child: CurrencyFlag.fromFlagMap(
+          FiatEur(),
+          height: size,
+          width: size,
+          clipBehavior: Clip.antiAliasWithSaveLayer,
+        ),
+      );
+    }
+
+    final country = switch (countryCode.toUpperCase()) {
+      'DE' => const CountryDeu(),
+      'US' => const CountryUsa(),
+      'CH' => const CountryChe(),
+      'GB' => const CountryGbr(),
+      'TR' => const CountryTur(),
+      'PL' => const CountryPol(),
+      'HU' => const CountryHun(),
+      'CZ' => const CountryCze(),
+      'SE' => const CountrySwe(),
+      'DK' => const CountryDnk(),
+      'ES' => const CountryEsp(),
+      'EG' => const CountryEgy(),
+      'IR' => const CountryIrn(),
+      _ => null,
+    };
     if (country == null) return const SizedBox.shrink();
     return ClipOval(
-      child: CountryFlag.simplified(
-        country,
-        height: size,
-        width: size,
-      ),
+      child: CountryFlag.simplified(country, height: size, width: size),
     );
-  }
-
-  static WorldCountry? _countryFromCode(String code) {
-    switch (code.toUpperCase()) {
-      case 'DE':
-        return const CountryDeu();
-      case 'US':
-        return const CountryUsa();
-      case 'CH':
-        return const CountryChe();
-      case 'GB':
-        return const CountryGbr();
-      case 'TR':
-        return const CountryTur();
-      case 'PL':
-        return const CountryPol();
-      case 'HU':
-        return const CountryHun();
-      case 'CZ':
-        return const CountryCze();
-      case 'SE':
-        return const CountrySwe();
-      case 'DK':
-        return const CountryDnk();
-      case 'ES':
-        return const CountryEsp();
-      case 'IR':
-        return const CountryIrn();
-      case 'EG':
-        return const CountryEgy();
-      default:
-        return null;
-    }
   }
 }

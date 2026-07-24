@@ -17,6 +17,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   SortOption _currentSortOption = SortOption.date;
   SortOrder _currentSortOrder = SortOrder.descending;
   String? _portfolioId;
+  double _netBtc = 0;
+  double? _netFiatAmount;
 
   TransactionBloc(this._transactionService) : super(TransactionInitial()) {
     on<LoadTransactions>(_onLoadTransactions);
@@ -39,15 +41,17 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     if (!event.forceReload && _allTransactions.isNotEmpty && _portfolioId != null) {
       // Emit from cache without API call — preserves data during offline
       final sorted = _applySort(List.from(_allTransactions));
-      emit(
-        TransactionsLoaded(
-          _portfolioId!,
-          sorted,
-          _currentFilter,
-          _currentSortOption,
-          _currentSortOrder,
-        ),
-      );
+        emit(
+          TransactionsLoaded(
+            _portfolioId!,
+            sorted,
+            _currentFilter,
+            _currentSortOption,
+            _currentSortOrder,
+            netBtc: _netBtc,
+            netFiatAmount: _netFiatAmount,
+          ),
+        );
       return;
     }
 
@@ -58,6 +62,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         (result) {
           _allTransactions = result.transactions;
           _portfolioId = result.id;
+          _netBtc = result.netBtc;
+          _netFiatAmount = result.netFiatAmount?.amount;
           final sorted = _applySort(List.from(_allTransactions));
           emit(TransactionsLoaded(_portfolioId!, sorted, _currentFilter,
               _currentSortOption, _currentSortOrder,
@@ -76,6 +82,8 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
             _currentFilter,
             _currentSortOption,
             _currentSortOrder,
+            netBtc: _netBtc,
+            netFiatAmount: _netFiatAmount,
           ),
         );
       } else {

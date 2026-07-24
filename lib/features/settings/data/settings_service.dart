@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 
 import '../domain/change_display_currency_request.dart';
 import '../domain/change_password_request.dart';
@@ -12,17 +13,35 @@ import '../domain/update_profile_request.dart';
 class AccountSettings {
   final String displayCurrencyTicker;
   final int taxExemptionHoldingPeriod;
+  final String email;
+  final String displayName;
+  final String? avatarBase64;
+  final String? avatarContentType;
+  final String language;
+  final String theme;
 
-  const AccountSettings({
+  AccountSettings({
     required this.displayCurrencyTicker,
     required this.taxExemptionHoldingPeriod,
+    required this.email,
+    required this.displayName,
+    this.avatarBase64,
+    this.avatarContentType,
+    this.language = 'en',
+    this.theme = 'Dark',
   });
 
   factory AccountSettings.fromJson(Map<String, dynamic> json) {
     return AccountSettings(
-      displayCurrencyTicker: json['displayCurrency']['ticker'] as String,
+      displayCurrencyTicker: json['displayCurrency']?['ticker'] as String? ?? 'USD',
       taxExemptionHoldingPeriod:
-          json['portfolioTaxExemptionMinimumHoldingPeriod'] as int,
+          json['portfolioTaxExemptionMinimumHoldingPeriod'] as int? ?? 1,
+      email: json['email'] as String? ?? '',
+      displayName: json['displayName'] as String? ?? '',
+      avatarBase64: json['avatarBase64'] as String?,
+      avatarContentType: json['avatarContentType'] as String?,
+      language: json['language'] as String? ?? 'en',
+      theme: json['theme'] as String? ?? 'Dark',
     );
   }
 }
@@ -213,6 +232,39 @@ class SettingsService {
       return const Right('failedToUploadAvatar');
     } on DioException catch (e) {
       return Right(e.response?.data?.toString() ?? 'failedToUploadAvatar');
+    } catch (e) {
+      return Right(e.toString());
+    }
+  }
+
+  Future<Either<bool, String>> changeLanguage(String languageCode) async {
+    try {
+      final response = await _dio.put(
+        '/api/userSettings/language',
+        data: {'language': languageCode},
+      );
+      return Left(response.statusCode == 200);
+    } on DioException catch (e) {
+      return Right(e.response?.data?.toString() ?? 'failedToChangeLanguage');
+    } catch (e) {
+      return Right(e.toString());
+    }
+  }
+
+  Future<Either<bool, String>> changeTheme(ThemeMode theme) async {
+    try {
+      final name = switch (theme) {
+        ThemeMode.light => 'Light',
+        ThemeMode.dark => 'Dark',
+        ThemeMode.system => 'System',
+      };
+      final response = await _dio.put(
+        '/api/userSettings/theme',
+        data: {'theme': name},
+      );
+      return Left(response.statusCode == 200);
+    } on DioException catch (e) {
+      return Right(e.response?.data?.toString() ?? 'failedToChangeTheme');
     } catch (e) {
       return Right(e.toString());
     }
