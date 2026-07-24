@@ -1,6 +1,9 @@
+using Corz.Extensions.Enumeration;
 using Hodler.Application.Users.Commands.AddApiKey;
 using Hodler.Application.Users.Commands.ChangePassword;
 using Hodler.Application.Users.Commands.UpdateProfile;
+using Hodler.Application.Users.Commands.UpdateUserLanguage;
+using Hodler.Application.Users.Commands.UpdateUserTheme;
 using Hodler.Application.Users.Commands.UploadAvatar;
 using Hodler.Application.Users.Queries.GetProfile;
 using Hodler.Application.Users.Queries.UserAccountSettings;
@@ -224,4 +227,35 @@ public class UserSettingsController(IMediator mediator) : ApiController
             return HandleException(e);
         }
     }
+
+    [HttpPut("theme")]
+    public async Task<IActionResult> UpdateThemeAsync(
+        [FromBody] UpdateThemeRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var cmd = new UpdateUserThemeCommand(UserId, Enum.Parse<AppTheme>(request.Theme));
+            var result = await mediator.Send(cmd, cancellationToken);
+            return result.IsSuccess ? Ok() : BadRequest(result.Failures);
+        }
+        catch (Exception e) { return HandleException(e); }
+    }
+
+    [HttpPut("language")]
+    public async Task<IActionResult> UpdateLanguageAsync(
+        [FromBody] UpdateLanguageRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var cmd = new UpdateUserLanguageCommand(UserId, request.Language ?? "en");
+            var result = await mediator.Send(cmd, cancellationToken);
+            return result.IsSuccess ? Ok() : BadRequest(result.Failures);
+        }
+        catch (Exception e) { return HandleException(e); }
+    }
+
+    public class UpdateThemeRequest { public string Theme { get; set; } = ""; }
+    public class UpdateLanguageRequest { public string? Language { get; set; } }
 }

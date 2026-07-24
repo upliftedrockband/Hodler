@@ -17,12 +17,14 @@ public class User : AggregateRoot<User>, IUser
         ArgumentNullException.ThrowIfNull(email);
 
         Id = userId;
+        Email = email;
         UserSettings = userSettings ?? UserSettings.Create(userId);
         ApiKeys = apiKeys ?? [];
         DisplayName = displayName ?? DisplayName.DefaultFromEmail(email);
     }
 
     public UserId Id { get; }
+    public Email Email { get; }
     public DisplayName DisplayName { get; private set; }
     public UserSettings UserSettings { get; private set; }
     public IReadOnlyCollection<ApiKey> ApiKeys { get; private set; }
@@ -36,6 +38,11 @@ public class User : AggregateRoot<User>, IUser
     public void SetAvatar(byte[]? blob, string? contentType)
     {
         UserSettings = UserSettings.WithAvatar(blob, contentType);
+    }
+
+    public void UpdateUserSettings(UserSettings settings)
+    {
+        UserSettings = settings;
     }
 
     public bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret)

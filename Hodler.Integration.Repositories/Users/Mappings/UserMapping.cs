@@ -17,7 +17,8 @@ public class UserMapping : IRegister
             .Map(dest => dest.UserId, src => src.UserId)
             .Map(dest => dest.Theme, src => src.Theme)
             .Map(dest => dest.AvatarBlob, src => src.AvatarBlob)
-            .Map(dest => dest.AvatarContentType, src => src.AvatarContentType);
+            .Map(dest => dest.AvatarContentType, src => src.AvatarContentType)
+            .Map(dest => dest.Language, src => src.Language);
 
         config
             .ForType<Entities.UserSettings, UserSettings>()
@@ -26,7 +27,8 @@ public class UserMapping : IRegister
                 new UserId(Guid.Parse(x.UserId)),
                 x.Theme.ToEnum<AppTheme>(),
                 x.AvatarBlob,
-                x.AvatarContentType
+                x.AvatarContentType,
+                x.Language
             ));
 
         config
@@ -42,7 +44,8 @@ public class UserMapping : IRegister
                             new UserId(Guid.Parse(x.UserSettings.UserId)),
                             x.UserSettings.Theme.ToEnum<AppTheme>(),
                             x.UserSettings.AvatarBlob,
-                            x.UserSettings.AvatarContentType
+                            x.UserSettings.AvatarContentType,
+                            x.UserSettings.Language
                         )
                     ,
                     x.ApiKeys
