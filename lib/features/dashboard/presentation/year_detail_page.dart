@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
@@ -314,18 +313,15 @@ class _YearDetailPageState extends State<YearDetailPage> {
                   return const SizedBox.shrink();
                 if (i > 0) {
                   final prevMonth = DateTime(
-                      yearSpots[i - 1].date.year,
-                      yearSpots[i - 1].date.month);
-                  final currMonth = DateTime(
-                      yearSpots[i].date.year, yearSpots[i].date.month);
-                  if (prevMonth == currMonth)
-                    return const SizedBox.shrink();
+                      yearSpots[i - 1].date.year, yearSpots[i - 1].date.month);
+                  final currMonth =
+                      DateTime(yearSpots[i].date.year, yearSpots[i].date.month);
+                  if (prevMonth == currMonth) return const SizedBox.shrink();
                 }
                 final date = yearSpots[i].date;
                 return Text(
                   DateFormat('MMM').format(date),
-                  style:
-                      const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
                 );
               },
             ),
@@ -387,14 +383,25 @@ class _YearDetailPageState extends State<YearDetailPage> {
         : '$symbol\u2014';
     final isPositive = delta >= 0;
 
-    return MetricsGrid(columnsForWidth: (_) => 3, metrics: [
-      MetricEntry(l10n.netInvested, netInvested,
-          color: theme.colorScheme.onSurface),
-      MetricEntry(l10n.totalValue, currentValue,
-          color: theme.colorScheme.onSurface),
-      MetricEntry(l10n.totalPL, totalPL,
-          color: isPositive ? AppThemes.success : AppThemes.error),
-    ]);
+    return MetricsGrid(
+        columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 3,
+        metrics: [
+          MetricEntry(
+            l10n.netInvested,
+            netInvested,
+            color: theme.colorScheme.onSurface,
+          ),
+          MetricEntry(
+            l10n.totalValue,
+            currentValue,
+            color: theme.colorScheme.onSurface,
+          ),
+          MetricEntry(
+            l10n.totalPL,
+            totalPL,
+            color: isPositive ? AppThemes.success : AppThemes.error,
+          ),
+        ]);
   }
 
   Widget _buildTransactions(AppLocalizations l10n, ThemeData theme) {
