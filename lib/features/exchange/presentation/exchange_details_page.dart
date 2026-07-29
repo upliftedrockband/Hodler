@@ -7,6 +7,7 @@ import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
@@ -121,18 +122,9 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
       },
       child: Scaffold(
         backgroundColor: context.theme.scaffoldBackgroundColor,
-        appBar: AppBar(
-          leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.pop(context)),
-          title: Text(
-              '${l10n.exchange}} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
-              style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.44,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          centerTitle: true,
+        appBar: HodlerAppBar(
+          title:
+              '${l10n.exchange} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
           actions: [
             IconButton(
                 icon: const Icon(Icons.refresh),
@@ -270,16 +262,26 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
       metrics: [
         MetricEntry(
           l10n.netFiatSpent,
-          subtitle: Text('All currency'),
+          subtitle: Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: Text('All currency'),
+          ),
           // todo: use FiatCurrency and right symbol
           '\u20AC${NumberFormat.currency(symbol: '\u20AC', decimalDigits: 2).format(nf.abs()).replaceAll('\u20AC', '')}',
-          // color: theme.textTheme.headlineMedium!.color,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
-        MetricEntry(l10n.totalBitcoin, '\u20BF ${btc.toStringAsFixed(4)}',
-            color: AppThemes.primary,
-            subtitle: Text('Net of buys & transfers')),
+        MetricEntry(
+          l10n.totalBitcoin,
+          '\u20BF ${btc.toStringAsFixed(4)}',
+          color: AppThemes.primary,
+          subtitle: Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: Text('Net of buys & transfers'),
+          ),
+        ),
         MetricEntry(
           l10n.apiKey, 'kr........51d',
+          color: Theme.of(context).colorScheme.onSurface,
           // todo: placeholder till it's implemented in api
           subtitle: Row(
             children: [

@@ -112,9 +112,8 @@ class _Tile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 10,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 1.12,
-                      color: Color(0xFF94A3B8),
                     ),
                   ),
                 ),
@@ -129,21 +128,24 @@ class _Tile extends StatelessWidget {
                   ),
               ]),
               const SizedBox(height: 8),
-              Text(metric.value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.5,
-                      color: metric.color)),
+              Text(
+                metric.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.5,
+                  color: metric.color,
+                ),
+              ),
               if (metric.subtitle != null) ...[
                 const SizedBox(height: 4),
                 DefaultTextStyle(
                   style: const TextStyle(
-                      fontSize: 11,
-                      fontFamily: 'monospace',
-                      color: Color(0xFF94A3B8)),
+                    fontSize: 11,
+                    fontFamily: 'monospace',
+                  ),
                   child: metric.subtitle!,
                 ),
               ],

@@ -97,8 +97,9 @@ class WalletCardView extends StatelessWidget {
                     children: [
                       Text(
                         wallet.walletName,
-                        style: context.theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                        style: context.theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(

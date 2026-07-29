@@ -6,12 +6,15 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/hodler_buttons.dart';
+import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class TransactionDetailsPage extends StatelessWidget {
   final TransactionInfoDto transaction;
@@ -70,24 +73,7 @@ class TransactionDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.theme.colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded,
-              size: 22, color: Theme.of(context).colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          context.l10n.transactionDetails,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        centerTitle: true,
-      ),
+      appBar: HodlerAppBar(title: context.l10n.transactionDetails),
       body: Column(
         children: [
           Gaps.gap24,
@@ -412,26 +398,32 @@ class _DetailBody extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          InkWell(
-            onTap: () {},
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.viewOnExplorer,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppThemes.primary,
+          if (transaction.source?.type != TransactionSourceType.cryptoExchange) ...[
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () {
+                final url =
+                    Uri.parse('https://mempool.space/tx/${transaction.id}');
+                launchUrl(url, mode: LaunchMode.externalApplication);
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.viewOnExplorer,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppThemes.primary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.open_in_new_rounded,
-                    size: 13, color: AppThemes.primary),
-              ],
+                  const SizedBox(width: 4),
+                  Icon(Icons.open_in_new_rounded,
+                      size: 13, color: AppThemes.primary),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

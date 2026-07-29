@@ -1,12 +1,12 @@
-import 'dart:math';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
@@ -117,18 +117,8 @@ class _YearDetailPageState extends State<YearDetailPage> {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context)),
-        title: Text('${l10n.fiscalYear} \u00B7 ${widget.year}'.toUpperCase(),
-            style: theme.textTheme.titleMedium?.copyWith(
-              // fontSize: 10,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 2.5,
-              color: theme.colorScheme.onSurfaceVariant,
-            )),
-        centerTitle: true,
+      appBar: HodlerAppBar(
+        title: '${l10n.fiscalYear} \u00B7 ${widget.year}',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -323,18 +313,15 @@ class _YearDetailPageState extends State<YearDetailPage> {
                   return const SizedBox.shrink();
                 if (i > 0) {
                   final prevMonth = DateTime(
-                      yearSpots[i - 1].date.year,
-                      yearSpots[i - 1].date.month);
-                  final currMonth = DateTime(
-                      yearSpots[i].date.year, yearSpots[i].date.month);
-                  if (prevMonth == currMonth)
-                    return const SizedBox.shrink();
+                      yearSpots[i - 1].date.year, yearSpots[i - 1].date.month);
+                  final currMonth =
+                      DateTime(yearSpots[i].date.year, yearSpots[i].date.month);
+                  if (prevMonth == currMonth) return const SizedBox.shrink();
                 }
                 final date = yearSpots[i].date;
                 return Text(
                   DateFormat('MMM').format(date),
-                  style:
-                      const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
                 );
               },
             ),
@@ -396,14 +383,25 @@ class _YearDetailPageState extends State<YearDetailPage> {
         : '$symbol\u2014';
     final isPositive = delta >= 0;
 
-    return MetricsGrid(columnsForWidth: (_) => 3, metrics: [
-      MetricEntry(l10n.netInvested, netInvested,
-          color: theme.colorScheme.onSurface),
-      MetricEntry(l10n.totalValue, currentValue,
-          color: theme.colorScheme.onSurface),
-      MetricEntry(l10n.totalPL, totalPL,
-          color: isPositive ? AppThemes.success : AppThemes.error),
-    ]);
+    return MetricsGrid(
+        columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 3,
+        metrics: [
+          MetricEntry(
+            l10n.netInvested,
+            netInvested,
+            color: theme.colorScheme.onSurface,
+          ),
+          MetricEntry(
+            l10n.totalValue,
+            currentValue,
+            color: theme.colorScheme.onSurface,
+          ),
+          MetricEntry(
+            l10n.totalPL,
+            totalPL,
+            color: isPositive ? AppThemes.success : AppThemes.error,
+          ),
+        ]);
   }
 
   Widget _buildTransactions(AppLocalizations l10n, ThemeData theme) {

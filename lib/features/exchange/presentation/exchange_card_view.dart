@@ -70,7 +70,8 @@ class ExchangeCardView extends StatelessWidget {
                       exchangeInfo.logoPath,
                       width: 44,
                       height: 44,
-                      errorBuilder: (context, error, stackTrace) => _placeholderIcon(),
+                      errorBuilder: (context, error, stackTrace) =>
+                          _placeholderIcon(),
                     ),
                   )
                 else
@@ -80,14 +81,23 @@ class ExchangeCardView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(exchange.name,
-                           style: context.theme.textTheme.titleSmall
-                               ?.copyWith(fontWeight: FontWeight.w600)),
+                      Text(
+                        exchange.name,
+                        style: context.theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(connectedSince, style: context.theme.textTheme.bodySmall),
+                      Text(
+                        connectedSince,
+                        style: context.theme.textTheme.bodySmall,
+                      ),
                       const SizedBox(height: 2),
-                      Text(lastSynced,
-                          style: context.theme.textTheme.bodySmall?.copyWith(fontSize: 11)),
+                      Text(
+                        lastSynced,
+                        style: context.theme.textTheme.bodySmall
+                            ?.copyWith(fontSize: 11),
+                      ),
                     ],
                   ),
                 ),
@@ -108,7 +118,11 @@ class ExchangeCardView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.chevron_right, size: 20, color: Color(0xFF94A3B8)),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: Color(0xFF94A3B8),
+                ),
               ],
             ),
           ),
@@ -125,7 +139,11 @@ class ExchangeCardView extends StatelessWidget {
         color: AppThemes.primary.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Icon(Icons.account_balance, color: AppThemes.primary, size: 22),
+      child: const Icon(
+        Icons.account_balance,
+        color: AppThemes.primary,
+        size: 22,
+      ),
     );
   }
 

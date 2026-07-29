@@ -255,11 +255,6 @@ class TransactionRow extends StatelessWidget {
                           dateStr,
                           style: AppThemes.mono(11, cs.onSurfaceVariant),
                         ),
-                        const SizedBox(height: 6),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: _buildStatusBadge(style, l10n),
-                        ),
                       ],
                     ),
                   ),
