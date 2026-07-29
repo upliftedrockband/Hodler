@@ -8,7 +8,7 @@ RUN flutter pub get
 
 COPY . .
 
-RUN flutter build web --release --base-href "/"
+RUN flutter build web --release --base-href "/" --pwa-strategy offline-first
 
 # Stage 2: Serve with Nginx
 FROM nginx:alpine
@@ -20,8 +20,38 @@ RUN echo 'server { \
     listen 80; \
     root /usr/share/nginx/html; \
     index index.html; \
+    \
+    types { \
+      application/manifest+json  json; \
+    } \
+    \
     location / { \
         try_files $uri $uri/ /index.html; \
+        add_header Cache-Control "no-cache" always; \
+    } \
+    \
+    location = /index.html { \
+        add_header Cache-Control "no-cache, no-store, must-revalidate" always; \
+    } \
+    \
+    location = /flutter_service_worker.js { \
+        add_header Cache-Control "no-cache" always; \
+        add_header Service-Worker-Allowed "/" always; \
+    } \
+    \
+    location /assets/ { \
+        expires 1y; \
+        add_header Cache-Control "public, immutable" always; \
+    } \
+    \
+    location /icons/ { \
+        expires 30d; \
+        add_header Cache-Control "public" always; \
+    } \
+    \
+    location /canvaskit/ { \
+        expires 1y; \
+        add_header Cache-Control "public, immutable" always; \
     } \
 }' > /etc/nginx/conf.d/default.conf
 
