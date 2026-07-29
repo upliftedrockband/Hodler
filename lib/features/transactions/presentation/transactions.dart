@@ -7,6 +7,7 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/core/widgets/removable_chip.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
@@ -145,18 +146,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
       },
       child: Scaffold(
         key: scaffoldKey,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, size: 22),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          title: Text(l10n.transactions,
-              style:
-                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-          centerTitle: true,
-        ),
+        appBar: HodlerAppBar(title: l10n.transactions),
         body: SafeArea(
           child: RefreshIndicator(
             onRefresh: () async {

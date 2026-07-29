@@ -4,6 +4,7 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/presentation/transaction_row.dart';
@@ -30,16 +31,8 @@ class WalletDetailsPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context)),
-        title: Text(l10n.walletDetails,
-            style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 1.44)),
-        centerTitle: true,
+      appBar: HodlerAppBar(
+        title: '${l10n.wallet} \u00B7 ${wallet.walletName}',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),

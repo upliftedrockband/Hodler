@@ -7,6 +7,7 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
@@ -117,18 +118,8 @@ class _YearDetailPageState extends State<YearDetailPage> {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Navigator.pop(context)),
-        title: Text('${l10n.fiscalYear} \u00B7 ${widget.year}'.toUpperCase(),
-            style: theme.textTheme.titleMedium?.copyWith(
-              // fontSize: 10,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 2.5,
-              color: theme.colorScheme.onSurfaceVariant,
-            )),
-        centerTitle: true,
+      appBar: HodlerAppBar(
+        title: '${l10n.fiscalYear} \u00B7 ${widget.year}',
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),

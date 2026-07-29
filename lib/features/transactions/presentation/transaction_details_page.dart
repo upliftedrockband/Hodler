@@ -71,24 +71,7 @@ class TransactionDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.theme.colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded,
-              size: 22, color: Theme.of(context).colorScheme.onSurface),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          context.l10n.transactionDetails,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        centerTitle: true,
-      ),
+      appBar: HodlerAppBar(title: context.l10n.transactionDetails),
       body: Column(
         children: [
           Gaps.gap24,
@@ -413,30 +396,32 @@ class _DetailBody extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          InkWell(
-            onTap: () {
-              final url =
-                  Uri.parse('https://mempool.space/tx/${transaction.id}');
-              launchUrl(url, mode: LaunchMode.externalApplication);
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.viewOnExplorer,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppThemes.primary,
+          if (transaction.source?.type != TransactionSourceType.cryptoExchange) ...[
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: () {
+                final url =
+                    Uri.parse('https://mempool.space/tx/${transaction.id}');
+                launchUrl(url, mode: LaunchMode.externalApplication);
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.viewOnExplorer,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppThemes.primary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.open_in_new_rounded,
-                    size: 13, color: AppThemes.primary),
-              ],
+                  const SizedBox(width: 4),
+                  Icon(Icons.open_in_new_rounded,
+                      size: 13, color: AppThemes.primary),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
