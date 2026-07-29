@@ -12,6 +12,7 @@ import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class TransactionDetailsPage extends StatelessWidget {
   final TransactionInfoDto transaction;
@@ -414,7 +415,11 @@ class _DetailBody extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           InkWell(
-            onTap: () {},
+            onTap: () {
+              final url =
+                  Uri.parse('https://mempool.space/tx/${transaction.id}');
+              launchUrl(url, mode: LaunchMode.externalApplication);
+            },
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

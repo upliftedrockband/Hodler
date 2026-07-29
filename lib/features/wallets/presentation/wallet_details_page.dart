@@ -9,6 +9,7 @@ import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/presentation/transaction_row.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
@@ -238,7 +239,11 @@ class WalletDetailsPage extends StatelessWidget {
                 outline,
                 Icons.open_in_new,
                 l10n.explore,
-                () {},
+                () {
+                  final url = Uri.parse(
+                      'https://mempool.space/address/${wallet.address}');
+                  launchUrl(url, mode: LaunchMode.externalApplication);
+                },
               ),
             ],
           ),
