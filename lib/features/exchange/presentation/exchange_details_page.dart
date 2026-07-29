@@ -262,16 +262,26 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
       metrics: [
         MetricEntry(
           l10n.netFiatSpent,
-          subtitle: Text('All currency'),
+          subtitle: Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: Text('All currency'),
+          ),
           // todo: use FiatCurrency and right symbol
           '\u20AC${NumberFormat.currency(symbol: '\u20AC', decimalDigits: 2).format(nf.abs()).replaceAll('\u20AC', '')}',
-          // color: theme.textTheme.headlineMedium!.color,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
-        MetricEntry(l10n.totalBitcoin, '\u20BF ${btc.toStringAsFixed(4)}',
-            color: AppThemes.primary,
-            subtitle: Text('Net of buys & transfers')),
+        MetricEntry(
+          l10n.totalBitcoin,
+          '\u20BF ${btc.toStringAsFixed(4)}',
+          color: AppThemes.primary,
+          subtitle: Padding(
+            padding: const EdgeInsets.all(5.0),
+            child: Text('Net of buys & transfers'),
+          ),
+        ),
         MetricEntry(
           l10n.apiKey, 'kr........51d',
+          color: Theme.of(context).colorScheme.onSurface,
           // todo: placeholder till it's implemented in api
           subtitle: Row(
             children: [
