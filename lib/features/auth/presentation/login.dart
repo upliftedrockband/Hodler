@@ -13,6 +13,7 @@ import '../../../core/utils/dependency_injection.dart';
 import '../application/auth_bloc.dart';
 import '../application/auth_event.dart';
 import '../application/auth_state.dart';
+import 'widgets/credential_fields.dart';
 
 class LoginPage extends StatelessWidget {
   final notificationService = getIt<NotificationService>();
@@ -163,65 +164,38 @@ class _LoginFormState extends State<_LoginForm> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: context.glassCard,
-          child: AutofillGroup(
-            key: const ValueKey('loginForm'),
-            onDisposeAction: AutofillContextAction.commit,
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l10n.login,
-                      style: context.theme.textTheme.titleLarge,
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 24),
-                  TextFormField(
-                    controller: emailController,
-                    autofocus: true,
-                    autocorrect: false,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [
-                      AutofillHints.username,
-                      AutofillHints.email
-                    ],
-                    decoration: InputDecoration(
-                      labelText: l10n.email,
-                      hintText: l10n.emailHint,
-                      prefixIcon: const Icon(Icons.alternate_email),
-                    ),
-                    validator: (value) => validateEmail(value, l10n),
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: passwordController,
-                    obscureText: true,
-                    autocorrect: false,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: InputDecoration(
-                      labelText: l10n.password,
-                      hintText: l10n.passwordHint,
-                      prefixIcon: const Icon(Icons.lock),
-                    ),
-                    validator: (value) => validatePassword(value, l10n),
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed:
-                        _isFormValid ? () => _submit(context, false) : null,
-                    child: Text(l10n.login),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed:
-                        _isFormValid ? () => _submit(context, true) : null,
-                    child: Text(l10n.createNewAccount),
-                  ),
-                ],
-              ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.login,
+                    style: context.theme.textTheme.titleLarge,
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                CredentialFields(
+                  emailController: emailController,
+                  passwordController: passwordController,
+                  emailLabel: l10n.email,
+                  passwordLabel: l10n.password,
+                  emailHint: l10n.emailHint,
+                  passwordHint: l10n.passwordHint,
+                  emailValidator: (value) => validateEmail(value, l10n),
+                  passwordValidator: (value) => validatePassword(value, l10n),
+                  onSubmitted: () => _submit(context, false),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed:
+                      _isFormValid ? () => _submit(context, false) : null,
+                  child: Text(l10n.login),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: _isFormValid ? () => _submit(context, true) : null,
+                  child: Text(l10n.createNewAccount),
+                ),
+              ],
             ),
           ),
         ),
