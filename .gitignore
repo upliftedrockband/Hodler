@@ -46,3 +46,4 @@ devtools_options.yaml
 pubspec.lock
 
 .opencode
+.agentbridge/*

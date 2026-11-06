@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/extensions/widget_extensions.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
+import 'package:hodler/features/transactions/domain/sort_option.dart';
+import 'package:hodler/features/transactions/domain/transaction_filter.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
-import 'package:hodler/features/transactions/presentation/transaction_row.dart';
+import 'package:hodler/features/transactions/presentation/widgets/transactions_section.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,10 +18,21 @@ import '../../../core/models/transaction_source_dto.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import '../../transactions/domain/blockchain_transaction_dto.dart';
 
-class WalletDetailsPage extends StatelessWidget {
+class WalletDetailsPage extends StatefulWidget {
   final BitcoinWalletDto wallet;
 
   const WalletDetailsPage({super.key, required this.wallet});
+
+  @override
+  State<WalletDetailsPage> createState() => _WalletDetailsPageState();
+}
+
+class _WalletDetailsPageState extends State<WalletDetailsPage> {
+  TransactionFilter _filter = TransactionFilter.empty;
+  SortOption _sortOption = SortOption.date;
+  SortOrder _sortOrder = SortOrder.descending;
+
+  BitcoinWalletDto get wallet => widget.wallet;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +41,10 @@ class WalletDetailsPage extends StatelessWidget {
     final outline = Theme.of(context).colorScheme.outline;
     final short = _short(wallet.address);
     final ntw = _network(wallet.address);
+    final allTransactions =
+        wallet.transactions.map(_toTransactionInfoDto).toList();
+    final transactions = _applySort(
+        _applyFilter(allTransactions, _filter), _sortOption, _sortOrder);
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
@@ -46,7 +63,7 @@ class WalletDetailsPage extends StatelessWidget {
           const SizedBox(height: 16),
           _addressMetrics(context, l10n),
           const SizedBox(height: 24),
-          _txSection(context, l10n, outline),
+          _txSection(allTransactions, transactions),
           const SizedBox(height: 32),
         ]),
       ),
@@ -265,47 +282,109 @@ class WalletDetailsPage extends StatelessWidget {
   }
 
   Widget _txSection(
-      BuildContext context, AppLocalizations l10n, Color outline) {
-    final txs =
-        wallet.transactions.map((btx) => _toTransactionInfoDto(btx)).toList();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const Icon(Icons.receipt_long, size: 16, color: Color(0xFF94A3B8)),
-        const SizedBox(width: 8),
-        Text(l10n.recentActivity,
-            style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFF1F5F9))),
-        const SizedBox(width: 8),
-        Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: outline)),
-            child: Text('${txs.length}',
-                style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: Color(0xFF94A3B8)))),
-      ]),
-      const SizedBox(height: 12),
-      if (txs.isEmpty)
-        Padding(
-            padding: const EdgeInsets.all(32),
-            child: Center(child: Text(l10n.noTransactions)))
-      else
-        ListView(
-          padding: EdgeInsets.zero,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: txs
-              .map((transaction) => TransactionRow(transaction))
-              .toList()
-              .divide(const SizedBox(height: 8)),
-        ),
-    ]);
+    List<TransactionInfoDto> allTransactions,
+    List<TransactionInfoDto> transactions,
+  ) {
+    return TransactionsSection(
+      transactions: transactions,
+      allTransactions: allTransactions,
+      filter: _filter,
+      sortOption: _sortOption,
+      sortOrder: _sortOrder,
+      onFilterChanged: (next) => setState(() => _filter = next),
+      onSortChanged: (option, order) => setState(() {
+        _sortOption = option;
+        _sortOrder = order;
+      }),
+    );
+  }
+
+  List<TransactionInfoDto> _applyFilter(
+    List<TransactionInfoDto> transactions,
+    TransactionFilter filter,
+  ) {
+    if (filter.isEmpty) return transactions;
+    return transactions.where((transaction) {
+      if (filter.type != null && !filter.type!.contains(transaction.type)) {
+        return false;
+      }
+      final fiatAmount = transaction.fiatAmount.amount.abs();
+      if (filter.minFiatAmount != null && fiatAmount < filter.minFiatAmount!) {
+        return false;
+      }
+      if (filter.maxFiatAmount != null && fiatAmount > filter.maxFiatAmount!) {
+        return false;
+      }
+      final btcAmount = transaction.btcAmount.abs();
+      if (filter.minBtcAmount != null && btcAmount < filter.minBtcAmount!) {
+        return false;
+      }
+      if (filter.maxBtcAmount != null && btcAmount > filter.maxBtcAmount!) {
+        return false;
+      }
+      if (filter.startDate != null) {
+        final startOfDay = DateTime(
+          filter.startDate!.year,
+          filter.startDate!.month,
+          filter.startDate!.day,
+        );
+        if (transaction.timestamp.isBefore(startOfDay)) return false;
+      }
+      if (filter.endDate != null) {
+        final endOfDay = DateTime(
+          filter.endDate!.year,
+          filter.endDate!.month,
+          filter.endDate!.day,
+          23,
+          59,
+          59,
+        );
+        if (transaction.timestamp.isAfter(endOfDay)) return false;
+      }
+      if (filter.sourceType != null &&
+          transaction.source?.type != filter.sourceType) {
+        return false;
+      }
+      if (filter.sourceIdentifier != null &&
+          transaction.source?.identifier != filter.sourceIdentifier) {
+        return false;
+      }
+      final query = filter.searchQuery?.toLowerCase();
+      if (query != null && query.isNotEmpty) {
+        final matches = transaction.id.toLowerCase().contains(query) ||
+            transaction.btcAmount.toString().toLowerCase().contains(query) ||
+            transaction.fiatAmount.toString().toLowerCase().contains(query) ||
+            transaction.fiatAmount.fiatCurrency.longName
+                .toLowerCase()
+                .contains(query) ||
+            (transaction.source?.name?.toLowerCase().contains(query) ??
+                false) ||
+            (transaction.source?.identifier?.toLowerCase().contains(query) ??
+                false);
+        if (!matches) return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  List<TransactionInfoDto> _applySort(
+    List<TransactionInfoDto> transactions,
+    SortOption option,
+    SortOrder order,
+  ) {
+    final list = List<TransactionInfoDto>.of(transactions);
+    list.sort((a, b) {
+      final comparison = switch (option) {
+        SortOption.date => a.timestamp.compareTo(b.timestamp),
+        SortOption.fiatAmount =>
+          a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs()),
+        SortOption.btcAmount => a.btcAmount.abs().compareTo(b.btcAmount.abs()),
+        SortOption.marketPrice =>
+          a.marketPrice.amount.compareTo(b.marketPrice.amount),
+      };
+      return order == SortOrder.descending ? -comparison : comparison;
+    });
+    return list;
   }
 
   TransactionInfoDto _toTransactionInfoDto(BlockchainTransactionDto btx) {
