@@ -21,7 +21,7 @@ class NotificationService {
     });
   }
 
-  getColorForLogLevel(BuildContext context, LogLevel level) {
+  Color? getColorForLogLevel(BuildContext context, LogLevel level) {
     switch (level) {
       case LogLevel.success:
         return AppThemes.success;

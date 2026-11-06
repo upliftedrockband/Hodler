@@ -255,8 +255,9 @@ class _YearDetailPageState extends State<YearDetailPage> {
               interval: 1,
               getTitlesWidget: (value, meta) {
                 final i = value.toInt();
-                if (i < 0 || i >= yearSpots.length)
+                if (i < 0 || i >= yearSpots.length) {
                   return const SizedBox.shrink();
+                }
                 if (i > 0) {
                   final prevMonth = DateTime(
                       yearSpots[i - 1].date.year, yearSpots[i - 1].date.month);

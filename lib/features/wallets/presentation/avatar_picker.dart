@@ -104,7 +104,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
                         ? Theme.of(context)
                             .colorScheme
                             .secondary
-                            .withOpacity(0.2)
+                            .withValues(alpha: 0.2)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),

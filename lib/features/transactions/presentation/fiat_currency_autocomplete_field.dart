@@ -57,9 +57,7 @@ class _FiatCurrencyAutocompleteFieldState
               suffixIcon: const Icon(Icons.search),
               hintText: l10n.searchCurrencies,
             ),
-            validator: (value) => widget.selectedFiatCurrency == null
-                ? l10n.searchCurrenciesHint
-                : null,
+            validator: (value) => null,
           ),
         );
       },

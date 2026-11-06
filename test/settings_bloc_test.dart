@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,15 +45,13 @@ class FakeSettingsService extends SettingsService {
 void main() {
   group('SettingsBloc', () {
     test('initial state is SettingsInitial', () {
-      final bloc = SettingsBloc(
-          settingsService: FakeSettingsService());
+      final bloc = SettingsBloc(settingsService: FakeSettingsService());
       expect(bloc.state, isA<SettingsInitial>());
       bloc.close();
     });
 
     test('LoadSettings emits SettingsLoaded on success', () async {
-      final bloc = SettingsBloc(
-          settingsService: FakeSettingsService());
+      final bloc = SettingsBloc(settingsService: FakeSettingsService());
 
       expectLater(
         bloc.stream,
@@ -81,8 +77,7 @@ void main() {
 
     test('LoadSettings emits cached SettingsLoaded on second failure',
         () async {
-      final bloc = SettingsBloc(
-          settingsService: FakeSettingsService());
+      final bloc = SettingsBloc(settingsService: FakeSettingsService());
 
       bloc.add(const LoadSettings());
       await bloc.stream.first;
@@ -93,8 +88,7 @@ void main() {
 
     test('ChangeDisplayCurrency emits DisplayCurrencyChanged + SettingsLoaded',
         () async {
-      final bloc = SettingsBloc(
-          settingsService: FakeSettingsService());
+      final bloc = SettingsBloc(settingsService: FakeSettingsService());
 
       bloc.add(const LoadSettings());
       await bloc.stream.first; // consume SettingsLoaded

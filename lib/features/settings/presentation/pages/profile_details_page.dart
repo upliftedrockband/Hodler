@@ -98,11 +98,12 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                                         fit: BoxFit.cover,
                                       )
                                     : null,
-                            color: Theme.of(context).colorScheme.primary
-                                .withOpacity(0.1),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.1),
                           ),
-                          child: _newAvatarBytes == null &&
-                                  _avatarBytes == null
+                          child: _newAvatarBytes == null && _avatarBytes == null
                               ? Center(
                                   child: Text(
                                     _avatarInitial(),
@@ -196,7 +197,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                     fillColor: Theme.of(context)
                         .colorScheme
                         .surface
-                        .withOpacity(0.5),
+                        .withValues(alpha: 0.5),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(context.radii.sm),
                       borderSide: BorderSide(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
@@ -74,33 +73,60 @@ class _TransactionsViewState extends State<TransactionsView> {
             controller: _searchController,
             style: const TextStyle(fontSize: 13, color: Color(0xFFF1F5F9)),
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF94A3B8)),
+              prefixIcon:
+                  const Icon(Icons.search, size: 18, color: Color(0xFF94A3B8)),
               hintText: l10n.search,
-              hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF71717A)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: outline)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: outline)),
-              filled: true, fillColor: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
+              hintStyle:
+                  const TextStyle(fontSize: 13, color: Color(0xFF71717A)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: outline)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: outline)),
+              filled: true,
+              fillColor:
+                  isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
             ),
           ),
         ),
         const SizedBox(height: 12),
         Row(children: [
-          IconButton(icon: const Icon(Icons.filter_list, size: 18), onPressed: () => _showFilterSheet(filter), visualDensity: VisualDensity.compact),
-          IconButton(icon: const Icon(Icons.swap_vert, size: 18), onPressed: _showSortSheet, visualDensity: VisualDensity.compact),
+          IconButton(
+              icon: const Icon(Icons.filter_list, size: 18),
+              onPressed: () => _showFilterSheet(filter),
+              visualDensity: VisualDensity.compact),
+          IconButton(
+              icon: const Icon(Icons.swap_vert, size: 18),
+              onPressed: _showSortSheet,
+              visualDensity: VisualDensity.compact),
           const Spacer(),
-          Text('${l10n.total}: ${widget.transactions.length}', style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: Color(0xFF94A3B8))),
+          Text('${l10n.total}: ${widget.transactions.length}',
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'monospace',
+                  color: Color(0xFF94A3B8))),
         ]),
         if (filter.type != null && filter.type!.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Wrap(spacing: 6, children: filter.type!.map((t) => Chip(
-            label: Text(t.label, style: const TextStyle(fontSize: 11)),
-            deleteIcon: const Icon(Icons.close, size: 14),
-            onDeleted: () {
-              final newSet = {...filter.type!}..remove(t);
-              context.read<TransactionBloc>().add(FilterTransactions(filter.copyWith(type: newSet.isEmpty ? null : newSet, clearType: newSet.isEmpty)));
-            },
-          )).toList()),
+          Wrap(
+              spacing: 6,
+              children: filter.type!
+                  .map((t) => Chip(
+                        label:
+                            Text(t.label, style: const TextStyle(fontSize: 11)),
+                        deleteIcon: const Icon(Icons.close, size: 14),
+                        onDeleted: () {
+                          final newSet = {...filter.type!}..remove(t);
+                          context.read<TransactionBloc>().add(
+                              FilterTransactions(filter.copyWith(
+                                  type: newSet.isEmpty ? null : newSet,
+                                  clearType: newSet.isEmpty)));
+                        },
+                      ))
+                  .toList()),
         ],
         const SizedBox(height: 16),
         if (widget.transactions.isEmpty)
@@ -108,11 +134,18 @@ class _TransactionsViewState extends State<TransactionsView> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 48),
               child: Column(children: [
-                Icon(Icons.filter_alt_off, size: 48, color: AppThemes.primary.withValues(alpha: 0.4)),
+                Icon(Icons.filter_alt_off,
+                    size: 48, color: AppThemes.primary.withValues(alpha: 0.4)),
                 const SizedBox(height: 16),
-                Text(l10n.noTransactionsMatchFilters, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFF1F5F9))),
+                Text(l10n.noTransactionsMatchFilters,
+                    style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFF1F5F9))),
                 const SizedBox(height: 8),
-                Text(l10n.tryAdjustingFilters, style: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8))),
+                Text(l10n.tryAdjustingFilters,
+                    style: const TextStyle(
+                        fontSize: 13, color: Color(0xFF94A3B8))),
               ]),
             ),
           )
@@ -122,7 +155,8 @@ class _TransactionsViewState extends State<TransactionsView> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: widget.transactions.length,
-            itemBuilder: (context, i) => TransactionView(widget.transactions[i], isWide: MediaQuery.of(context).size.width >= 600),
+            itemBuilder: (context, i) => TransactionView(widget.transactions[i],
+                isWide: MediaQuery.of(context).size.width >= 600),
           ),
       ],
     );
@@ -130,24 +164,47 @@ class _TransactionsViewState extends State<TransactionsView> {
 
   void _showFilterSheet(TransactionFilter f) {
     showModalBottomSheet(
-      context: context, isScrollControlled: true, backgroundColor: Colors.transparent, barrierColor: Colors.black54,
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (_) => TransactionsFilterBottomSheet(
         currentFilter: f,
-        onFilterApplied: (flt) { context.read<TransactionBloc>().add(FilterTransactions(flt)); },
-        onFilterReset: () { context.read<TransactionBloc>().add(FilterTransactions(TransactionFilter.empty)); },
+        onFilterApplied: (flt) {
+          context.read<TransactionBloc>().add(FilterTransactions(flt));
+        },
+        onFilterReset: () {
+          context
+              .read<TransactionBloc>()
+              .add(FilterTransactions(TransactionFilter.empty));
+        },
       ),
     );
   }
 
   void _showSortSheet() {
     final state = context.read<TransactionBloc>().state;
-    final sortOption = state is TransactionsLoaded ? state.sortOption : state is TransactionsFiltered ? state.sortOption : SortOption.date;
-    final sortOrder = state is TransactionsLoaded ? state.sortOrder : state is TransactionsFiltered ? state.sortOrder : SortOrder.descending;
+    final sortOption = state is TransactionsLoaded
+        ? state.sortOption
+        : state is TransactionsFiltered
+            ? state.sortOption
+            : SortOption.date;
+    final sortOrder = state is TransactionsLoaded
+        ? state.sortOrder
+        : state is TransactionsFiltered
+            ? state.sortOrder
+            : SortOrder.descending;
     showModalBottomSheet(
-      context: context, isScrollControlled: true, backgroundColor: Colors.transparent, barrierColor: Colors.black54,
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (_) => SortBottomSheet(
-        currentSortOption: sortOption, currentSortOrder: sortOrder,
-        onSortChanged: (o, d) { context.read<TransactionBloc>().add(SortTransactions(o, d)); },
+        currentSortOption: sortOption,
+        currentSortOrder: sortOrder,
+        onSortChanged: (o, d) {
+          context.read<TransactionBloc>().add(SortTransactions(o, d));
+        },
       ),
     );
   }
