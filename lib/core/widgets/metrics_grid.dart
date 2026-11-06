@@ -142,9 +142,10 @@ class _Tile extends StatelessWidget {
               if (metric.subtitle != null) ...[
                 const SizedBox(height: 4),
                 DefaultTextStyle(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontFamily: 'monospace',
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   child: metric.subtitle!,
                 ),
