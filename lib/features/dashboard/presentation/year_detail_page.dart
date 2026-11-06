@@ -8,15 +8,12 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
-import 'package:hodler/core/widgets/sort_bottom_sheet.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
 import 'package:hodler/features/transactions/domain/transaction_filter.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
-import 'package:hodler/features/transactions/domain/transaction_type.dart';
-import 'package:hodler/features/transactions/presentation/transaction_details_page.dart';
-import 'package:hodler/features/transactions/presentation/transactions_filter_bottom_sheet.dart';
+import 'package:hodler/features/transactions/presentation/widgets/transactions_section.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -31,63 +28,12 @@ class YearDetailPage extends StatefulWidget {
 }
 
 class _YearDetailPageState extends State<YearDetailPage> {
+  List<TransactionInfoDto> _allYearTransactions = [];
+
   @override
   void initState() {
     super.initState();
     context.read<TransactionBloc>().add(LoadYearTransactions(widget.year));
-  }
-
-  void _showSortSheet() {
-    final state = context.read<TransactionBloc>().state;
-    final sortOption = state is TransactionsLoaded
-        ? state.sortOption
-        : state is TransactionsFiltered
-            ? state.sortOption
-            : SortOption.date;
-    final sortOrder = state is TransactionsLoaded
-        ? state.sortOrder
-        : state is TransactionsFiltered
-            ? state.sortOrder
-            : SortOrder.descending;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
-      builder: (_) => SortBottomSheet(
-        currentSortOption: sortOption,
-        currentSortOrder: sortOrder,
-        onSortChanged: (option, order) {
-          context.read<TransactionBloc>().add(SortTransactions(option, order));
-        },
-      ),
-    );
-  }
-
-  void _showFilterSheet() {
-    final state = context.read<TransactionBloc>().state;
-    final filter = state is TransactionsLoaded
-        ? state.filter
-        : state is TransactionsFiltered
-            ? state.filter
-            : TransactionFilter.empty;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
-      builder: (_) => TransactionsFilterBottomSheet(
-        currentFilter: filter,
-        onFilterApplied: (flt) {
-          context.read<TransactionBloc>().add(FilterTransactions(flt));
-        },
-        onFilterReset: () {
-          context
-              .read<TransactionBloc>()
-              .add(FilterTransactions(TransactionFilter.empty));
-        },
-      ),
-    );
   }
 
   @override
@@ -129,7 +75,7 @@ class _YearDetailPageState extends State<YearDetailPage> {
           const SizedBox(height: 16),
           _buildBreakdown(theme, yearSpots, symbol, delta),
           const SizedBox(height: 32),
-          _buildTransactions(l10n, theme),
+          _buildTransactions(),
           const SizedBox(height: 32),
         ]),
       ),
@@ -404,7 +350,7 @@ class _YearDetailPageState extends State<YearDetailPage> {
         ]);
   }
 
-  Widget _buildTransactions(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildTransactions() {
     return BlocBuilder<TransactionBloc, TransactionState>(
       buildWhen: (p, c) => c is TransactionsLoaded || c is TransactionsFiltered,
       builder: (context, state) {
@@ -421,202 +367,33 @@ class _YearDetailPageState extends State<YearDetailPage> {
         final yearTransactions = allTransactions
             .where((t) => t.timestamp.year == widget.year)
             .toList();
-        final sel = filter.type?.firstOrNull;
+        if (filter.isEmpty) {
+          _allYearTransactions = yearTransactions;
+        }
 
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text('Transactions in ${widget.year}',
-                      style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFFF1F5F9))),
-                  const SizedBox(height: 4),
-                  Text(
-                      'All buys, sells, and transfers booked to this fiscal year.',
-                      style: const TextStyle(
-                          fontSize: 12, color: Color(0xFF94A3B8))),
-                ])),
-            Row(children: [
-              IconButton(
-                  icon: const Icon(Icons.filter_list, size: 18),
-                  onPressed: _showFilterSheet,
-                  visualDensity: VisualDensity.compact),
-              IconButton(
-                  icon: const Icon(Icons.swap_vert, size: 18),
-                  onPressed: _showSortSheet,
-                  visualDensity: VisualDensity.compact),
-            ]),
-          ]),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: theme.colorScheme.outline)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (final e in [
-                (null, 'All'),
-                (TransactionType.buy, 'Buy'),
-                (TransactionType.sell, 'Sell'),
-                (TransactionType.sent, 'Transfer')
-              ])
-                Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: GestureDetector(
-                      onTap: () {
-                        Set<TransactionType>? nt;
-                        if (e.$1 == null)
-                          nt = null;
-                        else if (e.$1 == TransactionType.sent)
-                          nt = {TransactionType.sent, TransactionType.received};
-                        else
-                          nt = {e.$1!};
-                        context.read<TransactionBloc>().add(FilterTransactions(
-                            filter.copyWith(type: nt, clearType: nt == null)));
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: (e.$1 == sel ||
-                                    (e.$1 == null && filter.type == null))
-                                ? AppThemes.primary
-                                : Colors.transparent),
-                        child: Text(e.$2,
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.8,
-                                color: (e.$1 == sel ||
-                                        (e.$1 == null && filter.type == null))
-                                    ? Colors.white
-                                    : const Color(0xFF94A3B8))),
-                      ),
-                    )),
-            ]),
-          ),
-          const SizedBox(height: 16),
-          if (yearTransactions.isEmpty)
-            Center(
-                child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(l10n.noTransactions,
-                        style: const TextStyle(color: Color(0xFF94A3B8)))))
-          else
-            Container(
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: theme.colorScheme.outline)),
-              clipBehavior: Clip.antiAlias,
-              child: Column(children: [
-                for (int i = 0; i < yearTransactions.length; i++)
-                  _transactionRow(context, yearTransactions[i],
-                      i < yearTransactions.length - 1),
-              ]),
-            ),
-        ]);
+        return TransactionsSection(
+          transactions: yearTransactions,
+          allTransactions: _allYearTransactions.isEmpty
+              ? yearTransactions
+              : _allYearTransactions,
+          filter: filter,
+          sortOption: state is TransactionsLoaded
+              ? state.sortOption
+              : state is TransactionsFiltered
+                  ? state.sortOption
+                  : SortOption.date,
+          sortOrder: state is TransactionsLoaded
+              ? state.sortOrder
+              : state is TransactionsFiltered
+                  ? state.sortOrder
+                  : SortOrder.descending,
+          onFilterChanged: (next) =>
+              context.read<TransactionBloc>().add(FilterTransactions(next)),
+          onSortChanged: (option, order) => context
+              .read<TransactionBloc>()
+              .add(SortTransactions(option, order)),
+        );
       },
-    );
-  }
-
-  Widget _transactionRow(
-      BuildContext context, TransactionInfoDto tx, bool divider) {
-    final isBuy = tx.type.isReceiveOrBuy;
-    final isSell = tx.type.isSendOrSell;
-    final color = isBuy
-        ? AppThemes.primary
-        : isSell
-            ? AppThemes.error
-            : const Color(0xFF94A3B8);
-    final icon = isBuy
-        ? Icons.arrow_downward
-        : isSell
-            ? Icons.arrow_upward
-            : Icons.swap_horiz;
-    final sign = isBuy
-        ? '+'
-        : isSell
-            ? '\u2212'
-            : '\u00B1';
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (_) => TransactionDetailsPage(transaction: tx))),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          hoverColor: AppThemes.primary.withValues(alpha: 0.04),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
-              border: Border(
-                  bottom: divider
-                      ? BorderSide(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .outline
-                              .withValues(alpha: 0.4))
-                      : BorderSide.none),
-            ),
-            child: Row(children: [
-              Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: color.withValues(alpha: 0.1),
-                      border: Border.all(color: color.withValues(alpha: 0.3))),
-                  child: Icon(icon, size: 16, color: color)),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Row(children: [
-                      Text(
-                          isBuy
-                              ? 'Buy'
-                              : isSell
-                                  ? 'Sell'
-                                  : 'Transfer',
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: color)),
-                      const SizedBox(width: 6),
-                      Text(DateFormat('MMM d, yyyy HH:mm').format(tx.timestamp),
-                          style: const TextStyle(
-                              fontSize: 11,
-                              fontFamily: 'monospace',
-                              color: Color(0xFF94A3B8))),
-                    ]),
-                    const SizedBox(height: 2),
-                    Text('Fiat price: ${tx.fiatAmount.toString()}',
-                        style: const TextStyle(
-                            fontSize: 11,
-                            fontFamily: 'monospace',
-                            color: Color(0xFF94A3B8))),
-                  ])),
-              Text('$sign${tx.btcAmount.abs().toStringAsFixed(6)} \u20BF',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'monospace',
-                      color: color)),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, size: 16, color: Colors.white24),
-            ]),
-          ),
-        ),
-      ),
     );
   }
 }
