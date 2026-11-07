@@ -52,6 +52,6 @@
         <value>The provided encryption key is invalid or the backup data is corrupted.</value>
     </data>
     <data name="InvalidTaxExemptionPeriodFailure" xml:space="preserve">
-        <value>The tax exemption minimum holding period ({TaxExemptionMinimumHoldingPeriod}) must be between 0 and 10 years.</value>
+        <value>The tax exemption minimum holding period ({TaxExemptionMinimumHoldingPeriod}) must be -1 (always taxable) or between 0 and 10 years.</value>
     </data>
 </root>

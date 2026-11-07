@@ -20,6 +20,9 @@ namespace Hodler.Domain.Portfolios.Models;
 
 public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 {
+    /// <summary>Sentinel value indicating gains are always taxable (no tax exemption).</summary>
+    public const int AlwaysTaxableHoldingPeriod = -1;
+
     public const int MinimumTaxExemptionMinimumHoldingPeriod = 0;
     public const int MaximumTaxExemptionMinimumHoldingPeriod = 10;
     public const int DefaultTaxExemptionMinimumHoldingPeriod = 1;
@@ -37,13 +40,13 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ArgumentNullException.ThrowIfNull(manualTransactions);
         ArgumentNullException.ThrowIfNull(userId);
 
-        if (taxExemptionMinimumHoldingPeriod is < MinimumTaxExemptionMinimumHoldingPeriod
+        if (taxExemptionMinimumHoldingPeriod is < AlwaysTaxableHoldingPeriod
             or > MaximumTaxExemptionMinimumHoldingPeriod)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(taxExemptionMinimumHoldingPeriod),
                 taxExemptionMinimumHoldingPeriod,
-                $"The tax exemption minimum holding period must be between {MinimumTaxExemptionMinimumHoldingPeriod} and {MaximumTaxExemptionMinimumHoldingPeriod} years."
+                $"The tax exemption minimum holding period must be {AlwaysTaxableHoldingPeriod} (always taxable) or between {MinimumTaxExemptionMinimumHoldingPeriod} and {MaximumTaxExemptionMinimumHoldingPeriod} years."
             );
         }
 
@@ -66,6 +69,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     /// <summary>
     /// The minimum number of years a Bitcoin holding must be kept before selling it is considered tax-exempt.
     /// A value of <c>0</c> means there is no minimum holding period, so all gains are always tax-exempt.
+    /// A value of <see cref="AlwaysTaxableHoldingPeriod"/> (<c>-1</c>) means gains are always taxable.
     /// </summary>
     public int TaxExemptionMinimumHoldingPeriod { get; private set; }
 
@@ -497,7 +501,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears)
     {
-        if (newHoldingPeriodInYears is < MinimumTaxExemptionMinimumHoldingPeriod
+        if (newHoldingPeriodInYears is < AlwaysTaxableHoldingPeriod
             or > MaximumTaxExemptionMinimumHoldingPeriod)
         {
             return new FailureResult(new InvalidTaxExemptionPeriodFailure(newHoldingPeriodInYears));
