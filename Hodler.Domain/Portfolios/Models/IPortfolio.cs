@@ -91,4 +91,5 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
     IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
     bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
+    IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears);
 }

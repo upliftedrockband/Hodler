@@ -1,5 +1,6 @@
 using Hodler.Application.Portfolios.Commands.AddTransaction;
 using Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
+using Hodler.Application.Portfolios.Commands.ChangeTaxExemptionPeriod;
 using Hodler.Application.Portfolios.Commands.DisconnectExchange;
 using Hodler.Application.Portfolios.Commands.ImportPortfolio;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
@@ -12,6 +13,7 @@ using Hodler.Application.Portfolios.Queries.PortfolioSummary;
 using Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 using Hodler.Contracts.Portfolios.AddTransaction;
 using Hodler.Contracts.Portfolios.ChangeDisplayCurrency;
+using Hodler.Contracts.Portfolios.ChangeTaxExemptionPeriod;
 using Hodler.Contracts.Portfolios.ConnectedExchanges;
 using Hodler.Contracts.Portfolios.Export;
 using Hodler.Contracts.Portfolios.ModifyTransaction;
@@ -299,6 +301,31 @@ public class PortfolioController(IMediator mediator) : ApiController
         var result = await mediator.Send(command, cancellationToken);
 
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Changes the minimum holding period (in years) after which a Bitcoin sale is considered tax-exempt.
+    /// A value of 0 means there is no minimum holding period, so every gain is always tax-exempt.
+    /// </summary>
+    /// <param name="contract">The request containing the new minimum holding period in years (0 to 10).</param>
+    /// <param name="cancellationToken">Token to monitor for cancellation requests.</param>
+    /// <returns>A successful result when the period was changed, or a bad request when the value is out of range.</returns>
+    [HttpPost("changeTaxExemptionPeriod")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangeTaxExemptionPeriodAsync(
+        [FromBody] ChangeTaxExemptionPeriodRequestContract contract,
+        CancellationToken cancellationToken
+    )
+    {
+        var command = new ChangeTaxExemptionPeriodCommand(
+            UserId,
+            contract.NewTaxExemptionMinimumHoldingPeriod
+        );
+
+        var result = await mediator.Send(command, cancellationToken);
+
+        return result.IsSuccess ? Ok(result) : BadRequest(result.Failures);
     }
 
     /// <summary>

@@ -57,7 +57,7 @@ public abstract class Failure
 
         message = manager.GetString(GetType().Name, EnglishCulture)!;
 
-        return string.IsNullOrWhiteSpace(message);
+        return !string.IsNullOrWhiteSpace(message);
     }
 
     public override string ToString() => Message;
