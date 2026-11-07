@@ -142,7 +142,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
 
     final flashColor = _valueWentUp == null
         ? context.theme.colorScheme.onSurface
-        : (_valueWentUp as bool ? AppThemes.success : AppThemes.error);
+        : (_valueWentUp as bool
+            ? AppThemes.positiveColor(context)
+            : AppThemes.negativeColor(context));
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -169,8 +171,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
                         width: 6,
                         height: 6,
                         decoration: BoxDecoration(
-                          color:
-                              connected ? AppThemes.success : AppThemes.error,
+                          color: connected
+                              ? AppThemes.positiveColor(context)
+                              : AppThemes.negativeColor(context),
                           shape: BoxShape.circle,
                           boxShadow: connected
                               ? [
@@ -213,7 +216,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: todayIsPositive ? AppThemes.success : AppThemes.error,
+              color: todayIsPositive
+                  ? AppThemes.positiveColor(context)
+                  : AppThemes.negativeColor(context),
             ),
           ),
           const SizedBox(height: 8),
@@ -222,7 +227,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             builder: (context, child) {
               final roiTint = Color.lerp(
                   flashColor,
-                  (isNegative ? AppThemes.error : AppThemes.success),
+                  (isNegative
+                      ? AppThemes.negativeColor(context)
+                      : AppThemes.positiveColor(context)),
                   Curves.easeOut.transform(_flashController.value))!;
               return Container(
                 padding:
@@ -256,7 +263,12 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             },
           ),
           const SizedBox(height: 16),
-          SizedBox(height: 160, child: _buildPortfolioValueChart()),
+          Semantics(
+            label: AppLocalizations.of(context)!.portfolioValue,
+            child: ExcludeSemantics(
+              child: SizedBox(height: 160, child: _buildPortfolioValueChart()),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: _buildPeriodSelector(),
@@ -276,33 +288,44 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: _timeIntervals.keys.map((key) {
-          final selected = selectedTimeInterval == _timeIntervals[key];
-          return GestureDetector(
-            onTap: () => setState(() {
-              selectedTimeInterval = _timeIntervals[key]!;
-              _recalculateSpots();
-              widget.onPeriodChanged?.call(selectedTimeInterval);
-            }),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: selected ? AppThemes.primary : Colors.transparent,
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: Text(
-                key,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? Colors.white
-                      : context.theme.colorScheme.onSurfaceVariant,
+        children: [
+          for (final key in _timeIntervals.keys)
+            Semantics(
+              button: true,
+              selected: selectedTimeInterval == _timeIntervals[key],
+              label: key,
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() {
+                  selectedTimeInterval = _timeIntervals[key]!;
+                  _recalculateSpots();
+                  widget.onPeriodChanged?.call(selectedTimeInterval);
+                }),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: selectedTimeInterval == _timeIntervals[key]
+                        ? AppThemes.primary
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Text(
+                    key,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: selectedTimeInterval == _timeIntervals[key]
+                          ? AppThemes.onAccent
+                          : context.theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ),
             ),
-          );
-        }).toList(),
+        ],
       ),
     ));
   }

@@ -81,33 +81,36 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
-                    child: GestureDetector(
-                      onTap: _pickAndUploadAvatar,
-                      child: Stack(
-                        children: [
-                          Container(
-                            width: 100,
-                            height: 100,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(50),
-                              image: _newAvatarBytes != null
-                                  ? DecorationImage(
-                                      image: MemoryImage(_newAvatarBytes!),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : _avatarBytes != null
+                    child: Semantics(
+                        button: true,
+                        label: l10n.tapToChooseAvatar,
+                        child: GestureDetector(
+                          onTap: _pickAndUploadAvatar,
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: 100,
+                                height: 100,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(50),
+                                  image: _newAvatarBytes != null
                                       ? DecorationImage(
-                                          image: MemoryImage(_avatarBytes!),
+                                          image: MemoryImage(_newAvatarBytes!),
                                           fit: BoxFit.cover,
                                         )
-                                      : null,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .primary
-                                  .withValues(alpha: 0.1),
-                            ),
-                            child:
-                                _newAvatarBytes == null && _avatarBytes == null
+                                      : _avatarBytes != null
+                                          ? DecorationImage(
+                                              image: MemoryImage(_avatarBytes!),
+                                              fit: BoxFit.cover,
+                                            )
+                                          : null,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: 0.1),
+                                ),
+                                child: _newAvatarBytes == null &&
+                                        _avatarBytes == null
                                     ? Center(
                                         child: Text(
                                           _avatarInitial(),
@@ -123,26 +126,27 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                                         ),
                                       )
                                     : null,
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.primary,
-                                borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Icon(
-                                Icons.camera_alt,
-                                size: 16,
-                                color: Colors.white,
+                              PositionedDirectional(
+                                bottom: 0,
+                                end: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        )),
                   ),
                   Gaps.gap24,
                   Text(

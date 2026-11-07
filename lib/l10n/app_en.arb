@@ -1414,5 +1414,53 @@
   "externalLinkOpenFailed": "Could not open the link. Please try again.",
   "@externalLinkOpenFailed": {
     "description": "Error shown when an external link cannot be opened"
+  },
+  "genericErrorMessage": "Something went wrong. Please try again.",
+  "@genericErrorMessage": {
+    "description": "Fallback message when an error has no specific text"
+  },
+  "serverUrlHint": "Self-hosted servers can use http:// on your local network. Public addresses should use https://.",
+  "@serverUrlHint": {
+    "description": "Guidance under the server URL field about http vs https"
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Accessible label for close buttons"
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Accessible label for revealing a password field"
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "Accessible label for hiding a password field"
+  },
+  "syncTransactions": "Sync transactions",
+  "@syncTransactions": {
+    "description": "Accessible label for the exchange sync button"
+  },
+  "selectDate": "Select date",
+  "@selectDate": {
+    "description": "Accessible label for the date picker button"
+  },
+  "pasteAddress": "Paste address",
+  "@pasteAddress": {
+    "description": "Accessible label for pasting a wallet address"
+  },
+  "avatarColorOption": "Avatar color",
+  "@avatarColorOption": {
+    "description": "Accessible label prefix for avatar color swatches"
+  },
+  "avatarIconOption": "Avatar icon",
+  "@avatarIconOption": {
+    "description": "Accessible label prefix for avatar icon swatches"
+  },
+  "discardChangesTitle": "Discard changes?",
+  "@discardChangesTitle": {
+    "description": "Dialog title when leaving a form with unsaved input"
+  },
+  "discard": "Discard",
+  "@discard": {
+    "description": "Button that throws away unsaved input"
   }
 }

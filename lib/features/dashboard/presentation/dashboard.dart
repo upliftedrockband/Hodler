@@ -86,6 +86,7 @@ class _DashboardPageState extends State<DashboardPage>
         ),
         actions: [
           IconButton(
+            tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.push(
               context,

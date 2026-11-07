@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/log_level.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class NotificationService {
   void showSnackBar(BuildContext context, String message, [LogLevel? level]) {
-    if (message.isEmpty) message = 'Something went wrong. Please try again.';
+    if (message.isEmpty) {
+      message = AppLocalizations.of(context)!.genericErrorMessage;
+    }
     level ??= LogLevel.info;
     final textColor = level == LogLevel.info
         ? Theme.of(context).snackBarTheme.contentTextStyle?.color
-        : Colors.white;
+        : AppThemes.onAccent;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

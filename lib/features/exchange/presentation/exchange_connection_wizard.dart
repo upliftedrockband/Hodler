@@ -76,6 +76,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                         ),
                   ),
                   IconButton(
+                    tooltip: l10n.close,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
                   ),
@@ -181,64 +182,70 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           itemBuilder: (context, index) {
             final exchange = exchanges[index];
             final isSelected = _selectedExchangeId == exchange.id;
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedExchangeId = exchange.id;
-                });
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? (isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.06))
-                      : (isDark
-                          ? Colors.white.withValues(alpha: 0.04)
-                          : Colors.black.withValues(alpha: 0.03)),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isSelected
-                        ? theme.colorScheme.primary
-                        : (isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.08)),
-                    width: isSelected ? 2 : 1,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.asset(
-                        exchange.logoPath,
-                        width: 56,
-                        height: 56,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.tertiary,
-                            borderRadius: BorderRadius.circular(8),
+            return Semantics(
+                button: true,
+                selected: isSelected,
+                label: exchange.name,
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedExchangeId = exchange.id;
+                    });
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? (isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.black.withValues(alpha: 0.06))
+                          : (isDark
+                              ? Colors.white.withValues(alpha: 0.04)
+                              : Colors.black.withValues(alpha: 0.03)),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isSelected
+                            ? theme.colorScheme.primary
+                            : (isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.black.withValues(alpha: 0.08)),
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset(
+                            exchange.logoPath,
+                            width: 56,
+                            height: 56,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.tertiary,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child:
+                                  const Icon(Icons.account_balance, size: 32),
+                            ),
                           ),
-                          child: const Icon(Icons.account_balance, size: 32),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        Text(
+                          exchange.name,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      exchange.name,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
+                  ),
+                ));
           },
         ),
         const SizedBox(height: 24),
@@ -310,8 +317,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline,
-                    color: hintTextColor, size: 20),
+                Icon(Icons.info_outline, color: hintTextColor, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

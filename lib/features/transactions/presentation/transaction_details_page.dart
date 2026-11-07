@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/extensions/transaction_type_extensions.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -10,6 +11,7 @@ import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/hodler_buttons.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
+import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/transaction_type.dart';
 import 'package:hodler/features/transactions/presentation/add_transaction_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -27,7 +29,8 @@ class TransactionDetailsPage extends StatelessWidget {
       showGeneralDialog(
         context: context,
         barrierDismissible: true,
-        barrierLabel: '',
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.transparent,
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
@@ -40,8 +43,8 @@ class TransactionDetailsPage extends StatelessWidget {
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(color: Colors.black54),
               ),
-              Positioned(
-                right: 0,
+              PositionedDirectional(
+                end: 0,
                 top: 0,
                 bottom: 0,
                 width: panelWidth,
@@ -150,22 +153,19 @@ class _TransactionDetailDrawer extends StatelessWidget {
                   _HeaderRow(transaction),
                   Gaps.gap24,
                   SizedBox(
-                    width: 44,
                     child: Align(
-                      alignment: Alignment.centerRight,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(6),
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: IconButton(
+                        tooltip: AppLocalizations.of(context)!.close,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close_rounded,
+                            size: 18, color: cs.onSurface),
+                        style: IconButton.styleFrom(
+                          side: BorderSide(
+                              color: cs.outline.withValues(alpha: 0.12)),
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                                color: cs.outline.withValues(alpha: 0.12)),
                           ),
-                          child: Icon(Icons.close_rounded,
-                              size: 18, color: cs.onSurface),
                         ),
                       ),
                     ),
@@ -471,8 +471,53 @@ class _DetailBody extends StatelessWidget {
             },
           ),
         ),
+        const SizedBox(width: 10),
+        // Accessible equivalent of the list's swipe-to-delete gesture.
+        IconButton(
+          tooltip: l10n.delete,
+          onPressed: () => _confirmDelete(context),
+          icon: Icon(
+            Icons.delete_outline_rounded,
+            color: AppThemes.negativeColor(context),
+          ),
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            side: BorderSide(color: cs.outline.withValues(alpha: 0.2)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
       ],
     );
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.deleteTransaction),
+        content: Text(l10n.deleteTransactionConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppThemes.negativeColor(context),
+            ),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      context.read<TransactionBloc>().add(DeleteTransaction(transaction));
+      Navigator.of(context).pop();
+    }
   }
 
   Widget _buildNotesSection(BuildContext context, ColorScheme cs, bool isDark) {
@@ -551,7 +596,7 @@ class _DetailRow extends StatelessWidget {
                       fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
                       color: cs.onSurface,
                     ),
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
             ),
           ),

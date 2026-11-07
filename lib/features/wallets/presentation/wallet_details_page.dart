@@ -264,19 +264,29 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
 
   Widget _actionChip(
       Color outline, IconData icon, String label, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: outline)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 14, color: const Color(0xFF94A3B8)),
-          const SizedBox(width: 4),
-          Text(label,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-        ]),
+    final labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: outline)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: labelColor),
+              const SizedBox(width: 4),
+              Text(label, style: TextStyle(fontSize: 11, color: labelColor)),
+            ],
+          ),
+        ),
       ),
     );
   }

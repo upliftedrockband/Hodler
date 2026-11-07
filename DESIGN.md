@@ -1,0 +1,196 @@
+---
+name: Hodler
+description: Bitcoin-only portfolio tracker — glass surfaces over a near-black base, one orange accent.
+colors:
+  primary: "#FC9E30"
+  primary-dark: "#E07C0C"
+  secondary: "#FB9D30"
+  on-accent: "#000000"
+  bg-dark: "#0A0A0C"
+  surface-dark: "#131315"
+  text-dark: "#F1F5F9"
+  text-muted-dark: "#A1A1AA"
+  bg-light: "#F8FAFC"
+  surface-light: "#FFFFFF"
+  text-light: "#020000"
+  text-muted-light: "#71717C"
+  success: "#22C55E"
+  success-on-light: "#15803D"
+  error: "#EF4444"
+  error-on-light: "#B91C1C"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-1px"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "Inter"
+    fontSize: "18px"
+    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: "Inter"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "Inter"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1.3
+  mono:
+    fontFamily: "JetBrainsMono"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.4
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "20px"
+  pill: "100px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  button-secondary:
+    textColor: "{colors.text-dark}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  card-glass:
+    backgroundColor: "{colors.surface-dark}"
+    rounded: "{rounded.lg}"
+    padding: "16px"
+  input:
+    backgroundColor: "{colors.surface-dark}"
+    rounded: "{rounded.md}"
+    height: "50px"
+  fab:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-accent}"
+    rounded: "16px"
+    size: "56px"
+---
+
+# Design System: Hodler
+
+## Overview
+
+Hodler is a Bitcoin-only portfolio tracker for Android and the web. The visual world is a near-black base with a single saturated orange accent, and content floating on translucent glass cards. It is not a marketing surface: every screen is an operating surface for reading numbers, so the hierarchy is built around legibility of amounts and dates, and the decoration is held to one idea (the glass layer).
+
+Both themes are first-class. Dark is the default because the app is used at night, in bed, checking a price; light exists for daylight use and must never be a quick inversion.
+
+The palette, type and shape all live in `lib/core/utils/theme.dart` and `lib/core/theme/app_theme_extensions.dart`. Those files are the source of truth; this document records them so new screens do not invent a parallel system.
+
+## Colors
+
+### Primary
+
+- **Bitcoin orange `#FC9E30`** — the only accent. Primary buttons, FAB, the selected state, the brand mark, chart accents.
+- **On accent is black `#000000`.** White on `#FC9E30` measures 2.08:1 and is banned; black measures 10.07:1.
+- **Primary dark `#E07C0C`** — used for the small action buttons that expand off the FAB. Also carries black foreground.
+
+### Neutral
+
+- **Dark base `#0A0A0C`**, surface `#131315`. Text `#F1F5F9`, muted text `#A1A1AA` (7.7:1 on the base).
+- **Light base `#F8FAFC`**, surface `#FFFFFF`. Text `#020000`, muted text `#71717C` (4.6:1 — the floor, do not lighten it).
+
+### Named Rules
+
+- **Gain and loss are semantic, not decorative.** Use `AppThemes.positiveColor(context)` / `negativeColor(context)`; the raw `success` and `error` constants are for *fills* only, because `#22C55E` on white is 2.28:1.
+- **Never grey out secondary text on a colored fill.** Tint it from that hue or use the on-accent foreground.
+
+## Typography
+
+Inter for everything, JetBrains Mono for quantities that must align (BTC amounts, fees, hashes). Both are bundled under `assets/fonts` and declared in `pubspec.yaml`; nothing is fetched at runtime.
+
+### Hierarchy
+
+- **Display** — 32px / 700, used for the app wordmark and the largest balance.
+- **Headline** — 24px / 700, page and section heads.
+- **Title** — 18px / 600, card titles and list-row primary text.
+- **Body** — 14px / 400, default copy.
+- **Label** — 12px / 500, field labels, captions, table headers (often uppercased with tracking).
+- **Mono** — 13px / 400 via `AppThemes.mono(...)`; 10px captions via `monoCaption`.
+
+Map text to `Theme.of(context).textTheme` roles. Fixed `fontSize` values are a known drift in older screens, not a pattern to copy.
+
+## Layout
+
+- Content is constrained: 1440px maximum on the dashboard, 440px for auth and server-selection cards, `ResponsivePageBody` (1400px max, 16/24/32px gutters) for settings pages.
+- Breakpoints come from `MediaQueryService`: compact `< 600`, medium `600–1023`, expanded `>= 1024`.
+- Spacing scale: 4 / 8 / 12 / 16 / 24 via `context.spacing`.
+- Touch targets are at least 48dp on Android, 44pt on iOS. A small visual control gets its padding, not a smaller hit area.
+
+## Elevation & Depth
+
+Two devices only:
+
+1. **Glass** — `GlassCard` / `context.glassCard`: a translucent surface over the page, a 1px hairline border, and a wide soft shadow (`blur 24`, `offset (0, 8)`). It falls back to an opaque surface when the system asks for reduced motion.
+2. **Outline** — tables, metric grids and detail panels use a 1px `colorScheme.outline` border with no shadow.
+
+Do not stack a border on a wide soft shadow, and do not add a second shadow vocabulary.
+
+## Shapes
+
+- Radii: 8 (small controls, chips), 12 (cards, inputs, buttons), 20 (large surfaces), 100 (pills and period selectors).
+- Cards stay at 12–20. Pills are for the segmented period control and status chips only.
+- The FAB is a 56dp rounded square (16px radius), not a circle.
+
+## Components
+
+### Buttons
+
+- **Primary** — orange fill, black text, 16px vertical padding, 12px radius. Disabled state drops to the surface, never to a faded orange.
+- **Secondary** — outlined, `onSurface` text.
+- **Destructive** — `negativeColor(context)` text or a red fill for swipe backgrounds; the label always says what is deleted.
+
+### Cards / Containers
+
+- `GlassCard` for content that floats over the page background; `institutionalZincCard` for flat panels that need to read as data, not decoration.
+- One card per idea. No cards inside cards.
+
+### Inputs / Fields
+
+- Filled with a translucent glass tint, 12px radius, 50dp height (`context.sizes.inputHeight`), orange 1.5px border only on focus.
+- Every field has a visible label; errors appear inline under the field.
+
+### Navigation
+
+- Material app bars with leading back, left-aligned title (`HodlerAppBar` for detail screens).
+- The dashboard is the hub: settings from the app bar, add-wallet/add-exchange from the expanding FAB, transactions one tap from the promo card.
+
+### Signature Component: the portfolio chart
+
+`ChartService.buildLineChart` — a 2.5px line in `positiveColor`/`negativeColor` with a faded area under it, a 160px-tall glass card wrapper, and a pill period selector below it (1D / 1W / 1M / 1Y / ALL). The selector is the control; the chart is never interactive without it.
+
+## Do's and Don'ts
+
+### Do:
+
+- Use tokens: `context.spacing`, `context.radii`, `context.sizes`, `context.insets`, `Theme.of(context).colorScheme`.
+- Keep amounts in mono so digits line up across rows.
+- Check both themes and both text directions (Arabic and Farsi ship).
+- Keep every tappable control at 48dp, with a `tooltip` or `Semantics` label.
+
+### Don't:
+
+- Put white text on the orange accent, or green/red text on light surfaces without the `*OnLight` variants.
+- Introduce a second accent color. Bitcoin orange is the only one.
+- Use blur as decoration on scrollable content, or stack glass inside glass.
+- Hard-code a hex value in a screen — extend the theme instead.
+- Add an altcoin, a token list, or "crypto" framing. The product is Bitcoin only.

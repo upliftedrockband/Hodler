@@ -171,6 +171,16 @@ class _ServerFormState extends State<_ServerForm> {
             ),
             validator: _validateUri,
           ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.serverUrlHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.7),
+                ),
+          ),
           _separatorBox,
           BlocBuilder<ServerBloc, ServerState>(
             builder: (context, state) {

@@ -11,7 +11,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 12),
+      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
       child: Row(
         children: [
           Icon(icon, color: AppThemes.primary, size: 20),

@@ -72,6 +72,7 @@ class _SettingsPageState extends State<SettingsPage> {
       appBar: AppBar(
         title: Text(l10n.settings),
         leading: IconButton(
+          tooltip: l10n.back,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
@@ -286,6 +287,7 @@ class _SettingsPageState extends State<SettingsPage> {
       buildWhen: (prev, curr) => prev != curr,
       builder: (context, state) {
         final isLoading = state is! SettingsLoaded;
+        final l10n = AppLocalizations.of(context)!;
         final user = state is SettingsLoaded
             ? state.user
             : const UserModel(email: '', isAuthenticated: true);
@@ -295,68 +297,71 @@ class _SettingsPageState extends State<SettingsPage> {
         final hasAvatar =
             user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
 
-        return GestureDetector(
-          onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ProfileDetailsPage(),
-              )),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: context.glassCard,
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    image: hasAvatar
-                        ? DecorationImage(
-                            image: MemoryImage(user.avatarBytes!),
-                            fit: BoxFit.cover,
-                          )
-                        : null,
-                    color: hasAvatar
-                        ? null
-                        : AppThemes.primary.withValues(alpha: 0.15),
-                  ),
-                  child: hasAvatar
-                      ? null
-                      : Center(
-                          child: Text(
-                            initial,
-                            style: context.theme.textTheme.headlineMedium
-                                ?.copyWith(
-                              color: AppThemes.primary,
-                              fontWeight: FontWeight.w600,
+        return Semantics(
+            button: true,
+            label: l10n.profileDetails,
+            child: GestureDetector(
+              onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ProfileDetailsPage(),
+                  )),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: context.glassCard,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        image: hasAvatar
+                            ? DecorationImage(
+                                image: MemoryImage(user.avatarBytes!),
+                                fit: BoxFit.cover,
+                              )
+                            : null,
+                        color: hasAvatar
+                            ? null
+                            : AppThemes.primary.withValues(alpha: 0.15),
+                      ),
+                      child: hasAvatar
+                          ? null
+                          : Center(
+                              child: Text(
+                                initial,
+                                style: context.theme.textTheme.headlineMedium
+                                    ?.copyWith(
+                                  color: AppThemes.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (isLoading)
+                            const LinearProgressIndicator()
+                          else ...[
+                            Text(
+                              user.displayName ?? user.email,
+                              style: context.theme.textTheme.titleMedium,
+                            ),
+                            Text(user.email,
+                                style: context.theme.textTheme.bodySmall),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppThemes.primary),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (isLoading)
-                        const LinearProgressIndicator()
-                      else ...[
-                        Text(
-                          user.displayName ?? user.email,
-                          style: context.theme.textTheme.titleMedium,
-                        ),
-                        Text(user.email,
-                            style: context.theme.textTheme.bodySmall),
-                      ],
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppThemes.primary),
-              ],
-            ),
-          ),
-        );
+              ),
+            ));
       },
     );
   }
@@ -411,7 +416,7 @@ class _SettingsPageState extends State<SettingsPage> {
       child: OutlinedButton(
         onPressed: () => context.read<AuthBloc>()..add(LogoutEvent()),
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppThemes.error,
+          foregroundColor: AppThemes.negativeColor(context),
           side: BorderSide(color: AppThemes.error.withValues(alpha: 0.3)),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(

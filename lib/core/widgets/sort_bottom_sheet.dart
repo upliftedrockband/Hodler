@@ -81,6 +81,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                       icon: Icons.swap_vert,
                     ),
                     IconButton(
+                      tooltip: l10n.close,
                       onPressed: () => Navigator.pop(context),
                       icon:
                           Icon(Icons.close_rounded, size: context.sizes.iconLg),

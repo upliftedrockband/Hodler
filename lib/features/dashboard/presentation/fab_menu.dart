@@ -48,6 +48,10 @@ class _DashboardFabState extends State<DashboardFab>
   void _toggle() {
     setState(() {
       _open = !_open;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.value = _open ? 1 : 0;
+        return;
+      }
       if (_open) {
         _controller.forward();
       } else {
@@ -60,7 +64,7 @@ class _DashboardFabState extends State<DashboardFab>
   Widget build(BuildContext context) {
     return SizedBox.expand(
       child: Stack(
-        alignment: Alignment.bottomRight,
+        alignment: AlignmentDirectional.bottomEnd,
         clipBehavior: Clip.none,
         children: [
           _buildTapToCloseFab(),
@@ -83,11 +87,14 @@ class _DashboardFabState extends State<DashboardFab>
           color: AppThemes.primary,
           child: InkWell(
             onTap: _toggle,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(
-                Icons.close,
-                color: Theme.of(context).colorScheme.onPrimary,
+            child: Tooltip(
+              message: AppLocalizations.of(context)!.close,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Icon(
+                  Icons.close,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                ),
               ),
             ),
           ),
@@ -129,6 +136,9 @@ class _DashboardFabState extends State<DashboardFab>
   }
 
   Widget _buildTapToOpenFab() {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    const animation = Duration(milliseconds: 250);
+    final duration = reduceMotion ? Duration.zero : animation;
     return IgnorePointer(
       ignoring: _open,
       child: AnimatedContainer(
@@ -138,13 +148,14 @@ class _DashboardFabState extends State<DashboardFab>
           _open ? 0.7 : 1.0,
           1.0,
         ),
-        duration: const Duration(milliseconds: 250),
+        duration: duration,
         curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
         child: AnimatedOpacity(
           opacity: _open ? 0.0 : 1.0,
           curve: const Interval(0.25, 1.0, curve: Curves.easeInOut),
-          duration: const Duration(milliseconds: 250),
+          duration: duration,
           child: FloatingActionButton(
+            tooltip: AppLocalizations.of(context)!.connect,
             onPressed: _toggle,
             child: Transform.rotate(
               angle: _expandAnimation.value * 0.75,
@@ -178,10 +189,11 @@ class _DashboardFabState extends State<DashboardFab>
             ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 18, color: AppThemes.surfaceLight),
+            Icon(icon, size: 18, color: AppThemes.onAccent),
             const SizedBox(width: 8),
-            Text(label, style: context.theme.textTheme.titleSmall
-                ?.copyWith(color: AppThemes.textDark)),
+            Text(label,
+                style: context.theme.textTheme.titleSmall
+                    ?.copyWith(color: AppThemes.onAccent)),
           ]),
         ),
       ),
@@ -211,8 +223,8 @@ class _ExpandingActionButton extends StatelessWidget {
           directionInDegrees * (math.pi / 180.0),
           progress.value * maxDistance,
         );
-        return Positioned(
-          right: 4.0 + offset.dx,
+        return PositionedDirectional(
+          end: 4.0 + offset.dx,
           bottom: 4.0 + offset.dy,
           child: child!,
         );

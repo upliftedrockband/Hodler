@@ -38,8 +38,8 @@ class WalletCardView extends StatelessWidget {
         key: Key(wallet.id),
         direction: DismissDirection.endToStart,
         background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsetsDirectional.only(end: 20),
           decoration: BoxDecoration(
             color: AppThemes.error,
             borderRadius: BorderRadius.circular(12),
@@ -67,80 +67,83 @@ class WalletCardView extends StatelessWidget {
         onDismissed: (_) {
           context.read<PortfolioBloc>().add(DisconnectWallet(wallet.id));
         },
-        child: GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => WalletDetailsPage(wallet: wallet)),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: avatarColor,
-                  child: Icon(
-                    WalletIcons.fromCodePoint(wallet.icon),
-                    size: 20,
-                    color: Colors.white,
-                  ),
+        child: Semantics(
+            button: true,
+            label: '${l10n.wallet} · ${wallet.walletName}',
+            child: GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => WalletDetailsPage(wallet: wallet)),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: context.theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        wallet.walletName,
-                        style: context.theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        FormattingService.shorten(wallet.address),
-                        style: context.theme.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        lastSynced,
-                        style: context.theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Row(
                   children: [
-                    Text(
-                      FormattingService.bitcoinAmount(wallet.balance,
-                          fractionDigits: 4),
-                      style: context.theme.textTheme.titleSmall?.copyWith(
-                        color: AppThemes.success,
-                        fontWeight: FontWeight.w700,
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: avatarColor,
+                      child: Icon(
+                        WalletIcons.fromCodePoint(wallet.icon),
+                        size: 20,
+                        color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text('\$--', style: context.theme.textTheme.bodySmall),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            wallet.walletName,
+                            style: context.theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            FormattingService.shorten(wallet.address),
+                            style: context.theme.textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            lastSynced,
+                            style: context.theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          FormattingService.bitcoinAmount(wallet.balance,
+                              fractionDigits: 4),
+                          style: context.theme.textTheme.titleSmall?.copyWith(
+                            color: AppThemes.success,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text('\$--', style: context.theme.textTheme.bodySmall),
+                      ],
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ],
                 ),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
+              ),
+            )),
       ),
     );
   }

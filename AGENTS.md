@@ -29,7 +29,8 @@ flutter build web --release --base-href "/" --pwa-strategy offline-first
 - Service methods return dartz `Either<T, String>` with **`Left` = success and `Right` = error**, inverted from the usual dartz convention. Error strings are often l10n keys (e.g. `failedToLoadAccountSettings`). Match this in new services/blocs.
 - DTOs/models have hand-written `fromJson`/`toJson`; there is no `build_runner`, `json_serializable`, `freezed`, or other codegen besides l10n.
 - Platform-specific code uses conditional imports (`if (dart.library.html) ...`): see `core/utils/file_downloader.dart`, `features/auth/presentation/widgets/credential_fields.dart`, and `core/utils/path_provider_stub.dart`. Don't import web-only libraries in shared code.
-- Styling uses `AppThemes` and `ThemeExtension` tokens (`context.spacing`, `context.radii`, `context.sizes`, `context.insets`) plus `GlassCard`; light and dark themes both exist. `design-system/hodler/MASTER.md` is a generated generic reference — trust `lib/core/utils/theme.dart` and `lib/core/theme/app_theme_extensions.dart` for actual colors/tokens (Bitcoin orange + glassmorphism).
+- Styling uses `AppThemes` and `ThemeExtension` tokens (`context.spacing`, `context.radii`, `context.sizes`, `context.insets`) plus `GlassCard`; light and dark themes both exist. `design-system/hodler/MASTER.md` is a generated generic reference — trust `lib/core/utils/theme.dart` and `lib/core/theme/app_theme_extensions.dart` for actual colors/tokens (Bitcoin orange + glassmorphism). `DESIGN.md` records that system in prose; update it when tokens change.
+- Inter and JetBrains Mono are bundled in `assets/fonts` and declared under `fonts:` in `pubspec.yaml`. Do not reintroduce `google_fonts`: it fetches from `fonts.gstatic.com` at runtime, which breaks offline and self-hosted use.
 
 ## Localization
 

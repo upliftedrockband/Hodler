@@ -2395,6 +2395,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the link. Please try again.'**
   String get externalLinkOpenFailed;
+
+  /// Fallback message when an error has no specific text
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get genericErrorMessage;
+
+  /// Guidance under the server URL field about http vs https
+  ///
+  /// In en, this message translates to:
+  /// **'Self-hosted servers can use http:// on your local network. Public addresses should use https://.'**
+  String get serverUrlHint;
+
+  /// Accessible label for close buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// Accessible label for revealing a password field
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Accessible label for hiding a password field
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// Accessible label for the exchange sync button
+  ///
+  /// In en, this message translates to:
+  /// **'Sync transactions'**
+  String get syncTransactions;
+
+  /// Accessible label for the date picker button
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectDate;
+
+  /// Accessible label for pasting a wallet address
+  ///
+  /// In en, this message translates to:
+  /// **'Paste address'**
+  String get pasteAddress;
+
+  /// Accessible label prefix for avatar color swatches
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar color'**
+  String get avatarColorOption;
+
+  /// Accessible label prefix for avatar icon swatches
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar icon'**
+  String get avatarIconOption;
+
+  /// Dialog title when leaving a form with unsaved input
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// Button that throws away unsaved input
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
 }
 
 class _AppLocalizationsDelegate

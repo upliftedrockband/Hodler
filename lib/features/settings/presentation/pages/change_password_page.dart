@@ -99,6 +99,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         ),
                       ),
                       suffixIcon: IconButton(
+                        tooltip: _currentPasswordVisible
+                            ? l10n.hidePassword
+                            : l10n.showPassword,
                         icon: Icon(
                           _currentPasswordVisible
                               ? Icons.visibility_off
@@ -153,6 +156,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         ),
                       ),
                       suffixIcon: IconButton(
+                        tooltip: _newPasswordVisible
+                            ? l10n.hidePassword
+                            : l10n.showPassword,
                         icon: Icon(
                           _newPasswordVisible
                               ? Icons.visibility_off
@@ -210,6 +216,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                         ),
                       ),
                       suffixIcon: IconButton(
+                        tooltip: _confirmPasswordVisible
+                            ? l10n.hidePassword
+                            : l10n.showPassword,
                         icon: Icon(
                           _confirmPasswordVisible
                               ? Icons.visibility_off

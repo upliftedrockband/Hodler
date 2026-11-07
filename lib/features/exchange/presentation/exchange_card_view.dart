@@ -34,8 +34,8 @@ class ExchangeCardView extends StatelessWidget {
         key: Key(exchange.id),
         direction: DismissDirection.endToStart,
         background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsetsDirectional.only(end: 20),
           decoration: BoxDecoration(
             color: AppThemes.error,
             borderRadius: BorderRadius.circular(12),
@@ -46,87 +46,91 @@ class ExchangeCardView extends StatelessWidget {
           return await _showDisconnectDialog(context);
         },
         onDismissed: (_) {},
-        child: GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ExchangeDetailsPage(exchange: exchange),
-              ),
-            );
-          },
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                if (exchangeInfo != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset(
-                      exchangeInfo.logoPath,
-                      width: 44,
-                      height: 44,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _placeholderIcon(),
+        child: Semantics(
+            button: true,
+            label: '${l10n.exchange} · ${exchange.cryptoExchangeId.name}',
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ExchangeDetailsPage(exchange: exchange),
+                  ),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: context.theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    if (exchangeInfo != null)
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          exchangeInfo.logoPath,
+                          width: 44,
+                          height: 44,
+                          errorBuilder: (context, error, stackTrace) =>
+                              _placeholderIcon(),
+                        ),
+                      )
+                    else
+                      _placeholderIcon(),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            exchange.name,
+                            style: context.theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            connectedSince,
+                            style: context.theme.textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            lastSynced,
+                            style: context.theme.textTheme.bodySmall
+                                ?.copyWith(fontSize: 11),
+                          ),
+                        ],
+                      ),
                     ),
-                  )
-                else
-                  _placeholderIcon(),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        exchange.name,
-                        style: context.theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                    IconButton(
+                      onPressed: () {
+                        context
+                            .read<ExchangeBloc>()
+                            .add(SyncExchange(exchange.cryptoExchangeId));
+                      },
+                      icon: const Icon(Icons.sync, size: 20),
+                      tooltip: AppLocalizations.of(context)!.syncTransactions,
+                      style: IconButton.styleFrom(
+                        backgroundColor:
+                            AppThemes.primary.withValues(alpha: 0.15),
+                        foregroundColor: AppThemes.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        connectedSince,
-                        style: context.theme.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        lastSynced,
-                        style: context.theme.textTheme.bodySmall
-                            ?.copyWith(fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    context
-                        .read<ExchangeBloc>()
-                        .add(SyncExchange(exchange.cryptoExchangeId));
-                  },
-                  icon: const Icon(Icons.sync, size: 20),
-                  tooltip: 'Sync transactions',
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppThemes.primary.withValues(alpha: 0.15),
-                    foregroundColor: AppThemes.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: Color(0xFF94A3B8),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                const Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: Color(0xFF94A3B8),
-                ),
-              ],
-            ),
-          ),
-        ),
+              ),
+            )),
       ),
     );
   }

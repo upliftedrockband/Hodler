@@ -1224,4 +1224,41 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get externalLinkOpenFailed =>
       'باز کردن پیوند ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get genericErrorMessage => 'مشکلی پیش آمد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get serverUrlHint =>
+      'سرورهای میزبانی‌شدهٔ شخصی می‌توانند در شبکهٔ محلی از http:// استفاده کنند. برای نشانی‌های عمومی از https:// استفاده کنید.';
+
+  @override
+  String get close => 'بستن';
+
+  @override
+  String get showPassword => 'نمایش گذرواژه';
+
+  @override
+  String get hidePassword => 'پنهان‌کردن گذرواژه';
+
+  @override
+  String get syncTransactions => 'همگام‌سازی تراکنش‌ها';
+
+  @override
+  String get selectDate => 'انتخاب تاریخ';
+
+  @override
+  String get pasteAddress => 'جای‌گذاری نشانی';
+
+  @override
+  String get avatarColorOption => 'رنگ آواتار';
+
+  @override
+  String get avatarIconOption => 'نماد آواتار';
+
+  @override
+  String get discardChangesTitle => 'تغییرات دور انداخته شود؟';
+
+  @override
+  String get discard => 'دور انداختن';
 }

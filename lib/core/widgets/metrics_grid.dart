@@ -8,7 +8,7 @@ class MetricEntry {
   final String label;
   final String value;
   final IconData? icon;
-  final Color color;
+  final Color? color;
   final Widget? subtitle;
   final VoidCallback? onTap;
 
@@ -16,7 +16,7 @@ class MetricEntry {
     this.label,
     this.value, {
     this.icon,
-    this.color = Colors.white,
+    this.color,
     this.subtitle,
     this.onTap,
   });
@@ -161,7 +161,8 @@ class _Tile extends StatelessWidget {
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.5,
-                  color: metric.color,
+                  color:
+                      metric.color ?? Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               if (metric.subtitle != null) ...[
