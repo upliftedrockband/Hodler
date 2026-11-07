@@ -1550,6 +1550,30 @@ abstract class AppLocalizations {
   /// **'Tax Exemption Period'**
   String get taxExemptionPeriod;
 
+  /// Explanation shown above the tax exemption period picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how many years you must hold Bitcoin before selling it without paying tax on the gain. Select 0 if your country has no minimum holding period, which means every gain is always tax-exempt.'**
+  String get taxExemptionPeriodDescription;
+
+  /// Selected tax exemption holding period, e.g. '1 year' or '5 years'. Zero means no minimum holding period.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No minimum} =1{1 year} other{{count} years}}'**
+  String taxExemptionPeriodYears(int count);
+
+  /// Confirmation shown after the tax exemption period was saved
+  ///
+  /// In en, this message translates to:
+  /// **'Tax exemption period updated'**
+  String get taxExemptionPeriodUpdated;
+
+  /// Error shown when saving the tax exemption period fails
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the tax exemption period. Please try again.'**
+  String get failedToChangeTaxExemptionPeriod;
+
   /// Backup portfolio menu item
   ///
   /// In en, this message translates to:
@@ -1700,6 +1724,12 @@ abstract class AppLocalizations {
   /// **'Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.'**
   String get helpAboutBody;
 
+  /// Short introduction shown at the top of the help center
+  ///
+  /// In en, this message translates to:
+  /// **'Answers to the most common questions about Hodler, wallets, exchanges and your portfolio. If you cannot find what you need, open an issue on GitHub.'**
+  String get helpCenterIntro;
+
   /// Help center wallets section title
   ///
   /// In en, this message translates to:
@@ -1769,13 +1799,13 @@ abstract class AppLocalizations {
   /// Help center support section body
   ///
   /// In en, this message translates to:
-  /// **'For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile'**
+  /// **'For additional support, reach out to us on GitHub.'**
   String get helpSupportBody;
 
   /// Privacy policy last updated date
   ///
   /// In en, this message translates to:
-  /// **'Last updated: January 2025'**
+  /// **'Last updated: November 2026'**
   String get privacyLastUpdated;
 
   /// Privacy policy intro
@@ -1832,6 +1862,18 @@ abstract class AppLocalizations {
   /// **'Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.'**
   String get privacyThirdPartyBody;
 
+  /// Privacy policy external links section title
+  ///
+  /// In en, this message translates to:
+  /// **'External Links & Support'**
+  String get privacyExternalTitle;
+
+  /// Privacy policy external links section body
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler contains links to external websites, including the project\'s GitHub repository and the Buy Me a Coffee platform. When you open such a link, you leave Hodler and the respective provider\'s privacy policy applies. Hodler does not transmit personal data to these providers; your browser or device connects to them directly. We have no control over the content or data processing of these third-party sites.'**
+  String get privacyExternalBody;
+
   /// Privacy policy rights section title
   ///
   /// In en, this message translates to:
@@ -1865,7 +1907,7 @@ abstract class AppLocalizations {
   /// Privacy policy contact section body
   ///
   /// In en, this message translates to:
-  /// **'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues'**
+  /// **'For questions about this Privacy Policy, please open an issue in our GitHub repository.'**
   String get privacyContactBody;
 
   /// Current password field hint text
@@ -2263,6 +2305,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amount'**
   String get amountSection;
+
+  /// Button label for opening the project's GitHub issues page
+  ///
+  /// In en, this message translates to:
+  /// **'Open an issue on GitHub'**
+  String get openIssueOnGithub;
+
+  /// Settings section header for community and donation actions
+  ///
+  /// In en, this message translates to:
+  /// **'Community & Support'**
+  String get communityAndSupport;
+
+  /// Title of the GitHub star call to action
+  ///
+  /// In en, this message translates to:
+  /// **'Star Hodler on GitHub'**
+  String get githubStarTitle;
+
+  /// Description of the GitHub star call to action
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is free and open source. A star helps others discover the project and motivates further development.'**
+  String get githubStarSubtitle;
+
+  /// Button that opens the GitHub repository
+  ///
+  /// In en, this message translates to:
+  /// **'Star on GitHub'**
+  String get githubStarButton;
+
+  /// Title of the voluntary donation call to action
+  ///
+  /// In en, this message translates to:
+  /// **'Support Hodler'**
+  String get donateTitle;
+
+  /// Description of the voluntary donation call to action
+  ///
+  /// In en, this message translates to:
+  /// **'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.'**
+  String get donateSubtitle;
+
+  /// Button that opens the Buy Me a Coffee page
+  ///
+  /// In en, this message translates to:
+  /// **'Buy me a coffee'**
+  String get donateButton;
+
+  /// Legal disclosure shown under the donation action
+  ///
+  /// In en, this message translates to:
+  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider\'s privacy policy and terms apply.'**
+  String get donationLegalNote;
+
+  /// Title of the confirmation dialog before opening the donation page
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Buy Me a Coffee?'**
+  String get donationDialogTitle;
+
+  /// Body of the confirmation dialog before opening the donation page
+  ///
+  /// In en, this message translates to:
+  /// **'You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.'**
+  String get donationDialogBody;
+
+  /// Cancel button in the donation confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get donationDialogCancel;
+
+  /// Continue button in the donation confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get donationDialogContinue;
+
+  /// Error shown when an external link cannot be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link. Please try again.'**
+  String get externalLinkOpenFailed;
 }
 
 class _AppLocalizationsDelegate

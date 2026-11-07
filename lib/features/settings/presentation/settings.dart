@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/readable_content.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
 import 'package:hodler/core/widgets/settings_switch_item.dart';
@@ -26,7 +29,9 @@ import 'pages/language_page.dart';
 import 'pages/privacy_policy_page.dart';
 import 'pages/profile_details_page.dart';
 import 'pages/restore_portfolio_page.dart';
+import 'pages/tax_exemption_period_page.dart';
 import 'pages/two_factor_auth_page.dart';
+import 'widgets/community_support_section.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -71,174 +76,205 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            const SizedBox(height: 8),
-            _buildProfileSection(context),
-            const SizedBox(height: 16),
-            _buildSection(
-              context,
-              Icons.security,
-              AppLocalizations.of(context)!.security,
-              [
-                SettingsListItem(
-                  icon: Icons.lock,
-                  title: AppLocalizations.of(context)!.changePassword,
-                  onTap: () => Navigator.push(
+        padding: EdgeInsets.zero,
+        child: ReadableContent(
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              _buildProfileSection(context),
+              const SizedBox(height: 16),
+              _buildSection(
+                context,
+                Icons.security,
+                AppLocalizations.of(context)!.security,
+                [
+                  SettingsListItem(
+                    icon: Icons.lock,
+                    title: AppLocalizations.of(context)!.changePassword,
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const ChangePasswordPage())),
+                  ),
+                  SettingsListItem(
+                    icon: Icons.verified_user,
+                    title: AppLocalizations.of(context)!.twoFactorAuth,
+                    onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const ChangePasswordPage())),
-                ),
-                SettingsListItem(
-                  icon: Icons.verified_user,
-                  title: AppLocalizations.of(context)!.twoFactorAuth,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const TwoFactorAuthPage(),
+                        builder: (_) => const TwoFactorAuthPage(),
+                      ),
                     ),
                   ),
-                ),
-                SettingsSwitchItem(
-                  icon: Icons.fingerprint,
-                  title: AppLocalizations.of(context)!.biometricLogin,
-                  value: _biometricLoginEnabled,
-                  onChanged: (v) => setState(() => _biometricLoginEnabled = v),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildSection(
-              context,
-              Icons.tune,
-              AppLocalizations.of(context)!.appPreferences,
-              [
-                BlocBuilder<SettingsBloc, SettingsState>(
-                  builder: (context, state) {
-                    final themeName = state is SettingsLoaded
-                        ? switch (state.themeMode) {
-                            ThemeMode.light => AppLocalizations.of(context)!.light,
-                            ThemeMode.dark => AppLocalizations.of(context)!.dark,
-                            ThemeMode.system => AppLocalizations.of(context)!.system,
-                          }
-                        : AppLocalizations.of(context)!.dark;
-                    return SettingsListItem(
-                      icon: Icons.contrast,
-                      title: AppLocalizations.of(context)!.appearance,
-                      trailingValue: themeName,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const AppearancePage(),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                BlocBuilder<LocaleBloc, LocaleState>(
-                  builder: (context, state) {
-                    String lang = 'English';
-                    if (state is LocaleLoaded) {
-                      final sl = SupportedLocale.fromLocale(state.locale);
-                      if (sl != null) lang = sl.nativeName;
-                    }
-                    return SettingsListItem(
-                      icon: Icons.language,
-                      title: AppLocalizations.of(context)!.language,
-                      trailingValue: lang,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LanguagePage(),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                BlocBuilder<SettingsBloc, SettingsState>(
-                  builder: (context, state) {
-                    final currency = state is SettingsLoaded
-                        ? state.displayCurrency.longName
-                        : _displayCurrency;
-                    return SettingsListItem(
-                      icon: Icons.attach_money,
-                      title: AppLocalizations.of(context)!.displayCurrency,
-                      trailingValue: currency,
-                      onTap: () async {
-                        final result = await Navigator.push<String>(
+                  SettingsSwitchItem(
+                    icon: Icons.fingerprint,
+                    title: AppLocalizations.of(context)!.biometricLogin,
+                    value: _biometricLoginEnabled,
+                    onChanged: (v) =>
+                        setState(() => _biometricLoginEnabled = v),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildSection(
+                context,
+                Icons.tune,
+                AppLocalizations.of(context)!.appPreferences,
+                [
+                  BlocBuilder<SettingsBloc, SettingsState>(
+                    builder: (context, state) {
+                      final themeName = state is SettingsLoaded
+                          ? switch (state.themeMode) {
+                              ThemeMode.light =>
+                                AppLocalizations.of(context)!.light,
+                              ThemeMode.dark =>
+                                AppLocalizations.of(context)!.dark,
+                              ThemeMode.system =>
+                                AppLocalizations.of(context)!.system,
+                            }
+                          : AppLocalizations.of(context)!.dark;
+                      return SettingsListItem(
+                        icon: Icons.contrast,
+                        title: AppLocalizations.of(context)!.appearance,
+                        trailingValue: themeName,
+                        onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => const CurrencyPage()),
-                        );
-                        if (result != null && mounted) {
-                          setState(() => _displayCurrency = result);
-                        }
-                      },
-                    );
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildSection(
-              context,
-              Icons.storage,
-              AppLocalizations.of(context)!.dataManagement,
-              [
-                SettingsListItem(
-                  icon: Icons.timer,
-                  title: AppLocalizations.of(context)!.taxExemptionPeriod,
-                  trailingValue:
-                      '$_holdingPeriod year${_holdingPeriod == 1 ? '' : 's'}',
-                ),
-                SettingsListItem(
-                  icon: Icons.backup,
-                  title: AppLocalizations.of(context)!.backupPortfolio,
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const BackupPortfolioPage())),
-                ),
-                SettingsListItem(
-                  icon: Icons.restore,
-                  title: AppLocalizations.of(context)!.restorePortfolio,
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const RestorePortfolioPage())),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _buildSection(
-              context,
-              Icons.help,
-              AppLocalizations.of(context)!.supportAndLegal,
-              [
-                SettingsListItem(
-                  icon: Icons.help,
-                  title: AppLocalizations.of(context)!.helpCenter,
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const HelpCenterPage())),
-                ),
-                SettingsListItem(
-                  icon: Icons.policy,
-                  title: AppLocalizations.of(context)!.privacyPolicy,
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const PrivacyPolicyPage())),
-                ),
-                _buildAppVersionItem(context),
-              ],
-            ),
-            const SizedBox(height: 24),
-            _buildLogoutButton(context),
-            const SizedBox(height: 40),
-          ],
+                            builder: (_) => const AppearancePage(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  BlocBuilder<LocaleBloc, LocaleState>(
+                    builder: (context, state) {
+                      String lang = 'English';
+                      if (state is LocaleLoaded) {
+                        final sl = SupportedLocale.fromLocale(state.locale);
+                        if (sl != null) lang = sl.nativeName;
+                      }
+                      return SettingsListItem(
+                        icon: Icons.language,
+                        title: AppLocalizations.of(context)!.language,
+                        trailingValue: lang,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const LanguagePage(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  BlocBuilder<SettingsBloc, SettingsState>(
+                    builder: (context, state) {
+                      final currency = state is SettingsLoaded
+                          ? state.displayCurrency.longName
+                          : _displayCurrency;
+                      return SettingsListItem(
+                        icon: Icons.attach_money,
+                        title: AppLocalizations.of(context)!.displayCurrency,
+                        trailingValue: currency,
+                        onTap: () async {
+                          final result = await Navigator.push<String>(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const CurrencyPage()),
+                          );
+                          if (result != null && mounted) {
+                            setState(() => _displayCurrency = result);
+                          }
+                        },
+                      );
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildSection(
+                context,
+                Icons.storage,
+                AppLocalizations.of(context)!.dataManagement,
+                [
+                  BlocBuilder<SettingsBloc, SettingsState>(
+                    builder: (context, state) {
+                      final holdingPeriod = state is SettingsLoaded
+                          ? state.taxExemptionHoldingPeriod
+                          : _holdingPeriod;
+                      return SettingsListItem(
+                        icon: Icons.timer,
+                        title: AppLocalizations.of(context)!.taxExemptionPeriod,
+                        trailingValue: AppLocalizations.of(context)!
+                            .taxExemptionPeriodYears(holdingPeriod),
+                        onTap: () async {
+                          final result = await Navigator.push<int>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const TaxExemptionPeriodPage(),
+                            ),
+                          );
+                          if (result != null && context.mounted) {
+                            setState(() => _holdingPeriod = result);
+                            getIt<NotificationService>().success(
+                              context,
+                              AppLocalizations.of(context)!
+                                  .taxExemptionPeriodUpdated,
+                            );
+                          }
+                        },
+                      );
+                    },
+                  ),
+                  SettingsListItem(
+                    icon: Icons.backup,
+                    title: AppLocalizations.of(context)!.backupPortfolio,
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const BackupPortfolioPage())),
+                  ),
+                  SettingsListItem(
+                    icon: Icons.restore,
+                    title: AppLocalizations.of(context)!.restorePortfolio,
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const RestorePortfolioPage())),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _buildSection(
+                context,
+                Icons.help,
+                AppLocalizations.of(context)!.supportAndLegal,
+                [
+                  SettingsListItem(
+                    icon: Icons.help,
+                    title: AppLocalizations.of(context)!.helpCenter,
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const HelpCenterPage())),
+                  ),
+                  SettingsListItem(
+                    icon: Icons.policy,
+                    title: AppLocalizations.of(context)!.privacyPolicy,
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const PrivacyPolicyPage())),
+                  ),
+                  _buildAppVersionItem(context),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const CommunitySupportSection(),
+              const SizedBox(height: 24),
+              _buildLogoutButton(context),
+              const SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
     );
@@ -253,7 +289,8 @@ class _SettingsPageState extends State<SettingsPage> {
             ? state.user
             : const UserModel(email: '', isAuthenticated: true);
         final displayName = user.displayName ?? user.email;
-        final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
+        final initial =
+            displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
         final hasAvatar =
             user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
 

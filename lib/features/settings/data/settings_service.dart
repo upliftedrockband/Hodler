@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/change_display_currency_request.dart';
 import '../domain/change_password_request.dart';
+import '../domain/change_tax_exemption_period_request.dart';
 import '../domain/profile_response.dart';
 import '../domain/update_profile_request.dart';
 
@@ -92,6 +93,25 @@ class SettingsService {
       return const Right('failedToChangeDisplayCurrency');
     } on Exception {
       return const Right('failedToChangeDisplayCurrency');
+    }
+  }
+
+  Future<Either<bool, String>> changeTaxExemptionPeriod(
+      int newHoldingPeriodInYears) async {
+    try {
+      final request = ChangeTaxExemptionPeriodRequestContract(
+        newTaxExemptionMinimumHoldingPeriod: newHoldingPeriodInYears,
+      );
+      final response = await _dio.post(
+        '/api/portfolio/changeTaxExemptionPeriod',
+        data: request.toJson(),
+      );
+      return Left(response.statusCode == 200);
+    } on DioException catch (e) {
+      return Right(
+          e.response?.data?.toString() ?? 'failedToChangeTaxExemptionPeriod');
+    } catch (e) {
+      return Right(e.toString());
     }
   }
 

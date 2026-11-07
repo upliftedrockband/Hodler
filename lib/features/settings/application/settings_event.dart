@@ -53,6 +53,15 @@ class ChangeDisplayCurrency extends SettingsEvent {
   List<Object?> get props => [currency];
 }
 
+class ChangeTaxExemptionPeriod extends SettingsEvent {
+  final int holdingPeriodInYears;
+
+  const ChangeTaxExemptionPeriod({required this.holdingPeriodInYears});
+
+  @override
+  List<Object?> get props => [holdingPeriodInYears];
+}
+
 class UpdateProfile extends SettingsEvent {
   final String displayName;
   final String email;

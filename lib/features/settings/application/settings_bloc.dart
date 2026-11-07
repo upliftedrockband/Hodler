@@ -14,6 +14,8 @@ class SettingsErrorKeys {
   static const String serviceNotAvailable = 'settingsServiceNotAvailable';
   static const String failedToChangeDisplayCurrency =
       'failedToChangeDisplayCurrency';
+  static const String failedToChangeTaxExemptionPeriod =
+      'failedToChangeTaxExemptionPeriod';
   static const String failedToBackupPortfolio = 'portfolioBackupError';
   static const String failedToRestorePortfolio = 'portfolioRestoreError';
   static const String failedToLoadProfile = 'failedToLoadProfile';
@@ -41,6 +43,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<ChangeThemeMode>(_onChangeThemeMode);
     on<ChangeLanguage>(_onChangeLanguage);
     on<ChangeDisplayCurrency>(_onChangeDisplayCurrency);
+    on<ChangeTaxExemptionPeriod>(_onChangeTaxExemptionPeriod);
     on<UpdateProfile>(_onUpdateProfile);
     on<ChangePassword>(_onChangePassword);
     on<BackupPortfolio>(_onBackupPortfolio);
@@ -149,6 +152,30 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           if (_lastLoadedState != null) {
             _lastLoadedState =
                 _lastLoadedState!.copyWith(displayCurrency: event.currency);
+            emit(_lastLoadedState!);
+          }
+        },
+        (errorMessage) {
+          emit(SettingsError(message: errorMessage));
+        },
+      );
+    } catch (e) {
+      emit(SettingsError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onChangeTaxExemptionPeriod(
+      ChangeTaxExemptionPeriod event, Emitter<SettingsState> emit) async {
+    try {
+      final result = await _settingsService
+          .changeTaxExemptionPeriod(event.holdingPeriodInYears);
+      result.fold(
+        (_) {
+          emit(TaxExemptionPeriodChanged(
+              holdingPeriodInYears: event.holdingPeriodInYears));
+          if (_lastLoadedState != null) {
+            _lastLoadedState = _lastLoadedState!.copyWith(
+                taxExemptionHoldingPeriod: event.holdingPeriodInYears);
             emit(_lastLoadedState!);
           }
         },

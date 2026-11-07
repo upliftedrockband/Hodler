@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/presentation/metric_card.dart';
+import 'package:hodler/features/settings/application/settings_bloc.dart';
+import 'package:hodler/features/settings/application/settings_state.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -57,58 +60,68 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
             style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 17),
           ),
         ),
-        GridView(
-          padding: EdgeInsets.zero,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 1.65,
-          ),
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            MetricCard(
-              title: 'Total Bitcoin',
-              value: totalBtc,
-              icon: Icons.currency_bitcoin,
-              color: Colors.orange,
-            ),
-            MetricCard(
-              title: 'Total P/L',
-              value: totalPL,
-              icon: isRoiNegative
-                  ? Icons.trending_down_rounded
-                  : Icons.trending_up_rounded,
-              color: isRoiNegative
-                  ? context.theme.colorScheme.error
-                  : AppThemes.primary,
-            ),
-            MetricCard(
-              title: 'Avg BTC Price',
-              value: avgBtcPrice,
-              icon: Icons.monetization_on,
-              color: Colors.teal,
-            ),
-            MetricCard(
-              title: 'Net Investment',
-              value: netInvestment,
-              icon: Icons.account_balance_wallet_rounded,
-              color: AppThemes.primary,
-            ),
-            MetricCard(
-              title: 'Current BTC Price',
-              value: currentBtcPrice,
-              icon: Icons.currency_bitcoin_rounded,
-              color: Colors.purple,
-            ),
-            MetricCard(
-              title: 'Tax-Free Fiat',
-              value: taxFreeFiat,
-              icon: Icons.attach_money_rounded,
-              color: Colors.blue,
-            ),
-          ],
+        BlocBuilder<SettingsBloc, SettingsState>(
+          builder: (context, settingsState) {
+            // A holding period of 0 means there is no exemption window, so the
+            // tax-free amount is not meaningful and is hidden.
+            final showTaxFree = settingsState is! SettingsLoaded ||
+                settingsState.taxExemptionHoldingPeriod > 0;
+
+            return GridView(
+              padding: EdgeInsets.zero,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 1.65,
+              ),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                MetricCard(
+                  title: 'Total Bitcoin',
+                  value: totalBtc,
+                  icon: Icons.currency_bitcoin,
+                  color: Colors.orange,
+                ),
+                MetricCard(
+                  title: 'Total P/L',
+                  value: totalPL,
+                  icon: isRoiNegative
+                      ? Icons.trending_down_rounded
+                      : Icons.trending_up_rounded,
+                  color: isRoiNegative
+                      ? context.theme.colorScheme.error
+                      : AppThemes.primary,
+                ),
+                MetricCard(
+                  title: 'Avg BTC Price',
+                  value: avgBtcPrice,
+                  icon: Icons.monetization_on,
+                  color: Colors.teal,
+                ),
+                MetricCard(
+                  title: 'Net Investment',
+                  value: netInvestment,
+                  icon: Icons.account_balance_wallet_rounded,
+                  color: AppThemes.primary,
+                ),
+                MetricCard(
+                  title: 'Current BTC Price',
+                  value: currentBtcPrice,
+                  icon: Icons.currency_bitcoin_rounded,
+                  color: Colors.purple,
+                ),
+                if (showTaxFree)
+                  MetricCard(
+                    title: 'Tax-Free Fiat',
+                    value: taxFreeFiat,
+                    icon: Icons.attach_money_rounded,
+                    color: Colors.blue,
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );

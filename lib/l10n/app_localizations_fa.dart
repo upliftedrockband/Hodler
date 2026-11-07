@@ -755,6 +755,29 @@ class AppLocalizationsFa extends AppLocalizations {
   String get taxExemptionPeriod => 'دوره معافیت مالیاتی';
 
   @override
+  String get taxExemptionPeriodDescription =>
+      'مشخص کن چند سال باید بیت‌کوین را نگه داری تا فروش آن بدون پرداخت مالیات باشد. اگر در کشور تو حداقل مدت نگهداری وجود ندارد، ۰ را انتخاب کن؛ در این حالت همه سودها همیشه معاف از مالیات هستند.';
+
+  @override
+  String taxExemptionPeriodYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سال',
+      one: '1 سال',
+      zero: 'بدون حداقل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taxExemptionPeriodUpdated => 'دوره معافیت مالیاتی به‌روزرسانی شد';
+
+  @override
+  String get failedToChangeTaxExemptionPeriod =>
+      'تغییر دوره معافیت مالیاتی ناموفق بود. دوباره تلاش کن.';
+
+  @override
   String get backupPortfolio => 'پشتیبان‌گیری از پرتفوی';
 
   @override
@@ -835,6 +858,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'Hodler یک ردیاب پرتفوی بیت‌کوین با تمرکز بر حریم خصوصی است که به شما کمک می‌کند سرمایه‌گذاری‌های خود را در کیف‌پول‌ها و صرافی‌ها پایش کنید. موجودی BTC خود را دنبال کنید، سود و زیان را محاسبه کنید و همیشه از وضعیت پرتفوی خود آگاه باشید.';
 
   @override
+  String get helpCenterIntro =>
+      'پاسخ پرتکرارترین پرسش‌ها درباره هودلر، کیف پول‌ها، صرافی‌ها و پرتفوی شما. اگر پاسخ خود را پیدا نکردید، لطفاً در GitHub یک issue باز کنید.';
+
+  @override
   String get helpWalletsTitle => 'اتصال کیف‌پول‌ها';
 
   @override
@@ -874,10 +901,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpSupportBody =>
-      'برای پشتیبانی بیشتر از طریق GitHub با ما در ارتباط باشید:\nhttps://github.com/anomalyco/Hodler.Mobile';
+      'برای پشتیبانی بیشتر از طریق GitHub با ما در ارتباط باشید.';
 
   @override
-  String get privacyLastUpdated => 'آخرین به‌روزرسانی: ژانویه 2025';
+  String get privacyLastUpdated => 'آخرین به‌روزرسانی: نوامبر ۲۰۲۶';
 
   @override
   String get privacyIntro =>
@@ -912,6 +939,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'Hodler فقط به درخواست شما با صرافی‌های رمزارزی شخص ثالث یکپارچه می‌شود. هر یکپارچه‌سازی نیازمند مجوز صریح از طریق کلید API است. ما فقط دسترسی خواندنی به داده‌های تراکنش شما داریم.';
 
   @override
+  String get privacyExternalTitle => 'پیوندهای خارجی و پشتیبانی';
+
+  @override
+  String get privacyExternalBody =>
+      'هودلر پیوندهایی به وب‌سایت‌های خارجی دارد، از جمله مخزن GitHub پروژه و پلتفرم Buy Me a Coffee. با باز کردن چنین پیوندی، از هودلر خارج می‌شوید و سیاست حفظ حریم خصوصی ارائه‌دهنده مربوط اعمال می‌شود. هودلر هیچ داده شخصی به این ارائه‌دهندگان منتقل نمی‌کند؛ مرورگر یا دستگاه شما مستقیماً به آن‌ها متصل می‌شود. ما هیچ کنترلی بر محتوا یا پردازش داده این سایت‌های شخص ثالث نداریم.';
+
+  @override
   String get privacyRightsTitle => 'حقوق شما';
 
   @override
@@ -930,7 +964,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyContactBody =>
-      'برای پرسش درباره این سیاست حفظ حریم خصوصی، لطفاً یک issue باز کنید:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
+      'برای پرسش درباره این سیاست حفظ حریم خصوصی، لطفاً در مخزن GitHub ما یک issue باز کنید.';
 
   @override
   String get currentPasswordHint => 'رمز عبور فعلی را وارد کنید';
@@ -1140,4 +1174,51 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get amountSection => 'مقدار';
+
+  @override
+  String get openIssueOnGithub => 'باز کردن issue در GitHub';
+
+  @override
+  String get communityAndSupport => 'انجمن و پشتیبانی';
+
+  @override
+  String get githubStarTitle => 'با ستاره دادن در GitHub از هودلر حمایت کنید';
+
+  @override
+  String get githubStarSubtitle =>
+      'هودلر رایگان و متن‌باز است. ستاره دادن به دیگران کمک می‌کند پروژه را پیدا کنند و انگیزه‌ای برای توسعه بیشتر است.';
+
+  @override
+  String get githubStarButton => 'ستاره دادن در GitHub';
+
+  @override
+  String get donateTitle => 'حمایت از هودلر';
+
+  @override
+  String get donateSubtitle =>
+      'اگر هودلر در پیگیری پرتفوی شما مفید است، می‌توانید با یک قهوه از ما تشکر کنید.';
+
+  @override
+  String get donateButton => 'یک قهوه مهمانم کنید';
+
+  @override
+  String get donationLegalNote =>
+      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. این دکمه buymeacoffee.com (Buy Me a Coffee، آمریکا) را در مرورگر شما باز می‌کند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود.';
+
+  @override
+  String get donationDialogTitle => 'ادامه به Buy Me a Coffee؟';
+
+  @override
+  String get donationDialogBody =>
+      'شما در حال ترک هودلر و باز کردن buymeacoffee.com هستید. حمایت داوطلبانه است، کمک مالی قابل کسر از مالیات نیست و حقی نسبت به کالا یا خدمات ایجاد نمی‌کند. Buy Me a Coffee (آمریکا) هر پرداختی را پردازش می‌کند؛ سیاست حفظ حریم خصوصی و شرایط آن اعمال می‌شود.';
+
+  @override
+  String get donationDialogCancel => 'لغو';
+
+  @override
+  String get donationDialogContinue => 'ادامه';
+
+  @override
+  String get externalLinkOpenFailed =>
+      'باز کردن پیوند ممکن نشد. لطفاً دوباره تلاش کنید.';
 }

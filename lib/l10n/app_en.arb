@@ -917,6 +917,27 @@
   "@taxExemptionPeriod": {
     "description": "Tax exemption period label"
   },
+  "taxExemptionPeriodDescription": "Choose how many years you must hold Bitcoin before selling it without paying tax on the gain. Select 0 if your country has no minimum holding period, which means every gain is always tax-exempt.",
+  "@taxExemptionPeriodDescription": {
+    "description": "Explanation shown above the tax exemption period picker"
+  },
+  "taxExemptionPeriodYears": "{count, plural, =0{No minimum} =1{1 year} other{{count} years}}",
+  "@taxExemptionPeriodYears": {
+    "description": "Selected tax exemption holding period, e.g. '1 year' or '5 years'. Zero means no minimum holding period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taxExemptionPeriodUpdated": "Tax exemption period updated",
+  "@taxExemptionPeriodUpdated": {
+    "description": "Confirmation shown after the tax exemption period was saved"
+  },
+  "failedToChangeTaxExemptionPeriod": "Failed to change the tax exemption period. Please try again.",
+  "@failedToChangeTaxExemptionPeriod": {
+    "description": "Error shown when saving the tax exemption period fails"
+  },
   "backupPortfolio": "Backup Portfolio",
   "@backupPortfolio": {
     "description": "Backup portfolio menu item"
@@ -1017,6 +1038,10 @@
   "@helpAboutBody": {
     "description": "Help center about section body"
   },
+  "helpCenterIntro": "Answers to the most common questions about Hodler, wallets, exchanges and your portfolio. If you cannot find what you need, open an issue on GitHub.",
+  "@helpCenterIntro": {
+    "description": "Short introduction shown at the top of the help center"
+  },
   "helpWalletsTitle": "Connecting Wallets",
   "@helpWalletsTitle": {
     "description": "Help center wallets section title"
@@ -1061,11 +1086,11 @@
   "@helpSupportTitle": {
     "description": "Help center support section title"
   },
-  "helpSupportBody": "For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile",
+  "helpSupportBody": "For additional support, reach out to us on GitHub.",
   "@helpSupportBody": {
     "description": "Help center support section body"
   },
-  "privacyLastUpdated": "Last updated: January 2025",
+  "privacyLastUpdated": "Last updated: November 2026",
   "@privacyLastUpdated": {
     "description": "Privacy policy last updated date"
   },
@@ -1105,6 +1130,14 @@
   "@privacyThirdPartyBody": {
     "description": "Privacy policy third party section body"
   },
+  "privacyExternalTitle": "External Links & Support",
+  "@privacyExternalTitle": {
+    "description": "Privacy policy external links section title"
+  },
+  "privacyExternalBody": "Hodler contains links to external websites, including the project's GitHub repository and the Buy Me a Coffee platform. When you open such a link, you leave Hodler and the respective provider's privacy policy applies. Hodler does not transmit personal data to these providers; your browser or device connects to them directly. We have no control over the content or data processing of these third-party sites.",
+  "@privacyExternalBody": {
+    "description": "Privacy policy external links section body"
+  },
   "privacyRightsTitle": "Your Rights",
   "@privacyRightsTitle": {
     "description": "Privacy policy rights section title"
@@ -1125,7 +1158,7 @@
   "@privacyContactTitle": {
     "description": "Privacy policy contact section title"
   },
-  "privacyContactBody": "For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues",
+  "privacyContactBody": "For questions about this Privacy Policy, please open an issue in our GitHub repository.",
   "@privacyContactBody": {
     "description": "Privacy policy contact section body"
   },
@@ -1321,5 +1354,61 @@
   "lowAmount": "Low",
   "@lowAmount": { "description": "Sort direction: lowest amount first" },
   "amountSection": "Amount",
-  "@amountSection": { "description": "Amount section label in transaction details" }
+  "@amountSection": { "description": "Amount section label in transaction details" },
+  "openIssueOnGithub": "Open an issue on GitHub",
+  "@openIssueOnGithub": {
+    "description": "Button label for opening the project's GitHub issues page"
+  },
+  "communityAndSupport": "Community & Support",
+  "@communityAndSupport": {
+    "description": "Settings section header for community and donation actions"
+  },
+  "githubStarTitle": "Star Hodler on GitHub",
+  "@githubStarTitle": {
+    "description": "Title of the GitHub star call to action"
+  },
+  "githubStarSubtitle": "Hodler is free and open source. A star helps others discover the project and motivates further development.",
+  "@githubStarSubtitle": {
+    "description": "Description of the GitHub star call to action"
+  },
+  "githubStarButton": "Star on GitHub",
+  "@githubStarButton": {
+    "description": "Button that opens the GitHub repository"
+  },
+  "donateTitle": "Support Hodler",
+  "@donateTitle": {
+    "description": "Title of the voluntary donation call to action"
+  },
+  "donateSubtitle": "If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.",
+  "@donateSubtitle": {
+    "description": "Description of the voluntary donation call to action"
+  },
+  "donateButton": "Buy me a coffee",
+  "@donateButton": {
+    "description": "Button that opens the Buy Me a Coffee page"
+  },
+  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider's privacy policy and terms apply.",
+  "@donationLegalNote": {
+    "description": "Legal disclosure shown under the donation action"
+  },
+  "donationDialogTitle": "Continue to Buy Me a Coffee?",
+  "@donationDialogTitle": {
+    "description": "Title of the confirmation dialog before opening the donation page"
+  },
+  "donationDialogBody": "You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.",
+  "@donationDialogBody": {
+    "description": "Body of the confirmation dialog before opening the donation page"
+  },
+  "donationDialogCancel": "Cancel",
+  "@donationDialogCancel": {
+    "description": "Cancel button in the donation confirmation dialog"
+  },
+  "donationDialogContinue": "Continue",
+  "@donationDialogContinue": {
+    "description": "Continue button in the donation confirmation dialog"
+  },
+  "externalLinkOpenFailed": "Could not open the link. Please try again.",
+  "@externalLinkOpenFailed": {
+    "description": "Error shown when an external link cannot be opened"
+  }
 }
