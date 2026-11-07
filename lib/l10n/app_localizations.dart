@@ -1550,10 +1550,16 @@ abstract class AppLocalizations {
   /// **'Tax Exemption Period'**
   String get taxExemptionPeriod;
 
+  /// Option meaning gains are never tax-exempt
+  ///
+  /// In en, this message translates to:
+  /// **'Always taxable'**
+  String get taxExemptionAlwaysTaxable;
+
   /// Explanation shown above the tax exemption period picker
   ///
   /// In en, this message translates to:
-  /// **'Choose how many years you must hold Bitcoin before selling it without paying tax on the gain. Select 0 if your country has no minimum holding period, which means every gain is always tax-exempt.'**
+  /// **'Choose how long you must hold Bitcoin before a sale is tax-exempt. Select “Always taxable” if gains in your country are never exempt, 0 for no minimum holding period, or a number of years.'**
   String get taxExemptionPeriodDescription;
 
   /// Selected tax exemption holding period, e.g. '1 year' or '5 years'. Zero means no minimum holding period.

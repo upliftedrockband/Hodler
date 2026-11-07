@@ -198,14 +198,17 @@ class _SettingsPageState extends State<SettingsPage> {
                 [
                   BlocBuilder<SettingsBloc, SettingsState>(
                     builder: (context, state) {
+                      final l10n = AppLocalizations.of(context)!;
                       final holdingPeriod = state is SettingsLoaded
                           ? state.taxExemptionHoldingPeriod
                           : _holdingPeriod;
+                      final trailing = holdingPeriod < 0
+                          ? l10n.taxExemptionAlwaysTaxable
+                          : l10n.taxExemptionPeriodYears(holdingPeriod);
                       return SettingsListItem(
                         icon: Icons.timer,
-                        title: AppLocalizations.of(context)!.taxExemptionPeriod,
-                        trailingValue: AppLocalizations.of(context)!
-                            .taxExemptionPeriodYears(holdingPeriod),
+                        title: l10n.taxExemptionPeriod,
+                        trailingValue: trailing,
                         onTap: () async {
                           final result = await Navigator.push<int>(
                             context,
@@ -217,8 +220,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             setState(() => _holdingPeriod = result);
                             getIt<NotificationService>().success(
                               context,
-                              AppLocalizations.of(context)!
-                                  .taxExemptionPeriodUpdated,
+                              l10n.taxExemptionPeriodUpdated,
                             );
                           }
                         },

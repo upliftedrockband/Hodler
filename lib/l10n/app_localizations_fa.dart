@@ -755,8 +755,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get taxExemptionPeriod => 'دوره معافیت مالیاتی';
 
   @override
+  String get taxExemptionAlwaysTaxable => 'همیشه مشمول مالیات';
+
+  @override
   String get taxExemptionPeriodDescription =>
-      'مشخص کن چند سال باید بیت‌کوین را نگه داری تا فروش آن بدون پرداخت مالیات باشد. اگر در کشور تو حداقل مدت نگهداری وجود ندارد، ۰ را انتخاب کن؛ در این حالت همه سودها همیشه معاف از مالیات هستند.';
+      'مشخص کن چه مدت باید بیت‌کوین را نگه داری تا فروش آن معاف از مالیات باشد. اگر سودها در کشور تو هرگز معاف نیستند، «همیشه مشمول مالیات» را انتخاب کن؛ برای بدون حداقل مدت، ۰ و برای دوره مشخص، تعداد سال‌ها را انتخاب کن.';
 
   @override
   String taxExemptionPeriodYears(int count) {

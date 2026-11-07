@@ -25,6 +25,7 @@ class TaxExemptionPeriodPage extends StatefulWidget {
 }
 
 class _TaxExemptionPeriodPageState extends State<TaxExemptionPeriodPage> {
+  static const int _alwaysTaxableHoldingPeriod = -1;
   static const int _minimumHoldingPeriod = 0;
   static const int _maximumHoldingPeriod = 10;
   static const int _defaultHoldingPeriod = 1;
@@ -93,6 +94,11 @@ class _TaxExemptionPeriodPageState extends State<TaxExemptionPeriodPage> {
                 children: [
                   _buildInfoCard(context, l10n.taxExemptionPeriodDescription),
                   const SizedBox(height: 20),
+                  _buildAlwaysTaxableTile(
+                    context,
+                    l10n.taxExemptionAlwaysTaxable,
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     l10n.taxExemptionPeriod,
                     style: context.theme.textTheme.titleMedium,
@@ -109,7 +115,8 @@ class _TaxExemptionPeriodPageState extends State<TaxExemptionPeriodPage> {
                       mainAxisSpacing: 10,
                       childAspectRatio: 2.6,
                     ),
-                    itemCount: _maximumHoldingPeriod - _minimumHoldingPeriod + 1,
+                    itemCount:
+                        _maximumHoldingPeriod - _minimumHoldingPeriod + 1,
                     itemBuilder: (context, index) {
                       final holdingPeriod = _minimumHoldingPeriod + index;
                       return _buildHoldingPeriodTile(
@@ -165,6 +172,60 @@ class _TaxExemptionPeriodPageState extends State<TaxExemptionPeriodPage> {
     );
   }
 
+  Widget _buildAlwaysTaxableTile(BuildContext context, String label) {
+    final cs = Theme.of(context).colorScheme;
+    final isSelected = _selectedHoldingPeriod == _alwaysTaxableHoldingPeriod;
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: _isSaving
+            ? null
+            : () => _selectHoldingPeriod(_alwaysTaxableHoldingPeriod),
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            color: isSelected ? cs.primary.withValues(alpha: 0.12) : cs.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? cs.primary : Colors.transparent,
+              width: isSelected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.money_off, color: cs.primary, size: 24),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  label,
+                  style: context.theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (isSelected)
+                Icon(Icons.check_circle, color: cs.primary, size: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHoldingPeriodTile(
     BuildContext context, {
     required int holdingPeriod,
@@ -185,9 +246,7 @@ class _TaxExemptionPeriodPageState extends State<TaxExemptionPeriodPage> {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: isSelected
-                ? cs.primary.withValues(alpha: 0.12)
-                : cs.surface,
+            color: isSelected ? cs.primary.withValues(alpha: 0.12) : cs.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? cs.primary : Colors.transparent,

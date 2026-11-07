@@ -917,7 +917,11 @@
   "@taxExemptionPeriod": {
     "description": "Tax exemption period label"
   },
-  "taxExemptionPeriodDescription": "Choose how many years you must hold Bitcoin before selling it without paying tax on the gain. Select 0 if your country has no minimum holding period, which means every gain is always tax-exempt.",
+  "taxExemptionAlwaysTaxable": "Always taxable",
+  "@taxExemptionAlwaysTaxable": {
+    "description": "Option meaning gains are never tax-exempt"
+  },
+  "taxExemptionPeriodDescription": "Choose how long you must hold Bitcoin before a sale is tax-exempt. Select \u201cAlways taxable\u201d if gains in your country are never exempt, 0 for no minimum holding period, or a number of years.",
   "@taxExemptionPeriodDescription": {
     "description": "Explanation shown above the tax exemption period picker"
   },

@@ -769,8 +769,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taxExemptionPeriod => 'Steuerbefreiungszeitraum';
 
   @override
+  String get taxExemptionAlwaysTaxable => 'Immer steuerpflichtig';
+
+  @override
   String get taxExemptionPeriodDescription =>
-      'Lege fest, wie viele Jahre du Bitcoin halten musst, bevor ein Verkauf steuerfrei ist. Wähle 0, wenn in deinem Land keine Mindesthaltedauer gilt – dann sind alle Gewinne immer steuerfrei.';
+      'Lege fest, wie lange du Bitcoin halten musst, bevor ein Verkauf steuerfrei ist. Wähle „Immer steuerpflichtig“, wenn Gewinne in deinem Land nie steuerfrei sind, 0 für keine Mindesthaltedauer oder eine Anzahl an Jahren.';
 
   @override
   String taxExemptionPeriodYears(int count) {

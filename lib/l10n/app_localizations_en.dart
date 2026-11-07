@@ -759,8 +759,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taxExemptionPeriod => 'Tax Exemption Period';
 
   @override
+  String get taxExemptionAlwaysTaxable => 'Always taxable';
+
+  @override
   String get taxExemptionPeriodDescription =>
-      'Choose how many years you must hold Bitcoin before selling it without paying tax on the gain. Select 0 if your country has no minimum holding period, which means every gain is always tax-exempt.';
+      'Choose how long you must hold Bitcoin before a sale is tax-exempt. Select “Always taxable” if gains in your country are never exempt, 0 for no minimum holding period, or a number of years.';
 
   @override
   String taxExemptionPeriodYears(int count) {

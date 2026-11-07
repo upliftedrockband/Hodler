@@ -756,8 +756,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get taxExemptionPeriod => 'فترة الإعفاء الضريبي';
 
   @override
+  String get taxExemptionAlwaysTaxable => 'خاضع للضريبة دائمًا';
+
+  @override
   String get taxExemptionPeriodDescription =>
-      'اختر عدد السنوات التي يجب أن تحتفظ فيها بالبيتكوين قبل بيعه دون دفع ضريبة على الربح. اختر 0 إذا لم تكن هناك فترة احتفاظ دنيا في بلدك، مما يعني أن جميع الأرباح معفاة من الضريبة دائمًا.';
+      'اختر المدة التي يجب أن تحتفظ فيها بالبيتكوين قبل بيعه معفى من الضريبة. اختر «خاضع للضريبة دائمًا» إذا كانت الأرباح في بلدك غير معفاة أبدًا، أو 0 لعدم وجود فترة دنيا، أو عددًا من السنوات.';
 
   @override
   String taxExemptionPeriodYears(int count) {

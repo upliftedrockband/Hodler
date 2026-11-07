@@ -770,8 +770,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taxExemptionPeriod => 'Período de exención fiscal';
 
   @override
+  String get taxExemptionAlwaysTaxable => 'Siempre sujeto a impuestos';
+
+  @override
   String get taxExemptionPeriodDescription =>
-      'Elige cuántos años debes mantener Bitcoin antes de venderlo sin pagar impuestos por la ganancia. Selecciona 0 si tu país no exige un período mínimo de tenencia, lo que significa que todas las ganancias están siempre exentas de impuestos.';
+      'Elige cuánto tiempo debes mantener Bitcoin antes de venderlo libre de impuestos. Selecciona «Siempre sujeto a impuestos» si las ganancias en tu país nunca están exentas, 0 para no exigir un período mínimo, o un número de años.';
 
   @override
   String taxExemptionPeriodYears(int count) {
