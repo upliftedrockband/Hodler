@@ -594,9 +594,16 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     }
 
     /// <summary>
-    /// Projects blockchain wallet transactions into investment transactions for the wallets
-    /// that opted into treating them as investments: received becomes buy, sent becomes sell.
+    /// Projects the wallets that opted into treating transactions as investments into investment
+    /// transactions: received becomes buy, sent becomes sell.
     /// </summary>
+    /// <remarks>
+    /// A wallet only stores the transactions fetched by the blockchain API, which is a recent window
+    /// (Blockstream returns the latest page). Summing that window never reproduces the wallet balance
+    /// for an address with a long history, so the difference between the on-chain balance and the known
+    /// flows is projected as an opening buy dated before the earliest known transaction. That keeps the
+    /// holdings, the returns and the value chart anchored to the real balance.
+    /// </remarks>
     private IEnumerable<Transaction> GetWalletInvestmentTransactions()
     {
         var wallets = BitcoinWallets
@@ -605,22 +612,85 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         foreach (var wallet in wallets)
         {
-            foreach (var transaction in wallet.Transactions)
+            var investmentTransactions = wallet.Transactions
+                .Where(transaction => transaction.Type is TransactionType.Received or TransactionType.Sent)
+                .OrderBy(transaction => transaction.Timestamp)
+                .ToList();
+
+            // TODO: HACK because blockstream returns just the latest page of an address's history.
+            // remove after implementing a full history fetche with walletconnect protocol.
+            var openingPosition = CreateOpeningPosition(wallet, investmentTransactions);
+            if (openingPosition is not null)
+                yield return openingPosition;
+
+            foreach (var transaction in investmentTransactions)
             {
-                var type = transaction.Type switch
+                yield return transaction with
                 {
-                    TransactionType.Received => TransactionType.Buy,
-                    TransactionType.Sent => TransactionType.Sell,
-                    _ => (TransactionType?)null
+                    Type = transaction.Type == TransactionType.Received
+                        ? TransactionType.Buy
+                        : TransactionType.Sell
                 };
-
-                if (type is null)
-                    continue;
-
-                yield return transaction with { Type = type.Value };
             }
         }
     }
+
+    private Transaction? CreateOpeningPosition(
+        IBitcoinWallet wallet,
+        IReadOnlyCollection<BlockchainTransaction> knownTransactions
+    )
+    {
+        var knownNetBitcoin = knownTransactions.Sum(transaction =>
+            transaction.Type == TransactionType.Received
+                ? transaction.BtcAmount.Amount
+                : -transaction.BtcAmount.Amount
+        );
+
+        var openingBitcoin = wallet.Balance.Amount - knownNetBitcoin;
+
+        if (openingBitcoin <= 0)
+            return null;
+
+        var referenceTransaction = knownTransactions.FirstOrDefault();
+        var marketPriceInUsd = referenceTransaction?.MarketPriceInUsd ?? FiatAmount.ZeroUsDollars;
+        var displayUnitPrice = GetDisplayUnitPrice(referenceTransaction);
+
+        // Held before the earliest synced transaction, so it is dated a day earlier: the chart then
+        // shows the position was already there rather than appearing out of nowhere.
+        var timestamp = (referenceTransaction?.Timestamp ?? wallet.ConnectedDate).AddDays(-1);
+
+        return new Transaction(
+            Id,
+            CreateOpeningPositionId(wallet),
+            TransactionType.Buy,
+            new FiatAmount(openingBitcoin * marketPriceInUsd.Amount, FiatCurrency.UsDollar),
+            new BitcoinAmount(openingBitcoin),
+            timestamp,
+            new FiatAmount(marketPriceInUsd.Amount, FiatCurrency.UsDollar),
+            TransactionSource.FromWallet(wallet.Id, wallet.WalletName.Value),
+            new FiatAmount(openingBitcoin * displayUnitPrice, DisplayCurrency),
+            Note: "Opening balance carried from before the synced transaction history."
+        );
+    }
+
+    private static decimal GetDisplayUnitPrice(BlockchainTransaction? referenceTransaction)
+    {
+        if (referenceTransaction is null || referenceTransaction.BtcAmount.Amount == 0)
+            return 0m;
+
+        return referenceTransaction.FiatAmountInDisplayCurrency.Amount
+               / referenceTransaction.BtcAmount.Amount;
+    }
+
+    /// <summary>
+    /// Stable identifier so repeated calculations keep the same transaction identity.
+    /// </summary>
+    private static TransactionId CreateOpeningPositionId(IBitcoinWallet wallet) =>
+        new(new Guid(
+            System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes($"wallet-opening-position:{wallet.Id.Value}")
+            ).AsSpan(0, 16)
+        ));
 
     private static FiatAmount CalculatePortfolioValueOnDate(
         IBitcoinPrice btcPriceOnDate,
@@ -636,8 +706,15 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         if (transactionsTillDate.Count == 0)
             return new FiatAmount(0, btcPriceOnDate.Currency);
 
+        // Only buys add and sells subtract, matching ManualTransactions.NetBitcoinAmount. Other types
+        // (received/sent/unknown) are not part of the net invested position.
         var netBtcOnDate = transactionsTillDate
-            .Sum(x => x.Type == TransactionType.Buy ? x.BtcAmount : -x.BtcAmount);
+            .Sum(x => x.Type switch
+            {
+                TransactionType.Buy => x.BtcAmount.Amount,
+                TransactionType.Sell => -x.BtcAmount.Amount,
+                _ => 0m
+            });
 
         return new FiatAmount(netBtcOnDate * btcPriceOnDate.Price, btcPriceOnDate.Currency);
     }
