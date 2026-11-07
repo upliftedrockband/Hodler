@@ -75,7 +75,9 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         BitcoinAddress address,
         WalletName walletName,
         IBitcoinBlockchainService blockchainService,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         WalletAvatar? avatar = null,
+        bool treatTransactionsAsInvestments = false,
         CancellationToken cancellationToken = default
     );
 
@@ -84,12 +86,22 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
     Task<SyncResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     );
 
     bool IsExchangeConnected(CryptoExchangeName exchangeName);
+    
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
+    
     IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
+    
     bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
+
+    Task<IResult> RecalculateDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CancellationToken cancellationToken = default
+    );
+
     IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears);
 }

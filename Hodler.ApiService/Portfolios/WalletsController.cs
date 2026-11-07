@@ -41,7 +41,8 @@ public class WalletsController(IMediator mediator) : ApiController
             UserId,
             new BitcoinAddress(dto.Address),
             new WalletName(dto.Name),
-            new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color))
+            new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color)),
+            dto.TreatTransactionsAsInvestments
         );
 
         var result = await mediator.Send(command, cancellationToken);

@@ -16,8 +16,21 @@ public interface IBitcoinWallet
     BitcoinAmount Balance { get; }
     IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
 
+    /// <summary>
+    /// When enabled, received transactions are treated as buys and sent transactions as sells
+    /// in portfolio value calculations.
+    /// </summary>
+    bool TreatTransactionsAsInvestments { get; }
+
     Task<IBitcoinWallet> SyncAsync(
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default
+    );
+
+    IBitcoinWallet WithTransactions(IReadOnlyCollection<BlockchainTransaction> transactions);
+
+    IBitcoinWallet ChangeDisplayCurrency(
+        FiatCurrency newDisplayCurrency,
+        IReadOnlyDictionary<DateOnly, FiatAmount> bitcoinPriceByDate
     );
 }

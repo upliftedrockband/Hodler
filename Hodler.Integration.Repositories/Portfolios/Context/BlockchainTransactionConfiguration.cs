@@ -11,6 +11,10 @@ public class BlockchainTransactionConfiguration : IEntityTypeConfiguration<Block
         builder.HasKey(x => x.TransactionHash);
 
         builder
+            .Property(x => x.TransactionId)
+            .HasDefaultValueSql(SqlFunctions.NewGuid);
+
+        builder
             .HasIndex(
                 nameof(BlockchainTransaction.Timestamp),
                 nameof(BlockchainTransaction.Type),

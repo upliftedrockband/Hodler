@@ -19,7 +19,9 @@ public class BitcoinWalletMapping : IRegister
             .Map(dest => dest.LastSynced, src => src.LastSynced)
             .Map(dest => dest.Transactions, src => src.Transactions)
             .Map(dest => dest.Icon, src => src.Avatar.Icon.Value)
-            .Map(dest => dest.Color, src => src.Avatar.Color.Value);
+            .Map(dest => dest.Color, src => src.Avatar.Color.Value)
+            .Map(dest => dest.TreatTransactionsAsInvestments,
+                src => src.TreatTransactionsAsInvestments);
 
         config
             .NewConfig<IReadOnlyCollection<IBitcoinWallet>, ConnectedWalletsDto>()
@@ -32,18 +34,18 @@ public class BitcoinWalletMapping : IRegister
         config
             .NewConfig<BlockchainTransaction, BlockchainTransactionDto>()
             .MapWith(x => new BlockchainTransactionDto(
-                x.NetBitcoin.Amount,
+                x.BtcAmount.Amount,
                 x.TransactionHash.Value,
-                x.MarketPrice.Adapt<FiatAmountDto>(),
-                x.FiatValue.Adapt<FiatAmountDto>(),
+                x.MarketPriceInUsd.Adapt<FiatAmountDto>(),
+                x.FiatAmountInUsd.Adapt<FiatAmountDto>(),
                 x.Timestamp,
                 x.Status,
                 x.FromAddress.Value,
                 x.ToAddress.Value,
-                x.NetworkFee.Amount,
+                x.TransactionFee == null ? 0 : x.TransactionFee.Amount,
                 x.FiatFee.Adapt<FiatAmountDto>(),
                 x.Note,
-                x.TransactionType,
+                x.Type,
                 x.BitcoinWalletId.Value
             ));
     }

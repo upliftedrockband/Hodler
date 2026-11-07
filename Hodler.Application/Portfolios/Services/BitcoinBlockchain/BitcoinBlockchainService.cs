@@ -99,6 +99,8 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             return [];
 
         var result = new List<BlockchainTransaction>();
+        var transactionSource = TransactionSource.FromWallet(wallet.Id, wallet.WalletName.Value);
+
         foreach (var tx in response)
         {
             var timestamp = DateTimeOffset.FromUnixTimeSeconds(tx.BitcoinTransactionStatus.BlockTime);
@@ -153,21 +155,26 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
                 ? BlockchainTransactionStatus.Confirmed
                 : BlockchainTransactionStatus.Pending;
 
+            var fiatValue = bitcoinAmount.Amount * btcPriceOnTxDate.Price;
+
             result.Add(new BlockchainTransaction(
-                NetBitcoin: bitcoinAmount,
                 TransactionHash: new TransactionHash(tx.Txid),
-                MarketPrice: btcPriceOnTxDate.Price,
-                FiatValue: bitcoinAmount.Amount * btcPriceOnTxDate.Price,
-                Timestamp: timestamp,
                 Status: blockchainTransactionStatus,
                 FromAddress: new BitcoinAddress(fromAddress!),
                 ToAddress: new BitcoinAddress(toAddress!),
-                NetworkFee: networkFee,
                 FiatFee: networkFee * btcPriceOnTxDate.Price,
-                Note: null,
-                TransactionType: transactionType,
+                BitcoinWalletId: wallet.Id,
                 PortfolioId: wallet.PortfolioId,
-                BitcoinWalletId: wallet.Id
+                TransactionId: new TransactionId(Guid.NewGuid()),
+                Type: transactionType,
+                FiatAmountInUsd: fiatValue,
+                BtcAmount: bitcoinAmount,
+                Timestamp: timestamp,
+                MarketPriceInUsd: btcPriceOnTxDate.Price,
+                TransactionSource: transactionSource,
+                FiatAmountInDisplayCurrency: fiatValue,
+                TransactionFee: networkFee,
+                Note: null
             ));
         }
 

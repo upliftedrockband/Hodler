@@ -61,6 +61,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("PortfolioId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("TreatTransactionsAsInvestments")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -98,6 +101,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("FiatAmountInDisplayCurrency")
+                        .HasColumnType("numeric");
+
                     b.Property<decimal>("FiatValueInUsd")
                         .HasColumnType("numeric");
 
@@ -120,6 +126,15 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("PortfolioId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("SourceIdentifier")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SourceName")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("SourceType")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -129,6 +144,11 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<string>("ToAddress")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<Guid>("TransactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");

@@ -22,8 +22,6 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 {
     /// <summary>Sentinel value indicating gains are always taxable (no tax exemption).</summary>
     public const int AlwaysTaxableHoldingPeriod = -1;
-
-    public const int MinimumTaxExemptionMinimumHoldingPeriod = 0;
     public const int MaximumTaxExemptionMinimumHoldingPeriod = 10;
     public const int DefaultTaxExemptionMinimumHoldingPeriod = 1;
 
@@ -46,7 +44,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             throw new ArgumentOutOfRangeException(
                 nameof(taxExemptionMinimumHoldingPeriod),
                 taxExemptionMinimumHoldingPeriod,
-                $"The tax exemption minimum holding period must be {AlwaysTaxableHoldingPeriod} (always taxable) or between {MinimumTaxExemptionMinimumHoldingPeriod} and {MaximumTaxExemptionMinimumHoldingPeriod} years."
+                $"The tax exemption minimum holding period must be {AlwaysTaxableHoldingPeriod} (always taxable) or between 0 and {MaximumTaxExemptionMinimumHoldingPeriod} years."
             );
         }
 
@@ -124,8 +122,9 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     {
         var today = systemClock.UtcNow.ToDate();
 
-        if (ManualTransactions.IsNullOrEmpty()
-            || ManualTransactions.NonRemovedTransactions.IsNullOrEmpty())
+        var investmentTransactions = GetInvestmentTransactions();
+
+        if (investmentTransactions.Count == 0)
         {
             return
             [
@@ -134,7 +133,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             ];
         }
 
-        var startDate = ManualTransactions.NonRemovedTransactions
+        var startDate = investmentTransactions
             .AsValueEnumerable()
             .Select(x => x.Timestamp.ToDate())
             .Min();
@@ -144,7 +143,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         var chartSpots = btcPriceOnDates
             .AsValueEnumerable()
-            .Select(x => new ChartSpot(x.Key, CalculatePortfolioValueOnDateAsync(x.Value)))
+            .Select(x => new ChartSpot(x.Key, CalculatePortfolioValueOnDate(x.Value, investmentTransactions)))
             .ToList();
 
         return chartSpots;
@@ -155,7 +154,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         CancellationToken cancellationToken = default
     )
     {
-        var summary = await ManualTransactions.GetSummaryReportAsync(
+        var summary = await new ManualTransactions(GetInvestmentTransactions()).GetSummaryReportAsync(
             currentBitcoinPriceProvider,
             DisplayCurrency,
             TaxExemptionMinimumHoldingPeriod,
@@ -178,7 +177,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
     public PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice)
     {
-        var summary = ManualTransactions.GetSummaryReport(currentBitcoinPrice, DisplayCurrency, TaxExemptionMinimumHoldingPeriod);
+        var summary = new ManualTransactions(GetInvestmentTransactions())
+            .GetSummaryReport(currentBitcoinPrice, DisplayCurrency, TaxExemptionMinimumHoldingPeriod);
 
         return new PortfolioSummaryInfo(
             summary.FiatNetInvested,
@@ -383,12 +383,15 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         BitcoinAddress address,
         WalletName walletName,
         IBitcoinBlockchainService blockchainService,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         WalletAvatar? avatar = null,
+        bool treatTransactionsAsInvestments = false,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(address);
         ArgumentNullException.ThrowIfNull(walletName);
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
 
         if (BitcoinWallets.AlreadyConnected(address))
             return new FailureResult(new BitcoinWalletAlreadyExistsFailure(address));
@@ -399,8 +402,11 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             walletName,
             blockchainService,
             avatar,
+            treatTransactionsAsInvestments,
             cancellationToken
         );
+
+        await AlignWalletDisplayCurrencyAsync(historicalBitcoinPriceProvider, cancellationToken);
 
         return new SuccessResult();
     }
@@ -421,11 +427,13 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     public async Task<SyncResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(walletId);
         ArgumentNullException.ThrowIfNull(blockchainService);
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
 
         var wallet = BitcoinWallets.FindById(walletId);
 
@@ -442,6 +450,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             }
 
             BitcoinWallets = syncResult.CurrentState;
+            await AlignWalletDisplayCurrencyAsync(historicalBitcoinPriceProvider, cancellationToken);
+
             return new SyncResult<IPortfolio>(true, this);
         }
         catch (Exception)
@@ -486,6 +496,11 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new SuccessResult();
     }
 
+    /// <summary>
+    /// Switches the portfolio display currency. Re-valuing the existing transactions is handled
+    /// asynchronously by <see cref="PortfolioDisplayCurrencyChanged"/>.
+    /// </summary>
+    /// <returns><c>true</c> when the display currency changed.</returns>
     public bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency)
     {
         ArgumentNullException.ThrowIfNull(newDisplayCurrency);
@@ -497,6 +512,62 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         EnqueueDomainEvent(new PortfolioDisplayCurrencyChanged(Id, newDisplayCurrency));
 
         return true;
+    }
+
+    /// <summary>
+    /// Re-values the manual and blockchain transactions of this aggregate in the current
+    /// <see cref="DisplayCurrency"/>. This calls an external price provider for the whole
+    /// transaction period, so it is meant to run asynchronously off the
+    /// <see cref="PortfolioDisplayCurrencyChanged"/> event.
+    /// </summary>
+    /// <returns>
+    /// <see cref="SuccessResult"/> when at least one transaction was re-valued and the aggregate
+    /// therefore needs to be stored; a <see cref="NoTransactionsToRecalculateFailure"/> when there
+    /// was nothing to re-value, so callers can skip persisting.
+    /// </returns>
+    public async Task<IResult> RecalculateDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
+
+        var hasManualTransactions = ManualTransactions.NonRemovedTransactions.Count > 0;
+        var hasBlockchainTransactions = BitcoinWallets.Any(wallet => wallet.Transactions.Count > 0);
+
+        if (!hasManualTransactions && !hasBlockchainTransactions)
+            return new FailureResult(new NoTransactionsToRecalculateFailure(Id));
+
+        var manualTransactionsBefore = ManualTransactions;
+        var bitcoinWalletsBefore = BitcoinWallets;
+
+        ManualTransactions = await ManualTransactions
+            .ChangeDisplayCurrencyAsync(historicalBitcoinPriceProvider, DisplayCurrency, cancellationToken);
+        BitcoinWallets = await BitcoinWallets
+            .ChangeDisplayCurrencyAsync(historicalBitcoinPriceProvider, DisplayCurrency, cancellationToken);
+
+        var changed = !ReferenceEquals(manualTransactionsBefore, ManualTransactions)
+                      || !ReferenceEquals(bitcoinWalletsBefore, BitcoinWallets);
+
+        return changed
+            ? new SuccessResult()
+            : new FailureResult(new NoTransactionsToRecalculateFailure(Id));
+    }
+
+    private async Task AlignWalletDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CancellationToken cancellationToken
+    )
+    {
+        if (DisplayCurrency.IsUsDollar())
+            return;
+
+        var walletsBefore = BitcoinWallets;
+        var revaluedWallets = await BitcoinWallets
+            .ChangeDisplayCurrencyAsync(historicalBitcoinPriceProvider, DisplayCurrency, cancellationToken);
+
+        if (!ReferenceEquals(walletsBefore, revaluedWallets))
+            BitcoinWallets = revaluedWallets;
     }
 
     public IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears)
@@ -515,9 +586,48 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new SuccessResult();
     }
 
-    private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)
+    private IReadOnlyCollection<Transaction> GetInvestmentTransactions()
     {
-        var transactionsTillDate = ManualTransactions.NonRemovedTransactions
+        var transactions = new List<Transaction>(ManualTransactions.NonRemovedTransactions);
+        transactions.AddRange(GetWalletInvestmentTransactions());
+        return transactions;
+    }
+
+    /// <summary>
+    /// Projects blockchain wallet transactions into investment transactions for the wallets
+    /// that opted into treating them as investments: received becomes buy, sent becomes sell.
+    /// </summary>
+    private IEnumerable<Transaction> GetWalletInvestmentTransactions()
+    {
+        var wallets = BitcoinWallets
+            .Where(wallet => wallet.TreatTransactionsAsInvestments)
+            .ToList();
+
+        foreach (var wallet in wallets)
+        {
+            foreach (var transaction in wallet.Transactions)
+            {
+                var type = transaction.Type switch
+                {
+                    TransactionType.Received => TransactionType.Buy,
+                    TransactionType.Sent => TransactionType.Sell,
+                    _ => (TransactionType?)null
+                };
+
+                if (type is null)
+                    continue;
+
+                yield return transaction with { Type = type.Value };
+            }
+        }
+    }
+
+    private static FiatAmount CalculatePortfolioValueOnDate(
+        IBitcoinPrice btcPriceOnDate,
+        IReadOnlyCollection<Transaction> transactions
+    )
+    {
+        var transactionsTillDate = transactions
             .AsValueEnumerable()
             .Where(x => x.Timestamp.ToDate() <= btcPriceOnDate.Date)
             .OrderBy(x => x.Timestamp)

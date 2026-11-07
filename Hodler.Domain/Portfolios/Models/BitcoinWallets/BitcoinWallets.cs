@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using Corz.Extensions.DateTime;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
 using ZLinq;
@@ -26,6 +28,7 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
         WalletName walletName,
         IBitcoinBlockchainService blockchainService,
         WalletAvatar? avatar = null,
+        bool treatTransactionsAsInvestments = false,
         CancellationToken cancellationToken = default
     )
     {
@@ -33,7 +36,13 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
         ArgumentNullException.ThrowIfNull(address);
         ArgumentNullException.ThrowIfNull(walletName);
 
-        var newWallet = BitcoinWallet.Create(id, address, walletName, avatar);
+        var newWallet = BitcoinWallet.Create(
+            id,
+            address,
+            walletName,
+            avatar,
+            treatTransactionsAsInvestments
+        );
 
         // TODO: Do syncing async with events after implementing transactional outbox
         newWallet = await newWallet.SyncAsync(blockchainService, cancellationToken);
@@ -81,6 +90,58 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
             return new SyncResult<IBitcoinWallets>(false, this);
         }
 
+    }
+
+    /// <summary>
+    /// Re-values every blockchain transaction in <paramref name="newDisplayCurrency"/> by fetching the
+    /// Bitcoin price for the whole wallet transaction period in one call.
+    /// </summary>
+    public async Task<IBitcoinWallets> ChangeDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        FiatCurrency newDisplayCurrency,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
+        ArgumentNullException.ThrowIfNull(newDisplayCurrency);
+
+        var transactions = this
+            .AsValueEnumerable()
+            .SelectMany(wallet => wallet.Transactions)
+            .ToList();
+
+        if (transactions.Count == 0)
+            return this;
+
+        var transactionDates = transactions
+            .AsValueEnumerable()
+            .Select(transaction => transaction.Timestamp.ToDate())
+            .ToList();
+
+        var historicalPrices = await historicalBitcoinPriceProvider.GetHistoricalPriceOfDateIntervalAsync(
+            newDisplayCurrency,
+            transactionDates.Min(),
+            transactionDates.Max(),
+            cancellationToken
+        );
+
+        var bitcoinPriceByDate = historicalPrices
+            .ToDictionary(entry => entry.Key, entry => entry.Value.Price);
+
+        var updatedWallets = new List<IBitcoinWallet>(Count);
+        var changed = false;
+
+        foreach (var wallet in this)
+        {
+            var updatedWallet = wallet.ChangeDisplayCurrency(newDisplayCurrency, bitcoinPriceByDate);
+
+            if (!ReferenceEquals(updatedWallet, wallet))
+                changed = true;
+
+            updatedWallets.Add(updatedWallet);
+        }
+
+        return changed ? new BitcoinWallets(updatedWallets) : this;
     }
 
     public IBitcoinWallet? FindById(BitcoinWalletId walletId) =>

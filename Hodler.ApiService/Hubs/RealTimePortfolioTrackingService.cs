@@ -13,7 +13,7 @@ public class RealTimePortfolioTrackingService(
     IConnectedPortfolioTracker connectedPortfolioTracker,
     IServiceScopeFactory serviceScopeFactory,
     ILogger<RealTimePortfolioTrackingService> logger)
-    : BackgroundService
+    : BackgroundService, IPortfolioSummaryBroadcaster
 {
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(30);
 
@@ -36,25 +36,58 @@ public class RealTimePortfolioTrackingService(
         }
     }
 
-    internal async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
+    public async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
     {
         var connections = connectedPortfolioTracker.GetConnections().ToList();
 
         if (connections.Count == 0)
             return;
 
-        await using var priceScope = serviceScopeFactory.CreateAsyncScope();
-        var priceProvider = priceScope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
-        var priceCatalog = await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
+        var priceCatalog = await GetPriceCatalogAsync(cancellationToken);
 
         var tasks = connections
-            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, priceCatalog, cancellationToken))
+            .Select(c => PushPortfolioSummaryToConnectionAsync(c.Key, c.Value, priceCatalog, cancellationToken))
             .ToList();
 
         await Task.WhenAll(tasks);
     }
 
-    private async Task PushPortfolioSummaryAsync(
+    /// <summary>
+    /// Pushes the summary of a single portfolio to the clients subscribed to it, leaving clients
+    /// tracking other portfolios untouched.
+    /// </summary>
+    public async Task PushPortfolioSummaryAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var connections = connectedPortfolioTracker
+            .GetConnections()
+            .Where(c => c.Value.Value == portfolioId.Value)
+            .ToList();
+
+        if (connections.Count == 0)
+            return;
+
+        var priceCatalog = await GetPriceCatalogAsync(cancellationToken);
+
+        var tasks = connections
+            .Select(c => PushPortfolioSummaryToConnectionAsync(c.Key, c.Value, priceCatalog, cancellationToken))
+            .ToList();
+
+        await Task.WhenAll(tasks);
+    }
+
+    private async Task<IFiatAmountCatalog> GetPriceCatalogAsync(CancellationToken cancellationToken)
+    {
+        await using var priceScope = serviceScopeFactory.CreateAsyncScope();
+        var priceProvider = priceScope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
+        return await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
+    }
+
+    private async Task PushPortfolioSummaryToConnectionAsync(
         string connectionId,
         PortfolioId portfolioId,
         IFiatAmountCatalog priceCatalog,

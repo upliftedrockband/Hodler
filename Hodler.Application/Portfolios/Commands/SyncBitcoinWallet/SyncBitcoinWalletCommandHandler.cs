@@ -1,4 +1,5 @@
 using Hodler.Application.Shared.Commands;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
@@ -11,6 +12,7 @@ namespace Hodler.Application.Portfolios.Commands.SyncBitcoinWallet;
 public class SyncBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
     IBitcoinBlockchainService blockchainService,
+    IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
     ITransactionService transactionService,
     ILogger<SyncBitcoinWalletCommandHandler> logger
 ) : CommandHandler<SyncBitcoinWalletCommand, IResult>(transactionService, logger)
@@ -28,6 +30,7 @@ public class SyncBitcoinWalletCommandHandler(
         var result = await portfolio.SyncBitcoinWalletAsync(
             command.WalletId,
             blockchainService,
+            historicalBitcoinPriceProvider,
             cancellationToken
         );
 

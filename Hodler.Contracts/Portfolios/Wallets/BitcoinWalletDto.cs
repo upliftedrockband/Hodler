@@ -9,5 +9,6 @@ public record BitcoinWalletDto(
     DateTimeOffset? LastSynced,
     IReadOnlyCollection<BlockchainTransactionDto> Transactions,
     string Icon,
-    string Color
+    string Color,
+    bool TreatTransactionsAsInvestments
 );

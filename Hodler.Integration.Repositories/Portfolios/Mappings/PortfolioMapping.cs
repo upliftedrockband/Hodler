@@ -121,7 +121,8 @@ public class PortfolioMapping : IRegister
                     .Select(t => t.Adapt<BlockchainTransaction, Domain.Portfolios.Models.BitcoinWallets.BlockchainTransaction>())
                     .ToList(),
                 wallet.LastSynced,
-                new WalletAvatar(new WalletIcon(wallet.AvatarIcon), new WalletColor(wallet.AvatarColor))
+                new WalletAvatar(new WalletIcon(wallet.AvatarIcon), new WalletColor(wallet.AvatarColor)),
+                wallet.TreatTransactionsAsInvestments
             ));
 
         config
@@ -136,43 +137,59 @@ public class PortfolioMapping : IRegister
             .Map(dest => dest.BlockchainTransactions, src => src.Transactions)
             .Map(dest => dest.Balance, src => src.Balance.Amount)
             .Map(dest => dest.AvatarIcon, src => src.Avatar.Icon.Value)
-            .Map(dest => dest.AvatarColor, src => src.Avatar.Color.Value);
+            .Map(dest => dest.AvatarColor, src => src.Avatar.Color.Value)
+            .Map(dest => dest.TreatTransactionsAsInvestments, src => src.TreatTransactionsAsInvestments);
 
         config
             .NewConfig<BlockchainTransaction, Domain.Portfolios.Models.BitcoinWallets.BlockchainTransaction>()
             .MapWith(x => new Domain.Portfolios.Models.BitcoinWallets.BlockchainTransaction(
-                new BitcoinAmount(x.BtcAmount),
-                new TransactionHash(x.TransactionHash),
-                new FiatAmount(x.MarketPriceInUsd, FiatCurrency.UsDollar),
-                new FiatAmount(x.FiatValueInUsd, FiatCurrency.UsDollar),
-                x.Timestamp,
-                x.Status.ToEnum<BlockchainTransactionStatus>(),
-                new BitcoinAddress(x.FromAddress),
-                new BitcoinAddress(x.ToAddress),
-                new BitcoinAmount(x.NetworkFeeInBtc),
-                new FiatAmount(x.NetworkFeeInUsd, FiatCurrency.UsDollar),
-                x.Note,
-                x.Type.ToEnum<TransactionType>(),
-                new PortfolioId(x.PortfolioId),
-                new BitcoinWalletId(x.BitcoinWalletId)
+                TransactionHash: new TransactionHash(x.TransactionHash),
+                Status: x.Status.ToEnum<BlockchainTransactionStatus>(),
+                FromAddress: new BitcoinAddress(x.FromAddress),
+                ToAddress: new BitcoinAddress(x.ToAddress),
+                FiatFee: new FiatAmount(x.NetworkFeeInUsd, FiatCurrency.UsDollar),
+                BitcoinWalletId: new BitcoinWalletId(x.BitcoinWalletId),
+                PortfolioId: new PortfolioId(x.PortfolioId),
+                TransactionId: new TransactionId(x.TransactionId),
+                Type: x.Type.ToEnum<TransactionType>(),
+                FiatAmountInUsd: new FiatAmount(x.FiatValueInUsd, FiatCurrency.UsDollar),
+                BtcAmount: new BitcoinAmount(x.BtcAmount),
+                Timestamp: x.Timestamp,
+                MarketPriceInUsd: new FiatAmount(x.MarketPriceInUsd, FiatCurrency.UsDollar),
+                TransactionSource: MapTransactionSource(x),
+                FiatAmountInDisplayCurrency: new FiatAmount(
+                    x.FiatAmountInDisplayCurrency ?? x.FiatValueInUsd,
+                    FiatCurrency.GetById(x.Portfolio.DisplayCurrency)
+                ),
+                TransactionFee: new BitcoinAmount(x.NetworkFeeInBtc),
+                Note: x.Note
             ));
 
         config
             .NewConfig<Domain.Portfolios.Models.BitcoinWallets.BlockchainTransaction, BlockchainTransaction>()
             .Map(dest => dest.PortfolioId, src => src.PortfolioId.Value)
             .Map(dest => dest.BitcoinWalletId, src => src.BitcoinWalletId.Value)
-            .Map(dest => dest.BtcAmount, src => src.NetBitcoin.Amount)
+            .Map(dest => dest.BtcAmount, src => src.BtcAmount.Amount)
             .Map(dest => dest.TransactionHash, src => src.TransactionHash.Value)
-            .Map(dest => dest.MarketPriceInUsd, src => src.MarketPrice.Amount)
-            .Map(dest => dest.FiatValueInUsd, src => src.FiatValue.Amount)
+            .Map(dest => dest.MarketPriceInUsd, src => src.MarketPriceInUsd.Amount)
+            .Map(dest => dest.FiatValueInUsd, src => src.FiatAmountInUsd.Amount)
             .Map(dest => dest.Timestamp, src => src.Timestamp)
             .Map(dest => dest.Status, src => (int)src.Status)
             .Map(dest => dest.FromAddress, src => src.FromAddress.Value)
             .Map(dest => dest.ToAddress, src => src.ToAddress.Value)
-            .Map(dest => dest.NetworkFeeInBtc, src => src.NetworkFee.Amount)
+            .Map(dest => dest.NetworkFeeInBtc, src => src.TransactionFee!.Amount)
             .Map(dest => dest.NetworkFeeInUsd, src => src.FiatFee.Amount)
             .Map(dest => dest.Note, src => src.Note)
-            .Map(dest => dest.Type, src => (int)src.TransactionType);
+            .Map(dest => dest.Type, src => (int)src.Type)
+            .Map(dest => dest.TransactionId, src => src.TransactionId.Value)
+            .Map(dest => dest.SourceType,
+                src => src.TransactionSource.Type == TransactionSourceType.Unknown
+                    ? null
+                    : (int?)src.TransactionSource.Type)
+            .Map(dest => dest.SourceIdentifier, src => src.TransactionSource.Identifier)
+            .Map(dest => dest.SourceName, src => src.TransactionSource.Name)
+            .Map(dest => dest.FiatAmountInDisplayCurrency,
+                src => (decimal?)src.FiatAmountInDisplayCurrency.Amount);
 
         config
             .NewConfig<ConnectedExchange, IConnectedExchange>()
@@ -195,4 +212,23 @@ public class PortfolioMapping : IRegister
                 LastSynced = x.LastSynced
             });
     }
+
+    private static ITransactionSource MapTransactionSource(BlockchainTransaction transaction) =>
+        transaction.SourceType switch
+        {
+            null => TransactionSource.FromWallet(new BitcoinWalletId(transaction.BitcoinWalletId)),
+            var sourceType when sourceType == (int)TransactionSourceType.Wallet =>
+                TransactionSource.FromWallet(
+                    transaction.SourceIdentifier == null
+                        ? new BitcoinWalletId(transaction.BitcoinWalletId)
+                        : new BitcoinWalletId(Guid.Parse(transaction.SourceIdentifier)),
+                    transaction.SourceName
+                ),
+            _ => TransactionSource.FromExchange(
+                transaction.SourceIdentifier == null
+                    ? null
+                    : (CryptoExchangeName)int.Parse(transaction.SourceIdentifier),
+                transaction.SourceName
+            )
+        };
 }

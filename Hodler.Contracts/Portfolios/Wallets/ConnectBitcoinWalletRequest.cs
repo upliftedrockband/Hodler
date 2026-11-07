@@ -4,5 +4,6 @@ public record ConnectBitcoinWalletRequest(
     string Name,
     string Address,
     string Icon,
-    string Color
+    string Color,
+    bool TreatTransactionsAsInvestments = false
 );

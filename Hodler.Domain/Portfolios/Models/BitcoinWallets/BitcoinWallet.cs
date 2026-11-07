@@ -1,3 +1,4 @@
+using Corz.Extensions.DateTime;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
 
@@ -15,7 +16,8 @@ public class BitcoinWallet : IBitcoinWallet
         BitcoinAmount balance,
         IReadOnlyCollection<BlockchainTransaction> transactions,
         DateTimeOffset? lastSynced = null,
-        WalletAvatar? avatar = null
+        WalletAvatar? avatar = null,
+        bool treatTransactionsAsInvestments = false
     )
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -35,6 +37,7 @@ public class BitcoinWallet : IBitcoinWallet
         Transactions = transactions;
         LastSynced = lastSynced;
         Avatar = avatar ?? new WalletAvatar();
+        TreatTransactionsAsInvestments = treatTransactionsAsInvestments;
     }
 
     public BitcoinWalletId Id { get; }
@@ -47,6 +50,7 @@ public class BitcoinWallet : IBitcoinWallet
     public BitcoinAmount Balance { get; }
     public IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
     public WalletAvatar Avatar { get; }
+    public bool TreatTransactionsAsInvestments { get; }
 
     public async Task<IBitcoinWallet> SyncAsync(
         IBitcoinBlockchainService blockchainService,
@@ -59,7 +63,7 @@ public class BitcoinWallet : IBitcoinWallet
         if (newBalance != BitcoinAmount.Zero && Balance != newBalance)
         {
             transactions = (await blockchainService.GetTransactionsAsync(this, cancellationToken))
-                .Where(t => t.NetBitcoin != BitcoinAmount.Zero)
+                .Where(t => t.BtcAmount != BitcoinAmount.Zero)
                 .ToList();
         }
 
@@ -73,15 +77,80 @@ public class BitcoinWallet : IBitcoinWallet
             newBalance,
             transactions,
             DateTimeOffset.UtcNow,
-            Avatar
+            Avatar,
+            TreatTransactionsAsInvestments
         );
+    }
+
+    /// <summary>
+    /// Returns a copy of this wallet carrying the supplied transactions, keeping every other
+    /// property intact.
+    /// </summary>
+    public IBitcoinWallet WithTransactions(IReadOnlyCollection<BlockchainTransaction> transactions)
+    {
+        ArgumentNullException.ThrowIfNull(transactions);
+
+        return new BitcoinWallet(
+            Id,
+            PortfolioId,
+            Address,
+            WalletName,
+            Network,
+            ConnectedDate,
+            Balance,
+            transactions,
+            LastSynced,
+            Avatar,
+            TreatTransactionsAsInvestments
+        );
+    }
+
+    /// <summary>
+    /// Returns a copy whose transactions are valued in <paramref name="newDisplayCurrency"/> using the
+    /// supplied Bitcoin price per transaction date. Transactions without a known price keep their
+    /// current display value.
+    /// </summary>
+    public IBitcoinWallet ChangeDisplayCurrency(
+        FiatCurrency newDisplayCurrency,
+        IReadOnlyDictionary<DateOnly, FiatAmount> bitcoinPriceByDate
+    )
+    {
+        ArgumentNullException.ThrowIfNull(newDisplayCurrency);
+        ArgumentNullException.ThrowIfNull(bitcoinPriceByDate);
+
+        if (Transactions.Count == 0)
+            return this;
+
+        var updatedTransactions = new List<BlockchainTransaction>(Transactions.Count);
+        var changed = false;
+
+        foreach (var transaction in Transactions)
+        {
+            var updatedTransaction = bitcoinPriceByDate.TryGetValue(transaction.Timestamp.ToDate(), out var price)
+                ? transaction with
+                {
+                    FiatAmountInDisplayCurrency = new FiatAmount(
+                        transaction.BtcAmount.Amount * price.Amount,
+                        newDisplayCurrency
+                    )
+                }
+                : transaction;
+
+            if (!updatedTransaction.Equals(transaction))
+                changed = true;
+
+            updatedTransactions.Add(updatedTransaction);
+        }
+
+        return changed ? WithTransactions(updatedTransactions) : this;
     }
 
     public static IBitcoinWallet Create(
         PortfolioId portfolioId,
         BitcoinAddress address,
         WalletName walletName,
-        WalletAvatar? avatar = null
+        WalletAvatar? avatar = null,
+        bool treatTransactionsAsInvestments = false
     )
     {
         return new BitcoinWallet(
@@ -93,7 +162,8 @@ public class BitcoinWallet : IBitcoinWallet
             connectedDate: DateTimeOffset.UtcNow,
             balance: BitcoinAmount.Zero,
             transactions: new List<BlockchainTransaction>(),
-            avatar: avatar ?? new WalletAvatar()
+            avatar: avatar ?? new WalletAvatar(),
+            treatTransactionsAsInvestments: treatTransactionsAsInvestments
         );
     }
 }

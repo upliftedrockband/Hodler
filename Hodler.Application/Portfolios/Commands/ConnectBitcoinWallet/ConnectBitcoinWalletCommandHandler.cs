@@ -1,4 +1,5 @@
 using Hodler.Application.Shared.Commands;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
@@ -11,6 +12,7 @@ namespace Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 public class ConnectBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
     IBitcoinBlockchainService blockchainService,
+    IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
     ITransactionService transactionService,
     ILogger<ConnectBitcoinWalletCommandHandler> logger
 ) : CommandHandler<ConnectBitcoinWalletCommand, IResult>(transactionService, logger)
@@ -29,7 +31,9 @@ public class ConnectBitcoinWalletCommandHandler(
             command.Address,
             command.WalletName,
             blockchainService,
+            historicalBitcoinPriceProvider,
             command.Avatar,
+            command.TreatTransactionsAsInvestments,
             cancellationToken
         );
 

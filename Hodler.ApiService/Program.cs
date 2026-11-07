@@ -2,6 +2,7 @@ using Hodler.ApiService;
 using Hodler.ApiService.Hubs;
 using Hodler.Application;
 using Hodler.Domain;
+using Hodler.Domain.Portfolios.Services;
 using Hodler.Integration.ExternalApis;
 using Hodler.ServiceDefaults;
 using Mapster;
@@ -40,7 +41,11 @@ builder.Services.AddResponseCompression(opts =>
     opts.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/octet-stream"]);
 });
 builder.Services.AddSingleton<IConnectedPortfolioTracker, ConnectedPortfolioTracker>();
-builder.Services.AddHostedService<RealTimePortfolioTrackingService>();
+builder.Services.AddSingleton<RealTimePortfolioTrackingService>();
+builder.Services.AddSingleton<IPortfolioSummaryBroadcaster>(
+    provider => provider.GetRequiredService<RealTimePortfolioTrackingService>());
+builder.Services.AddHostedService(
+    provider => provider.GetRequiredService<RealTimePortfolioTrackingService>());
 
 var app = builder.Build();
 
