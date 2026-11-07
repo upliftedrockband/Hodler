@@ -1225,4 +1225,41 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get externalLinkOpenFailed =>
       'تعذر فتح الرابط. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get genericErrorMessage => 'حدث خطأ ما. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get serverUrlHint =>
+      'يمكن للخوادم المستضافة ذاتيًا استخدام http:// على شبكتك المحلية. ويجب استخدام https:// للعناوين العامة.';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get syncTransactions => 'مزامنة المعاملات';
+
+  @override
+  String get selectDate => 'اختيار التاريخ';
+
+  @override
+  String get pasteAddress => 'لصق العنوان';
+
+  @override
+  String get avatarColorOption => 'لون الصورة الرمزية';
+
+  @override
+  String get avatarIconOption => 'رمز الصورة الرمزية';
+
+  @override
+  String get discardChangesTitle => 'هل تريد تجاهل التغييرات؟';
+
+  @override
+  String get discard => 'تجاهل';
 }

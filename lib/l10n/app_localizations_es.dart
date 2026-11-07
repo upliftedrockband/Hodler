@@ -1245,4 +1245,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get externalLinkOpenFailed =>
       'No se pudo abrir el enlace. Inténtalo de nuevo.';
+
+  @override
+  String get genericErrorMessage => 'Algo salió mal. Inténtalo de nuevo.';
+
+  @override
+  String get serverUrlHint =>
+      'Los servidores autoalojados pueden usar http:// en tu red local. Las direcciones públicas deberían usar https://.';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get syncTransactions => 'Sincronizar transacciones';
+
+  @override
+  String get selectDate => 'Seleccionar fecha';
+
+  @override
+  String get pasteAddress => 'Pegar dirección';
+
+  @override
+  String get avatarColorOption => 'Color del avatar';
+
+  @override
+  String get avatarIconOption => 'Icono del avatar';
+
+  @override
+  String get discardChangesTitle => '¿Descartar cambios?';
+
+  @override
+  String get discard => 'Descartar';
 }

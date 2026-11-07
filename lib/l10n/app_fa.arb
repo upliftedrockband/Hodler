@@ -447,5 +447,17 @@
   "donationDialogBody": "شما در حال ترک هودلر و باز کردن buymeacoffee.com هستید. حمایت داوطلبانه است، کمک مالی قابل کسر از مالیات نیست و حقی نسبت به کالا یا خدمات ایجاد نمی‌کند. Buy Me a Coffee (آمریکا) هر پرداختی را پردازش می‌کند؛ سیاست حفظ حریم خصوصی و شرایط آن اعمال می‌شود.",
   "donationDialogCancel": "لغو",
   "donationDialogContinue": "ادامه",
-  "externalLinkOpenFailed": "باز کردن پیوند ممکن نشد. لطفاً دوباره تلاش کنید."
+  "externalLinkOpenFailed": "باز کردن پیوند ممکن نشد. لطفاً دوباره تلاش کنید.",
+  "genericErrorMessage": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید.",
+  "serverUrlHint": "سرورهای میزبانی‌شدهٔ شخصی می‌توانند در شبکهٔ محلی از http:// استفاده کنند. برای نشانی‌های عمومی از https:// استفاده کنید.",
+  "close": "بستن",
+  "showPassword": "نمایش گذرواژه",
+  "hidePassword": "پنهان‌کردن گذرواژه",
+  "syncTransactions": "همگام‌سازی تراکنش‌ها",
+  "selectDate": "انتخاب تاریخ",
+  "pasteAddress": "جای‌گذاری نشانی",
+  "avatarColorOption": "رنگ آواتار",
+  "avatarIconOption": "نماد آواتار",
+  "discardChangesTitle": "تغییرات دور انداخته شود؟",
+  "discard": "دور انداختن"
 }

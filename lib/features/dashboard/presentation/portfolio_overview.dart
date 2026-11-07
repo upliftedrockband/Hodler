@@ -54,7 +54,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 12),
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
           child: Text(
             l10n.portfolioOverview,
             style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 17),

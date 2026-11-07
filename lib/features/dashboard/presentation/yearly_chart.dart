@@ -70,9 +70,11 @@ class YearlyPerformanceChart extends StatelessWidget {
                   ],
                 ),
               ),
-              _LegendDot(color: AppThemes.success, label: l10n.gain),
+              _LegendDot(
+                  color: AppThemes.positiveColor(context), label: l10n.gain),
               const SizedBox(width: 12),
-              _LegendDot(color: AppThemes.error, label: l10n.loss),
+              _LegendDot(
+                  color: AppThemes.negativeColor(context), label: l10n.loss),
             ],
           ),
           const SizedBox(height: 4),

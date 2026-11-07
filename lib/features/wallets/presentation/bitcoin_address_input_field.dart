@@ -20,6 +20,7 @@ class BitcoinAddressInputField extends StatelessWidget {
         labelText: l10n.walletAddress,
         hintText: l10n.enterWalletAddress,
         suffixIcon: IconButton(
+          tooltip: l10n.pasteAddress,
           icon: const Icon(Icons.paste),
           onPressed: () async {
             final clipboardData = await Clipboard.getData('text/plain');

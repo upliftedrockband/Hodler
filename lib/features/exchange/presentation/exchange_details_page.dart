@@ -61,6 +61,7 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
               '${l10n.exchange} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
           actions: [
             IconButton(
+                tooltip: l10n.refresh,
                 icon: const Icon(Icons.refresh),
                 onPressed: () {
                   context

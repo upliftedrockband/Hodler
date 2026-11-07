@@ -89,7 +89,9 @@ class _YearDetailPageState extends State<YearDetailPage> {
     String percent,
     String deltaFormatted,
   ) {
-    final color = isPositive ? AppThemes.success : AppThemes.error;
+    final color = isPositive
+        ? AppThemes.positiveOn(theme.brightness)
+        : AppThemes.negativeOn(theme.brightness);
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -211,109 +213,118 @@ class _YearDetailPageState extends State<YearDetailPage> {
         ? 0.0
         : yearSpots.last.portfolioValue.amount -
             yearSpots.first.portfolioValue.amount;
-    final chartColor = delta >= 0 ? AppThemes.success : AppThemes.error;
+    final chartColor = delta >= 0
+        ? AppThemes.positiveColor(context)
+        : AppThemes.negativeColor(context);
 
     final spots = yearSpots.asMap().entries.map((e) {
       return FlSpot(e.key.toDouble(), e.value.portfolioValue.amount);
     }).toList();
 
-    return LineChart(
-      LineChartData(
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: true,
-            preventCurveOverShooting: true,
-            color: chartColor,
-            barWidth: 2.5,
-            belowBarData: BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                colors: [
-                  chartColor.withValues(alpha: 0.2),
-                  chartColor.withValues(alpha: 0.0),
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+    return Semantics(
+        label: '${AppLocalizations.of(context)!.yearly} ${widget.year}',
+        child: ExcludeSemantics(
+            child: LineChart(
+          LineChartData(
+            lineBarsData: [
+              LineChartBarData(
+                spots: spots,
+                isCurved: true,
+                preventCurveOverShooting: true,
+                color: chartColor,
+                barWidth: 2.5,
+                belowBarData: BarAreaData(
+                  show: true,
+                  gradient: LinearGradient(
+                    colors: [
+                      chartColor.withValues(alpha: 0.2),
+                      chartColor.withValues(alpha: 0.0),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+                dotData: const FlDotData(show: false),
+              ),
+            ],
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              leftTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              topTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 22,
+                  interval: 1,
+                  getTitlesWidget: (value, meta) {
+                    final i = value.toInt();
+                    if (i < 0 || i >= yearSpots.length) {
+                      return const SizedBox.shrink();
+                    }
+                    if (i > 0) {
+                      final prevMonth = DateTime(yearSpots[i - 1].date.year,
+                          yearSpots[i - 1].date.month);
+                      final currMonth = DateTime(
+                          yearSpots[i].date.year, yearSpots[i].date.month);
+                      if (prevMonth == currMonth)
+                        return const SizedBox.shrink();
+                    }
+                    final date = yearSpots[i].date;
+                    return Text(
+                      DateFormat('MMM').format(date),
+                      style: const TextStyle(
+                          fontSize: 9, color: Color(0xFF64748B)),
+                    );
+                  },
+                ),
               ),
             ),
-            dotData: const FlDotData(show: false),
-          ),
-        ],
-        borderData: FlBorderData(show: false),
-        titlesData: FlTitlesData(
-          leftTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 22,
-              interval: 1,
-              getTitlesWidget: (value, meta) {
-                final i = value.toInt();
-                if (i < 0 || i >= yearSpots.length) {
-                  return const SizedBox.shrink();
-                }
-                if (i > 0) {
-                  final prevMonth = DateTime(
-                      yearSpots[i - 1].date.year, yearSpots[i - 1].date.month);
-                  final currMonth =
-                      DateTime(yearSpots[i].date.year, yearSpots[i].date.month);
-                  if (prevMonth == currMonth) return const SizedBox.shrink();
-                }
-                final date = yearSpots[i].date;
-                return Text(
-                  DateFormat('MMM').format(date),
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
-                );
+            gridData: const FlGridData(show: false),
+            lineTouchData: LineTouchData(
+              touchSpotThreshold: 5,
+              getTouchedSpotIndicator: (_, spotIndexes) {
+                return spotIndexes.map((i) {
+                  return TouchedSpotIndicatorData(
+                    FlLine(
+                        color: chartColor,
+                        strokeWidth: 1,
+                        dashArray: const [4, 2]),
+                    FlDotData(
+                      show: true,
+                      getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
+                          radius: 4, color: chartColor, strokeWidth: 0),
+                    ),
+                  );
+                }).toList();
               },
+              touchTooltipData: LineTouchTooltipData(
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                getTooltipItems: (barSpots) {
+                  return barSpots.map((spot) {
+                    final s = yearSpots[spot.spotIndex];
+                    return LineTooltipItem(
+                      '${s.portfolioValue.toString()}\n',
+                      theme.textTheme.titleMedium!,
+                      children: [
+                        TextSpan(
+                          text: FormattingService.formatChartDate(
+                              s.date, Localizations.localeOf(context)),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    );
+                  }).toList();
+                },
+                getTooltipColor: (_) => theme.colorScheme.surface,
+              ),
             ),
           ),
-        ),
-        gridData: const FlGridData(show: false),
-        lineTouchData: LineTouchData(
-          touchSpotThreshold: 5,
-          getTouchedSpotIndicator: (_, spotIndexes) {
-            return spotIndexes.map((i) {
-              return TouchedSpotIndicatorData(
-                FlLine(
-                    color: chartColor, strokeWidth: 1, dashArray: const [4, 2]),
-                FlDotData(
-                  show: true,
-                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
-                      radius: 4, color: chartColor, strokeWidth: 0),
-                ),
-              );
-            }).toList();
-          },
-          touchTooltipData: LineTouchTooltipData(
-            fitInsideHorizontally: true,
-            fitInsideVertically: true,
-            getTooltipItems: (barSpots) {
-              return barSpots.map((spot) {
-                final s = yearSpots[spot.spotIndex];
-                return LineTooltipItem(
-                  '${s.portfolioValue.toString()}\n',
-                  theme.textTheme.titleMedium!,
-                  children: [
-                    TextSpan(
-                      text: FormattingService.formatChartDate(
-                          s.date, Localizations.localeOf(context)),
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                );
-              }).toList();
-            },
-            getTooltipColor: (_) => theme.colorScheme.surface,
-          ),
-        ),
-      ),
-    );
+        )));
   }
 
   Widget _buildBreakdown(ThemeData theme, List<ChartSpotDto> yearSpots,

@@ -61,24 +61,28 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                           style: theme.textTheme.titleLarge),
                       const Spacer(),
                       IconButton(
+                        tooltip: AppLocalizations.of(context)!.close,
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  GestureDetector(
-                    onTap: _showAvatarPicker,
-                    child: CircleAvatar(
-                      radius: 40,
-                      backgroundColor: _avatarColor,
-                      child: Icon(
-                        WalletIcons.fromCodePoint(_avatarEmoji),
-                        color: Colors.white,
-                        size: 30,
-                      ),
-                    ),
-                  ),
+                  Semantics(
+                      button: true,
+                      label: l10n.tapToChooseAvatar,
+                      child: GestureDetector(
+                        onTap: _showAvatarPicker,
+                        child: CircleAvatar(
+                          radius: 40,
+                          backgroundColor: _avatarColor,
+                          child: Icon(
+                            WalletIcons.fromCodePoint(_avatarEmoji),
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                        ),
+                      )),
                   const SizedBox(height: 16),
                   Text(l10n.tapToChooseAvatar,
                       style: theme.textTheme.titleSmall),

@@ -1244,4 +1244,42 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get externalLinkOpenFailed =>
       'Der Link konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get genericErrorMessage =>
+      'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get serverUrlHint =>
+      'Selbst gehostete Server können in Ihrem lokalen Netzwerk http:// verwenden. Öffentliche Adressen sollten https:// nutzen.';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get showPassword => 'Passwort anzeigen';
+
+  @override
+  String get hidePassword => 'Passwort verbergen';
+
+  @override
+  String get syncTransactions => 'Transaktionen synchronisieren';
+
+  @override
+  String get selectDate => 'Datum auswählen';
+
+  @override
+  String get pasteAddress => 'Adresse einfügen';
+
+  @override
+  String get avatarColorOption => 'Avatar-Farbe';
+
+  @override
+  String get avatarIconOption => 'Avatar-Symbol';
+
+  @override
+  String get discardChangesTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get discard => 'Verwerfen';
 }

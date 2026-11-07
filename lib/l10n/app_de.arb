@@ -449,5 +449,17 @@
   "donationDialogBody": "Sie verlassen gleich Hodler und öffnen buymeacoffee.com. Die Unterstützung ist freiwillig, keine steuerlich absetzbare Spende und begründet keinen Anspruch auf Waren oder Dienstleistungen. Zahlungen werden von Buy Me a Coffee (USA) verarbeitet; es gelten deren Datenschutzerklärung und Nutzungsbedingungen.",
   "donationDialogCancel": "Abbrechen",
   "donationDialogContinue": "Weiter",
-  "externalLinkOpenFailed": "Der Link konnte nicht geöffnet werden. Bitte versuchen Sie es erneut."
+  "externalLinkOpenFailed": "Der Link konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
+  "genericErrorMessage": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+  "serverUrlHint": "Selbst gehostete Server können in Ihrem lokalen Netzwerk http:// verwenden. Öffentliche Adressen sollten https:// nutzen.",
+  "close": "Schließen",
+  "showPassword": "Passwort anzeigen",
+  "hidePassword": "Passwort verbergen",
+  "syncTransactions": "Transaktionen synchronisieren",
+  "selectDate": "Datum auswählen",
+  "pasteAddress": "Adresse einfügen",
+  "avatarColorOption": "Avatar-Farbe",
+  "avatarIconOption": "Avatar-Symbol",
+  "discardChangesTitle": "Änderungen verwerfen?",
+  "discard": "Verwerfen"
 }

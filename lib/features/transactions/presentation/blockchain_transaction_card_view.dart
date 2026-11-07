@@ -70,6 +70,7 @@ class BlockchainTransactionCardView extends StatelessWidget {
                               style: theme.textTheme.bodySmall
                                   ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                           IconButton(
+                            tooltip: l10n.copy,
                             icon: const Icon(Icons.copy,
                                 size: 14, color: Colors.grey),
                             onPressed: () {

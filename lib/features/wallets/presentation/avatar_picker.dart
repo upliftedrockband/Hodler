@@ -63,57 +63,83 @@ class _AvatarPickerState extends State<AvatarPicker> {
             ),
           ),
           const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: colors.map((color) {
-              return GestureDetector(
-                onTap: () => setState(() => _selectedColor = color),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: _selectedColor == color
-                        ? Border.all(color: Colors.white, width: 3)
-                        : null,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (var i = 0; i < colors.length; i++)
+                Semantics(
+                  button: true,
+                  selected: _selectedColor == colors[i],
+                  label: '${l10n.avatarColorOption} ${i + 1}',
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _selectedColor = colors[i]),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: colors[i],
+                            shape: BoxShape.circle,
+                            border: _selectedColor == colors[i]
+                                ? Border.all(color: Colors.white, width: 3)
+                                : null,
+                          ),
+                          child: _selectedColor == colors[i]
+                              ? const Icon(
+                                  Icons.currency_bitcoin_outlined,
+                                  color: Colors.white,
+                                  size: 18,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
-                  child: _selectedColor == color
-                      ? const Icon(
-                          Icons.currency_bitcoin_outlined,
-                          color: Colors.white,
-                          size: 18,
-                        )
-                      : null,
                 ),
-              );
-            }).toList(),
+            ],
           ),
           const SizedBox(height: 24),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: List.generate(icons.length, (index) {
-              return GestureDetector(
-                onTap: () => setState(() => _selectedIndex = index),
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: _selectedIndex == index
-                        ? Theme.of(context)
-                            .colorScheme
-                            .secondary
-                            .withValues(alpha: 0.2)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    icons[index],
-                    size: 28,
-                    color: _selectedIndex == index
-                        ? Theme.of(context).colorScheme.secondary
-                        : null,
+              return Semantics(
+                button: true,
+                selected: _selectedIndex == index,
+                label: '${l10n.avatarIconOption} ${index + 1}',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _selectedIndex = index),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: _selectedIndex == index
+                              ? Theme.of(context)
+                                  .colorScheme
+                                  .secondary
+                                  .withValues(alpha: 0.2)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          icons[index],
+                          size: 28,
+                          color: _selectedIndex == index
+                              ? Theme.of(context).colorScheme.secondary
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               );

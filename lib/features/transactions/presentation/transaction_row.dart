@@ -31,8 +31,8 @@ class TransactionRow extends StatelessWidget {
           color: AppThemes.error,
           borderRadius: BorderRadius.circular(12),
         ),
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 20),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsetsDirectional.only(start: 20),
         child: const Icon(Icons.delete_rounded, color: Colors.white, size: 22),
       ),
       secondaryBackground: Container(
@@ -40,8 +40,8 @@ class TransactionRow extends StatelessWidget {
           color: AppThemes.primary,
           borderRadius: BorderRadius.circular(12),
         ),
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
         child: const Icon(Icons.edit_rounded, color: Colors.white, size: 22),
       ),
       confirmDismiss: (direction) async {
@@ -60,7 +60,8 @@ class TransactionRow extends StatelessWidget {
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, true),
                     style:
-                        TextButton.styleFrom(foregroundColor: AppThemes.error),
+                        TextButton.styleFrom(
+                            foregroundColor: AppThemes.negativeColor(context)),
                     child: Text(l10n.delete)),
               ],
             ),
@@ -159,7 +160,7 @@ class TransactionRow extends StatelessWidget {
           child: Text(
             '$sign${transaction.btcAmount.abs().toStringAsFixed(6)} BTC',
             style: AppThemes.mono(13, style.color, fontWeight: FontWeight.w500),
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.end,
           ),
         ),
         Expanded(
@@ -167,7 +168,7 @@ class TransactionRow extends StatelessWidget {
           child: Text(
             fiatStr,
             style: AppThemes.mono(13, cs.onSurface),
-            textAlign: TextAlign.right,
+            textAlign: TextAlign.end,
           ),
         ),
         SizedBox(

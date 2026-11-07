@@ -340,15 +340,15 @@ class _TransactionsTable extends StatelessWidget {
         Expanded(
             flex: 2,
             child: Text(l10n.amount,
-                textAlign: TextAlign.right, style: _hdr(ts, cs))),
+                textAlign: TextAlign.end, style: _hdr(ts, cs))),
         Expanded(
             flex: 2,
             child: Text(l10n.valueColumn,
-                textAlign: TextAlign.right, style: _hdr(ts, cs))),
+                textAlign: TextAlign.end, style: _hdr(ts, cs))),
         SizedBox(
             width: 56,
             child: Text(l10n.status,
-                textAlign: TextAlign.right, style: _hdr(ts, cs))),
+                textAlign: TextAlign.end, style: _hdr(ts, cs))),
       ]),
     );
   }

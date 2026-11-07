@@ -202,12 +202,12 @@ class _TransactionsPageState extends State<TransactionsPage> {
             metrics: [
               MetricEntry(l10n.netBtc, btc,
                   color: !btc.startsWith('-') && btc != '-'
-                      ? AppThemes.success
-                      : AppThemes.error),
+                      ? AppThemes.positiveColor(context)
+                      : AppThemes.negativeColor(context)),
               MetricEntry(l10n.netFiat, fiat,
                   color: !fiat.startsWith('-') && fiat != '-'
-                      ? AppThemes.success
-                      : AppThemes.error),
+                      ? AppThemes.positiveColor(context)
+                      : AppThemes.negativeColor(context)),
             ],
             columnsForWidth: (_) => 2,
           ),

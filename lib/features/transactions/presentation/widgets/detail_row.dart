@@ -24,6 +24,7 @@ class DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final shortened = _shouldShorten ? FormattingService.shorten(value) : value;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -49,14 +50,15 @@ class DetailRow extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: valueColor,
                     ),
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (copyPostfix)
                   IconButton(
+                    tooltip: l10n.copy,
                     visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsetsDirectional.only(start: 8),
                     icon: Icon(
                       Icons.copy,
                       size: 16,

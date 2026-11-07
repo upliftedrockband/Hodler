@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 class GlassCard extends StatelessWidget {
@@ -19,33 +18,43 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Blurring a moving backdrop is the most expensive thing on this screen.
+    // When the user asks for less motion (also the signal low-power setups
+    // send), fall back to an opaque surface instead of dropping the layer.
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final card = Container(
+      padding: padding ?? const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: reduceMotion
+            ? (isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight)
+            : (isDark
+                ? Colors.white.withValues(alpha: 0.07)
+                : Colors.white.withValues(alpha: 0.85)),
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.1)
+              : Colors.black.withValues(alpha: 0.08),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: child,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.07)
-                : Colors.white.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.black.withValues(alpha: 0.08),
+      child: reduceMotion
+          ? card
+          : BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: card,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: child,
-        ),
-      ),
     );
   }
 }
@@ -71,9 +80,34 @@ class AppThemes {
   static const error = Color(0xFFEF4444);
   static const success = Color(0xFF22C55E);
 
+  // Contrast-safe variants for text on light surfaces. #EF4444 and #22C55E are
+  // readable on the dark base but fall below 4.5:1 on white.
+  static const errorOnLight = Color(0xFFB91C1C);
+  static const successOnLight = Color(0xFF15803D);
+
+  static const fontFamily = 'Inter';
+  static const monoFontFamily = 'JetBrainsMono';
+
+  /// Foreground for the Bitcoin-orange accent surfaces. White on #FC9E30 is
+  /// 2.08:1; black is 10.07:1.
+  static const onAccent = Colors.black;
+
+  static Color positiveOn(Brightness brightness) =>
+      brightness == Brightness.dark ? success : successOnLight;
+
+  static Color negativeOn(Brightness brightness) =>
+      brightness == Brightness.dark ? error : errorOnLight;
+
+  static Color positiveColor(BuildContext context) =>
+      positiveOn(Theme.of(context).brightness);
+
+  static Color negativeColor(BuildContext context) =>
+      negativeOn(Theme.of(context).brightness);
+
   static TextStyle mono(double fontSize, Color color,
           {FontWeight? fontWeight, double? height, double? letterSpacing}) =>
-      GoogleFonts.jetBrainsMono(
+      TextStyle(
+        fontFamily: monoFontFamily,
         fontSize: fontSize,
         color: color,
         fontWeight: fontWeight,
@@ -187,6 +221,7 @@ class AppThemes {
     brightness: Brightness.dark,
     primaryColor: primary,
     scaffoldBackgroundColor: bgDark,
+    fontFamily: fontFamily,
     colorScheme: ColorScheme.dark(
       primary: primary,
       secondary: secondary,
@@ -208,26 +243,26 @@ class AppThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      centerTitle: true,
       iconTheme: IconThemeData(color: textDark),
       titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
         color: textDark,
         fontSize: 18,
         fontWeight: FontWeight.w700,
       ),
     ),
-    textTheme: GoogleFonts.interTextTheme(_textDarkTheme),
+    textTheme: _textDarkTheme,
     iconTheme: const IconThemeData(color: textMutedDark),
     dividerTheme: DividerThemeData(
       color: Colors.white.withValues(alpha: 0.06),
       thickness: 1,
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: primary,
-      foregroundColor: Colors.white,
+      foregroundColor: onAccent,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -252,13 +287,14 @@ class AppThemes {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: primary,
-        foregroundColor: Colors.white,
+        foregroundColor: onAccent,
         elevation: 0,
         padding: const EdgeInsets.symmetric(vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
         textStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontWeight: FontWeight.w600,
           fontSize: 15,
         ),
@@ -309,26 +345,26 @@ class AppThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      centerTitle: true,
       iconTheme: IconThemeData(color: textLight),
       titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
         color: textLight,
         fontSize: 18,
         fontWeight: FontWeight.w700,
       ),
     ),
-    textTheme: GoogleFonts.interTextTheme(_textLightTheme),
+    textTheme: _textLightTheme,
     iconTheme: const IconThemeData(color: textMutedLight),
     dividerTheme: DividerThemeData(
       color: Colors.black.withValues(alpha: 0.06),
       thickness: 1,
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: primary,
-      foregroundColor: Colors.white,
+      foregroundColor: onAccent,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -353,13 +389,14 @@ class AppThemes {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: primary,
-        foregroundColor: Colors.white,
+        foregroundColor: onAccent,
         elevation: 0,
         padding: const EdgeInsets.symmetric(vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
         textStyle: const TextStyle(
+          fontFamily: fontFamily,
           fontWeight: FontWeight.w600,
           fontSize: 15,
         ),

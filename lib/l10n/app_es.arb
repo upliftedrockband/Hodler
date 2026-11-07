@@ -450,5 +450,17 @@
   "donationDialogBody": "Estás a punto de salir de Hodler y abrir buymeacoffee.com. El apoyo es voluntario, no es una donación desgravable y no da derecho a bienes ni servicios. Buy Me a Coffee (EE. UU.) procesa cualquier pago; se aplican su política de privacidad y sus términos.",
   "donationDialogCancel": "Cancelar",
   "donationDialogContinue": "Continuar",
-  "externalLinkOpenFailed": "No se pudo abrir el enlace. Inténtalo de nuevo."
+  "externalLinkOpenFailed": "No se pudo abrir el enlace. Inténtalo de nuevo.",
+  "genericErrorMessage": "Algo salió mal. Inténtalo de nuevo.",
+  "serverUrlHint": "Los servidores autoalojados pueden usar http:// en tu red local. Las direcciones públicas deberían usar https://.",
+  "close": "Cerrar",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "syncTransactions": "Sincronizar transacciones",
+  "selectDate": "Seleccionar fecha",
+  "pasteAddress": "Pegar dirección",
+  "avatarColorOption": "Color del avatar",
+  "avatarIconOption": "Icono del avatar",
+  "discardChangesTitle": "¿Descartar cambios?",
+  "discard": "Descartar"
 }

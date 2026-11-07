@@ -25,6 +25,14 @@ jobs:
       - name: Build APK
         run: flutter build apk --release
 
+      - name: Verify release APK permissions
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          if ! unzip -p "$APK" AndroidManifest.xml | strings | grep -q 'android.permission.INTERNET'; then
+            echo "::error::Release APK is missing android.permission.INTERNET; networking fails in release builds."
+            exit 1
+          fi
+
       - name: Rename APK
         run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/hodler-${{ github.ref_name }}.apk
 

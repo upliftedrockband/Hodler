@@ -6,6 +6,7 @@ import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/utils/global_constants.dart';
+import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/field_label.dart';
 import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
@@ -68,6 +69,30 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   };
 
   bool get isEditMode => widget.transaction != null;
+
+  bool get _hasUnsavedChanges =>
+      !_isSubmitting && _dirtyFields.values.any((dirty) => dirty);
+
+  Future<bool> _confirmDiscard(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.discardChangesTitle),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.discard),
+          ),
+        ],
+      ),
+    );
+    return discard ?? false;
+  }
 
   @override
   void initState() {
@@ -147,7 +172,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     var actions = isEditMode
         ? [
             IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
+              tooltip: l10n.delete,
+              icon: Icon(Icons.delete, color: AppThemes.negativeColor(context)),
               onPressed: () => _showDeleteConfirmation(context),
             ),
           ]
@@ -163,88 +189,98 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           }
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(viewTitle),
-          actions: actions,
-        ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FieldLabel(l10n.transactionDetails),
-                Padding(
-                  padding: fieldPadding,
-                  child: TextFormField(
-                    controller: _dateTimeController,
-                    readOnly: true,
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      labelText: l10n.dateTime,
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.calendar_month),
-                        onPressed: _pickDateTime,
+      child: PopScope(
+          canPop: !_hasUnsavedChanges,
+          onPopInvokedWithResult: (didPop, result) async {
+            if (didPop) return;
+            if (await _confirmDiscard(context) && context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(viewTitle),
+              actions: actions,
+            ),
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FieldLabel(l10n.transactionDetails),
+                    Padding(
+                      padding: fieldPadding,
+                      child: TextFormField(
+                        controller: _dateTimeController,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                          border: const OutlineInputBorder(),
+                          labelText: l10n.dateTime,
+                          suffixIcon: IconButton(
+                            tooltip: l10n.selectDate,
+                            icon: const Icon(Icons.calendar_month),
+                            onPressed: _pickDateTime,
+                          ),
+                        ),
+                        onTap: () => _markDirty('dateTime'),
+                        validator: (value) =>
+                            !_dirtyFields['dateTime']! ? null : (null),
                       ),
                     ),
-                    onTap: () => _markDirty('dateTime'),
-                    validator: (value) =>
-                        !_dirtyFields['dateTime']! ? null : (null),
-                  ),
-                ),
-                MoneyInputField(
-                  controller: _bitcoinAmountController,
-                  labelText: l10n.bitcoinAmount,
-                  suffixIcon: const Icon(Icons.currency_bitcoin),
-                  validationMessage: _dirtyFields['bitcoinAmount']!
-                      ? l10n.howMuchBitcoin
-                      : null,
-                  onChanged: (value) {
-                    _markDirty('bitcoinAmount');
-                    _validateForm();
-                  },
-                ),
-                FieldLabel(l10n.transactionSource),
-                TransactionSourceTypeSelector(
-                  selectedType: _selectedSourceType,
-                  onTypeSelected: (type) {
-                    setState(() {
-                      _selectedSourceType = type;
-                      _selectedTransactionType = null;
-                      _markDirty('sourceType');
-                      _validateForm();
-                    });
-                  },
-                ),
-                if (_selectedSourceType == TransactionSourceType.wallet) ...[
-                  _buildWalletFields(),
-                ] else if (_selectedSourceType ==
-                    TransactionSourceType.cryptoExchange) ...[
-                  _buildCryptoExchangeFields(),
-                ],
-                const SizedBox(height: 12),
-                Padding(
-                  padding: fieldPadding,
-                  child: TextFormField(
-                    controller: _notesController,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      labelText: 'Notes',
-                      hintText: 'Optional notes...',
+                    MoneyInputField(
+                      controller: _bitcoinAmountController,
+                      labelText: l10n.bitcoinAmount,
+                      suffixIcon: const Icon(Icons.currency_bitcoin),
+                      validationMessage: _dirtyFields['bitcoinAmount']!
+                          ? l10n.howMuchBitcoin
+                          : null,
+                      onChanged: (value) {
+                        _markDirty('bitcoinAmount');
+                        _validateForm();
+                      },
                     ),
-                    onChanged: (value) => _markDirty('notes'),
-                  ),
+                    FieldLabel(l10n.transactionSource),
+                    TransactionSourceTypeSelector(
+                      selectedType: _selectedSourceType,
+                      onTypeSelected: (type) {
+                        setState(() {
+                          _selectedSourceType = type;
+                          _selectedTransactionType = null;
+                          _markDirty('sourceType');
+                          _validateForm();
+                        });
+                      },
+                    ),
+                    if (_selectedSourceType ==
+                        TransactionSourceType.wallet) ...[
+                      _buildWalletFields(),
+                    ] else if (_selectedSourceType ==
+                        TransactionSourceType.cryptoExchange) ...[
+                      _buildCryptoExchangeFields(),
+                    ],
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: fieldPadding,
+                      child: TextFormField(
+                        controller: _notesController,
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          border: const OutlineInputBorder(),
+                          labelText: 'Notes',
+                          hintText: 'Optional notes...',
+                        ),
+                        onChanged: (value) => _markDirty('notes'),
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                    _buildSubmitButton(),
+                  ],
                 ),
-                const SizedBox(height: 30),
-                _buildSubmitButton(),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
+          )),
     );
   }
 
@@ -492,7 +528,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(
+              foregroundColor: AppThemes.negativeColor(context),
+            ),
             child: Text(l10n.delete),
           ),
         ],

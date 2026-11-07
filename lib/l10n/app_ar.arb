@@ -447,5 +447,17 @@
   "donationDialogBody": "أنت على وشك مغادرة Hodler وفتح buymeacoffee.com. الدعم تطوعي، وليس تبرعًا معفى من الضرائب، ولا يمنح الحق في أي سلع أو خدمات. تعالج Buy Me a Coffee (الولايات المتحدة) أي دفعة؛ وتنطبق سياسة الخصوصية والشروط الخاصة بها.",
   "donationDialogCancel": "إلغاء",
   "donationDialogContinue": "متابعة",
-  "externalLinkOpenFailed": "تعذر فتح الرابط. يرجى المحاولة مرة أخرى."
+  "externalLinkOpenFailed": "تعذر فتح الرابط. يرجى المحاولة مرة أخرى.",
+  "genericErrorMessage": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+  "serverUrlHint": "يمكن للخوادم المستضافة ذاتيًا استخدام http:// على شبكتك المحلية. ويجب استخدام https:// للعناوين العامة.",
+  "close": "إغلاق",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "syncTransactions": "مزامنة المعاملات",
+  "selectDate": "اختيار التاريخ",
+  "pasteAddress": "لصق العنوان",
+  "avatarColorOption": "لون الصورة الرمزية",
+  "avatarIconOption": "رمز الصورة الرمزية",
+  "discardChangesTitle": "هل تريد تجاهل التغييرات؟",
+  "discard": "تجاهل"
 }

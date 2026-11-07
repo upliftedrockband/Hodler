@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class HodlerAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -8,10 +9,11 @@ class HodlerAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
+        tooltip: l10n.back,
         onPressed: () => Navigator.pop(context),
       ),
       title: Text(
@@ -21,7 +23,6 @@ class HodlerAppBar extends StatelessWidget implements PreferredSizeWidget {
           letterSpacing: 1.44,
         ),
       ),
-      centerTitle: true,
       actions: actions,
     );
   }

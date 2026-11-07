@@ -1226,4 +1226,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get externalLinkOpenFailed =>
       'Could not open the link. Please try again.';
+
+  @override
+  String get genericErrorMessage => 'Something went wrong. Please try again.';
+
+  @override
+  String get serverUrlHint =>
+      'Self-hosted servers can use http:// on your local network. Public addresses should use https://.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get syncTransactions => 'Sync transactions';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get pasteAddress => 'Paste address';
+
+  @override
+  String get avatarColorOption => 'Avatar color';
+
+  @override
+  String get avatarIconOption => 'Avatar icon';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discard => 'Discard';
 }

@@ -95,10 +95,12 @@ class _TransactionsViewState extends State<TransactionsView> {
         const SizedBox(height: 12),
         Row(children: [
           IconButton(
+              tooltip: l10n.filter,
               icon: const Icon(Icons.filter_list, size: 18),
               onPressed: () => _showFilterSheet(filter),
               visualDensity: VisualDensity.compact),
           IconButton(
+              tooltip: l10n.sort,
               icon: const Icon(Icons.swap_vert, size: 18),
               onPressed: _showSortSheet,
               visualDensity: VisualDensity.compact),

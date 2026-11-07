@@ -30,15 +30,15 @@ class TransactionView extends StatelessWidget {
       background: Container(
           decoration: BoxDecoration(
               color: AppThemes.error, borderRadius: BorderRadius.circular(12)),
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.only(left: 20),
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsetsDirectional.only(start: 20),
           child: const Icon(Icons.delete, color: Colors.white)),
       secondaryBackground: Container(
           decoration: BoxDecoration(
               color: AppThemes.primary,
               borderRadius: BorderRadius.circular(12)),
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsetsDirectional.only(end: 20),
           child: const Icon(Icons.edit, color: Colors.white)),
       confirmDismiss: (direction) async {
         if (direction == DismissDirection.startToEnd) {
@@ -55,7 +55,7 @@ class TransactionView extends StatelessWidget {
                         TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
                             style: TextButton.styleFrom(
-                                foregroundColor: AppThemes.error),
+                                foregroundColor: AppThemes.negativeColor(context)),
                             child: Text(l10n.delete))
                       ]));
           if (confirmDelete == true) {
@@ -146,7 +146,7 @@ class TransactionView extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   fontFamily: 'monospace',
                   color: style.color),
-              textAlign: TextAlign.right)),
+              textAlign: TextAlign.end)),
       Expanded(
           flex: 2,
           child: Text(transaction.fiatAmount.toString() ?? '',
@@ -154,7 +154,7 @@ class TransactionView extends StatelessWidget {
                   fontSize: 14,
                   fontFamily: 'monospace',
                   color: Color(0xFFE4E4E7)),
-              textAlign: TextAlign.right)),
+              textAlign: TextAlign.end)),
       Row(mainAxisSize: MainAxisSize.min, children: [
         Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
