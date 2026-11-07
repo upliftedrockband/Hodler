@@ -33,7 +33,7 @@ class PrimaryButton extends StatelessWidget {
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppThemes.primary,
-        minimumSize: Size.fromHeight(height),
+        minimumSize: expanded ? Size.fromHeight(height) : Size(0, height),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
@@ -79,11 +79,11 @@ class SecondaryButton extends StatelessWidget {
         ),
       ),
       style: OutlinedButton.styleFrom(
-        minimumSize: Size.fromHeight(height),
+        minimumSize: expanded ? Size.fromHeight(height) : Size(0, height),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
-        side: BorderSide(color: cs.outline.withValues(alpha: 0.12)),
+        side: BorderSide(color: fg.withValues(alpha: 0.35)),
       ),
     );
     return expanded ? SizedBox(width: double.infinity, child: button) : button;
@@ -122,7 +122,7 @@ class DangerButton extends StatelessWidget {
       ),
       style: ElevatedButton.styleFrom(
         backgroundColor: AppThemes.error,
-        minimumSize: Size.fromHeight(height),
+        minimumSize: expanded ? Size.fromHeight(height) : Size(0, height),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),

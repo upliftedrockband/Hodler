@@ -7,6 +7,7 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../application/settings_bloc.dart';
@@ -52,20 +53,23 @@ class _RestorePortfolioPageState extends State<RestorePortfolioPage> {
           }
         },
         child: SingleChildScrollView(
-          padding: context.insets.lg,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildInfoSection(context),
-              Gaps.gap24,
-              _buildFilePickerSection(context),
-              if (_selectedFileBytes != null) ...[
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: ResponsivePageBody(
+            maxWidth: 700,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildInfoSection(context),
                 Gaps.gap24,
-                _buildEncryptionKeyField(context),
+                _buildFilePickerSection(context),
+                if (_selectedFileBytes != null) ...[
+                  Gaps.gap24,
+                  _buildEncryptionKeyField(context),
+                ],
+                Gaps.gap24,
+                _buildRestoreButton(context),
               ],
-              Gaps.gap24,
-              _buildRestoreButton(context),
-            ],
+            ),
           ),
         ),
       ),

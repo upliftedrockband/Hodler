@@ -15,7 +15,8 @@ class PortfolioMetricsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final totalBtc = NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4).format(summary.totalBitcoin);
+    final totalBtc = NumberFormat.currency(symbol: '\u{20BF}', decimalDigits: 4)
+        .format(summary.totalBitcoin);
     final totalPL = summary.fiatReturnOnInvestment.toString();
     final currentPrice = summary.currentBitcoinPrice.toString();
     final avgPrice = summary.averageBitcoinPrice.toString();
@@ -31,15 +32,45 @@ class PortfolioMetricsCard extends StatelessWidget {
             settingsState.taxExemptionHoldingPeriod > 0;
 
         return MetricsGrid(metrics: [
-          MetricEntry(l10n.totalBitcoin, totalBtc, icon: Icons.currency_bitcoin, color: AppThemes.primary),
-          MetricEntry(l10n.totalPL, totalPL,
-              icon: summary.fiatReturnOnInvestmentPercentage >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-              color: AppThemes.success),
-          MetricEntry(l10n.btcPrice, currentPrice, icon: Icons.monetization_on, color: onSurface),
-          MetricEntry(l10n.avgBtcPrice, avgPrice, icon: Icons.show_chart, color: onSurface),
-          MetricEntry(l10n.netInvested, netInvested, icon: Icons.account_balance_wallet_rounded, color: onSurface),
+          MetricEntry(
+            l10n.totalBitcoin,
+            totalBtc,
+            icon: Icons.currency_bitcoin,
+            color: AppThemes.primary,
+          ),
+          MetricEntry(
+            l10n.totalPL,
+            totalPL,
+            icon: summary.fiatReturnOnInvestmentPercentage >= 0
+                ? Icons.trending_up_rounded
+                : Icons.trending_down_rounded,
+            color: AppThemes.success,
+          ),
+          MetricEntry(
+            l10n.btcPrice,
+            currentPrice,
+            icon: Icons.monetization_on,
+            color: onSurface,
+          ),
+          MetricEntry(
+            l10n.avgBtcPrice,
+            avgPrice,
+            icon: Icons.show_chart,
+            color: onSurface,
+          ),
+          MetricEntry(
+            l10n.netInvested,
+            netInvested,
+            icon: Icons.account_balance_wallet_rounded,
+            color: onSurface,
+          ),
           if (showTaxFree)
-            MetricEntry(l10n.taxFreeGain, taxFree, icon: Icons.verified, color: AppThemes.success),
+            MetricEntry(
+              l10n.taxFreeGain,
+              taxFree,
+              icon: Icons.verified,
+              color: AppThemes.success,
+            ),
         ]);
       },
     );

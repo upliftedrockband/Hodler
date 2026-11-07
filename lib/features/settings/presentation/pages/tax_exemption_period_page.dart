@@ -4,6 +4,7 @@ import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -86,47 +87,86 @@ class _TaxExemptionPeriodPageState extends State<TaxExemptionPeriodPage> {
           children: [
             if (_isSaving) const LinearProgressIndicator(minHeight: 2),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                children: [
-                  _buildInfoCard(context, l10n.taxExemptionPeriodDescription),
-                  const SizedBox(height: 20),
-                  _buildAlwaysTaxableTile(
-                    context,
-                    l10n.taxExemptionAlwaysTaxable,
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    l10n.taxExemptionPeriod,
-                    style: context.theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  GridView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: 2.6,
-                    ),
-                    itemCount:
-                        _maximumHoldingPeriod - _minimumHoldingPeriod + 1,
-                    itemBuilder: (context, index) {
-                      final holdingPeriod = _minimumHoldingPeriod + index;
-                      return _buildHoldingPeriodTile(
-                        context,
-                        holdingPeriod: holdingPeriod,
-                        label: l10n.taxExemptionPeriodYears(holdingPeriod),
+              child: SingleChildScrollView(
+                child: ResponsivePageBody(
+                  maxWidth: 1200,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final infoColumn = Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildInfoCard(
+                            context,
+                            l10n.taxExemptionPeriodDescription,
+                          ),
+                          const SizedBox(height: 20),
+                          _buildAlwaysTaxableTile(
+                            context,
+                            l10n.taxExemptionAlwaysTaxable,
+                          ),
+                        ],
+                      );
+                      final periodColumn = Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.taxExemptionPeriod,
+                            style: context.theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          GridView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 220,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
+                              childAspectRatio: 2.6,
+                            ),
+                            itemCount: _maximumHoldingPeriod -
+                                _minimumHoldingPeriod +
+                                1,
+                            itemBuilder: (context, index) {
+                              final holdingPeriod =
+                                  _minimumHoldingPeriod + index;
+                              return _buildHoldingPeriodTile(
+                                context,
+                                holdingPeriod: holdingPeriod,
+                                label:
+                                    l10n.taxExemptionPeriodYears(holdingPeriod),
+                              );
+                            },
+                          ),
+                        ],
+                      );
+
+                      final content = constraints.maxWidth >= 900
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 2, child: infoColumn),
+                                const SizedBox(width: 24),
+                                Expanded(flex: 3, child: periodColumn),
+                              ],
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                infoColumn,
+                                const SizedBox(height: 20),
+                                periodColumn,
+                              ],
+                            );
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: content,
                       );
                     },
                   ),
-                ],
+                ),
               ),
             ),
           ],

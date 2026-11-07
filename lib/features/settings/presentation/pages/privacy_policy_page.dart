@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/constants/app_links.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
+import '../widgets/info_document_page.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
@@ -9,54 +10,59 @@ class PrivacyPolicyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.privacyPolicy)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(20),
-            decoration: context.glassCard,
-            child: Text(
-              '${l10n.privacyLastUpdated}\n\n${l10n.privacyIntro}',
-              style: context.theme.textTheme.bodyLarge?.copyWith(height: 1.7, fontSize: 14),
-            ),
-          ),
-          _expandable(context, l10n.privacyCollectTitle, l10n.privacyCollectBody),
-          _expandable(context, l10n.privacyUseTitle, l10n.privacyUseBody),
-          _expandable(context, l10n.privacySecurityTitle, l10n.privacySecurityBody),
-          _expandable(context, l10n.privacyThirdPartyTitle, l10n.privacyThirdPartyBody),
-          _expandable(context, l10n.privacyRightsTitle, l10n.privacyRightsBody),
-          _expandable(context, l10n.privacyChangesTitle, l10n.privacyChangesBody),
-          _expandable(context, l10n.privacyContactTitle, l10n.privacyContactBody),
-          const SizedBox(height: 32),
-        ],
-      ),
-    );
-  }
-
-  Widget _expandable(BuildContext context, String title, String body) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: context.glassCard,
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
+    return InfoDocumentPage(
+      title: l10n.privacyPolicy,
+      headerIcon: Icons.privacy_tip_outlined,
+      eyebrow: l10n.privacyLastUpdated,
+      intro: l10n.privacyIntro,
+      sections: [
+        InfoDocumentSection(
+          icon: Icons.inventory_2_outlined,
+          title: l10n.privacyCollectTitle,
+          body: l10n.privacyCollectBody,
         ),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          title: Text(title,
-              style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
-          children: [
-            Text(body,
-                style: context.theme.textTheme.bodyLarge?.copyWith(height: 1.7, fontSize: 14)),
+        InfoDocumentSection(
+          icon: Icons.insights_outlined,
+          title: l10n.privacyUseTitle,
+          body: l10n.privacyUseBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.lock_outline,
+          title: l10n.privacySecurityTitle,
+          body: l10n.privacySecurityBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.hub_outlined,
+          title: l10n.privacyThirdPartyTitle,
+          body: l10n.privacyThirdPartyBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.open_in_new,
+          title: l10n.privacyExternalTitle,
+          body: l10n.privacyExternalBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.verified_user_outlined,
+          title: l10n.privacyRightsTitle,
+          body: l10n.privacyRightsBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.update,
+          title: l10n.privacyChangesTitle,
+          body: l10n.privacyChangesBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.mail_outline,
+          title: l10n.privacyContactTitle,
+          body: l10n.privacyContactBody,
+          links: [
+            InfoDocumentLink(
+              label: l10n.openIssueOnGithub,
+              url: AppLinks.githubIssues,
+            ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

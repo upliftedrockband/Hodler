@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/utils/theme.dart';
@@ -51,20 +53,43 @@ class MetricsGrid extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (int r = 0; r < rows; r++)
-            Row(children: [
-              for (int c = 0; c < cols; c++)
-                Expanded(
-                  child: _Tile(
-                    metrics[r * cols + c],
-                    showRight: c < cols - 1,
-                    showBottom: r < rows - 1,
-                    outlineColor: outline,
-                  ),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _buildRow(
+                  row: r,
+                  cols: cols,
+                  rows: rows,
+                  outlineColor: outline,
                 ),
-            ]),
+              ),
+            ),
         ]),
       );
     });
+  }
+
+  List<Widget> _buildRow({
+    required int row,
+    required int cols,
+    required int rows,
+    required Color outlineColor,
+  }) {
+    final start = row * cols;
+    final end = math.min(start + cols, metrics.length);
+    final rowMetrics = metrics.sublist(start, end);
+
+    return [
+      for (int i = 0; i < rowMetrics.length; i++)
+        Expanded(
+          child: _Tile(
+            rowMetrics[i],
+            showRight: i < rowMetrics.length - 1,
+            showBottom: row < rows - 1,
+            outlineColor: outlineColor,
+          ),
+        ),
+    ];
   }
 }
 

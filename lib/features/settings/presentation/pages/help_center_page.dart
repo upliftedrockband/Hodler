@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/constants/app_links.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+
+import '../widgets/info_document_page.dart';
 
 class HelpCenterPage extends StatelessWidget {
   const HelpCenterPage({super.key});
@@ -9,84 +10,53 @@ class HelpCenterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.helpCenter)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _expandable(
-            context,
-            Icons.info_outline,
-            l10n.helpAboutTitle,
-            l10n.helpAboutBody,
-          ),
-          _expandable(
-            context,
-            Icons.account_balance_wallet,
-            l10n.helpWalletsTitle,
-            l10n.helpWalletsBody,
-          ),
-          _expandable(
-            context,
-            Icons.swap_horiz,
-            l10n.helpExchangesTitle,
-            l10n.helpExchangesBody,
-          ),
-          _expandable(
-            context,
-            Icons.show_chart,
-            l10n.helpDashboardTitle,
-            l10n.helpDashboardBody,
-          ),
-          _expandable(
-            context,
-            Icons.receipt_long,
-            l10n.helpTransactionsTitle,
-            l10n.helpTransactionsBody,
-          ),
-          _expandable(
-            context,
-            Icons.security,
-            l10n.helpPrivacyTitle,
-            l10n.helpPrivacyBody,
-          ),
-          _expandable(
-            context,
-            Icons.contact_support,
-            l10n.helpSupportTitle,
-            l10n.helpSupportBody,
-          ),
-          const SizedBox(height: 32),
-        ],
-      ),
-    );
-  }
-
-  Widget _expandable(BuildContext context, IconData icon, String title, String body) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: context.glassCard,
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
+    return InfoDocumentPage(
+      title: l10n.helpCenter,
+      headerIcon: Icons.support_agent,
+      intro: l10n.helpCenterIntro,
+      sections: [
+        InfoDocumentSection(
+          icon: Icons.info_outline,
+          title: l10n.helpAboutTitle,
+          body: l10n.helpAboutBody,
         ),
-        child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          leading: Icon(icon, color: AppThemes.primary, size: 22),
-          title: Text(title,
-              style: context.theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
-          children: [
-            Text(body,
-                style: context.theme.textTheme.bodyLarge?.copyWith(
-                  height: 1.7,
-                  fontSize: 14,
-                )),
+        InfoDocumentSection(
+          icon: Icons.account_balance_wallet_outlined,
+          title: l10n.helpWalletsTitle,
+          body: l10n.helpWalletsBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.swap_horiz,
+          title: l10n.helpExchangesTitle,
+          body: l10n.helpExchangesBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.show_chart,
+          title: l10n.helpDashboardTitle,
+          body: l10n.helpDashboardBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.receipt_long_outlined,
+          title: l10n.helpTransactionsTitle,
+          body: l10n.helpTransactionsBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.shield_outlined,
+          title: l10n.helpPrivacyTitle,
+          body: l10n.helpPrivacyBody,
+        ),
+        InfoDocumentSection(
+          icon: Icons.contact_support_outlined,
+          title: l10n.helpSupportTitle,
+          body: l10n.helpSupportBody,
+          links: [
+            InfoDocumentLink(
+              label: l10n.openIssueOnGithub,
+              url: AppLinks.githubIssues,
+            ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/file_downloader.dart';
+import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -54,20 +55,23 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
           }
         },
         child: SingleChildScrollView(
-          padding: context.insets.lg,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildInfoSection(context),
-              Gaps.gap24,
-              _buildFormatSelector(context),
-              if (isJson) ...[
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: ResponsivePageBody(
+            maxWidth: 700,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildInfoSection(context),
                 Gaps.gap24,
-                _buildEncryptionKeyField(context),
+                _buildFormatSelector(context),
+                if (isJson) ...[
+                  Gaps.gap24,
+                  _buildEncryptionKeyField(context),
+                ],
+                Gaps.gap24,
+                _buildBackupButton(context),
               ],
-              Gaps.gap24,
-              _buildBackupButton(context),
-            ],
+            ),
           ),
         ),
       ),

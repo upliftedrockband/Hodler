@@ -7,6 +7,7 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
+import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -71,84 +72,108 @@ class _LanguagePageState extends State<LanguagePage> {
                 context, localizedSettingsError(context, state.message));
           }
         },
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: InputDecoration(
-                  hintText: l10n.searchLanguages,
-                  prefixIcon: const Icon(Icons.search),
+        child: ResponsivePageBody(
+          maxWidth: 1100,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 8),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchLanguages,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: _filteredLanguages.isEmpty
-                  ? Center(child: Text(l10n.noLanguagesFound))
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: _filteredLanguages.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final language = _filteredLanguages[index];
-                        final isSelected = _selectedLanguage == language.code;
-                        return InkWell(
-                          onTap: () {
-                            setState(() => _selectedLanguage = language.code);
-                            context.read<SettingsBloc>().add(
-                                  ChangeLanguage(languageCode: language.code),
-                                );
-                          },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.transparent,
-                                width: isSelected ? 2 : 1,
+              Expanded(
+                child: _filteredLanguages.isEmpty
+                    ? Center(child: Text(l10n.noLanguagesFound))
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final useGrid = constraints.maxWidth >= 700;
+                          if (!useGrid) {
+                            return ListView.separated(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              itemCount: _filteredLanguages.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (context, index) =>
+                                  _buildLanguageTile(
+                                context,
+                                _filteredLanguages[index],
                               ),
+                            );
+                          }
+                          return GridView.builder(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 420,
+                              crossAxisSpacing: 8,
+                              mainAxisSpacing: 8,
+                              childAspectRatio: 4.2,
                             ),
-                            child: Row(
-                              children: [
-                                FlagIcon(
-                                  countryCode: language.flag,
-                                  size: 44,
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(language.name,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleSmall),
-                                      Text(language.nativeName,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall),
-                                    ],
-                                  ),
-                                ),
-                                if (isSelected)
-                                  Icon(Icons.check_circle,
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
-                                      size: UiConstants.iconSizeLg),
-                              ],
+                            itemCount: _filteredLanguages.length,
+                            itemBuilder: (context, index) => _buildLanguageTile(
+                              context,
+                              _filteredLanguages[index],
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageTile(BuildContext context, SupportedLocale language) {
+    final isSelected = _selectedLanguage == language.code;
+    final primary = Theme.of(context).colorScheme.primary;
+    return InkWell(
+      onTap: () {
+        setState(() => _selectedLanguage = language.code);
+        context.read<SettingsBloc>().add(
+              ChangeLanguage(languageCode: language.code),
+            );
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? primary : Colors.transparent,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            FlagIcon(countryCode: language.flag, size: 44),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(language.name,
+                      style: Theme.of(context).textTheme.titleSmall),
+                  Text(language.nativeName,
+                      style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
             ),
+            if (isSelected)
+              Icon(
+                Icons.check_circle,
+                color: primary,
+                size: UiConstants.iconSizeLg,
+              ),
           ],
         ),
       ),

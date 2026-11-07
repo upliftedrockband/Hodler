@@ -170,6 +170,24 @@ void main() {
       await bloc.close();
     });
 
+    test('ChangeTaxExemptionPeriod accepts always taxable (-1)', () async {
+      final bloc = SettingsBloc(settingsService: FakeSettingsService());
+
+      bloc.add(const LoadSettings());
+      await bloc.stream.first;
+
+      final loaded = bloc.stream.firstWhere((state) {
+        return state is SettingsLoaded && state.taxExemptionHoldingPeriod == -1;
+      });
+
+      bloc.add(const ChangeTaxExemptionPeriod(holdingPeriodInYears: -1));
+
+      final state = await loaded as SettingsLoaded;
+      expect(state.taxExemptionHoldingPeriod, -1);
+
+      await bloc.close();
+    });
+
     test('ChangeTaxExemptionPeriod emits SettingsError on API failure',
         () async {
       final bloc = SettingsBloc(

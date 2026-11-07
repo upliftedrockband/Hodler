@@ -1212,7 +1212,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hodler ist kostenlos und Open Source. Ein Stern hilft anderen, das Projekt zu entdecken, und motiviert die Weiterentwicklung.';
 
   @override
-  String get githubStarButton => 'Auf GitHub mit Stern markieren';
+  String get githubStarButton => 'Auf GitHub einen Stern geben';
 
   @override
   String get donateTitle => 'Hodler unterstützen';
