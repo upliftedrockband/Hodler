@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Shared.Models;
+using Hodler.Integration.ExternalApis.Caching;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 
 namespace Hodler.Integration.ExternalApis.BitcoinPrices.CurrentBitcoinPrice;
@@ -10,15 +12,20 @@ namespace Hodler.Integration.ExternalApis.BitcoinPrices.CurrentBitcoinPrice;
 public class BlockchainInfoCurrentBitcoinPriceProvider : ICurrentBitcoinPriceProvider
 {
     private const string BlockchainInfoUrl = "https://blockchain.info";
+    private const string BitcoinTickerCacheKey = "external-apis:blockchaininfo:ticker:bitcoin";
+
     private readonly HttpClient _httpClient;
+    private readonly IDistributedCache _cache;
     private readonly ILogger<BlockchainInfoCurrentBitcoinPriceProvider> _logger;
 
     public BlockchainInfoCurrentBitcoinPriceProvider(
         HttpClient httpClient,
+        IDistributedCache cache,
         ILogger<BlockchainInfoCurrentBitcoinPriceProvider> logger
     )
     {
         _httpClient = httpClient;
+        _cache = cache;
         _logger = logger;
     }
 
@@ -32,19 +39,32 @@ public class BlockchainInfoCurrentBitcoinPriceProvider : ICurrentBitcoinPricePro
 
     public async Task<IFiatAmountCatalog> GetBitcoinPriceCatalogAsync(CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetFromJsonAsync<BlockchainInfoTickerResponse[]>(
-            $"{BlockchainInfoUrl}/ticker",
-            cancellationToken
+        var bitcoinPrice = await _cache.GetOrCreateAsync(
+            BitcoinTickerCacheKey,
+            async token =>
+            {
+                var response = await _httpClient.GetFromJsonAsync<BlockchainInfoTickerResponse[]>(
+                    $"{BlockchainInfoUrl}/ticker",
+                    token
+                );
+
+                if (response is null || response.Length == 0)
+                {
+                    _logger.LogError("Failed to fetch Bitcoin price catalog from Blockchain.info");
+                    throw new ApplicationException("Bitcoin price catalog is empty or not available.");
+                }
+
+                return response.ToDictionary(ticker => ticker.Symbol, ticker => (decimal)ticker.Last);
+            },
+            cancellationToken,
+            logger: _logger
         );
 
-        if (response == null || response.Length == 0)
+        if (bitcoinPrice is null || bitcoinPrice.Count == 0)
         {
-            _logger.LogError("Failed to fetch Bitcoin price catalog from Blockchain.info");
+            _logger.LogError("Bitcoin price catalog from Blockchain.info is empty");
             throw new ApplicationException("Bitcoin price catalog is empty or not available.");
         }
-
-        var bitcoinPrice = response
-            .ToDictionary(ticker => ticker.Symbol, ticker => (decimal)ticker.Last);
 
         var bitcoinPriceCatalog = new FiatAmountCatalog(
             IFiatAmountCatalog.SupportedFiatCurrencies
