@@ -153,7 +153,7 @@ class _DashboardPageState extends State<DashboardPage>
 
     final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
 
-    final isInitial = spots.length == 2;
+    final isInitial = spots.every((spot) => spot.portfolioValue.amount <= 0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
