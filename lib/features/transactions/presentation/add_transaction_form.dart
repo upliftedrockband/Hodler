@@ -67,7 +67,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     'notes': false,
   };
 
-  get isEditMode => widget.transaction != null;
+  bool get isEditMode => widget.transaction != null;
 
   @override
   void initState() {
@@ -83,8 +83,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       _cryptoExchangeField.selectedCryptoExchange =
           CryptoExchangeId.values.firstWhere(
         (exchange) =>
-            exchange.index.toString() ==
-            widget.transaction!.source?.identifier,
+            exchange.index.toString() == widget.transaction!.source?.identifier,
         orElse: () => CryptoExchangeId.unknown,
       );
       _selectedSourceType =
@@ -191,11 +190,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                       ),
                     ),
                     onTap: () => _markDirty('dateTime'),
-                    validator: (value) => !_dirtyFields['dateTime']!
-                        ? null
-                        : (_selectedDateTime == null
-                            ? l10n.whenDidYouBuySell
-                            : null),
+                    validator: (value) =>
+                        !_dirtyFields['dateTime']! ? null : (null),
                   ),
                 ),
                 MoneyInputField(
@@ -278,7 +274,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           Padding(
             padding: const EdgeInsets.all(10.0),
             child: DropdownButtonFormField<String>(
-              value: _walletIdController.text.isEmpty
+              initialValue: _walletIdController.text.isEmpty
                   ? null
                   : _walletIdController.text,
               decoration: InputDecoration(

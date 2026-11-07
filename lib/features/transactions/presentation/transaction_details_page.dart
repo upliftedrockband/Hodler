@@ -398,7 +398,8 @@ class _DetailBody extends StatelessWidget {
               ),
             ],
           ),
-          if (transaction.source?.type != TransactionSourceType.cryptoExchange) ...[
+          if (transaction.source?.type !=
+              TransactionSourceType.cryptoExchange) ...[
             const SizedBox(height: 12),
             InkWell(
               onTap: () {
@@ -563,7 +564,7 @@ class _DetailRow extends StatelessWidget {
 class _HeaderRow extends StatelessWidget {
   final TransactionInfoDto transaction;
 
-  const _HeaderRow(this.transaction, {super.key});
+  const _HeaderRow(this.transaction);
 
   @override
   Widget build(BuildContext context) {

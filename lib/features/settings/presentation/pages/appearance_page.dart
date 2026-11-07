@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -32,7 +33,6 @@ class _AppearancePageState extends State<AppearancePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
-    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appearance)),
       body: BlocListener<SettingsBloc, SettingsState>(
@@ -45,21 +45,33 @@ class _AppearancePageState extends State<AppearancePage> {
                 context, localizedSettingsError(context, state.message));
           }
         },
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          children: [
-            _buildOption(context, l10n.light, Icons.light_mode, ThemeMode.light),
-            const SizedBox(height: 8),
-            _buildOption(context, l10n.dark, Icons.dark_mode, ThemeMode.dark),
-            const SizedBox(height: 8),
-            _buildOption(context, l10n.system, Icons.settings_suggest, ThemeMode.system),
-          ],
+        child: SingleChildScrollView(
+          child: ResponsivePageBody(
+            maxWidth: 1000,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: ResponsiveColumns(
+                compactColumns: 1,
+                mediumColumns: 3,
+                expandedColumns: 3,
+                children: [
+                  _buildOption(
+                      context, l10n.light, Icons.light_mode, ThemeMode.light),
+                  _buildOption(
+                      context, l10n.dark, Icons.dark_mode, ThemeMode.dark),
+                  _buildOption(context, l10n.system, Icons.settings_suggest,
+                      ThemeMode.system),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildOption(BuildContext context, String title, IconData icon, ThemeMode mode) {
+  Widget _buildOption(
+      BuildContext context, String title, IconData icon, ThemeMode mode) {
     final isSelected = _selectedThemeMode == mode;
     final cs = Theme.of(context).colorScheme;
     return InkWell(
@@ -93,7 +105,8 @@ class _AppearancePageState extends State<AppearancePage> {
             Expanded(
               child: Text(title, style: Theme.of(context).textTheme.titleSmall),
             ),
-            if (isSelected) Icon(Icons.check_circle, color: cs.primary, size: 24),
+            if (isSelected)
+              Icon(Icons.check_circle, color: cs.primary, size: 24),
           ],
         ),
       ),

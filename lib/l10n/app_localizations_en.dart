@@ -759,6 +759,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taxExemptionPeriod => 'Tax Exemption Period';
 
   @override
+  String get taxExemptionAlwaysTaxable => 'Always taxable';
+
+  @override
+  String get taxExemptionPeriodDescription =>
+      'Choose how long you must hold Bitcoin before a sale is tax-exempt. Select “Always taxable” if gains in your country are never exempt, 0 for no minimum holding period, or a number of years.';
+
+  @override
+  String taxExemptionPeriodYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+      zero: 'No minimum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taxExemptionPeriodUpdated => 'Tax exemption period updated';
+
+  @override
+  String get failedToChangeTaxExemptionPeriod =>
+      'Failed to change the tax exemption period. Please try again.';
+
+  @override
   String get backupPortfolio => 'Backup Portfolio';
 
   @override
@@ -838,6 +864,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.';
 
   @override
+  String get helpCenterIntro =>
+      'Answers to the most common questions about Hodler, wallets, exchanges and your portfolio. If you cannot find what you need, open an issue on GitHub.';
+
+  @override
   String get helpWalletsTitle => 'Connecting Wallets';
 
   @override
@@ -877,10 +907,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSupportBody =>
-      'For additional support, reach out to us on GitHub:\nhttps://github.com/anomalyco/Hodler.Mobile';
+      'For additional support, reach out to us on GitHub.';
 
   @override
-  String get privacyLastUpdated => 'Last updated: January 2025';
+  String get privacyLastUpdated => 'Last updated: November 2026';
 
   @override
   String get privacyIntro =>
@@ -915,6 +945,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.';
 
   @override
+  String get privacyExternalTitle => 'External Links & Support';
+
+  @override
+  String get privacyExternalBody =>
+      'Hodler contains links to external websites, including the project\'s GitHub repository and the Buy Me a Coffee platform. When you open such a link, you leave Hodler and the respective provider\'s privacy policy applies. Hodler does not transmit personal data to these providers; your browser or device connects to them directly. We have no control over the content or data processing of these third-party sites.';
+
+  @override
   String get privacyRightsTitle => 'Your Rights';
 
   @override
@@ -933,7 +970,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyContactBody =>
-      'For questions about this Privacy Policy, please open an issue at:\nhttps://github.com/anomalyco/Hodler.Mobile/issues';
+      'For questions about this Privacy Policy, please open an issue in our GitHub repository.';
 
   @override
   String get currentPasswordHint => 'Enter current password';
@@ -1142,4 +1179,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get amountSection => 'Amount';
+
+  @override
+  String get openIssueOnGithub => 'Open an issue on GitHub';
+
+  @override
+  String get communityAndSupport => 'Community & Support';
+
+  @override
+  String get githubStarTitle => 'Star Hodler on GitHub';
+
+  @override
+  String get githubStarSubtitle =>
+      'Hodler is free and open source. A star helps others discover the project and motivates further development.';
+
+  @override
+  String get githubStarButton => 'Star on GitHub';
+
+  @override
+  String get donateTitle => 'Support Hodler';
+
+  @override
+  String get donateSubtitle =>
+      'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.';
+
+  @override
+  String get donateButton => 'Buy me a coffee';
+
+  @override
+  String get donationLegalNote =>
+      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider\'s privacy policy and terms apply.';
+
+  @override
+  String get donationDialogTitle => 'Continue to Buy Me a Coffee?';
+
+  @override
+  String get donationDialogBody =>
+      'You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.';
+
+  @override
+  String get donationDialogCancel => 'Cancel';
+
+  @override
+  String get donationDialogContinue => 'Continue';
+
+  @override
+  String get externalLinkOpenFailed =>
+      'Could not open the link. Please try again.';
 }

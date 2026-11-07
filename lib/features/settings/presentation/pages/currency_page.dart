@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
+import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/domain/settings_error_mapper.dart';
@@ -39,12 +40,15 @@ class _CurrencyPageState extends State<CurrencyPage> {
   }
 
   List<FiatCurrency> get _filteredCurrencies {
-    final all = FiatCurrency.values.where((c) => c != FiatCurrency.none).toList();
+    final all =
+        FiatCurrency.values.where((c) => c != FiatCurrency.none).toList();
     if (_searchQuery.isEmpty) return all;
     final q = _searchQuery.toLowerCase();
-    return all.where((c) =>
-        c.longName.toLowerCase().contains(q) ||
-        c.code.toLowerCase().contains(q)).toList();
+    return all
+        .where((c) =>
+            c.longName.toLowerCase().contains(q) ||
+            c.code.toLowerCase().contains(q))
+        .toList();
   }
 
   @override
@@ -65,79 +69,103 @@ class _CurrencyPageState extends State<CurrencyPage> {
                 context, localizedSettingsError(context, state.message));
           }
         },
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: InputDecoration(
-                  hintText: l10n.searchCurrencies,
-                  prefixIcon: const Icon(Icons.search),
+        child: ResponsivePageBody(
+          maxWidth: 1100,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 8),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  decoration: InputDecoration(
+                    hintText: l10n.searchCurrencies,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: _filteredCurrencies.isEmpty
-                  ? Center(child: Text(l10n.noCurrenciesFound))
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: _filteredCurrencies.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final currency = _filteredCurrencies[index];
-                        final isSelected = _selectedCurrency == currency.code;
-                        return InkWell(
-                          onTap: () {
-                            setState(() => _selectedCurrency = currency.code);
-                            context.read<SettingsBloc>().add(
-                                  ChangeDisplayCurrency(currency: currency),
-                                );
-                          },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Colors.transparent,
-                                width: isSelected ? 2 : 1,
+              Expanded(
+                child: _filteredCurrencies.isEmpty
+                    ? Center(child: Text(l10n.noCurrenciesFound))
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final useGrid = constraints.maxWidth >= 700;
+                          if (!useGrid) {
+                            return ListView.separated(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              itemCount: _filteredCurrencies.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 8),
+                              itemBuilder: (context, index) =>
+                                  _buildCurrencyTile(
+                                context,
+                                _filteredCurrencies[index],
                               ),
+                            );
+                          }
+                          return GridView.builder(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 420,
+                              crossAxisSpacing: 8,
+                              mainAxisSpacing: 8,
+                              childAspectRatio: 4.2,
                             ),
-                            child: Row(
-                              children: [
-                                FlagIcon(countryCode: currency.flag, size: 44),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(currency.longName,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleSmall),
-                                      Text('${currency.code} (${currency.symbol})',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall),
-                                    ],
-                                  ),
-                                ),
-                                if (isSelected)
-                                  Icon(Icons.check_circle,
-                                      color: Theme.of(context).colorScheme.primary,
-                                      size: 24),
-                              ],
+                            itemCount: _filteredCurrencies.length,
+                            itemBuilder: (context, index) => _buildCurrencyTile(
+                              context,
+                              _filteredCurrencies[index],
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCurrencyTile(BuildContext context, FiatCurrency currency) {
+    final isSelected = _selectedCurrency == currency.code;
+    final primary = Theme.of(context).colorScheme.primary;
+    return InkWell(
+      onTap: () {
+        setState(() => _selectedCurrency = currency.code);
+        context.read<SettingsBloc>().add(
+              ChangeDisplayCurrency(currency: currency),
+            );
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? primary : Colors.transparent,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            FlagIcon(countryCode: currency.flag, size: 44),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(currency.longName,
+                      style: Theme.of(context).textTheme.titleSmall),
+                  Text('${currency.code} (${currency.symbol})',
+                      style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
             ),
+            if (isSelected) Icon(Icons.check_circle, color: primary, size: 24),
           ],
         ),
       ),

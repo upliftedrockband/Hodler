@@ -99,6 +99,15 @@ class DisplayCurrencyChanged extends SettingsState {
   List<Object?> get props => [currency, wasChanged];
 }
 
+class TaxExemptionPeriodChanged extends SettingsState {
+  final int holdingPeriodInYears;
+
+  const TaxExemptionPeriodChanged({required this.holdingPeriodInYears});
+
+  @override
+  List<Object?> get props => [holdingPeriodInYears];
+}
+
 class ProfileUpdated extends SettingsState {}
 
 class PasswordChanged extends SettingsState {}

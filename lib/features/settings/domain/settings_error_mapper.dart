@@ -11,6 +11,10 @@ String localizedSettingsError(BuildContext context, String errorKey) {
     return l10n.failedToChangeDisplayCurrency;
   }
 
+  if (errorKey == SettingsErrorKeys.failedToChangeTaxExemptionPeriod) {
+    return l10n.failedToChangeTaxExemptionPeriod;
+  }
+
   if (errorKey == SettingsErrorKeys.failedToBackupPortfolio) {
     return l10n.portfolioBackupError;
   }

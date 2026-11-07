@@ -60,7 +60,7 @@ class AppThemes {
   static const bgDark = Color(0xFF0A0A0C);
   static const surfaceDark = Color(0xFF131315);
   static const textDark = Color(0xFFF1F5F9);
-  static const textMutedDark = Color(0xFF71717C);
+  static const textMutedDark = Color(0xFFA1A1AA);
 
   // Light mode
   static const bgLight = Color(0xFFF8FAFC);
@@ -159,7 +159,7 @@ class AppThemes {
     titleMedium: TextStyle(color: textDark, fontWeight: FontWeight.w600),
     titleSmall: TextStyle(color: textDark, fontWeight: FontWeight.w500),
     bodyLarge: TextStyle(color: textDark),
-    bodyMedium: TextStyle(color: textMutedDark),
+    bodyMedium: TextStyle(color: textDark),
     bodySmall: TextStyle(color: textMutedDark, fontSize: 12),
     labelLarge: TextStyle(color: textDark, fontWeight: FontWeight.w600),
     labelMedium: TextStyle(color: textMutedDark, fontWeight: FontWeight.w500),
@@ -173,9 +173,9 @@ class AppThemes {
     headlineMedium: TextStyle(color: textLight, fontWeight: FontWeight.w700),
     titleLarge: TextStyle(color: textLight, fontWeight: FontWeight.w600),
     titleMedium: TextStyle(color: textLight, fontWeight: FontWeight.w600),
-    titleSmall: TextStyle(color: textMutedLight, fontWeight: FontWeight.w500),
+    titleSmall: TextStyle(color: textLight, fontWeight: FontWeight.w500),
     bodyLarge: TextStyle(color: textLight),
-    bodyMedium: TextStyle(color: textMutedLight),
+    bodyMedium: TextStyle(color: textLight),
     bodySmall: TextStyle(color: textMutedLight, fontSize: 12),
     labelLarge: TextStyle(color: textLight, fontWeight: FontWeight.w600),
     labelMedium: TextStyle(color: textMutedLight, fontWeight: FontWeight.w500),
