@@ -197,7 +197,8 @@ class _DocumentSectionCard extends StatelessWidget {
             childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
             // ExpansionTile defaults to centering its children. Force start
             // alignment so body text stays left-aligned on wide screens.
-            expandedAlignment: AlignmentDirectional.centerStart,
+            expandedAlignment: AlignmentDirectional.centerStart
+                .resolve(Directionality.of(context)),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             iconColor: AppThemes.primary,
             collapsedIconColor: theme.colorScheme.onSurfaceVariant,

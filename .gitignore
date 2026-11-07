@@ -47,3 +47,4 @@ pubspec.lock
 
 .opencode
 .agentbridge/*
+.github/prompts/*

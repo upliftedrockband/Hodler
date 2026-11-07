@@ -16,7 +16,7 @@ flutter build apk --release
 flutter build web --release --base-href "/" --pwa-strategy offline-first
 ```
 
-- CI (`.github/workflows/flutter.yml`) only runs `flutter test`, using Flutter **3.35.7**, which is also pinned in `Dockerfile`. `flutter analyze` currently reports ~31 warnings/infos in existing code, so a non-empty analyzer is not proof you broke something; fix issues in files you touch.
+- CI (`.github/workflows/flutter.yml`) only runs `flutter test`, using Flutter **3.44.7**. The same version is used in `Dockerfile` (installed from the official release archive) and `.github/workflows/release-apk.yml`; keep all three in sync with your local SDK, since API signatures differ between versions (e.g. `ExpansionTile.expandedAlignment` is `Alignment?` on 3.35.x but `AlignmentGeometry?` on 3.44.x). `flutter analyze` currently reports ~31 warnings/infos in existing code, so a non-empty analyzer is not proof you broke something; fix issues in files you touch.
 - There is no backend or fixture server in the repo. After launch, the server-selection screen asks for the API URL; most screens need a live API.
 - Tests use plain `flutter_test` with hand-written fake services (no mockito/mocktail; no integration tests).
 
