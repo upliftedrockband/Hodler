@@ -1,5 +1,29 @@
 # Stage 1: Build Flutter web app
-FROM ghcr.io/cirruslabs/flutter:3.35.7 AS build
+#
+# The Flutter SDK is installed from the official release archive instead of a
+# prebuilt image so the exact version used locally and in CI is reproducible
+# (ghcr.io/cirruslabs/flutter lags behind patch releases).
+FROM debian:bookworm-slim AS build
+
+ARG FLUTTER_VERSION=3.44.7
+
+ENV FLUTTER_ROOT=/opt/flutter
+ENV PATH="${FLUTTER_ROOT}/bin:${PATH}"
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      git \
+      unzip \
+      xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL \
+      "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+      | tar -xJ -C /opt \
+    && git config --global --add safe.directory "${FLUTTER_ROOT}" \
+    && flutter --version
 
 WORKDIR /app
 
