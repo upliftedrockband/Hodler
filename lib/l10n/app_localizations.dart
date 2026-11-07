@@ -1388,6 +1388,18 @@ abstract class AppLocalizations {
   /// **'Enter address and name'**
   String get enterAddressAndName;
 
+  /// Checkbox label to treat wallet transactions as investments
+  ///
+  /// In en, this message translates to:
+  /// **'Treat transactions as investments'**
+  String get treatTransactionsAsInvestments;
+
+  /// Explanation of the treat transactions as investments option
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming transactions count as buys and outgoing transactions as sells, so this wallet\'s activity is included in your portfolio value and returns.'**
+  String get treatTransactionsAsInvestmentsInfo;
+
   /// Wallet details title
   ///
   /// In en, this message translates to:

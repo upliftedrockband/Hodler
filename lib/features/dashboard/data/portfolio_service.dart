@@ -84,6 +84,7 @@ class PortfolioService {
     required String name,
     required String emoji,
     required String color,
+    bool treatTransactionsAsInvestments = false,
   }) async {
     const errorMessage = 'Failed to connect wallet';
     try {
@@ -94,6 +95,7 @@ class PortfolioService {
           'name': name,
           'icon': emoji,
           'color': color,
+          'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
         },
       );
       if (response.statusCode == 200) {

@@ -25,14 +25,17 @@ class ConnectWallet extends PortfolioEvent {
   final String name;
   final String emoji;
   final String color;
+  final bool treatTransactionsAsInvestments;
   const ConnectWallet(
     this.walletAddress,
     this.name,
     this.emoji,
-    this.color,
-  );
+    this.color, [
+    this.treatTransactionsAsInvestments = false,
+  ]);
   @override
-  List<Object?> get props => [walletAddress, name, emoji, color];
+  List<Object?> get props =>
+      [walletAddress, name, emoji, color, treatTransactionsAsInvestments];
 }
 
 class LoadConnectedWallets extends PortfolioEvent {

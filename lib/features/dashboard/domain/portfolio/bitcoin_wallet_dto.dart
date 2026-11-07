@@ -10,6 +10,7 @@ class BitcoinWalletDto {
   final List<BlockchainTransactionDto> transactions;
   final String icon;
   final String color;
+  final bool treatTransactionsAsInvestments;
   BitcoinWalletDto({
     required this.id,
     required this.walletName,
@@ -20,6 +21,7 @@ class BitcoinWalletDto {
     required this.transactions,
     required this.icon,
     required this.color,
+    this.treatTransactionsAsInvestments = false,
   });
   factory BitcoinWalletDto.fromJson(Map<String, dynamic> json) {
     return BitcoinWalletDto(
@@ -36,8 +38,11 @@ class BitcoinWalletDto {
           .map<BlockchainTransactionDto>(
               (e) => BlockchainTransactionDto.fromJson(e))
           .toList(),
-      icon: json['icon'],
-      color: json['color'],
+      icon: json['icon'] ?? json['Icon'],
+      color: json['color'] ?? json['Color'],
+      treatTransactionsAsInvestments: json['treatTransactionsAsInvestments'] ??
+          json['TreatTransactionsAsInvestments'] ??
+          false,
     );
   }
 }

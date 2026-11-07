@@ -686,6 +686,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enterAddressAndName => 'Adresse und Namen eingeben';
 
   @override
+  String get treatTransactionsAsInvestments =>
+      'Transaktionen als Investitionen behandeln';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'Eingehende Transaktionen zählen als Käufe und ausgehende als Verkäufe. So fließt die Aktivität dieser Wallet in Portfoliowert und Rendite ein.';
+
+  @override
   String get walletDetails => 'Wallet Details';
 
   @override

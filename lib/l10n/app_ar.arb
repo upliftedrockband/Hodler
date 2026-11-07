@@ -227,6 +227,14 @@
   "@enterAddressAndName": {
     "description": "Enter wallet address and name"
   },
+  "treatTransactionsAsInvestments": "اعتبار المعاملات كاستثمارات",
+  "@treatTransactionsAsInvestments": {
+    "description": "Checkbox label to treat wallet transactions as investments"
+  },
+  "treatTransactionsAsInvestmentsInfo": "تُحسب المعاملات الواردة كعمليات شراء والصادرة كعمليات بيع، لذا تُضمن نشاط هذه المحفظة في قيمة المحفظة الاستثمارية وعائدها.",
+  "@treatTransactionsAsInvestmentsInfo": {
+    "description": "Explanation of the treat transactions as investments option"
+  },
   "walletDetails": "تفاصيل المحفظة",
   "@walletDetails": {
     "description": "Wallet details title"

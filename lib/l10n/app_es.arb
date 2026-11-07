@@ -230,6 +230,14 @@
   "@enterAddressAndName": {
     "description": "Enter wallet address and name"
   },
+  "treatTransactionsAsInvestments": "Tratar las transacciones como inversiones",
+  "@treatTransactionsAsInvestments": {
+    "description": "Checkbox label to treat wallet transactions as investments"
+  },
+  "treatTransactionsAsInvestmentsInfo": "Las transacciones entrantes cuentan como compras y las salientes como ventas, por lo que la actividad de esta billetera se incluye en el valor y el rendimiento de la cartera.",
+  "@treatTransactionsAsInvestmentsInfo": {
+    "description": "Explanation of the treat transactions as investments option"
+  },
   "walletDetails": "Detalles de la billetera",
   "@walletDetails": {
     "description": "Wallet details title"

@@ -674,6 +674,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterAddressAndName => 'أدخل العنوان والاسم';
 
   @override
+  String get treatTransactionsAsInvestments => 'اعتبار المعاملات كاستثمارات';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'تُحسب المعاملات الواردة كعمليات شراء والصادرة كعمليات بيع، لذا تُضمن نشاط هذه المحفظة في قيمة المحفظة الاستثمارية وعائدها.';
+
+  @override
   String get walletDetails => 'تفاصيل المحفظة';
 
   @override

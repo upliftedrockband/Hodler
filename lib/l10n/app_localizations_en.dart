@@ -676,6 +676,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterAddressAndName => 'Enter address and name';
 
   @override
+  String get treatTransactionsAsInvestments =>
+      'Treat transactions as investments';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'Incoming transactions count as buys and outgoing transactions as sells, so this wallet\'s activity is included in your portfolio value and returns.';
+
+  @override
   String get walletDetails => 'Wallet Details';
 
   @override

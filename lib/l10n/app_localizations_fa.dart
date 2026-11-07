@@ -673,6 +673,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enterAddressAndName => 'آدرس و نام را وارد کنید';
 
   @override
+  String get treatTransactionsAsInvestments =>
+      'معامله‌ها را به‌عنوان سرمایه‌گذاری در نظر بگیر';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'معامله‌های ورودی به‌عنوان خرید و معامله‌های خروجی به‌عنوان فروش محاسبه می‌شوند، بنابراین فعالیت این کیف پول در ارزش و بازدهی پرتفوی لحاظ می‌شود.';
+
+  @override
   String get walletDetails => 'جزئیات کیف پول';
 
   @override

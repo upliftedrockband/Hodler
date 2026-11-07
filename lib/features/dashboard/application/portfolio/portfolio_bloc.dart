@@ -90,6 +90,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       name: event.name,
       emoji: event.emoji,
       color: event.color,
+      treatTransactionsAsInvestments: event.treatTransactionsAsInvestments,
     );
     result.fold(
       (_) => reloadPortfolio(),
