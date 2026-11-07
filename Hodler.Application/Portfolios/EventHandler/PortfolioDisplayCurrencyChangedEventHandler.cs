@@ -109,7 +109,8 @@ public class PortfolioDisplayCurrencyChangedEventHandler : IDomainEventHandler<P
             portfolio.UserId,
             portfolio.DisplayCurrency,
             portfolio.BitcoinWallets,
-            portfolio.ConnectedExchanges
+            portfolio.ConnectedExchanges,
+            portfolio.TaxExemptionMinimumHoldingPeriod
         );
 
         await _portfolioRepository.StoreAsync(updatedPortfolio, cancellationToken);

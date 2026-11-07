@@ -135,9 +135,11 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
         var avgBtcPriceInUsd = new FiatAmount(activeTransactions.Average(x => x.MarketPriceInUsd), FiatCurrency.UsDollar);
 
-        var taxFreeTransactions = activeTransactions
-            .Where(t => t.Timestamp <= DateTimeOffset.UtcNow.AddYears(-taxExemptionMinimumHoldingPeriod))
-            .ToHashSet();
+        var taxFreeTransactions = taxExemptionMinimumHoldingPeriod == Portfolio.AlwaysTaxableHoldingPeriod
+            ? new HashSet<Transaction>()
+            : activeTransactions
+                .Where(t => t.Timestamp <= DateTimeOffset.UtcNow.AddYears(-taxExemptionMinimumHoldingPeriod))
+                .ToHashSet();
 
         var taxFreeTotalBtcInvestment = taxFreeTransactions.Sum(t => t.BtcAmount);
 

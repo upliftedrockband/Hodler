@@ -20,22 +20,41 @@ namespace Hodler.Domain.Portfolios.Models;
 
 public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 {
+    /// <summary>Sentinel value indicating gains are always taxable (no tax exemption).</summary>
+    public const int AlwaysTaxableHoldingPeriod = -1;
+
+    public const int MinimumTaxExemptionMinimumHoldingPeriod = 0;
+    public const int MaximumTaxExemptionMinimumHoldingPeriod = 10;
+    public const int DefaultTaxExemptionMinimumHoldingPeriod = 1;
+
     public Portfolio(
         PortfolioId portfolioId,
         IManualTransactions manualTransactions,
         UserId userId,
         FiatCurrency? displayCurrency = null,
         IBitcoinWallets? bitcoinWallets = null,
-        IConnectedExchanges? connectedExchanges = null
+        IConnectedExchanges? connectedExchanges = null,
+        int taxExemptionMinimumHoldingPeriod = DefaultTaxExemptionMinimumHoldingPeriod
     )
     {
         ArgumentNullException.ThrowIfNull(manualTransactions);
         ArgumentNullException.ThrowIfNull(userId);
 
+        if (taxExemptionMinimumHoldingPeriod is < AlwaysTaxableHoldingPeriod
+            or > MaximumTaxExemptionMinimumHoldingPeriod)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(taxExemptionMinimumHoldingPeriod),
+                taxExemptionMinimumHoldingPeriod,
+                $"The tax exemption minimum holding period must be {AlwaysTaxableHoldingPeriod} (always taxable) or between {MinimumTaxExemptionMinimumHoldingPeriod} and {MaximumTaxExemptionMinimumHoldingPeriod} years."
+            );
+        }
+
         ManualTransactions = manualTransactions;
         BitcoinWallets = bitcoinWallets ?? new BitcoinWallets.BitcoinWallets([]);
         ConnectedExchanges = connectedExchanges ?? new ConnectedExchanges.ConnectedExchanges([]);
         DisplayCurrency = displayCurrency ?? FiatCurrency.UsDollar;
+        TaxExemptionMinimumHoldingPeriod = taxExemptionMinimumHoldingPeriod;
         UserId = userId;
         Id = portfolioId;
     }
@@ -46,8 +65,13 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     public IBitcoinWallets BitcoinWallets { get; private set; }
     public IConnectedExchanges ConnectedExchanges { get; private set; }
     public FiatCurrency DisplayCurrency { get; private set; }
-    // TODO: Allow user to configure TaxExemptionMinimumHoldingPeriod
-    public int TaxExemptionMinimumHoldingPeriod { get; } = 1;
+
+    /// <summary>
+    /// The minimum number of years a Bitcoin holding must be kept before selling it is considered tax-exempt.
+    /// A value of <c>0</c> means there is no minimum holding period, so all gains are always tax-exempt.
+    /// A value of <see cref="AlwaysTaxableHoldingPeriod"/> (<c>-1</c>) means gains are always taxable.
+    /// </summary>
+    public int TaxExemptionMinimumHoldingPeriod { get; private set; }
 
 
     public async Task<SyncResult<IPortfolio>> SyncTransactionsFromExchangeAsync(
@@ -435,7 +459,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             UserId,
             DisplayCurrency,
             BitcoinWallets,
-            ConnectedExchanges.ConnectExchange(Id, exchangeName)
+            ConnectedExchanges.ConnectExchange(Id, exchangeName),
+            TaxExemptionMinimumHoldingPeriod
         );
 
     public IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false)
@@ -472,6 +497,22 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         EnqueueDomainEvent(new PortfolioDisplayCurrencyChanged(Id, newDisplayCurrency));
 
         return true;
+    }
+
+    public IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears)
+    {
+        if (newHoldingPeriodInYears is < AlwaysTaxableHoldingPeriod
+            or > MaximumTaxExemptionMinimumHoldingPeriod)
+        {
+            return new FailureResult(new InvalidTaxExemptionPeriodFailure(newHoldingPeriodInYears));
+        }
+
+        if (newHoldingPeriodInYears == TaxExemptionMinimumHoldingPeriod)
+            return new SuccessResult();
+
+        TaxExemptionMinimumHoldingPeriod = newHoldingPeriodInYears;
+
+        return new SuccessResult();
     }
 
     private FiatAmount CalculatePortfolioValueOnDateAsync(IBitcoinPrice btcPriceOnDate)

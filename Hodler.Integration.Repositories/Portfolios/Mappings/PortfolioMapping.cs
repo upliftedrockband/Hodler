@@ -35,7 +35,8 @@ public class PortfolioMapping : IRegister
                 new ConnectedExchanges(portfolio.ConnectedExchanges
                     .Select(x => x.Adapt<ConnectedExchange, IConnectedExchange>())
                     .ToList()
-                )
+                ),
+                portfolio.TaxExemptionMinimumHoldingPeriod
             ));
 
         config
@@ -45,6 +46,7 @@ public class PortfolioMapping : IRegister
                 PortfolioId = x.Id.Value,
                 UserId = x.UserId.Value.ToString(),
                 DisplayCurrency = x.DisplayCurrency.Id,
+                TaxExemptionMinimumHoldingPeriod = x.TaxExemptionMinimumHoldingPeriod,
                 ManualTransactions = x.ManualTransactions
                     .Select(t => t.Adapt<Transaction, ManualTransaction>())
                     .ToList(),

@@ -16,6 +16,7 @@ const string dbName = $"{serviceName}-db";
 var postgresComponent = builder
     .AddPostgres("postgres", password: builder.AddParameter("postgres-password"))
     .WithDataVolume($"{dbName}-vol")
+    .WithPgWeb()
     .WithImageTag("15-alpine"); // ARM-compatible tag
 
 var hodlerDb = postgresComponent

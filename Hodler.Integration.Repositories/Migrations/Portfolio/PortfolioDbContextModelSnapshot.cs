@@ -271,6 +271,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<int>("DisplayCurrency")
                         .HasColumnType("integer");
 
+                    b.Property<int>("TaxExemptionMinimumHoldingPeriod")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
