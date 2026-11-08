@@ -880,7 +880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
+      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Tap Connect with WalletConnect and approve in your wallet, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
 
   @override
   String get helpExchangesTitle => 'Connecting Exchanges';
@@ -1271,4 +1271,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String get walletConnect => 'WalletConnect';
+
+  @override
+  String get connectWithWalletConnect => 'Connect with WalletConnect';
+
+  @override
+  String get walletConnectDescription =>
+      'Scan with a compatible Bitcoin wallet to fill in your public address automatically. Your private keys never leave your wallet.';
+
+  @override
+  String get orEnterAddressManually => 'or enter an address manually';
+
+  @override
+  String get walletConnectPreparing => 'Preparing secure connection…';
+
+  @override
+  String get walletConnectScanTitle => 'Scan with your wallet';
+
+  @override
+  String get walletConnectScanBody =>
+      'Open a WalletConnect-compatible Bitcoin wallet and scan this code. Keep this screen open while you approve.';
+
+  @override
+  String get walletConnectWaiting => 'Waiting for wallet approval…';
+
+  @override
+  String get walletConnectOpenWallet => 'Open wallet';
+
+  @override
+  String get walletConnectOpenWalletFailed =>
+      'No compatible wallet app responded. Copy the pairing link and paste it into your wallet instead.';
+
+  @override
+  String get walletConnectCopyLink => 'Copy pairing link';
+
+  @override
+  String get walletConnectLinkCopied => 'Pairing link copied';
+
+  @override
+  String get walletConnectRetry => 'Try again';
+
+  @override
+  String get walletConnectNotConfigured =>
+      'WalletConnect is not configured. Add a Reown project ID to enable it.';
+
+  @override
+  String get walletConnectRejected => 'The wallet rejected the connection.';
+
+  @override
+  String get walletConnectTimeout =>
+      'The wallet did not respond. Please try again.';
+
+  @override
+  String get walletConnectNoAddress =>
+      'The wallet did not share a Bitcoin address.';
+
+  @override
+  String get walletConnectUnavailable =>
+      'Could not reach WalletConnect. Check your connection and try again.';
+
+  @override
+  String get walletConnectConnected =>
+      'Wallet connected. Review the details and tap Connect Wallet.';
+
+  @override
+  String get walletConnectPrivacyNote =>
+      'Hodler only reads public addresses and closes the session immediately.';
 }

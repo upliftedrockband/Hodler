@@ -6,7 +6,7 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
-import 'package:signalr_core/signalr_core.dart';
+import 'package:signalr_netcore/signalr_client.dart';
 
 import '../../domain/portfolio/portfolio_summary_dto.dart';
 import 'portfolio_event.dart';
@@ -14,6 +14,7 @@ import 'portfolio_event.dart';
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   final PortfolioService _portfolioService;
   HubConnection? _summaryHubConnection;
+  bool _walletSyncPending = false;
 
   PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
@@ -86,14 +87,19 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(WalletsLoading());
     final result = await _portfolioService.connectWallet(
-      address: event.walletAddress,
+      addresses: event.addresses,
       name: event.name,
       emoji: event.emoji,
       color: event.color,
       treatTransactionsAsInvestments: event.treatTransactionsAsInvestments,
     );
     result.fold(
-      (_) => reloadPortfolio(),
+      (_) {
+        // The backend imports wallet history through the outbox. Refresh the
+        // wallet list again when the post-import summary arrives.
+        _walletSyncPending = true;
+        reloadPortfolio();
+      },
       (error) => emit(WalletsError(error)),
     );
   }
@@ -116,8 +122,8 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       _summaryHubConnection = HubConnectionBuilder()
           .withUrl(
             hubUrl,
-            HttpConnectionOptions(
-              transport: HttpTransportType.webSockets,
+            options: HttpConnectionOptions(
+              transport: HttpTransportType.WebSockets,
               skipNegotiation: true,
             ),
           )
@@ -140,6 +146,11 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     Emitter<PortfolioState> emit,
   ) {
     emit(PortfolioSummaryLoaded(portfolioSummary: event.portfolioSummary));
+
+    if (_walletSyncPending) {
+      _walletSyncPending = false;
+      add(LoadConnectedWallets());
+    }
   }
 
   void reloadPortfolio() {

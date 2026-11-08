@@ -895,7 +895,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'So verbinden Sie eine Bitcoin-Wallet:\n1. Tippen Sie im Dashboard auf die Schaltfläche +\n2. Wählen Sie Wallet\n3. Geben Sie Ihre Bitcoin-Wallet-Adresse ein\n4. Geben Sie Ihrer Wallet einen Namen und wählen Sie einen Avatar\nIhr Wallet-Guthaben und Ihre Transaktionen werden automatisch synchronisiert.';
+      'So verbinden Sie eine Bitcoin-Wallet:\n1. Tippen Sie im Dashboard auf die Schaltfläche +\n2. Wählen Sie Wallet\n3. Tippen Sie auf Mit WalletConnect verbinden und bestätigen Sie in Ihrer Wallet, oder fügen Sie Ihre Bitcoin-Adresse manuell ein\n4. Geben Sie Ihrer Wallet einen Namen und wählen Sie einen Avatar\nIhr Wallet-Guthaben und Ihre Transaktionen werden automatisch synchronisiert.';
 
   @override
   String get helpExchangesTitle => 'Börsen verbinden';
@@ -1290,4 +1290,74 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get discard => 'Verwerfen';
+
+  @override
+  String get walletConnect => 'WalletConnect';
+
+  @override
+  String get connectWithWalletConnect => 'Mit WalletConnect verbinden';
+
+  @override
+  String get walletConnectDescription =>
+      'Scannen Sie mit einer kompatiblen Bitcoin-Wallet, um Ihre öffentliche Adresse automatisch auszufüllen. Ihre privaten Schlüssel verlassen Ihre Wallet nie.';
+
+  @override
+  String get orEnterAddressManually => 'oder Adresse manuell eingeben';
+
+  @override
+  String get walletConnectPreparing => 'Sichere Verbindung wird vorbereitet…';
+
+  @override
+  String get walletConnectScanTitle => 'Mit Ihrer Wallet scannen';
+
+  @override
+  String get walletConnectScanBody =>
+      'Öffnen Sie eine WalletConnect-kompatible Bitcoin-Wallet und scannen Sie diesen Code. Lassen Sie diesen Bildschirm geöffnet, während Sie bestätigen.';
+
+  @override
+  String get walletConnectWaiting => 'Warten auf Bestätigung in der Wallet…';
+
+  @override
+  String get walletConnectOpenWallet => 'Wallet öffnen';
+
+  @override
+  String get walletConnectOpenWalletFailed =>
+      'Keine kompatible Wallet-App hat reagiert. Kopieren Sie den Kopplungslink und fügen Sie ihn stattdessen in Ihre Wallet ein.';
+
+  @override
+  String get walletConnectCopyLink => 'Kopplungslink kopieren';
+
+  @override
+  String get walletConnectLinkCopied => 'Kopplungslink kopiert';
+
+  @override
+  String get walletConnectRetry => 'Erneut versuchen';
+
+  @override
+  String get walletConnectNotConfigured =>
+      'WalletConnect ist nicht konfiguriert. Fügen Sie eine Reown-Projekt-ID hinzu, um es zu aktivieren.';
+
+  @override
+  String get walletConnectRejected =>
+      'Die Wallet hat die Verbindung abgelehnt.';
+
+  @override
+  String get walletConnectTimeout =>
+      'Die Wallet hat nicht geantwortet. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get walletConnectNoAddress =>
+      'Die Wallet hat keine Bitcoin-Adresse geteilt.';
+
+  @override
+  String get walletConnectUnavailable =>
+      'WalletConnect ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.';
+
+  @override
+  String get walletConnectConnected =>
+      'Wallet verbunden. Prüfen Sie die Angaben und tippen Sie auf Wallet verbinden.';
+
+  @override
+  String get walletConnectPrivacyNote =>
+      'Hodler liest nur öffentliche Adressen und beendet die Sitzung sofort.';
 }

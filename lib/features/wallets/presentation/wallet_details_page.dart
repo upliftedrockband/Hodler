@@ -39,8 +39,8 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final outline = Theme.of(context).colorScheme.outline;
-    final short = _short(wallet.address);
-    final ntw = _network(wallet.address);
+    final short = _short(wallet.primaryAddress);
+    final ntw = _network(wallet.primaryAddress);
     final allTransactions =
         wallet.transactions.map(_toTransactionInfoDto).toList();
     final transactions = _applySort(
@@ -211,11 +211,11 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
       metrics: [
         MetricEntry(
           l10n.publicAddress,
-          FormattingService.shorten(wallet.address),
+          FormattingService.shorten(wallet.primaryAddress),
           icon: Icons.copy,
           color: theme.colorScheme.onSurface,
           onTap: () async {
-            await FormattingService.copyToClipboard(wallet.address);
+            await FormattingService.copyToClipboard(wallet.primaryAddress);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -233,7 +233,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
                 Icons.copy,
                 l10n.copy,
                 () async {
-                  await FormattingService.copyToClipboard(wallet.address);
+                  await FormattingService.copyToClipboard(wallet.primaryAddress);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -251,7 +251,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
                 l10n.explore,
                 () {
                   final url = Uri.parse(
-                      'https://mempool.space/address/${wallet.address}');
+                      'https://mempool.space/address/${wallet.primaryAddress}');
                   launchUrl(url, mode: LaunchMode.externalApplication);
                 },
               ),

@@ -879,7 +879,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. أدخل عنوان محفظة البيتكوين الخاصة بك\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.';
+      'لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. اضغط على الاتصال عبر WalletConnect ووافق في محفظتك، أو الصق عنوان البيتكوين يدويًا\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.';
 
   @override
   String get helpExchangesTitle => 'ربط البورصات';
@@ -1269,4 +1269,72 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get discard => 'تجاهل';
+
+  @override
+  String get walletConnect => 'WalletConnect';
+
+  @override
+  String get connectWithWalletConnect => 'الاتصال عبر WalletConnect';
+
+  @override
+  String get walletConnectDescription =>
+      'امسح باستخدام محفظة بيتكوين متوافقة لملء عنوانك العام تلقائيًا. مفاتيحك الخاصة لا تغادر محفظتك أبدًا.';
+
+  @override
+  String get orEnterAddressManually => 'أو أدخل العنوان يدويًا';
+
+  @override
+  String get walletConnectPreparing => 'جارٍ تجهيز اتصال آمن…';
+
+  @override
+  String get walletConnectScanTitle => 'امسح باستخدام محفظتك';
+
+  @override
+  String get walletConnectScanBody =>
+      'افتح محفظة بيتكوين متوافقة مع WalletConnect وامسح هذا الرمز. أبقِ هذه الشاشة مفتوحة أثناء الموافقة.';
+
+  @override
+  String get walletConnectWaiting => 'بانتظار موافقة المحفظة…';
+
+  @override
+  String get walletConnectOpenWallet => 'فتح المحفظة';
+
+  @override
+  String get walletConnectOpenWalletFailed =>
+      'لم يستجب أي تطبيق محفظة متوافق. انسخ رابط الاقتران والصقه في محفظتك بدلاً من ذلك.';
+
+  @override
+  String get walletConnectCopyLink => 'نسخ رابط الاقتران';
+
+  @override
+  String get walletConnectLinkCopied => 'تم نسخ رابط الاقتران';
+
+  @override
+  String get walletConnectRetry => 'إعادة المحاولة';
+
+  @override
+  String get walletConnectNotConfigured =>
+      'WalletConnect غير مهيأ. أضف معرّف مشروع Reown لتفعيله.';
+
+  @override
+  String get walletConnectRejected => 'رفضت المحفظة الاتصال.';
+
+  @override
+  String get walletConnectTimeout =>
+      'لم تستجب المحفظة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get walletConnectNoAddress => 'لم تشارك المحفظة عنوان بيتكوين.';
+
+  @override
+  String get walletConnectUnavailable =>
+      'تعذر الوصول إلى WalletConnect. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get walletConnectConnected =>
+      'تم اتصال المحفظة. راجع التفاصيل واضغط على اتصال المحفظة.';
+
+  @override
+  String get walletConnectPrivacyNote =>
+      'يقرأ Hodler العناوين العامة فقط ويغلق الجلسة فورًا.';
 }

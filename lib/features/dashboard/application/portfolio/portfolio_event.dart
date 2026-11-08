@@ -21,21 +21,30 @@ class LoadPortfolioChart extends PortfolioEvent {
 }
 
 class ConnectWallet extends PortfolioEvent {
-  final String walletAddress;
   final String name;
   final String emoji;
   final String color;
   final bool treatTransactionsAsInvestments;
+
+  /// Every address the wallet shared, including change addresses. Manual entry
+  /// sends a single-element list.
+  final List<String> addresses;
+
   const ConnectWallet(
-    this.walletAddress,
+    this.addresses,
     this.name,
     this.emoji,
-    this.color, [
+    this.color, {
     this.treatTransactionsAsInvestments = false,
-  ]);
+  });
   @override
-  List<Object?> get props =>
-      [walletAddress, name, emoji, color, treatTransactionsAsInvestments];
+  List<Object?> get props => [
+        name,
+        emoji,
+        color,
+        treatTransactionsAsInvestments,
+        addresses.join(','),
+      ];
 }
 
 class LoadConnectedWallets extends PortfolioEvent {

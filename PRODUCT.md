@@ -38,7 +38,7 @@ Fast, ad-free, no upsells, no account or integration paywalls, Bitcoin only. Ope
 
 Confirmed capabilities:
 
-- On-chain wallet connections (Bitcoin address input, optional avatar), wallet details.
+- On-chain wallet connections through WalletConnect (pair once to import public addresses) or manual Bitcoin address input, optional avatar, wallet details.
 - Exchange account connections through a multi-step wizard, exchange details.
 - Transaction ledger with filtering and sorting, manual add, transaction details with explorer links, per-year and per-exchange transaction views.
 - Portfolio overview with fiat value, metrics, a yearly chart, and a year-detail page.

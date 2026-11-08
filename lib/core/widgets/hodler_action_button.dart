@@ -40,12 +40,15 @@ class HodlerActionButton extends StatelessWidget {
             if (icon != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Icon(icon, color: Colors.white, size: 24),
+                child: Icon(icon, size: 24),
               ),
             if (icon != null) const SizedBox(width: 8),
-            Text(
-              text,
-              style: theme.textTheme.bodyLarge,
+            Flexible(
+              child: Text(
+                text,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

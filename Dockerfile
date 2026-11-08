@@ -6,6 +6,8 @@
 FROM debian:bookworm-slim AS build
 
 ARG FLUTTER_VERSION=3.44.7
+ARG REOWN_PROJECT_ID=""
+ARG REOWN_RELAY_URL=""
 
 ENV FLUTTER_ROOT=/opt/flutter
 ENV PATH="${FLUTTER_ROOT}/bin:${PATH}"
@@ -32,7 +34,9 @@ RUN flutter pub get
 
 COPY . .
 
-RUN flutter build web --release --base-href "/" --pwa-strategy offline-first
+RUN flutter build web --release --base-href "/" --pwa-strategy offline-first \
+      --dart-define=REOWN_PROJECT_ID="${REOWN_PROJECT_ID}" \
+      --dart-define=REOWN_RELAY_URL="${REOWN_RELAY_URL}"
 
 # Stage 2: Serve with Nginx
 FROM nginx:alpine

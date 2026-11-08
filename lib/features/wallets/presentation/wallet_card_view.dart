@@ -106,7 +106,7 @@ class WalletCardView extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            FormattingService.shorten(wallet.address),
+                            FormattingService.shorten(wallet.primaryAddress),
                             style: context.theme.textTheme.bodySmall,
                           ),
                           const SizedBox(height: 2),

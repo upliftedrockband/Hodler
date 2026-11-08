@@ -66,7 +66,7 @@ import 'app_localizations_fa.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -89,11 +89,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +101,7 @@ abstract class AppLocalizations {
     Locale('de'),
     Locale('en'),
     Locale('es'),
-    Locale('fa')
+    Locale('fa'),
   ];
 
   /// The title of the application
@@ -1757,7 +1757,7 @@ abstract class AppLocalizations {
   /// Help center wallets section body
   ///
   /// In en, this message translates to:
-  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
+  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Tap Connect with WalletConnect and approve in your wallet, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
   String get helpWalletsBody;
 
   /// Help center exchanges section title
@@ -2479,6 +2479,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// WalletConnect sheet title and brand label
+  ///
+  /// In en, this message translates to:
+  /// **'WalletConnect'**
+  String get walletConnect;
+
+  /// Primary button that starts a WalletConnect pairing
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with WalletConnect'**
+  String get connectWithWalletConnect;
+
+  /// Explains the WalletConnect entry point
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with a compatible Bitcoin wallet to fill in your public address automatically. Your private keys never leave your wallet.'**
+  String get walletConnectDescription;
+
+  /// Divider between WalletConnect and manual address entry
+  ///
+  /// In en, this message translates to:
+  /// **'or enter an address manually'**
+  String get orEnterAddressManually;
+
+  /// Shown while the pairing URI is created
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing secure connection…'**
+  String get walletConnectPreparing;
+
+  /// Title above the WalletConnect QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your wallet'**
+  String get walletConnectScanTitle;
+
+  /// Instructions for scanning the WalletConnect QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Open a WalletConnect-compatible Bitcoin wallet and scan this code. Keep this screen open while you approve.'**
+  String get walletConnectScanBody;
+
+  /// Shown while waiting for the wallet to approve
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for wallet approval…'**
+  String get walletConnectWaiting;
+
+  /// Button that opens the pairing URI in a wallet app
+  ///
+  /// In en, this message translates to:
+  /// **'Open wallet'**
+  String get walletConnectOpenWallet;
+
+  /// Error when no wallet app handled the pairing URI
+  ///
+  /// In en, this message translates to:
+  /// **'No compatible wallet app responded. Copy the pairing link and paste it into your wallet instead.'**
+  String get walletConnectOpenWalletFailed;
+
+  /// Button that copies the WalletConnect pairing URI
+  ///
+  /// In en, this message translates to:
+  /// **'Copy pairing link'**
+  String get walletConnectCopyLink;
+
+  /// Confirmation after copying the pairing URI
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing link copied'**
+  String get walletConnectLinkCopied;
+
+  /// Button that retries a failed WalletConnect pairing
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get walletConnectRetry;
+
+  /// Error when no Reown project ID is compiled in
+  ///
+  /// In en, this message translates to:
+  /// **'WalletConnect is not configured. Add a Reown project ID to enable it.'**
+  String get walletConnectNotConfigured;
+
+  /// Error when the wallet rejects the pairing
+  ///
+  /// In en, this message translates to:
+  /// **'The wallet rejected the connection.'**
+  String get walletConnectRejected;
+
+  /// Error when the wallet does not answer in time
+  ///
+  /// In en, this message translates to:
+  /// **'The wallet did not respond. Please try again.'**
+  String get walletConnectTimeout;
+
+  /// Error when the wallet shares no Bitcoin address
+  ///
+  /// In en, this message translates to:
+  /// **'The wallet did not share a Bitcoin address.'**
+  String get walletConnectNoAddress;
+
+  /// Error when the WalletConnect relay is unreachable
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach WalletConnect. Check your connection and try again.'**
+  String get walletConnectUnavailable;
+
+  /// Confirmation after a wallet shares its address
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet connected. Review the details and tap Connect Wallet.'**
+  String get walletConnectConnected;
+
+  /// Privacy note shown below the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler only reads public addresses and closes the session immediately.'**
+  String get walletConnectPrivacyNote;
 }
 
 class _AppLocalizationsDelegate
@@ -2514,8 +2634,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

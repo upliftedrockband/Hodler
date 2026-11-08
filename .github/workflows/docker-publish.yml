@@ -49,6 +49,9 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            REOWN_PROJECT_ID=${{ secrets.REOWN_PROJECT_ID }}
+            REOWN_RELAY_URL=${{ vars.REOWN_RELAY_URL }}
           tags: ghcr.io/${{ github.repository_owner }}/hodler-app:${{ steps.tag.outputs.tag }}
           provenance: false
           cache-from: type=gha
