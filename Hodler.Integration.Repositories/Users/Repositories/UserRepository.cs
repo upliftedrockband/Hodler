@@ -21,9 +21,10 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
     public UserRepository(
         UserDbContext dbContext,
         IDomainEventDispatcher domainEventDispatcher,
+        IQueuedDomainEventStore queuedDomainEventStore,
         ILogger<UserRepository> logger,
         UserManager<User> userManager
-    ) : base(domainEventDispatcher)
+    ) : base(domainEventDispatcher, queuedDomainEventStore)
     {
         _dbContext = dbContext;
         _logger = logger;

@@ -15,6 +15,7 @@ using Hodler.Domain.Shared.Results;
 using Hodler.Domain.Users.Models;
 using Microsoft.Extensions.Internal;
 using ZLinq;
+using BitcoinWalletsCollection = Hodler.Domain.Portfolios.Models.BitcoinWallets.BitcoinWallets;
 
 namespace Hodler.Domain.Portfolios.Models;
 
@@ -138,8 +139,18 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             .Select(x => x.Timestamp.ToDate())
             .Min();
 
+        // When the first transaction is dated today there is only one day in the
+        // interval. Add the previous day so the chart still renders a line that
+        // starts from zero holdings.
+        var chartStartDate = startDate < today ? startDate : today.AddDays(-1);
+
         var btcPriceOnDates = await historicalBitcoinPriceProvider
-            .GetHistoricalPriceOfDateIntervalAsync(DisplayCurrency, startDate, today, cancellationToken);
+            .GetHistoricalPriceOfDateIntervalAsync(
+                DisplayCurrency,
+                chartStartDate,
+                today,
+                cancellationToken
+            );
 
         var chartSpots = btcPriceOnDates
             .AsValueEnumerable()
@@ -379,34 +390,38 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new SuccessResult();
     }
 
-    public async Task<IResult> ConnectBitcoinWallet(
-        BitcoinAddress address,
+    /// <summary>
+    /// Adds a wallet and enqueues <see cref="BitcoinWalletConnected"/>. The
+    /// potentially long-running history import runs through the outbox after the
+    /// command transaction commits.
+    /// </summary>
+    public IResult ConnectBitcoinWallet(
+        BitcoinAddresses addresses,
         WalletName walletName,
-        IBitcoinBlockchainService blockchainService,
-        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         WalletAvatar? avatar = null,
-        bool treatTransactionsAsInvestments = false,
-        CancellationToken cancellationToken = default
+        bool treatTransactionsAsInvestments = false
     )
     {
-        ArgumentNullException.ThrowIfNull(address);
+        ArgumentNullException.ThrowIfNull(addresses);
         ArgumentNullException.ThrowIfNull(walletName);
-        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
 
-        if (BitcoinWallets.AlreadyConnected(address))
-            return new FailureResult(new BitcoinWalletAlreadyExistsFailure(address));
+        var duplicateAddress = addresses.FirstOrDefault(BitcoinWallets.AlreadyConnected);
+        if (duplicateAddress is not null)
+            return new FailureResult(new BitcoinWalletAlreadyExistsFailure(duplicateAddress));
 
-        BitcoinWallets = await BitcoinWallets.ConnectWalletAsync(
+        var newWallet = BitcoinWallet.Create(
             Id,
-            address,
+            addresses,
             walletName,
-            blockchainService,
             avatar,
-            treatTransactionsAsInvestments,
-            cancellationToken
+            treatTransactionsAsInvestments
         );
 
-        await AlignWalletDisplayCurrencyAsync(historicalBitcoinPriceProvider, cancellationToken);
+        BitcoinWallets = new BitcoinWalletsCollection(
+            BitcoinWallets.Append(newWallet).ToList()
+        );
+
+        EnqueueDomainEvent(new BitcoinWalletConnected(Id, newWallet.Id));
 
         return new SuccessResult();
     }
@@ -424,7 +439,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new SuccessResult();
     }
 
-    public async Task<SyncResult<IPortfolio>> SyncBitcoinWalletAsync(
+    public async Task<IResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -435,29 +450,24 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ArgumentNullException.ThrowIfNull(blockchainService);
         ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
 
-        var wallet = BitcoinWallets.FindById(walletId);
+        if (!BitcoinWallets.AlreadyConnected(walletId))
+            return new FailureResult<IPortfolio>(
+                new BitcoinWalletIsNotConnectedFailure(walletId)
+            );
 
-        if (wallet == null)
-            return new SyncResult<IPortfolio>(false, this);
+        var syncResult = await BitcoinWallets.SyncWalletAsync(
+            walletId,
+            blockchainService,
+            cancellationToken
+        );
 
-        try
-        {
-            var syncResult = await BitcoinWallets.SyncWalletAsync(walletId, blockchainService, cancellationToken);
+        if (!syncResult.IsSuccess)
+            return new FailureResult<IPortfolio>(syncResult.Failures);
 
-            if (!syncResult.Changed)
-            {
-                return new SyncResult<IPortfolio>(false, this);
-            }
+        BitcoinWallets = syncResult.Value;
+        await AlignWalletDisplayCurrencyAsync(historicalBitcoinPriceProvider, cancellationToken);
 
-            BitcoinWallets = syncResult.CurrentState;
-            await AlignWalletDisplayCurrencyAsync(historicalBitcoinPriceProvider, cancellationToken);
-
-            return new SyncResult<IPortfolio>(true, this);
-        }
-        catch (Exception)
-        {
-            return new SyncResult<IPortfolio>(false, this);
-        }
+        return new SuccessResult<IPortfolio>(this);
     }
 
     public bool IsExchangeConnected(CryptoExchangeName exchangeName) => ConnectedExchanges.IsConnected(exchangeName);
@@ -598,11 +608,10 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     /// transactions: received becomes buy, sent becomes sell.
     /// </summary>
     /// <remarks>
-    /// A wallet only stores the transactions fetched by the blockchain API, which is a recent window
-    /// (Blockstream returns the latest page). Summing that window never reproduces the wallet balance
-    /// for an address with a long history, so the difference between the on-chain balance and the known
-    /// flows is projected as an opening buy dated before the earliest known transaction. That keeps the
-    /// holdings, the returns and the value chart anchored to the real balance.
+    /// The wallet balance is fully explained by its on-chain flows. A complete sync is the
+    /// source of truth; no synthetic opening position is created. If the persisted history
+    /// does not add up to the balance, <see cref="IBitcoinWallet.SyncAsync"/> fails instead of
+    /// persisting an inconsistent wallet.
     /// </remarks>
     private IEnumerable<Transaction> GetWalletInvestmentTransactions()
     {
@@ -617,12 +626,6 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
                 .OrderBy(transaction => transaction.Timestamp)
                 .ToList();
 
-            // TODO: HACK because blockstream returns just the latest page of an address's history.
-            // remove after implementing a full history fetche with walletconnect protocol.
-            var openingPosition = CreateOpeningPosition(wallet, investmentTransactions);
-            if (openingPosition is not null)
-                yield return openingPosition;
-
             foreach (var transaction in investmentTransactions)
             {
                 yield return transaction with
@@ -634,63 +637,6 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             }
         }
     }
-
-    private Transaction? CreateOpeningPosition(
-        IBitcoinWallet wallet,
-        IReadOnlyCollection<BlockchainTransaction> knownTransactions
-    )
-    {
-        var knownNetBitcoin = knownTransactions.Sum(transaction =>
-            transaction.Type == TransactionType.Received
-                ? transaction.BtcAmount.Amount
-                : -transaction.BtcAmount.Amount
-        );
-
-        var openingBitcoin = wallet.Balance.Amount - knownNetBitcoin;
-
-        if (openingBitcoin <= 0)
-            return null;
-
-        var referenceTransaction = knownTransactions.FirstOrDefault();
-        var marketPriceInUsd = referenceTransaction?.MarketPriceInUsd ?? FiatAmount.ZeroUsDollars;
-        var displayUnitPrice = GetDisplayUnitPrice(referenceTransaction);
-
-        // Held before the earliest synced transaction, so it is dated a day earlier: the chart then
-        // shows the position was already there rather than appearing out of nowhere.
-        var timestamp = (referenceTransaction?.Timestamp ?? wallet.ConnectedDate).AddDays(-1);
-
-        return new Transaction(
-            Id,
-            CreateOpeningPositionId(wallet),
-            TransactionType.Buy,
-            new FiatAmount(openingBitcoin * marketPriceInUsd.Amount, FiatCurrency.UsDollar),
-            new BitcoinAmount(openingBitcoin),
-            timestamp,
-            new FiatAmount(marketPriceInUsd.Amount, FiatCurrency.UsDollar),
-            TransactionSource.FromWallet(wallet.Id, wallet.WalletName.Value),
-            new FiatAmount(openingBitcoin * displayUnitPrice, DisplayCurrency),
-            Note: "Opening balance carried from before the synced transaction history."
-        );
-    }
-
-    private static decimal GetDisplayUnitPrice(BlockchainTransaction? referenceTransaction)
-    {
-        if (referenceTransaction is null || referenceTransaction.BtcAmount.Amount == 0)
-            return 0m;
-
-        return referenceTransaction.FiatAmountInDisplayCurrency.Amount
-               / referenceTransaction.BtcAmount.Amount;
-    }
-
-    /// <summary>
-    /// Stable identifier so repeated calculations keep the same transaction identity.
-    /// </summary>
-    private static TransactionId CreateOpeningPositionId(IBitcoinWallet wallet) =>
-        new(new Guid(
-            System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"wallet-opening-position:{wallet.Id.Value}")
-            ).AsSpan(0, 16)
-        ));
 
     private static FiatAmount CalculatePortfolioValueOnDate(
         IBitcoinPrice btcPriceOnDate,

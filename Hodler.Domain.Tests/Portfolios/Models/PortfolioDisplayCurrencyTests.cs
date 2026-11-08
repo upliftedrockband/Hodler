@@ -51,6 +51,7 @@ public class PortfolioDisplayCurrencyTests
         Assert.Equal(FiatCurrency.Euro.Id, portfolio.DisplayCurrency.Id);
         Assert.True(portfolio.DomainEventQueue.TryDequeueDomainEvent(out var domainEvent));
         Assert.IsType<PortfolioDisplayCurrencyChanged>(domainEvent);
+        Assert.IsAssignableFrom<IQueuedDomainEvent>(domainEvent);
     }
 
     [Fact]
@@ -195,7 +196,7 @@ public class PortfolioDisplayCurrencyTests
         var wallet = new BitcoinWallet(
             _walletId,
             _portfolioId,
-            new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"),
+            new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
             new WalletName("Wallet"),
             BlockchainNetwork.BitcoinMainnet,
             _receivedAt,
@@ -220,7 +221,7 @@ public class PortfolioDisplayCurrencyTests
         var wallet = new BitcoinWallet(
             _walletId,
             _portfolioId,
-            new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"),
+            new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
             new WalletName("Wallet"),
             BlockchainNetwork.BitcoinMainnet,
             _receivedAt,

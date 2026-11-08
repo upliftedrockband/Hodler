@@ -22,10 +22,10 @@ public class SyncBitcoinWalletCommandHandler(
         CancellationToken cancellationToken
     )
     {
-        var portfolio = await portfolioRepository.FindByAsync(command.WalletId, cancellationToken);
+        var portfolio = await portfolioRepository.FindByAsync(command.UserId, cancellationToken);
 
         if (portfolio == null)
-            return new FailureResult(new BitcoinWalletIsNotConnectedFailure(command.WalletId));
+            return new FailureResult(new NoPortfolioFoundForUserFailure(command.UserId));
 
         var result = await portfolio.SyncBitcoinWalletAsync(
             command.WalletId,
@@ -34,8 +34,10 @@ public class SyncBitcoinWalletCommandHandler(
             cancellationToken
         );
 
-        if (result.Changed)
-            await portfolioRepository.StoreAsync(portfolio, cancellationToken);
+        if (!result.IsSuccess)
+            return new FailureResult(result.Failures);
+
+        await portfolioRepository.StoreAsync(portfolio, cancellationToken);
 
         return new SuccessResult();
     }

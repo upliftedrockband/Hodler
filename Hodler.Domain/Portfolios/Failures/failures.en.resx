@@ -39,7 +39,7 @@
     <data name="BitcoinWalletSyncFailure" xml:space="preserve">
         <value>Failed to sync wallet with ID: ({WalletId}).</value>
     </data>
-    <data name="BitcoinWalletIsNotConnectedFailure.cs" xml:space="preserve">
+    <data name="BitcoinWalletIsNotConnectedFailure" xml:space="preserve">
         <value>The wallet with ID: ({WalletId}) is not connected.</value>
     </data>
     <data name="ExchangeIsNotConnectedFailure" xml:space="preserve">
@@ -56,5 +56,8 @@
     </data>
     <data name="NoTransactionsToRecalculateFailure" xml:space="preserve">
         <value>Portfolio ({PortfolioId}) has no transaction to re-value in the display currency.</value>
+    </data>
+    <data name="BitcoinWalletHistoryMismatchFailure" xml:space="preserve">
+        <value>The synced history for wallet ({WalletId}) does not add up to its balance. Balance: ({Balance}) BTC, transaction flows: ({Flows}) BTC.</value>
     </data>
 </root>

@@ -7,7 +7,7 @@ namespace Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 
 public record ConnectBitcoinWalletCommand(
     UserId UserId,
-    BitcoinAddress Address,
+    BitcoinAddresses Addresses,
     WalletName WalletName,
     WalletAvatar Avatar,
     bool TreatTransactionsAsInvestments = false

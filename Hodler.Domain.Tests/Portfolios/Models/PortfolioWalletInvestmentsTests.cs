@@ -75,103 +75,6 @@ public class PortfolioWalletInvestmentsTests
     }
 
     [Fact]
-    public void GetSummaryReport_WhenSyncedHistoryIsPartial_UsesWalletBalanceAsHoldings()
-    {
-        // Arrange: a long-lived address whose stored transactions are only the latest page, so the
-        // known flows (0.0001 BTC) are far below the real balance (57.70717294 BTC).
-        var wallet = CreateWallet(
-            treatTransactionsAsInvestments: true,
-            balance: 57.70717294m,
-            transactions:
-            [
-                CreateBlockchainTransaction(
-                    TransactionType.Received,
-                    0.0001m,
-                    fiatValue: 6.8m,
-                    marketPrice: 68_000m,
-                    timestamp: _receivedAt
-                )
-            ]
-        );
-        var portfolio = new Portfolio(
-            _portfolioId,
-            new ManualTransactions([]),
-            _userId,
-            displayCurrency: FiatCurrency.UsDollar,
-            bitcoinWallets: new BitcoinWallets([wallet])
-        );
-
-        // Act
-        var summary = portfolio.GetSummaryReport(new FiatAmount(67_910.92m, FiatCurrency.UsDollar));
-
-        // Assert
-        Assert.Equal(57.70717294m, summary.TotalBitcoin.Amount);
-        Assert.Equal(57.70717294m * 67_910.92m, summary.PortfolioValue.Amount, 2);
-    }
-
-    [Fact]
-    public void GetSummaryReport_WhenWalletHasNoSyncedTransactions_StillCountsTheBalance()
-    {
-        // Arrange
-        var wallet = CreateWallet(
-            treatTransactionsAsInvestments: true,
-            balance: 2m,
-            transactions: []
-        );
-        var portfolio = new Portfolio(
-            _portfolioId,
-            new ManualTransactions([]),
-            _userId,
-            displayCurrency: FiatCurrency.UsDollar,
-            bitcoinWallets: new BitcoinWallets([wallet])
-        );
-
-        // Act
-        var summary = portfolio.GetSummaryReport(new FiatAmount(50_000m, FiatCurrency.UsDollar));
-
-        // Assert
-        Assert.Equal(2m, summary.TotalBitcoin.Amount);
-        Assert.Equal(100_000m, summary.PortfolioValue.Amount);
-    }
-
-    [Fact]
-    public async Task CalculatePortfolioValueChartAsync_WhenSyncedHistoryIsPartial_EndsAtTheWalletBalance()
-    {
-        // Arrange
-        var wallet = CreateWallet(
-            treatTransactionsAsInvestments: true,
-            balance: 10m,
-            transactions:
-            [
-                CreateBlockchainTransaction(
-                    TransactionType.Received,
-                    0.0001m,
-                    fiatValue: 6.8m,
-                    marketPrice: 68_000m,
-                    timestamp: _receivedAt
-                )
-            ]
-        );
-        var portfolio = new Portfolio(
-            _portfolioId,
-            new ManualTransactions([]),
-            _userId,
-            displayCurrency: FiatCurrency.UsDollar,
-            bitcoinWallets: new BitcoinWallets([wallet])
-        );
-        var priceProvider = new StubHistoricalBitcoinPriceProvider(50_000m);
-        var systemClock = new StubSystemClock(_sentAt.AddDays(5));
-
-        // Act
-        var spots = (await portfolio.CalculatePortfolioValueChartAsync(priceProvider, systemClock))
-            .OrderBy(x => x.Date)
-            .ToList();
-
-        // Assert: the last spot reflects the real holding, not the truncated flow sum.
-        Assert.Equal(10m * 50_000m, spots[^1].PortfolioValue.Amount);
-    }
-
-    [Fact]
     public async Task CalculatePortfolioValueChartAsync_WhenWalletHistoryStartsToday_StillReturnsALine()
     {
         // Arrange: a wallet connected and synced today, so every transaction is dated today.
@@ -299,17 +202,15 @@ public class PortfolioWalletInvestmentsTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task ConnectBitcoinWallet_StoresTreatTransactionsAsInvestmentsFlag(bool treatTransactionsAsInvestments)
+    public void ConnectBitcoinWallet_StoresTreatTransactionsAsInvestmentsFlag(bool treatTransactionsAsInvestments)
     {
         // Arrange
         var portfolio = new Portfolio(_portfolioId, new ManualTransactions([]), _userId);
 
         // Act
-        var result = await portfolio.ConnectBitcoinWallet(
-            new BitcoinAddress("1BoatSLRHtKNngkdXEeobR76b53LETtpyT"),
+        var result = portfolio.ConnectBitcoinWallet(
+            new BitcoinAddresses([new BitcoinAddress("1BoatSLRHtKNngkdXEeobR76b53LETtpyT")]),
             new WalletName("Wallet"),
-            new StubBitcoinBlockchainService(),
-            new StubHistoricalBitcoinPriceProvider(50_000m),
             treatTransactionsAsInvestments: treatTransactionsAsInvestments
         );
 
@@ -344,7 +245,7 @@ public class PortfolioWalletInvestmentsTests
         var wallet = new BitcoinWallet(
             _walletId,
             _portfolioId,
-            new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"),
+            new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
             new WalletName("Wallet"),
             BlockchainNetwork.BitcoinMainnet,
             _receivedAt,
@@ -399,7 +300,7 @@ public class PortfolioWalletInvestmentsTests
         return new BitcoinWallet(
             _walletId,
             _portfolioId,
-            new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"),
+            new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
             new WalletName("Wallet"),
             BlockchainNetwork.BitcoinMainnet,
             _receivedAt,
@@ -487,7 +388,7 @@ public class PortfolioWalletInvestmentsTests
         ) => Task.FromResult<IReadOnlyCollection<BlockchainTransaction>>([]);
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
-            BitcoinAddress walletAddress,
+            BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
         ) => Task.FromResult(BitcoinAmount.Zero);
     }

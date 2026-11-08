@@ -1,6 +1,5 @@
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Shared.Models;
-using BitcoinAddress = Hodler.Domain.Portfolios.Models.BitcoinWallets.BitcoinAddress;
 
 namespace Hodler.Domain.Portfolios.Services;
 
@@ -12,7 +11,7 @@ public interface IBitcoinBlockchainService
     );
 
     Task<BitcoinAmount> GetCurrentBalanceAsync(
-        BitcoinAddress walletAddress,
+        BitcoinAddresses walletAddresses,
         CancellationToken cancellationToken = default
     );
 }

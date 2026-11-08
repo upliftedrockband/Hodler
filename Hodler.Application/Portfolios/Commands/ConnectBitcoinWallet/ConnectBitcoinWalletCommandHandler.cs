@@ -1,8 +1,6 @@
 using Hodler.Application.Shared.Commands;
-using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
-using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
 using Microsoft.Extensions.Logging;
@@ -11,8 +9,6 @@ namespace Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 
 public class ConnectBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
-    IBitcoinBlockchainService blockchainService,
-    IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
     ITransactionService transactionService,
     ILogger<ConnectBitcoinWalletCommandHandler> logger
 ) : CommandHandler<ConnectBitcoinWalletCommand, IResult>(transactionService, logger)
@@ -27,14 +23,11 @@ public class ConnectBitcoinWalletCommandHandler(
         if (portfolio == null)
             return new FailureResult(new NoPortfolioFoundForUserFailure(command.UserId));
 
-        var result = await portfolio.ConnectBitcoinWallet(
-            command.Address,
+        var result = portfolio.ConnectBitcoinWallet(
+            command.Addresses,
             command.WalletName,
-            blockchainService,
-            historicalBitcoinPriceProvider,
             command.Avatar,
-            command.TreatTransactionsAsInvestments,
-            cancellationToken
+            command.TreatTransactionsAsInvestments
         );
 
         if (result.IsSuccess)

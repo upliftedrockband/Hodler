@@ -26,8 +26,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
     public PortfolioRepository(
         PortfolioDbContext context,
         IDomainEventDispatcher domainEventDispatcher,
+        IQueuedDomainEventStore queuedDomainEventStore,
         ILogger<PortfolioRepository> logger
-    ) : base(domainEventDispatcher)
+    ) : base(domainEventDispatcher, queuedDomainEventStore)
     {
         _context = context;
         _logger = logger;
@@ -60,17 +61,6 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
         return portfolio?.Adapt<IPortfolio>();
     }
 
-
-    public async Task<IPortfolio?> FindByAsync(
-        BitcoinWalletId walletId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var portfolio = await IncludeAggregate()
-            .FirstOrDefaultAsync(x => x.BitcoinWallets.Any(w => w.BitcoinWalletId == walletId.Value), cancellationToken);
-
-        return portfolio?.Adapt<IPortfolio>();
-    }
 
     protected override async Task SaveChangesAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)
     {

@@ -202,7 +202,7 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
         var wallet = new BitcoinWallet(
             _walletId,
             _portfolioId,
-            new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"),
+            new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
             new WalletName("Wallet"),
             BlockchainNetwork.BitcoinMainnet,
             ReceivedAt,
@@ -276,9 +276,6 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
             Task.FromResult(portfolio);
 
         public Task<IPortfolio?> FindByAsync(PortfolioId portfolioId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(portfolio);
-
-        public Task<IPortfolio?> FindByAsync(BitcoinWalletId walletId, CancellationToken cancellationToken = default) =>
             Task.FromResult(portfolio);
 
         public Task StoreAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)

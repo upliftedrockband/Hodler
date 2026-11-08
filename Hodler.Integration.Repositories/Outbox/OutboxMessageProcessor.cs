@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Shared.Exceptions;
 using Hodler.Integration.Repositories.Outbox.Context;
 using Hodler.Integration.Repositories.Outbox.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ public class OutboxMessageProcessor : BackgroundService
 {
     private const int MaxRetryCount = 3;
     private const int BatchSize = 1;
-    private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(2);
     private readonly ILogger<OutboxMessageProcessor> _logger;
     private readonly IServiceProvider _serviceProvider;
 
@@ -141,21 +142,8 @@ public class OutboxMessageProcessor : BackgroundService
                 return;
             }
 
-            // Resolve handlers directly — don't go through the dispatcher to avoid re-persisting to outbox
-            var domainEventType = domainEvent.GetType();
-            var handlerType = typeof(IDomainEventHandler<>).MakeGenericType(domainEventType);
-            var handlers = scopedServiceProvider.GetServices(handlerType);
-
-            foreach (var handler in handlers)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                if (handler is null) continue;
-
-                var method = handlerType.GetMethod("HandleAsync");
-                if (method?.Invoke(handler, [domainEvent, cancellationToken]) is Task task)
-                    await task;
-            }
+            var dispatcher = scopedServiceProvider.GetRequiredService<IDomainEventDispatcher>();
+            await dispatcher.PublishAsync(domainEvent, cancellationToken);
 
             message.ProcessedOn = DateTimeOffset.UtcNow;
             message.Error = null;
@@ -168,7 +156,9 @@ public class OutboxMessageProcessor : BackgroundService
             message.RetryCount++;
             message.Error = ex.Message;
 
-            if (message.RetryCount >= MaxRetryCount)
+            // Domain failures are deterministic. Keep the message with its error
+            // for observability, but never replay it.
+            if (ex is DomainException or AggregateDomainException || message.RetryCount >= MaxRetryCount)
                 message.ProcessedOn = DateTimeOffset.UtcNow;
 
             _logger.LogError(ex,

@@ -111,7 +111,7 @@ public class PortfolioMapping : IRegister
             .NewConfig<IBitcoinWallet, BitcoinWallet>()
             .Map(dest => dest.BitcoinWalletId, src => src.Id.Value)
             .Map(dest => dest.PortfolioId, src => src.PortfolioId.Value)
-            .Map(dest => dest.Address, src => src.Address.Value)
+            .Map(dest => dest.Addresses, src => src.Addresses.Select(address => address.Value).ToList())
             .Map(dest => dest.WalletName, src => src.WalletName)
             .Map(dest => dest.Network, src => src.Network.ChainId)
             .Map(dest => dest.ConnectedDate, src => src.ConnectedDate)
@@ -170,11 +170,24 @@ public class PortfolioMapping : IRegister
             });
     }
 
-    private static IBitcoinWallet MapBitcoinWallet(BitcoinWallet wallet, FiatCurrency displayCurrency) =>
-        new Domain.Portfolios.Models.BitcoinWallets.BitcoinWallet(
+    private static IBitcoinWallet MapBitcoinWallet(BitcoinWallet wallet, FiatCurrency displayCurrency)
+    {
+        if (wallet.Addresses is not { Count: > 0 })
+        {
+            throw new InvalidOperationException(
+                $"Bitcoin wallet {wallet.BitcoinWalletId} has no addresses. "
+                + "The AddBitcoinWalletAddresses migration must backfill the Addresses column."
+            );
+        }
+
+        var addresses = new BitcoinAddresses(
+            wallet.Addresses.Select(address => new BitcoinAddress(address))
+        );
+
+        return new Domain.Portfolios.Models.BitcoinWallets.BitcoinWallet(
             new BitcoinWalletId(wallet.BitcoinWalletId),
             new PortfolioId(wallet.PortfolioId),
-            new BitcoinAddress(wallet.Address),
+            addresses,
             new WalletName(wallet.WalletName),
             BlockchainNetwork.FromChainId(wallet.Network),
             wallet.ConnectedDate,
@@ -186,6 +199,7 @@ public class PortfolioMapping : IRegister
             new WalletAvatar(new WalletIcon(wallet.AvatarIcon), new WalletColor(wallet.AvatarColor)),
             wallet.TreatTransactionsAsInvestments
         );
+    }
 
     private static Domain.Portfolios.Models.BitcoinWallets.BlockchainTransaction MapBlockchainTransaction(
         BitcoinWallet wallet,

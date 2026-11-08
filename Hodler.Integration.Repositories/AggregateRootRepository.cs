@@ -7,19 +7,44 @@ public abstract class AggregateRootRepository<TAggregateRoot>
     where TAggregateRoot : IAggregateRoot<TAggregateRoot>
 {
     private readonly IDomainEventDispatcher _domainEventDispatcher;
+    private readonly IQueuedDomainEventStore _queuedDomainEventStore;
 
-    protected AggregateRootRepository(IDomainEventDispatcher domainEventDispatcher)
+    protected AggregateRootRepository(
+        IDomainEventDispatcher domainEventDispatcher,
+        IQueuedDomainEventStore queuedDomainEventStore
+    )
     {
         _domainEventDispatcher = domainEventDispatcher;
+        _queuedDomainEventStore = queuedDomainEventStore;
     }
 
-    public async Task StoreAsync(TAggregateRoot aggregateRoot, CancellationToken cancellationToken = default)
+    public async Task StoreAsync(
+        TAggregateRoot aggregateRoot,
+        CancellationToken cancellationToken = default
+    )
     {
         aggregateRoot.OnBeforeStore();
         await SaveChangesAsync(aggregateRoot, cancellationToken);
-        await _domainEventDispatcher.PublishEventsOfAsync(aggregateRoot.DomainEventQueue, cancellationToken);
+
+        while (aggregateRoot.DomainEventQueue.TryDequeueDomainEvent(out var domainEvent))
+        {
+            if (domainEvent is null)
+                continue;
+
+            if (domainEvent is IQueuedDomainEvent queuedEvent)
+            {
+                await _queuedDomainEventStore.EnqueueAsync(queuedEvent, cancellationToken);
+                continue;
+            }
+
+            await _domainEventDispatcher.PublishAsync(domainEvent, cancellationToken);
+        }
+
         aggregateRoot.OnAfterStore();
     }
 
-    protected abstract Task SaveChangesAsync(TAggregateRoot aggregateRoot, CancellationToken cancellationToken);
+    protected abstract Task SaveChangesAsync(
+        TAggregateRoot aggregateRoot,
+        CancellationToken cancellationToken
+    );
 }

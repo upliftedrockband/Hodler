@@ -3,7 +3,7 @@ namespace Hodler.Contracts.Portfolios.Wallets;
 public record BitcoinWalletDto(
     Guid Id,
     string WalletName,
-    string Address,
+    IReadOnlyCollection<string> Addresses,
     decimal Balance,
     DateTimeOffset ConnectedDate,
     DateTimeOffset? LastSynced,

@@ -71,19 +71,16 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         string? note = null
     );
 
-    Task<IResult> ConnectBitcoinWallet(
-        BitcoinAddress address,
+    IResult ConnectBitcoinWallet(
+        BitcoinAddresses addresses,
         WalletName walletName,
-        IBitcoinBlockchainService blockchainService,
-        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         WalletAvatar? avatar = null,
-        bool treatTransactionsAsInvestments = false,
-        CancellationToken cancellationToken = default
+        bool treatTransactionsAsInvestments = false
     );
 
     IResult DisconnectBitcoinWallet(BitcoinWalletId walletId);
 
-    Task<SyncResult<IPortfolio>> SyncBitcoinWalletAsync(
+    Task<IResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,

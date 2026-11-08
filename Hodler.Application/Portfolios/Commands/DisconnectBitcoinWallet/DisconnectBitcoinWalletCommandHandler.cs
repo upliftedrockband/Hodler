@@ -18,7 +18,7 @@ public class DisconnectBitcoinWalletCommandHandler(
         CancellationToken cancellationToken
     )
     {
-        var portfolio = await portfolioRepository.FindByAsync(command.WalletId, cancellationToken);
+        var portfolio = await portfolioRepository.FindByAsync(command.UserId, cancellationToken);
 
         if (portfolio == null)
             return new FailureResult(new BitcoinWalletIsNotConnectedFailure(command.WalletId));

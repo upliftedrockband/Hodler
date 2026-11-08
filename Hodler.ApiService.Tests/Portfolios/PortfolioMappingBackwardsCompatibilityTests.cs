@@ -46,6 +46,24 @@ public class PortfolioMappingBackwardsCompatibilityTests
     }
 
     [Fact]
+    public void Adapt_WalletWithAddressArray_MapsEveryAddress()
+    {
+        // Arrange
+        var config = CreateConfig();
+        var portfolio = CreatePortfolioEntity(FiatCurrency.UsDollar, legacyTransaction: false);
+
+        // Act
+        var adapted = portfolio.Adapt<Hodler.Domain.Portfolios.Models.IPortfolio>(config);
+
+        // Assert
+        var wallet = Assert.Single(adapted.BitcoinWallets);
+        Assert.Equal(
+            ["1BoatSLRHtKNngkdXEeobR76b53LETtpyT", "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"],
+            wallet.Addresses.Select(address => address.Value)
+        );
+    }
+
+    [Fact]
     public void Adapt_BlockchainTransactionWithoutLoadedPortfolioNavigation_DoesNotThrow()
     {
         // Arrange
@@ -138,7 +156,11 @@ public class PortfolioMappingBackwardsCompatibilityTests
         {
             BitcoinWalletId = _walletId,
             PortfolioId = _portfolioId,
-            Address = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+            Addresses =
+            [
+                "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+                "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+            ],
             WalletName = "Wallet",
             Network = 1,
             ConnectedDate = new DateTimeOffset(2025, 1, 1, 12, 0, 0, TimeSpan.Zero),
