@@ -879,7 +879,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. اضغط على الاتصال عبر WalletConnect ووافق في محفظتك، أو الصق عنوان البيتكوين يدويًا\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.';
+      'لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. اختر محفظة عتادية أو برمجية واتبع الإرشادات، أو الصق عنوان البيتكوين يدويًا\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.';
 
   @override
   String get helpExchangesTitle => 'ربط البورصات';
@@ -1271,70 +1271,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discard => 'تجاهل';
 
   @override
-  String get walletConnect => 'WalletConnect';
+  String get selectWalletHint => 'اختر كيفية ربط محفظة البيتكوين.';
 
   @override
-  String get connectWithWalletConnect => 'الاتصال عبر WalletConnect';
+  String get walletTypeBitbox => 'BitBox';
 
   @override
-  String get walletConnectDescription =>
-      'امسح باستخدام محفظة بيتكوين متوافقة لملء عنوانك العام تلقائيًا. مفاتيحك الخاصة لا تغادر محفظتك أبدًا.';
+  String get walletTypeLedger => 'Ledger';
 
   @override
-  String get orEnterAddressManually => 'أو أدخل العنوان يدويًا';
+  String get walletTypeTrezor => 'Trezor';
 
   @override
-  String get walletConnectPreparing => 'جارٍ تجهيز اتصال آمن…';
+  String get walletTypeCake => 'Cake';
 
   @override
-  String get walletConnectScanTitle => 'امسح باستخدام محفظتك';
+  String get walletTypeTrust => 'Trust';
 
   @override
-  String get walletConnectScanBody =>
-      'افتح محفظة بيتكوين متوافقة مع WalletConnect وامسح هذا الرمز. أبقِ هذه الشاشة مفتوحة أثناء الموافقة.';
+  String get walletTypeManual => 'إدخال يدوي';
 
   @override
-  String get walletConnectWaiting => 'بانتظار موافقة المحفظة…';
+  String get connectingWallet => 'جارٍ الاتصال بالمحفظة…';
 
   @override
-  String get walletConnectOpenWallet => 'فتح المحفظة';
+  String get pairingCodeTitle => 'أكّد هذا الرمز على جهاز BitBox';
 
   @override
-  String get walletConnectOpenWalletFailed =>
-      'لم يستجب أي تطبيق محفظة متوافق. انسخ رابط الاقتران والصقه في محفظتك بدلاً من ذلك.';
+  String get pairingCodeHint =>
+      'يجب أن يطابق الرمز الظاهر على الجهاز. أكّد الاقتران هناك.';
 
   @override
-  String get walletConnectCopyLink => 'نسخ رابط الاقتران';
+  String get walletConnectionNotSupported =>
+      'الاتصال المباشر بهذه المحفظة غير متاح بعد. أدخل عنوانها يدويًا.';
 
   @override
-  String get walletConnectLinkCopied => 'تم نسخ رابط الاقتران';
+  String get walletNoDeviceFound =>
+      'لم يتم العثور على محفظة مدعومة. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
-  String get walletConnectRetry => 'إعادة المحاولة';
+  String get walletBitBoxBlockedByBrowser =>
+      'يخفي Chrome وEdge أجهزة مفاتيح الأمان مثل BitBox02 عن صفحات الويب، لذا لم يتمكن المتصفح من رؤيتها. أدخل العنوان يدويًا هنا أو وصّل المحفظة في تطبيق Android.';
 
   @override
-  String get walletConnectNotConfigured =>
-      'WalletConnect غير مهيأ. أضف معرّف مشروع Reown لتفعيله.';
+  String get walletPermissionDenied =>
+      'تم رفض إذن USB. اسمح بالوصول وحاول مرة أخرى.';
 
   @override
-  String get walletConnectRejected => 'رفضت المحفظة الاتصال.';
+  String get walletPairingRejected => 'تم رفض الاقتران على الجهاز.';
 
   @override
-  String get walletConnectTimeout =>
-      'لم تستجب المحفظة. يرجى المحاولة مرة أخرى.';
+  String get walletNoAddressReturned => 'لم تُرجع المحفظة عنوان بيتكوين.';
 
   @override
-  String get walletConnectNoAddress => 'لم تشارك المحفظة عنوان بيتكوين.';
+  String get walletConnectionUnavailable =>
+      'تعذر الوصول إلى المحفظة. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
-  String get walletConnectUnavailable =>
-      'تعذر الوصول إلى WalletConnect. تحقق من اتصالك وحاول مرة أخرى.';
+  String get walletAddressesFound => 'العنوان/العناوين المكتشفة';
 
   @override
-  String get walletConnectConnected =>
-      'تم اتصال المحفظة. راجع التفاصيل واضغط على اتصال المحفظة.';
+  String get enterAddressManually => 'أدخل عنوان المحفظة يدويًا';
 
   @override
-  String get walletConnectPrivacyNote =>
-      'يقرأ Hodler العناوين العامة فقط ويغلق الجلسة فورًا.';
+  String get walletManualHint =>
+      'انسخ عنوان الاستلام من تطبيق المحفظة والصقه أدناه.';
+
+  @override
+  String get changeWallet => 'تغيير المحفظة';
 }

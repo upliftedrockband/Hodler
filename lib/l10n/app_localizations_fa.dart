@@ -877,7 +877,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'برای اتصال یک کیف‌پول بیت‌کوین:\n1. دکمه + را در داشبورد بزنید\n2. گزینه کیف‌پول را انتخاب کنید\n3. روی «اتصال با WalletConnect» بزنید و در کیف پول خود تأیید کنید، یا آدرس بیت‌کوین را دستی جای‌گذاری کنید\n4. برای کیف‌پول نام بگذارید و آواتار انتخاب کنید\nموجودی و تراکنش‌های کیف‌پول شما به‌صورت خودکار همگام‌سازی می‌شود.';
+      'برای اتصال یک کیف‌پول بیت‌کوین:\n1. دکمه + را در داشبورد بزنید\n2. گزینه کیف‌پول را انتخاب کنید\n3. یک کیف‌پول سخت‌افزاری یا نرم‌افزاری انتخاب کنید و دستورها را دنبال کنید، یا آدرس بیت‌کوین را دستی جای‌گذاری کنید\n4. برای کیف‌پول نام بگذارید و آواتار انتخاب کنید\nموجودی و تراکنش‌های کیف‌پول شما به‌صورت خودکار همگام‌سازی می‌شود.';
 
   @override
   String get helpExchangesTitle => 'اتصال صرافی‌ها';
@@ -1271,71 +1271,73 @@ class AppLocalizationsFa extends AppLocalizations {
   String get discard => 'دور انداختن';
 
   @override
-  String get walletConnect => 'WalletConnect';
+  String get selectWalletHint =>
+      'نحوه اتصال کیف‌پول بیت‌کوین خود را انتخاب کنید.';
 
   @override
-  String get connectWithWalletConnect => 'اتصال با WalletConnect';
+  String get walletTypeBitbox => 'BitBox';
 
   @override
-  String get walletConnectDescription =>
-      'با یک کیف پول بیت‌کوین سازگار اسکن کنید تا آدرس عمومی شما به‌طور خودکار پر شود. کلیدهای خصوصی شما هرگز از کیف پول خارج نمی‌شوند.';
+  String get walletTypeLedger => 'Ledger';
 
   @override
-  String get orEnterAddressManually => 'یا آدرس را دستی وارد کنید';
+  String get walletTypeTrezor => 'Trezor';
 
   @override
-  String get walletConnectPreparing => 'در حال آماده‌سازی اتصال امن…';
+  String get walletTypeCake => 'Cake';
 
   @override
-  String get walletConnectScanTitle => 'با کیف پول خود اسکن کنید';
+  String get walletTypeTrust => 'Trust';
 
   @override
-  String get walletConnectScanBody =>
-      'یک کیف پول بیت‌کوین سازگار با WalletConnect باز کنید و این کد را اسکن کنید. تا زمان تأیید، این صفحه را باز نگه دارید.';
+  String get walletTypeManual => 'ورود دستی';
 
   @override
-  String get walletConnectWaiting => 'در انتظار تأیید کیف پول…';
+  String get connectingWallet => 'در حال اتصال به کیف‌پول…';
 
   @override
-  String get walletConnectOpenWallet => 'باز کردن کیف پول';
+  String get pairingCodeTitle => 'این کد را روی BitBox خود تأیید کنید';
 
   @override
-  String get walletConnectOpenWalletFailed =>
-      'هیچ برنامه کیف پول سازگاری پاسخ نداد. لینک جفت‌سازی را کپی کنید و در کیف پول خود جای‌گذاری کنید.';
+  String get pairingCodeHint =>
+      'کدی که روی دستگاه نمایش داده می‌شود باید یکسان باشد. جفت‌سازی را روی دستگاه تأیید کنید.';
 
   @override
-  String get walletConnectCopyLink => 'کپی لینک جفت‌سازی';
+  String get walletConnectionNotSupported =>
+      'اتصال مستقیم برای این کیف‌پول هنوز در دسترس نیست. آدرس آن را دستی وارد کنید.';
 
   @override
-  String get walletConnectLinkCopied => 'لینک جفت‌سازی کپی شد';
+  String get walletNoDeviceFound =>
+      'هیچ کیف‌پول پشتیبانی‌شده‌ای پیدا نشد. اتصال را بررسی و دوباره تلاش کنید.';
 
   @override
-  String get walletConnectRetry => 'تلاش دوباره';
+  String get walletBitBoxBlockedByBrowser =>
+      'کروم و اج دستگاه‌های کلید امنیتی مانند BitBox02 را از صفحات وب پنهان می‌کنند، بنابراین مرورگر آن را ندید. نشانی را همین‌جا دستی وارد کنید یا کیف‌پول را در برنامه اندروید متصل کنید.';
 
   @override
-  String get walletConnectNotConfigured =>
-      'WalletConnect پیکربندی نشده است. برای فعال‌سازی، شناسه پروژه Reown را اضافه کنید.';
+  String get walletPermissionDenied =>
+      'دسترسی USB رد شد. دسترسی را مجاز کنید و دوباره تلاش کنید.';
 
   @override
-  String get walletConnectRejected => 'کیف پول اتصال را رد کرد.';
+  String get walletPairingRejected => 'جفت‌سازی روی دستگاه رد شد.';
 
   @override
-  String get walletConnectTimeout =>
-      'کیف پول پاسخ نداد. لطفاً دوباره تلاش کنید.';
+  String get walletNoAddressReturned => 'کیف‌پول هیچ آدرس بیت‌کوینی برنگرداند.';
 
   @override
-  String get walletConnectNoAddress =>
-      'کیف پول هیچ آدرس بیت‌کوینی را به اشتراک نگذاشت.';
+  String get walletConnectionUnavailable =>
+      'دسترسی به کیف‌پول ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.';
 
   @override
-  String get walletConnectUnavailable =>
-      'اتصال به WalletConnect برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.';
+  String get walletAddressesFound => 'آدرس(های) شناسایی‌شده';
 
   @override
-  String get walletConnectConnected =>
-      'کیف پول متصل شد. جزئیات را بررسی کنید و روی «اتصال کیف پول» بزنید.';
+  String get enterAddressManually => 'آدرس کیف‌پول را دستی وارد کنید';
 
   @override
-  String get walletConnectPrivacyNote =>
-      'Hodler فقط آدرس‌های عمومی را می‌خواند و جلسه را فوراً می‌بندد.';
+  String get walletManualHint =>
+      'آدرس دریافت را از برنامه کیف‌پول کپی کنید و در پایین جای‌گذاری کنید.';
+
+  @override
+  String get changeWallet => 'تغییر کیف‌پول';
 }

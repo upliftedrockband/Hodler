@@ -124,10 +124,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: _selectedIndex == index
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .secondary
-                                  .withValues(alpha: 0.2)
+                              ? Theme.of(
+                                  context,
+                                ).colorScheme.secondary.withValues(alpha: 0.2)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
                         ),

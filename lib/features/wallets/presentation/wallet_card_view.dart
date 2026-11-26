@@ -20,8 +20,10 @@ class WalletCardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
-    final lastSyncedFormatted =
-        FormattingService.formatLastSyncedLocalized(wallet.lastSynced, locale);
+    final lastSyncedFormatted = FormattingService.formatLastSyncedLocalized(
+      wallet.lastSynced,
+      locale,
+    );
     final lastSynced = lastSyncedFormatted != null
         ? '${l10n.lastSynced}: $lastSyncedFormatted'
         : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
@@ -54,12 +56,16 @@ class WalletCardView extends StatelessWidget {
               content: Text(l10n.confirmDisconnectWallet),
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(l10n.cancel)),
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l10n.cancel),
+                ),
                 TextButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: Text(l10n.disconnect,
-                        style: const TextStyle(color: Colors.red))),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(
+                    l10n.disconnect,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ),
               ],
             ),
           );
@@ -68,82 +74,86 @@ class WalletCardView extends StatelessWidget {
           context.read<PortfolioBloc>().add(DisconnectWallet(wallet.id));
         },
         child: Semantics(
-            button: true,
-            label: '${l10n.wallet} · ${wallet.walletName}',
-            child: GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => WalletDetailsPage(wallet: wallet)),
+          button: true,
+          label: '${l10n.wallet} · ${wallet.walletName}',
+          child: GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => WalletDetailsPage(wallet: wallet),
               ),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: context.theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 22,
-                      backgroundColor: avatarColor,
-                      child: Icon(
-                        WalletIcons.fromCodePoint(wallet.icon),
-                        size: 20,
-                        color: Colors.white,
-                      ),
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: context.theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: avatarColor,
+                    child: Icon(
+                      WalletIcons.fromCodePoint(wallet.icon),
+                      size: 20,
+                      color: Colors.white,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            wallet.walletName,
-                            style: context.theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            FormattingService.shorten(wallet.primaryAddress),
-                            style: context.theme.textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            lastSynced,
-                            style: context.theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          FormattingService.bitcoinAmount(wallet.balance,
-                              fractionDigits: 4),
+                          wallet.walletName,
                           style: context.theme.textTheme.titleSmall?.copyWith(
-                            color: AppThemes.success,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text('\$--', style: context.theme.textTheme.bodySmall),
+                        Text(
+                          FormattingService.shorten(wallet.primaryAddress),
+                          style: context.theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          lastSynced,
+                          style: context.theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.chevron_right,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        FormattingService.bitcoinAmount(
+                          wallet.balance,
+                          fractionDigits: 4,
+                        ),
+                        style: context.theme.textTheme.titleSmall?.copyWith(
+                          color: AppThemes.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text('\$--', style: context.theme.textTheme.bodySmall),
+                    ],
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ],
               ),
-            )),
+            ),
+          ),
+        ),
       ),
     );
   }

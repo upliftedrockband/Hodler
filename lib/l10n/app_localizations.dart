@@ -1757,7 +1757,7 @@ abstract class AppLocalizations {
   /// Help center wallets section body
   ///
   /// In en, this message translates to:
-  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Tap Connect with WalletConnect and approve in your wallet, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
+  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
   String get helpWalletsBody;
 
   /// Help center exchanges section title
@@ -2480,125 +2480,131 @@ abstract class AppLocalizations {
   /// **'Discard'**
   String get discard;
 
-  /// WalletConnect sheet title and brand label
+  /// Instruction above the wallet type grid
   ///
   /// In en, this message translates to:
-  /// **'WalletConnect'**
-  String get walletConnect;
+  /// **'Choose how you want to connect your Bitcoin wallet.'**
+  String get selectWalletHint;
 
-  /// Primary button that starts a WalletConnect pairing
+  /// BitBox wallet option
   ///
   /// In en, this message translates to:
-  /// **'Connect with WalletConnect'**
-  String get connectWithWalletConnect;
+  /// **'BitBox'**
+  String get walletTypeBitbox;
 
-  /// Explains the WalletConnect entry point
+  /// Ledger wallet option
   ///
   /// In en, this message translates to:
-  /// **'Scan with a compatible Bitcoin wallet to fill in your public address automatically. Your private keys never leave your wallet.'**
-  String get walletConnectDescription;
+  /// **'Ledger'**
+  String get walletTypeLedger;
 
-  /// Divider between WalletConnect and manual address entry
+  /// Trezor wallet option
   ///
   /// In en, this message translates to:
-  /// **'or enter an address manually'**
-  String get orEnterAddressManually;
+  /// **'Trezor'**
+  String get walletTypeTrezor;
 
-  /// Shown while the pairing URI is created
+  /// Cake wallet option
   ///
   /// In en, this message translates to:
-  /// **'Preparing secure connection…'**
-  String get walletConnectPreparing;
+  /// **'Cake'**
+  String get walletTypeCake;
 
-  /// Title above the WalletConnect QR code
+  /// Trust wallet option
   ///
   /// In en, this message translates to:
-  /// **'Scan with your wallet'**
-  String get walletConnectScanTitle;
+  /// **'Trust'**
+  String get walletTypeTrust;
 
-  /// Instructions for scanning the WalletConnect QR code
+  /// Manual address entry option
   ///
   /// In en, this message translates to:
-  /// **'Open a WalletConnect-compatible Bitcoin wallet and scan this code. Keep this screen open while you approve.'**
-  String get walletConnectScanBody;
+  /// **'Manual Entry'**
+  String get walletTypeManual;
 
-  /// Shown while waiting for the wallet to approve
+  /// Shown while a wallet connection is in progress
   ///
   /// In en, this message translates to:
-  /// **'Waiting for wallet approval…'**
-  String get walletConnectWaiting;
+  /// **'Connecting to your wallet…'**
+  String get connectingWallet;
 
-  /// Button that opens the pairing URI in a wallet app
+  /// Header above the hardware wallet pairing code
   ///
   /// In en, this message translates to:
-  /// **'Open wallet'**
-  String get walletConnectOpenWallet;
+  /// **'Confirm this code on your BitBox'**
+  String get pairingCodeTitle;
 
-  /// Error when no wallet app handled the pairing URI
+  /// Instructions for confirming the hardware wallet pairing code
   ///
   /// In en, this message translates to:
-  /// **'No compatible wallet app responded. Copy the pairing link and paste it into your wallet instead.'**
-  String get walletConnectOpenWalletFailed;
+  /// **'The code shown on the device must match. Confirm the pairing there.'**
+  String get pairingCodeHint;
 
-  /// Button that copies the WalletConnect pairing URI
+  /// Manual fallback for wallets without direct integration
   ///
   /// In en, this message translates to:
-  /// **'Copy pairing link'**
-  String get walletConnectCopyLink;
+  /// **'Direct connection for this wallet is not available yet. Enter its address manually.'**
+  String get walletConnectionNotSupported;
 
-  /// Confirmation after copying the pairing URI
+  /// No hardware wallet was detected
   ///
   /// In en, this message translates to:
-  /// **'Pairing link copied'**
-  String get walletConnectLinkCopied;
+  /// **'No supported wallet was found. Check the connection and try again.'**
+  String get walletNoDeviceFound;
 
-  /// Button that retries a failed WalletConnect pairing
+  /// Web fallback when the browser hides the BitBox02 from WebHID
   ///
   /// In en, this message translates to:
-  /// **'Try again'**
-  String get walletConnectRetry;
+  /// **'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.'**
+  String get walletBitBoxBlockedByBrowser;
 
-  /// Error when no Reown project ID is compiled in
+  /// USB permission was denied
   ///
   /// In en, this message translates to:
-  /// **'WalletConnect is not configured. Add a Reown project ID to enable it.'**
-  String get walletConnectNotConfigured;
+  /// **'USB permission was denied. Allow access and try again.'**
+  String get walletPermissionDenied;
 
-  /// Error when the wallet rejects the pairing
+  /// Hardware wallet pairing was rejected
   ///
   /// In en, this message translates to:
-  /// **'The wallet rejected the connection.'**
-  String get walletConnectRejected;
+  /// **'Pairing was rejected on the device.'**
+  String get walletPairingRejected;
 
-  /// Error when the wallet does not answer in time
+  /// Wallet returned no Bitcoin address
   ///
   /// In en, this message translates to:
-  /// **'The wallet did not respond. Please try again.'**
-  String get walletConnectTimeout;
+  /// **'The wallet did not return a Bitcoin address.'**
+  String get walletNoAddressReturned;
 
-  /// Error when the wallet shares no Bitcoin address
+  /// Wallet could not be reached
   ///
   /// In en, this message translates to:
-  /// **'The wallet did not share a Bitcoin address.'**
-  String get walletConnectNoAddress;
+  /// **'Could not reach the wallet. Check the connection and try again.'**
+  String get walletConnectionUnavailable;
 
-  /// Error when the WalletConnect relay is unreachable
+  /// Header above addresses returned by a wallet
   ///
   /// In en, this message translates to:
-  /// **'Could not reach WalletConnect. Check your connection and try again.'**
-  String get walletConnectUnavailable;
+  /// **'Detected address(es)'**
+  String get walletAddressesFound;
 
-  /// Confirmation after a wallet shares its address
+  /// Label for the manual address mode
   ///
   /// In en, this message translates to:
-  /// **'Wallet connected. Review the details and tap Connect Wallet.'**
-  String get walletConnectConnected;
+  /// **'Enter the wallet address manually'**
+  String get enterAddressManually;
 
-  /// Privacy note shown below the QR code
+  /// Instructions for copying an address from a wallet app
   ///
   /// In en, this message translates to:
-  /// **'Hodler only reads public addresses and closes the session immediately.'**
-  String get walletConnectPrivacyNote;
+  /// **'Copy the receive address from the wallet app and paste it below.'**
+  String get walletManualHint;
+
+  /// Button that returns to wallet selection
+  ///
+  /// In en, this message translates to:
+  /// **'Change wallet'**
+  String get changeWallet;
 }
 
 class _AppLocalizationsDelegate

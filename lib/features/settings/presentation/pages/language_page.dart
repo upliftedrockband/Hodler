@@ -62,14 +62,16 @@ class _LanguagePageState extends State<LanguagePage> {
       body: BlocListener<SettingsBloc, SettingsState>(
         listener: (context, state) {
           if (state is LanguageChanged) {
-            context
-                .read<LocaleBloc>()
-                .add(ChangeLocale(languageCode: state.languageCode));
+            context.read<LocaleBloc>().add(
+              ChangeLocale(languageCode: state.languageCode),
+            );
             notificationService.success(context, l10n.languageUpdated);
             Navigator.pop(context);
           } else if (state is SettingsError) {
             notificationService.error(
-                context, localizedSettingsError(context, state.message));
+              context,
+              localizedSettingsError(context, state.message),
+            );
           }
         },
         child: ResponsivePageBody(
@@ -97,24 +99,24 @@ class _LanguagePageState extends State<LanguagePage> {
                             return ListView.separated(
                               padding: const EdgeInsets.only(bottom: 16),
                               itemCount: _filteredLanguages.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 8),
                               itemBuilder: (context, index) =>
                                   _buildLanguageTile(
-                                context,
-                                _filteredLanguages[index],
-                              ),
+                                    context,
+                                    _filteredLanguages[index],
+                                  ),
                             );
                           }
                           return GridView.builder(
                             padding: const EdgeInsets.only(bottom: 16),
                             gridDelegate:
                                 const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 420,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 8,
-                              childAspectRatio: 4.2,
-                            ),
+                                  maxCrossAxisExtent: 420,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
+                                  childAspectRatio: 4.2,
+                                ),
                             itemCount: _filteredLanguages.length,
                             itemBuilder: (context, index) => _buildLanguageTile(
                               context,
@@ -138,8 +140,8 @@ class _LanguagePageState extends State<LanguagePage> {
       onTap: () {
         setState(() => _selectedLanguage = language.code);
         context.read<SettingsBloc>().add(
-              ChangeLanguage(languageCode: language.code),
-            );
+          ChangeLanguage(languageCode: language.code),
+        );
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -161,10 +163,14 @@ class _LanguagePageState extends State<LanguagePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(language.name,
-                      style: Theme.of(context).textTheme.titleSmall),
-                  Text(language.nativeName,
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    language.name,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  Text(
+                    language.nativeName,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),

@@ -8,6 +8,10 @@ class BitcoinWalletDto {
   final DateTime connectedDate;
   final DateTime? lastSynced;
   final List<BlockchainTransactionDto> transactions;
+
+  /// Total transactions imported for the wallet. [transactions] only carries the
+  /// most recent page, so busy addresses report a larger number here.
+  final int totalTransactionCount;
   final String icon;
   final String color;
   final bool treatTransactionsAsInvestments;
@@ -19,10 +23,11 @@ class BitcoinWalletDto {
     required this.connectedDate,
     this.lastSynced,
     required this.transactions,
+    int? totalTransactionCount,
     required this.icon,
     required this.color,
     this.treatTransactionsAsInvestments = false,
-  });
+  }) : totalTransactionCount = totalTransactionCount ?? transactions.length;
   factory BitcoinWalletDto.fromJson(Map<String, dynamic> json) {
     return BitcoinWalletDto(
       id: json['id'] ?? json['Id'] ?? '',
@@ -40,6 +45,8 @@ class BitcoinWalletDto {
             (e) => BlockchainTransactionDto.fromJson(e),
           )
           .toList(),
+      totalTransactionCount:
+          (json['totalTransactionCount'] ?? json['TotalTransactionCount']) as int?,
       icon: json['icon'] ?? json['Icon'],
       color: json['color'] ?? json['Color'],
       treatTransactionsAsInvestments:

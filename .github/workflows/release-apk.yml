@@ -23,7 +23,7 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --dart-define=REOWN_PROJECT_ID=${{ secrets.REOWN_PROJECT_ID }} --dart-define=REOWN_RELAY_URL=${{ vars.REOWN_RELAY_URL }}
+        run: flutter build apk --release
 
       - name: Verify release APK permissions
         run: |

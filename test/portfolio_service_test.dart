@@ -38,7 +38,7 @@ PortfolioService _serviceWith(_RecordingAdapter adapter) {
 }
 
 void main() {
-  test('connectWallet sends every WalletConnect address', () async {
+  test('connectWallet sends every imported address', () async {
     final adapter = _RecordingAdapter([200]);
     final service = _serviceWith(adapter);
 

@@ -893,7 +893,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Toca Conectar con WalletConnect y aprueba en tu billetera, o pega tu dirección Bitcoin manualmente\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.';
+      'Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Elige una billetera física o de software y sigue las instrucciones, o pega tu dirección Bitcoin manualmente\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.';
 
   @override
   String get helpExchangesTitle => 'Conectar exchanges';
@@ -1292,71 +1292,76 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discard => 'Descartar';
 
   @override
-  String get walletConnect => 'WalletConnect';
+  String get selectWalletHint =>
+      'Elige cómo quieres conectar tu billetera de Bitcoin.';
 
   @override
-  String get connectWithWalletConnect => 'Conectar con WalletConnect';
+  String get walletTypeBitbox => 'BitBox';
 
   @override
-  String get walletConnectDescription =>
-      'Escanea con una billetera Bitcoin compatible para rellenar tu dirección pública automáticamente. Tus claves privadas nunca salen de tu billetera.';
+  String get walletTypeLedger => 'Ledger';
 
   @override
-  String get orEnterAddressManually => 'o introduce una dirección manualmente';
+  String get walletTypeTrezor => 'Trezor';
 
   @override
-  String get walletConnectPreparing => 'Preparando conexión segura…';
+  String get walletTypeCake => 'Cake';
 
   @override
-  String get walletConnectScanTitle => 'Escanea con tu billetera';
+  String get walletTypeTrust => 'Trust';
 
   @override
-  String get walletConnectScanBody =>
-      'Abre una billetera Bitcoin compatible con WalletConnect y escanea este código. Mantén esta pantalla abierta mientras apruebas.';
+  String get walletTypeManual => 'Entrada manual';
 
   @override
-  String get walletConnectWaiting => 'Esperando la aprobación de la billetera…';
+  String get connectingWallet => 'Conectando con tu billetera…';
 
   @override
-  String get walletConnectOpenWallet => 'Abrir billetera';
+  String get pairingCodeTitle => 'Confirma este código en tu BitBox';
 
   @override
-  String get walletConnectOpenWalletFailed =>
-      'Ninguna aplicación de billetera compatible respondió. Copia el enlace de emparejamiento y pégalo en tu billetera.';
+  String get pairingCodeHint =>
+      'El código que muestra el dispositivo debe coincidir. Confirma el emparejamiento allí.';
 
   @override
-  String get walletConnectCopyLink => 'Copiar enlace de emparejamiento';
+  String get walletConnectionNotSupported =>
+      'La conexión directa para esta billetera aún no está disponible. Introduce su dirección manualmente.';
 
   @override
-  String get walletConnectLinkCopied => 'Enlace de emparejamiento copiado';
+  String get walletNoDeviceFound =>
+      'No se encontró ninguna billetera compatible. Comprueba la conexión e inténtalo de nuevo.';
 
   @override
-  String get walletConnectRetry => 'Reintentar';
+  String get walletBitBoxBlockedByBrowser =>
+      'Chrome y Edge ocultan los dispositivos de llave de seguridad como la BitBox02 de las páginas web, por lo que el navegador no pudo verlo. Introduce la dirección manualmente aquí o conecta la billetera en la app de Android.';
 
   @override
-  String get walletConnectNotConfigured =>
-      'WalletConnect no está configurado. Añade un ID de proyecto de Reown para activarlo.';
+  String get walletPermissionDenied =>
+      'Se denegó el permiso USB. Permite el acceso e inténtalo de nuevo.';
 
   @override
-  String get walletConnectRejected => 'La billetera rechazó la conexión.';
+  String get walletPairingRejected =>
+      'El emparejamiento fue rechazado en el dispositivo.';
 
   @override
-  String get walletConnectTimeout =>
-      'La billetera no respondió. Inténtalo de nuevo.';
+  String get walletNoAddressReturned =>
+      'La billetera no devolvió ninguna dirección Bitcoin.';
 
   @override
-  String get walletConnectNoAddress =>
-      'La billetera no compartió una dirección de Bitcoin.';
+  String get walletConnectionUnavailable =>
+      'No se pudo contactar con la billetera. Comprueba la conexión e inténtalo de nuevo.';
 
   @override
-  String get walletConnectUnavailable =>
-      'No se pudo conectar con WalletConnect. Comprueba tu conexión e inténtalo de nuevo.';
+  String get walletAddressesFound => 'Dirección(es) detectada(s)';
 
   @override
-  String get walletConnectConnected =>
-      'Billetera conectada. Revisa los datos y pulsa Conectar billetera.';
+  String get enterAddressManually =>
+      'Introduce la dirección de la billetera manualmente';
 
   @override
-  String get walletConnectPrivacyNote =>
-      'Hodler solo lee direcciones públicas y cierra la sesión inmediatamente.';
+  String get walletManualHint =>
+      'Copia la dirección de recepción desde la app de la billetera y pégala abajo.';
+
+  @override
+  String get changeWallet => 'Cambiar billetera';
 }

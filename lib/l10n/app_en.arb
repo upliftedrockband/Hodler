@@ -1058,7 +1058,7 @@
   "@helpWalletsTitle": {
     "description": "Help center wallets section title"
   },
-  "helpWalletsBody": "To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Tap Connect with WalletConnect and approve in your wallet, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.",
+  "helpWalletsBody": "To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.",
   "@helpWalletsBody": {
     "description": "Help center wallets section body"
   },
@@ -1471,84 +1471,88 @@
   "@discard": {
     "description": "Button that throws away unsaved input"
   },
-  "walletConnect": "WalletConnect",
-  "@walletConnect": {
-    "description": "WalletConnect sheet title and brand label"
+  "selectWalletHint": "Choose how you want to connect your Bitcoin wallet.",
+  "@selectWalletHint": {
+    "description": "Instruction above the wallet type grid"
   },
-  "connectWithWalletConnect": "Connect with WalletConnect",
-  "@connectWithWalletConnect": {
-    "description": "Primary button that starts a WalletConnect pairing"
+  "walletTypeBitbox": "BitBox",
+  "@walletTypeBitbox": {
+    "description": "BitBox wallet option"
   },
-  "walletConnectDescription": "Scan with a compatible Bitcoin wallet to fill in your public address automatically. Your private keys never leave your wallet.",
-  "@walletConnectDescription": {
-    "description": "Explains the WalletConnect entry point"
+  "walletTypeLedger": "Ledger",
+  "@walletTypeLedger": {
+    "description": "Ledger wallet option"
   },
-  "orEnterAddressManually": "or enter an address manually",
-  "@orEnterAddressManually": {
-    "description": "Divider between WalletConnect and manual address entry"
+  "walletTypeTrezor": "Trezor",
+  "@walletTypeTrezor": {
+    "description": "Trezor wallet option"
   },
-  "walletConnectPreparing": "Preparing secure connection…",
-  "@walletConnectPreparing": {
-    "description": "Shown while the pairing URI is created"
+  "walletTypeCake": "Cake",
+  "@walletTypeCake": {
+    "description": "Cake wallet option"
   },
-  "walletConnectScanTitle": "Scan with your wallet",
-  "@walletConnectScanTitle": {
-    "description": "Title above the WalletConnect QR code"
+  "walletTypeTrust": "Trust",
+  "@walletTypeTrust": {
+    "description": "Trust wallet option"
   },
-  "walletConnectScanBody": "Open a WalletConnect-compatible Bitcoin wallet and scan this code. Keep this screen open while you approve.",
-  "@walletConnectScanBody": {
-    "description": "Instructions for scanning the WalletConnect QR code"
+  "walletTypeManual": "Manual Entry",
+  "@walletTypeManual": {
+    "description": "Manual address entry option"
   },
-  "walletConnectWaiting": "Waiting for wallet approval…",
-  "@walletConnectWaiting": {
-    "description": "Shown while waiting for the wallet to approve"
+  "connectingWallet": "Connecting to your wallet…",
+  "@connectingWallet": {
+    "description": "Shown while a wallet connection is in progress"
   },
-  "walletConnectOpenWallet": "Open wallet",
-  "@walletConnectOpenWallet": {
-    "description": "Button that opens the pairing URI in a wallet app"
+  "pairingCodeTitle": "Confirm this code on your BitBox",
+  "@pairingCodeTitle": {
+    "description": "Header above the hardware wallet pairing code"
   },
-  "walletConnectOpenWalletFailed": "No compatible wallet app responded. Copy the pairing link and paste it into your wallet instead.",
-  "@walletConnectOpenWalletFailed": {
-    "description": "Error when no wallet app handled the pairing URI"
+  "pairingCodeHint": "The code shown on the device must match. Confirm the pairing there.",
+  "@pairingCodeHint": {
+    "description": "Instructions for confirming the hardware wallet pairing code"
   },
-  "walletConnectCopyLink": "Copy pairing link",
-  "@walletConnectCopyLink": {
-    "description": "Button that copies the WalletConnect pairing URI"
+  "walletConnectionNotSupported": "Direct connection for this wallet is not available yet. Enter its address manually.",
+  "@walletConnectionNotSupported": {
+    "description": "Manual fallback for wallets without direct integration"
   },
-  "walletConnectLinkCopied": "Pairing link copied",
-  "@walletConnectLinkCopied": {
-    "description": "Confirmation after copying the pairing URI"
+  "walletNoDeviceFound": "No supported wallet was found. Check the connection and try again.",
+  "@walletNoDeviceFound": {
+    "description": "No hardware wallet was detected"
   },
-  "walletConnectRetry": "Try again",
-  "@walletConnectRetry": {
-    "description": "Button that retries a failed WalletConnect pairing"
+  "walletBitBoxBlockedByBrowser": "Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.",
+  "@walletBitBoxBlockedByBrowser": {
+    "description": "Web fallback when the browser hides the BitBox02 from WebHID"
   },
-  "walletConnectNotConfigured": "WalletConnect is not configured. Add a Reown project ID to enable it.",
-  "@walletConnectNotConfigured": {
-    "description": "Error when no Reown project ID is compiled in"
+  "walletPermissionDenied": "USB permission was denied. Allow access and try again.",
+  "@walletPermissionDenied": {
+    "description": "USB permission was denied"
   },
-  "walletConnectRejected": "The wallet rejected the connection.",
-  "@walletConnectRejected": {
-    "description": "Error when the wallet rejects the pairing"
+  "walletPairingRejected": "Pairing was rejected on the device.",
+  "@walletPairingRejected": {
+    "description": "Hardware wallet pairing was rejected"
   },
-  "walletConnectTimeout": "The wallet did not respond. Please try again.",
-  "@walletConnectTimeout": {
-    "description": "Error when the wallet does not answer in time"
+  "walletNoAddressReturned": "The wallet did not return a Bitcoin address.",
+  "@walletNoAddressReturned": {
+    "description": "Wallet returned no Bitcoin address"
   },
-  "walletConnectNoAddress": "The wallet did not share a Bitcoin address.",
-  "@walletConnectNoAddress": {
-    "description": "Error when the wallet shares no Bitcoin address"
+  "walletConnectionUnavailable": "Could not reach the wallet. Check the connection and try again.",
+  "@walletConnectionUnavailable": {
+    "description": "Wallet could not be reached"
   },
-  "walletConnectUnavailable": "Could not reach WalletConnect. Check your connection and try again.",
-  "@walletConnectUnavailable": {
-    "description": "Error when the WalletConnect relay is unreachable"
+  "walletAddressesFound": "Detected address(es)",
+  "@walletAddressesFound": {
+    "description": "Header above addresses returned by a wallet"
   },
-  "walletConnectConnected": "Wallet connected. Review the details and tap Connect Wallet.",
-  "@walletConnectConnected": {
-    "description": "Confirmation after a wallet shares its address"
+  "enterAddressManually": "Enter the wallet address manually",
+  "@enterAddressManually": {
+    "description": "Label for the manual address mode"
   },
-  "walletConnectPrivacyNote": "Hodler only reads public addresses and closes the session immediately.",
-  "@walletConnectPrivacyNote": {
-    "description": "Privacy note shown below the QR code"
+  "walletManualHint": "Copy the receive address from the wallet app and paste it below.",
+  "@walletManualHint": {
+    "description": "Instructions for copying an address from a wallet app"
+  },
+  "changeWallet": "Change wallet",
+  "@changeWallet": {
+    "description": "Button that returns to wallet selection"
   }
 }

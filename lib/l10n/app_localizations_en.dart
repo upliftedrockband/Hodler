@@ -880,7 +880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Tap Connect with WalletConnect and approve in your wallet, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
+      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
 
   @override
   String get helpExchangesTitle => 'Connecting Exchanges';
@@ -1273,71 +1273,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discard => 'Discard';
 
   @override
-  String get walletConnect => 'WalletConnect';
+  String get selectWalletHint =>
+      'Choose how you want to connect your Bitcoin wallet.';
 
   @override
-  String get connectWithWalletConnect => 'Connect with WalletConnect';
+  String get walletTypeBitbox => 'BitBox';
 
   @override
-  String get walletConnectDescription =>
-      'Scan with a compatible Bitcoin wallet to fill in your public address automatically. Your private keys never leave your wallet.';
+  String get walletTypeLedger => 'Ledger';
 
   @override
-  String get orEnterAddressManually => 'or enter an address manually';
+  String get walletTypeTrezor => 'Trezor';
 
   @override
-  String get walletConnectPreparing => 'Preparing secure connection…';
+  String get walletTypeCake => 'Cake';
 
   @override
-  String get walletConnectScanTitle => 'Scan with your wallet';
+  String get walletTypeTrust => 'Trust';
 
   @override
-  String get walletConnectScanBody =>
-      'Open a WalletConnect-compatible Bitcoin wallet and scan this code. Keep this screen open while you approve.';
+  String get walletTypeManual => 'Manual Entry';
 
   @override
-  String get walletConnectWaiting => 'Waiting for wallet approval…';
+  String get connectingWallet => 'Connecting to your wallet…';
 
   @override
-  String get walletConnectOpenWallet => 'Open wallet';
+  String get pairingCodeTitle => 'Confirm this code on your BitBox';
 
   @override
-  String get walletConnectOpenWalletFailed =>
-      'No compatible wallet app responded. Copy the pairing link and paste it into your wallet instead.';
+  String get pairingCodeHint =>
+      'The code shown on the device must match. Confirm the pairing there.';
 
   @override
-  String get walletConnectCopyLink => 'Copy pairing link';
+  String get walletConnectionNotSupported =>
+      'Direct connection for this wallet is not available yet. Enter its address manually.';
 
   @override
-  String get walletConnectLinkCopied => 'Pairing link copied';
+  String get walletNoDeviceFound =>
+      'No supported wallet was found. Check the connection and try again.';
 
   @override
-  String get walletConnectRetry => 'Try again';
+  String get walletBitBoxBlockedByBrowser =>
+      'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.';
 
   @override
-  String get walletConnectNotConfigured =>
-      'WalletConnect is not configured. Add a Reown project ID to enable it.';
+  String get walletPermissionDenied =>
+      'USB permission was denied. Allow access and try again.';
 
   @override
-  String get walletConnectRejected => 'The wallet rejected the connection.';
+  String get walletPairingRejected => 'Pairing was rejected on the device.';
 
   @override
-  String get walletConnectTimeout =>
-      'The wallet did not respond. Please try again.';
+  String get walletNoAddressReturned =>
+      'The wallet did not return a Bitcoin address.';
 
   @override
-  String get walletConnectNoAddress =>
-      'The wallet did not share a Bitcoin address.';
+  String get walletConnectionUnavailable =>
+      'Could not reach the wallet. Check the connection and try again.';
 
   @override
-  String get walletConnectUnavailable =>
-      'Could not reach WalletConnect. Check your connection and try again.';
+  String get walletAddressesFound => 'Detected address(es)';
 
   @override
-  String get walletConnectConnected =>
-      'Wallet connected. Review the details and tap Connect Wallet.';
+  String get enterAddressManually => 'Enter the wallet address manually';
 
   @override
-  String get walletConnectPrivacyNote =>
-      'Hodler only reads public addresses and closes the session immediately.';
+  String get walletManualHint =>
+      'Copy the receive address from the wallet app and paste it below.';
+
+  @override
+  String get changeWallet => 'Change wallet';
 }

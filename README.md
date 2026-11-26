@@ -20,45 +20,26 @@ src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtai
 
 A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.
 
-## WalletConnect
+## Wallet connections
 
-Hodler can pair a hot or cold Bitcoin wallet over WalletConnect to read its
-public addresses. The integration uses
-[Reown Sign](https://pub.dev/packages/reown_sign) and the Bitcoin `bip122`
-namespace.
+Hodler reads public Bitcoin addresses; it never asks a wallet to sign
+anything. The connect flow currently offers **BitBox02** and **manual address
+entry**.
 
-Pairing is enabled when a Reown project ID is available from the backend or
-compiled into the client:
+- **BitBox02** — USB on Android only. Browsers cannot reach it: Chromium hides
+  security-key (FIDO) HID devices from WebHID, so the web connect sheet opens
+  straight into manual entry.
+- **Manual entry** — available everywhere and works with any Bitcoin wallet:
+  copy the receive address from the wallet app and paste it in.
 
-```bash
-flutter run --dart-define=REOWN_PROJECT_ID=your_project_id
-```
+The `WalletType` enum and `WalletConnector` interface also reserve slots for
+Ledger, Trezor, Cake and Trust so their integrations can land without changing
+the connect flow. Manual entry sends a single-element `addresses` list to the
+backend, which persists every address and syncs its history.
 
-Create a project at [cloud.reown.com](https://cloud.reown.com). Without a
-project ID the WalletConnect entry is hidden and manual address entry keeps
-working. Hodler never asks the wallet to sign anything; it reads public
-addresses and closes the session immediately.
+To exercise the web BitBox path by hand, launch Chrome with
+`--disable-hid-blocklist`; with default settings the browser hides the device
+from the WebHID picker.
 
-For a self-hosted backend, set `REOWN_PROJECT_ID` and `REOWN_RELAY_URL` in the
-backend `.env` instead of baking them into the client. The app reads them from
-`GET /api/config/walletconnect` at runtime, so no Flutter rebuild is needed.
-Compile-time defines remain a fallback for standalone/offline builds:
-
-```bash
-flutter run \
-  --dart-define=REOWN_PROJECT_ID=your_project_id \
-  --dart-define=REOWN_RELAY_URL=wss://relay.walletconnect.com
-```
-
-`REOWN_RELAY_URL` is a **WalletConnect relay WebSocket URL**, not the Hodler
-URL. If Hodler is reachable at `hodler.mydomain.com`, keep
-`wss://relay.walletconnect.com`. Only use `wss://relay.mydomain.com` if you run
-a separate WalletConnect relay there; `hodler.mydomain.com` itself is not a
-relay and will not work.
-
-WalletConnect support depends on the wallet app exposing the Bitcoin
-`bip122` namespace. Hardware wallets work when their companion app supports
-WalletConnect; if yours does not, paste the address manually. Hodler asks the
-wallet for `getAccountAddresses` so change addresses are included in the
-history sent to the backend. The connect request sends the full `addresses`
-list; the backend persists every address and syncs each one.
+The selected server must be reachable before connecting; the address import is
+performed by the backend outbox.
