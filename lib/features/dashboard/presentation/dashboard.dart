@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
@@ -79,7 +79,7 @@ class _DashboardPageState extends State<DashboardPage>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.currency_bitcoin, color: AppThemes.primary, size: 28),
+            const HodlerLogoMark(size: 28),
             const SizedBox(width: 8),
             const Text('Hodler'),
           ],

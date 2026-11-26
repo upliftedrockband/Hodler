@@ -3,8 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
-import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/input_decoration.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
@@ -59,28 +59,8 @@ class ServerSelectionPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Column(
                           children: [
-                            const SizedBox(height: 60),
-                            Container(
-                              width: 80,
-                              height: 80,
-                              decoration: BoxDecoration(
-                                color:
-                                    AppThemes.primary.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: const Icon(
-                                Icons.currency_bitcoin,
-                                color: AppThemes.primary,
-                                size: 44,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Hodler',
-                              style: context.theme.textTheme.displayMedium
-                                  ?.copyWith(
-                                      fontSize: 32, letterSpacing: -1),
-                            ),
+                            const SizedBox(height: 48),
+                            const HodlerLogoLockup(height: 80),
                             const SizedBox(height: 48),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(16),

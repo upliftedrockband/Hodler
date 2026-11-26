@@ -91,6 +91,9 @@ flutter:
     - assets/images/exchanges/bitpanda.png
     - assets/images/exchanges/kraken.png
     - assets/images/wallets/bitbox.png
+    # Brand artwork (2.0x/ and 3.0x/ variants live beside these).
+    - assets/logo/hodler_logo.png
+    - assets/logo/hodler_mark.png
 
   # Bundled locally so the app never reaches fonts.gstatic.com at runtime:
   # self-hosted and offline installs must render the same type.

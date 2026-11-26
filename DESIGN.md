@@ -174,6 +174,10 @@ Do not stack a border on a wide soft shadow, and do not add a second shadow voca
 - Material app bars with leading back, left-aligned title (`HodlerAppBar` for detail screens).
 - The dashboard is the hub: settings from the app bar, add-wallet/add-exchange from the expanding FAB, transactions one tap from the promo card.
 
+### Brand mark
+
+`assets/logo/` holds the source artwork plus 1x/2x/3x PNGs; never redraw, recolor or stretch them. Use `HodlerLogoMark` (the orange tile with the dark "H") at 28dp beside the product name in an app bar, and `HodlerLogoLockup` (mark plus wordmark) at 80dp as the auth-screen signature. The wordmark is cut light from the dark app-icon canvas, so the lockup belongs only on dark surfaces; app bars pair the mark with themed text instead. Do not put the mark back inside a tinted rounded container — the tile already is one.
+
 ### Signature Component: the portfolio chart
 
 `ChartService.buildLineChart` — a 2.5px line in `positiveColor`/`negativeColor` with a faded area under it, a 160px-tall glass card wrapper, and a pill period selector below it (1D / 1W / 1M / 1Y / ALL). The selector is the control; the chart is never interactive without it.
