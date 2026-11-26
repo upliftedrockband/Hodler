@@ -14,7 +14,6 @@ import 'portfolio_event.dart';
 class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   final PortfolioService _portfolioService;
   HubConnection? _summaryHubConnection;
-  bool _walletSyncPending = false;
 
   PortfolioBloc(this._portfolioService) : super(PortfolioInitial()) {
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
@@ -24,6 +23,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<ConnectWallet>(_onConnectWallet);
     on<ConnectToPortfolioSummaryHub>(_onConnectToPortfolioSummaryHub);
     on<PortfolioSummaryUpdatedFromHub>(_onPortfolioSummaryUpdatedFromHub);
+    on<WalletsUpdatedFromHub>(_onWalletsUpdatedFromHub);
   }
 
   Future<void> _onLoadPortfolioSummary(
@@ -95,9 +95,9 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     );
     result.fold(
       (_) {
-        // The backend imports wallet history through the outbox. Refresh the
-        // wallet list again when the post-import summary arrives.
-        _walletSyncPending = true;
+        // The backend imports wallet history through the outbox and emits
+        // WalletsUpdated once it is persisted. Load the current list now; the
+        // hub event refreshes it again when the import finishes.
         reloadPortfolio();
       },
       (error) => emit(WalletsError(error)),
@@ -135,6 +135,10 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
         add(PortfolioSummaryUpdatedFromHub(portfolioSummary: summary));
       });
 
+      _summaryHubConnection!.on('WalletsUpdated', (_) {
+        add(const WalletsUpdatedFromHub());
+      });
+
       await _summaryHubConnection!.start();
     } catch (_) {
       _summaryHubConnection = null;
@@ -146,11 +150,13 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     Emitter<PortfolioState> emit,
   ) {
     emit(PortfolioSummaryLoaded(portfolioSummary: event.portfolioSummary));
+  }
 
-    if (_walletSyncPending) {
-      _walletSyncPending = false;
-      add(LoadConnectedWallets());
-    }
+  void _onWalletsUpdatedFromHub(
+    WalletsUpdatedFromHub event,
+    Emitter<PortfolioState> emit,
+  ) {
+    add(const LoadConnectedWallets());
   }
 
   void reloadPortfolio() {

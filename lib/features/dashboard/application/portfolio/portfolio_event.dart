@@ -71,3 +71,9 @@ class PortfolioSummaryUpdatedFromHub extends PortfolioEvent {
   @override
   List<Object?> get props => [portfolioSummary];
 }
+
+class WalletsUpdatedFromHub extends PortfolioEvent {
+  const WalletsUpdatedFromHub();
+  @override
+  List<Object?> get props => [];
+}
