@@ -80,6 +80,32 @@ public class RealTimePortfolioTrackingService(
         await Task.WhenAll(tasks);
     }
 
+    /// <summary>
+    /// Notifies the clients tracking a portfolio that its wallet list changed, leaving clients
+    /// tracking other portfolios untouched.
+    /// </summary>
+    public async Task PushWalletsUpdatedAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var connections = connectedPortfolioTracker
+            .GetConnections()
+            .Where(c => c.Value.Value == portfolioId.Value)
+            .ToList();
+
+        if (connections.Count == 0)
+            return;
+
+        var tasks = connections
+            .Select(c => PushWalletsUpdatedToConnectionAsync(c.Key, portfolioId, cancellationToken))
+            .ToList();
+
+        await Task.WhenAll(tasks);
+    }
+
     private async Task<IFiatAmountCatalog> GetPriceCatalogAsync(CancellationToken cancellationToken)
     {
         await using var priceScope = serviceScopeFactory.CreateAsyncScope();
@@ -114,6 +140,27 @@ public class RealTimePortfolioTrackingService(
             logger.LogWarning(
                 ex,
                 "Failed to push portfolio summary to connection {ConnectionId} for portfolio {PortfolioId}",
+                connectionId,
+                portfolioId);
+        }
+    }
+
+    private async Task PushWalletsUpdatedToConnectionAsync(
+        string connectionId,
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await hubContext.Clients.Client(connectionId)
+                .SendAsync("WalletsUpdated", cancellationToken: cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                ex,
+                "Failed to push wallets-updated to connection {ConnectionId} for portfolio {PortfolioId}",
                 connectionId,
                 portfolioId);
         }

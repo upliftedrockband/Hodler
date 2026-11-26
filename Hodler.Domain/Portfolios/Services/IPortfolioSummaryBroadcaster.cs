@@ -14,4 +14,14 @@ public interface IPortfolioSummaryBroadcaster
         PortfolioId portfolioId,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Notifies the clients tracking a portfolio that its wallet list changed (a wallet was
+    /// imported or its transactions were re-valued), so they can reload it without waiting for
+    /// the next periodic summary push.
+    /// </summary>
+    Task PushWalletsUpdatedAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    );
 }

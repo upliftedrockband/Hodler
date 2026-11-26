@@ -75,6 +75,73 @@ public class PortfolioWalletInvestmentsTests
     }
 
     [Fact]
+    public void GetSummaryReport_WhenImportIsBounded_UsesTheOnChainBalanceAsHoldings()
+    {
+        // A busy address imports only its newest transactions; the older net is carried
+        // so holdings still match the chain balance.
+        var wallet = CreateWallet(
+            treatTransactionsAsInvestments: true,
+            balance: 57.70717294m,
+            transactions:
+            [
+                CreateBlockchainTransaction(
+                    TransactionType.Received,
+                    0.0001m,
+                    fiatValue: 6.8m,
+                    marketPrice: 68_000m,
+                    timestamp: _receivedAt
+                )
+            ]
+        );
+        var portfolio = new Portfolio(
+            _portfolioId,
+            new ManualTransactions([]),
+            _userId,
+            displayCurrency: FiatCurrency.UsDollar,
+            bitcoinWallets: new BitcoinWallets([wallet])
+        );
+
+        var summary = portfolio.GetSummaryReport(new FiatAmount(67_910.92m, FiatCurrency.UsDollar));
+
+        Assert.Equal(57.70717294m, summary.TotalBitcoin.Amount);
+        Assert.Equal(57.70717294m * 67_910.92m, summary.PortfolioValue.Amount, 2);
+    }
+
+    [Fact]
+    public async Task CalculatePortfolioValueChartAsync_WhenImportIsBounded_EndsAtTheOnChainBalance()
+    {
+        var wallet = CreateWallet(
+            treatTransactionsAsInvestments: true,
+            balance: 10m,
+            transactions:
+            [
+                CreateBlockchainTransaction(
+                    TransactionType.Received,
+                    0.0001m,
+                    fiatValue: 6.8m,
+                    marketPrice: 68_000m,
+                    timestamp: _receivedAt
+                )
+            ]
+        );
+        var portfolio = new Portfolio(
+            _portfolioId,
+            new ManualTransactions([]),
+            _userId,
+            displayCurrency: FiatCurrency.UsDollar,
+            bitcoinWallets: new BitcoinWallets([wallet])
+        );
+        var priceProvider = new StubHistoricalBitcoinPriceProvider(50_000m);
+        var systemClock = new StubSystemClock(_sentAt.AddDays(5));
+
+        var spots = (await portfolio.CalculatePortfolioValueChartAsync(priceProvider, systemClock))
+            .OrderBy(x => x.Date)
+            .ToList();
+
+        Assert.Equal(10m * 50_000m, spots[^1].PortfolioValue.Amount);
+    }
+
+    [Fact]
     public async Task CalculatePortfolioValueChartAsync_WhenWalletHistoryStartsToday_StillReturnsALine()
     {
         // Arrange: a wallet connected and synced today, so every transaction is dated today.
@@ -382,10 +449,10 @@ public class PortfolioWalletInvestmentsTests
 
     private sealed class StubBitcoinBlockchainService : IBitcoinBlockchainService
     {
-        public Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
             IBitcoinWallet wallet,
             CancellationToken cancellationToken = default
-        ) => Task.FromResult<IReadOnlyCollection<BlockchainTransaction>>([]);
+        ) => Task.FromResult(new BitcoinWalletHistory([], true, 0));
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,

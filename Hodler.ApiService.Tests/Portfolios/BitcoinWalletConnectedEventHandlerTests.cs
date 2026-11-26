@@ -42,6 +42,7 @@ public class BitcoinWalletConnectedEventHandlerTests
         var transaction = Assert.Single(wallet.Transactions);
         Assert.Equal(TransactionType.Received, transaction.Type);
         Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
+        Assert.Equal([_portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     [Fact]
@@ -62,6 +63,22 @@ public class BitcoinWalletConnectedEventHandlerTests
 
         Assert.Null(repository.Stored);
         Assert.Empty(broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedWalletsUpdatedPortfolioIds);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenImportIsBounded_StoresTheWalletAndBroadcasts()
+    {
+        var portfolio = CreatePortfolio();
+        var repository = new RecordingPortfolioRepository(portfolio);
+        var broadcaster = new RecordingPortfolioSummaryBroadcaster();
+        var handler = CreateHandler(repository, new IncompleteBitcoinBlockchainService(), broadcaster);
+
+        await handler.HandleAsync(new BitcoinWalletConnected(_portfolioId, _walletId));
+
+        Assert.Same(portfolio, repository.Stored);
+        Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
+        Assert.Equal([_portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     [Fact]
@@ -75,6 +92,7 @@ public class BitcoinWalletConnectedEventHandlerTests
 
         Assert.Null(repository.Stored);
         Assert.Empty(broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     [Fact]
@@ -93,6 +111,7 @@ public class BitcoinWalletConnectedEventHandlerTests
 
         Assert.Null(repository.Stored);
         Assert.Empty(broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     private BitcoinWalletConnectedEventHandler CreateHandler(
@@ -159,15 +178,34 @@ public class BitcoinWalletConnectedEventHandlerTests
         params BlockchainTransaction[] transactions
     ) : IBitcoinBlockchainService
     {
-        public Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
             IBitcoinWallet wallet,
             CancellationToken cancellationToken = default
-        ) => Task.FromResult<IReadOnlyCollection<BlockchainTransaction>>(transactions);
+        ) =>
+            Task.FromResult(
+                new BitcoinWalletHistory(transactions, true, transactions.Length)
+            );
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
         ) => Task.FromResult(new BitcoinAmount(balance));
+    }
+
+    private sealed class IncompleteBitcoinBlockchainService : IBitcoinBlockchainService
+    {
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
+            IBitcoinWallet wallet,
+            CancellationToken cancellationToken = default
+        ) =>
+            Task.FromResult(
+                new BitcoinWalletHistory([], false, 67_504)
+            );
+
+        public Task<BitcoinAmount> GetCurrentBalanceAsync(
+            BitcoinAddresses walletAddresses,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(new BitcoinAmount(57.7120998m));
     }
 
     private sealed class StubHistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
@@ -240,6 +278,8 @@ public class BitcoinWalletConnectedEventHandlerTests
     {
         public List<PortfolioId> PushedPortfolioIds { get; } = [];
 
+        public List<PortfolioId> PushedWalletsUpdatedPortfolioIds { get; } = [];
+
         public Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
@@ -249,6 +289,15 @@ public class BitcoinWalletConnectedEventHandlerTests
         )
         {
             PushedPortfolioIds.Add(portfolioId);
+            return Task.CompletedTask;
+        }
+
+        public Task PushWalletsUpdatedAsync(
+            PortfolioId portfolioId,
+            CancellationToken cancellationToken = default
+        )
+        {
+            PushedWalletsUpdatedPortfolioIds.Add(portfolioId);
             return Task.CompletedTask;
         }
     }

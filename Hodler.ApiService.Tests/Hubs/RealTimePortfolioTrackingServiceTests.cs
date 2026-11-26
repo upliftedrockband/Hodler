@@ -247,6 +247,45 @@ public class RealTimePortfolioTrackingServiceTests
     }
 
     [Fact]
+    public async Task PushWalletsUpdatedAsync_OnlyPushesConnectionsTrackingThatPortfolio()
+    {
+        // Arrange
+        var changedPortfolio = new PortfolioId(Guid.NewGuid());
+        var otherPortfolio = new PortfolioId(Guid.NewGuid());
+        var (sut, clientProxy, _, _) = Create(
+        [
+            ("conn-changed", changedPortfolio),
+            ("conn-other", otherPortfolio)
+        ]);
+
+        // Act
+        await sut.PushWalletsUpdatedAsync(changedPortfolio);
+
+        // Assert
+        clientProxy.Verify(
+            c => c.SendCoreAsync(
+                "WalletsUpdated",
+                It.Is<object?[]>(args => args.Length == 0),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task PushWalletsUpdatedAsync_WithNoSubscribedConnection_SendsNothing()
+    {
+        // Arrange
+        var (sut, clientProxy, _, _) = Create([("conn-other", new PortfolioId(Guid.NewGuid()))]);
+
+        // Act
+        await sut.PushWalletsUpdatedAsync(new PortfolioId(Guid.NewGuid()));
+
+        // Assert
+        clientProxy.Verify(
+            c => c.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task BroadcastToAllConnectionsAsync_WhenOperationCanceled_PropagatesException()
     {
         // Arrange

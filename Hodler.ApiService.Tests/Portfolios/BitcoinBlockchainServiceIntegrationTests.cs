@@ -31,6 +31,13 @@ public class BitcoinBlockchainServiceIntegrationTests
     private static bool LiveTestsEnabled =>
         Environment.GetEnvironmentVariable("HODLER_RUN_LIVE_TESTS") == "1";
 
+    /// <summary>
+    /// Esplora endpoint used by the live tests. Point it at another deployment (for example
+    /// mempool.space) when the public Blockstream API is rate-limiting the machine.
+    /// </summary>
+    private static string? BlockstreamUrl =>
+        Environment.GetEnvironmentVariable("HODLER_LIVE_BLOCKSTREAM_URL");
+
     [Fact]
     public async Task GetTransactionsAsync_WithPublicAddress_ReturnsMoreThanOnePage()
     {
@@ -40,8 +47,10 @@ public class BitcoinBlockchainServiceIntegrationTests
         var service = CreateService();
         var wallet = CreateWallet(PaginatedAddress);
 
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var history = await service.GetTransactionsAsync(wallet);
+        var transactions = history.Transactions;
 
+        Assert.True(history.IsComplete);
         Assert.True(
             transactions.Count >= 180,
             $"Expected the full public history (>= 180 transactions), got {transactions.Count}."
@@ -72,8 +81,10 @@ public class BitcoinBlockchainServiceIntegrationTests
         var service = CreateService();
         var wallet = CreateWallet(PaginatedAddress, SecondAddress);
 
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var history = await service.GetTransactionsAsync(wallet);
+        var transactions = history.Transactions;
 
+        Assert.True(history.IsComplete);
         Assert.True(transactions.Count > 25);
         Assert.Equal(
             transactions.Count,
@@ -126,7 +137,9 @@ public class BitcoinBlockchainServiceIntegrationTests
         new(
             new HttpClient { Timeout = TimeSpan.FromSeconds(90) },
             NullLogger<BitcoinBlockchainService>.Instance,
-            new StubHistoricalBitcoinPriceProvider()
+            new StubHistoricalBitcoinPriceProvider(),
+            pageRequestIntervalMilliseconds: 0,
+            blockstreamUrl: BlockstreamUrl
         );
 
     private static IBitcoinWallet CreateWallet(params string[] addresses) =>

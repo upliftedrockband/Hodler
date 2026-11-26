@@ -5,7 +5,14 @@ namespace Hodler.Domain.Portfolios.Services;
 
 public interface IBitcoinBlockchainService
 {
-    Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+    /// <summary>
+    /// Imports the on-chain transaction history of every wallet address.
+    /// </summary>
+    /// <returns>
+    /// The imported transactions plus a flag telling whether the history is complete. An
+    /// incomplete history must never be reconciled against the balance.
+    /// </returns>
+    Task<BitcoinWalletHistory> GetTransactionsAsync(
         IBitcoinWallet wallet,
         CancellationToken cancellationToken = default
     );

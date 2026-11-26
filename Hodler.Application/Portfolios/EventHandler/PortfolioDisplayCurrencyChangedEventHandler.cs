@@ -71,6 +71,8 @@ public class PortfolioDisplayCurrencyChangedEventHandler : IDomainEventHandler<P
 
         await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
 
+        await _portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(portfolioId, cancellationToken);
+
         await _portfolioSummaryBroadcaster.PushPortfolioSummaryAsync(portfolioId, cancellationToken);
 
         _logger.LogInformation(

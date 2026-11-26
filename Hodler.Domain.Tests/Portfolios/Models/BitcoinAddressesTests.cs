@@ -176,15 +176,34 @@ public class BitcoinAddressesTests
         Assert.Contains("does not add up to its balance", failure.Message);
     }
 
+    [Fact]
+    public async Task SyncAsync_WhenImportIsBounded_AcceptsTheWalletWithoutReconciling()
+    {
+        // A busy address imports its newest transactions only; the portfolio aggregates
+        // the older net from the on-chain statistics instead of failing the sync.
+        var wallet = BitcoinWallet.Create(
+            new PortfolioId(Guid.NewGuid()),
+            BitcoinAddresses.From([AddressA]),
+            new WalletName("Wallet")
+        );
+        var blockchain = new IncompleteBitcoinBlockchainService(onChainTransactionCount: 67_504);
+
+        var syncResult = await wallet.SyncAsync(blockchain);
+
+        Assert.True(syncResult.IsSuccess);
+        Assert.Equal(57.7120998m, syncResult.Value.Balance.Amount);
+        Assert.Empty(syncResult.Value.Transactions);
+    }
+
     private static Portfolio CreatePortfolio() =>
         new(new PortfolioId(Guid.NewGuid()), new ManualTransactions([]), new UserId(Guid.NewGuid()));
 
     private sealed class StubBitcoinBlockchainService : IBitcoinBlockchainService
     {
-        public Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
             IBitcoinWallet wallet,
             CancellationToken cancellationToken = default
-        ) => Task.FromResult<IReadOnlyCollection<BlockchainTransaction>>([]);
+        ) => Task.FromResult(new BitcoinWalletHistory([], true, 0));
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,
@@ -242,17 +261,21 @@ public class BitcoinAddressesTests
     {
         public int TransactionCalls { get; private set; }
 
-        public Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
             IBitcoinWallet currentWallet,
             CancellationToken cancellationToken = default
         )
         {
             TransactionCalls++;
-            return Task.FromResult<IReadOnlyCollection<BlockchainTransaction>>(
-                [
-                    CreateTransaction(wallet, TransactionType.Received, AddressC, AddressA),
-                    CreateTransaction(wallet, TransactionType.Sent, AddressA, AddressC),
-                ]
+            return Task.FromResult(
+                new BitcoinWalletHistory(
+                    [
+                        CreateTransaction(wallet, TransactionType.Received, AddressC, AddressA),
+                        CreateTransaction(wallet, TransactionType.Sent, AddressA, AddressC),
+                    ],
+                    true,
+                    2
+                )
             );
         }
 
@@ -286,15 +309,43 @@ public class BitcoinAddressesTests
             );
     }
 
-    private sealed class MismatchedBitcoinBlockchainService(IBitcoinWallet wallet)
+    private sealed class IncompleteBitcoinBlockchainService(long onChainTransactionCount)
         : IBitcoinBlockchainService
     {
-        public Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
             IBitcoinWallet currentWallet,
             CancellationToken cancellationToken = default
         ) =>
-            Task.FromResult<IReadOnlyCollection<BlockchainTransaction>>(
-                [SpyBitcoinBlockchainService.CreateTransaction(wallet, TransactionType.Received, AddressC, AddressA)]
+            Task.FromResult(
+                new BitcoinWalletHistory([], false, onChainTransactionCount)
+            );
+
+        public Task<BitcoinAmount> GetCurrentBalanceAsync(
+            BitcoinAddresses walletAddresses,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(new BitcoinAmount(57.7120998m));
+    }
+
+    private sealed class MismatchedBitcoinBlockchainService(IBitcoinWallet wallet)
+        : IBitcoinBlockchainService
+    {
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
+            IBitcoinWallet currentWallet,
+            CancellationToken cancellationToken = default
+        ) =>
+            Task.FromResult(
+                new BitcoinWalletHistory(
+                    [
+                        SpyBitcoinBlockchainService.CreateTransaction(
+                            wallet,
+                            TransactionType.Received,
+                            AddressC,
+                            AddressA
+                        ),
+                    ],
+                    true,
+                    1
+                )
             );
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(

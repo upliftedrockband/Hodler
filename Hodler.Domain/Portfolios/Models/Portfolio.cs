@@ -608,10 +608,11 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     /// transactions: received becomes buy, sent becomes sell.
     /// </summary>
     /// <remarks>
-    /// The wallet balance is fully explained by its on-chain flows. A complete sync is the
-    /// source of truth; no synthetic opening position is created. If the persisted history
-    /// does not add up to the balance, <see cref="IBitcoinWallet.SyncAsync"/> fails instead of
-    /// persisting an inconsistent wallet.
+    /// A complete import is reconciled against the balance in
+    /// <see cref="IBitcoinWallet.SyncAsync"/>, so its flows explain the balance exactly. Very busy
+    /// addresses are imported with a bounded window of their newest transactions; for those the
+    /// older net is the on-chain difference between the balance and the imported flows, and is
+    /// projected as a single carried position so holdings still match the chain.
     /// </remarks>
     private IEnumerable<Transaction> GetWalletInvestmentTransactions()
     {
@@ -626,6 +627,10 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
                 .OrderBy(transaction => transaction.Timestamp)
                 .ToList();
 
+            var carriedPosition = CreateCarriedPosition(wallet, investmentTransactions);
+            if (carriedPosition is not null)
+                yield return carriedPosition;
+
             foreach (var transaction in investmentTransactions)
             {
                 yield return transaction with
@@ -637,6 +642,67 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             }
         }
     }
+
+    private Transaction? CreateCarriedPosition(
+        IBitcoinWallet wallet,
+        IReadOnlyCollection<BlockchainTransaction> knownTransactions
+    )
+    {
+        var knownNetBitcoin = knownTransactions.Sum(transaction =>
+            transaction.Type == TransactionType.Received
+                ? transaction.BtcAmount.Amount
+                : -transaction.BtcAmount.Amount
+        );
+
+        // Everything the bounded import could not fetch. On a complete import this is zero,
+        // because the sync refuses to store a history that does not add up to the balance.
+        var carriedBitcoin = wallet.Balance.Amount - knownNetBitcoin;
+
+        if (carriedBitcoin <= 0)
+            return null;
+
+        var referenceTransaction = knownTransactions.FirstOrDefault();
+        var marketPriceInUsd = referenceTransaction?.MarketPriceInUsd ?? FiatAmount.ZeroUsDollars;
+        var displayUnitPrice = GetDisplayUnitPrice(referenceTransaction);
+
+        // Held before the earliest imported transaction so the chart shows the position as
+        // already existing instead of appearing out of nowhere.
+        var timestamp = (referenceTransaction?.Timestamp ?? wallet.ConnectedDate).AddDays(-1);
+
+        return new Transaction(
+            Id,
+            CreateCarriedPositionId(wallet),
+            TransactionType.Buy,
+            new FiatAmount(carriedBitcoin * marketPriceInUsd.Amount, FiatCurrency.UsDollar),
+            new BitcoinAmount(carriedBitcoin),
+            timestamp,
+            new FiatAmount(marketPriceInUsd.Amount, FiatCurrency.UsDollar),
+            TransactionSource.FromWallet(wallet.Id, wallet.WalletName.Value),
+            new FiatAmount(carriedBitcoin * displayUnitPrice, DisplayCurrency),
+            Note: "Aggregated net of older on-chain transactions that were not imported individually."
+        );
+    }
+
+    private static decimal GetDisplayUnitPrice(BlockchainTransaction? referenceTransaction)
+    {
+        if (referenceTransaction is null || referenceTransaction.BtcAmount.Amount == 0)
+            return 0m;
+
+        return referenceTransaction.FiatAmountInDisplayCurrency.Amount
+               / referenceTransaction.BtcAmount.Amount;
+    }
+
+    /// <summary>
+    /// Stable identifier so repeated calculations keep the same transaction identity.
+    /// </summary>
+    private static TransactionId CreateCarriedPositionId(IBitcoinWallet wallet) =>
+        new(
+            new Guid(
+                System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes($"wallet-carried-position:{wallet.Id.Value}")
+                ).AsSpan(0, 16)
+            )
+        );
 
     private static FiatAmount CalculatePortfolioValueOnDate(
         IBitcoinPrice btcPriceOnDate,

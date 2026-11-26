@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
@@ -32,6 +33,7 @@ public class BitcoinBlockchainServiceTests
         var secondPage = Enumerable.Range(25, 25).Select(index => CreateTransactionJson($"tx-{index}")).ToList();
         var lastPage = Enumerable.Range(50, 3).Select(index => CreateTransactionJson($"tx-{index}")).ToList();
 
+        handler.AddAddressStats(AddressA, chainTxCount: 53);
         handler.AddMempool(AddressA, []);
         handler.AddChainPage(AddressA, null, firstPage);
         handler.AddChainPage(AddressA, "tx-24", secondPage);
@@ -40,8 +42,10 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler);
         var wallet = CreateWallet(AddressA);
 
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var history = await service.GetTransactionsAsync(wallet);
+        var transactions = history.Transactions;
 
+        Assert.True(history.IsComplete);
         Assert.Equal(53, transactions.Count);
         Assert.Equal(53, transactions.Select(transaction => transaction.TransactionHash.Value).Distinct().Count());
         Assert.Contains(handler.Requests, request => request.EndsWith("/txs/chain"));
@@ -70,7 +74,7 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler);
         var wallet = CreateWallet(AddressA, AddressB);
 
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var transactions = (await service.GetTransactionsAsync(wallet)).Transactions;
 
         var transaction = Assert.Single(transactions);
         Assert.Equal("shared-tx", transaction.TransactionHash.Value);
@@ -92,7 +96,7 @@ public class BitcoinBlockchainServiceTests
         var wallet = CreateWallet(AddressA);
 
         var before = DateTimeOffset.UtcNow.AddSeconds(-1);
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var transactions = (await service.GetTransactionsAsync(wallet)).Transactions;
         var after = DateTimeOffset.UtcNow.AddSeconds(1);
 
         var transaction = Assert.Single(transactions);
@@ -124,7 +128,7 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler);
         var wallet = CreateWallet(AddressA, AddressB);
 
-        var mapped = Assert.Single(await service.GetTransactionsAsync(wallet));
+        var mapped = Assert.Single((await service.GetTransactionsAsync(wallet)).Transactions);
 
         Assert.Equal(BitcoinAmount.FromSatoshis(1_000), mapped.BtcAmount);
         Assert.Equal(TransactionType.Sent, mapped.Type);
@@ -150,7 +154,7 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler);
         var wallet = CreateWallet(AddressA);
 
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var transactions = (await service.GetTransactionsAsync(wallet)).Transactions;
 
         Assert.Equal(
             ["newest", "middle", "oldest"],
@@ -173,7 +177,7 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler);
         var wallet = CreateWallet(AddressA, AddressB);
 
-        var transaction = Assert.Single(await service.GetTransactionsAsync(wallet));
+        var transaction = Assert.Single((await service.GetTransactionsAsync(wallet)).Transactions);
 
         Assert.Equal(BlockchainTransactionStatus.Confirmed, transaction.Status);
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(BlockTime), transaction.Timestamp);
@@ -189,7 +193,7 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler, new MissingHistoricalBitcoinPriceProvider());
         var wallet = CreateWallet(AddressA);
 
-        var transaction = Assert.Single(await service.GetTransactionsAsync(wallet));
+        var transaction = Assert.Single((await service.GetTransactionsAsync(wallet)).Transactions);
 
         Assert.Equal("tx-1", transaction.TransactionHash.Value);
         Assert.Equal(0m, transaction.FiatAmountInUsd.Amount);
@@ -205,9 +209,127 @@ public class BitcoinBlockchainServiceTests
         var service = CreateService(handler);
         var wallet = CreateWallet(AddressA);
 
-        var transactions = await service.GetTransactionsAsync(wallet);
+        var history = await service.GetTransactionsAsync(wallet);
 
-        Assert.Empty(transactions);
+        Assert.True(history.IsComplete);
+        Assert.Empty(history.Transactions);
+    }
+
+    [Fact]
+    public async Task GetTransactionsAsync_ImportsEveryPageReportedByTheAddress()
+    {
+        // 10,100 transactions = 404 Esplora pages, above the legacy 400-page ceiling.
+        const int totalTransactions = 10_100;
+
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(AddressA, chainTxCount: totalTransactions);
+        handler.AddMempool(AddressA, []);
+
+        string? cursor = null;
+        for (var start = 0; start < totalTransactions; start += 25)
+        {
+            var count = Math.Min(25, totalTransactions - start);
+            var page = Enumerable
+                .Range(start, count)
+                .Select(index => CreateTransactionJson($"tx-{index}"))
+                .ToList();
+
+            handler.AddChainPage(AddressA, cursor, page);
+            cursor = $"tx-{start + count - 1}";
+        }
+
+        var service = CreateService(handler, maxTransactionsPerAddress: totalTransactions);
+        var history = await service.GetTransactionsAsync(CreateWallet(AddressA));
+
+        Assert.True(history.IsComplete);
+        Assert.Equal(totalTransactions, history.Transactions.Count);
+        Assert.Equal(
+            totalTransactions,
+            history.Transactions.Select(t => t.TransactionHash.Value).Distinct().Count()
+        );
+    }
+
+    [Fact]
+    public async Task GetTransactionsAsync_WhenAddressExceedsTheImportLimit_ImportsTheNewestAndReportsIncomplete()
+    {
+        const int onChainTransactions = 60;
+        const int importLimit = 50;
+
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(AddressA, chainTxCount: onChainTransactions);
+        handler.AddMempool(AddressA, []);
+
+        handler.AddChainPage(
+            AddressA,
+            null,
+            Enumerable.Range(0, 25).Select(index => CreateTransactionJson($"tx-{index}")).ToList()
+        );
+        handler.AddChainPage(
+            AddressA,
+            "tx-24",
+            Enumerable.Range(25, 25).Select(index => CreateTransactionJson($"tx-{index}")).ToList()
+        );
+
+        // 50 imported transactions = two pages, while the address reports 60.
+        var service = CreateService(handler, maxTransactionsPerAddress: importLimit);
+        var history = await service.GetTransactionsAsync(CreateWallet(AddressA));
+
+        Assert.False(history.IsComplete);
+        Assert.Equal(importLimit, history.Transactions.Count);
+        Assert.Equal(onChainTransactions, history.OnChainTransactionCount);
+        Assert.Equal(
+            2,
+            handler.Requests.Count(request => request.Contains("/txs/chain"))
+        );
+    }
+
+    [Fact]
+    public async Task GetTransactionsAsync_WhenBlockstreamIsRateLimited_RetriesThePage()
+    {
+        var chainPath = StubHttpMessageHandler.ChainPathFor(AddressA);
+
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(AddressA, chainTxCount: 1);
+        handler.AddMempool(AddressA, []);
+        handler.AddChainPage(AddressA, null, [CreateTransactionJson("tx-0")]);
+        handler.AddTransientFailures(chainPath, 2);
+
+        var service = CreateService(handler);
+        var history = await service.GetTransactionsAsync(CreateWallet(AddressA));
+
+        Assert.True(history.IsComplete);
+        Assert.Single(history.Transactions);
+        Assert.Equal(3, handler.Requests.Count(request => request == chainPath));
+    }
+
+    [Fact]
+    public async Task GetTransactionsAsync_WhenPriceProviderFails_DoesNotCallItOncePerDate()
+    {
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(AddressA, chainTxCount: 3);
+        handler.AddMempool(AddressA, []);
+        handler.AddChainPage(
+            AddressA,
+            null,
+            [
+                CreateTransactionJson("tx-0", blockTime: BlockTime - 200_000),
+                CreateTransactionJson("tx-1", blockTime: BlockTime - 100_000),
+                CreateTransactionJson("tx-2"),
+            ]
+        );
+
+        var provider = new ThrowingCountingPriceProvider();
+        var service = CreateService(handler, provider);
+
+        var history = await service.GetTransactionsAsync(CreateWallet(AddressA));
+
+        Assert.Equal(3, history.Transactions.Count);
+        Assert.All(
+            history.Transactions,
+            transaction => Assert.Equal(0m, transaction.FiatAmountInUsd.Amount)
+        );
+        Assert.Equal(0, provider.DateCalls);
+        Assert.InRange(provider.IntervalCalls, 1, 4);
     }
 
     [Fact]
@@ -232,7 +354,8 @@ public class BitcoinBlockchainServiceTests
 
     private static BitcoinBlockchainService CreateService(
         StubHttpMessageHandler handler,
-        IHistoricalBitcoinPriceProvider? priceProvider = null
+        IHistoricalBitcoinPriceProvider? priceProvider = null,
+        int maxTransactionsPerAddress = BitcoinBlockchainService.DefaultMaxTransactionsPerAddress
     )
     {
         var httpClient = new HttpClient(handler)
@@ -243,7 +366,9 @@ public class BitcoinBlockchainServiceTests
         return new BitcoinBlockchainService(
             httpClient,
             NullLogger<BitcoinBlockchainService>.Instance,
-            priceProvider ?? new StubHistoricalBitcoinPriceProvider()
+            priceProvider ?? new StubHistoricalBitcoinPriceProvider(),
+            maxTransactionsPerAddress: maxTransactionsPerAddress,
+            pageRequestIntervalMilliseconds: 0
         );
     }
 
@@ -315,8 +440,11 @@ public class BitcoinBlockchainServiceTests
     private sealed class StubHttpMessageHandler : HttpMessageHandler
     {
         private readonly Dictionary<string, string> _responses = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> _transientFailures = new(StringComparer.OrdinalIgnoreCase);
 
         public List<string> Requests { get; } = [];
+
+        public void AddTransientFailures(string path, int count) => _transientFailures[path] = count;
 
         public void AddMempool(string address, IEnumerable<string> transactions) =>
             _responses[MempoolPath(address)] = $"[{string.Join(",", transactions)}]";
@@ -332,10 +460,12 @@ public class BitcoinBlockchainServiceTests
 
         public void AddAddressStats(
             string address,
-            long chainFunded,
-            long chainSpent,
-            long mempoolFunded,
-            long mempoolSpent
+            long chainFunded = 0,
+            long chainSpent = 0,
+            long mempoolFunded = 0,
+            long mempoolSpent = 0,
+            long chainTxCount = 0,
+            long mempoolTxCount = 0
         )
         {
             _responses[AddressPath(address)] = JsonSerializer.Serialize(
@@ -348,7 +478,7 @@ public class BitcoinBlockchainServiceTests
                         funded_txo_sum = chainFunded,
                         spent_txo_count = 1,
                         spent_txo_sum = chainSpent,
-                        tx_count = 2,
+                        tx_count = chainTxCount,
                     },
                     mempool_stats = new
                     {
@@ -356,7 +486,7 @@ public class BitcoinBlockchainServiceTests
                         funded_txo_sum = mempoolFunded,
                         spent_txo_count = 1,
                         spent_txo_sum = mempoolSpent,
-                        tx_count = 2,
+                        tx_count = mempoolTxCount,
                     },
                 }
             );
@@ -369,6 +499,16 @@ public class BitcoinBlockchainServiceTests
         {
             var path = request.RequestUri!.PathAndQuery;
             Requests.Add(path);
+
+            if (_transientFailures.TryGetValue(path, out var remaining) && remaining > 0)
+            {
+                _transientFailures[path] = remaining - 1;
+
+                var failure = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+                failure.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero);
+
+                return Task.FromResult(failure);
+            }
 
             if (_responses.TryGetValue(path, out var body) && body.Length > 0)
             {
@@ -388,6 +528,8 @@ public class BitcoinBlockchainServiceTests
 
         private static string MempoolPath(string address) =>
             $"{AddressPath(address)}/txs/mempool";
+
+        public static string ChainPathFor(string address) => ChainPath(address, null);
 
         private static string ChainPath(string address, string? lastSeenTxid) =>
             lastSeenTxid is null
@@ -412,6 +554,35 @@ public class BitcoinBlockchainServiceTests
             Task.FromException<Dictionary<DateOnly, IBitcoinPrice>>(
                 new KeyNotFoundException(startDate.ToString())
             );
+    }
+
+    private sealed class ThrowingCountingPriceProvider : IHistoricalBitcoinPriceProvider
+    {
+        public int IntervalCalls { get; private set; }
+        public int DateCalls { get; private set; }
+
+        public Task<IBitcoinPrice> GetHistoricalPriceOnDateAsync(
+            FiatCurrency fiatCurrency,
+            DateOnly date,
+            CancellationToken cancellationToken = default
+        )
+        {
+            DateCalls++;
+            return Task.FromException<IBitcoinPrice>(new KeyNotFoundException(date.ToString()));
+        }
+
+        public Task<Dictionary<DateOnly, IBitcoinPrice>> GetHistoricalPriceOfDateIntervalAsync(
+            FiatCurrency fiatCurrency,
+            DateOnly startDate,
+            DateOnly endDate,
+            CancellationToken cancellationToken = default
+        )
+        {
+            IntervalCalls++;
+            return Task.FromException<Dictionary<DateOnly, IBitcoinPrice>>(
+                new KeyNotFoundException(startDate.ToString())
+            );
+        }
     }
 
     private sealed class StubHistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider

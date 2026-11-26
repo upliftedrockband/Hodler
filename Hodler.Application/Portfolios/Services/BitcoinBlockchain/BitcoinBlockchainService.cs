@@ -18,22 +18,43 @@ namespace Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 /// public Esplora API.
 /// </summary>
 /// <remarks>
-/// Blockstream returns at most 25 confirmed transactions per page. This service follows the
-/// <c>txs/chain/{last_seen_txid}</c> pagination until the history is exhausted, includes the
-/// mempool page, and merges transactions that touch more than one wallet address.
+/// Esplora returns at most 25 confirmed transactions per page, so the page count is derived from
+/// the address' own <c>tx_count</c> instead of a fixed ceiling: an address with 67k transactions
+/// must be paged 2,700 times, otherwise the imported flows would not add up to its balance. When an
+/// address exceeds <c>maxTransactionsPerAddress</c> the history is reported as incomplete instead
+/// of being silently truncated.
 /// </remarks>
 public class BitcoinBlockchainService : IBitcoinBlockchainService
 {
     private const string DefaultBlockstreamUrl = "https://blockstream.info/api";
+    private const int TransactionsPerPage = 25;
 
-    // Defensive ceiling: 25 * 400 = 10,000 transactions per address. Keeps a malformed
-    // response from turning into an infinite pagination loop.
-    private const int MaxPagesPerAddress = 400;
+    /// <summary>
+    /// Default number of on-chain transactions imported per wallet. The public Blockstream API
+    /// throttles after roughly 600 page requests, so dust-flooded addresses cannot be imported
+    /// individually; the newest transactions are imported and the older net is aggregated from the
+    /// on-chain statistics by the portfolio. Raise it (or point <c>blockstreamUrl</c> at a
+    /// self-hosted Esplora) to import deeper histories.
+    /// </summary>
+    public const int DefaultMaxTransactionsPerAddress = 2_000;
+
+    private const int MaxHttpAttempts = 4;
+    private const int ProgressLogIntervalPages = 100;
+
+    /// <summary>
+    /// Delay between consecutive page requests. The public Blockstream API answers
+    /// <c>429 Too Many Requests</c> when paged faster than roughly one request per second, and a
+    /// complete history needs thousands of pages.
+    /// </summary>
+    public const int DefaultPageRequestIntervalMilliseconds = 1_000;
 
     private readonly IHistoricalBitcoinPriceProvider _historicalBitcoinPriceProvider;
     private readonly HttpClient _httpClient;
     private readonly ILogger<BitcoinBlockchainService> _logger;
     private readonly string _blockstreamUrl;
+    private readonly int _maxTransactionsPerAddress;
+    private readonly TimeSpan _pageRequestInterval;
+    private DateTimeOffset _lastPageRequestAt = DateTimeOffset.MinValue;
 
     /// <summary>
     /// Creates a Blockstream-backed blockchain service.
@@ -42,11 +63,15 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     /// <param name="logger">Logger for request and pagination diagnostics.</param>
     /// <param name="historicalBitcoinPriceProvider">Historical BTC price provider.</param>
     /// <param name="blockstreamUrl">Optional Blockstream-compatible API base URL, useful for self-hosting and tests.</param>
+    /// <param name="maxTransactionsPerAddress">Maximum on-chain transactions imported for one wallet.</param>
+    /// <param name="pageRequestIntervalMilliseconds">Minimum delay between page requests; 0 disables throttling.</param>
     public BitcoinBlockchainService(
         HttpClient httpClient,
         ILogger<BitcoinBlockchainService> logger,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        string? blockstreamUrl = null
+        string? blockstreamUrl = null,
+        int maxTransactionsPerAddress = DefaultMaxTransactionsPerAddress,
+        int pageRequestIntervalMilliseconds = DefaultPageRequestIntervalMilliseconds
     )
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
@@ -57,10 +82,19 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         _blockstreamUrl = string.IsNullOrWhiteSpace(blockstreamUrl)
             ? DefaultBlockstreamUrl
             : blockstreamUrl.TrimEnd('/');
+
+        if (maxTransactionsPerAddress <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxTransactionsPerAddress));
+
+        if (pageRequestIntervalMilliseconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(pageRequestIntervalMilliseconds));
+
+        _maxTransactionsPerAddress = maxTransactionsPerAddress;
+        _pageRequestInterval = TimeSpan.FromMilliseconds(pageRequestIntervalMilliseconds);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyCollection<BlockchainTransaction>> GetTransactionsAsync(
+    public async Task<BitcoinWalletHistory> GetTransactionsAsync(
         IBitcoinWallet wallet,
         CancellationToken cancellationToken = default
     )
@@ -71,12 +105,17 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         var transactionsByHash = new Dictionary<string, BlockstreamAddressTransactionsResponse>(
             StringComparer.Ordinal
         );
+        var isComplete = true;
+        long onChainTransactionCount = 0;
 
         foreach (var address in wallet.Addresses)
         {
-            var addressTransactions = await FetchAllTransactionsAsync(address, options, cancellationToken);
+            var addressHistory = await FetchAllTransactionsAsync(address, options, cancellationToken);
 
-            foreach (var transaction in addressTransactions)
+            isComplete &= addressHistory.IsComplete;
+            onChainTransactionCount += addressHistory.OnChainTransactionCount;
+
+            foreach (var transaction in addressHistory.Transactions)
             {
                 // The same transaction can appear in one address's mempool page and
                 // another address's confirmed page while a block is being indexed.
@@ -92,8 +131,12 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             }
         }
 
+        // Reconciling a partial history against the balance would report a bogus mismatch.
+        // The domain turns this into an actionable "history too large" failure instead.
         if (transactionsByHash.Count == 0)
-            return [];
+        {
+            return new BitcoinWalletHistory([], isComplete, onChainTransactionCount);
+        }
 
         _logger.LogDebug(
             "Fetched {TransactionCount} unique transactions across {AddressCount} addresses for wallet {WalletId}",
@@ -102,7 +145,13 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             wallet.Id.Value
         );
 
-        return await MapTransactionsAsync(wallet, transactionsByHash.Values, cancellationToken);
+        var transactions = await MapTransactionsAsync(
+            wallet,
+            transactionsByHash.Values,
+            cancellationToken
+        );
+
+        return new BitcoinWalletHistory(transactions, isComplete, onChainTransactionCount);
     }
 
     /// <inheritdoc />
@@ -130,14 +179,22 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         return BitcoinAmount.FromSatoshis(totalSatoshis);
     }
 
-    private async Task<List<BlockstreamAddressTransactionsResponse>> FetchAllTransactionsAsync(
+    private async Task<AddressHistory> FetchAllTransactionsAsync(
         BitcoinAddress address,
         JsonSerializerOptions options,
         CancellationToken cancellationToken
     )
     {
-        var result = new List<BlockstreamAddressTransactionsResponse>();
         var encodedAddress = Uri.EscapeDataString(address.Value);
+        var stats = await GetAddressStatsAsync(address, options, cancellationToken);
+
+        // Blockstream answers 404 for an address that never appeared on chain; the chain
+        // page then answers 404 too and pagination finishes with an empty history.
+        var chainTransactionCount = stats?.ChainStatistics?.TxCount ?? 0;
+        var mempoolTransactionCount = stats?.MempoolStatistics?.TxCount ?? 0;
+        var onChainTransactionCount = chainTransactionCount + mempoolTransactionCount;
+
+        var result = new List<BlockstreamAddressTransactionsResponse>();
 
         var mempool = await GetJsonAsync<BlockstreamAddressTransactionsResponse[]>(
             $"{_blockstreamUrl}/address/{encodedAddress}/txs/mempool",
@@ -148,13 +205,38 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         if (mempool is { Length: > 0 })
             result.AddRange(mempool);
 
-        string? lastSeenTxid = null;
-        int? pageSize = null;
-        var pageNumber = 0;
-        var paginationComplete = false;
+        // Esplora caps a page at 25 transactions. The page count is derived from the address'
+        // own transaction count, and bounded by the import budget so dust-flooded addresses
+        // stay inside the provider's rate limit. Without a reported count, page until the chain
+        // runs out instead of assuming a single page.
+        var rawRequiredPages = chainTransactionCount == 0
+            ? int.MaxValue
+            : (int)Math.Ceiling(chainTransactionCount / (double)TransactionsPerPage);
+        var pageBudget = Math.Max(1, _maxTransactionsPerAddress / TransactionsPerPage);
+        var pagesToFetch = Math.Min(rawRequiredPages, pageBudget);
+        var boundedByBudget = rawRequiredPages > pageBudget;
 
-        while (pageNumber++ < MaxPagesPerAddress)
+        if (boundedByBudget)
         {
+            _logger.LogInformation(
+                "Address {Address} has {TransactionCount} transactions; importing the newest {ImportLimit} and aggregating the rest from the on-chain statistics",
+                address,
+                onChainTransactionCount,
+                _maxTransactionsPerAddress
+            );
+        }
+
+        string? lastSeenTxid = null;
+        long chainFetched = 0;
+        var pageNumber = 0;
+        var reachedEndOfChain = false;
+
+        while (pageNumber < pagesToFetch)
+        {
+            pageNumber++;
+
+            await ThrottlePageRequestAsync(cancellationToken);
+
             var requestUri = lastSeenTxid is null
                 ? $"{_blockstreamUrl}/address/{encodedAddress}/txs/chain"
                 : $"{_blockstreamUrl}/address/{encodedAddress}/txs/chain/{lastSeenTxid}";
@@ -167,38 +249,60 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
 
             if (page is null || page.Length == 0)
             {
-                paginationComplete = true;
+                reachedEndOfChain = true;
                 break;
             }
 
             result.AddRange(page);
-            pageSize ??= page.Length;
+            chainFetched += page.Length;
 
-            if (page.Length < pageSize)
+            if (pageNumber % ProgressLogIntervalPages == 0)
             {
-                paginationComplete = true;
+                _logger.LogInformation(
+                    "Importing address {Address}: {Fetched}/{Expected} transactions after {PageNumber} pages",
+                    address,
+                    chainFetched,
+                    chainTransactionCount,
+                    pageNumber
+                );
+            }
+
+            if (page.Length < TransactionsPerPage)
+            {
+                reachedEndOfChain = true;
                 break;
             }
 
             lastSeenTxid = page[^1].Txid;
         }
 
-        if (!paginationComplete)
-        {
-            _logger.LogWarning(
-                "Stopped paginating address {Address} after {PageCount} pages",
-                address,
-                MaxPagesPerAddress
-            );
-        }
+        var isComplete =
+            reachedEndOfChain
+            || (chainTransactionCount > 0 && chainFetched >= chainTransactionCount);
 
         _logger.LogDebug(
-            "Fetched {TransactionCount} transactions for address {Address}",
+            "Fetched {TransactionCount} transactions for address {Address} (complete: {IsComplete})",
             result.Count,
-            address
+            address,
+            isComplete
         );
 
-        return result;
+        return new AddressHistory(result, isComplete, onChainTransactionCount);
+    }
+
+    private async Task ThrottlePageRequestAsync(CancellationToken cancellationToken)
+    {
+        if (_pageRequestInterval <= TimeSpan.Zero)
+            return;
+
+        var elapsed = DateTimeOffset.UtcNow - _lastPageRequestAt;
+
+        if (elapsed < _pageRequestInterval)
+        {
+            await Task.Delay(_pageRequestInterval - elapsed, cancellationToken);
+        }
+
+        _lastPageRequestAt = DateTimeOffset.UtcNow;
     }
 
     private async Task<List<BlockchainTransaction>> MapTransactionsAsync(
@@ -290,65 +394,104 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         return result;
     }
 
+    /// <summary>
+    /// Resolves the BTC price of every transaction date with a bounded number of provider calls.
+    /// Long histories span thousands of dates, so a per-date fallback loop would issue thousands of
+    /// requests; missing dates are retried by calendar year and finally valued at zero.
+    /// </summary>
     private async Task<Dictionary<DateOnly, IBitcoinPrice>> RetrievePricesAsync(
         IReadOnlyCollection<DateOnly> dates,
         CancellationToken cancellationToken
     )
     {
         var priceByDate = new Dictionary<DateOnly, IBitcoinPrice>();
+        var orderedDates = dates.OrderBy(date => date).ToList();
+        var earliest = orderedDates[0];
+        var latest = orderedDates[^1];
 
+        var bulkSucceeded = await TryFillPricesAsync(
+            earliest,
+            latest,
+            priceByDate,
+            cancellationToken
+        );
+
+        // The bulk call can return nothing when the whole range predates the price source.
+        // Retry year by year, stopping after a few consecutive failures.
+        if (!bulkSucceeded)
+        {
+            var consecutiveFailures = 0;
+
+            for (
+                var chunkStart = earliest;
+                chunkStart <= latest && consecutiveFailures < 3;
+                chunkStart = chunkStart.AddYears(1)
+            )
+            {
+                var chunkEnd = chunkStart.AddYears(1).AddDays(-1);
+                if (chunkEnd > latest)
+                    chunkEnd = latest;
+
+                var chunkSucceeded = await TryFillPricesAsync(
+                    chunkStart,
+                    chunkEnd,
+                    priceByDate,
+                    cancellationToken
+                );
+
+                consecutiveFailures = chunkSucceeded ? 0 : consecutiveFailures + 1;
+            }
+        }
+
+        foreach (var date in orderedDates)
+        {
+            if (priceByDate.ContainsKey(date))
+                continue;
+
+            // No price exists for the date (or the provider is unavailable). Store the
+            // transaction with a zero fiat value instead of calling the provider once per date.
+            priceByDate[date] = new BitcoinPrice(
+                date,
+                FiatCurrency.UsDollar,
+                new FiatAmount(0, FiatCurrency.UsDollar)
+            );
+        }
+
+        return priceByDate;
+    }
+
+    private async Task<bool> TryFillPricesAsync(
+        DateOnly startDate,
+        DateOnly endDate,
+        Dictionary<DateOnly, IBitcoinPrice> priceByDate,
+        CancellationToken cancellationToken
+    )
+    {
         try
         {
-            // One range call is much cheaper than one call per transaction date.
             var prices = await _historicalBitcoinPriceProvider.GetHistoricalPriceOfDateIntervalAsync(
                 FiatCurrency.UsDollar,
-                dates.Min(),
-                dates.Max(),
+                startDate,
+                endDate,
                 cancellationToken
             );
 
             foreach (var price in prices)
                 priceByDate[price.Key] = price.Value;
+
+            return prices.Count > 0;
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning(
                 exception,
-                "Failed to fetch the historical price range {StartDate}..{EndDate}; falling back to per-date lookups",
-                dates.Min(),
-                dates.Max()
+                "Failed to fetch the historical price range {StartDate}..{EndDate}",
+                startDate,
+                endDate
             );
+
+            return false;
         }
-
-        foreach (var date in dates)
-        {
-            if (priceByDate.ContainsKey(date))
-                continue;
-
-            try
-            {
-                priceByDate[date] = await _historicalBitcoinPriceProvider
-                    .GetHistoricalPriceOnDateAsync(FiatCurrency.UsDollar, date, cancellationToken);
-            }
-            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
-            {
-                // Pending transactions are timestampled with UtcNow, and the price for
-                // today (or a very old date) may not exist yet. Keep the transaction
-                // with a zero USD value instead of failing the whole wallet sync.
-                _logger.LogWarning(
-                    exception,
-                    "No historical Bitcoin price for {Date}; storing the transaction without a fiat value",
-                    date
-                );
-                priceByDate[date] = new BitcoinPrice(
-                    date,
-                    FiatCurrency.UsDollar,
-                    new FiatAmount(0, FiatCurrency.UsDollar)
-                );
-            }
-        }
-
-        return priceByDate;
     }
 
     private static string ResolveFromAddress(
@@ -427,14 +570,65 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         CancellationToken cancellationToken
     )
     {
-        using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
+        for (var attempt = 1; ; attempt++)
+        {
+            using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
 
-        if (response.StatusCode == HttpStatusCode.NotFound)
-            return default;
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return default;
 
-        response.EnsureSuccessStatusCode();
+            if (attempt >= MaxHttpAttempts || !IsTransient(response.StatusCode))
+            {
+                response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<T>(options, cancellationToken);
+                return await response.Content.ReadFromJsonAsync<T>(options, cancellationToken);
+            }
+
+            var delay = GetRetryDelay(response, attempt);
+
+            _logger.LogWarning(
+                "Blockstream returned {StatusCode} for {RequestUri}; retrying in {Delay} (attempt {Attempt}/{MaxAttempts})",
+                (int)response.StatusCode,
+                requestUri,
+                delay,
+                attempt,
+                MaxHttpAttempts
+            );
+
+            await Task.Delay(delay, cancellationToken);
+        }
+    }
+
+    private static bool IsTransient(HttpStatusCode statusCode) =>
+        statusCode
+            is HttpStatusCode.TooManyRequests
+                or HttpStatusCode.RequestTimeout
+                or HttpStatusCode.InternalServerError
+                or HttpStatusCode.BadGateway
+                or HttpStatusCode.ServiceUnavailable
+                or HttpStatusCode.GatewayTimeout;
+
+    private static TimeSpan GetRetryDelay(HttpResponseMessage response, int attempt)
+    {
+        var retryAfter = response.Headers.RetryAfter;
+
+        if (retryAfter?.Delta is { } delta)
+            return delta;
+
+        if (retryAfter?.Date is { } date)
+        {
+            var wait = date - DateTimeOffset.UtcNow;
+            if (wait > TimeSpan.Zero)
+                return wait;
+        }
+
+        // 2s, 8s, 20s. Rate-limit windows need a real pause, not a token delay.
+        return attempt switch
+        {
+            1 => TimeSpan.FromSeconds(2),
+            2 => TimeSpan.FromSeconds(8),
+            _ => TimeSpan.FromSeconds(20),
+        };
     }
 
     private static long CalculateBalance(BlockstreamBitcoinStatistics? statistics) =>
@@ -446,4 +640,10 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             PropertyNameCaseInsensitive = true,
             Converters = { new ScriptpubkeyTypeConverter() },
         };
+
+    private sealed record AddressHistory(
+        List<BlockstreamAddressTransactionsResponse> Transactions,
+        bool IsComplete,
+        long OnChainTransactionCount
+    );
 }

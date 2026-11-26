@@ -65,6 +65,8 @@ public class BitcoinWalletConnectedEventHandler(
                 string.Join(" ", syncResult.Failures.Select(failure => failure.Code))
             );
 
+            // History failures are deterministic. Surface them as a DomainException so the
+            // outbox records the reason once instead of replaying the full import.
             if (syncResult.Failures.Any(failure => failure is BitcoinWalletHistoryMismatchFailure))
                 syncResult.Failures.ThrowIfAnyFailure();
 
@@ -72,6 +74,11 @@ public class BitcoinWalletConnectedEventHandler(
         }
 
         await portfolioRepository.StoreAsync(portfolio, cancellationToken);
+
+        await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(
+            domainEvent.PortfolioId,
+            cancellationToken
+        );
 
         await portfolioSummaryBroadcaster.PushPortfolioSummaryAsync(
             domainEvent.PortfolioId,

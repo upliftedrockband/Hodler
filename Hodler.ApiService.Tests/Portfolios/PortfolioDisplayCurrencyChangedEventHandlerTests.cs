@@ -103,6 +103,7 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
         // Assert
         Assert.Null(repository.Stored);
         Assert.Empty(broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedWalletsUpdatedPortfolioIds);
         Assert.Equal(0, broadcaster.BroadcastCount);
     }
 
@@ -132,6 +133,7 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
     private void AssertTargetedPush(RecordingPortfolioSummaryBroadcaster broadcaster)
     {
         Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
+        Assert.Equal([_portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
         Assert.Equal(0, broadcaster.BroadcastCount);
     }
 
@@ -250,6 +252,8 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
     {
         public List<PortfolioId> PushedPortfolioIds { get; } = [];
 
+        public List<PortfolioId> PushedWalletsUpdatedPortfolioIds { get; } = [];
+
         public int BroadcastCount { get; private set; }
 
         public Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
@@ -264,6 +268,15 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
         )
         {
             PushedPortfolioIds.Add(portfolioId);
+            return Task.CompletedTask;
+        }
+
+        public Task PushWalletsUpdatedAsync(
+            PortfolioId portfolioId,
+            CancellationToken cancellationToken = default
+        )
+        {
+            PushedWalletsUpdatedPortfolioIds.Add(portfolioId);
             return Task.CompletedTask;
         }
     }

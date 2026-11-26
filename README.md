@@ -127,12 +127,29 @@ the Blockstream import after the request commits, so connecting returns
 immediately even for wallets with long histories. Display-currency revaluation
 uses the same queued-event path, so it also runs off the request thread.
 Synchronization walks
-Blockstream's paginated `txs/chain` endpoint for every address, includes the
-mempool page, merges transactions shared by multiple addresses, and uses the
-current time for unconfirmed transactions instead of the zero `block_time`
-value. After the import the sync verifies that the net of all received/sent
-flows equals the wallet balance. A mismatch is recorded as a domain failure
-instead of fabricating an opening position.
+Blockstream's paginated `txs/chain` endpoint for every address until the
+address' own reported transaction count is reached (a busy address can require
+thousands of pages), includes the mempool page, merges transactions shared by
+multiple addresses, and uses the current time for unconfirmed transactions
+instead of the zero `block_time` value. After the import the sync verifies that
+the net of all received/sent flows equals the wallet balance. A mismatch is
+recorded as a domain failure instead of fabricating an opening position.
+
+The public Blockstream API starts throttling after roughly 600 page requests, so
+extremely busy addresses (the genesis address has 67,504 transactions, i.e.
+~2,700 pages) cannot be imported transaction by transaction. The importer
+therefore fetches the newest `MaxTransactionsPerAddress` transactions (2,000 by
+default) and the portfolio aggregates the *older* net from the on-chain
+statistics, so holdings still match the chain exactly. Only a complete history
+is reconciled field by field: if a complete import does not add up to the
+balance the sync fails with `BitcoinWalletHistoryMismatchFailure` instead of
+storing inconsistent data.
+
+Tune the import with `Bitcoin__BlockstreamUrl`, `Bitcoin__MaxTransactionsPerAddress`
+and `Bitcoin__PageRequestIntervalMilliseconds` (`BITCOIN_*` in `.env`). Point
+`BlockstreamUrl` at a self-hosted Esplora instance to remove the public rate
+limit and raise the import depth. `GET /api/Portfolio/Wallets` always returns the
+250 most recent transactions plus `totalTransactionCount`.
 
 Wallet-connect imports are rate-limited per user, and the public configuration
 endpoint is rate-limited per IP. Relay URLs are required to be `wss://` (or

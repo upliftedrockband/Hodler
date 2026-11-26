@@ -65,11 +65,17 @@ public class BitcoinWallet : IBitcoinWallet
         // Always re-import the complete history: the balance is only a cache of the
         // chain, while the flows are the source of truth. This also repairs wallets
         // whose stored history was truncated by the legacy 25-transaction import.
-        var transactions = (await blockchainService.GetTransactionsAsync(this, cancellationToken))
-            .Where(t => t.BtcAmount != BitcoinAmount.Zero)
+        var history = await blockchainService.GetTransactionsAsync(this, cancellationToken);
+
+        var transactions = history
+            .Transactions.Where(transaction => transaction.BtcAmount != BitcoinAmount.Zero)
             .ToList();
 
-        if (!MatchesBalance(transactions, newBalance))
+        // A bounded import intentionally skips the oldest transactions of very busy
+        // addresses; the portfolio aggregates that older net from the on-chain
+        // statistics. Only a *complete* history must reconcile exactly, so a genuine
+        // sync bug still fails loudly instead of being papered over.
+        if (history.IsComplete && !MatchesBalance(transactions, newBalance))
         {
             return new FailureResult<IBitcoinWallet>(
                 new BitcoinWalletHistoryMismatchFailure(

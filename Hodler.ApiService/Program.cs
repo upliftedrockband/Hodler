@@ -1,6 +1,8 @@
 using Hodler.ApiService;
 using Hodler.ApiService.Hubs;
 using Hodler.Application;
+using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Application.WalletConnect;
 using Hodler.Domain;
 using Hodler.Domain.Portfolios.Services;
@@ -28,6 +30,28 @@ builder.Services
 builder.Services.Configure<WalletConnectOptions>(
     builder.Configuration.GetSection(WalletConnectOptions.SectionName)
 );
+
+// Blockstream (or a self-hosted Esplora) is configurable so deployments can raise the
+// import depth or remove the public API's rate limit.
+builder.Services.AddScoped<IBitcoinBlockchainService>(serviceProvider =>
+{
+    var bitcoinSection = serviceProvider.GetRequiredService<IConfiguration>().GetSection("Bitcoin");
+
+    return new BitcoinBlockchainService(
+        serviceProvider.GetRequiredService<HttpClient>(),
+        serviceProvider.GetRequiredService<ILogger<BitcoinBlockchainService>>(),
+        serviceProvider.GetRequiredService<IHistoricalBitcoinPriceProvider>(),
+        bitcoinSection["BlockstreamUrl"],
+        bitcoinSection.GetValue(
+            "MaxTransactionsPerAddress",
+            BitcoinBlockchainService.DefaultMaxTransactionsPerAddress
+        ),
+        bitcoinSection.GetValue(
+            "PageRequestIntervalMilliseconds",
+            BitcoinBlockchainService.DefaultPageRequestIntervalMilliseconds
+        )
+    );
+});
 
 // Wallet connect imports every page of every address, so it is deliberately
 // budgeted per user. The public config endpoint is cheap but still limited per IP.
