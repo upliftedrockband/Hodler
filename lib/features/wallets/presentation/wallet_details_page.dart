@@ -39,144 +39,187 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final outline = Theme.of(context).colorScheme.outline;
-    final short = _short(wallet.address);
-    final ntw = _network(wallet.address);
-    final allTransactions =
-        wallet.transactions.map(_toTransactionInfoDto).toList();
+    final short = _short(wallet.primaryAddress);
+    final ntw = _network(wallet.primaryAddress);
+    final allTransactions = wallet.transactions
+        .map(_toTransactionInfoDto)
+        .toList();
     final transactions = _applySort(
-        _applyFilter(allTransactions, _filter), _sortOption, _sortOrder);
+      _applyFilter(allTransactions, _filter),
+      _sortOption,
+      _sortOrder,
+    );
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      appBar: HodlerAppBar(
-        title: '${l10n.wallet} \u00B7 ${wallet.walletName}',
-      ),
+      appBar: HodlerAppBar(title: '${l10n.wallet} \u00B7 ${wallet.walletName}'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _identity(
-              l10n, short, Theme.of(context).colorScheme.onSurfaceVariant),
-          const SizedBox(height: 16),
-          _balance(l10n, isDark, outline),
-          const SizedBox(height: 16),
-          _meta(context, l10n, ntw),
-          const SizedBox(height: 16),
-          _addressMetrics(context, l10n),
-          const SizedBox(height: 24),
-          _txSection(allTransactions, transactions),
-          const SizedBox(height: 32),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _identity(
+              l10n,
+              short,
+              Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            _balance(l10n, isDark, outline),
+            const SizedBox(height: 16),
+            _meta(context, l10n, ntw),
+            const SizedBox(height: 16),
+            _addressMetrics(context, l10n),
+            const SizedBox(height: 24),
+            _txSection(allTransactions, transactions),
+            const SizedBox(height: 32),
+          ],
+        ),
       ),
     );
   }
 
   Widget _identity(AppLocalizations l10n, String short, Color muted) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(l10n.wallet.toUpperCase(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.wallet.toUpperCase(),
           style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 1.44,
-              color: muted)),
-      const SizedBox(height: 4),
-      Text(
-        short,
-        style: const TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.5,
-          fontFamily: 'monospace',
-          color: Color(0xFFF1F5F9),
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 1.44,
+            color: muted,
+          ),
         ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        wallet.walletName,
-        style: const TextStyle(
-          fontSize: 12,
-          color: Color(0xFF94A3B8),
+        const SizedBox(height: 4),
+        Text(
+          short,
+          style: const TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.5,
+            fontFamily: 'monospace',
+            color: Color(0xFFF1F5F9),
+          ),
         ),
-      ),
-      const SizedBox(height: 10),
-      Row(children: [
-        _badge(AppThemes.success, Icons.circle, l10n.synced),
-        const SizedBox(width: 8),
-        _badge(muted, Icons.visibility, l10n.watchOnly),
-      ]),
-    ]);
+        const SizedBox(height: 4),
+        Text(
+          wallet.walletName,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _badge(AppThemes.success, Icons.circle, l10n.synced),
+            const SizedBox(width: 8),
+            _badge(muted, Icons.visibility, l10n.watchOnly),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _badge(Color c, IconData icon, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: c.withValues(alpha: 0.1),
-          border: Border.all(color: c.withValues(alpha: 0.3))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: c == AppThemes.success ? 6 : 12, color: c),
-        const SizedBox(width: 4),
-        Text(text,
+        borderRadius: BorderRadius.circular(8),
+        color: c.withValues(alpha: 0.1),
+        border: Border.all(color: c.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: c == AppThemes.success ? 6 : 12, color: c),
+          const SizedBox(width: 4),
+          Text(
+            text,
             style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.8,
-                color: c)),
-      ]),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.8,
+              color: c,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _balance(AppLocalizations l10n, bool isDark, Color outline) {
-    final btc = NumberFormat.currency(symbol: '\u20BF', decimalDigits: 8)
-        .format(wallet.balance);
+    final btc = NumberFormat.currency(
+      symbol: '\u20BF',
+      decimalDigits: 8,
+    ).format(wallet.balance);
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-          gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppThemes.primary.withValues(alpha: 0.1),
-                isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight
-              ]),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: outline)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l10n.balance,
-              style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.44,
-                  color: Color(0xFF94A3B8))),
-          const SizedBox(height: 12),
-          Text(btc,
-              style: const TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -1,
-                  fontFamily: 'monospace',
-                  color: AppThemes.primary)),
-          const SizedBox(height: 8),
-          Text(
-              '${l10n.lastSynced} \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
-              style: const TextStyle(
-                  fontSize: 11,
-                  fontFamily: 'monospace',
-                  color: Color(0xFF94A3B8))),
-        ])),
-        Container(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppThemes.primary.withValues(alpha: 0.1),
+            isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: outline),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.balance,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 1.44,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  btc,
+                  style: const TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -1,
+                    fontFamily: 'monospace',
+                    color: AppThemes.primary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${l10n.lastSynced} \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontFamily: 'monospace',
+                    color: Color(0xFF94A3B8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: isDark ? Colors.white : Colors.black87),
+              borderRadius: BorderRadius.circular(16),
+              color: isDark ? Colors.white : Colors.black87,
+            ),
             alignment: Alignment.center,
-            child:
-                const Icon(Icons.qr_code, size: 48, color: Color(0xFF0F172A))),
-      ]),
+            child: const Icon(
+              Icons.qr_code,
+              size: 48,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -185,20 +228,22 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     return MetricsGrid(
       columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 2,
       metrics: [
-        MetricEntry(l10n.network_label, 'Bitcoin Mainnet',
-            color: theme.colorScheme.onSurface),
         MetricEntry(
-          l10n.derivation,
-          ntw,
+          l10n.network_label,
+          'Bitcoin Mainnet',
           color: theme.colorScheme.onSurface,
         ),
+        MetricEntry(l10n.derivation, ntw, color: theme.colorScheme.onSurface),
         MetricEntry(
           l10n.connected,
           DateFormat('MMM d, yyyy').format(wallet.connectedDate),
           color: theme.colorScheme.onSurface,
         ),
-        MetricEntry(l10n.transactions, '${wallet.transactions.length}',
-            color: theme.colorScheme.onSurface),
+        MetricEntry(
+          l10n.transactions,
+          '${wallet.totalTransactionCount}',
+          color: theme.colorScheme.onSurface,
+        ),
       ],
     );
   }
@@ -211,11 +256,11 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
       metrics: [
         MetricEntry(
           l10n.publicAddress,
-          FormattingService.shorten(wallet.address),
+          FormattingService.shorten(wallet.primaryAddress),
           icon: Icons.copy,
           color: theme.colorScheme.onSurface,
           onTap: () async {
-            await FormattingService.copyToClipboard(wallet.address);
+            await FormattingService.copyToClipboard(wallet.primaryAddress);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -228,33 +273,24 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
           subtitle: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _actionChip(
-                outline,
-                Icons.copy,
-                l10n.copy,
-                () async {
-                  await FormattingService.copyToClipboard(wallet.address);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.addressCopied),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                  }
-                },
-              ),
+              _actionChip(outline, Icons.copy, l10n.copy, () async {
+                await FormattingService.copyToClipboard(wallet.primaryAddress);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.addressCopied),
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                }
+              }),
               const SizedBox(width: 8),
-              _actionChip(
-                outline,
-                Icons.open_in_new,
-                l10n.explore,
-                () {
-                  final url = Uri.parse(
-                      'https://mempool.space/address/${wallet.address}');
-                  launchUrl(url, mode: LaunchMode.externalApplication);
-                },
-              ),
+              _actionChip(outline, Icons.open_in_new, l10n.explore, () {
+                final url = Uri.parse(
+                  'https://mempool.space/address/${wallet.primaryAddress}',
+                );
+                launchUrl(url, mode: LaunchMode.externalApplication);
+              }),
             ],
           ),
         ),
@@ -263,7 +299,11 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   }
 
   Widget _actionChip(
-      Color outline, IconData icon, String label, VoidCallback onTap) {
+    Color outline,
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+  ) {
     final labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
@@ -276,8 +316,9 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: outline)),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: outline),
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -361,12 +402,13 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
       }
       final query = filter.searchQuery?.toLowerCase();
       if (query != null && query.isNotEmpty) {
-        final matches = transaction.id.toLowerCase().contains(query) ||
+        final matches =
+            transaction.id.toLowerCase().contains(query) ||
             transaction.btcAmount.toString().toLowerCase().contains(query) ||
             transaction.fiatAmount.toString().toLowerCase().contains(query) ||
-            transaction.fiatAmount.fiatCurrency.longName
-                .toLowerCase()
-                .contains(query) ||
+            transaction.fiatAmount.fiatCurrency.longName.toLowerCase().contains(
+              query,
+            ) ||
             (transaction.source?.name?.toLowerCase().contains(query) ??
                 false) ||
             (transaction.source?.identifier?.toLowerCase().contains(query) ??
@@ -386,11 +428,13 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     list.sort((a, b) {
       final comparison = switch (option) {
         SortOption.date => a.timestamp.compareTo(b.timestamp),
-        SortOption.fiatAmount =>
-          a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs()),
+        SortOption.fiatAmount => a.fiatAmount.amount.abs().compareTo(
+          b.fiatAmount.amount.abs(),
+        ),
         SortOption.btcAmount => a.btcAmount.abs().compareTo(b.btcAmount.abs()),
-        SortOption.marketPrice =>
-          a.marketPrice.amount.compareTo(b.marketPrice.amount),
+        SortOption.marketPrice => a.marketPrice.amount.compareTo(
+          b.marketPrice.amount,
+        ),
       };
       return order == SortOrder.descending ? -comparison : comparison;
     });

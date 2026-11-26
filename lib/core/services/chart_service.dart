@@ -60,7 +60,7 @@ class ChartService {
               gradient: LinearGradient(
                 colors: [
                   chartColor.withValues(alpha: 0.2),
-                  chartColor.withValues(alpha: 0.0)
+                  chartColor.withValues(alpha: 0.0),
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -72,12 +72,15 @@ class ChartService {
         borderData: FlBorderData(show: false),
         titlesData: bottomLabel != null
             ? FlTitlesData(
-                leftTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -90,9 +93,10 @@ class ChartService {
                         child: Text(
                           bottomLabel(index),
                           style: const TextStyle(
-                              fontSize: 10,
-                              fontFamily: 'monospace',
-                              color: Color(0xFF94A3B8)),
+                            fontSize: 10,
+                            fontFamily: 'monospace',
+                            color: Color(0xFF94A3B8),
+                          ),
                         ),
                       );
                     },
@@ -104,25 +108,31 @@ class ChartService {
         lineTouchData: LineTouchData(
           getTouchedSpotIndicator:
               (LineChartBarData barData, List<int> spotIndexes) {
-            return spotIndexes.map((index) {
-              return TouchedSpotIndicatorData(
-                showTouchIndicators
-                    ? FlLine(
-                        color: chartColor,
-                        strokeWidth: 1,
-                        dashArray: const [4, 2])
-                    : const FlLine(color: Colors.transparent, strokeWidth: 0),
-                FlDotData(
-                  show: showTouchIndicators,
-                  getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
-                      radius: 4,
-                      color:
-                          showTouchIndicators ? chartColor : Colors.transparent,
-                      strokeWidth: 0),
-                ),
-              );
-            }).toList();
-          },
+                return spotIndexes.map((index) {
+                  return TouchedSpotIndicatorData(
+                    showTouchIndicators
+                        ? FlLine(
+                            color: chartColor,
+                            strokeWidth: 1,
+                            dashArray: const [4, 2],
+                          )
+                        : const FlLine(
+                            color: Colors.transparent,
+                            strokeWidth: 0,
+                          ),
+                    FlDotData(
+                      show: showTouchIndicators,
+                      getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                        radius: 4,
+                        color: showTouchIndicators
+                            ? chartColor
+                            : Colors.transparent,
+                        strokeWidth: 0,
+                      ),
+                    ),
+                  );
+                }).toList();
+              },
           touchTooltipData: LineTouchTooltipData(
             getTooltipItems: (barSpots) {
               if (tooltipText == null) return [];

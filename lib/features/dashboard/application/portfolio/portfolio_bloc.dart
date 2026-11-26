@@ -6,7 +6,7 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
-import 'package:signalr_core/signalr_core.dart';
+import 'package:signalr_netcore/signalr_client.dart';
 
 import '../../domain/portfolio/portfolio_summary_dto.dart';
 import 'portfolio_event.dart';
@@ -23,6 +23,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<ConnectWallet>(_onConnectWallet);
     on<ConnectToPortfolioSummaryHub>(_onConnectToPortfolioSummaryHub);
     on<PortfolioSummaryUpdatedFromHub>(_onPortfolioSummaryUpdatedFromHub);
+    on<WalletsUpdatedFromHub>(_onWalletsUpdatedFromHub);
   }
 
   Future<void> _onLoadPortfolioSummary(
@@ -86,13 +87,19 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(WalletsLoading());
     final result = await _portfolioService.connectWallet(
-      address: event.walletAddress,
+      addresses: event.addresses,
       name: event.name,
       emoji: event.emoji,
       color: event.color,
+      treatTransactionsAsInvestments: event.treatTransactionsAsInvestments,
     );
     result.fold(
-      (_) => reloadPortfolio(),
+      (_) {
+        // The backend imports wallet history through the outbox and emits
+        // WalletsUpdated once it is persisted. Load the current list now; the
+        // hub event refreshes it again when the import finishes.
+        reloadPortfolio();
+      },
       (error) => emit(WalletsError(error)),
     );
   }
@@ -115,8 +122,8 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       _summaryHubConnection = HubConnectionBuilder()
           .withUrl(
             hubUrl,
-            HttpConnectionOptions(
-              transport: HttpTransportType.webSockets,
+            options: HttpConnectionOptions(
+              transport: HttpTransportType.WebSockets,
               skipNegotiation: true,
             ),
           )
@@ -126,6 +133,10 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
         final data = arguments?.first as Map<String, dynamic>;
         final summary = PortfolioSummaryDto.fromJson(data);
         add(PortfolioSummaryUpdatedFromHub(portfolioSummary: summary));
+      });
+
+      _summaryHubConnection!.on('WalletsUpdated', (_) {
+        add(const WalletsUpdatedFromHub());
       });
 
       await _summaryHubConnection!.start();
@@ -139,6 +150,13 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     Emitter<PortfolioState> emit,
   ) {
     emit(PortfolioSummaryLoaded(portfolioSummary: event.portfolioSummary));
+  }
+
+  void _onWalletsUpdatedFromHub(
+    WalletsUpdatedFromHub event,
+    Emitter<PortfolioState> emit,
+  ) {
+    add(const LoadConnectedWallets());
   }
 
   void reloadPortfolio() {

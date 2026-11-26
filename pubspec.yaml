@@ -1,5 +1,5 @@
 name: hodler
-description: "A demo for Flutter project with .net core api backend."
+description: "A seamless, secure, no bullshit bitcoin portfolio tracker for everyone."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.5.4 <4.0.0"
+  sdk: ">=3.8.0 <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -42,7 +42,7 @@ dependencies:
   flutter_spinkit: ^5.2.2
   equatable: ^2.0.8
   flutter_bloc: ^9.1.1
-  signalr_core: 1.1.2
+  signalr_netcore: ^1.4.4
   flutter_secure_storage: ^10.1.0
   jwt_decoder: 2.0.1
   dartz: 0.10.1
@@ -55,6 +55,12 @@ dependencies:
   web: ^0.5.1
   image_picker: ^1.2.2
   world_flags: ^2.9.1
+  # BitBox02 USB support (Android). The package is experimental and not
+  # published on pub.dev; it builds a Rust bridge through cargokit.
+  bitbox_flutter:
+    git:
+      url: https://github.com/ben-kaufman/bitbox-flutter.git
+      ref: main
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -84,6 +90,11 @@ flutter:
     - assets/images/no_portfolio_data.png
     - assets/images/exchanges/bitpanda.png
     - assets/images/exchanges/kraken.png
+    - assets/images/wallets/bitbox.png
+    # Brand artwork (2.0x/ and 3.0x/ variants live beside these).
+    - assets/logo/hodler_logo.png
+    - assets/logo/hodler_logo_stacked.png
+    - assets/logo/hodler_mark.png
 
   # Bundled locally so the app never reaches fonts.gstatic.com at runtime:
   # self-hosted and offline installs must render the same type.

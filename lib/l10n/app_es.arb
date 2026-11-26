@@ -230,6 +230,14 @@
   "@enterAddressAndName": {
     "description": "Enter wallet address and name"
   },
+  "treatTransactionsAsInvestments": "Tratar las transacciones como inversiones",
+  "@treatTransactionsAsInvestments": {
+    "description": "Checkbox label to treat wallet transactions as investments"
+  },
+  "treatTransactionsAsInvestmentsInfo": "Las transacciones entrantes cuentan como compras y las salientes como ventas, por lo que la actividad de esta billetera se incluye en el valor y el rendimiento de la cartera.",
+  "@treatTransactionsAsInvestmentsInfo": {
+    "description": "Explanation of the treat transactions as investments option"
+  },
   "walletDetails": "Detalles de la billetera",
   "@walletDetails": {
     "description": "Wallet details title"
@@ -322,7 +330,7 @@
   "helpAboutBody": "Hodler es un rastreador de portafolio de Bitcoin centrado en la privacidad que te ayuda a monitorear tus inversiones entre billeteras y exchanges. Sigue tus BTC, calcula ganancias y pérdidas, y mantén el control de tu portafolio.",
   "helpCenterIntro": "Respuestas a las preguntas más frecuentes sobre Hodler, monederos, exchanges y tu cartera. Si no encuentras lo que buscas, abre un issue en GitHub.",
   "helpWalletsTitle": "Conectar billeteras",
-  "helpWalletsBody": "Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Ingresa la dirección de tu billetera Bitcoin\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.",
+  "helpWalletsBody": "Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Elige una billetera física o de software y sigue las instrucciones, o pega tu dirección Bitcoin manualmente\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.",
   "helpExchangesTitle": "Conectar exchanges",
   "helpExchangesBody": "Para conectar un exchange de criptomonedas:\n1. Toca el botón + en el panel\n2. Selecciona Exchange\n3. Elige tu exchange de la lista\n4. Ingresa tu clave API y secreto\nTus transacciones del exchange se sincronizarán automáticamente.",
   "helpDashboardTitle": "Entender el panel",
@@ -462,5 +470,26 @@
   "avatarColorOption": "Color del avatar",
   "avatarIconOption": "Icono del avatar",
   "discardChangesTitle": "¿Descartar cambios?",
-  "discard": "Descartar"
+  "discard": "Descartar",
+  "selectWalletHint": "Elige cómo quieres conectar tu billetera de Bitcoin.",
+  "walletTypeBitbox": "BitBox",
+  "walletTypeLedger": "Ledger",
+  "walletTypeTrezor": "Trezor",
+  "walletTypeCake": "Cake",
+  "walletTypeTrust": "Trust",
+  "walletTypeManual": "Entrada manual",
+  "connectingWallet": "Conectando con tu billetera…",
+  "pairingCodeTitle": "Confirma este código en tu BitBox",
+  "pairingCodeHint": "El código que muestra el dispositivo debe coincidir. Confirma el emparejamiento allí.",
+  "walletConnectionNotSupported": "La conexión directa para esta billetera aún no está disponible. Introduce su dirección manualmente.",
+  "walletNoDeviceFound": "No se encontró ninguna billetera compatible. Comprueba la conexión e inténtalo de nuevo.",
+  "walletBitBoxBlockedByBrowser": "Chrome y Edge ocultan los dispositivos de llave de seguridad como la BitBox02 de las páginas web, por lo que el navegador no pudo verlo. Introduce la dirección manualmente aquí o conecta la billetera en la app de Android.",
+  "walletPermissionDenied": "Se denegó el permiso USB. Permite el acceso e inténtalo de nuevo.",
+  "walletPairingRejected": "El emparejamiento fue rechazado en el dispositivo.",
+  "walletNoAddressReturned": "La billetera no devolvió ninguna dirección Bitcoin.",
+  "walletConnectionUnavailable": "No se pudo contactar con la billetera. Comprueba la conexión e inténtalo de nuevo.",
+  "walletAddressesFound": "Dirección(es) detectada(s)",
+  "enterAddressManually": "Introduce la dirección de la billetera manualmente",
+  "walletManualHint": "Copia la dirección de recepción desde la app de la billetera y pégala abajo.",
+  "changeWallet": "Cambiar billetera"
 }

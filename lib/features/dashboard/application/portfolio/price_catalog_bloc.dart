@@ -4,7 +4,7 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_event.dart';
 import 'package:hodler/features/dashboard/application/portfolio/price_catalog_state.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
-import 'package:signalr_core/signalr_core.dart';
+import 'package:signalr_netcore/signalr_client.dart';
 
 import '../../domain/portfolio/bitcoin_price_catalog.dart';
 

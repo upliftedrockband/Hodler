@@ -11,6 +11,7 @@ import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
+import '../../features/wallets/data/wallet_connector.dart';
 import '../application/locale_bloc.dart';
 import '../application/network_bloc.dart';
 import '../services/locale_storage_service.dart';
@@ -27,6 +28,7 @@ Future<void> registerServices() async {
   registerPortfolioServices();
   registerTransactionServices();
   registerSettingsServices();
+  registerWalletServices();
 }
 
 void registerPortfolioServices() {
@@ -46,26 +48,31 @@ void registerTransactionServices() {
   );
 }
 
+void registerWalletServices() {
+  getIt.registerLazySingleton<WalletConnector>(
+    () => DefaultWalletConnector(),
+  );
+}
+
 void registerSettingsServices() {
   getIt.registerSingleton<SettingsService>(SettingsService(getIt<Dio>()));
   getIt.registerSingleton<SettingsBloc>(
-      SettingsBloc(settingsService: getIt<SettingsService>()));
+    SettingsBloc(settingsService: getIt<SettingsService>()),
+  );
 }
 
 void registerLocaleServices() {
   getIt.registerSingleton<NotificationService>(NotificationService());
   getIt.registerSingleton<NetworkBloc>(NetworkBloc());
   getIt.registerSingleton<LocaleStorageService>(LocaleStorageServiceImpl());
-  getIt
-      .registerSingleton<LocaleBloc>(LocaleBloc(getIt<LocaleStorageService>()));
+  getIt.registerSingleton<LocaleBloc>(
+    LocaleBloc(getIt<LocaleStorageService>()),
+  );
 }
 
 void registerServerServices() {
   getIt.registerSingleton<ServerBloc>(
-    ServerBloc(
-      getIt<ServerStorageService>(),
-      getIt<Dio>(),
-    ),
+    ServerBloc(getIt<ServerStorageService>(), getIt<Dio>()),
   );
 }
 
@@ -77,24 +84,16 @@ Future<void> registerAuthServices() async {
     baseUrl: serverUri ?? '',
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 30),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
+    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
   );
   final dio = Dio(baseOptions);
-  final authInterceptor = AuthInterceptor(
-    tokenStorage: tokenStorageService,
-  );
+  final authInterceptor = AuthInterceptor(tokenStorage: tokenStorageService);
   dio.interceptors.add(authInterceptor);
   getIt.registerSingleton<Dio>(dio);
   getIt.registerSingleton<AuthInterceptor>(authInterceptor);
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
   getIt.registerSingleton<ServerStorageService>(serverStorageService);
-  final authBloc = AuthBloc(
-    getIt<Dio>(),
-    getIt<TokenStorageService>(),
-  );
+  final authBloc = AuthBloc(getIt<Dio>(), getIt<TokenStorageService>());
   authInterceptor.setAuthBloc(authBloc);
   getIt.registerSingleton<AuthBloc>(authBloc);
 }

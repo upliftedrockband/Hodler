@@ -15,9 +15,7 @@ class PortfolioService {
   Future<Either<PortfolioSummaryDto, String>> getPortfolioSummary() async {
     const errorMessage = 'Failed to load portfolio summary';
     try {
-      final response = await _dio.get(
-        '/api/Portfolio/summary',
-      );
+      final response = await _dio.get('/api/Portfolio/summary');
       if (response.statusCode == 200) {
         return Left(PortfolioSummaryDto.fromJson(response.data));
       }
@@ -28,12 +26,10 @@ class PortfolioService {
   }
 
   Future<Either<PortfolioValueChartDto, String>>
-      getPortfolioValueChart() async {
+  getPortfolioValueChart() async {
     const errorMessage = 'Failed to load portfolio chart';
     try {
-      final response = await _dio.get(
-        '/api/Portfolio/valueChart',
-      );
+      final response = await _dio.get('/api/Portfolio/valueChart');
       if (response.statusCode == 200) {
         return Left(PortfolioValueChartDto.fromJson(response.data));
       }
@@ -46,11 +42,10 @@ class PortfolioService {
   Future<Either<List<BitcoinWalletDto>, String>> getConnectedWallets() async {
     const errorMessage = 'Failed to load connected wallets';
     try {
-      final response = await _dio.get(
-        '/api/Portfolio/Wallets',
-      );
+      final response = await _dio.get('/api/Portfolio/Wallets');
       if (response.statusCode == 200 && response.data != null) {
-        final walletsJson = response.data['wallets'] ??
+        final walletsJson =
+            response.data['wallets'] ??
             response.data['Wallets'] ??
             response.data;
         final wallets = (walletsJson as List)
@@ -80,20 +75,31 @@ class PortfolioService {
   }
 
   Future<Either<bool, String>> connectWallet({
-    required String address,
+    required List<String> addresses,
     required String name,
     required String emoji,
     required String color,
+    bool treatTransactionsAsInvestments = false,
   }) async {
-    const errorMessage = 'Failed to connect wallet';
+    final errorMessage = 'Failed to connect wallet';
+    final walletAddresses = addresses
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toList();
+
+    if (walletAddresses.isEmpty) {
+      return Right(errorMessage);
+    }
+
     try {
       final response = await _dio.post(
         '/api/Portfolio/Wallets/connect',
         data: {
-          'address': address,
+          'addresses': walletAddresses,
           'name': name,
           'icon': emoji,
           'color': color,
+          'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
         },
       );
       if (response.statusCode == 200) {

@@ -48,16 +48,17 @@ class _ConnectedWalletsState extends State<ConnectedWallets> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: SectionHeader(
-                    title: l10n.connectedWallets, icon: Icons.wallet),
+                  title: l10n.connectedWallets,
+                  icon: Icons.wallet,
+                ),
               ),
               const SizedBox(height: 8),
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: wallets.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, i) =>
-                    WalletCardView(wallet: wallets[i]),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, i) => WalletCardView(wallet: wallets[i]),
               ),
             ],
           );

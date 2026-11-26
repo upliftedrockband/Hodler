@@ -157,8 +157,12 @@ class _DashboardFabState extends State<DashboardFab>
           child: FloatingActionButton(
             tooltip: AppLocalizations.of(context)!.connect,
             onPressed: _toggle,
-            child: Transform.rotate(
-              angle: _expandAnimation.value * 0.75,
+            child: AnimatedBuilder(
+              animation: _expandAnimation,
+              builder: (context, child) => Transform.rotate(
+                angle: _expandAnimation.value * 0.75,
+                child: child,
+              ),
               child: const Icon(Icons.add_rounded),
             ),
           ),

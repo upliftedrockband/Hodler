@@ -66,7 +66,7 @@ import 'app_localizations_fa.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -89,11 +89,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +101,7 @@ abstract class AppLocalizations {
     Locale('de'),
     Locale('en'),
     Locale('es'),
-    Locale('fa')
+    Locale('fa'),
   ];
 
   /// The title of the application
@@ -1388,6 +1388,18 @@ abstract class AppLocalizations {
   /// **'Enter address and name'**
   String get enterAddressAndName;
 
+  /// Checkbox label to treat wallet transactions as investments
+  ///
+  /// In en, this message translates to:
+  /// **'Treat transactions as investments'**
+  String get treatTransactionsAsInvestments;
+
+  /// Explanation of the treat transactions as investments option
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming transactions count as buys and outgoing transactions as sells, so this wallet\'s activity is included in your portfolio value and returns.'**
+  String get treatTransactionsAsInvestmentsInfo;
+
   /// Wallet details title
   ///
   /// In en, this message translates to:
@@ -1745,7 +1757,7 @@ abstract class AppLocalizations {
   /// Help center wallets section body
   ///
   /// In en, this message translates to:
-  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
+  /// **'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.'**
   String get helpWalletsBody;
 
   /// Help center exchanges section title
@@ -2467,6 +2479,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// Instruction above the wallet type grid
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to connect your Bitcoin wallet.'**
+  String get selectWalletHint;
+
+  /// BitBox wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'BitBox'**
+  String get walletTypeBitbox;
+
+  /// Ledger wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get walletTypeLedger;
+
+  /// Trezor wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Trezor'**
+  String get walletTypeTrezor;
+
+  /// Cake wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Cake'**
+  String get walletTypeCake;
+
+  /// Trust wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Trust'**
+  String get walletTypeTrust;
+
+  /// Manual address entry option
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Entry'**
+  String get walletTypeManual;
+
+  /// Shown while a wallet connection is in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to your wallet…'**
+  String get connectingWallet;
+
+  /// Header above the hardware wallet pairing code
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this code on your BitBox'**
+  String get pairingCodeTitle;
+
+  /// Instructions for confirming the hardware wallet pairing code
+  ///
+  /// In en, this message translates to:
+  /// **'The code shown on the device must match. Confirm the pairing there.'**
+  String get pairingCodeHint;
+
+  /// Manual fallback for wallets without direct integration
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection for this wallet is not available yet. Enter its address manually.'**
+  String get walletConnectionNotSupported;
+
+  /// No hardware wallet was detected
+  ///
+  /// In en, this message translates to:
+  /// **'No supported wallet was found. Check the connection and try again.'**
+  String get walletNoDeviceFound;
+
+  /// Web fallback when the browser hides the BitBox02 from WebHID
+  ///
+  /// In en, this message translates to:
+  /// **'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.'**
+  String get walletBitBoxBlockedByBrowser;
+
+  /// USB permission was denied
+  ///
+  /// In en, this message translates to:
+  /// **'USB permission was denied. Allow access and try again.'**
+  String get walletPermissionDenied;
+
+  /// Hardware wallet pairing was rejected
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing was rejected on the device.'**
+  String get walletPairingRejected;
+
+  /// Wallet returned no Bitcoin address
+  ///
+  /// In en, this message translates to:
+  /// **'The wallet did not return a Bitcoin address.'**
+  String get walletNoAddressReturned;
+
+  /// Wallet could not be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the wallet. Check the connection and try again.'**
+  String get walletConnectionUnavailable;
+
+  /// Header above addresses returned by a wallet
+  ///
+  /// In en, this message translates to:
+  /// **'Detected address(es)'**
+  String get walletAddressesFound;
+
+  /// Label for the manual address mode
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the wallet address manually'**
+  String get enterAddressManually;
+
+  /// Instructions for copying an address from a wallet app
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the receive address from the wallet app and paste it below.'**
+  String get walletManualHint;
+
+  /// Button that returns to wallet selection
+  ///
+  /// In en, this message translates to:
+  /// **'Change wallet'**
+  String get changeWallet;
 }
 
 class _AppLocalizationsDelegate
@@ -2502,8 +2640,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

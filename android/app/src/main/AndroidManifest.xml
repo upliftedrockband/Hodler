@@ -1,6 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- BitBox02 support (bitbox_flutter) declares USB host as required. Keep
+         the app installable on devices without USB host; the wallet simply
+         reports itself as unavailable there. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false"
+        tools:replace="android:required" />
 
     <application
         android:name="${applicationName}"

@@ -686,6 +686,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enterAddressAndName => 'Introduce dirección y nombre';
 
   @override
+  String get treatTransactionsAsInvestments =>
+      'Tratar las transacciones como inversiones';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'Las transacciones entrantes cuentan como compras y las salientes como ventas, por lo que la actividad de esta billetera se incluye en el valor y el rendimiento de la cartera.';
+
+  @override
   String get walletDetails => 'Detalles de la billetera';
 
   @override
@@ -885,7 +893,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Ingresa la dirección de tu billetera Bitcoin\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.';
+      'Para conectar una billetera de Bitcoin:\n1. Toca el botón + en el panel\n2. Selecciona Billetera\n3. Elige una billetera física o de software y sigue las instrucciones, o pega tu dirección Bitcoin manualmente\n4. Asigna un nombre y elige un avatar\nEl saldo y las transacciones se sincronizarán automáticamente.';
 
   @override
   String get helpExchangesTitle => 'Conectar exchanges';
@@ -1282,4 +1290,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get discard => 'Descartar';
+
+  @override
+  String get selectWalletHint =>
+      'Elige cómo quieres conectar tu billetera de Bitcoin.';
+
+  @override
+  String get walletTypeBitbox => 'BitBox';
+
+  @override
+  String get walletTypeLedger => 'Ledger';
+
+  @override
+  String get walletTypeTrezor => 'Trezor';
+
+  @override
+  String get walletTypeCake => 'Cake';
+
+  @override
+  String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletTypeManual => 'Entrada manual';
+
+  @override
+  String get connectingWallet => 'Conectando con tu billetera…';
+
+  @override
+  String get pairingCodeTitle => 'Confirma este código en tu BitBox';
+
+  @override
+  String get pairingCodeHint =>
+      'El código que muestra el dispositivo debe coincidir. Confirma el emparejamiento allí.';
+
+  @override
+  String get walletConnectionNotSupported =>
+      'La conexión directa para esta billetera aún no está disponible. Introduce su dirección manualmente.';
+
+  @override
+  String get walletNoDeviceFound =>
+      'No se encontró ninguna billetera compatible. Comprueba la conexión e inténtalo de nuevo.';
+
+  @override
+  String get walletBitBoxBlockedByBrowser =>
+      'Chrome y Edge ocultan los dispositivos de llave de seguridad como la BitBox02 de las páginas web, por lo que el navegador no pudo verlo. Introduce la dirección manualmente aquí o conecta la billetera en la app de Android.';
+
+  @override
+  String get walletPermissionDenied =>
+      'Se denegó el permiso USB. Permite el acceso e inténtalo de nuevo.';
+
+  @override
+  String get walletPairingRejected =>
+      'El emparejamiento fue rechazado en el dispositivo.';
+
+  @override
+  String get walletNoAddressReturned =>
+      'La billetera no devolvió ninguna dirección Bitcoin.';
+
+  @override
+  String get walletConnectionUnavailable =>
+      'No se pudo contactar con la billetera. Comprueba la conexión e inténtalo de nuevo.';
+
+  @override
+  String get walletAddressesFound => 'Dirección(es) detectada(s)';
+
+  @override
+  String get enterAddressManually =>
+      'Introduce la dirección de la billetera manualmente';
+
+  @override
+  String get walletManualHint =>
+      'Copia la dirección de recepción desde la app de la billetera y pégala abajo.';
+
+  @override
+  String get changeWallet => 'Cambiar billetera';
 }

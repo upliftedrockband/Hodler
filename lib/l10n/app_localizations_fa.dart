@@ -673,6 +673,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enterAddressAndName => 'آدرس و نام را وارد کنید';
 
   @override
+  String get treatTransactionsAsInvestments =>
+      'معامله‌ها را به‌عنوان سرمایه‌گذاری در نظر بگیر';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'معامله‌های ورودی به‌عنوان خرید و معامله‌های خروجی به‌عنوان فروش محاسبه می‌شوند، بنابراین فعالیت این کیف پول در ارزش و بازدهی پرتفوی لحاظ می‌شود.';
+
+  @override
   String get walletDetails => 'جزئیات کیف پول';
 
   @override
@@ -869,7 +877,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'برای اتصال یک کیف‌پول بیت‌کوین:\n1. دکمه + را در داشبورد بزنید\n2. گزینه کیف‌پول را انتخاب کنید\n3. آدرس کیف‌پول بیت‌کوین خود را وارد کنید\n4. برای کیف‌پول نام بگذارید و آواتار انتخاب کنید\nموجودی و تراکنش‌های کیف‌پول شما به‌صورت خودکار همگام‌سازی می‌شود.';
+      'برای اتصال یک کیف‌پول بیت‌کوین:\n1. دکمه + را در داشبورد بزنید\n2. گزینه کیف‌پول را انتخاب کنید\n3. یک کیف‌پول سخت‌افزاری یا نرم‌افزاری انتخاب کنید و دستورها را دنبال کنید، یا آدرس بیت‌کوین را دستی جای‌گذاری کنید\n4. برای کیف‌پول نام بگذارید و آواتار انتخاب کنید\nموجودی و تراکنش‌های کیف‌پول شما به‌صورت خودکار همگام‌سازی می‌شود.';
 
   @override
   String get helpExchangesTitle => 'اتصال صرافی‌ها';
@@ -1261,4 +1269,75 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get discard => 'دور انداختن';
+
+  @override
+  String get selectWalletHint =>
+      'نحوه اتصال کیف‌پول بیت‌کوین خود را انتخاب کنید.';
+
+  @override
+  String get walletTypeBitbox => 'BitBox';
+
+  @override
+  String get walletTypeLedger => 'Ledger';
+
+  @override
+  String get walletTypeTrezor => 'Trezor';
+
+  @override
+  String get walletTypeCake => 'Cake';
+
+  @override
+  String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletTypeManual => 'ورود دستی';
+
+  @override
+  String get connectingWallet => 'در حال اتصال به کیف‌پول…';
+
+  @override
+  String get pairingCodeTitle => 'این کد را روی BitBox خود تأیید کنید';
+
+  @override
+  String get pairingCodeHint =>
+      'کدی که روی دستگاه نمایش داده می‌شود باید یکسان باشد. جفت‌سازی را روی دستگاه تأیید کنید.';
+
+  @override
+  String get walletConnectionNotSupported =>
+      'اتصال مستقیم برای این کیف‌پول هنوز در دسترس نیست. آدرس آن را دستی وارد کنید.';
+
+  @override
+  String get walletNoDeviceFound =>
+      'هیچ کیف‌پول پشتیبانی‌شده‌ای پیدا نشد. اتصال را بررسی و دوباره تلاش کنید.';
+
+  @override
+  String get walletBitBoxBlockedByBrowser =>
+      'کروم و اج دستگاه‌های کلید امنیتی مانند BitBox02 را از صفحات وب پنهان می‌کنند، بنابراین مرورگر آن را ندید. نشانی را همین‌جا دستی وارد کنید یا کیف‌پول را در برنامه اندروید متصل کنید.';
+
+  @override
+  String get walletPermissionDenied =>
+      'دسترسی USB رد شد. دسترسی را مجاز کنید و دوباره تلاش کنید.';
+
+  @override
+  String get walletPairingRejected => 'جفت‌سازی روی دستگاه رد شد.';
+
+  @override
+  String get walletNoAddressReturned => 'کیف‌پول هیچ آدرس بیت‌کوینی برنگرداند.';
+
+  @override
+  String get walletConnectionUnavailable =>
+      'دسترسی به کیف‌پول ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.';
+
+  @override
+  String get walletAddressesFound => 'آدرس(های) شناسایی‌شده';
+
+  @override
+  String get enterAddressManually => 'آدرس کیف‌پول را دستی وارد کنید';
+
+  @override
+  String get walletManualHint =>
+      'آدرس دریافت را از برنامه کیف‌پول کپی کنید و در پایین جای‌گذاری کنید.';
+
+  @override
+  String get changeWallet => 'تغییر کیف‌پول';
 }

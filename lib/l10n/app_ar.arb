@@ -227,6 +227,14 @@
   "@enterAddressAndName": {
     "description": "Enter wallet address and name"
   },
+  "treatTransactionsAsInvestments": "اعتبار المعاملات كاستثمارات",
+  "@treatTransactionsAsInvestments": {
+    "description": "Checkbox label to treat wallet transactions as investments"
+  },
+  "treatTransactionsAsInvestmentsInfo": "تُحسب المعاملات الواردة كعمليات شراء والصادرة كعمليات بيع، لذا تُضمن نشاط هذه المحفظة في قيمة المحفظة الاستثمارية وعائدها.",
+  "@treatTransactionsAsInvestmentsInfo": {
+    "description": "Explanation of the treat transactions as investments option"
+  },
   "walletDetails": "تفاصيل المحفظة",
   "@walletDetails": {
     "description": "Wallet details title"
@@ -326,7 +334,7 @@
   "helpAboutBody": "Hodler هو متتبع محافظ بيتكوين يركز على الخصوصية، ويساعدك على مراقبة استثماراتك عبر المحافظ والبورصات. تتبع رصيد BTC لديك، واحسب الأرباح والخسائر، وابقَ مطلعًا على محفظتك.",
   "helpCenterIntro": "إجابات عن الأسئلة الأكثر شيوعًا حول Hodler والمحافظ والبورصات ومحفظتك الاستثمارية. إذا لم تجد ما تبحث عنه، فافتح issue على GitHub.",
   "helpWalletsTitle": "ربط المحافظ",
-  "helpWalletsBody": "لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. أدخل عنوان محفظة البيتكوين الخاصة بك\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.",
+  "helpWalletsBody": "لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. اختر محفظة عتادية أو برمجية واتبع الإرشادات، أو الصق عنوان البيتكوين يدويًا\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.",
   "helpExchangesTitle": "ربط البورصات",
   "helpExchangesBody": "لربط بورصة عملات رقمية:\n1. اضغط زر + في لوحة التحكم\n2. اختر بورصة\n3. اختر البورصة من القائمة\n4. أدخل مفتاح API والسر\nستتم مزامنة معاملات البورصة تلقائيًا.",
   "helpDashboardTitle": "فهم لوحة التحكم",
@@ -459,5 +467,26 @@
   "avatarColorOption": "لون الصورة الرمزية",
   "avatarIconOption": "رمز الصورة الرمزية",
   "discardChangesTitle": "هل تريد تجاهل التغييرات؟",
-  "discard": "تجاهل"
+  "discard": "تجاهل",
+  "selectWalletHint": "اختر كيفية ربط محفظة البيتكوين.",
+  "walletTypeBitbox": "BitBox",
+  "walletTypeLedger": "Ledger",
+  "walletTypeTrezor": "Trezor",
+  "walletTypeCake": "Cake",
+  "walletTypeTrust": "Trust",
+  "walletTypeManual": "إدخال يدوي",
+  "connectingWallet": "جارٍ الاتصال بالمحفظة…",
+  "pairingCodeTitle": "أكّد هذا الرمز على جهاز BitBox",
+  "pairingCodeHint": "يجب أن يطابق الرمز الظاهر على الجهاز. أكّد الاقتران هناك.",
+  "walletConnectionNotSupported": "الاتصال المباشر بهذه المحفظة غير متاح بعد. أدخل عنوانها يدويًا.",
+  "walletNoDeviceFound": "لم يتم العثور على محفظة مدعومة. تحقق من الاتصال وحاول مرة أخرى.",
+  "walletBitBoxBlockedByBrowser": "يخفي Chrome وEdge أجهزة مفاتيح الأمان مثل BitBox02 عن صفحات الويب، لذا لم يتمكن المتصفح من رؤيتها. أدخل العنوان يدويًا هنا أو وصّل المحفظة في تطبيق Android.",
+  "walletPermissionDenied": "تم رفض إذن USB. اسمح بالوصول وحاول مرة أخرى.",
+  "walletPairingRejected": "تم رفض الاقتران على الجهاز.",
+  "walletNoAddressReturned": "لم تُرجع المحفظة عنوان بيتكوين.",
+  "walletConnectionUnavailable": "تعذر الوصول إلى المحفظة. تحقق من الاتصال وحاول مرة أخرى.",
+  "walletAddressesFound": "العنوان/العناوين المكتشفة",
+  "enterAddressManually": "أدخل عنوان المحفظة يدويًا",
+  "walletManualHint": "انسخ عنوان الاستلام من تطبيق المحفظة والصقه أدناه.",
+  "changeWallet": "تغيير المحفظة"
 }

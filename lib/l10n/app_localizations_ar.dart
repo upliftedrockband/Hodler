@@ -674,6 +674,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterAddressAndName => 'أدخل العنوان والاسم';
 
   @override
+  String get treatTransactionsAsInvestments => 'اعتبار المعاملات كاستثمارات';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'تُحسب المعاملات الواردة كعمليات شراء والصادرة كعمليات بيع، لذا تُضمن نشاط هذه المحفظة في قيمة المحفظة الاستثمارية وعائدها.';
+
+  @override
   String get walletDetails => 'تفاصيل المحفظة';
 
   @override
@@ -872,7 +879,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. أدخل عنوان محفظة البيتكوين الخاصة بك\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.';
+      'لربط محفظة بيتكوين:\n1. اضغط زر + في لوحة التحكم\n2. اختر محفظة\n3. اختر محفظة عتادية أو برمجية واتبع الإرشادات، أو الصق عنوان البيتكوين يدويًا\n4. امنح محفظتك اسمًا واختر صورة رمزية\nسيتم مزامنة رصيد المحفظة والمعاملات تلقائيًا.';
 
   @override
   String get helpExchangesTitle => 'ربط البورصات';
@@ -1262,4 +1269,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get discard => 'تجاهل';
+
+  @override
+  String get selectWalletHint => 'اختر كيفية ربط محفظة البيتكوين.';
+
+  @override
+  String get walletTypeBitbox => 'BitBox';
+
+  @override
+  String get walletTypeLedger => 'Ledger';
+
+  @override
+  String get walletTypeTrezor => 'Trezor';
+
+  @override
+  String get walletTypeCake => 'Cake';
+
+  @override
+  String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletTypeManual => 'إدخال يدوي';
+
+  @override
+  String get connectingWallet => 'جارٍ الاتصال بالمحفظة…';
+
+  @override
+  String get pairingCodeTitle => 'أكّد هذا الرمز على جهاز BitBox';
+
+  @override
+  String get pairingCodeHint =>
+      'يجب أن يطابق الرمز الظاهر على الجهاز. أكّد الاقتران هناك.';
+
+  @override
+  String get walletConnectionNotSupported =>
+      'الاتصال المباشر بهذه المحفظة غير متاح بعد. أدخل عنوانها يدويًا.';
+
+  @override
+  String get walletNoDeviceFound =>
+      'لم يتم العثور على محفظة مدعومة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get walletBitBoxBlockedByBrowser =>
+      'يخفي Chrome وEdge أجهزة مفاتيح الأمان مثل BitBox02 عن صفحات الويب، لذا لم يتمكن المتصفح من رؤيتها. أدخل العنوان يدويًا هنا أو وصّل المحفظة في تطبيق Android.';
+
+  @override
+  String get walletPermissionDenied =>
+      'تم رفض إذن USB. اسمح بالوصول وحاول مرة أخرى.';
+
+  @override
+  String get walletPairingRejected => 'تم رفض الاقتران على الجهاز.';
+
+  @override
+  String get walletNoAddressReturned => 'لم تُرجع المحفظة عنوان بيتكوين.';
+
+  @override
+  String get walletConnectionUnavailable =>
+      'تعذر الوصول إلى المحفظة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get walletAddressesFound => 'العنوان/العناوين المكتشفة';
+
+  @override
+  String get enterAddressManually => 'أدخل عنوان المحفظة يدويًا';
+
+  @override
+  String get walletManualHint =>
+      'انسخ عنوان الاستلام من تطبيق المحفظة والصقه أدناه.';
+
+  @override
+  String get changeWallet => 'تغيير المحفظة';
 }

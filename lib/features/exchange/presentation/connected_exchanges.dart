@@ -20,8 +20,10 @@ class ConnectedExchanges extends StatelessWidget {
         if (state is ExchangeError) {
           getIt<NotificationService>().error(context, state.message);
         } else if (state is ExchangeConnected) {
-          getIt<NotificationService>()
-              .success(context, l10n.exchangeConnectedSuccess);
+          getIt<NotificationService>().success(
+            context,
+            l10n.exchangeConnectedSuccess,
+          );
           Navigator.of(context).popUntil((route) => route.isFirst);
         }
       },
@@ -44,15 +46,16 @@ class ConnectedExchanges extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: SectionHeader(
-                    title: l10n.connectedExchanges,
-                    icon: Icons.swap_horiz),
+                  title: l10n.connectedExchanges,
+                  icon: Icons.swap_horiz,
+                ),
               ),
               const SizedBox(height: 8),
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: exchanges.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, i) =>
                     ExchangeCardView(exchange: exchanges[i]),
               ),

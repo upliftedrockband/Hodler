@@ -676,6 +676,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterAddressAndName => 'Enter address and name';
 
   @override
+  String get treatTransactionsAsInvestments =>
+      'Treat transactions as investments';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'Incoming transactions count as buys and outgoing transactions as sells, so this wallet\'s activity is included in your portfolio value and returns.';
+
+  @override
   String get walletDetails => 'Wallet Details';
 
   @override
@@ -872,7 +880,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpWalletsBody =>
-      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Enter your Bitcoin wallet address\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
+      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
 
   @override
   String get helpExchangesTitle => 'Connecting Exchanges';
@@ -1263,4 +1271,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String get selectWalletHint =>
+      'Choose how you want to connect your Bitcoin wallet.';
+
+  @override
+  String get walletTypeBitbox => 'BitBox';
+
+  @override
+  String get walletTypeLedger => 'Ledger';
+
+  @override
+  String get walletTypeTrezor => 'Trezor';
+
+  @override
+  String get walletTypeCake => 'Cake';
+
+  @override
+  String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletTypeManual => 'Manual Entry';
+
+  @override
+  String get connectingWallet => 'Connecting to your wallet…';
+
+  @override
+  String get pairingCodeTitle => 'Confirm this code on your BitBox';
+
+  @override
+  String get pairingCodeHint =>
+      'The code shown on the device must match. Confirm the pairing there.';
+
+  @override
+  String get walletConnectionNotSupported =>
+      'Direct connection for this wallet is not available yet. Enter its address manually.';
+
+  @override
+  String get walletNoDeviceFound =>
+      'No supported wallet was found. Check the connection and try again.';
+
+  @override
+  String get walletBitBoxBlockedByBrowser =>
+      'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.';
+
+  @override
+  String get walletPermissionDenied =>
+      'USB permission was denied. Allow access and try again.';
+
+  @override
+  String get walletPairingRejected => 'Pairing was rejected on the device.';
+
+  @override
+  String get walletNoAddressReturned =>
+      'The wallet did not return a Bitcoin address.';
+
+  @override
+  String get walletConnectionUnavailable =>
+      'Could not reach the wallet. Check the connection and try again.';
+
+  @override
+  String get walletAddressesFound => 'Detected address(es)';
+
+  @override
+  String get enterAddressManually => 'Enter the wallet address manually';
+
+  @override
+  String get walletManualHint =>
+      'Copy the receive address from the wallet app and paste it below.';
+
+  @override
+  String get changeWallet => 'Change wallet';
 }

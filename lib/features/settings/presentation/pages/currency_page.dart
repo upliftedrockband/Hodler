@@ -40,14 +40,17 @@ class _CurrencyPageState extends State<CurrencyPage> {
   }
 
   List<FiatCurrency> get _filteredCurrencies {
-    final all =
-        FiatCurrency.values.where((c) => c != FiatCurrency.none).toList();
+    final all = FiatCurrency.values
+        .where((c) => c != FiatCurrency.none)
+        .toList();
     if (_searchQuery.isEmpty) return all;
     final q = _searchQuery.toLowerCase();
     return all
-        .where((c) =>
-            c.longName.toLowerCase().contains(q) ||
-            c.code.toLowerCase().contains(q))
+        .where(
+          (c) =>
+              c.longName.toLowerCase().contains(q) ||
+              c.code.toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -66,7 +69,9 @@ class _CurrencyPageState extends State<CurrencyPage> {
             }
           } else if (state is SettingsError) {
             notificationService.error(
-                context, localizedSettingsError(context, state.message));
+              context,
+              localizedSettingsError(context, state.message),
+            );
           }
         },
         child: ResponsivePageBody(
@@ -94,24 +99,24 @@ class _CurrencyPageState extends State<CurrencyPage> {
                             return ListView.separated(
                               padding: const EdgeInsets.only(bottom: 16),
                               itemCount: _filteredCurrencies.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 8),
                               itemBuilder: (context, index) =>
                                   _buildCurrencyTile(
-                                context,
-                                _filteredCurrencies[index],
-                              ),
+                                    context,
+                                    _filteredCurrencies[index],
+                                  ),
                             );
                           }
                           return GridView.builder(
                             padding: const EdgeInsets.only(bottom: 16),
                             gridDelegate:
                                 const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 420,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 8,
-                              childAspectRatio: 4.2,
-                            ),
+                                  maxCrossAxisExtent: 420,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
+                                  childAspectRatio: 4.2,
+                                ),
                             itemCount: _filteredCurrencies.length,
                             itemBuilder: (context, index) => _buildCurrencyTile(
                               context,
@@ -135,8 +140,8 @@ class _CurrencyPageState extends State<CurrencyPage> {
       onTap: () {
         setState(() => _selectedCurrency = currency.code);
         context.read<SettingsBloc>().add(
-              ChangeDisplayCurrency(currency: currency),
-            );
+          ChangeDisplayCurrency(currency: currency),
+        );
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
@@ -158,10 +163,14 @@ class _CurrencyPageState extends State<CurrencyPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(currency.longName,
-                      style: Theme.of(context).textTheme.titleSmall),
-                  Text('${currency.code} (${currency.symbol})',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    currency.longName,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  Text(
+                    '${currency.code} (${currency.symbol})',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
