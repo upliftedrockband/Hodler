@@ -62,9 +62,9 @@ class LoginPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Column(
                           children: [
-                            const SizedBox(height: 48),
-                            const HodlerLogoLockup(height: 80),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 32),
+                            const HodlerLogoStacked(),
+                            const SizedBox(height: 16),
                             // The auth backdrop is always the dark gradient, so
                             // the tagline cannot follow the app theme here.
                             Text(

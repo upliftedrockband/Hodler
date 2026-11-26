@@ -176,7 +176,7 @@ Do not stack a border on a wide soft shadow, and do not add a second shadow voca
 
 ### Brand mark
 
-`assets/logo/` holds the source artwork plus 1x/2x/3x PNGs; never redraw, recolor or stretch them. Use `HodlerLogoMark` (the orange tile with the dark "H") at 28dp beside the product name in an app bar, and `HodlerLogoLockup` (mark plus wordmark) at 80dp as the auth-screen signature. The wordmark is cut light from the dark app-icon canvas, so the lockup belongs only on dark surfaces; app bars pair the mark with themed text instead. Do not put the mark back inside a tinted rounded container — the tile already is one.
+`assets/logo/` holds the source artwork plus 1x/2x/3x PNGs; never redraw, recolor or stretch them. Two lockups are derived from the source SVG: the horizontal `hodler_logo.png` (mark beside wordmark) and the stacked `hodler_logo_stacked.png` (mark above wordmark). Spacious surfaces — login, server selection, the README hero — use `HodlerLogoStacked`; compact surfaces use `HodlerLogoMark` (the orange tile with the dark "H") at 28dp beside the product name in an app bar. The wordmark is cut light from the dark app-icon canvas, so both lockups belong only on dark surfaces (the README serves `hodler-lockup-stacked-on-light.svg`, a dark-wordmark variant, for light mode). Do not put the mark back inside a tinted rounded container — the tile already is one. `web/favicon.png` and `web/icons/Icon-*.png` (PWA, maskable, Apple touch) are rasterized from `hodler-mark.svg` at 64px and 192/512px; keep them in sync if the artwork changes.
 
 ### Signature Component: the portfolio chart
 

@@ -59,9 +59,9 @@ class ServerSelectionPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Column(
                           children: [
-                            const SizedBox(height: 48),
-                            const HodlerLogoLockup(height: 80),
-                            const SizedBox(height: 48),
+                            const SizedBox(height: 32),
+                            const HodlerLogoStacked(),
+                            const SizedBox(height: 40),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(16),
                               child: BackdropFilter(

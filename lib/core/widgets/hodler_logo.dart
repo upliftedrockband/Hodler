@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// The Hodler brand artwork, bundled from `assets/logo`.
+/// The horizontal lockup (mark beside the wordmark), kept for wide, low-height
+/// placements. Spacious screens use [HodlerLogoStacked] instead.
 ///
-/// The lockup's wordmark is light (it is cut from the dark app-icon canvas), so
-/// it only belongs on dark surfaces such as the auth screen. App bars pair
-/// [HodlerLogoMark] with the themed product name instead.
+/// The wordmark is light (it is cut from the dark app-icon canvas), so it only
+/// belongs on dark surfaces. App bars pair [HodlerLogoMark] with the themed
+/// product name instead.
 class HodlerLogoLockup extends StatelessWidget {
   final double height;
 
@@ -17,6 +18,31 @@ class HodlerLogoLockup extends StatelessWidget {
       image: true,
       child: Image.asset(
         'assets/logo/hodler_logo.png',
+        height: height,
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+  }
+}
+
+/// The vertical lockup — mark above the wordmark — for spacious surfaces such
+/// as the auth screens and the README hero.
+///
+/// Like [HodlerLogoLockup] the wordmark is light, so this belongs only on dark
+/// surfaces. Light surfaces get the app bar treatment (mark plus themed text)
+/// or the `hodler-lockup-stacked-on-light` artwork.
+class HodlerLogoStacked extends StatelessWidget {
+  final double height;
+
+  const HodlerLogoStacked({super.key, this.height = 140});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Hodler',
+      image: true,
+      child: Image.asset(
+        'assets/logo/hodler_logo_stacked.png',
         height: height,
         filterQuality: FilterQuality.medium,
       ),

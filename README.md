@@ -1,4 +1,9 @@
-# Hodler
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/hodler-lockup-stacked.svg">
+    <img src="assets/logo/hodler-lockup-stacked-on-light.svg" alt="Hodler" width="160">
+  </picture>
+</h1>
 
 [![GitHub Release](https://img.shields.io/github/v/release/assemnabill/Hodler?style=flat&logo=github)](https://github.com/assemnabill/Hodler/releases/latest)
 [![Flutter](https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/flutter.yml?branch=master&label=build&logo=flutter)](https://github.com/assemnabill/Hodler/actions/workflows/flutter.yml)

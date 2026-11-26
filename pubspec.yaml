@@ -93,6 +93,7 @@ flutter:
     - assets/images/wallets/bitbox.png
     # Brand artwork (2.0x/ and 3.0x/ variants live beside these).
     - assets/logo/hodler_logo.png
+    - assets/logo/hodler_logo_stacked.png
     - assets/logo/hodler_mark.png
 
   # Bundled locally so the app never reaches fonts.gstatic.com at runtime:
