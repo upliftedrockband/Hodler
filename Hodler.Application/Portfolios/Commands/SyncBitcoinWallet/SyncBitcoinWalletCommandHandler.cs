@@ -14,6 +14,7 @@ public class SyncBitcoinWalletCommandHandler(
     IBitcoinBlockchainService blockchainService,
     IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
     ITransactionService transactionService,
+    IPortfolioSummaryBroadcaster portfolioSummaryBroadcaster,
     ILogger<SyncBitcoinWalletCommandHandler> logger
 ) : CommandHandler<SyncBitcoinWalletCommand, IResult>(transactionService, logger)
 {
@@ -38,6 +39,11 @@ public class SyncBitcoinWalletCommandHandler(
             return new FailureResult(result.Failures);
 
         await portfolioRepository.StoreAsync(portfolio, cancellationToken);
+
+        await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(
+            portfolio.Id,
+            cancellationToken
+        );
 
         return new SuccessResult();
     }
