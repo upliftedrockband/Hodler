@@ -46,7 +46,6 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     final primaryAddress = wallet.addresses.isEmpty
         ? null
         : wallet.addresses.first;
-    final short = primaryAddress == null ? null : _short(primaryAddress);
     final ntw = primaryAddress == null
         ? '\u2014'
         : _derivationFor(primaryAddress);
@@ -67,7 +66,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _identity(l10n, short),
+            _identity(l10n),
             const SizedBox(height: 16),
             _balance(l10n),
             const SizedBox(height: 16),
@@ -83,7 +82,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     );
   }
 
-  Widget _identity(AppLocalizations l10n, String? short) {
+  Widget _identity(AppLocalizations l10n) {
     final theme = context.theme;
     final cs = theme.colorScheme;
     return Column(
@@ -108,10 +107,6 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
             letterSpacing: -0.5,
           ),
         ),
-        if (short != null) ...[
-          const SizedBox(height: 4),
-          Text(short, style: AppThemes.mono(12, cs.onSurfaceVariant)),
-        ],
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -610,10 +605,6 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
       ),
     );
   }
-
-  String _short(String addr) => addr.length < 10
-      ? addr
-      : '${addr.substring(0, 6)}\u2026${addr.substring(addr.length - 4)}';
 }
 
 String _derivationFor(String addr) {
