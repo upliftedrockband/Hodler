@@ -256,6 +256,10 @@ class AppThemes {
       backgroundColor: Colors.transparent,
       elevation: 0,
       iconTheme: IconThemeData(color: textDark),
+      // Keep trailing actions off the page edge: the IconButton's internal
+      // padding alone leaves the icon only 12px from the edge, tighter than
+      // every page gutter. 12px here lands the glyph on the 24px gutter.
+      actionsPadding: EdgeInsetsDirectional.only(end: 12),
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
         color: textDark,
@@ -359,6 +363,10 @@ class AppThemes {
       backgroundColor: Colors.transparent,
       elevation: 0,
       iconTheme: IconThemeData(color: textLight),
+      // Keep trailing actions off the page edge: the IconButton's internal
+      // padding alone leaves the icon only 12px from the edge, tighter than
+      // every page gutter. 12px here lands the glyph on the 24px gutter.
+      actionsPadding: EdgeInsetsDirectional.only(end: 12),
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
         color: textLight,
