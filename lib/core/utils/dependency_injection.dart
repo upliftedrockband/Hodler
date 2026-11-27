@@ -14,6 +14,7 @@ import '../../features/settings/data/settings_storage_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../application/locale_bloc.dart';
 import '../application/network_bloc.dart';
+import '../services/biometric/biometric_service.dart';
 import '../services/locale_storage_service.dart';
 import '../services/notification_service.dart';
 import '../services/server_storage_service.dart';
@@ -28,6 +29,11 @@ Future<void> registerServices() async {
   registerPortfolioServices();
   registerTransactionServices();
   registerSettingsServices();
+  registerBiometricServices();
+}
+
+void registerBiometricServices() {
+  getIt.registerSingleton<BiometricService>(createBiometricService());
 }
 
 void registerPortfolioServices() {

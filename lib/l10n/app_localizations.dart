@@ -212,6 +212,60 @@ abstract class AppLocalizations {
   /// **'Biometric Login'**
   String get biometricLogin;
 
+  /// Subtitle for the biometric login switch
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the app with your fingerprint or face.'**
+  String get biometricLoginDescription;
+
+  /// Shown when the device has no usable biometric authenticator
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login isn\'t available on this device.'**
+  String get biometricLoginUnavailable;
+
+  /// System prompt reason while turning biometric login on
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your identity to enable biometric login'**
+  String get biometricLoginEnableReason;
+
+  /// Confirmation that biometric login was enabled
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login enabled'**
+  String get biometricLoginEnabled;
+
+  /// Confirmation that biometric login was disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login disabled'**
+  String get biometricLoginDisabled;
+
+  /// Shown when biometric authentication does not succeed
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication failed. Please try again.'**
+  String get biometricLoginFailed;
+
+  /// Title of the biometric lock screen
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Hodler'**
+  String get biometricUnlockTitle;
+
+  /// System prompt reason shown while unlocking the app
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity to access your portfolio'**
+  String get biometricUnlockReason;
+
+  /// Button that starts the biometric unlock
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get biometricUnlockButton;
+
   /// App preferences section header
   ///
   /// In en, this message translates to:

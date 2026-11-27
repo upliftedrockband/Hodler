@@ -72,6 +72,42 @@
   "@biometricLogin": {
     "description": "Biometric login switch item"
   },
+  "biometricLoginDescription": "Unlock the app with your fingerprint or face.",
+  "@biometricLoginDescription": {
+    "description": "Subtitle for the biometric login switch"
+  },
+  "biometricLoginUnavailable": "Biometric login isn't available on this device.",
+  "@biometricLoginUnavailable": {
+    "description": "Shown when the device has no usable biometric authenticator"
+  },
+  "biometricLoginEnableReason": "Confirm your identity to enable biometric login",
+  "@biometricLoginEnableReason": {
+    "description": "System prompt reason while turning biometric login on"
+  },
+  "biometricLoginEnabled": "Biometric login enabled",
+  "@biometricLoginEnabled": {
+    "description": "Confirmation that biometric login was enabled"
+  },
+  "biometricLoginDisabled": "Biometric login disabled",
+  "@biometricLoginDisabled": {
+    "description": "Confirmation that biometric login was disabled"
+  },
+  "biometricLoginFailed": "Biometric authentication failed. Please try again.",
+  "@biometricLoginFailed": {
+    "description": "Shown when biometric authentication does not succeed"
+  },
+  "biometricUnlockTitle": "Unlock Hodler",
+  "@biometricUnlockTitle": {
+    "description": "Title of the biometric lock screen"
+  },
+  "biometricUnlockReason": "Verify your identity to access your portfolio",
+  "@biometricUnlockReason": {
+    "description": "System prompt reason shown while unlocking the app"
+  },
+  "biometricUnlockButton": "Unlock with biometrics",
+  "@biometricUnlockButton": {
+    "description": "Button that starts the biometric unlock"
+  },
   "appPreferences": "App Preferences",
   "@appPreferences": {
     "description": "App preferences section header"

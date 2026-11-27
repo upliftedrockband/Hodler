@@ -63,6 +63,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get biometricLogin => 'تسجيل الدخول البيومتري';
 
   @override
+  String get biometricLoginDescription => 'افتح التطبيق ببصمة إصبعك أو وجهك.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'تسجيل الدخول البيومتري غير متاح على هذا الجهاز.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'أكّد هويتك لتفعيل تسجيل الدخول البيومتري';
+
+  @override
+  String get biometricLoginEnabled => 'تم تفعيل تسجيل الدخول البيومتري';
+
+  @override
+  String get biometricLoginDisabled => 'تم تعطيل تسجيل الدخول البيومتري';
+
+  @override
+  String get biometricLoginFailed =>
+      'فشلت المصادقة البيومترية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get biometricUnlockTitle => 'فتح Hodler';
+
+  @override
+  String get biometricUnlockReason => 'أكّد هويتك للوصول إلى محفظتك';
+
+  @override
+  String get biometricUnlockButton => 'فتح باستخدام البصمة';
+
+  @override
   String get appPreferences => 'تفضيلات التطبيق';
 
   @override

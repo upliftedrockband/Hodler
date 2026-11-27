@@ -64,6 +64,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get biometricLogin => 'Biometrische Anmeldung';
 
   @override
+  String get biometricLoginDescription =>
+      'Entsperre die App mit deinem Fingerabdruck oder Gesicht.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'Biometrische Anmeldung ist auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'Bestätige deine Identität, um die biometrische Anmeldung zu aktivieren';
+
+  @override
+  String get biometricLoginEnabled => 'Biometrische Anmeldung aktiviert';
+
+  @override
+  String get biometricLoginDisabled => 'Biometrische Anmeldung deaktiviert';
+
+  @override
+  String get biometricLoginFailed =>
+      'Biometrische Authentifizierung fehlgeschlagen. Bitte versuche es erneut.';
+
+  @override
+  String get biometricUnlockTitle => 'Hodler entsperren';
+
+  @override
+  String get biometricUnlockReason =>
+      'Bestätige deine Identität, um auf dein Portfolio zuzugreifen';
+
+  @override
+  String get biometricUnlockButton => 'Mit Biometrie entsperren';
+
+  @override
   String get appPreferences => 'App-Einstellungen';
 
   @override

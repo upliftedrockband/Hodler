@@ -5,14 +5,18 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 class SettingsSwitchItem extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final bool enabled;
   const SettingsSwitchItem({
     super.key,
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
   });
   @override
   Widget build(BuildContext context) {
@@ -38,16 +42,30 @@ class SettingsSwitchItem extends StatelessWidget {
           ),
           Gaps.gapW16,
           Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
+                ],
+              ],
             ),
           ),
           Switch(
             value: value,
-            onChanged: onChanged,
+            onChanged: enabled ? onChanged : null,
             activeThumbColor: Theme.of(context).colorScheme.primary,
           ),
         ],

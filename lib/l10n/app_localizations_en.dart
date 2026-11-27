@@ -64,6 +64,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricLogin => 'Biometric Login';
 
   @override
+  String get biometricLoginDescription =>
+      'Unlock the app with your fingerprint or face.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'Biometric login isn\'t available on this device.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'Confirm your identity to enable biometric login';
+
+  @override
+  String get biometricLoginEnabled => 'Biometric login enabled';
+
+  @override
+  String get biometricLoginDisabled => 'Biometric login disabled';
+
+  @override
+  String get biometricLoginFailed =>
+      'Biometric authentication failed. Please try again.';
+
+  @override
+  String get biometricUnlockTitle => 'Unlock Hodler';
+
+  @override
+  String get biometricUnlockReason =>
+      'Verify your identity to access your portfolio';
+
+  @override
+  String get biometricUnlockButton => 'Unlock with biometrics';
+
+  @override
   String get appPreferences => 'App Preferences';
 
   @override

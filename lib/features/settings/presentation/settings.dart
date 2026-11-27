@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/services/biometric/biometric_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
@@ -41,7 +42,11 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool _biometricLoginEnabled = true;
+  final _biometricService = getIt<BiometricService>();
+  bool _biometricLoginEnabled = false;
+  bool _biometricLoginSupported = false;
+  bool _biometricLoginBusy = false;
+  bool _biometricLoginLoading = true;
   String _displayCurrency = 'USD';
   int _holdingPeriod = 1;
 
@@ -54,6 +59,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _holdingPeriod = currentState.taxExemptionHoldingPeriod;
     }
     _loadSettings();
+    _loadBiometricSettings();
   }
 
   @override
@@ -63,6 +69,51 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _loadSettings() async {
     context.read<SettingsBloc>().add(const LoadSettings());
+  }
+
+  Future<void> _loadBiometricSettings() async {
+    final supported = await _biometricService.isSupported();
+    final enabled = supported && await _biometricService.isEnabled();
+    if (!mounted) return;
+    setState(() {
+      _biometricLoginSupported = supported;
+      _biometricLoginEnabled = enabled;
+      _biometricLoginLoading = false;
+    });
+  }
+
+  Future<void> _onBiometricChanged(bool value) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (_biometricLoginBusy) return;
+    setState(() => _biometricLoginBusy = true);
+
+    if (value) {
+      final enabled = await _biometricService.enable(
+        reason: l10n.biometricLoginEnableReason,
+      );
+      if (!mounted) return;
+      setState(() {
+        _biometricLoginEnabled = enabled;
+        _biometricLoginBusy = false;
+      });
+      if (enabled) {
+        getIt<NotificationService>().success(
+          context,
+          l10n.biometricLoginEnabled,
+        );
+      } else {
+        getIt<NotificationService>().error(context, l10n.biometricLoginFailed);
+      }
+      return;
+    }
+
+    await _biometricService.disable();
+    if (!mounted) return;
+    setState(() {
+      _biometricLoginEnabled = false;
+      _biometricLoginBusy = false;
+    });
+    getIt<NotificationService>().success(context, l10n.biometricLoginDisabled);
   }
 
   @override
@@ -88,187 +139,185 @@ class _SettingsPageState extends State<SettingsPage> {
               ResponsiveColumns(
                 spacing: 16,
                 children: [
-                  _buildSection(
-                    context,
-                    Icons.security,
-                    l10n.security,
-                    [
-                      SettingsListItem(
-                        icon: Icons.lock,
-                        title: l10n.changePassword,
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const ChangePasswordPage())),
-                      ),
-                      SettingsListItem(
-                        icon: Icons.verified_user,
-                        title: l10n.twoFactorAuth,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const TwoFactorAuthPage(),
-                          ),
+                  _buildSection(context, Icons.security, l10n.security, [
+                    SettingsListItem(
+                      icon: Icons.lock,
+                      title: l10n.changePassword,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ChangePasswordPage(),
                         ),
                       ),
-                      SettingsSwitchItem(
-                        icon: Icons.fingerprint,
-                        title: l10n.biometricLogin,
-                        value: _biometricLoginEnabled,
-                        onChanged: (v) =>
-                            setState(() => _biometricLoginEnabled = v),
+                    ),
+                    SettingsListItem(
+                      icon: Icons.verified_user,
+                      title: l10n.twoFactorAuth,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const TwoFactorAuthPage(),
+                        ),
                       ),
-                    ],
-                  ),
-                  _buildSection(
-                    context,
-                    Icons.tune,
-                    l10n.appPreferences,
-                    [
-                      BlocBuilder<SettingsBloc, SettingsState>(
-                        builder: (context, state) {
-                          final themeName = state is SettingsLoaded
-                              ? switch (state.themeMode) {
-                                  ThemeMode.light => l10n.light,
-                                  ThemeMode.dark => l10n.dark,
-                                  ThemeMode.system => l10n.system,
-                                }
-                              : l10n.dark;
-                          return SettingsListItem(
-                            icon: Icons.contrast,
-                            title: l10n.appearance,
-                            trailingValue: themeName,
-                            onTap: () => Navigator.push(
+                    ),
+                    SettingsSwitchItem(
+                      icon: Icons.fingerprint,
+                      title: l10n.biometricLogin,
+                      subtitle: _biometricLoginLoading
+                          ? null
+                          : _biometricLoginSupported
+                          ? l10n.biometricLoginDescription
+                          : l10n.biometricLoginUnavailable,
+                      value: _biometricLoginEnabled,
+                      enabled:
+                          _biometricLoginSupported &&
+                          !_biometricLoginLoading &&
+                          !_biometricLoginBusy,
+                      onChanged: _onBiometricChanged,
+                    ),
+                  ]),
+                  _buildSection(context, Icons.tune, l10n.appPreferences, [
+                    BlocBuilder<SettingsBloc, SettingsState>(
+                      builder: (context, state) {
+                        final themeName = state is SettingsLoaded
+                            ? switch (state.themeMode) {
+                                ThemeMode.light => l10n.light,
+                                ThemeMode.dark => l10n.dark,
+                                ThemeMode.system => l10n.system,
+                              }
+                            : l10n.dark;
+                        return SettingsListItem(
+                          icon: Icons.contrast,
+                          title: l10n.appearance,
+                          trailingValue: themeName,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AppearancePage(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    BlocBuilder<LocaleBloc, LocaleState>(
+                      builder: (context, state) {
+                        String lang = 'English';
+                        if (state is LocaleLoaded) {
+                          final sl = SupportedLocale.fromLocale(state.locale);
+                          if (sl != null) lang = sl.nativeName;
+                        }
+                        return SettingsListItem(
+                          icon: Icons.language,
+                          title: l10n.language,
+                          trailingValue: lang,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const LanguagePage(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    BlocBuilder<SettingsBloc, SettingsState>(
+                      builder: (context, state) {
+                        final currency = state is SettingsLoaded
+                            ? state.displayCurrency.longName
+                            : _displayCurrency;
+                        return SettingsListItem(
+                          icon: Icons.attach_money,
+                          title: l10n.displayCurrency,
+                          trailingValue: currency,
+                          onTap: () async {
+                            final result = await Navigator.push<String>(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const AppearancePage(),
+                                builder: (_) => const CurrencyPage(),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      BlocBuilder<LocaleBloc, LocaleState>(
-                        builder: (context, state) {
-                          String lang = 'English';
-                          if (state is LocaleLoaded) {
-                            final sl = SupportedLocale.fromLocale(state.locale);
-                            if (sl != null) lang = sl.nativeName;
-                          }
-                          return SettingsListItem(
-                            icon: Icons.language,
-                            title: l10n.language,
-                            trailingValue: lang,
-                            onTap: () => Navigator.push(
+                            );
+                            if (result != null && mounted) {
+                              setState(() => _displayCurrency = result);
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ]),
+                  _buildSection(context, Icons.storage, l10n.dataManagement, [
+                    BlocBuilder<SettingsBloc, SettingsState>(
+                      builder: (context, state) {
+                        final holdingPeriod = state is SettingsLoaded
+                            ? state.taxExemptionHoldingPeriod
+                            : _holdingPeriod;
+                        final trailing = holdingPeriod < 0
+                            ? l10n.taxExemptionAlwaysTaxable
+                            : l10n.taxExemptionPeriodYears(holdingPeriod);
+                        return SettingsListItem(
+                          icon: Icons.timer,
+                          title: l10n.taxExemptionPeriod,
+                          trailingValue: trailing,
+                          onTap: () async {
+                            final result = await Navigator.push<int>(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => const LanguagePage(),
+                                builder: (_) => const TaxExemptionPeriodPage(),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      BlocBuilder<SettingsBloc, SettingsState>(
-                        builder: (context, state) {
-                          final currency = state is SettingsLoaded
-                              ? state.displayCurrency.longName
-                              : _displayCurrency;
-                          return SettingsListItem(
-                            icon: Icons.attach_money,
-                            title: l10n.displayCurrency,
-                            trailingValue: currency,
-                            onTap: () async {
-                              final result = await Navigator.push<String>(
+                            );
+                            if (result != null && context.mounted) {
+                              setState(() => _holdingPeriod = result);
+                              getIt<NotificationService>().success(
                                 context,
-                                MaterialPageRoute(
-                                    builder: (_) => const CurrencyPage()),
+                                l10n.taxExemptionPeriodUpdated,
                               );
-                              if (result != null && mounted) {
-                                setState(() => _displayCurrency = result);
-                              }
-                            },
-                          );
-                        },
+                            }
+                          },
+                        );
+                      },
+                    ),
+                    SettingsListItem(
+                      icon: Icons.backup,
+                      title: l10n.backupPortfolio,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const BackupPortfolioPage(),
+                        ),
                       ),
-                    ],
-                  ),
-                  _buildSection(
-                    context,
-                    Icons.storage,
-                    l10n.dataManagement,
-                    [
-                      BlocBuilder<SettingsBloc, SettingsState>(
-                        builder: (context, state) {
-                          final holdingPeriod = state is SettingsLoaded
-                              ? state.taxExemptionHoldingPeriod
-                              : _holdingPeriod;
-                          final trailing = holdingPeriod < 0
-                              ? l10n.taxExemptionAlwaysTaxable
-                              : l10n.taxExemptionPeriodYears(holdingPeriod);
-                          return SettingsListItem(
-                            icon: Icons.timer,
-                            title: l10n.taxExemptionPeriod,
-                            trailingValue: trailing,
-                            onTap: () async {
-                              final result = await Navigator.push<int>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      const TaxExemptionPeriodPage(),
-                                ),
-                              );
-                              if (result != null && context.mounted) {
-                                setState(() => _holdingPeriod = result);
-                                getIt<NotificationService>().success(
-                                  context,
-                                  l10n.taxExemptionPeriodUpdated,
-                                );
-                              }
-                            },
-                          );
-                        },
+                    ),
+                    SettingsListItem(
+                      icon: Icons.restore,
+                      title: l10n.restorePortfolio,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const RestorePortfolioPage(),
+                        ),
                       ),
-                      SettingsListItem(
-                        icon: Icons.backup,
-                        title: l10n.backupPortfolio,
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const BackupPortfolioPage())),
+                    ),
+                  ]),
+                  _buildSection(context, Icons.help, l10n.supportAndLegal, [
+                    SettingsListItem(
+                      icon: Icons.help,
+                      title: l10n.helpCenter,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const HelpCenterPage(),
+                        ),
                       ),
-                      SettingsListItem(
-                        icon: Icons.restore,
-                        title: l10n.restorePortfolio,
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const RestorePortfolioPage())),
+                    ),
+                    SettingsListItem(
+                      icon: Icons.policy,
+                      title: l10n.privacyPolicy,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const PrivacyPolicyPage(),
+                        ),
                       ),
-                    ],
-                  ),
-                  _buildSection(
-                    context,
-                    Icons.help,
-                    l10n.supportAndLegal,
-                    [
-                      SettingsListItem(
-                        icon: Icons.help,
-                        title: l10n.helpCenter,
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const HelpCenterPage())),
-                      ),
-                      SettingsListItem(
-                        icon: Icons.policy,
-                        title: l10n.privacyPolicy,
-                        onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const PrivacyPolicyPage())),
-                      ),
-                      _buildAppVersionItem(context),
-                    ],
-                  ),
+                    ),
+                    _buildAppVersionItem(context),
+                  ]),
                   const CommunitySupportSection(),
                 ],
               ),
@@ -292,82 +341,89 @@ class _SettingsPageState extends State<SettingsPage> {
             ? state.user
             : const UserModel(email: '', isAuthenticated: true);
         final displayName = user.displayName ?? user.email;
-        final initial =
-            displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
+        final initial = displayName.isNotEmpty
+            ? displayName[0].toUpperCase()
+            : '?';
         final hasAvatar =
             user.avatarBytes != null && user.avatarBytes!.isNotEmpty;
 
         return Semantics(
-            button: true,
-            label: l10n.profileDetails,
-            child: GestureDetector(
-              onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ProfileDetailsPage(),
-                  )),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: context.glassCard,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        image: hasAvatar
-                            ? DecorationImage(
-                                image: MemoryImage(user.avatarBytes!),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
-                        color: hasAvatar
-                            ? null
-                            : AppThemes.primary.withValues(alpha: 0.15),
-                      ),
-                      child: hasAvatar
+          button: true,
+          label: l10n.profileDetails,
+          child: GestureDetector(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileDetailsPage()),
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: context.glassCard,
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      image: hasAvatar
+                          ? DecorationImage(
+                              image: MemoryImage(user.avatarBytes!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                      color: hasAvatar
                           ? null
-                          : Center(
-                              child: Text(
-                                initial,
-                                style: context.theme.textTheme.headlineMedium
-                                    ?.copyWith(
-                                  color: AppThemes.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                          : AppThemes.primary.withValues(alpha: 0.15),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (isLoading)
-                            const LinearProgressIndicator()
-                          else ...[
-                            Text(
-                              user.displayName ?? user.email,
-                              style: context.theme.textTheme.titleMedium,
+                    child: hasAvatar
+                        ? null
+                        : Center(
+                            child: Text(
+                              initial,
+                              style: context.theme.textTheme.headlineMedium
+                                  ?.copyWith(
+                                    color: AppThemes.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
-                            Text(user.email,
-                                style: context.theme.textTheme.bodySmall),
-                          ],
+                          ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (isLoading)
+                          const LinearProgressIndicator()
+                        else ...[
+                          Text(
+                            user.displayName ?? user.email,
+                            style: context.theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            user.email,
+                            style: context.theme.textTheme.bodySmall,
+                          ),
                         ],
-                      ),
+                      ],
                     ),
-                    const Icon(Icons.chevron_right, color: AppThemes.primary),
-                  ],
-                ),
+                  ),
+                  const Icon(Icons.chevron_right, color: AppThemes.primary),
+                ],
               ),
-            ));
+            ),
+          ),
+        );
       },
     );
   }
 
-  Widget _buildSection(BuildContext context, IconData icon, String title,
-      List<Widget> children) {
+  Widget _buildSection(
+    BuildContext context,
+    IconData icon,
+    String title,
+    List<Widget> children,
+  ) {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: context.glassCard,
@@ -399,9 +455,12 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(l10n.appVersion,
-                style: context.theme.textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w500)),
+            child: Text(
+              l10n.appVersion,
+              style: context.theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
           Text('1.2.3', style: context.theme.textTheme.bodySmall),
         ],
@@ -423,8 +482,10 @@ class _SettingsPageState extends State<SettingsPage> {
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child: Text(l10n.logout,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        child: Text(
+          l10n.logout,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
       ),
     );
   }

@@ -66,6 +66,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get biometricLogin => 'Inicio de sesión biométrico';
 
   @override
+  String get biometricLoginDescription =>
+      'Desbloquea la app con tu huella o tu rostro.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'El inicio de sesión biométrico no está disponible en este dispositivo.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'Confirma tu identidad para activar el inicio de sesión biométrico';
+
+  @override
+  String get biometricLoginEnabled => 'Inicio de sesión biométrico activado';
+
+  @override
+  String get biometricLoginDisabled =>
+      'Inicio de sesión biométrico desactivado';
+
+  @override
+  String get biometricLoginFailed =>
+      'La autenticación biométrica falló. Inténtalo de nuevo.';
+
+  @override
+  String get biometricUnlockTitle => 'Desbloquear Hodler';
+
+  @override
+  String get biometricUnlockReason =>
+      'Verifica tu identidad para acceder a tu cartera';
+
+  @override
+  String get biometricUnlockButton => 'Desbloquear con biometría';
+
+  @override
   String get appPreferences => 'Preferencias de la aplicación';
 
   @override

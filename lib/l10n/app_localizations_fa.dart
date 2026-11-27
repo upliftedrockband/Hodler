@@ -63,6 +63,37 @@ class AppLocalizationsFa extends AppLocalizations {
   String get biometricLogin => 'ورود بیومتریک';
 
   @override
+  String get biometricLoginDescription =>
+      'برنامه را با اثر انگشت یا چهره‌ات باز کن.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'ورود بیومتریک در این دستگاه در دسترس نیست.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'برای فعال‌سازی ورود بیومتریک هویتت را تأیید کن';
+
+  @override
+  String get biometricLoginEnabled => 'ورود بیومتریک فعال شد';
+
+  @override
+  String get biometricLoginDisabled => 'ورود بیومتریک غیرفعال شد';
+
+  @override
+  String get biometricLoginFailed =>
+      'احراز هویت بیومتریک ناموفق بود. دوباره تلاش کن.';
+
+  @override
+  String get biometricUnlockTitle => 'باز کردن قفل هودلر';
+
+  @override
+  String get biometricUnlockReason => 'برای دسترسی به پرتفوی هویتت را تأیید کن';
+
+  @override
+  String get biometricUnlockButton => 'باز کردن قفل با بیومتریک';
+
+  @override
   String get appPreferences => 'تنظیمات برنامه';
 
   @override
