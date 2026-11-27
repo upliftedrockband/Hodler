@@ -17,6 +17,18 @@ class LoadSettings extends SettingsEvent {
   const LoadSettings();
 }
 
+/// Applies the settings cached in local storage. Used on startup and after
+/// logout, when there is no authenticated session to fetch them from the API.
+class LoadCachedSettings extends SettingsEvent {
+  const LoadCachedSettings();
+}
+
+/// Drops the authenticated settings snapshot (e.g. on logout) while keeping the
+/// locally cached preferences active.
+class ResetSettings extends SettingsEvent {
+  const ResetSettings();
+}
+
 class AddApiKey extends SettingsEvent {
   final AddApiKeyRequestContract request;
 
@@ -99,10 +111,7 @@ class RestorePortfolio extends SettingsEvent {
   final Uint8List fileBytes;
   final String? encryptionKey;
 
-  const RestorePortfolio({
-    required this.fileBytes,
-    this.encryptionKey,
-  });
+  const RestorePortfolio({required this.fileBytes, this.encryptionKey});
 
   @override
   List<Object?> get props => [fileBytes, encryptionKey];
@@ -112,10 +121,7 @@ class UploadAvatar extends SettingsEvent {
   final Uint8List imageBytes;
   final String fileName;
 
-  const UploadAvatar({
-    required this.imageBytes,
-    required this.fileName,
-  });
+  const UploadAvatar({required this.imageBytes, required this.fileName});
 
   @override
   List<Object?> get props => [imageBytes, fileName];

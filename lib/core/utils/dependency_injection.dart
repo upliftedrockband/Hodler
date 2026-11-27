@@ -10,6 +10,7 @@ import '../../features/dashboard/data/portfolio_service.dart';
 import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
+import '../../features/settings/data/settings_storage_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../application/locale_bloc.dart';
 import '../application/network_bloc.dart';
@@ -48,8 +49,12 @@ void registerTransactionServices() {
 
 void registerSettingsServices() {
   getIt.registerSingleton<SettingsService>(SettingsService(getIt<Dio>()));
+  getIt.registerSingleton<SettingsStorageService>(SettingsStorageServiceImpl());
   getIt.registerSingleton<SettingsBloc>(
-    SettingsBloc(settingsService: getIt<SettingsService>()),
+    SettingsBloc(
+      settingsService: getIt<SettingsService>(),
+      settingsStorage: getIt<SettingsStorageService>(),
+    ),
   );
 }
 
