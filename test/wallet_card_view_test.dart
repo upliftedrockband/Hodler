@@ -77,11 +77,13 @@ void main() {
     expect(find.text('₿0.2845'), findsOneWidget);
   });
 
-  testWidgets('uses the light theme accent for the value', (tester) async {
+  testWidgets('uses the light theme accent for the BTC balance', (
+    tester,
+  ) async {
     await _pump(tester, theme: AppThemes.lightTheme, price: price);
 
-    final value = tester.widget<Text>(find.text('\$28,450.00'));
-    expect(value.style?.color, AppThemes.primaryOnLight);
+    final balance = tester.widget<Text>(find.text('₿0.2845'));
+    expect(balance.style?.color, AppThemes.primaryOnLight);
   });
 
   testWidgets('mirrors the row affordance in RTL', (tester) async {
@@ -91,7 +93,7 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
-  testWidgets('pairs the value and the balance on one baseline', (
+  testWidgets('stacks the BTC balance above its fiat value, right-aligned', (
     tester,
   ) async {
     await _pump(tester, price: price);
@@ -100,25 +102,28 @@ void main() {
     final bitcoin = find.text('₿0.2845');
     final chevron = find.byIcon(Icons.chevron_right);
 
-    // Same line, value first, balance closing it. The nearest Row above each
-    // amount is the shared pair, and that pair sits on a baseline.
-    final pair = find.ancestor(of: fiat, matching: find.byType(Row)).first;
-    expect(find.descendant(of: pair, matching: bitcoin), findsOneWidget);
+    // Both amounts share one right-aligned trailing column: the BTC balance is
+    // the primary figure on top, the fiat estimate sits under it.
+    final stack = find.ancestor(of: bitcoin, matching: find.byType(Column)).first;
+    expect(find.descendant(of: stack, matching: fiat), findsOneWidget);
     expect(
-      tester.widget<Row>(pair).crossAxisAlignment,
-      CrossAxisAlignment.baseline,
-    );
-    expect(tester.getTopLeft(fiat).dx, lessThan(tester.getTopLeft(bitcoin).dx));
-
-    // The value starts at the reading edge, level with the wallet name.
-    expect(
-      tester.getTopLeft(fiat).dx,
-      closeTo(tester.getTopLeft(find.text('Coldcard')).dx, 0.5),
+      tester.widget<Column>(stack).crossAxisAlignment,
+      CrossAxisAlignment.end,
     );
 
-    // The balance clears the chevron instead of crowding it.
+    final bitcoinRect = tester.getRect(bitcoin);
+    final fiatRect = tester.getRect(fiat);
+    expect(bitcoinRect.top, lessThan(fiatRect.top));
+    expect(bitcoinRect.right, closeTo(fiatRect.right, 0.5));
+
+    // The balance is the dominant value: larger type than the fiat estimate.
+    final bitcoinStyle = tester.widget<Text>(bitcoin).style!;
+    final fiatStyle = tester.widget<Text>(fiat).style!;
+    expect(bitcoinStyle.fontSize, greaterThan(fiatStyle.fontSize!));
+
+    // The stack clears the chevron instead of crowding it.
     expect(
-      tester.getTopRight(bitcoin).dx,
+      fiatRect.right,
       lessThanOrEqualTo(tester.getTopLeft(chevron).dx - 8),
     );
   });

@@ -103,7 +103,6 @@ class WalletCardView extends StatelessWidget {
               borderRadius: BorderRadius.circular(context.radii.md),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 WalletAvatar(
                   icon: wallet.icon,
@@ -132,43 +131,40 @@ class WalletCardView extends StatelessWidget {
                           fontSize: 11,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      // The fiat value leads from the reading edge; the BTC
-                      // balance is the quantity it is derived from and closes
-                      // the row in mono, so the pair lines up card to card and
-                      // sits clear of the chevron.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              fiatValue?.toString() ?? '\u2014',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppThemes.mono(
-                                16,
-                                fiatValue != null
-                                    ? AppThemes.primaryTextColor(context)
-                                    : cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            FormattingService.bitcoinAmount(
-                              wallet.balance,
-                              fractionDigits: 4,
-                            ),
-                            maxLines: 1,
-                            softWrap: false,
-                            style: AppThemes.mono(12, cs.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
+                ),
+                const SizedBox(width: 8),
+                // The BTC balance is the card's primary value and closes the
+                // row, right-aligned; the fiat estimate it produces sits
+                // beneath it as the secondary figure.
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      FormattingService.bitcoinAmount(
+                        wallet.balance,
+                        fractionDigits: 4,
+                      ),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppThemes.mono(
+                        16,
+                        AppThemes.primaryTextColor(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      fiatValue?.toString() ?? '\u2014',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppThemes.mono(12, cs.onSurfaceVariant),
+                    ),
+                  ],
                 ),
                 const SizedBox(width: 8),
                 Icon(
