@@ -25,13 +25,14 @@ class AddTransactionForm extends StatefulWidget {
   final TransactionInfoDto? transaction;
   final CryptoExchangeId? initialExchangeId;
   final TransactionSourceType? initialSourceType;
-  List<dynamic> connectedWallets = [];
+  final List<dynamic> connectedWallets;
 
-  AddTransactionForm({
+  const AddTransactionForm({
     super.key,
     this.transaction,
     this.initialExchangeId,
     this.initialSourceType,
+    this.connectedWallets = const [],
   });
 
   @override
@@ -174,7 +175,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
             IconButton(
               tooltip: l10n.delete,
               icon: Icon(Icons.delete, color: AppThemes.negativeColor(context)),
-              onPressed: () => _showDeleteConfirmation(context),
+              onPressed: _showDeleteConfirmation,
             ),
           ]
         : null;
@@ -362,14 +363,6 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   Widget _buildTransactionTypeSegmentedControl(
       List<TransactionType> allowedTypes) {
-    var theme = Theme.of(context);
-    var optionTextStyle = theme.textTheme.bodyLarge?.copyWith(
-      fontFamily: 'Inter',
-      color: theme.colorScheme.onPrimary,
-      fontSize: 16,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.0,
-    );
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: SizedBox(
@@ -428,6 +421,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       firstDate: GlobalConstants.bitcoinWhitePaperPublicationDate,
       lastDate: DateTime.now(),
     );
+    if (!mounted) return;
     if (pickedDate != null) {
       final pickedTime = await showTimePicker(
         context: context,
@@ -514,7 +508,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     }
   }
 
-  Future<void> _showDeleteConfirmation(BuildContext context) async {
+  Future<void> _showDeleteConfirmation() async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,

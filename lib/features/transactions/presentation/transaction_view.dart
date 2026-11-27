@@ -58,6 +58,7 @@ class TransactionView extends StatelessWidget {
                                 foregroundColor: AppThemes.negativeColor(context)),
                             child: Text(l10n.delete))
                       ]));
+          if (!context.mounted) return false;
           if (confirmDelete == true) {
             context.read<TransactionBloc>().add(DeleteTransaction(transaction));
             return true;
@@ -149,7 +150,7 @@ class TransactionView extends StatelessWidget {
               textAlign: TextAlign.end)),
       Expanded(
           flex: 2,
-          child: Text(transaction.fiatAmount.toString() ?? '',
+          child: Text(transaction.fiatAmount.toString(),
               style: const TextStyle(
                   fontSize: 14,
                   fontFamily: 'monospace',
@@ -214,7 +215,7 @@ class TransactionView extends StatelessWidget {
                 fontFamily: 'monospace',
                 color: style.color)),
         const SizedBox(height: 2),
-        Text(transaction.fiatAmount.toString() ?? '',
+        Text(transaction.fiatAmount.toString(),
             style: const TextStyle(
                 fontSize: 11,
                 fontFamily: 'monospace',

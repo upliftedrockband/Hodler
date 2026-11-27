@@ -229,6 +229,8 @@ class _TransactionsSectionState extends State<TransactionsSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = context.theme;
+    final spacing = context.spacing;
 
     return Center(
       child: ConstrainedBox(
@@ -253,22 +255,23 @@ class _TransactionsSectionState extends State<TransactionsSection> {
                 onSortTap: _showSortSheet,
               ),
               if (widget.transactions.isNotEmpty) ...[
-                const SizedBox(height: 8),
+                spacing.gapSm,
                 _TransactionsTable(transactions: widget.transactions),
               ] else if (widget.showEmptyMessage) ...[
-                const SizedBox(height: 24),
+                spacing.gapXl,
                 Center(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 24, horizontal: 16),
+                    padding: EdgeInsets.symmetric(
+                      vertical: spacing.xl,
+                      horizontal: spacing.lg,
+                    ),
                     child: Text(
                       widget.filter.isEmpty
                           ? l10n.noTransactions
                           : l10n.noTransactionsMatchFilters,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -298,8 +301,8 @@ class _TransactionsTable extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: surfaceColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.12)),
+        borderRadius: BorderRadius.circular(context.radii.md),
+        border: Border.all(color: cs.outline),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -307,7 +310,7 @@ class _TransactionsTable extends StatelessWidget {
         children: [
           LayoutBuilder(builder: (context, constraints) {
             if (constraints.maxWidth >= 600) {
-              return _buildDesktopColumnHeaders(l10n, cs);
+              return _buildDesktopColumnHeaders(context, l10n, cs);
             }
             return const SizedBox.shrink();
           }),
@@ -323,36 +326,42 @@ class _TransactionsTable extends StatelessWidget {
     );
   }
 
-  Widget _buildDesktopColumnHeaders(AppLocalizations l10n, ColorScheme cs) {
-    const ts = TextStyle(
-        fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: 1.2);
+  Widget _buildDesktopColumnHeaders(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorScheme cs,
+  ) {
+    final spacing = context.spacing;
+    final style = context.theme.textTheme.labelSmall?.copyWith(
+      fontWeight: FontWeight.w500,
+      letterSpacing: 1.2,
+      color: cs.onSurfaceVariant,
+    );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.lg,
+        vertical: spacing.md,
+      ),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: cs.outline.withValues(alpha: 0.12)),
-        ),
+        border: Border(bottom: BorderSide(color: cs.outline)),
       ),
       child: Row(children: [
         Expanded(
-            flex: 4, child: Text(l10n.transactionColumn, style: _hdr(ts, cs))),
-        Expanded(flex: 2, child: Text(l10n.source, style: _hdr(ts, cs))),
+            flex: 4, child: Text(l10n.transactionColumn, style: style)),
+        Expanded(flex: 2, child: Text(l10n.source, style: style)),
         Expanded(
             flex: 2,
             child: Text(l10n.amount,
-                textAlign: TextAlign.end, style: _hdr(ts, cs))),
+                textAlign: TextAlign.end, style: style)),
         Expanded(
             flex: 2,
             child: Text(l10n.valueColumn,
-                textAlign: TextAlign.end, style: _hdr(ts, cs))),
+                textAlign: TextAlign.end, style: style)),
         SizedBox(
             width: 56,
             child: Text(l10n.status,
-                textAlign: TextAlign.end, style: _hdr(ts, cs))),
+                textAlign: TextAlign.end, style: style)),
       ]),
     );
   }
-
-  TextStyle _hdr(TextStyle ts, ColorScheme cs) =>
-      ts.copyWith(color: cs.onSurfaceVariant);
 }

@@ -7,7 +7,11 @@ import 'package:hodler/l10n/app_localizations.dart';
 class CryptoExchangeAutocompleteField extends StatefulWidget {
   CryptoExchangeAutocompleteField({super.key});
 
-  CryptoExchangeId? selectedCryptoExchange;
+  final ValueNotifier<CryptoExchangeId?> _selection = ValueNotifier(null);
+
+  CryptoExchangeId? get selectedCryptoExchange => _selection.value;
+
+  set selectedCryptoExchange(CryptoExchangeId? value) => _selection.value = value;
 
   @override
   State<CryptoExchangeAutocompleteField> createState() =>

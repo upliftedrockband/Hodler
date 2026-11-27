@@ -17,33 +17,38 @@ class TransactionTypeStyle {
 
 extension TransactionTypeStyleExtension on TransactionType {
   TransactionTypeStyle getStyle(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
+    // Amounts and the status badge paint these as text, so light surfaces take
+    // the contrast-safe variants; the raw success/error hues are fills only.
+    final positive = AppThemes.positiveOn(brightness);
+    final negative = AppThemes.negativeOn(brightness);
     switch (this) {
       case TransactionType.sent:
         return TransactionTypeStyle(
           icon: Icons.arrow_upward_rounded,
-          color: AppThemes.error,
+          color: negative,
           bgColor: AppThemes.error.withValues(alpha: 0.10),
           ringColor: AppThemes.error.withValues(alpha: 0.30),
         );
       case TransactionType.received:
         return TransactionTypeStyle(
           icon: Icons.arrow_downward_rounded,
-          color: AppThemes.success,
+          color: positive,
           bgColor: AppThemes.success.withValues(alpha: 0.10),
           ringColor: AppThemes.success.withValues(alpha: 0.30),
         );
       case TransactionType.buy:
         return TransactionTypeStyle(
           icon: Icons.arrow_downward_rounded,
-          color: AppThemes.success,
+          color: positive,
           bgColor: AppThemes.success.withValues(alpha: 0.10),
           ringColor: AppThemes.success.withValues(alpha: 0.30),
         );
       case TransactionType.sell:
         return TransactionTypeStyle(
           icon: Icons.arrow_upward_rounded,
-          color: AppThemes.error,
+          color: negative,
           bgColor: AppThemes.error.withValues(alpha: 0.10),
           ringColor: AppThemes.error.withValues(alpha: 0.30),
         );
