@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:hodler/core/utils/account_key.dart';
 import 'package:hodler/core/utils/token_parser.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
@@ -33,16 +34,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       if (response.statusCode == 200) {
         await _saveTokensFromResponse(response.data);
-        return emit(AuthAuthenticated());
+        final token = await _tokenStorage?.getAccessToken();
+        return emit(
+          AuthAuthenticated(
+            accountKey:
+                accountKeyFromAccessToken(token) ??
+                accountKeyFromEmail(event.email),
+          ),
+        );
       }
-      return emit(AuthError(
-          message:
-              'Login failed. Please check your credentials and try again.'));
+      return emit(
+        AuthError(
+          message: 'Login failed. Please check your credentials and try again.',
+        ),
+      );
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception {
-      emit(AuthError(
-          message: 'An unexpected error occurred. Please try again.'));
+      emit(
+        AuthError(message: 'An unexpected error occurred. Please try again.'),
+      );
     }
   }
 
@@ -67,8 +78,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on DioException catch (dioError) {
       emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception {
-      emit(AuthError(
-          message: 'An unexpected error occurred. Please try again.'));
+      emit(
+        AuthError(message: 'An unexpected error occurred. Please try again.'),
+      );
     }
   }
 
@@ -90,7 +102,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       final response = await _dio.get('/api/UserSettings/accountSettings');
       if (response.statusCode == 200) {
-        return emit(AuthAuthenticated());
+        final data = response.data;
+        final email = data is Map ? data['email'] as String? : null;
+        return emit(
+          AuthAuthenticated(
+            accountKey:
+                accountKeyFromAccessToken(token) ?? accountKeyFromEmail(email),
+            restored: true,
+          ),
+        );
       }
       return emit(AuthUnauthenticated());
     } on Exception {
@@ -169,10 +189,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       final response = await _dio.post(
         '/api/Auth/refresh',
-        data: {
-          "refreshToken": refreshToken,
-          "accessToken": accessToken,
-        },
+        data: {"refreshToken": refreshToken, "accessToken": accessToken},
       );
       if (response.statusCode == 200) {
         await _saveTokensFromResponse(response.data);

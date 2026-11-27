@@ -7,6 +7,7 @@ BiometricService createPlatformBiometricService() => MobileBiometricService();
 
 class MobileBiometricService implements BiometricService {
   static const String _enabledKey = 'biometric_login_enabled';
+  static const String _accountKey = 'biometric_login_account_key';
 
   final LocalAuthentication _auth;
   final FlutterSecureStorage _storage;
@@ -34,28 +35,61 @@ class MobileBiometricService implements BiometricService {
   }
 
   @override
-  Future<bool> isEnabled() async {
+  Future<String?> boundAccountKey() async {
     try {
-      return await _storage.read(key: _enabledKey) == 'true';
+      final enabled = await _storage.read(key: _enabledKey) == 'true';
+      if (!enabled) {
+        return null;
+      }
+      final accountKey = await _storage.read(key: _accountKey);
+      if (accountKey == null || accountKey.isEmpty) {
+        // Older installs have the flag but no owner. Treat them as unenrolled
+        // instead of applying the enrollment to whichever account logs in next.
+        return null;
+      }
+      return accountKey;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
   @override
-  Future<bool> enable({required String reason}) async {
-    if (!await isSupported()) {
+  Future<bool> isEnabledFor(String accountKey) async {
+    if (accountKey.isEmpty) {
+      return false;
+    }
+    return await boundAccountKey() == accountKey;
+  }
+
+  @override
+  Future<bool> enable({
+    required String accountKey,
+    required String reason,
+  }) async {
+    if (accountKey.isEmpty || !await isSupported()) {
       return false;
     }
     if (!await authenticate(reason: reason)) {
       return false;
     }
-    await _setEnabled(true);
+    try {
+      await _storage.write(key: _accountKey, value: accountKey);
+      await _storage.write(key: _enabledKey, value: 'true');
+    } catch (_) {
+      return false;
+    }
     return true;
   }
 
   @override
-  Future<void> disable() => _setEnabled(false);
+  Future<void> disable() async {
+    try {
+      await _storage.delete(key: _enabledKey);
+      await _storage.delete(key: _accountKey);
+    } catch (_) {
+      // A storage failure must not crash the settings screen.
+    }
+  }
 
   @override
   Future<bool> authenticate({required String reason}) async {
@@ -69,18 +103,6 @@ class MobileBiometricService implements BiometricService {
       return false;
     } catch (_) {
       return false;
-    }
-  }
-
-  Future<void> _setEnabled(bool enabled) async {
-    try {
-      if (enabled) {
-        await _storage.write(key: _enabledKey, value: 'true');
-      } else {
-        await _storage.delete(key: _enabledKey);
-      }
-    } catch (_) {
-      // A storage failure must not crash the settings screen.
     }
   }
 }

@@ -8,10 +8,16 @@ class _UnsupportedBiometricService implements BiometricService {
   Future<bool> isSupported() async => false;
 
   @override
-  Future<bool> isEnabled() async => false;
+  Future<String?> boundAccountKey() async => null;
 
   @override
-  Future<bool> enable({required String reason}) async => false;
+  Future<bool> isEnabledFor(String accountKey) async => false;
+
+  @override
+  Future<bool> enable({
+    required String accountKey,
+    required String reason,
+  }) async => false;
 
   @override
   Future<void> disable() async {}

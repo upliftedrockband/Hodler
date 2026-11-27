@@ -18,9 +18,18 @@ class AuthUserCreated extends AuthState {
 }
 
 class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated();
+  /// Normalized identity of the signed-in account, used to bind local
+  /// biometric enrolment to its owner.
+  final String? accountKey;
+
+  /// True when the session came from stored tokens (app start) rather than an
+  /// interactive password login.
+  final bool restored;
+
+  const AuthAuthenticated({this.accountKey, this.restored = false});
+
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [accountKey, restored];
 }
 
 class AuthUnauthenticated extends AuthState {}

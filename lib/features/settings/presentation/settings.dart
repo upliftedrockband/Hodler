@@ -17,6 +17,7 @@ import '../../../core/application/locale_state.dart';
 import '../../../core/models/supported_locale.dart';
 import '../../auth/application/auth_bloc.dart';
 import '../../auth/application/auth_event.dart';
+import '../../auth/application/auth_state.dart';
 import '../../auth/domain/user.dart';
 import '../application/settings_bloc.dart';
 import '../application/settings_event.dart';
@@ -47,6 +48,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginSupported = false;
   bool _biometricLoginBusy = false;
   bool _biometricLoginLoading = true;
+  String? _biometricAccountKey;
   String _displayCurrency = 'USD';
   int _holdingPeriod = 1;
 
@@ -72,10 +74,18 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _loadBiometricSettings() async {
+    final authState = context.read<AuthBloc>().state;
+    final accountKey = authState is AuthAuthenticated
+        ? authState.accountKey
+        : null;
     final supported = await _biometricService.isSupported();
-    final enabled = supported && await _biometricService.isEnabled();
+    final enabled =
+        accountKey != null &&
+        supported &&
+        await _biometricService.isEnabledFor(accountKey);
     if (!mounted) return;
     setState(() {
+      _biometricAccountKey = accountKey;
       _biometricLoginSupported = supported;
       _biometricLoginEnabled = enabled;
       _biometricLoginLoading = false;
@@ -88,9 +98,13 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(() => _biometricLoginBusy = true);
 
     if (value) {
-      final enabled = await _biometricService.enable(
-        reason: l10n.biometricLoginEnableReason,
-      );
+      final accountKey = _biometricAccountKey;
+      final enabled = accountKey == null
+          ? false
+          : await _biometricService.enable(
+              accountKey: accountKey,
+              reason: l10n.biometricLoginEnableReason,
+            );
       if (!mounted) return;
       setState(() {
         _biometricLoginEnabled = enabled;

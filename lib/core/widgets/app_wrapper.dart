@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/biometric/biometric_service.dart';
-import 'package:hodler/core/services/token_storage_service.dart';
+import 'package:hodler/core/utils/account_key.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
@@ -24,10 +24,10 @@ class AppWrapper extends StatefulWidget {
 
 class _AppWrapperState extends State<AppWrapper> {
   final _biometricService = getIt<BiometricService>();
-  final _tokenStorage = getIt<TokenStorageService>();
 
   bool _ready = false;
-  bool _locked = false;
+  String? _boundAccountKey;
+  bool _unlocked = false;
 
   @override
   void initState() {
@@ -36,24 +36,31 @@ class _AppWrapperState extends State<AppWrapper> {
   }
 
   Future<void> _initialize() async {
-    final enabled = await _biometricService.isEnabled();
-    // If the authenticator disappeared (all fingerprints removed, insecure
-    // context, ...) do not trap the user behind an unlock they cannot pass.
-    final canLock = enabled && await _biometricService.isSupported();
-    final token = await _tokenStorage.getAccessToken();
-    final hasSession = token != null && token.isNotEmpty;
+    final boundAccountKey = await _biometricService.boundAccountKey();
     if (!mounted) return;
     setState(() {
-      // Only a restored session needs unlocking; a fresh interactive login
-      // happens after the lock has already been cleared.
-      _locked = canLock && hasSession;
+      _boundAccountKey = boundAccountKey;
       _ready = true;
     });
   }
 
+  /// A restored session is gated only when the biometric enrolment belongs to
+  /// the same account. A fresh password login is never gated, and a different
+  /// account can never be unlocked by the previous owner's enrolment.
+  bool _shouldLock(AuthAuthenticated state) {
+    if (!_ready || _unlocked) {
+      return false;
+    }
+    return biometricEnrollmentMatches(
+      boundAccountKey: _boundAccountKey,
+      sessionAccountKey: state.accountKey,
+      restored: state.restored,
+    );
+  }
+
   void _handleAuthChange(AuthState state) {
-    if ((state is AuthUnauthenticated || state is AuthError) && _locked) {
-      setState(() => _locked = false);
+    if ((state is AuthUnauthenticated || state is AuthError) && _unlocked) {
+      setState(() => _unlocked = false);
     }
   }
 
@@ -81,9 +88,9 @@ class _AppWrapperState extends State<AppWrapper> {
                 );
               }
               if (state is AuthAuthenticated) {
-                if (_locked) {
+                if (_shouldLock(state)) {
                   return BiometricLockPage(
-                    onUnlocked: () => setState(() => _locked = false),
+                    onUnlocked: () => setState(() => _unlocked = true),
                     onLogout: () => context.read<AuthBloc>().add(LogoutEvent()),
                   );
                 }
