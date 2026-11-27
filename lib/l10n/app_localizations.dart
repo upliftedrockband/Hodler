@@ -2162,6 +2162,42 @@ abstract class AppLocalizations {
   /// **'Public address'**
   String get publicAddress;
 
+  /// Section label listing every address a wallet knows about
+  ///
+  /// In en, this message translates to:
+  /// **'Public addresses'**
+  String get publicAddresses;
+
+  /// Number of addresses known for a wallet
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 address} other{{count} addresses}}'**
+  String addressesCount(int count);
+
+  /// Opens the full wallet address list
+  ///
+  /// In en, this message translates to:
+  /// **'Show all addresses'**
+  String get showAllAddresses;
+
+  /// Tag marking the wallet's primary receive address
+  ///
+  /// In en, this message translates to:
+  /// **'Primary'**
+  String get primaryAddress;
+
+  /// Empty state when a wallet has no known addresses
+  ///
+  /// In en, this message translates to:
+  /// **'No address on file'**
+  String get noAddresses;
+
+  /// Action label for the wallet address QR plate
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get showQrCode;
+
   /// Network label
   ///
   /// In en, this message translates to:
@@ -2504,6 +2540,24 @@ abstract class AppLocalizations {
   /// **'Trezor'**
   String get walletTypeTrezor;
 
+  /// Coldcard wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Coldcard'**
+  String get walletTypeColdcard;
+
+  /// Keystone wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Keystone'**
+  String get walletTypeKeystone;
+
+  /// Liana wallet option
+  ///
+  /// In en, this message translates to:
+  /// **'Liana'**
+  String get walletTypeLiana;
+
   /// Cake wallet option
   ///
   /// In en, this message translates to:
@@ -2515,6 +2569,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trust'**
   String get walletTypeTrust;
+
+  /// How a BitBox hands over its key
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptor from the BitBox app'**
+  String get walletMethodBitbox;
+
+  /// How a Coldcard hands over its key
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptor straight from the device'**
+  String get walletMethodColdcard;
+
+  /// How a wallet that only exposes an xpub connects
+  ///
+  /// In en, this message translates to:
+  /// **'xpub through a coordinator'**
+  String get walletMethodCoordinator;
+
+  /// How a Keystone hands over its key
+  ///
+  /// In en, this message translates to:
+  /// **'xpub by QR or microSD'**
+  String get walletMethodKeystone;
+
+  /// How a Liana wallet hands over its key
+  ///
+  /// In en, this message translates to:
+  /// **'Miniscript descriptor file'**
+  String get walletMethodLiana;
+
+  /// What manual entry expects
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a receive address'**
+  String get walletMethodManual;
 
   /// Manual address entry option
   ///
@@ -2540,41 +2630,83 @@ abstract class AppLocalizations {
   /// **'BitBox Wallet'**
   String get bitboxDefaultWalletName;
 
-  /// Label for the BitBox descriptor or extended public key field
+  /// Label for the watch-only descriptor or xpub field
   ///
   /// In en, this message translates to:
   /// **'Descriptor (wpkh) or xpub'**
-  String get bitboxDescriptorLabel;
+  String get walletDescriptorLabel;
 
-  /// Placeholder for pasting a BitBox descriptor or xpub
+  /// Placeholder for pasting a descriptor or xpub
   ///
   /// In en, this message translates to:
-  /// **'Paste the descriptor or xpub copied from the BitBox app'**
-  String get bitboxDescriptorHint;
+  /// **'Paste this wallet\'s descriptor or xpub'**
+  String get walletDescriptorHint;
 
-  /// Hint explaining which BitBox account key to use
+  /// Hint explaining which key to use for a watch-only import
   ///
   /// In en, this message translates to:
-  /// **'Use the Native SegWit descriptor (starts with wpkh) or the extended public key.'**
-  String get bitboxDescriptorHelper;
+  /// **'Use the Native SegWit descriptor (starts with wpkh) or the extended public key. Watch-only: Hodler can read balances but cannot spend.'**
+  String get walletDescriptorHelper;
 
-  /// Heading for the BitBox account details instructions
+  /// Heading above a hardware wallet import guide
   ///
   /// In en, this message translates to:
   /// **'Where to find it'**
-  String get bitboxDescriptorInfoTitle;
+  String get walletInstructionsTitle;
 
   /// Instructions for finding the BitBox descriptor or xpub
   ///
   /// In en, this message translates to:
   /// **'In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.'**
-  String get bitboxDescriptorInfo;
+  String get bitboxInstructions;
+
+  /// Instructions for exporting a Coldcard descriptor
+  ///
+  /// In en, this message translates to:
+  /// **'On the device, open Advanced/Tools → Export Wallet → Descriptor, pick your account, choose Segwit P2WPKH, then export to SD card, virtual disk, or QR. Paste the full wpkh() string, checksum included.'**
+  String get coldcardInstructions;
+
+  /// Instructions for exporting a Ledger xpub through a coordinator
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger exports the account xpub only. Connect it to a coordinator such as Sparrow, Specter, or Entropy Lab, export the xpub at m/84\'/0\'/0\', and approve it on the device. Paste the descriptor the coordinator builds, or the xpub itself.'**
+  String get ledgerInstructions;
+
+  /// Instructions for exporting a Trezor descriptor or xpub
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the Trezor to a coordinator such as Sparrow or Specter to export the xpub at m/84\'/0\'/0\', or run trezorctl btc get-descriptor -t wpkh -n 0. Paste the descriptor or xpub, then approve the export on the device.'**
+  String get trezorInstructions;
+
+  /// Instructions for exporting a Keystone xpub
+  ///
+  /// In en, this message translates to:
+  /// **'On the Keystone, open Receive BTC → […] → Export xPub to show the account xpub as a QR code, or export it to microSD. Paste the xpub, or the wpkh() descriptor a coordinator such as Sparrow, Specter, or Nunchuk builds from it.'**
+  String get keystoneInstructions;
+
+  /// Instructions for exporting a Liana descriptor
+  ///
+  /// In en, this message translates to:
+  /// **'In Liana, open Settings → Wallet → Export descriptor and save the descriptor file. Paste its contents. Liana wallets with a recovery path export Miniscript; import the wpkh() descriptor of a single-key wallet.'**
+  String get lianaInstructions;
 
   /// Button that returns to wallet selection
   ///
   /// In en, this message translates to:
   /// **'Change wallet'**
   String get changeWallet;
+
+  /// Caption under the total BTC metric on the exchange details page
+  ///
+  /// In en, this message translates to:
+  /// **'Net of buys & transfers'**
+  String get netOfBuysAndTransfers;
+
+  /// Caption under the API key metric on the exchange details page
+  ///
+  /// In en, this message translates to:
+  /// **'AES-256 encrypted'**
+  String get aes256Encrypted;
 }
 
 class _AppLocalizationsDelegate

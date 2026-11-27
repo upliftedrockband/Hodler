@@ -1103,6 +1103,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get publicAddress => 'آدرس عمومی';
 
   @override
+  String get publicAddresses => 'آدرس‌های عمومی';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آدرس',
+      one: 'یک آدرس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'نمایش همه آدرس‌ها';
+
+  @override
+  String get primaryAddress => 'اصلی';
+
+  @override
+  String get noAddresses => 'هیچ آدرسی ثبت نشده است';
+
+  @override
+  String get showQrCode => 'نمایش کد QR';
+
+  @override
   String get network_label => 'شبکه';
 
   @override
@@ -1284,10 +1310,37 @@ class AppLocalizationsFa extends AppLocalizations {
   String get walletTypeTrezor => 'Trezor';
 
   @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
   String get walletTypeCake => 'Cake';
 
   @override
   String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletMethodBitbox => 'Descriptor از برنامه BitBox';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor مستقیم از دستگاه';
+
+  @override
+  String get walletMethodCoordinator => 'xpub با یک هماهنگ‌کننده';
+
+  @override
+  String get walletMethodKeystone => 'xpub با QR یا microSD';
+
+  @override
+  String get walletMethodLiana => 'فایل Descriptor مینی‌اسکریپت';
+
+  @override
+  String get walletMethodManual => 'یک آدرس دریافت را جای‌گذاری کنید';
 
   @override
   String get walletTypeManual => 'ورود دستی';
@@ -1303,23 +1356,49 @@ class AppLocalizationsFa extends AppLocalizations {
   String get bitboxDefaultWalletName => 'کیف‌پول BitBox';
 
   @override
-  String get bitboxDescriptorLabel => 'Descriptor (wpkh) یا xpub';
+  String get walletDescriptorLabel => 'Descriptor (wpkh) یا xpub';
 
   @override
-  String get bitboxDescriptorHint =>
-      'Descriptor یا xpub را از برنامه BitBox کپی و اینجا جای‌گذاری کنید';
+  String get walletDescriptorHint =>
+      'Descriptor یا xpub این کیف پول را جای‌گذاری کنید';
 
   @override
-  String get bitboxDescriptorHelper =>
-      'از Descriptor شبکه Native SegWit (با wpkh شروع می‌شود) یا کلید عمومی توسعه‌یافته استفاده کنید.';
+  String get walletDescriptorHelper =>
+      'از Descriptor نیتیو سگویت (با wpkh شروع می‌شود) یا کلید عمومی گسترده استفاده کنید. فقط‌خواندنی: Hodler موجودی را می‌خواند و نمی‌تواند وجهی خرج کند.';
 
   @override
-  String get bitboxDescriptorInfoTitle => 'کجا آن را پیدا کنید';
+  String get walletInstructionsTitle => 'کجا آن را پیدا کنید';
 
   @override
-  String get bitboxDescriptorInfo =>
+  String get bitboxInstructions =>
       'در برنامه BitBox، حساب بیت‌کوین خود را انتخاب کنید، Account info → View account details را باز کنید و Descriptor (wpkh) یا Extended public key را کپی کنید. این کلید فقط‌خواندنی به Hodler اجازه می‌دهد موجودی و آدرس‌ها را بدون دستگاه بخواند؛ نمی‌تواند وجهی خرج کند.';
 
   @override
+  String get coldcardInstructions =>
+      'روی دستگاه Advanced/Tools → Export Wallet → Descriptor را باز کنید، حساب خود را انتخاب کنید، Segwit P2WPKH را بزنید و به کارت SD، دیسک مجازی یا QR صادر کنید. رشته کامل wpkh() همراه با checksum را جای‌گذاری کنید.';
+
+  @override
+  String get ledgerInstructions =>
+      'Ledger فقط xpub حساب را صادر می‌کند. آن را به یک هماهنگ‌کننده مانند Sparrow، Specter یا Entropy Lab وصل کنید، xpub را در m/84\'/0\'/0\' صادر و روی دستگاه تأیید کنید. Descriptor ساخته‌شده یا خود xpub را جای‌گذاری کنید.';
+
+  @override
+  String get trezorInstructions =>
+      'Trezor را به هماهنگ‌کننده‌ای مانند Sparrow یا Specter وصل کنید تا xpub در m/84\'/0\'/0\' صادر شود، یا trezorctl btc get-descriptor -t wpkh -n 0 را اجرا کنید. Descriptor یا xpub را جای‌گذاری و صدور را روی دستگاه تأیید کنید.';
+
+  @override
+  String get keystoneInstructions =>
+      'در Keystone، Receive BTC → […] → Export xPub را باز کنید تا xpub به‌صورت QR نمایش داده شود، یا آن را به microSD صادر کنید. xpub یا Descriptor wpkh() ساخته‌شده توسط Sparrow، Specter یا Nunchuk را جای‌گذاری کنید.';
+
+  @override
+  String get lianaInstructions =>
+      'در Liana، Settings → Wallet → Export descriptor را باز کنید و فایل را ذخیره کنید. محتوای آن را جای‌گذاری کنید. کیف پول‌های Liana با مسیر بازیابی، مینی‌اسکریپت صادر می‌کنند؛ Descriptor wpkh() یک کیف پول تک‌کلید را وارد کنید.';
+
+  @override
   String get changeWallet => 'تغییر کیف‌پول';
+
+  @override
+  String get netOfBuysAndTransfers => 'خالص خریدها و انتقال‌ها';
+
+  @override
+  String get aes256Encrypted => 'رمزگذاری‌شده با AES-256';
 }

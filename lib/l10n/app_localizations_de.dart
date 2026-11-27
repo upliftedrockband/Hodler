@@ -1122,6 +1122,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get publicAddress => 'Öffentliche Adresse';
 
   @override
+  String get publicAddresses => 'Öffentliche Adressen';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Adressen',
+      one: '1 Adresse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'Alle Adressen anzeigen';
+
+  @override
+  String get primaryAddress => 'Primär';
+
+  @override
+  String get noAddresses => 'Keine Adresse hinterlegt';
+
+  @override
+  String get showQrCode => 'QR-Code anzeigen';
+
+  @override
   String get network_label => 'Netzwerk';
 
   @override
@@ -1305,10 +1331,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get walletTypeTrezor => 'Trezor';
 
   @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
   String get walletTypeCake => 'Cake';
 
   @override
   String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletMethodBitbox => 'Descriptor aus der BitBox-App';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor direkt vom Gerät';
+
+  @override
+  String get walletMethodCoordinator => 'xpub über einen Coordinator';
+
+  @override
+  String get walletMethodKeystone => 'xpub per QR-Code oder microSD';
+
+  @override
+  String get walletMethodLiana => 'Miniscript-Descriptor als Datei';
+
+  @override
+  String get walletMethodManual => 'Empfangsadresse einfügen';
 
   @override
   String get walletTypeManual => 'Manuelle Eingabe';
@@ -1324,23 +1377,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bitboxDefaultWalletName => 'BitBox Wallet';
 
   @override
-  String get bitboxDescriptorLabel => 'Descriptor (wpkh) oder xpub';
+  String get walletDescriptorLabel => 'Descriptor (wpkh) oder xpub';
 
   @override
-  String get bitboxDescriptorHint =>
-      'Fügen Sie den aus der BitBox-App kopierten Descriptor oder xpub ein';
+  String get walletDescriptorHint =>
+      'Fügen Sie den Descriptor oder xpub dieser Wallet ein';
 
   @override
-  String get bitboxDescriptorHelper =>
-      'Verwenden Sie den Native-SegWit-Descriptor (beginnt mit wpkh) oder den erweiterten öffentlichen Schlüssel.';
+  String get walletDescriptorHelper =>
+      'Verwenden Sie den Native-SegWit-Descriptor (beginnt mit wpkh) oder den erweiterten öffentlichen Schlüssel. Nur Lesen: Hodler liest Guthaben, kann aber keine Mittel ausgeben.';
 
   @override
-  String get bitboxDescriptorInfoTitle => 'Wo Sie ihn finden';
+  String get walletInstructionsTitle => 'Wo Sie ihn finden';
 
   @override
-  String get bitboxDescriptorInfo =>
+  String get bitboxInstructions =>
       'Wählen Sie in der BitBox-App Ihr Bitcoin-Konto, öffnen Sie Account info → View account details und kopieren Sie den Descriptor (wpkh) oder den Extended public key. Dieser Watch-only-Schlüssel ermöglicht Hodler, Guthaben und Adressen ohne das Gerät zu lesen; er kann keine Mittel ausgeben.';
 
   @override
+  String get coldcardInstructions =>
+      'Öffnen Sie auf dem Gerät Advanced/Tools → Export Wallet → Descriptor, wählen Sie Ihr Konto und Segwit P2WPKH und exportieren Sie auf SD-Karte, virtuelles Laufwerk oder per QR-Code. Fügen Sie die vollständige wpkh()-Zeichenfolge inklusive Prüfsumme ein.';
+
+  @override
+  String get ledgerInstructions =>
+      'Ledger gibt nur den xpub des Kontos aus. Verbinden Sie das Gerät mit einem Coordinator wie Sparrow, Specter oder Entropy Lab, exportieren Sie den xpub unter m/84\'/0\'/0\' und bestätigen Sie ihn auf dem Gerät. Fügen Sie den Descriptor des Coordinators oder den xpub selbst ein.';
+
+  @override
+  String get trezorInstructions =>
+      'Verbinden Sie den Trezor mit einem Coordinator wie Sparrow oder Specter, um den xpub unter m/84\'/0\'/0\' zu exportieren, oder führen Sie trezorctl btc get-descriptor -t wpkh -n 0 aus. Fügen Sie den Descriptor oder xpub ein und bestätigen Sie den Export am Gerät.';
+
+  @override
+  String get keystoneInstructions =>
+      'Öffnen Sie auf dem Keystone Receive BTC → […] → Export xPub, um den xpub als QR-Code anzuzeigen, oder exportieren Sie ihn auf microSD. Fügen Sie den xpub oder den wpkh()-Descriptor ein, den ein Coordinator wie Sparrow, Specter oder Nunchuk daraus baut.';
+
+  @override
+  String get lianaInstructions =>
+      'Öffnen Sie in Liana Settings → Wallet → Export descriptor und speichern Sie die Descriptor-Datei. Fügen Sie ihren Inhalt ein. Liana-Wallets mit Wiederherstellungspfad exportieren Miniscript; importieren Sie den wpkh()-Descriptor einer Single-Key-Wallet.';
+
+  @override
   String get changeWallet => 'Wallet wechseln';
+
+  @override
+  String get netOfBuysAndTransfers => 'Netto aus Käufen & Transfers';
+
+  @override
+  String get aes256Encrypted => 'AES-256-verschlüsselt';
 }

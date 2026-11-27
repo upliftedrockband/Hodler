@@ -415,6 +415,31 @@
   "@watchOnly": { "description": "Watch-only status badge label" },
   "publicAddress": "Dirección pública",
   "@publicAddress": { "description": "Public address label" },
+  "publicAddresses": "Direcciones públicas",
+  "@publicAddresses": {
+    "description": "Section label listing every address a wallet knows about"
+  },
+  "addressesCount": "{count, plural, =1{1 dirección} other{{count} direcciones}}",
+  "@addressesCount": {
+    "description": "Number of addresses known for a wallet",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "showAllAddresses": "Mostrar todas las direcciones",
+  "@showAllAddresses": {
+    "description": "Opens the full wallet address list"
+  },
+  "primaryAddress": "Principal",
+  "@primaryAddress": {
+    "description": "Tag marking the wallet's primary receive address"
+  },
+  "noAddresses": "No hay ninguna dirección",
+  "@noAddresses": {
+    "description": "Empty state when a wallet has no known addresses"
+  },
+  "showQrCode": "Mostrar código QR",
+  "@showQrCode": { "description": "Action label for the wallet address QR plate" },
   "network_label": "Red",
   "@network_label": { "description": "Network label" },
   "derivation": "Derivación",
@@ -475,16 +500,32 @@
   "walletTypeBitbox": "BitBox",
   "walletTypeLedger": "Ledger",
   "walletTypeTrezor": "Trezor",
+  "walletTypeColdcard": "Coldcard",
+  "walletTypeKeystone": "Keystone",
+  "walletTypeLiana": "Liana",
   "walletTypeCake": "Cake",
   "walletTypeTrust": "Trust",
+  "walletMethodBitbox": "Descriptor desde la app de BitBox",
+  "walletMethodColdcard": "Descriptor desde el dispositivo",
+  "walletMethodCoordinator": "xpub mediante un coordinador",
+  "walletMethodKeystone": "xpub por QR o microSD",
+  "walletMethodLiana": "Archivo de descriptor Miniscript",
+  "walletMethodManual": "Pega una dirección de recepción",
   "walletTypeManual": "Entrada manual",
   "enterAddressManually": "Introduce la dirección de la billetera manualmente",
   "walletManualHint": "Copia la dirección de recepción desde la app de la billetera y pégala abajo.",
   "bitboxDefaultWalletName": "BitBox Wallet",
-  "bitboxDescriptorLabel": "Descriptor (wpkh) o xpub",
-  "bitboxDescriptorHint": "Pega el descriptor o xpub copiado de la app de BitBox",
-  "bitboxDescriptorHelper": "Usa el descriptor de Native SegWit (empieza por wpkh) o la clave pública extendida.",
-  "bitboxDescriptorInfoTitle": "Dónde encontrarlo",
-  "bitboxDescriptorInfo": "En la app de BitBox, selecciona tu cuenta de Bitcoin, abre Account info → View account details y copia el Descriptor (wpkh) o la Extended public key. Esta clave de solo lectura permite a Hodler leer saldos y direcciones sin el dispositivo; no puede gastar fondos.",
-  "changeWallet": "Cambiar billetera"
+  "walletDescriptorLabel": "Descriptor (wpkh) o xpub",
+  "walletDescriptorHint": "Pega el descriptor o xpub de esta cartera",
+  "walletDescriptorHelper": "Usa el descriptor Native SegWit (empieza por wpkh) o la clave pública extendida. Solo lectura: Hodler lee saldos, no puede gastar.",
+  "walletInstructionsTitle": "Dónde encontrarlo",
+  "bitboxInstructions": "En la app de BitBox, selecciona tu cuenta de Bitcoin, abre Account info → View account details y copia el Descriptor (wpkh) o la Extended public key. Esta clave de solo lectura permite a Hodler leer saldos y direcciones sin el dispositivo; no puede gastar fondos.",
+  "coldcardInstructions": "En el dispositivo, abre Advanced/Tools → Export Wallet → Descriptor, elige tu cuenta y Segwit P2WPKH, y exporta a tarjeta SD, disco virtual o QR. Pega la cadena wpkh() completa, con su checksum.",
+  "ledgerInstructions": "Ledger solo exporta el xpub de la cuenta. Conéctalo a un coordinador como Sparrow, Specter o Entropy Lab, exporta el xpub en m/84'/0'/0' y apruébalo en el dispositivo. Pega el descriptor que construya el coordinador o el xpub.",
+  "trezorInstructions": "Conecta el Trezor a un coordinador como Sparrow o Specter para exportar el xpub en m/84'/0'/0', o ejecuta trezorctl btc get-descriptor -t wpkh -n 0. Pega el descriptor o el xpub y confirma la exportación en el dispositivo.",
+  "keystoneInstructions": "En el Keystone, abre Receive BTC → […] → Export xPub para ver el xpub como QR, o expórtalo a microSD. Pega el xpub o el descriptor wpkh() que construya un coordinador como Sparrow, Specter o Nunchuk.",
+  "lianaInstructions": "En Liana, abre Settings → Wallet → Export descriptor y guarda el archivo. Pega su contenido. Las carteras Liana con ruta de recuperación exportan Miniscript; importa el descriptor wpkh() de una cartera de una sola clave.",
+  "changeWallet": "Cambiar billetera",
+  "netOfBuysAndTransfers": "Neto de compras y transferencias",
+  "aes256Encrypted": "Cifrado con AES-256"
 }

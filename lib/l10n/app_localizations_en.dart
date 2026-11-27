@@ -1105,6 +1105,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publicAddress => 'Public address';
 
   @override
+  String get publicAddresses => 'Public addresses';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count addresses',
+      one: '1 address',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'Show all addresses';
+
+  @override
+  String get primaryAddress => 'Primary';
+
+  @override
+  String get noAddresses => 'No address on file';
+
+  @override
+  String get showQrCode => 'Show QR code';
+
+  @override
   String get network_label => 'Network';
 
   @override
@@ -1286,10 +1312,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTypeTrezor => 'Trezor';
 
   @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
   String get walletTypeCake => 'Cake';
 
   @override
   String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletMethodBitbox => 'Descriptor from the BitBox app';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor straight from the device';
+
+  @override
+  String get walletMethodCoordinator => 'xpub through a coordinator';
+
+  @override
+  String get walletMethodKeystone => 'xpub by QR or microSD';
+
+  @override
+  String get walletMethodLiana => 'Miniscript descriptor file';
+
+  @override
+  String get walletMethodManual => 'Paste a receive address';
 
   @override
   String get walletTypeManual => 'Manual Entry';
@@ -1305,23 +1358,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bitboxDefaultWalletName => 'BitBox Wallet';
 
   @override
-  String get bitboxDescriptorLabel => 'Descriptor (wpkh) or xpub';
+  String get walletDescriptorLabel => 'Descriptor (wpkh) or xpub';
 
   @override
-  String get bitboxDescriptorHint =>
-      'Paste the descriptor or xpub copied from the BitBox app';
+  String get walletDescriptorHint => 'Paste this wallet\'s descriptor or xpub';
 
   @override
-  String get bitboxDescriptorHelper =>
-      'Use the Native SegWit descriptor (starts with wpkh) or the extended public key.';
+  String get walletDescriptorHelper =>
+      'Use the Native SegWit descriptor (starts with wpkh) or the extended public key. Watch-only: Hodler can read balances but cannot spend.';
 
   @override
-  String get bitboxDescriptorInfoTitle => 'Where to find it';
+  String get walletInstructionsTitle => 'Where to find it';
 
   @override
-  String get bitboxDescriptorInfo =>
+  String get bitboxInstructions =>
       'In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.';
 
   @override
+  String get coldcardInstructions =>
+      'On the device, open Advanced/Tools → Export Wallet → Descriptor, pick your account, choose Segwit P2WPKH, then export to SD card, virtual disk, or QR. Paste the full wpkh() string, checksum included.';
+
+  @override
+  String get ledgerInstructions =>
+      'Ledger exports the account xpub only. Connect it to a coordinator such as Sparrow, Specter, or Entropy Lab, export the xpub at m/84\'/0\'/0\', and approve it on the device. Paste the descriptor the coordinator builds, or the xpub itself.';
+
+  @override
+  String get trezorInstructions =>
+      'Connect the Trezor to a coordinator such as Sparrow or Specter to export the xpub at m/84\'/0\'/0\', or run trezorctl btc get-descriptor -t wpkh -n 0. Paste the descriptor or xpub, then approve the export on the device.';
+
+  @override
+  String get keystoneInstructions =>
+      'On the Keystone, open Receive BTC → […] → Export xPub to show the account xpub as a QR code, or export it to microSD. Paste the xpub, or the wpkh() descriptor a coordinator such as Sparrow, Specter, or Nunchuk builds from it.';
+
+  @override
+  String get lianaInstructions =>
+      'In Liana, open Settings → Wallet → Export descriptor and save the descriptor file. Paste its contents. Liana wallets with a recovery path export Miniscript; import the wpkh() descriptor of a single-key wallet.';
+
+  @override
   String get changeWallet => 'Change wallet';
+
+  @override
+  String get netOfBuysAndTransfers => 'Net of buys & transfers';
+
+  @override
+  String get aes256Encrypted => 'AES-256 encrypted';
 }
