@@ -179,6 +179,97 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         return BitcoinAmount.FromSatoshis(totalSatoshis);
     }
 
+    /// <inheritdoc />
+    public async Task<BitcoinAddresses> DiscoverAddressesAsync(
+        WatchOnlyDescriptor descriptor,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(descriptor);
+
+        var options = CreateJsonOptions();
+        var scanned = new HashSet<string>(StringComparer.Ordinal);
+        var used = new List<string>();
+        var hitAddressLimit = false;
+
+        foreach (var branch in descriptor.Branches)
+        {
+            var consecutiveUnused = 0;
+
+            for (
+                var index = 0;
+                consecutiveUnused < WatchOnlyDescriptor.GapLimit
+                    && scanned.Count < BitcoinAddresses.MaxAddresses;
+                index++
+            )
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var addressValue = descriptor.DeriveAddress(branch, index);
+                if (!scanned.Add(addressValue))
+                    continue;
+
+                await ThrottlePageRequestAsync(cancellationToken);
+                var stats = await GetAddressStatsAsync(
+                    new BitcoinAddress(addressValue),
+                    options,
+                    cancellationToken
+                );
+                var transactionCount =
+                    (stats?.ChainStatistics?.TxCount ?? 0)
+                    + (stats?.MempoolStatistics?.TxCount ?? 0);
+
+                if (transactionCount > 0)
+                {
+                    used.Add(addressValue);
+                    consecutiveUnused = 0;
+                }
+                else
+                {
+                    consecutiveUnused++;
+                }
+            }
+
+            if (
+                scanned.Count >= BitcoinAddresses.MaxAddresses
+                && consecutiveUnused < WatchOnlyDescriptor.GapLimit
+            )
+            {
+                hitAddressLimit = true;
+            }
+        }
+
+        if (hitAddressLimit)
+        {
+            _logger.LogWarning(
+                "Watch-only descriptor {Descriptor} exceeds the {MaxAddresses}-address import limit; "
+                    + "addresses beyond the limit are not tracked",
+                descriptor.Value,
+                BitcoinAddresses.MaxAddresses
+            );
+        }
+
+        // Only addresses with history need to be queried again by the balance/history import. The
+        // gap addresses are re-derived by the next sync, so they do not have to be persisted. The
+        // descriptor's first address always stays first so the wallet identity is stable.
+        var discovered = new List<string> { descriptor.PrimaryAddress };
+        discovered.AddRange(
+            used.Where(address =>
+                !string.Equals(address, descriptor.PrimaryAddress, StringComparison.Ordinal)
+            )
+        );
+
+        _logger.LogDebug(
+            "Discovered {UsedAddressCount} used addresses across {ScannedAddressCount} scanned "
+                + "for watch-only descriptor {Descriptor}",
+            used.Count,
+            scanned.Count,
+            descriptor.Value
+        );
+
+        return BitcoinAddresses.From(discovered);
+    }
+
     private async Task<AddressHistory> FetchAllTransactionsAsync(
         BitcoinAddress address,
         JsonSerializerOptions options,

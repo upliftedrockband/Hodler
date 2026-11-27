@@ -121,6 +121,18 @@ API and the Flutter models expose `addresses` only. The legacy `Address` column
 is backfilled into `Addresses` and then dropped by the
 `RemoveBitcoinWalletAddress` migration.
 
+Watch-only wallets (for example BitBox) send the account's `Descriptor (wpkh)`
+or a bare extended public key as the single `addresses` entry. The connect
+endpoint detects it and parses it with NBitcoin: `wpkh`, `sh(wpkh)`, `pkh` and
+key-path `tr` descriptors are supported, as are bare `xpub`, `zpub` and `ypub`
+keys (the SLIP-132 prefix selects native or wrapped SegWit). Whitespace,
+Markdown escaping and the descriptor checksum are ignored. The derived primary
+address is stored together with the descriptor in the `Descriptor` column added
+by the `AddBitcoinWalletDescriptor` migration. The background import scans the
+receive and change chains up to the BIP44 gap limit (20 consecutive unused
+addresses) and persists the discovered range, so addresses used after the
+initial import are picked up on the next sync.
+
 The connect endpoint only persists addresses and enqueues a
 `BitcoinWalletConnected` domain event. The transactional outbox processor runs
 the Blockstream import after the request commits, so connecting returns

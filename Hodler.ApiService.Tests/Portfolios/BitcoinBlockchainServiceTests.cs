@@ -23,7 +23,35 @@ public class BitcoinBlockchainServiceTests
     private const string AddressA = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT";
     private const string AddressB = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
     private const string ExternalAddress = "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy";
+    private const string Xpub =
+        "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
     private const long BlockTime = 1_700_000_000;
+
+    [Fact]
+    public async Task DiscoverAddressesAsync_ScansToTheGapLimitAndReturnsUsedAddresses()
+    {
+        var descriptor = WatchOnlyDescriptor.Parse(Xpub);
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(descriptor.DeriveAddress(0, 1), chainTxCount: 1);
+        handler.AddAddressStats(descriptor.DeriveAddress(1, 0), mempoolTxCount: 1);
+
+        var service = CreateService(handler);
+
+        var addresses = await service.DiscoverAddressesAsync(descriptor);
+
+        // Receive: index 0 unused, 1 used, then 2..21 are the gap (22 scans).
+        // Change: index 0 used, then 1..20 are the gap (21 scans).
+        Assert.Equal(22 + 21, handler.Requests.Count);
+        Assert.Equal(
+            [
+                descriptor.DeriveAddress(0, 0),
+                descriptor.DeriveAddress(0, 1),
+                descriptor.DeriveAddress(1, 0),
+            ],
+            addresses.Select(address => address.Value)
+        );
+        Assert.Equal(descriptor.PrimaryAddress, addresses.Primary.Value);
+    }
 
     [Fact]
     public async Task GetTransactionsAsync_FollowsPaginationUntilTheLastPage()

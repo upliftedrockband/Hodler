@@ -13,6 +13,12 @@ public interface IBitcoinWallet
     /// </summary>
     BitcoinAddresses Addresses { get; }
 
+    /// <summary>
+    /// The watch-only descriptor or extended public key the wallet was imported from, when it
+    /// was not connected by entering individual addresses.
+    /// </summary>
+    WatchOnlyDescriptor? Descriptor { get; }
+
     WalletName WalletName { get; }
     WalletAvatar Avatar { get; }
     BlockchainNetwork Network { get; }

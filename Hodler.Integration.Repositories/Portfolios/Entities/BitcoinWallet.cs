@@ -5,6 +5,7 @@ public class BitcoinWallet : Entity
     public Guid BitcoinWalletId { get; set; }
     public Guid PortfolioId { get; set; }
     public List<string> Addresses { get; set; } = [];
+    public string? Descriptor { get; set; }
     public string WalletName { get; set; } = null!;
     public int Network { get; set; }
     public DateTimeOffset ConnectedDate { get; set; }

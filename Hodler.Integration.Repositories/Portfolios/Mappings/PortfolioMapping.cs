@@ -112,6 +112,7 @@ public class PortfolioMapping : IRegister
             .Map(dest => dest.BitcoinWalletId, src => src.Id.Value)
             .Map(dest => dest.PortfolioId, src => src.PortfolioId.Value)
             .Map(dest => dest.Addresses, src => src.Addresses.Select(address => address.Value).ToList())
+            .Map(dest => dest.Descriptor, src => src.Descriptor == null ? null : src.Descriptor.Value)
             .Map(dest => dest.WalletName, src => src.WalletName)
             .Map(dest => dest.Network, src => src.Network.ChainId)
             .Map(dest => dest.ConnectedDate, src => src.ConnectedDate)
@@ -197,7 +198,10 @@ public class PortfolioMapping : IRegister
                 .ToList(),
             wallet.LastSynced,
             new WalletAvatar(new WalletIcon(wallet.AvatarIcon), new WalletColor(wallet.AvatarColor)),
-            wallet.TreatTransactionsAsInvestments
+            wallet.TreatTransactionsAsInvestments,
+            string.IsNullOrWhiteSpace(wallet.Descriptor)
+                ? null
+                : WatchOnlyDescriptor.Parse(wallet.Descriptor)
         );
     }
 

@@ -21,6 +21,10 @@ public class BitcoinWalletConfiguration : IEntityTypeConfiguration<BitcoinWallet
             .IsRequired();
 
         builder
+            .Property(x => x.Descriptor)
+            .HasColumnType("text");
+
+        builder
             .HasOne(x => x.Portfolio)
             .WithMany(x => x.BitcoinWallets)
             .HasForeignKey(x => x.PortfolioId)

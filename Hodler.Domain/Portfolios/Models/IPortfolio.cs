@@ -75,7 +75,8 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         BitcoinAddresses addresses,
         WalletName walletName,
         WalletAvatar? avatar = null,
-        bool treatTransactionsAsInvestments = false
+        bool treatTransactionsAsInvestments = false,
+        WatchOnlyDescriptor? descriptor = null
     );
 
     IResult DisconnectBitcoinWallet(BitcoinWalletId walletId);

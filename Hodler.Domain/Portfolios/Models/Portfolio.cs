@@ -399,13 +399,21 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         BitcoinAddresses addresses,
         WalletName walletName,
         WalletAvatar? avatar = null,
-        bool treatTransactionsAsInvestments = false
+        bool treatTransactionsAsInvestments = false,
+        WatchOnlyDescriptor? descriptor = null
     )
     {
         ArgumentNullException.ThrowIfNull(addresses);
         ArgumentNullException.ThrowIfNull(walletName);
 
-        var duplicateAddress = addresses.FirstOrDefault(BitcoinWallets.AlreadyConnected);
+        var descriptorAddress = descriptor is null
+            ? null
+            : new BitcoinAddress(descriptor.PrimaryAddress);
+
+        var duplicateAddress = descriptorAddress is not null
+            ? (BitcoinWallets.AlreadyConnected(descriptorAddress) ? descriptorAddress : null)
+            : addresses.FirstOrDefault(BitcoinWallets.AlreadyConnected);
+
         if (duplicateAddress is not null)
             return new FailureResult(new BitcoinWalletAlreadyExistsFailure(duplicateAddress));
 
@@ -414,7 +422,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             addresses,
             walletName,
             avatar,
-            treatTransactionsAsInvestments
+            treatTransactionsAsInvestments,
+            descriptor
         );
 
         BitcoinWallets = new BitcoinWalletsCollection(
