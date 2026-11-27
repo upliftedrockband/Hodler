@@ -133,9 +133,10 @@ class WalletCardView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      // The fiat value leads; the BTC balance is the quantity
-                      // the value is derived from and sits beside it in mono so
-                      // the two line up from card to card.
+                      // The fiat value leads from the reading edge; the BTC
+                      // balance is the quantity it is derived from and closes
+                      // the row in mono, so the pair lines up card to card and
+                      // sits clear of the chevron.
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
@@ -161,6 +162,7 @@ class WalletCardView extends StatelessWidget {
                               fractionDigits: 4,
                             ),
                             maxLines: 1,
+                            softWrap: false,
                             style: AppThemes.mono(12, cs.onSurfaceVariant),
                           ),
                         ],
@@ -168,7 +170,7 @@ class WalletCardView extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 8),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
                       ? Icons.chevron_left

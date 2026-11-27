@@ -90,4 +90,36 @@ void main() {
     expect(find.byIcon(Icons.chevron_left), findsOneWidget);
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
+
+  testWidgets('pairs the value and the balance on one baseline', (
+    tester,
+  ) async {
+    await _pump(tester, price: price);
+
+    final fiat = find.text('\$28,450.00');
+    final bitcoin = find.text('₿0.2845');
+    final chevron = find.byIcon(Icons.chevron_right);
+
+    // Same line, value first, balance closing it. The nearest Row above each
+    // amount is the shared pair, and that pair sits on a baseline.
+    final pair = find.ancestor(of: fiat, matching: find.byType(Row)).first;
+    expect(find.descendant(of: pair, matching: bitcoin), findsOneWidget);
+    expect(
+      tester.widget<Row>(pair).crossAxisAlignment,
+      CrossAxisAlignment.baseline,
+    );
+    expect(tester.getTopLeft(fiat).dx, lessThan(tester.getTopLeft(bitcoin).dx));
+
+    // The value starts at the reading edge, level with the wallet name.
+    expect(
+      tester.getTopLeft(fiat).dx,
+      closeTo(tester.getTopLeft(find.text('Coldcard')).dx, 0.5),
+    );
+
+    // The balance clears the chevron instead of crowding it.
+    expect(
+      tester.getTopRight(bitcoin).dx,
+      lessThanOrEqualTo(tester.getTopLeft(chevron).dx - 8),
+    );
+  });
 }
