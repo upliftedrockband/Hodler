@@ -124,7 +124,11 @@ jobs:
       - name: Verify release APK permissions
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk
-          if ! unzip -p "$APK" AndroidManifest.xml | strings | grep -q 'android.permission.INTERNET'; then
+          # AndroidManifest.xml inside an APK is binary XML. Depending on
+          # aapt2, its string pool is UTF-8 or UTF-16LE; plain `strings`
+          # (ASCII) misses the UTF-16 form and produces false failures.
+          if ! unzip -p "$APK" AndroidManifest.xml | strings -a | grep -q 'android.permission.INTERNET' \
+             && ! unzip -p "$APK" AndroidManifest.xml | strings -a -el | grep -q 'android.permission.INTERNET'; then
             echo "::error::Release APK is missing android.permission.INTERNET; networking fails in release builds."
             exit 1
           fi
