@@ -205,6 +205,11 @@ public class BitcoinAddressesTests
             CancellationToken cancellationToken = default
         ) => Task.FromResult(new BitcoinWalletHistory([], true, 0));
 
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(BitcoinAddresses.From([descriptor.PrimaryAddress]));
+
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
@@ -279,6 +284,11 @@ public class BitcoinAddressesTests
             );
         }
 
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(BitcoinAddresses.From([descriptor.PrimaryAddress]));
+
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
@@ -320,6 +330,11 @@ public class BitcoinAddressesTests
                 new BitcoinWalletHistory([], false, onChainTransactionCount)
             );
 
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(BitcoinAddresses.From([descriptor.PrimaryAddress]));
+
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
@@ -347,6 +362,11 @@ public class BitcoinAddressesTests
                     1
                 )
             );
+
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(BitcoinAddresses.From([descriptor.PrimaryAddress]));
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,

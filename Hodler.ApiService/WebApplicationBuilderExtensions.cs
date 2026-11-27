@@ -5,6 +5,7 @@ using Hodler.ApiService.Filters;
 using Hodler.Application.Auth;
 using Hodler.Application.Users.Services;
 using Hodler.Domain.Users.Models;
+using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
@@ -161,6 +162,16 @@ public static class WebApplicationBuilderExtensions
         AddSharedDbContext<OutboxDbContext>(builder);
         AddSharedDbContext<BitcoinPriceDbContext>(builder);
         AddSharedDbContext<UserDbContext>(builder);
+
+        // Exchange API credentials are encrypted at rest with AES-256-GCM. A
+        // dedicated secret is preferred; falling back to the JWT secret keeps
+        // existing deployments working because HKDF derives a separate key.
+        var apiKeyEncryptionSecret = builder.Configuration["ApiKeyEncryption:Key"];
+        if (string.IsNullOrWhiteSpace(apiKeyEncryptionSecret))
+            apiKeyEncryptionSecret = builder.Configuration["Jwt:SecretKey"];
+
+        builder.Services.AddSingleton<IApiKeyEncryptionService>(
+            new ApiKeyEncryptionService(apiKeyEncryptionSecret ?? string.Empty));
 
         builder.Services.AddRepositories();
 

@@ -20,7 +20,8 @@ public class BitcoinWallet : IBitcoinWallet
         IReadOnlyCollection<BlockchainTransaction> transactions,
         DateTimeOffset? lastSynced = null,
         WalletAvatar? avatar = null,
-        bool treatTransactionsAsInvestments = false
+        bool treatTransactionsAsInvestments = false,
+        WatchOnlyDescriptor? descriptor = null
     )
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -41,6 +42,7 @@ public class BitcoinWallet : IBitcoinWallet
         LastSynced = lastSynced;
         Avatar = avatar ?? new WalletAvatar();
         TreatTransactionsAsInvestments = treatTransactionsAsInvestments;
+        Descriptor = descriptor;
     }
 
     public BitcoinWalletId Id { get; }
@@ -55,17 +57,31 @@ public class BitcoinWallet : IBitcoinWallet
     public WalletAvatar Avatar { get; }
     public bool TreatTransactionsAsInvestments { get; }
 
+    /// <summary>
+    /// The watch-only descriptor or extended public key the wallet was imported from, when it
+    /// was not connected by entering individual addresses.
+    /// </summary>
+    public WatchOnlyDescriptor? Descriptor { get; }
+
     public async Task<IResult<IBitcoinWallet>> SyncAsync(
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default
     )
     {
-        var newBalance = await blockchainService.GetCurrentBalanceAsync(Addresses, cancellationToken);
+        var addresses = Descriptor is null
+            ? Addresses
+            : await blockchainService.DiscoverAddressesAsync(Descriptor, cancellationToken);
+
+        // Discovery extends the address range as the wallet receives funds, so sync the discovered
+        // set (and persist it through the returned wallet) instead of the previously stored one.
+        var wallet = addresses == Addresses ? this : WithAddresses(addresses);
+
+        var newBalance = await blockchainService.GetCurrentBalanceAsync(addresses, cancellationToken);
 
         // Always re-import the complete history: the balance is only a cache of the
         // chain, while the flows are the source of truth. This also repairs wallets
         // whose stored history was truncated by the legacy 25-transaction import.
-        var history = await blockchainService.GetTransactionsAsync(this, cancellationToken);
+        var history = await blockchainService.GetTransactionsAsync(wallet, cancellationToken);
 
         var transactions = history
             .Transactions.Where(transaction => transaction.BtcAmount != BitcoinAmount.Zero)
@@ -90,7 +106,7 @@ public class BitcoinWallet : IBitcoinWallet
             new BitcoinWallet(
                 Id,
                 PortfolioId,
-                Addresses,
+                addresses,
                 WalletName,
                 Network,
                 ConnectedDate,
@@ -98,7 +114,8 @@ public class BitcoinWallet : IBitcoinWallet
                 transactions,
                 DateTimeOffset.UtcNow,
                 Avatar,
-                TreatTransactionsAsInvestments
+                TreatTransactionsAsInvestments,
+                Descriptor
             )
         );
     }
@@ -135,7 +152,32 @@ public class BitcoinWallet : IBitcoinWallet
             transactions,
             LastSynced,
             Avatar,
-            TreatTransactionsAsInvestments
+            TreatTransactionsAsInvestments,
+            Descriptor
+        );
+    }
+
+    /// <summary>
+    /// Returns a copy of this wallet carrying a new address range, keeping every other property
+    /// intact. Used when a watch-only import discovers addresses beyond the stored range.
+    /// </summary>
+    private IBitcoinWallet WithAddresses(BitcoinAddresses addresses)
+    {
+        ArgumentNullException.ThrowIfNull(addresses);
+
+        return new BitcoinWallet(
+            Id,
+            PortfolioId,
+            addresses,
+            WalletName,
+            Network,
+            ConnectedDate,
+            Balance,
+            Transactions,
+            LastSynced,
+            Avatar,
+            TreatTransactionsAsInvestments,
+            Descriptor
         );
     }
 
@@ -184,20 +226,30 @@ public class BitcoinWallet : IBitcoinWallet
         BitcoinAddresses addresses,
         WalletName walletName,
         WalletAvatar? avatar = null,
-        bool treatTransactionsAsInvestments = false
+        bool treatTransactionsAsInvestments = false,
+        WatchOnlyDescriptor? descriptor = null
     )
     {
+        ArgumentNullException.ThrowIfNull(addresses);
+
+        // A watch-only import always starts with the descriptor's first address; the rest of the
+        // range is discovered during the background import.
+        var effectiveAddresses = descriptor is null
+            ? addresses
+            : BitcoinAddresses.From([descriptor.PrimaryAddress]);
+
         return new BitcoinWallet(
             id: new BitcoinWalletId(Guid.NewGuid()),
             portfolioId: portfolioId,
-            addresses: addresses,
+            addresses: effectiveAddresses,
             walletName: walletName,
             network: BlockchainNetwork.BitcoinMainnet,
             connectedDate: DateTimeOffset.UtcNow,
             balance: BitcoinAmount.Zero,
             transactions: new List<BlockchainTransaction>(),
             avatar: avatar ?? new WalletAvatar(),
-            treatTransactionsAsInvestments: treatTransactionsAsInvestments
+            treatTransactionsAsInvestments: treatTransactionsAsInvestments,
+            descriptor: descriptor
         );
     }
 }

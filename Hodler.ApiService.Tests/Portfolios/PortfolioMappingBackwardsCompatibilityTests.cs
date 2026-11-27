@@ -121,6 +121,32 @@ public class PortfolioMappingBackwardsCompatibilityTests
         Assert.Equal(firstId.Value, secondId.Value);
     }
 
+    [Fact]
+    public void Adapt_WatchOnlyWallet_RoundTripsTheDescriptor()
+    {
+        // Arrange
+        const string descriptor =
+            "wpkh([73c5da0a/84'/0'/0']xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)";
+        var config = CreateConfig();
+        var portfolio = CreatePortfolioEntity(FiatCurrency.UsDollar, legacyTransaction: false);
+        portfolio.BitcoinWallets.Single().Descriptor = descriptor;
+
+        // Act
+        var adapted = portfolio.Adapt<Hodler.Domain.Portfolios.Models.IPortfolio>(config);
+
+        // Assert
+        var wallet = Assert.Single(adapted.BitcoinWallets);
+        Assert.NotNull(wallet.Descriptor);
+        Assert.Equal(descriptor, wallet.Descriptor!.Value);
+        Assert.Equal(
+            "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+            wallet.Descriptor.PrimaryAddress
+        );
+
+        var roundTripped = wallet.Adapt<BitcoinWallet>(config);
+        Assert.Equal(descriptor, roundTripped.Descriptor);
+    }
+
     private static TypeAdapterConfig CreateConfig()
     {
         var config = new TypeAdapterConfig();

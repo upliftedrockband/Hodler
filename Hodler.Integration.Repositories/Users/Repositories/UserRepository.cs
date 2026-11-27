@@ -17,18 +17,21 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
     private readonly UserDbContext _dbContext;
     private readonly ILogger<UserRepository> _logger;
     private readonly UserManager<User> _userManager;
+    private readonly IApiKeyEncryptionService _apiKeyEncryptionService;
 
     public UserRepository(
         UserDbContext dbContext,
         IDomainEventDispatcher domainEventDispatcher,
         IQueuedDomainEventStore queuedDomainEventStore,
         ILogger<UserRepository> logger,
-        UserManager<User> userManager
+        UserManager<User> userManager,
+        IApiKeyEncryptionService apiKeyEncryptionService
     ) : base(domainEventDispatcher, queuedDomainEventStore)
     {
         _dbContext = dbContext;
         _logger = logger;
         _userManager = userManager;
+        _apiKeyEncryptionService = apiKeyEncryptionService;
     }
 
     public async Task<AuthUserData> RegisterAsync(
@@ -141,7 +144,20 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             .Where(x => x.Id == userId.Value.ToString())
             .FirstOrDefaultAsync(cancellationToken);
 
-        return entity?.Adapt<User, IUser>();
+        if (entity is null)
+            return null;
+
+        // IncludeAggregate is AsNoTracking, so decrypting in place cannot leak
+        // plaintext back to the database. Legacy plaintext rows pass through.
+        foreach (var apiKey in entity.ApiKeys)
+        {
+            apiKey.Value = _apiKeyEncryptionService.Decrypt(apiKey.Value);
+
+            if (!string.IsNullOrWhiteSpace(apiKey.Secret))
+                apiKey.Secret = _apiKeyEncryptionService.Decrypt(apiKey.Secret);
+        }
+
+        return entity.Adapt<User, IUser>();
     }
 
     protected override async Task SaveChangesAsync(IUser aggregateRoot, CancellationToken cancellationToken)
@@ -183,6 +199,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         {
             _logger.LogError(e,
                 $"Error while storing user ({aggregateRoot.Id}). Stack Trace: {new StackTrace()}.");
+            throw;
         }
     }
 
@@ -197,6 +214,11 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
         foreach (var newEntity in newEntities)
         {
+            newEntity.Value = _apiKeyEncryptionService.Encrypt(newEntity.Value);
+
+            if (!string.IsNullOrWhiteSpace(newEntity.Secret))
+                newEntity.Secret = _apiKeyEncryptionService.Encrypt(newEntity.Secret);
+
             var existingEntity = existingEntities
                 .FirstOrDefault(x => x.ApiKeyId == newEntity.ApiKeyId);
 

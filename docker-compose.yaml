@@ -8,6 +8,10 @@ services:
       ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
       ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
       ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
+      # AES-256-GCM key for exchange API credentials. Set a random 32+ character
+      # value. When empty, a separate key is derived from Jwt__SecretKey so the
+      # existing deployment keeps decrypting its data.
+      ApiKeyEncryption__Key: "${API_KEY_ENCRYPTION_KEY:-}"
       # Bitcoin history import. Point BlockstreamUrl at your own Esplora to import
       # deep histories: the public API rate-limits after roughly 600 page requests.
       Bitcoin__BlockstreamUrl: "${BITCOIN_BLOCKSTREAM_URL:-https://blockstream.info/api}"

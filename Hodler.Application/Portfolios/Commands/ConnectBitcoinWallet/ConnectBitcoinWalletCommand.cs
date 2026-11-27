@@ -10,5 +10,6 @@ public record ConnectBitcoinWalletCommand(
     BitcoinAddresses Addresses,
     WalletName WalletName,
     WalletAvatar Avatar,
-    bool TreatTransactionsAsInvestments = false
+    bool TreatTransactionsAsInvestments = false,
+    WatchOnlyDescriptor? Descriptor = null
 ) : IRequest<IResult>;

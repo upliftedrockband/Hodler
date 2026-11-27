@@ -15,9 +15,11 @@ const string dbName = $"{serviceName}-db";
 
 var postgresComponent = builder
     .AddPostgres("postgres", password: builder.AddParameter("postgres-password"))
+    // Pin the image before adding the data volume: Aspire derives the mount path from the
+    // configured tag (/var/lib/postgresql/data for PostgreSQL 17 and earlier).
+    .WithImageTag("15-alpine") // ARM-compatible tag
     .WithDataVolume($"{dbName}-vol")
-    .WithPgWeb()
-    .WithImageTag("15-alpine"); // ARM-compatible tag
+    .WithPgWeb();
 
 var hodlerDb = postgresComponent
     .AddDatabase(dbName);

@@ -43,12 +43,35 @@ public class WalletsController(IMediator mediator) : ApiController
     {
         try
         {
+            // A watch-only import arrives as a single descriptor/extended public key in the
+            // addresses list. Plain address imports keep their existing meaning.
+            var requestedAddresses = dto.Addresses ?? [];
+            var singleAddress = requestedAddresses.Count == 1 ? requestedAddresses.First() : null;
+            WatchOnlyDescriptor? descriptor = null;
+
+            if (singleAddress is not null && WatchOnlyDescriptor.TryParse(singleAddress, out var parsedDescriptor))
+            {
+                descriptor = parsedDescriptor;
+            }
+            else if (singleAddress is not null && WatchOnlyDescriptor.LooksLikeWatchOnly(singleAddress))
+            {
+                return BadRequest(
+                    "The watch-only descriptor or extended public key could not be parsed. "
+                        + "Paste the complete Descriptor (wpkh) or extended public key from the BitBox app."
+                );
+            }
+
+            var addresses = descriptor is null
+                ? BitcoinAddresses.From(requestedAddresses)
+                : BitcoinAddresses.From([descriptor.PrimaryAddress]);
+
             var command = new ConnectBitcoinWalletCommand(
                 UserId,
-                BitcoinAddresses.From(dto.Addresses ?? []),
+                addresses,
                 new WalletName(dto.Name),
                 new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color)),
-                dto.TreatTransactionsAsInvestments
+                dto.TreatTransactionsAsInvestments,
+                descriptor
             );
 
             var result = await mediator.Send(command, cancellationToken);

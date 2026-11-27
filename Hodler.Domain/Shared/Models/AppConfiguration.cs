@@ -8,9 +8,6 @@ public class AppConfiguration : UserSettings
     public int PortfolioTaxExemptionMinimumHoldingPeriodInYears { get; }
     public string Email { get; }
     public string DisplayNameValue { get; }
-    public byte[]? AvatarBlob { get; }
-    public string? AvatarContentType { get; }
-    public string Language { get; }
 
     public AppConfiguration(
         Guid userSettingsId,
@@ -24,7 +21,7 @@ public class AppConfiguration : UserSettings
         string? avatarContentType = null,
         string language = "en"
     )
-        : base(userSettingsId, userId, theme)
+        : base(userSettingsId, userId, theme, avatarBlob, avatarContentType, language)
     {
         ArgumentNullException.ThrowIfNull(displayCurrency);
 
@@ -32,8 +29,5 @@ public class AppConfiguration : UserSettings
         PortfolioTaxExemptionMinimumHoldingPeriodInYears = portfolioTaxExemptionMinimumHoldingPeriodInYears;
         Email = email;
         DisplayNameValue = displayName;
-        AvatarBlob = avatarBlob;
-        AvatarContentType = avatarContentType;
-        Language = language;
     }
 }

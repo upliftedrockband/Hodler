@@ -186,6 +186,11 @@ public class BitcoinWalletConnectedEventHandlerTests
                 new BitcoinWalletHistory(transactions, true, transactions.Length)
             );
 
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(BitcoinAddresses.From([descriptor.PrimaryAddress]));
+
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
@@ -201,6 +206,11 @@ public class BitcoinWalletConnectedEventHandlerTests
             Task.FromResult(
                 new BitcoinWalletHistory([], false, 67_504)
             );
+
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult(BitcoinAddresses.From([descriptor.PrimaryAddress]));
 
         public Task<BitcoinAmount> GetCurrentBalanceAsync(
             BitcoinAddresses walletAddresses,

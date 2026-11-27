@@ -7,5 +7,6 @@ public record ExchangeDto(
     CryptoExchangeName CryptoExchangeId,
     string Name,
     DateTimeOffset ConnectedSince,
-    DateTimeOffset? LastSynced
+    DateTimeOffset? LastSynced,
+    string? MaskedApiKey = null
 );

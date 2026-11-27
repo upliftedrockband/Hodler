@@ -47,6 +47,18 @@ Update the `appsettings.json` file with your personal api key.
 }
 ```
 
+Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random
+secret of at least 32 characters to keep that encryption key independent from
+the JWT signing key:
+```bash
+export ApiKeyEncryption__Key="<random 32+ character secret>"
+```
+If `ApiKeyEncryption__Key` is not set, a separate AES-256 key is derived from
+`Jwt__SecretKey` with HKDF, so existing deployments keep working. Existing
+plaintext rows are transparently re-encrypted the next time the user is saved.
+API responses only ever expose a masked form such as `kr........51d`, never the
+full credential.
+
 ## Usage
 
 1. Run the application in the development mode:
@@ -120,6 +132,18 @@ Wallet connections persist every address returned by WalletConnect's
 API and the Flutter models expose `addresses` only. The legacy `Address` column
 is backfilled into `Addresses` and then dropped by the
 `RemoveBitcoinWalletAddress` migration.
+
+Watch-only wallets (for example BitBox) send the account's `Descriptor (wpkh)`
+or a bare extended public key as the single `addresses` entry. The connect
+endpoint detects it and parses it with NBitcoin: `wpkh`, `sh(wpkh)`, `pkh` and
+key-path `tr` descriptors are supported, as are bare `xpub`, `zpub` and `ypub`
+keys (the SLIP-132 prefix selects native or wrapped SegWit). Whitespace,
+Markdown escaping and the descriptor checksum are ignored. The derived primary
+address is stored together with the descriptor in the `Descriptor` column added
+by the `AddBitcoinWalletDescriptor` migration. The background import scans the
+receive and change chains up to the BIP44 gap limit (20 consecutive unused
+addresses) and persists the discovered range, so addresses used after the
+initial import are picked up on the next sync.
 
 The connect endpoint only persists addresses and enqueues a
 `BitcoinWalletConnected` domain event. The transactional outbox processor runs

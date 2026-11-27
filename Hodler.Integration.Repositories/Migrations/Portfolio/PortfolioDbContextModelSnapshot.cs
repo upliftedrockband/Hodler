@@ -53,6 +53,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Descriptor")
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset?>("LastSynced")
                         .HasColumnType("timestamp with time zone");
 
