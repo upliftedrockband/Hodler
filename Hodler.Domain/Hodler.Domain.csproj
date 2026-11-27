@@ -12,7 +12,7 @@
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.7"/>
         <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.7"/>
         <PackageReference Include="NBitcoin" Version="10.0.23"/>
-        <PackageReference Include="System.Formats.Cbor" Version="10.0.7"/>
+        <PackageReference Include="System.Formats.Cbor" Version="10.0.15"/>
         <PackageReference Include="ZLinq" Version="1.4.6"/>
     </ItemGroup>
 
