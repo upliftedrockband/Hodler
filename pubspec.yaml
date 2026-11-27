@@ -55,12 +55,6 @@ dependencies:
   web: ^0.5.1
   image_picker: ^1.2.2
   world_flags: ^2.9.1
-  # BitBox02 USB support (Android). The package is experimental and not
-  # published on pub.dev; it builds a Rust bridge through cargokit.
-  bitbox_flutter:
-    git:
-      url: https://github.com/ben-kaufman/bitbox-flutter.git
-      ref: main
 dev_dependencies:
   flutter_test:
     sdk: flutter

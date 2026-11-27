@@ -1295,51 +1295,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTypeManual => 'Manual Entry';
 
   @override
-  String get connectingWallet => 'Connecting to your wallet…';
-
-  @override
-  String get pairingCodeTitle => 'Confirm this code on your BitBox';
-
-  @override
-  String get pairingCodeHint =>
-      'The code shown on the device must match. Confirm the pairing there.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'Direct connection for this wallet is not available yet. Enter its address manually.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'No supported wallet was found. Check the connection and try again.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.';
-
-  @override
-  String get walletPermissionDenied =>
-      'USB permission was denied. Allow access and try again.';
-
-  @override
-  String get walletPairingRejected => 'Pairing was rejected on the device.';
-
-  @override
-  String get walletNoAddressReturned =>
-      'The wallet did not return a Bitcoin address.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'Could not reach the wallet. Check the connection and try again.';
-
-  @override
-  String get walletAddressesFound => 'Detected address(es)';
-
-  @override
   String get enterAddressManually => 'Enter the wallet address manually';
 
   @override
   String get walletManualHint =>
       'Copy the receive address from the wallet app and paste it below.';
+
+  @override
+  String get bitboxDefaultWalletName => 'BitBox Wallet';
+
+  @override
+  String get bitboxDescriptorLabel => 'Descriptor (wpkh) or xpub';
+
+  @override
+  String get bitboxDescriptorHint =>
+      'Paste the descriptor or xpub copied from the BitBox app';
+
+  @override
+  String get bitboxDescriptorHelper =>
+      'Use the Native SegWit descriptor (starts with wpkh) or the extended public key.';
+
+  @override
+  String get bitboxDescriptorInfoTitle => 'Where to find it';
+
+  @override
+  String get bitboxDescriptorInfo =>
+      'In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.';
 
   @override
   String get changeWallet => 'Change wallet';

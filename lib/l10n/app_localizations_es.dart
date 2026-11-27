@@ -1314,53 +1314,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get walletTypeManual => 'Entrada manual';
 
   @override
-  String get connectingWallet => 'Conectando con tu billetera…';
-
-  @override
-  String get pairingCodeTitle => 'Confirma este código en tu BitBox';
-
-  @override
-  String get pairingCodeHint =>
-      'El código que muestra el dispositivo debe coincidir. Confirma el emparejamiento allí.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'La conexión directa para esta billetera aún no está disponible. Introduce su dirección manualmente.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'No se encontró ninguna billetera compatible. Comprueba la conexión e inténtalo de nuevo.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'Chrome y Edge ocultan los dispositivos de llave de seguridad como la BitBox02 de las páginas web, por lo que el navegador no pudo verlo. Introduce la dirección manualmente aquí o conecta la billetera en la app de Android.';
-
-  @override
-  String get walletPermissionDenied =>
-      'Se denegó el permiso USB. Permite el acceso e inténtalo de nuevo.';
-
-  @override
-  String get walletPairingRejected =>
-      'El emparejamiento fue rechazado en el dispositivo.';
-
-  @override
-  String get walletNoAddressReturned =>
-      'La billetera no devolvió ninguna dirección Bitcoin.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'No se pudo contactar con la billetera. Comprueba la conexión e inténtalo de nuevo.';
-
-  @override
-  String get walletAddressesFound => 'Dirección(es) detectada(s)';
-
-  @override
   String get enterAddressManually =>
       'Introduce la dirección de la billetera manualmente';
 
   @override
   String get walletManualHint =>
       'Copia la dirección de recepción desde la app de la billetera y pégala abajo.';
+
+  @override
+  String get bitboxDefaultWalletName => 'BitBox Wallet';
+
+  @override
+  String get bitboxDescriptorLabel => 'Descriptor (wpkh) o xpub';
+
+  @override
+  String get bitboxDescriptorHint =>
+      'Pega el descriptor o xpub copiado de la app de BitBox';
+
+  @override
+  String get bitboxDescriptorHelper =>
+      'Usa el descriptor de Native SegWit (empieza por wpkh) o la clave pública extendida.';
+
+  @override
+  String get bitboxDescriptorInfoTitle => 'Dónde encontrarlo';
+
+  @override
+  String get bitboxDescriptorInfo =>
+      'En la app de BitBox, selecciona tu cuenta de Bitcoin, abre Account info → View account details y copia el Descriptor (wpkh) o la Extended public key. Esta clave de solo lectura permite a Hodler leer saldos y direcciones sin el dispositivo; no puede gastar fondos.';
 
   @override
   String get changeWallet => 'Cambiar billetera';

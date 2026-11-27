@@ -2522,72 +2522,6 @@ abstract class AppLocalizations {
   /// **'Manual Entry'**
   String get walletTypeManual;
 
-  /// Shown while a wallet connection is in progress
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting to your wallet…'**
-  String get connectingWallet;
-
-  /// Header above the hardware wallet pairing code
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm this code on your BitBox'**
-  String get pairingCodeTitle;
-
-  /// Instructions for confirming the hardware wallet pairing code
-  ///
-  /// In en, this message translates to:
-  /// **'The code shown on the device must match. Confirm the pairing there.'**
-  String get pairingCodeHint;
-
-  /// Manual fallback for wallets without direct integration
-  ///
-  /// In en, this message translates to:
-  /// **'Direct connection for this wallet is not available yet. Enter its address manually.'**
-  String get walletConnectionNotSupported;
-
-  /// No hardware wallet was detected
-  ///
-  /// In en, this message translates to:
-  /// **'No supported wallet was found. Check the connection and try again.'**
-  String get walletNoDeviceFound;
-
-  /// Web fallback when the browser hides the BitBox02 from WebHID
-  ///
-  /// In en, this message translates to:
-  /// **'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.'**
-  String get walletBitBoxBlockedByBrowser;
-
-  /// USB permission was denied
-  ///
-  /// In en, this message translates to:
-  /// **'USB permission was denied. Allow access and try again.'**
-  String get walletPermissionDenied;
-
-  /// Hardware wallet pairing was rejected
-  ///
-  /// In en, this message translates to:
-  /// **'Pairing was rejected on the device.'**
-  String get walletPairingRejected;
-
-  /// Wallet returned no Bitcoin address
-  ///
-  /// In en, this message translates to:
-  /// **'The wallet did not return a Bitcoin address.'**
-  String get walletNoAddressReturned;
-
-  /// Wallet could not be reached
-  ///
-  /// In en, this message translates to:
-  /// **'Could not reach the wallet. Check the connection and try again.'**
-  String get walletConnectionUnavailable;
-
-  /// Header above addresses returned by a wallet
-  ///
-  /// In en, this message translates to:
-  /// **'Detected address(es)'**
-  String get walletAddressesFound;
-
   /// Label for the manual address mode
   ///
   /// In en, this message translates to:
@@ -2599,6 +2533,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy the receive address from the wallet app and paste it below.'**
   String get walletManualHint;
+
+  /// Default wallet name for a BitBox watch-only import
+  ///
+  /// In en, this message translates to:
+  /// **'BitBox Wallet'**
+  String get bitboxDefaultWalletName;
+
+  /// Label for the BitBox descriptor or extended public key field
+  ///
+  /// In en, this message translates to:
+  /// **'Descriptor (wpkh) or xpub'**
+  String get bitboxDescriptorLabel;
+
+  /// Placeholder for pasting a BitBox descriptor or xpub
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the descriptor or xpub copied from the BitBox app'**
+  String get bitboxDescriptorHint;
+
+  /// Hint explaining which BitBox account key to use
+  ///
+  /// In en, this message translates to:
+  /// **'Use the Native SegWit descriptor (starts with wpkh) or the extended public key.'**
+  String get bitboxDescriptorHelper;
+
+  /// Heading for the BitBox account details instructions
+  ///
+  /// In en, this message translates to:
+  /// **'Where to find it'**
+  String get bitboxDescriptorInfoTitle;
+
+  /// Instructions for finding the BitBox descriptor or xpub
+  ///
+  /// In en, this message translates to:
+  /// **'In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.'**
+  String get bitboxDescriptorInfo;
 
   /// Button that returns to wallet selection
   ///

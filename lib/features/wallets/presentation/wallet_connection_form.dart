@@ -1,18 +1,14 @@
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
-import 'package:hodler/features/wallets/data/wallet_connector.dart';
-import 'package:hodler/features/wallets/domain/wallet_connector_exception.dart';
 import 'package:hodler/features/wallets/domain/wallet_type.dart';
 import 'package:hodler/features/wallets/presentation/bitcoin_address_input_field.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -22,12 +18,9 @@ import 'avatar_picker.dart';
 enum _ConnectStep { selection, configuration }
 
 class ConnectWalletForm extends StatefulWidget {
-  const ConnectWalletForm({super.key, this.walletConnector, this.walletTypes});
+  const ConnectWalletForm({super.key, this.walletTypes});
 
-  /// Injected in tests; production resolves the registered connector.
-  final WalletConnector? walletConnector;
-
-  /// Wallet types to offer; defaults to the ones the platform supports.
+  /// Wallet types to offer; defaults to the ones Hodler supports.
   ///
   /// When only one type is available the selection step is skipped and the
   /// form opens directly on its configuration step.
@@ -43,37 +36,38 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
   Color _avatarColor = const Color(0xFF2E1065);
   String _avatarEmoji = '0';
   bool _treatTransactionsAsInvestments = false;
-  List<String> _walletAddresses = const [];
   _ConnectStep _step = _ConnectStep.selection;
   WalletType _selectedType = WalletType.manual;
-  WalletConnectorFailure? _failure;
-  bool _connecting = false;
-  String? _pairingCode;
   late final List<WalletType> _types;
+  bool _defaultsApplied = false;
 
-  WalletConnector get _connector =>
-      widget.walletConnector ?? getIt<WalletConnector>();
-
-  bool get _isManual => _selectedType == WalletType.manual;
+  bool get _isBitBox => _selectedType == WalletType.bitbox;
 
   bool get _hasSelectionStep => _types.length > 1;
 
-  bool get _isValid {
-    final address = _isManual
-        ? _addressController.text.trim()
-        : (_walletAddresses.isNotEmpty ? _walletAddresses.first : '');
-    return address.isNotEmpty && _nameController.text.trim().isNotEmpty;
-  }
+  bool get _isValid =>
+      _addressController.text.trim().isNotEmpty &&
+      _nameController.text.trim().isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    final types = widget.walletTypes ?? WalletType.selectableOn(isWeb: kIsWeb);
+    final types = widget.walletTypes ?? WalletType.selectable;
     _types = types.isEmpty ? const [WalletType.manual] : types;
     if (!_hasSelectionStep) {
       // Nothing to choose: open straight on the single wallet's form.
       _selectedType = _types.single;
       _step = _ConnectStep.configuration;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_defaultsApplied) return;
+    _defaultsApplied = true;
+    if (!_hasSelectionStep && _selectedType == WalletType.bitbox) {
+      _setWalletName(AppLocalizations.of(context)!.bitboxDefaultWalletName);
     }
   }
 
@@ -129,9 +123,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                       const SizedBox(height: 24),
                     ] else
                       const SizedBox(height: 8),
-                    if (_connecting)
-                      _buildConnecting(l10n, theme)
-                    else if (_step == _ConnectStep.selection)
+                    if (_step == _ConnectStep.selection)
                       _buildSelection(l10n, theme)
                     else
                       _buildConfiguration(l10n, theme),
@@ -225,48 +217,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
             );
           },
         ),
-        if (_failure != null) ...[
-          const SizedBox(height: 16),
-          _FailureBanner(message: _failureMessage(_failure!, l10n)),
-        ],
       ],
-    );
-  }
-
-  Widget _buildConnecting(AppLocalizations l10n, ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Column(
-        children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 16),
-          Text(l10n.connectingWallet, style: theme.textTheme.bodyMedium),
-          if (_pairingCode != null) ...[
-            const SizedBox(height: 24),
-            Text(
-              l10n.pairingCodeTitle,
-              style: theme.textTheme.titleSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            SelectableText(
-              _pairingCode!,
-              textAlign: TextAlign.center,
-              style: AppThemes.monoBody(
-                theme.colorScheme.onSurface,
-              ).copyWith(fontSize: 28, letterSpacing: 4),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.pairingCodeHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -274,11 +225,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_failure == WalletConnectorFailure.unsupported ||
-            _failure == WalletConnectorFailure.blockedByBrowser) ...[
-          _FailureBanner(message: _failureMessage(_failure!, l10n)),
-          const SizedBox(height: 16),
-        ],
         Center(
           child: Semantics(
             button: true,
@@ -304,7 +250,17 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
-        if (_isManual) ...[
+        if (_isBitBox) ...[
+          const _BitBoxInfoCard(),
+          const SizedBox(height: 16),
+          BitcoinAddressInputField(
+            controller: _addressController,
+            labelText: l10n.bitboxDescriptorLabel,
+            hintText: l10n.bitboxDescriptorHint,
+            helperText: l10n.bitboxDescriptorHelper,
+            onChanged: (_) => setState(() {}),
+          ),
+        ] else ...[
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(
@@ -315,19 +271,8 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
           const SizedBox(height: 8),
           BitcoinAddressInputField(
             controller: _addressController,
-            onChanged: (_) {
-              if (_walletAddresses.isNotEmpty) {
-                setState(() => _walletAddresses = const []);
-              }
-              _updateWalletName();
-            },
+            onChanged: (_) => _updateWalletName(),
           ),
-        ] else
-          _AddressList(
-            label: l10n.walletAddressesFound,
-            addresses: _walletAddresses,
-          ),
-        if (_isManual) ...[
           const SizedBox(height: 8),
           Text(
             l10n.walletManualHint,
@@ -374,92 +319,15 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     );
   }
 
-  Future<void> _selectWallet(WalletType type) async {
-    if (type == WalletType.manual) {
-      _startManualEntry();
-      return;
-    }
-
+  void _selectWallet(WalletType type) {
     setState(() {
       _selectedType = type;
-      _failure = null;
-      _pairingCode = null;
-      _connecting = true;
-    });
-
-    try {
-      final addresses = await _connector.getBitcoinAddress(
-        type,
-        onPairingCode: _onPairingCode,
-      );
-      if (!mounted) return;
-      if (addresses.isEmpty) {
-        throw const WalletConnectorException(WalletConnectorFailure.noAddress);
-      }
-
-      final name = _walletTypeLabel(type, AppLocalizations.of(context)!);
-      final label = name.length > 24 ? name.substring(0, 24) : name;
-      setState(() {
-        _walletAddresses = addresses;
-        _addressController.text = addresses.first;
-        _nameController.text = label;
-        _nameController.selection = TextSelection.collapsed(
-          offset: label.length,
-        );
-        _step = _ConnectStep.configuration;
-        _connecting = false;
-        _pairingCode = null;
-      });
-    } on WalletConnectorException catch (error) {
-      if (!mounted) return;
-      debugPrint(
-        'Wallet connection failed for $type: '
-        '${error.failure}${error.cause == null ? '' : ' (${error.cause})'}',
-      );
-      if (error.failure == WalletConnectorFailure.unsupported ||
-          error.failure == WalletConnectorFailure.blockedByBrowser) {
-        _startManualEntry(
-          failure: error.failure,
-          name: _walletTypeLabel(type, AppLocalizations.of(context)!),
-        );
-      } else {
-        setState(() {
-          _failure = error.failure;
-          _connecting = false;
-          _pairingCode = null;
-        });
-      }
-    } catch (error) {
-      if (!mounted) return;
-      debugPrint('Wallet connection failed for $type: $error');
-      setState(() {
-        _failure = WalletConnectorFailure.unavailable;
-        _connecting = false;
-        _pairingCode = null;
-      });
-    }
-  }
-
-  void _onPairingCode(String code) {
-    final trimmed = code.trim();
-    if (!mounted || trimmed.isEmpty || trimmed == _pairingCode) return;
-    setState(() => _pairingCode = trimmed);
-  }
-
-  void _startManualEntry({WalletConnectorFailure? failure, String? name}) {
-    setState(() {
-      _selectedType = WalletType.manual;
-      _walletAddresses = const [];
-      _failure = failure;
-      _connecting = false;
-      _pairingCode = null;
       _step = _ConnectStep.configuration;
-      if (name != null && name.isNotEmpty) {
-        final label = name.length > 24 ? name.substring(0, 24) : name;
-        _nameController.text = label;
-        _nameController.selection = TextSelection.collapsed(
-          offset: label.length,
-        );
+      _addressController.clear();
+      if (type == WalletType.bitbox) {
+        _setWalletName(AppLocalizations.of(context)!.bitboxDefaultWalletName);
+      } else {
+        _nameController.clear();
       }
     });
   }
@@ -468,9 +336,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     setState(() {
       _step = _ConnectStep.selection;
       _selectedType = WalletType.manual;
-      _walletAddresses = const [];
-      _failure = null;
-      _pairingCode = null;
       _addressController.clear();
       _nameController.clear();
     });
@@ -496,21 +361,23 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
 
   void _updateWalletName() {
     final address = _addressController.text.trim();
-    if (address.length > 10) {
-      final shortened = FormattingService.shorten(address);
-      _nameController.text = shortened;
-      _nameController.selection = TextSelection.fromPosition(
-        TextPosition(offset: shortened.length),
-      );
-      setState(() {});
+    if (address.isEmpty) {
+      _nameController.clear();
+    } else if (address.length > 10) {
+      _setWalletName(FormattingService.shorten(address));
     }
+    setState(() {});
+  }
+
+  void _setWalletName(String name) {
+    final label = name.length > 24 ? name.substring(0, 24) : name;
+    _nameController.text = label;
+    _nameController.selection = TextSelection.collapsed(offset: label.length);
   }
 
   void _onConnectWallet() {
     final l10n = AppLocalizations.of(context)!;
-    final address = _isManual
-        ? _addressController.text.trim()
-        : (_walletAddresses.isNotEmpty ? _walletAddresses.first : '');
+    final address = _addressController.text.trim();
     final name = _nameController.text.trim();
     if (address.isEmpty || name.isEmpty) {
       ScaffoldMessenger.of(
@@ -519,12 +386,9 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       return;
     }
     final avatarColor = FormattingService.colorToHex(_avatarColor);
-    final addresses = _walletAddresses.isNotEmpty
-        ? _walletAddresses
-        : [address];
     context.read<PortfolioBloc>().add(
       ConnectWallet(
-        addresses,
+        [address],
         name,
         _avatarEmoji,
         avatarColor,
@@ -550,27 +414,55 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
         return l10n.walletTypeManual;
     }
   }
+}
 
-  String _failureMessage(
-    WalletConnectorFailure failure,
-    AppLocalizations l10n,
-  ) {
-    switch (failure) {
-      case WalletConnectorFailure.unsupported:
-        return l10n.walletConnectionNotSupported;
-      case WalletConnectorFailure.noDevice:
-        return l10n.walletNoDeviceFound;
-      case WalletConnectorFailure.blockedByBrowser:
-        return l10n.walletBitBoxBlockedByBrowser;
-      case WalletConnectorFailure.permissionDenied:
-        return l10n.walletPermissionDenied;
-      case WalletConnectorFailure.pairingRejected:
-        return l10n.walletPairingRejected;
-      case WalletConnectorFailure.noAddress:
-        return l10n.walletNoAddressReturned;
-      case WalletConnectorFailure.unavailable:
-        return l10n.walletConnectionUnavailable;
-    }
+class _BitBoxInfoCard extends StatelessWidget {
+  const _BitBoxInfoCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(context.spacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(context.radii.md),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                size: 18,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.bitboxDescriptorInfoTitle,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.bitboxDescriptorInfo,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -641,7 +533,7 @@ class _WalletTypeTile extends StatelessWidget {
   IconData _iconFor(WalletType type) {
     switch (type) {
       case WalletType.bitbox:
-        return Icons.usb;
+        return Icons.account_balance_wallet_outlined;
       case WalletType.ledger:
         return Icons.credit_card;
       case WalletType.trezor:
@@ -653,66 +545,6 @@ class _WalletTypeTile extends StatelessWidget {
       case WalletType.manual:
         return Icons.keyboard_outlined;
     }
-  }
-}
-
-class _AddressList extends StatelessWidget {
-  const _AddressList({required this.label, required this.addresses});
-
-  final String label;
-  final List<String> addresses;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(context.spacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(context.radii.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          for (final address in addresses)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: SelectableText(
-                address,
-                style: AppThemes.monoBody(theme.colorScheme.onSurface),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FailureBanner extends StatelessWidget {
-  const _FailureBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(context.spacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.error.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(context.radii.md),
-      ),
-      child: Text(
-        message,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.error,
-        ),
-      ),
-    );
   }
 }
 

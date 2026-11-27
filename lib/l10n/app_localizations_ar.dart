@@ -1292,50 +1292,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get walletTypeManual => 'إدخال يدوي';
 
   @override
-  String get connectingWallet => 'جارٍ الاتصال بالمحفظة…';
-
-  @override
-  String get pairingCodeTitle => 'أكّد هذا الرمز على جهاز BitBox';
-
-  @override
-  String get pairingCodeHint =>
-      'يجب أن يطابق الرمز الظاهر على الجهاز. أكّد الاقتران هناك.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'الاتصال المباشر بهذه المحفظة غير متاح بعد. أدخل عنوانها يدويًا.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'لم يتم العثور على محفظة مدعومة. تحقق من الاتصال وحاول مرة أخرى.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'يخفي Chrome وEdge أجهزة مفاتيح الأمان مثل BitBox02 عن صفحات الويب، لذا لم يتمكن المتصفح من رؤيتها. أدخل العنوان يدويًا هنا أو وصّل المحفظة في تطبيق Android.';
-
-  @override
-  String get walletPermissionDenied =>
-      'تم رفض إذن USB. اسمح بالوصول وحاول مرة أخرى.';
-
-  @override
-  String get walletPairingRejected => 'تم رفض الاقتران على الجهاز.';
-
-  @override
-  String get walletNoAddressReturned => 'لم تُرجع المحفظة عنوان بيتكوين.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'تعذر الوصول إلى المحفظة. تحقق من الاتصال وحاول مرة أخرى.';
-
-  @override
-  String get walletAddressesFound => 'العنوان/العناوين المكتشفة';
-
-  @override
   String get enterAddressManually => 'أدخل عنوان المحفظة يدويًا';
 
   @override
   String get walletManualHint =>
       'انسخ عنوان الاستلام من تطبيق المحفظة والصقه أدناه.';
+
+  @override
+  String get bitboxDefaultWalletName => 'محفظة BitBox';
+
+  @override
+  String get bitboxDescriptorLabel => 'Descriptor (wpkh) أو xpub';
+
+  @override
+  String get bitboxDescriptorHint =>
+      'الصق الوصف أو xpub المنسوخ من تطبيق BitBox';
+
+  @override
+  String get bitboxDescriptorHelper =>
+      'استخدم وصف Native SegWit (يبدأ بـ wpkh) أو المفتاح العام الموسّع.';
+
+  @override
+  String get bitboxDescriptorInfoTitle => 'أين تجده';
+
+  @override
+  String get bitboxDescriptorInfo =>
+      'في تطبيق BitBox، اختر حساب البيتكوين، وافتح Account info → View account details، ثم انسخ Descriptor (wpkh) أو Extended public key. يتيح هذا المفتاح للقراءة فقط لـ Hodler قراءة الأرصدة والعناوين دون الجهاز، ولا يمكنه إنفاق الأموال.';
 
   @override
   String get changeWallet => 'تغيير المحفظة';

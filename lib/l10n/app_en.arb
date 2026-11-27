@@ -1499,50 +1499,6 @@
   "@walletTypeManual": {
     "description": "Manual address entry option"
   },
-  "connectingWallet": "Connecting to your wallet…",
-  "@connectingWallet": {
-    "description": "Shown while a wallet connection is in progress"
-  },
-  "pairingCodeTitle": "Confirm this code on your BitBox",
-  "@pairingCodeTitle": {
-    "description": "Header above the hardware wallet pairing code"
-  },
-  "pairingCodeHint": "The code shown on the device must match. Confirm the pairing there.",
-  "@pairingCodeHint": {
-    "description": "Instructions for confirming the hardware wallet pairing code"
-  },
-  "walletConnectionNotSupported": "Direct connection for this wallet is not available yet. Enter its address manually.",
-  "@walletConnectionNotSupported": {
-    "description": "Manual fallback for wallets without direct integration"
-  },
-  "walletNoDeviceFound": "No supported wallet was found. Check the connection and try again.",
-  "@walletNoDeviceFound": {
-    "description": "No hardware wallet was detected"
-  },
-  "walletBitBoxBlockedByBrowser": "Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.",
-  "@walletBitBoxBlockedByBrowser": {
-    "description": "Web fallback when the browser hides the BitBox02 from WebHID"
-  },
-  "walletPermissionDenied": "USB permission was denied. Allow access and try again.",
-  "@walletPermissionDenied": {
-    "description": "USB permission was denied"
-  },
-  "walletPairingRejected": "Pairing was rejected on the device.",
-  "@walletPairingRejected": {
-    "description": "Hardware wallet pairing was rejected"
-  },
-  "walletNoAddressReturned": "The wallet did not return a Bitcoin address.",
-  "@walletNoAddressReturned": {
-    "description": "Wallet returned no Bitcoin address"
-  },
-  "walletConnectionUnavailable": "Could not reach the wallet. Check the connection and try again.",
-  "@walletConnectionUnavailable": {
-    "description": "Wallet could not be reached"
-  },
-  "walletAddressesFound": "Detected address(es)",
-  "@walletAddressesFound": {
-    "description": "Header above addresses returned by a wallet"
-  },
   "enterAddressManually": "Enter the wallet address manually",
   "@enterAddressManually": {
     "description": "Label for the manual address mode"
@@ -1550,6 +1506,30 @@
   "walletManualHint": "Copy the receive address from the wallet app and paste it below.",
   "@walletManualHint": {
     "description": "Instructions for copying an address from a wallet app"
+  },
+  "bitboxDefaultWalletName": "BitBox Wallet",
+  "@bitboxDefaultWalletName": {
+    "description": "Default wallet name for a BitBox watch-only import"
+  },
+  "bitboxDescriptorLabel": "Descriptor (wpkh) or xpub",
+  "@bitboxDescriptorLabel": {
+    "description": "Label for the BitBox descriptor or extended public key field"
+  },
+  "bitboxDescriptorHint": "Paste the descriptor or xpub copied from the BitBox app",
+  "@bitboxDescriptorHint": {
+    "description": "Placeholder for pasting a BitBox descriptor or xpub"
+  },
+  "bitboxDescriptorHelper": "Use the Native SegWit descriptor (starts with wpkh) or the extended public key.",
+  "@bitboxDescriptorHelper": {
+    "description": "Hint explaining which BitBox account key to use"
+  },
+  "bitboxDescriptorInfoTitle": "Where to find it",
+  "@bitboxDescriptorInfoTitle": {
+    "description": "Heading for the BitBox account details instructions"
+  },
+  "bitboxDescriptorInfo": "In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.",
+  "@bitboxDescriptorInfo": {
+    "description": "Instructions for finding the BitBox descriptor or xpub"
   },
   "changeWallet": "Change wallet",
   "@changeWallet": {

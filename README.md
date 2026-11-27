@@ -27,24 +27,22 @@ A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.
 
 ## Wallet connections
 
-Hodler reads public Bitcoin addresses; it never asks a wallet to sign
-anything. The connect flow currently offers **BitBox02** and **manual address
-entry**.
+Hodler reads public Bitcoin wallet data; it never asks a wallet to sign
+anything. The connect flow offers **BitBox** and **manual address entry**, and
+both work identically on web and mobile.
 
-- **BitBox02** — USB on Android only. Browsers cannot reach it: Chromium hides
-  security-key (FIDO) HID devices from WebHID, so the web connect sheet opens
-  straight into manual entry.
-- **Manual entry** — available everywhere and works with any Bitcoin wallet:
-  copy the receive address from the wallet app and paste it in.
+- **BitBox** — a watch-only import. In the BitBox app, open the Bitcoin
+  account, choose **Account info → View account details**, and copy the
+  **Descriptor (wpkh)** or **Extended public key**. Hodler reads balances and
+  addresses from that public key without connecting the device. No USB or
+  WebHID integration is involved.
+- **Manual entry** — works with any Bitcoin wallet: copy the receive address
+  from the wallet app and paste it in.
 
-The `WalletType` enum and `WalletConnector` interface also reserve slots for
-Ledger, Trezor, Cake and Trust so their integrations can land without changing
-the connect flow. Manual entry sends a single-element `addresses` list to the
-backend, which persists every address and syncs its history.
-
-To exercise the web BitBox path by hand, launch Chrome with
-`--disable-hid-blocklist`; with default settings the browser hides the device
-from the WebHID picker.
+The `WalletType` enum also reserves slots for Ledger, Trezor, Cake and Trust so
+their integrations can land without changing the connect flow. Both flows send
+a single-element `addresses` list to the backend, which persists it and syncs
+its history.
 
 The selected server must be reachable before connecting; the address import is
 performed by the backend outbox.

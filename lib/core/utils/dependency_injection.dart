@@ -11,7 +11,6 @@ import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
-import '../../features/wallets/data/wallet_connector.dart';
 import '../application/locale_bloc.dart';
 import '../application/network_bloc.dart';
 import '../services/locale_storage_service.dart';
@@ -28,7 +27,6 @@ Future<void> registerServices() async {
   registerPortfolioServices();
   registerTransactionServices();
   registerSettingsServices();
-  registerWalletServices();
 }
 
 void registerPortfolioServices() {
@@ -45,12 +43,6 @@ void registerTransactionServices() {
   getIt.registerSingleton<TransactionService>(TransactionService(getIt<Dio>()));
   getIt.registerFactory<TransactionBloc>(
     () => TransactionBloc(getIt<TransactionService>()),
-  );
-}
-
-void registerWalletServices() {
-  getIt.registerLazySingleton<WalletConnector>(
-    () => DefaultWalletConnector(),
   );
 }
 

@@ -1293,50 +1293,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get walletTypeManual => 'ورود دستی';
 
   @override
-  String get connectingWallet => 'در حال اتصال به کیف‌پول…';
-
-  @override
-  String get pairingCodeTitle => 'این کد را روی BitBox خود تأیید کنید';
-
-  @override
-  String get pairingCodeHint =>
-      'کدی که روی دستگاه نمایش داده می‌شود باید یکسان باشد. جفت‌سازی را روی دستگاه تأیید کنید.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'اتصال مستقیم برای این کیف‌پول هنوز در دسترس نیست. آدرس آن را دستی وارد کنید.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'هیچ کیف‌پول پشتیبانی‌شده‌ای پیدا نشد. اتصال را بررسی و دوباره تلاش کنید.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'کروم و اج دستگاه‌های کلید امنیتی مانند BitBox02 را از صفحات وب پنهان می‌کنند، بنابراین مرورگر آن را ندید. نشانی را همین‌جا دستی وارد کنید یا کیف‌پول را در برنامه اندروید متصل کنید.';
-
-  @override
-  String get walletPermissionDenied =>
-      'دسترسی USB رد شد. دسترسی را مجاز کنید و دوباره تلاش کنید.';
-
-  @override
-  String get walletPairingRejected => 'جفت‌سازی روی دستگاه رد شد.';
-
-  @override
-  String get walletNoAddressReturned => 'کیف‌پول هیچ آدرس بیت‌کوینی برنگرداند.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'دسترسی به کیف‌پول ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.';
-
-  @override
-  String get walletAddressesFound => 'آدرس(های) شناسایی‌شده';
-
-  @override
   String get enterAddressManually => 'آدرس کیف‌پول را دستی وارد کنید';
 
   @override
   String get walletManualHint =>
       'آدرس دریافت را از برنامه کیف‌پول کپی کنید و در پایین جای‌گذاری کنید.';
+
+  @override
+  String get bitboxDefaultWalletName => 'کیف‌پول BitBox';
+
+  @override
+  String get bitboxDescriptorLabel => 'Descriptor (wpkh) یا xpub';
+
+  @override
+  String get bitboxDescriptorHint =>
+      'Descriptor یا xpub را از برنامه BitBox کپی و اینجا جای‌گذاری کنید';
+
+  @override
+  String get bitboxDescriptorHelper =>
+      'از Descriptor شبکه Native SegWit (با wpkh شروع می‌شود) یا کلید عمومی توسعه‌یافته استفاده کنید.';
+
+  @override
+  String get bitboxDescriptorInfoTitle => 'کجا آن را پیدا کنید';
+
+  @override
+  String get bitboxDescriptorInfo =>
+      'در برنامه BitBox، حساب بیت‌کوین خود را انتخاب کنید، Account info → View account details را باز کنید و Descriptor (wpkh) یا Extended public key را کپی کنید. این کلید فقط‌خواندنی به Hodler اجازه می‌دهد موجودی و آدرس‌ها را بدون دستگاه بخواند؛ نمی‌تواند وجهی خرج کند.';
 
   @override
   String get changeWallet => 'تغییر کیف‌پول';

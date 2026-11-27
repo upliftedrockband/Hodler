@@ -93,7 +93,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          short,
+          wallet.walletName,
           style: const TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w600,
@@ -104,7 +104,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          wallet.walletName,
+          short,
           style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
         ),
         const SizedBox(height: 10),
