@@ -291,10 +291,9 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
           color: AppThemes.primaryTextColor(context),
           subtitle: Text(l10n.netOfBuysAndTransfers),
         ),
-        // todo: placeholder till it's implemented in api
         MetricEntry(
           l10n.apiKey,
-          'kr........51d',
+          widget.exchange.maskedApiKey ?? l10n.noData,
           color: cs.onSurface,
           subtitle: Row(
             mainAxisSize: MainAxisSize.min,
