@@ -47,6 +47,18 @@ Update the `appsettings.json` file with your personal api key.
 }
 ```
 
+Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random
+secret of at least 32 characters to keep that encryption key independent from
+the JWT signing key:
+```bash
+export ApiKeyEncryption__Key="<random 32+ character secret>"
+```
+If `ApiKeyEncryption__Key` is not set, a separate AES-256 key is derived from
+`Jwt__SecretKey` with HKDF, so existing deployments keep working. Existing
+plaintext rows are transparently re-encrypted the next time the user is saved.
+API responses only ever expose a masked form such as `kr........51d`, never the
+full credential.
+
 ## Usage
 
 1. Run the application in the development mode:

@@ -3,8 +3,10 @@ using System.Reflection;
 using Corz.Extensions.DateTime;
 using Hodler.Domain.BitcoinPrices.Services;
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Portfolios.Context;
+using Hodler.Integration.Repositories.Users.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -23,6 +25,7 @@ internal class HodlerDbInitializer(
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         await InitializeHodlerDatabaseAsync(cancellationToken);
+        await EncryptLegacyApiKeysAsync(cancellationToken);
         await InitializeBitcoinPricesAsync(cancellationToken);
     }
 
@@ -59,6 +62,49 @@ internal class HodlerDbInitializer(
         }
 
         logger.LogInformation("Hodler Database initialization completed after ({ElapsedMilliseconds}ms)", sw.ElapsedMilliseconds);
+    }
+
+    /// <summary>
+    /// One-time upgrade of credentials written before encryption at rest existed.
+    /// Idempotent: already encrypted rows are skipped.
+    /// </summary>
+    private async Task EncryptLegacyApiKeysAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = serviceProvider.CreateScope();
+
+            var userDbContext = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+            var apiKeyEncryptionService = scope.ServiceProvider.GetRequiredService<IApiKeyEncryptionService>();
+
+            var apiKeys = await userDbContext.ApiKeys.ToListAsync(cancellationToken);
+            var changed = false;
+
+            foreach (var apiKey in apiKeys)
+            {
+                if (!apiKeyEncryptionService.IsEncrypted(apiKey.Value))
+                {
+                    apiKey.Value = apiKeyEncryptionService.Encrypt(apiKey.Value);
+                    changed = true;
+                }
+
+                if (!string.IsNullOrWhiteSpace(apiKey.Secret) && !apiKeyEncryptionService.IsEncrypted(apiKey.Secret))
+                {
+                    apiKey.Secret = apiKeyEncryptionService.Encrypt(apiKey.Secret);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                await userDbContext.SaveChangesAsync(cancellationToken);
+                logger.LogInformation("Encrypted {Count} legacy exchange API credential(s) at rest.", apiKeys.Count);
+            }
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error occurred while encrypting legacy exchange API credentials");
+        }
     }
 
     private async Task InitializeBitcoinPricesAsync(CancellationToken cancellationToken)

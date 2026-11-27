@@ -224,7 +224,9 @@ public class PortfolioController(IMediator mediator) : ApiController
     {
         var request = new ConnectedExchangesQuery(UserId);
         var response = await mediator.Send(request, cancellationToken);
-        var dtos = response.Select(x => x.Adapt<ExchangeDto>()).ToList();
+        var dtos = response
+            .Select(x => x.Exchange.Adapt<ExchangeDto>() with { MaskedApiKey = x.MaskedApiKey })
+            .ToList();
 
         return Ok(dtos);
     }
