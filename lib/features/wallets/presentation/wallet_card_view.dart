@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
@@ -10,6 +11,11 @@ import 'package:hodler/l10n/app_localizations.dart';
 class WalletCardView extends StatelessWidget {
   final BitcoinWalletDto wallet;
 
+  /// The portfolio's per-BTC fiat price. The wallet DTO only carries a BTC
+  /// balance, so the row prices it here; before the summary arrives the amount
+  /// is unknown rather than stale.
+  final FiatAmountDto? currentBitcoinPrice;
+
   /// Called once the swipe is confirmed and the row has animated away. The
   /// owning section removes the row from its list before the disconnect
   /// request lands, so the widget is never rebuilt after dismissal.
@@ -18,26 +24,32 @@ class WalletCardView extends StatelessWidget {
   const WalletCardView({
     super.key,
     required this.wallet,
+    this.currentBitcoinPrice,
     required this.onDismissed,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = context.theme;
+    final cs = theme.colorScheme;
     final locale = Localizations.localeOf(context);
-    final lastSyncedFormatted = FormattingService.formatLastSyncedLocalized(
-      wallet.lastSynced,
-      locale,
-    );
-    final lastSynced = lastSyncedFormatted != null
-        ? '${l10n.lastSynced}: $lastSyncedFormatted'
+    // The card is a summary; the wallet page carries the exact sync time. A
+    // full timestamp is wider than the trailing balance leaves room for.
+    final lastSyncedDate = wallet.lastSynced != null
+        ? FormattingService.formatDate(wallet.lastSynced!, locale)
+        : null;
+    final lastSynced = lastSyncedDate != null
+        ? '${l10n.lastSynced}: $lastSyncedDate'
         : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
-    Color avatarColor;
-    try {
-      avatarColor = Color(int.parse(wallet.color.replaceFirst('#', '0xff')));
-    } catch (_) {
-      avatarColor = AppThemes.primary.withValues(alpha: 0.2);
-    }
+
+    final price = currentBitcoinPrice;
+    final fiatValue = price == null || price.amount <= 0
+        ? null
+        : FiatAmountDto(
+            amount: wallet.balance * price.amount,
+            fiatCurrency: price.fiatCurrency,
+          );
 
     return Dismissible(
       key: Key(wallet.id),
@@ -47,7 +59,7 @@ class WalletCardView extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(end: 20),
         decoration: BoxDecoration(
           color: AppThemes.error,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(context.radii.md),
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
@@ -66,7 +78,7 @@ class WalletCardView extends StatelessWidget {
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(
                   l10n.disconnect,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: AppThemes.negativeColor(context)),
                 ),
               ),
             ],
@@ -76,7 +88,7 @@ class WalletCardView extends StatelessWidget {
       onDismissed: (_) => onDismissed(),
       child: Semantics(
         button: true,
-        label: '${l10n.wallet} · ${wallet.walletName}',
+        label: '${l10n.wallet} \u00B7 ${wallet.walletName}',
         child: GestureDetector(
           onTap: () => Navigator.push(
             context,
@@ -85,14 +97,19 @@ class WalletCardView extends StatelessWidget {
             ),
           ),
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(context.spacing.md),
             decoration: BoxDecoration(
-              color: context.theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(context.radii.md),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                WalletAvatar(icon: wallet.icon, color: avatarColor, size: 44),
+                WalletAvatar(
+                  icon: wallet.icon,
+                  color: _avatarColor(wallet.color),
+                  size: 44,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -100,47 +117,64 @@ class WalletCardView extends StatelessWidget {
                     children: [
                       Text(
                         wallet.walletName,
-                        style: context.theme.textTheme.titleSmall?.copyWith(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        FormattingService.shorten(wallet.primaryAddress),
-                        style: context.theme.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
                         lastSynced,
-                        style: context.theme.textTheme.bodySmall?.copyWith(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 11,
                         ),
+                      ),
+                      const SizedBox(height: 6),
+                      // The fiat value leads; the BTC balance is the quantity
+                      // the value is derived from and sits beside it in mono so
+                      // the two line up from card to card.
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              fiatValue?.toString() ?? '\u2014',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppThemes.mono(
+                                16,
+                                fiatValue != null
+                                    ? AppThemes.primaryTextColor(context)
+                                    : cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            FormattingService.bitcoinAmount(
+                              wallet.balance,
+                              fractionDigits: 4,
+                            ),
+                            maxLines: 1,
+                            style: AppThemes.mono(12, cs.onSurfaceVariant),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      FormattingService.bitcoinAmount(
-                        wallet.balance,
-                        fractionDigits: 4,
-                      ),
-                      style: context.theme.textTheme.titleSmall?.copyWith(
-                        color: AppThemes.success,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text('\$--', style: context.theme.textTheme.bodySmall),
-                  ],
-                ),
                 const SizedBox(width: 4),
                 Icon(
-                  Icons.chevron_right,
+                  Directionality.of(context) == TextDirection.rtl
+                      ? Icons.chevron_left
+                      : Icons.chevron_right,
                   size: 20,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: cs.onSurfaceVariant,
                 ),
               ],
             ),
@@ -148,5 +182,13 @@ class WalletCardView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color _avatarColor(String stored) {
+    try {
+      return Color(int.parse(stored.replaceFirst('#', '0xff')));
+    } catch (_) {
+      return AppThemes.primary.withValues(alpha: 0.2);
+    }
   }
 }

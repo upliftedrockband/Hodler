@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/widgets/section_header.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/wallets/presentation/wallet_card_view.dart';
@@ -8,6 +9,9 @@ import 'package:hodler/l10n/app_localizations.dart';
 class ConnectedWallets extends StatelessWidget {
   final List<BitcoinWalletDto> wallets;
 
+  /// Current per-BTC fiat price used to price each wallet's balance.
+  final FiatAmountDto? currentBitcoinPrice;
+
   /// Called after a row has animated away; the caller removes it from [wallets]
   /// and issues the disconnect request.
   final ValueChanged<BitcoinWalletDto> onDisconnect;
@@ -15,6 +19,7 @@ class ConnectedWallets extends StatelessWidget {
   const ConnectedWallets({
     super.key,
     required this.wallets,
+    this.currentBitcoinPrice,
     required this.onDisconnect,
   });
 
@@ -55,6 +60,7 @@ class ConnectedWallets extends StatelessWidget {
                       width: itemWidth,
                       child: WalletCardView(
                         wallet: wallet,
+                        currentBitcoinPrice: currentBitcoinPrice,
                         onDismissed: () => onDisconnect(wallet),
                       ),
                     ),

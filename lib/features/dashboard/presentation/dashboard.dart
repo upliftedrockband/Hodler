@@ -205,6 +205,7 @@ class _DashboardPageState extends State<DashboardPage>
         ConnectedWallets(
           key: walletsKey,
           wallets: wallets,
+          currentBitcoinPrice: _portfolioSummary?.currentBitcoinPrice,
           onDisconnect: _disconnectWallet,
         ),
       if (exchanges.isNotEmpty)
