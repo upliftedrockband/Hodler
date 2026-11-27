@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:hodler/features/wallets/presentation/wallet_avatar.dart';
 import 'package:hodler/features/wallets/presentation/wallet_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -92,15 +92,7 @@ class WalletCardView extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: avatarColor,
-                  child: Icon(
-                    WalletIcons.fromCodePoint(wallet.icon),
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                ),
+                WalletAvatar(icon: wallet.icon, color: avatarColor, size: 44),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

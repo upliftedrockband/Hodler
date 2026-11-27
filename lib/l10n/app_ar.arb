@@ -500,6 +500,7 @@
   "pasteAddress": "لصق العنوان",
   "avatarColorOption": "لون الصورة الرمزية",
   "avatarIconOption": "رمز الصورة الرمزية",
+  "useWalletLogo": "استخدام شعار المحفظة",
   "discardChangesTitle": "هل تريد تجاهل التغييرات؟",
   "discard": "تجاهل",
   "selectWalletHint": "اختر كيفية ربط محفظة البيتكوين.",

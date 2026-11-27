@@ -1322,6 +1322,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get avatarIconOption => 'رمز الصورة الرمزية';
 
   @override
+  String get useWalletLogo => 'استخدام شعار المحفظة';
+
+  @override
   String get discardChangesTitle => 'هل تريد تجاهل التغييرات؟';
 
   @override

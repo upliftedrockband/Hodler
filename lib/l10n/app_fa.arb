@@ -500,6 +500,7 @@
   "pasteAddress": "جای‌گذاری نشانی",
   "avatarColorOption": "رنگ آواتار",
   "avatarIconOption": "نماد آواتار",
+  "useWalletLogo": "استفاده از لوگوی کیف پول",
   "discardChangesTitle": "تغییرات دور انداخته شود؟",
   "discard": "دور انداختن",
   "selectWalletHint": "نحوه اتصال کیف‌پول بیت‌کوین خود را انتخاب کنید.",

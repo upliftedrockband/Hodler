@@ -2558,6 +2558,12 @@ abstract class AppLocalizations {
   /// **'Avatar icon'**
   String get avatarIconOption;
 
+  /// Avatar option that restores the connected wallet's brand mark
+  ///
+  /// In en, this message translates to:
+  /// **'Use wallet logo'**
+  String get useWalletLogo;
+
   /// Dialog title when leaving a form with unsaved input
   ///
   /// In en, this message translates to:

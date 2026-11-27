@@ -1524,6 +1524,10 @@
   "@avatarIconOption": {
     "description": "Accessible label prefix for avatar icon swatches"
   },
+  "useWalletLogo": "Use wallet logo",
+  "@useWalletLogo": {
+    "description": "Avatar option that restores the connected wallet's brand mark"
+  },
   "discardChangesTitle": "Discard changes?",
   "@discardChangesTitle": {
     "description": "Dialog title when leaving a form with unsaved input"

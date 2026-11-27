@@ -16,6 +16,7 @@ import 'package:hodler/features/wallets/presentation/bitcoin_address_input_field
 import 'package:hodler/l10n/app_localizations.dart';
 
 import 'avatar_picker.dart';
+import 'wallet_avatar.dart';
 
 enum _ConnectStep { selection, configuration }
 
@@ -61,6 +62,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       _selectedType = _types.single;
       _step = _ConnectStep.configuration;
     }
+    _avatarEmoji = _defaultAvatarCode(_selectedType);
   }
 
   @override
@@ -175,15 +177,40 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
           child: Semantics(
             button: true,
             label: l10n.tapToChooseAvatar,
-            child: GestureDetector(
-              onTap: _showAvatarPicker,
-              child: CircleAvatar(
-                radius: 40,
-                backgroundColor: _avatarColor,
-                child: Icon(
-                  WalletIcons.fromCodePoint(_avatarEmoji),
-                  color: Colors.white,
-                  size: 30,
+            child: Tooltip(
+              message: l10n.tapToChooseAvatar,
+              child: GestureDetector(
+                onTap: _showAvatarPicker,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    WalletAvatar(
+                      icon: _avatarEmoji,
+                      color: _avatarColor,
+                      size: 80,
+                    ),
+                    PositionedDirectional(
+                      end: -3,
+                      bottom: -3,
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: theme.colorScheme.surface,
+                            width: 2,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          size: 15,
+                          color: theme.colorScheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -272,6 +299,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       _selectedType = type;
       _step = _ConnectStep.configuration;
       _addressController.clear();
+      _avatarEmoji = _defaultAvatarCode(type);
       if (type.importsDescriptor) {
         _setWalletName(_defaultWalletName(type));
       } else {
@@ -286,6 +314,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       _selectedType = WalletType.manual;
       _addressController.clear();
       _nameController.clear();
+      _avatarEmoji = _defaultAvatarCode(WalletType.manual);
     });
   }
 
@@ -295,6 +324,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       builder: (context) => AvatarPicker(
         initialEmoji: _avatarEmoji,
         initialColor: _avatarColor,
+        brandCode: _selectedType.brandAvatarCode,
         onEmojiSelected: (emoji) => _avatarEmoji = emoji,
         onColorSelected: (color) => _avatarColor = color,
       ),
@@ -352,6 +382,11 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
         ? l10n.bitboxDefaultWalletName
         : _walletTypeLabel(type, l10n);
   }
+
+  /// A branded wallet opens with its own mark; manual entry has no brand, so
+  /// it keeps the Bitcoin glyph.
+  String _defaultAvatarCode(WalletType type) =>
+      type.brandAvatarCode ?? WalletIcons.defaultCodePoint;
 
   String _walletTypeLabel(WalletType type, AppLocalizations l10n) {
     switch (type) {

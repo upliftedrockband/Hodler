@@ -1344,6 +1344,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get avatarIconOption => 'Avatar-Symbol';
 
   @override
+  String get useWalletLogo => 'Wallet-Logo verwenden';
+
+  @override
   String get discardChangesTitle => 'Änderungen verwerfen?';
 
   @override

@@ -180,6 +180,8 @@ Do not stack a border on a wide soft shadow, and do not add a second shadow voca
 
 Both the wallet and exchange sheets share one header (`BottomSheetHeader`) and one step rail (`ConnectWizardSteps`): accent-filled numerals, neutral labels, a completed orange connector. Options are a grid of tiles — two or three wallet columns by width, two or three exchange columns by count — each showing an official brand mark on a white plate so dark-on-dark artwork stays legible in the dark theme. Manual entry is the only glyph, since it is not a brand.
 
+The configuration step opens with the selected wallet's avatar, not a generic wallet icon: hardware wallets default to their brand mark on the same white plate, manual entry to the Bitcoin glyph on the avatar colour. Tapping the avatar (or its edit badge) opens `AvatarPicker`, which offers the brand mark back, seven avatar colours, and the icon set; a custom choice is stored in the wallet's `icon`/`color` and rendered by the shared `WalletAvatar` in the connect sheet, picker and wallet list alike. Brand marks are stored as `brand:<type>` rather than an icon index.
+
 ### Navigation
 
 - Material app bars with leading back, left-aligned title (`HodlerAppBar` for detail screens).

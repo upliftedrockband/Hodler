@@ -1345,6 +1345,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avatarIconOption => 'Icono del avatar';
 
   @override
+  String get useWalletLogo => 'Usar el logo de la cartera';
+
+  @override
   String get discardChangesTitle => '¿Descartar cambios?';
 
   @override

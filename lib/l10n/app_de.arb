@@ -502,6 +502,7 @@
   "pasteAddress": "Adresse einfügen",
   "avatarColorOption": "Avatar-Farbe",
   "avatarIconOption": "Avatar-Symbol",
+  "useWalletLogo": "Wallet-Logo verwenden",
   "discardChangesTitle": "Änderungen verwerfen?",
   "discard": "Verwerfen",
   "selectWalletHint": "Wählen Sie, wie Sie Ihre Bitcoin-Wallet verbinden möchten.",

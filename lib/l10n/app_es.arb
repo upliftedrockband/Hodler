@@ -503,6 +503,7 @@
   "pasteAddress": "Pegar dirección",
   "avatarColorOption": "Color del avatar",
   "avatarIconOption": "Icono del avatar",
+  "useWalletLogo": "Usar el logo de la cartera",
   "discardChangesTitle": "¿Descartar cambios?",
   "discard": "Descartar",
   "selectWalletHint": "Elige cómo quieres conectar tu billetera de Bitcoin.",

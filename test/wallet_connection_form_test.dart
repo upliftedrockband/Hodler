@@ -248,7 +248,7 @@ void main() {
     expect(portfolio.capturedAddresses, ['bc1qsingleoption']);
   });
 
-  testWidgets('a new wallet defaults to the wallet icon avatar', (tester) async {
+  testWidgets('manual entry defaults to a bitcoin avatar', (tester) async {
     final portfolio = _CapturingPortfolioService();
     await _pumpForm(
       tester,
@@ -263,6 +263,60 @@ void main() {
     await _tapConnect(tester);
 
     expect(portfolio.capturedEmoji, WalletIcons.defaultCodePoint);
+  });
+
+  testWidgets('a branded wallet defaults to its brand mark avatar', (
+    tester,
+  ) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      walletTypes: const [WalletType.bitbox],
+      portfolioService: portfolio,
+    );
+
+    expect(
+      find.image(const AssetImage('assets/images/wallets/bitbox.png')),
+      findsOneWidget,
+    );
+
+    await _enterAddress(tester, 'wpkh(xpub123)');
+    await _tapConnect(tester);
+
+    expect(portfolio.capturedEmoji, 'brand:bitbox');
+  });
+
+  testWidgets('a custom avatar can replace and restore the brand mark', (
+    tester,
+  ) async {
+    await _pumpForm(
+      tester,
+      size: const Size(500, 1200),
+      walletTypes: const [WalletType.bitbox],
+    );
+
+    final brandMark = find.image(
+      const AssetImage('assets/images/wallets/bitbox.png'),
+    );
+    await tester.tap(brandMark);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.pets), findsOneWidget);
+    expect(brandMark, findsNothing);
+
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use wallet logo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    expect(brandMark, findsOneWidget);
   });
 
   testWidgets('the default avatar can be replaced with a custom one', (

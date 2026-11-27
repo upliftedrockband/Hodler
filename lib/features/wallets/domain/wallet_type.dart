@@ -29,4 +29,17 @@ enum WalletType {
   /// Whether connecting this wallet means pasting a descriptor or an xpub
   /// rather than a single receive address.
   bool get importsDescriptor => this != manual;
+
+  /// The stored avatar value that renders this wallet's official brand mark.
+  /// Manual entry has no brand, and Cake/Trust have no mark in the app yet, so
+  /// they fall back to the default icon avatar.
+  String? get brandAvatarCode => switch (this) {
+    bitbox => 'brand:bitbox',
+    coldcard => 'brand:coldcard',
+    ledger => 'brand:ledger',
+    trezor => 'brand:trezor',
+    keystone => 'brand:keystone',
+    liana => 'brand:liana',
+    cake || trust || manual => null,
+  };
 }

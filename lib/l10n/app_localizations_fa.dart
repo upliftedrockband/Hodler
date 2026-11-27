@@ -1322,6 +1322,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get avatarIconOption => 'نماد آواتار';
 
   @override
+  String get useWalletLogo => 'استفاده از لوگوی کیف پول';
+
+  @override
   String get discardChangesTitle => 'تغییرات دور انداخته شود؟';
 
   @override
