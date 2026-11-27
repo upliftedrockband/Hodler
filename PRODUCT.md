@@ -38,7 +38,7 @@ Fast, ad-free, no upsells, no account or integration paywalls, Bitcoin only. Ope
 
 Confirmed capabilities:
 
-- On-chain wallet connections through a BitBox watch-only import (paste the account's Descriptor (wpkh) or extended public key from the BitBox app) or manual Bitcoin address input, optional avatar, wallet details. Ledger, Trezor, Cake and Trust are reserved for future integrations.
+- On-chain wallet connections through a watch-only hardware wallet import (paste the account's Descriptor (wpkh) or extended public key: BitBox02, Coldcard, Ledger, Trezor, Keystone, Liana, each with its own export steps) or manual Bitcoin address input, optional avatar, wallet details. Cake and Trust are reserved for future integrations.
 - Exchange account connections through a multi-step wizard, exchange details.
 - Transaction ledger with filtering and sorting, manual add, transaction details with explorer links, per-year and per-exchange transaction views.
 - Portfolio overview with fiat value, metrics, a yearly chart, and a year-detail page.
