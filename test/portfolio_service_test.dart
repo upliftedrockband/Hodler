@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
   _RecordingAdapter(this.statuses);
@@ -101,4 +102,45 @@ void main() {
     expect(result.isRight(), isTrue);
     expect(adapter.payloads, hasLength(1));
   });
+
+  test(
+    'connectWallet sends a branded avatar to an up-to-date server',
+    () async {
+      final adapter = _RecordingAdapter([200]);
+      final service = _serviceWith(adapter);
+
+      final result = await service.connectWallet(
+        addresses: ['bc1qfirst'],
+        name: 'BitBox Wallet',
+        emoji: 'brand:bitbox',
+        color: '#2E1065',
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(adapter.payloads, hasLength(1));
+      expect(adapter.payloads.single['icon'], 'brand:bitbox');
+    },
+  );
+
+  test(
+    'connectWallet downgrades a rejected brand avatar instead of failing',
+    () async {
+      // Older servers reject multi-character icons with a 400.
+      final adapter = _RecordingAdapter([400, 200]);
+      final service = _serviceWith(adapter);
+
+      final result = await service.connectWallet(
+        addresses: ['bc1qfirst'],
+        name: 'BitBox Wallet',
+        emoji: 'brand:bitbox',
+        color: '#2E1065',
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(adapter.payloads, hasLength(2));
+      expect(adapter.payloads.first['icon'], 'brand:bitbox');
+      expect(adapter.payloads.last['icon'], WalletIcons.defaultCodePoint);
+      expect(adapter.payloads.last['addresses'], ['bc1qfirst']);
+    },
+  );
 }
