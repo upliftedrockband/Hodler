@@ -1,29 +1,34 @@
-using Corz.Extensions.DateTime;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Events;
-using Hodler.Domain.Portfolios.Models;
-using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Ports.Repositories;
+using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
-using Hodler.Domain.Shared.Models;
 using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.EventHandler;
 
+/// <summary>
+/// Re-values a portfolio's transactions after its display currency changed. The work calls external
+/// price providers and depends on the number of transactions, so it runs asynchronously off the
+/// domain event rather than inside the command that requested the change.
+/// </summary>
 public class PortfolioDisplayCurrencyChangedEventHandler : IDomainEventHandler<PortfolioDisplayCurrencyChanged>
 {
     private readonly IHistoricalBitcoinPriceProvider _historicalBitcoinPriceProvider;
     private readonly ILogger<PortfolioDisplayCurrencyChangedEventHandler> _logger;
     private readonly IPortfolioRepository _portfolioRepository;
+    private readonly IPortfolioSummaryBroadcaster _portfolioSummaryBroadcaster;
 
     public PortfolioDisplayCurrencyChangedEventHandler(
         IPortfolioRepository portfolioRepository,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        IPortfolioSummaryBroadcaster portfolioSummaryBroadcaster,
         ILogger<PortfolioDisplayCurrencyChangedEventHandler> logger
     )
     {
         _portfolioRepository = portfolioRepository;
         _historicalBitcoinPriceProvider = historicalBitcoinPriceProvider;
+        _portfolioSummaryBroadcaster = portfolioSummaryBroadcaster;
         _logger = logger;
     }
 
@@ -51,72 +56,27 @@ public class PortfolioDisplayCurrencyChangedEventHandler : IDomainEventHandler<P
             return;
         }
 
-        var nonRemovedTransactions = portfolio.ManualTransactions.NonRemovedTransactions;
+        var result = await portfolio.RecalculateDisplayCurrencyAsync(
+            _historicalBitcoinPriceProvider,
+            cancellationToken
+        );
 
-        if (nonRemovedTransactions.Count == 0)
+        if (!result.IsSuccess)
         {
-            _logger.LogInformation("No transactions to update for portfolio {PortfolioId}", portfolioId);
+            _logger.LogInformation(
+                "No transactions to re-value for portfolio {PortfolioId} to display currency {Currency}",
+                portfolioId, newDisplayCurrency.Ticker);
             return;
         }
 
-        // Batch-fetch historical prices for the entire date range in the new display currency
-        var transactionDates = nonRemovedTransactions
-            .Select(t => t.Timestamp.ToDate())
-            .ToList();
+        await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
 
-        var minDate = transactionDates.Min();
-        var maxDate = transactionDates.Max();
+        await _portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(portfolioId, cancellationToken);
 
-        var historicalPrices = await _historicalBitcoinPriceProvider
-            .GetHistoricalPriceOfDateIntervalAsync(newDisplayCurrency, minDate, maxDate, cancellationToken);
-
-        // Update all transactions with the new display currency amount (idempotent)
-        var updatedTransactions = new List<Transaction>();
-
-        foreach (var transaction in portfolio.ManualTransactions)
-        {
-            if (transaction.IsRemoved)
-            {
-                updatedTransactions.Add(transaction);
-                continue;
-            }
-
-            var transactionDate = transaction.Timestamp.ToDate();
-
-            if (!historicalPrices.TryGetValue(transactionDate, out var btcPriceOnDate))
-            {
-                // Fallback: fetch individual date if batch didn't contain it
-                btcPriceOnDate = await _historicalBitcoinPriceProvider
-                    .GetHistoricalPriceOnDateAsync(newDisplayCurrency, transactionDate, cancellationToken);
-            }
-
-            var newFiatAmountInDisplayCurrency = new FiatAmount(
-                transaction.BtcAmount * btcPriceOnDate.Price.Amount,
-                newDisplayCurrency
-            );
-
-            updatedTransactions.Add(transaction with
-            {
-                FiatAmountInDisplayCurrency = newFiatAmountInDisplayCurrency
-            });
-        }
-
-        // Use reflection or a domain method to set the updated transactions
-        // Since Portfolio exposes ManualTransactions as settable internally, we reconstruct
-        var updatedPortfolio = new Portfolio(
-            portfolio.Id,
-            new ManualTransactions(updatedTransactions),
-            portfolio.UserId,
-            portfolio.DisplayCurrency,
-            portfolio.BitcoinWallets,
-            portfolio.ConnectedExchanges,
-            portfolio.TaxExemptionMinimumHoldingPeriod
-        );
-
-        await _portfolioRepository.StoreAsync(updatedPortfolio, cancellationToken);
+        await _portfolioSummaryBroadcaster.PushPortfolioSummaryAsync(portfolioId, cancellationToken);
 
         _logger.LogInformation(
-            "Successfully updated {Count} transactions for portfolio {PortfolioId} to display currency {Currency}",
-            nonRemovedTransactions.Count, portfolioId, newDisplayCurrency.Ticker);
+            "Successfully updated transactions for portfolio {PortfolioId} to display currency {Currency}",
+            portfolioId, newDisplayCurrency.Ticker);
     }
 }

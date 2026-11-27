@@ -14,6 +14,11 @@ public class BlockchainTransaction : Entity
     public string ToAddress { get; set; } = null!;
     public decimal NetworkFeeInBtc { get; set; }
     public decimal NetworkFeeInUsd { get; set; }
+    public decimal? FiatAmountInDisplayCurrency { get; set; }
+    public Guid TransactionId { get; set; }
+    public int? SourceType { get; set; }
+    public string? SourceIdentifier { get; set; }
+    public string? SourceName { get; set; }
     public string? Note { get; set; }
     public int Type { get; set; }
 

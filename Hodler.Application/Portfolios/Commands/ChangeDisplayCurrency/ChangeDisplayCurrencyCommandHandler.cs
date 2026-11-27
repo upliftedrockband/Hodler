@@ -1,7 +1,9 @@
 using Hodler.Application.Shared.Commands;
+using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Shared.Results;
 using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
@@ -11,9 +13,9 @@ public class ChangeDisplayCurrencyCommandHandler(
     IPortfolioRepository portfolioRepository,
     ITransactionService transactionService,
     ILogger<ChangeDisplayCurrencyCommandHandler> logger
-) : CommandHandler<ChangeDisplayCurrencyCommand, bool>(transactionService, logger)
+) : CommandHandler<ChangeDisplayCurrencyCommand, IResult<bool>>(transactionService, logger)
 {
-    protected override async Task<bool> HandleCommandAsync(
+    protected override async Task<IResult<bool>> HandleCommandAsync(
         ChangeDisplayCurrencyCommand request,
         CancellationToken cancellationToken
     )
@@ -25,15 +27,13 @@ public class ChangeDisplayCurrencyCommandHandler(
         var portfolio = await portfolioQueryService.FindPortfolioAsync(request.UserId, cancellationToken);
 
         if (portfolio is null)
-        {
-            throw new InvalidOperationException($"Portfolio not found for user {request.UserId}");
-        }
+            return new FailureResult<bool>(new NoPortfolioFoundForUserFailure(request.UserId));
 
         var changed = portfolio.ChangeDisplayCurrency(request.FiatCurrency);
 
         if (changed)
             await portfolioRepository.StoreAsync(portfolio, cancellationToken);
 
-        return changed;
+        return new SuccessResult<bool>(changed);
     }
 }

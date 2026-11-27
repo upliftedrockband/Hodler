@@ -26,6 +26,12 @@ public interface IManualTransactions : IReadOnlyCollection<Transaction>
 
     SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions);
 
+    Task<IManualTransactions> ChangeDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        FiatCurrency newDisplayCurrency,
+        CancellationToken cancellationToken = default
+    );
+
     IManualTransactions MarkAsRemoved(TransactionId transactionId);
 
     IManualTransactions MarkAsRemoved(IEnumerable<TransactionId> transactionIds);

@@ -13,7 +13,7 @@ public class RealTimePortfolioTrackingService(
     IConnectedPortfolioTracker connectedPortfolioTracker,
     IServiceScopeFactory serviceScopeFactory,
     ILogger<RealTimePortfolioTrackingService> logger)
-    : BackgroundService
+    : BackgroundService, IPortfolioSummaryBroadcaster
 {
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(30);
 
@@ -36,25 +36,84 @@ public class RealTimePortfolioTrackingService(
         }
     }
 
-    internal async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
+    public async Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default)
     {
         var connections = connectedPortfolioTracker.GetConnections().ToList();
 
         if (connections.Count == 0)
             return;
 
-        await using var priceScope = serviceScopeFactory.CreateAsyncScope();
-        var priceProvider = priceScope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
-        var priceCatalog = await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
+        var priceCatalog = await GetPriceCatalogAsync(cancellationToken);
 
         var tasks = connections
-            .Select(c => PushPortfolioSummaryAsync(c.Key, c.Value, priceCatalog, cancellationToken))
+            .Select(c => PushPortfolioSummaryToConnectionAsync(c.Key, c.Value, priceCatalog, cancellationToken))
             .ToList();
 
         await Task.WhenAll(tasks);
     }
 
-    private async Task PushPortfolioSummaryAsync(
+    /// <summary>
+    /// Pushes the summary of a single portfolio to the clients subscribed to it, leaving clients
+    /// tracking other portfolios untouched.
+    /// </summary>
+    public async Task PushPortfolioSummaryAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var connections = connectedPortfolioTracker
+            .GetConnections()
+            .Where(c => c.Value.Value == portfolioId.Value)
+            .ToList();
+
+        if (connections.Count == 0)
+            return;
+
+        var priceCatalog = await GetPriceCatalogAsync(cancellationToken);
+
+        var tasks = connections
+            .Select(c => PushPortfolioSummaryToConnectionAsync(c.Key, c.Value, priceCatalog, cancellationToken))
+            .ToList();
+
+        await Task.WhenAll(tasks);
+    }
+
+    /// <summary>
+    /// Notifies the clients tracking a portfolio that its wallet list changed, leaving clients
+    /// tracking other portfolios untouched.
+    /// </summary>
+    public async Task PushWalletsUpdatedAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var connections = connectedPortfolioTracker
+            .GetConnections()
+            .Where(c => c.Value.Value == portfolioId.Value)
+            .ToList();
+
+        if (connections.Count == 0)
+            return;
+
+        var tasks = connections
+            .Select(c => PushWalletsUpdatedToConnectionAsync(c.Key, portfolioId, cancellationToken))
+            .ToList();
+
+        await Task.WhenAll(tasks);
+    }
+
+    private async Task<IFiatAmountCatalog> GetPriceCatalogAsync(CancellationToken cancellationToken)
+    {
+        await using var priceScope = serviceScopeFactory.CreateAsyncScope();
+        var priceProvider = priceScope.ServiceProvider.GetRequiredService<ICurrentBitcoinPriceProvider>();
+        return await priceProvider.GetBitcoinPriceCatalogAsync(cancellationToken);
+    }
+
+    private async Task PushPortfolioSummaryToConnectionAsync(
         string connectionId,
         PortfolioId portfolioId,
         IFiatAmountCatalog priceCatalog,
@@ -81,6 +140,27 @@ public class RealTimePortfolioTrackingService(
             logger.LogWarning(
                 ex,
                 "Failed to push portfolio summary to connection {ConnectionId} for portfolio {PortfolioId}",
+                connectionId,
+                portfolioId);
+        }
+    }
+
+    private async Task PushWalletsUpdatedToConnectionAsync(
+        string connectionId,
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await hubContext.Clients.Client(connectionId)
+                .SendAsync("WalletsUpdated", cancellationToken: cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                ex,
+                "Failed to push wallets-updated to connection {ConnectionId} for portfolio {PortfolioId}",
                 connectionId,
                 portfolioId);
         }

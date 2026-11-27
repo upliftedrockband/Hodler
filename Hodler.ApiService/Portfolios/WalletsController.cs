@@ -6,6 +6,7 @@ using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Hodler.ApiService.Portfolios;
 
@@ -30,26 +31,36 @@ public class WalletsController(IMediator mediator) : ApiController
     }
 
     [HttpPost("connect")]
+    [EnableRateLimiting(ServiceConstants.RateLimitWalletConnect)]
+    [RequestSizeLimit(16 * 1024)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> ConnectBitcoinWalletAsync(
         [FromBody] ConnectBitcoinWalletRequest dto,
         CancellationToken cancellationToken = default
     )
     {
-        var command = new ConnectBitcoinWalletCommand(
-            UserId,
-            new BitcoinAddress(dto.Address),
-            new WalletName(dto.Name),
-            new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color))
-        );
+        try
+        {
+            var command = new ConnectBitcoinWalletCommand(
+                UserId,
+                BitcoinAddresses.From(dto.Addresses ?? []),
+                new WalletName(dto.Name),
+                new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color)),
+                dto.TreatTransactionsAsInvestments
+            );
 
-        var result = await mediator.Send(command, cancellationToken);
+            var result = await mediator.Send(command, cancellationToken);
 
-        return result.IsSuccess
-            ? Ok()
-            : BadRequest(result.Failures);
-
+            return result.IsSuccess
+                ? Ok()
+                : BadRequest(result.Failures);
+        }
+        catch (Exception exception)
+        {
+            return HandleException(exception);
+        }
     }
 
     [HttpDelete("disconnect/{walletId}")]
@@ -60,7 +71,7 @@ public class WalletsController(IMediator mediator) : ApiController
         CancellationToken cancellationToken = default
     )
     {
-        var command = new DisconnectBitcoinWalletCommand(new BitcoinWalletId(walletId));
+        var command = new DisconnectBitcoinWalletCommand(UserId, new BitcoinWalletId(walletId));
         var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess

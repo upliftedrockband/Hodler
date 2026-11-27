@@ -1,10 +1,11 @@
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Results;
 using Hodler.Domain.Users.Models;
 using MediatR;
 
 namespace Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 
-public class ChangeDisplayCurrencyCommand : IRequest<bool>
+public class ChangeDisplayCurrencyCommand : IRequest<IResult<bool>>
 {
     public UserId UserId { get; }
     public FiatCurrency FiatCurrency { get; }

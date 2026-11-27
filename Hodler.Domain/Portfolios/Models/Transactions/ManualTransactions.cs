@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using Corz.Extensions.DateTime;
 using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Shared.Models;
@@ -162,6 +163,69 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
             taxFreeFiatAmount,
             taxFreeFiatReturnOnInvestmentPercentage
         );
+    }
+
+    /// <summary>
+    /// Re-values every active transaction in <paramref name="newDisplayCurrency"/> by fetching the
+    /// Bitcoin price for the whole transaction period in one call. Removed transactions are kept as-is.
+    /// </summary>
+    public async Task<IManualTransactions> ChangeDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        FiatCurrency newDisplayCurrency,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
+        ArgumentNullException.ThrowIfNull(newDisplayCurrency);
+
+        var activeTransactions = NonRemovedTransactions.ToList();
+
+        if (activeTransactions.Count == 0)
+            return this;
+
+        var transactionDates = new List<DateOnly>(activeTransactions.Count);
+        foreach (var transaction in activeTransactions)
+        {
+            transactionDates.Add(transaction.Timestamp.ToDate());
+        }
+
+        var historicalPrices = await historicalBitcoinPriceProvider.GetHistoricalPriceOfDateIntervalAsync(
+            newDisplayCurrency,
+            transactionDates.Min(),
+            transactionDates.Max(),
+            cancellationToken
+        );
+
+        var bitcoinPriceByDate = historicalPrices
+            .ToDictionary(entry => entry.Key, entry => entry.Value.Price);
+
+        var updatedTransactions = new List<Transaction>(Items.Count);
+        var changed = false;
+
+        foreach (var transaction in Items)
+        {
+            if (!transaction.IsRemoved
+                && bitcoinPriceByDate.TryGetValue(transaction.Timestamp.ToDate(), out var price))
+            {
+                var revalued = transaction with
+                {
+                    FiatAmountInDisplayCurrency = new FiatAmount(
+                        transaction.BtcAmount.Amount * price.Amount,
+                        newDisplayCurrency
+                    )
+                };
+
+                if (!revalued.Equals(transaction))
+                    changed = true;
+
+                updatedTransactions.Add(revalued);
+                continue;
+            }
+
+            updatedTransactions.Add(transaction);
+        }
+
+        return changed ? new ManualTransactions(updatedTransactions) : this;
     }
 
     public bool AlreadyExists(Transaction newTransaction) =>

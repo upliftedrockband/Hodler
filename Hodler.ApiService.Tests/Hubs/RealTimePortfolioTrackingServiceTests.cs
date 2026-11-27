@@ -188,6 +188,104 @@ public class RealTimePortfolioTrackingServiceTests
     }
 
     [Fact]
+    public async Task PushPortfolioSummaryAsync_OnlyPushesConnectionsTrackingThatPortfolio()
+    {
+        // Arrange
+        var changedPortfolio = new PortfolioId(Guid.NewGuid());
+        var otherPortfolio = new PortfolioId(Guid.NewGuid());
+        var (sut, clientProxy, queryService, priceCatalog) = Create(
+        [
+            ("conn-changed", changedPortfolio),
+            ("conn-other", otherPortfolio)
+        ]);
+
+        queryService
+            .Setup(q => q.GetPortfolioSummaryAsync(
+                It.IsAny<PortfolioId>(),
+                priceCatalog.Object,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(EmptySummary);
+
+        // Act
+        await sut.PushPortfolioSummaryAsync(changedPortfolio);
+
+        // Assert — clients tracking unrelated portfolios must not be notified
+        queryService.Verify(
+            q => q.GetPortfolioSummaryAsync(
+                changedPortfolio,
+                priceCatalog.Object,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        queryService.Verify(
+            q => q.GetPortfolioSummaryAsync(
+                otherPortfolio,
+                priceCatalog.Object,
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        clientProxy.Verify(
+            c => c.SendCoreAsync(
+                "PortfolioSummaryUpdated",
+                It.IsAny<object?[]>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task PushPortfolioSummaryAsync_WithNoSubscribedConnection_SendsNothing()
+    {
+        // Arrange
+        var (sut, clientProxy, _, _) = Create([("conn-other", new PortfolioId(Guid.NewGuid()))]);
+
+        // Act
+        await sut.PushPortfolioSummaryAsync(new PortfolioId(Guid.NewGuid()));
+
+        // Assert
+        clientProxy.Verify(
+            c => c.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task PushWalletsUpdatedAsync_OnlyPushesConnectionsTrackingThatPortfolio()
+    {
+        // Arrange
+        var changedPortfolio = new PortfolioId(Guid.NewGuid());
+        var otherPortfolio = new PortfolioId(Guid.NewGuid());
+        var (sut, clientProxy, _, _) = Create(
+        [
+            ("conn-changed", changedPortfolio),
+            ("conn-other", otherPortfolio)
+        ]);
+
+        // Act
+        await sut.PushWalletsUpdatedAsync(changedPortfolio);
+
+        // Assert
+        clientProxy.Verify(
+            c => c.SendCoreAsync(
+                "WalletsUpdated",
+                It.Is<object?[]>(args => args.Length == 0),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task PushWalletsUpdatedAsync_WithNoSubscribedConnection_SendsNothing()
+    {
+        // Arrange
+        var (sut, clientProxy, _, _) = Create([("conn-other", new PortfolioId(Guid.NewGuid()))]);
+
+        // Act
+        await sut.PushWalletsUpdatedAsync(new PortfolioId(Guid.NewGuid()));
+
+        // Assert
+        clientProxy.Verify(
+            c => c.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task BroadcastToAllConnectionsAsync_WhenOperationCanceled_PropagatesException()
     {
         // Arrange

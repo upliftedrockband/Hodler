@@ -7,19 +7,31 @@ namespace Hodler.ApiService.Mappings.Portfolios;
 
 public class BitcoinWalletMapping : IRegister
 {
+    /// <summary>
+    /// Busy addresses can hold tens of thousands of transactions. Returning all of them would
+    /// produce multi-megabyte responses, so the payload is capped and the total is reported.
+    /// </summary>
+    public const int MaxTransactionsInResponse = 250;
+
     public void Register(TypeAdapterConfig config)
     {
         config
             .NewConfig<IBitcoinWallet, BitcoinWalletDto>()
             .Map(dest => dest.Id, src => src.Id.Value)
             .Map(dest => dest.WalletName, src => src.WalletName)
-            .Map(dest => dest.Address, src => src.Address.Value)
+            .Map(dest => dest.Addresses, src => src.Addresses.Select(address => address.Value).ToList())
             .Map(dest => dest.Balance, src => src.Balance.Amount)
             .Map(dest => dest.ConnectedDate, src => src.ConnectedDate)
             .Map(dest => dest.LastSynced, src => src.LastSynced)
-            .Map(dest => dest.Transactions, src => src.Transactions)
+            .Map(dest => dest.Transactions,
+                src => src.Transactions
+                    .OrderByDescending(transaction => transaction.Timestamp)
+                    .Take(MaxTransactionsInResponse))
+            .Map(dest => dest.TotalTransactionCount, src => src.Transactions.Count)
             .Map(dest => dest.Icon, src => src.Avatar.Icon.Value)
-            .Map(dest => dest.Color, src => src.Avatar.Color.Value);
+            .Map(dest => dest.Color, src => src.Avatar.Color.Value)
+            .Map(dest => dest.TreatTransactionsAsInvestments,
+                src => src.TreatTransactionsAsInvestments);
 
         config
             .NewConfig<IReadOnlyCollection<IBitcoinWallet>, ConnectedWalletsDto>()
@@ -32,18 +44,18 @@ public class BitcoinWalletMapping : IRegister
         config
             .NewConfig<BlockchainTransaction, BlockchainTransactionDto>()
             .MapWith(x => new BlockchainTransactionDto(
-                x.NetBitcoin.Amount,
+                x.BtcAmount.Amount,
                 x.TransactionHash.Value,
-                x.MarketPrice.Adapt<FiatAmountDto>(),
-                x.FiatValue.Adapt<FiatAmountDto>(),
+                x.MarketPriceInUsd.Adapt<FiatAmountDto>(),
+                x.FiatAmountInUsd.Adapt<FiatAmountDto>(),
                 x.Timestamp,
                 x.Status,
                 x.FromAddress.Value,
                 x.ToAddress.Value,
-                x.NetworkFee.Amount,
+                x.TransactionFee == null ? 0 : x.TransactionFee.Amount,
                 x.FiatFee.Adapt<FiatAmountDto>(),
                 x.Note,
-                x.TransactionType,
+                x.Type,
                 x.BitcoinWalletId.Value
             ));
     }

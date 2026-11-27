@@ -84,3 +84,79 @@ This project is licensed under the [LICENSE NAME] license. See the `LICENSE` fil
 ## Contact
 
 For queries or collaborations, reach out at [your-email@example.com].
+
+## WalletConnect
+
+The web client can pair a Bitcoin wallet over WalletConnect. The backend exposes
+the public configuration at `GET /api/config/walletconnect` so a self-hosted
+deployment can change the Reown project id and relay without rebuilding the
+Flutter client.
+
+Set these values in `.env` (used by `docker-compose.yaml`):
+
+```dotenv
+REOWN_PROJECT_ID=your_reown_project_id
+REOWN_RELAY_URL=wss://relay.walletconnect.com
+```
+
+`REOWN_PROJECT_ID` comes from [cloud.reown.com](https://cloud.reown.com). Leave it
+empty to hide the WalletConnect entry point.
+
+`REOWN_RELAY_URL` is a **WalletConnect relay WebSocket URL**, not the Hodler
+URL. For a deployment reachable at `hodler.mydomain.com`, keep the default
+`wss://relay.walletconnect.com`. If you run your own WalletConnect relay, point
+it at that separate service, for example `wss://relay.mydomain.com`; pointing it
+at `hodler.mydomain.com` will not work because the Hodler API is not a relay.
+
+The Flutter client also accepts `--dart-define=REOWN_PROJECT_ID` and
+`--dart-define=REOWN_RELAY_URL` for standalone builds, but server-provided
+values take precedence when the backend exposes them.
+
+## Full transaction history
+
+Wallet connections persist every address returned by WalletConnect's
+`getAccountAddresses` call. `POST /api/Portfolio/Wallets/connect` accepts an
+`addresses` array (the first entry becomes the wallet's primary address); the
+API and the Flutter models expose `addresses` only. The legacy `Address` column
+is backfilled into `Addresses` and then dropped by the
+`RemoveBitcoinWalletAddress` migration.
+
+The connect endpoint only persists addresses and enqueues a
+`BitcoinWalletConnected` domain event. The transactional outbox processor runs
+the Blockstream import after the request commits, so connecting returns
+immediately even for wallets with long histories. Display-currency revaluation
+uses the same queued-event path, so it also runs off the request thread.
+Synchronization walks
+Blockstream's paginated `txs/chain` endpoint for every address until the
+address' own reported transaction count is reached (a busy address can require
+thousands of pages), includes the mempool page, merges transactions shared by
+multiple addresses, and uses the current time for unconfirmed transactions
+instead of the zero `block_time` value. After the import the sync verifies that
+the net of all received/sent flows equals the wallet balance. A mismatch is
+recorded as a domain failure instead of fabricating an opening position.
+
+The public Blockstream API starts throttling after roughly 600 page requests, so
+extremely busy addresses (the genesis address has 67,504 transactions, i.e.
+~2,700 pages) cannot be imported transaction by transaction. The importer
+therefore fetches the newest `MaxTransactionsPerAddress` transactions (2,000 by
+default) and the portfolio aggregates the *older* net from the on-chain
+statistics, so holdings still match the chain exactly. Only a complete history
+is reconciled field by field: if a complete import does not add up to the
+balance the sync fails with `BitcoinWalletHistoryMismatchFailure` instead of
+storing inconsistent data.
+
+Tune the import with `Bitcoin__BlockstreamUrl`, `Bitcoin__MaxTransactionsPerAddress`
+and `Bitcoin__PageRequestIntervalMilliseconds` (`BITCOIN_*` in `.env`). Point
+`BlockstreamUrl` at a self-hosted Esplora instance to remove the public rate
+limit and raise the import depth. `GET /api/Portfolio/Wallets` always returns the
+250 most recent transactions plus `totalTransactionCount`.
+
+Wallet-connect imports are rate-limited per user, and the public configuration
+endpoint is rate-limited per IP. Relay URLs are required to be `wss://` (or
+loopback `ws://`), and project ids are validated before they are exposed.
+
+Live proof-of-concept tests use public Bitcoin addresses and are opt-in:
+
+```bash
+HODLER_RUN_LIVE_TESTS=1 dotnet test --filter Category=Integration
+```

@@ -71,25 +71,34 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         string? note = null
     );
 
-    Task<IResult> ConnectBitcoinWallet(
-        BitcoinAddress address,
+    IResult ConnectBitcoinWallet(
+        BitcoinAddresses addresses,
         WalletName walletName,
-        IBitcoinBlockchainService blockchainService,
         WalletAvatar? avatar = null,
-        CancellationToken cancellationToken = default
+        bool treatTransactionsAsInvestments = false
     );
 
     IResult DisconnectBitcoinWallet(BitcoinWalletId walletId);
 
-    Task<SyncResult<IPortfolio>> SyncBitcoinWalletAsync(
+    Task<IResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     );
 
     bool IsExchangeConnected(CryptoExchangeName exchangeName);
+    
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
+    
     IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
+    
     bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
+
+    Task<IResult> RecalculateDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CancellationToken cancellationToken = default
+    );
+
     IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears);
 }

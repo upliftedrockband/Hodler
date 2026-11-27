@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Hodler.Domain.Shared.Services;
 
-internal sealed class DomainEventDispatcher : IDomainEventDispatcher
+public sealed class DomainEventDispatcher : IDomainEventDispatcher
 {
     private readonly IServiceProvider _serviceProvider;
 
@@ -24,18 +24,6 @@ internal sealed class DomainEventDispatcher : IDomainEventDispatcher
 
             if (handler != null)
                 await ExecuteHandler(handlerType, handler, domainEvent, cancellationToken);
-        }
-    }
-
-    public async Task PublishEventsOfAsync(
-        DomainEventQueue queue,
-        CancellationToken cancellationToken = default
-    )
-    {
-        while (queue.TryDequeueDomainEvent(out var domainEvent))
-        {
-            if (domainEvent != null)
-                await PublishAsync(domainEvent, cancellationToken);
         }
     }
 

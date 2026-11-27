@@ -1,5 +1,6 @@
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Results;
 
 namespace Hodler.Domain.Portfolios.Models.BitcoinWallets;
 
@@ -7,7 +8,11 @@ public interface IBitcoinWallet
 {
     BitcoinWalletId Id { get; }
     PortfolioId PortfolioId { get; }
-    BitcoinAddress Address { get; }
+    /// <summary>
+    /// Every address that belongs to this wallet, including change addresses.
+    /// </summary>
+    BitcoinAddresses Addresses { get; }
+
     WalletName WalletName { get; }
     WalletAvatar Avatar { get; }
     BlockchainNetwork Network { get; }
@@ -16,8 +21,29 @@ public interface IBitcoinWallet
     BitcoinAmount Balance { get; }
     IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
 
-    Task<IBitcoinWallet> SyncAsync(
+    /// <summary>
+    /// When enabled, received transactions are treated as buys and sent transactions as sells
+    /// in portfolio value calculations.
+    /// </summary>
+    bool TreatTransactionsAsInvestments { get; }
+
+    /// <summary>
+    /// Re-imports the complete on-chain history for every wallet address and verifies
+    /// that the received/sent flows add up to the current balance.
+    /// </summary>
+    /// <returns>
+    /// A success result with the updated wallet, or a failure result when the history
+    /// does not explain the balance.
+    /// </returns>
+    Task<IResult<IBitcoinWallet>> SyncAsync(
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default
+    );
+
+    IBitcoinWallet WithTransactions(IReadOnlyCollection<BlockchainTransaction> transactions);
+
+    IBitcoinWallet ChangeDisplayCurrency(
+        FiatCurrency newDisplayCurrency,
+        IReadOnlyDictionary<DateOnly, FiatAmount> bitcoinPriceByDate
     );
 }

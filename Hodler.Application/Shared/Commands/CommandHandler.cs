@@ -32,6 +32,14 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
                 await transaction.CommitAsync(cancellationToken);
                 return result;
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (AuthenticationException)
+            {
+                throw;
+            }
             catch (Exception exception) when (ShouldRetry(exception))
             {
                 lastException = exception;
@@ -63,10 +71,10 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
     protected abstract Task<TResponse> HandleCommandAsync(TRequest request, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Returns true when the exception is considered transient and the command should be retried.
+    /// Domain failures are deterministic and must never be retried. Caller cancellation and
+    /// authentication failures are rejected before this filter is evaluated.
     /// Override to add retry logic for specific exception types (e.g. serialization failures).
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException
-                                                        && ex is not AuthenticationException
-                                                        && ex is not OperationCanceledException;
+    protected virtual bool ShouldRetry(Exception ex) =>
+        ex is not DomainException and not AggregateDomainException;
 }

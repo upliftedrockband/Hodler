@@ -22,6 +22,7 @@ using Hodler.Contracts.Portfolios.PortfolioValueChart;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Results;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -300,7 +301,9 @@ public class PortfolioController(IMediator mediator) : ApiController
 
         var result = await mediator.Send(command, cancellationToken);
 
-        return Ok(result);
+        return result.IsSuccess
+            ? Ok(result.Value)
+            : BadRequest(result.Failures);
     }
 
     /// <summary>

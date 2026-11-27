@@ -9,5 +9,4 @@ public interface IPortfolioRepository : IRepository<IPortfolio>
 {
     Task<IPortfolio?> FindByAsync(UserId userId, CancellationToken cancellationToken = default);
     Task<IPortfolio?> FindByAsync(PortfolioId portfolioId, CancellationToken cancellationToken = default);
-    Task<IPortfolio?> FindByAsync(BitcoinWalletId walletId, CancellationToken cancellationToken = default);
 }

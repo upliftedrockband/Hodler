@@ -8,6 +8,16 @@ services:
       ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
       ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
       ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
+      # Bitcoin history import. Point BlockstreamUrl at your own Esplora to import
+      # deep histories: the public API rate-limits after roughly 600 page requests.
+      Bitcoin__BlockstreamUrl: "${BITCOIN_BLOCKSTREAM_URL:-https://blockstream.info/api}"
+      Bitcoin__MaxTransactionsPerAddress: "${BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS:-2000}"
+      Bitcoin__PageRequestIntervalMilliseconds: "${BITCOIN_PAGE_REQUEST_INTERVAL_MS:-1000}"
+      # WalletConnect / Reown. The project id comes from cloud.reown.com.
+      # RelayUrl is a WalletConnect relay WebSocket endpoint, NOT the Hodler
+      # domain. Use wss://relay.mydomain.com only if you run your own relay.
+      WalletConnect__ProjectId: "${REOWN_PROJECT_ID:-}"
+      WalletConnect__RelayUrl: "${REOWN_RELAY_URL:-wss://relay.walletconnect.com}"
     ports:
       - "5469:5469"
     depends_on:
