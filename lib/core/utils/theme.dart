@@ -80,10 +80,11 @@ class AppThemes {
   static const error = Color(0xFFEF4444);
   static const success = Color(0xFF22C55E);
 
-  // Contrast-safe variants for text on light surfaces. #EF4444 and #22C55E are
-  // readable on the dark base but fall below 4.5:1 on white.
+  // Contrast-safe variants for text on light surfaces. #EF4444, #22C55E and
+  // #FC9E30 are readable on the dark base but fall below 4.5:1 on white.
   static const errorOnLight = Color(0xFFB91C1C);
   static const successOnLight = Color(0xFF15803D);
+  static const primaryOnLight = Color(0xFFC2410C);
 
   static const fontFamily = 'Inter';
   static const monoFontFamily = 'JetBrainsMono';
@@ -97,6 +98,15 @@ class AppThemes {
 
   static Color negativeOn(Brightness brightness) =>
       brightness == Brightness.dark ? error : errorOnLight;
+
+  /// Bitcoin orange used as text/foreground. On light surfaces the accent fill
+  /// colour drops to 2.08:1, so light swaps to [primaryOnLight] (5.18:1) the
+  /// same way gains and losses swap to their `*OnLight` variants.
+  static Color primaryTextOn(Brightness brightness) =>
+      brightness == Brightness.dark ? primary : primaryOnLight;
+
+  static Color primaryTextColor(BuildContext context) =>
+      primaryTextOn(Theme.of(context).brightness);
 
   static Color positiveColor(BuildContext context) =>
       positiveOn(Theme.of(context).brightness);
@@ -169,10 +179,12 @@ class AppThemes {
 
   static BoxDecoration glassBottomSheet(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Light sheets keep the blur showing faintly through a near-opaque surface.
+    // A dark tint over a light page washes the sheet out and kills contrast.
     return BoxDecoration(
       color: isDark
           ? Colors.white.withValues(alpha: 0.06)
-          : Colors.black.withValues(alpha: 0.04),
+          : surfaceLight.withValues(alpha: 0.95),
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       border: Border(
         top: BorderSide(
@@ -324,6 +336,7 @@ class AppThemes {
     brightness: Brightness.light,
     primaryColor: primary,
     scaffoldBackgroundColor: bgLight,
+    fontFamily: fontFamily,
     colorScheme: ColorScheme.light(
       primary: primary,
       secondary: primaryDark,
@@ -369,14 +382,16 @@ class AppThemes {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: glassBgLight(0.5),
+      // White on a white sheet hides the field; a faint ink tint keeps it
+      // visible without turning it into a second surface colour.
+      fillColor: Colors.black.withValues(alpha: 0.03),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+        borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.14)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.08)),
+        borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.14)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

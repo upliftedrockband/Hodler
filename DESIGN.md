@@ -4,6 +4,7 @@ description: Bitcoin-only portfolio tracker — glass surfaces over a near-black
 colors:
   primary: "#FC9E30"
   primary-dark: "#E07C0C"
+  primary-on-light: "#C2410C"
   secondary: "#FB9D30"
   on-accent: "#000000"
   bg-dark: "#0A0A0C"
@@ -103,6 +104,7 @@ The palette, type and shape all live in `lib/core/utils/theme.dart` and `lib/cor
 - **Bitcoin orange `#FC9E30`** — the only accent. Primary buttons, FAB, the selected state, the brand mark, chart accents.
 - **On accent is black `#000000`.** White on `#FC9E30` measures 2.08:1 and is banned; black measures 10.07:1.
 - **Primary dark `#E07C0C`** — used for the small action buttons that expand off the FAB. Also carries black foreground.
+- **Accent text on light `#C2410C`** — `AppThemes.primaryTextColor(context)`. The accent fill drops to 2.08:1 on white, so any *orange text or numeral* on a light surface (the wallet balance, an accent value) uses this instead. Dark surfaces keep `#FC9E30`.
 
 ### Neutral
 
@@ -113,6 +115,8 @@ The palette, type and shape all live in `lib/core/utils/theme.dart` and `lib/cor
 
 - **Gain and loss are semantic, not decorative.** Use `AppThemes.positiveColor(context)` / `negativeColor(context)`; the raw `success` and `error` constants are for *fills* only, because `#22C55E` on white is 2.28:1.
 - **Never grey out secondary text on a colored fill.** Tint it from that hue or use the on-accent foreground.
+- **Small labels skip the tinted fill.** A 10% hue fill lifts the surface toward the label colour and pushes a 10px chip label below 4.5:1 on light. Status chips (synced, watch-only, OK) are hairline outlines in the label colour instead.
+- **White plates keep dark artwork.** Anything that sits on a white plate (wallet marks, the QR plate on wallet details) uses `surfaceLight` with a `textLight` glyph and a hairline `outline` border so the plate separates from a light card.
 
 ## Typography
 
@@ -143,6 +147,8 @@ Two devices only:
 1. **Glass** — `GlassCard` / `context.glassCard`: a translucent surface over the page, a 1px hairline border, and a wide soft shadow (`blur 24`, `offset (0, 8)`). It falls back to an opaque surface when the system asks for reduced motion.
 2. **Outline** — tables, metric grids and detail panels use a 1px `colorScheme.outline` border with no shadow.
 
+Bottom sheets (`context.glassBottomSheet`) follow the same logic: dark theme keeps the translucent white tint, light theme uses a near-opaque white surface (`surfaceLight` at 0.95) so the sheet is readable over the page instead of a washed-out grey.
+
 Do not stack a border on a wide soft shadow, and do not add a second shadow vocabulary.
 
 ## Shapes
@@ -167,7 +173,12 @@ Do not stack a border on a wide soft shadow, and do not add a second shadow voca
 ### Inputs / Fields
 
 - Filled with a translucent glass tint, 12px radius, 50dp height (`context.sizes.inputHeight`), orange 1.5px border only on focus.
+- Light theme fills with a 3% ink tint and a 14% ink border, because white-on-white would erase the field.
 - Every field has a visible label; errors appear inline under the field.
+
+### Connect sheets
+
+Both the wallet and exchange sheets share one header (`BottomSheetHeader`) and one step rail (`ConnectWizardSteps`): accent-filled numerals, neutral labels, a completed orange connector. Options are a grid of tiles — two or three wallet columns by width, two or three exchange columns by count — each showing an official brand mark on a white plate so dark-on-dark artwork stays legible in the dark theme. Manual entry is the only glyph, since it is not a brand.
 
 ### Navigation
 

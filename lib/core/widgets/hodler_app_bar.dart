@@ -18,7 +18,7 @@ class HodlerAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Text(
         title.toUpperCase(),
-        style: TextStyle(
+        style: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
           fontWeight: FontWeight.w500,
           letterSpacing: 1.44,
         ),
