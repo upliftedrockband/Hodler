@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hodler/core/services/media_query_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 
 class MetricEntry {
@@ -47,7 +48,7 @@ class MetricsGrid extends StatelessWidget {
       final rows = (metrics.length / cols).ceil();
       return Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(context.radii.md),
           border: Border.all(color: outline),
         ),
         clipBehavior: Clip.antiAlias,
@@ -105,17 +106,23 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final spacing = context.spacing;
+    final isDark = theme.brightness == Brightness.dark;
     return Material(
       color: isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight,
       child: InkWell(
-        hoverColor:
-            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
-        splashColor:
-            Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+        hoverColor: cs.onSurface.withValues(alpha: 0.06),
+        splashColor: cs.onSurface.withValues(alpha: 0.1),
         onTap: metric.onTap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          padding: EdgeInsets.fromLTRB(
+            spacing.lg,
+            spacing.md,
+            spacing.lg,
+            spacing.lg,
+          ),
           decoration: BoxDecoration(
             border: Border(
               right:
@@ -135,10 +142,10 @@ class _Tile extends StatelessWidget {
                     metric.label.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
+                    style: theme.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.12,
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -146,33 +153,24 @@ class _Tile extends StatelessWidget {
                   Icon(
                     metric.icon,
                     size: 14,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.4),
+                    color: cs.onSurface.withValues(alpha: 0.4),
                   ),
               ]),
-              const SizedBox(height: 8),
+              spacing.gapSm,
               Text(
                 metric.value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 18,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.5,
-                  color:
-                      metric.color ?? Theme.of(context).colorScheme.onSurface,
+                  color: metric.color ?? cs.onSurface,
                 ),
               ),
               if (metric.subtitle != null) ...[
-                const SizedBox(height: 4),
+                spacing.gapXs,
                 DefaultTextStyle(
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontFamily: 'monospace',
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  style: AppThemes.mono(11, cs.onSurfaceVariant),
                   child: metric.subtitle!,
                 ),
               ],

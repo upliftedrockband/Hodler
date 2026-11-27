@@ -1,18 +1,15 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_value_chart_dto.dart';
-import 'package:hodler/features/wallets/data/wallet_connector.dart';
-import 'package:hodler/features/wallets/domain/wallet_connector_exception.dart';
 import 'package:hodler/features/wallets/domain/wallet_type.dart';
 import 'package:hodler/features/wallets/presentation/bitcoin_address_input_field.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
@@ -22,6 +19,8 @@ class _CapturingPortfolioService extends PortfolioService {
   _CapturingPortfolioService() : super(Dio());
 
   List<String>? capturedAddresses;
+  String? capturedName;
+  String? capturedEmoji;
 
   @override
   Future<Either<bool, String>> connectWallet({
@@ -32,6 +31,8 @@ class _CapturingPortfolioService extends PortfolioService {
     bool treatTransactionsAsInvestments = false,
   }) async {
     capturedAddresses = addresses;
+    capturedName = name;
+    capturedEmoji = emoji;
     return const Left(true);
   }
 
@@ -52,39 +53,9 @@ class _CapturingPortfolioService extends PortfolioService {
   }
 }
 
-class _FakeWalletConnector implements WalletConnector {
-  _FakeWalletConnector({
-    this.addresses = const [],
-    this.failure,
-    this.pairingCode,
-    this.pending,
-  });
-
-  final List<String> addresses;
-  final WalletConnectorFailure? failure;
-  final String? pairingCode;
-  final Completer<List<String>>? pending;
-  final List<WalletType> requests = [];
-
-  @override
-  Future<List<String>> getBitcoinAddress(
-    WalletType type, {
-    void Function(String code)? onPairingCode,
-  }) async {
-    requests.add(type);
-    if (pairingCode != null) onPairingCode?.call(pairingCode!);
-    if (pending != null) return pending!.future;
-    final failure = this.failure;
-    if (failure != null) throw WalletConnectorException(failure);
-    if (type == WalletType.manual) return const [];
-    return addresses;
-  }
-}
-
 Future<void> _pumpForm(
   WidgetTester tester, {
   Size size = const Size(400, 800),
-  WalletConnector? connector,
   PortfolioService? portfolioService,
   List<WalletType>? walletTypes,
 }) async {
@@ -99,19 +70,22 @@ Future<void> _pumpForm(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ConnectWalletForm(
-            walletConnector: connector ?? _FakeWalletConnector(),
-            walletTypes: walletTypes,
-          ),
-        ),
+        home: Scaffold(body: ConnectWalletForm(walletTypes: walletTypes)),
       ),
     ),
   );
   await tester.pumpAndSettle();
 }
 
-Future<void> _enterManualAddress(WidgetTester tester, String address) async {
+Future<void> _tapWallet(WidgetTester tester, String label) async {
+  final row = find.text(label);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _enterAddress(WidgetTester tester, String address) async {
   await tester.enterText(
     find.descendant(
       of: find.byType(BitcoinAddressInputField),
@@ -122,21 +96,117 @@ Future<void> _enterManualAddress(WidgetTester tester, String address) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapConnect(WidgetTester tester) async {
+  final connectButton = find.widgetWithText(ElevatedButton, 'Connect Wallet');
+  await tester.ensureVisible(connectButton);
+  await tester.pumpAndSettle();
+  await tester.tap(connectButton);
+  await tester.pump();
+}
+
 void main() {
-  testWidgets('shows only the implemented wallet options', (tester) async {
+  testWidgets('offers the supported hardware wallets and manual entry', (
+    tester,
+  ) async {
     await _pumpForm(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('BitBox'), findsOneWidget);
-    expect(find.text('Manual Entry'), findsOneWidget);
+    for (final label in [
+      'BitBox',
+      'Coldcard',
+      'Ledger',
+      'Trezor',
+      'Keystone',
+      'Liana',
+      'Manual Entry',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(
       find.image(const AssetImage('assets/images/wallets/bitbox.png')),
       findsOneWidget,
     );
-    for (final label in ['Ledger', 'Trezor', 'Cake', 'Trust']) {
+    expect(find.text('Descriptor straight from the device'), findsOneWidget);
+    expect(find.text('xpub through a coordinator'), findsNWidgets(2));
+    for (final label in ['Cake', 'Trust']) {
       expect(find.text(label), findsNothing);
     }
   });
+
+  testWidgets('Coldcard shows its own export steps', (tester) async {
+    await _pumpForm(tester);
+
+    await _tapWallet(tester, 'Coldcard');
+
+    expect(find.text('Where to find it'), findsOneWidget);
+    expect(
+      find.textContaining('Advanced/Tools → Export Wallet'),
+      findsOneWidget,
+    );
+    expect(find.text('Descriptor (wpkh) or xpub'), findsWidgets);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).last).controller?.text,
+      'Coldcard',
+    );
+  });
+
+  testWidgets('Ledger explains the coordinator route', (tester) async {
+    await _pumpForm(tester);
+
+    await _tapWallet(tester, 'Ledger');
+
+    expect(
+      find.textContaining('Ledger exports the account xpub only'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Sparrow'), findsOneWidget);
+  });
+
+  testWidgets('Keystone and Liana have their own import guides', (
+    tester,
+  ) async {
+    await _pumpForm(tester);
+    await _tapWallet(tester, 'Keystone');
+    expect(find.textContaining('Export xPub'), findsOneWidget);
+
+    final changeButton = find.text('Change wallet');
+    await tester.ensureVisible(changeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(changeButton);
+    await tester.pumpAndSettle();
+
+    await _tapWallet(tester, 'Liana');
+    expect(find.textContaining('Export descriptor'), findsOneWidget);
+    expect(find.textContaining('Miniscript'), findsOneWidget);
+  });
+
+  for (final type in [
+    WalletType.bitbox,
+    WalletType.coldcard,
+    WalletType.ledger,
+    WalletType.trezor,
+    WalletType.keystone,
+    WalletType.liana,
+  ]) {
+    testWidgets('${type.name} imports a descriptor as one address', (
+      tester,
+    ) async {
+      const descriptor =
+          "wpkh([56f89c3e/84'/0'/4']xpub6DS8bfs9fkUk/<0;1>/*)#c48k0cht";
+      final portfolio = _CapturingPortfolioService();
+      await _pumpForm(tester, walletTypes: [type], portfolioService: portfolio);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).controller?.text,
+        isNotEmpty,
+      );
+      await _enterAddress(tester, descriptor);
+      await _tapConnect(tester);
+
+      expect(portfolio.capturedAddresses, [descriptor]);
+      expect(portfolio.capturedName, isNotEmpty);
+    });
+  }
 
   testWidgets('manual entry advances to the configuration step', (
     tester,
@@ -171,16 +241,112 @@ void main() {
       portfolioService: portfolio,
     );
 
-    await _enterManualAddress(tester, 'bc1qsingleoption');
+    await _enterAddress(tester, 'bc1qsingleoption');
     await tester.pumpAndSettle();
-
-    final connectButton = find.widgetWithText(ElevatedButton, 'Connect Wallet');
-    await tester.ensureVisible(connectButton);
-    await tester.pumpAndSettle();
-    await tester.tap(connectButton);
-    await tester.pump();
+    await _tapConnect(tester);
 
     expect(portfolio.capturedAddresses, ['bc1qsingleoption']);
+  });
+
+  testWidgets('manual entry defaults to a bitcoin avatar', (tester) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      walletTypes: const [WalletType.manual],
+      portfolioService: portfolio,
+    );
+
+    expect(find.byIcon(WalletIcons.defaultIcon), findsOneWidget);
+
+    await _enterAddress(tester, 'bc1qdefaultavatar');
+    await tester.pumpAndSettle();
+    await _tapConnect(tester);
+
+    expect(portfolio.capturedEmoji, WalletIcons.defaultCodePoint);
+  });
+
+  testWidgets('a branded wallet defaults to its brand mark avatar', (
+    tester,
+  ) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      walletTypes: const [WalletType.bitbox],
+      portfolioService: portfolio,
+    );
+
+    expect(
+      find.image(const AssetImage('assets/images/wallets/bitbox.png')),
+      findsOneWidget,
+    );
+
+    await _enterAddress(tester, 'wpkh(xpub123)');
+    await _tapConnect(tester);
+
+    expect(portfolio.capturedEmoji, 'brand:bitbox');
+  });
+
+  testWidgets('a custom avatar can replace and restore the brand mark', (
+    tester,
+  ) async {
+    await _pumpForm(
+      tester,
+      size: const Size(500, 1200),
+      walletTypes: const [WalletType.bitbox],
+    );
+
+    final brandMark = find.image(
+      const AssetImage('assets/images/wallets/bitbox.png'),
+    );
+    await tester.tap(brandMark);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.pets), findsOneWidget);
+    expect(brandMark, findsNothing);
+
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use wallet logo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    expect(brandMark, findsOneWidget);
+  });
+
+  testWidgets('the default avatar can be replaced with a custom one', (
+    tester,
+  ) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      size: const Size(500, 1200),
+      walletTypes: const [WalletType.manual],
+      portfolioService: portfolio,
+    );
+
+    await tester.tap(find.byIcon(WalletIcons.defaultIcon));
+    await tester.pumpAndSettle();
+    expect(find.text('Save Avatar'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.pets), findsOneWidget);
+
+    await _enterAddress(tester, 'bc1qcustomavatar');
+    await tester.pumpAndSettle();
+    await _tapConnect(tester);
+
+    final petsIndex = WalletIcons.allIcons.indexOf(Icons.pets);
+    expect(portfolio.capturedEmoji, petsIndex.toString());
   });
 
   testWidgets('manual entry forwards the typed address', (tester) async {
@@ -189,129 +355,78 @@ void main() {
 
     await tester.tap(find.text('Manual Entry'));
     await tester.pumpAndSettle();
-    await _enterManualAddress(tester, 'bc1qmanualaddress');
+    await _enterAddress(tester, 'bc1qmanualaddress');
     await tester.pumpAndSettle();
 
     final nameField = tester.widget<TextField>(find.byType(TextField).last);
     expect(nameField.controller?.text, isNotEmpty);
 
-    final connectButton = find.widgetWithText(ElevatedButton, 'Connect Wallet');
-    await tester.ensureVisible(connectButton);
-    await tester.pumpAndSettle();
-    await tester.tap(connectButton);
-    await tester.pump();
+    await _tapConnect(tester);
 
     expect(portfolio.capturedAddresses, ['bc1qmanualaddress']);
   });
 
-  testWidgets('BitBox fetches addresses and forwards all of them', (
+  testWidgets('BitBox opens the watch-only descriptor form', (tester) async {
+    await _pumpForm(tester);
+
+    await tester.tap(find.text('BitBox'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Where to find it'), findsOneWidget);
+    expect(
+      find.textContaining('Account info → View account details'),
+      findsOneWidget,
+    );
+    expect(find.text('Descriptor (wpkh) or xpub'), findsWidgets);
+    expect(find.byType(BitcoinAddressInputField), findsOneWidget);
+
+    final nameField = tester.widget<TextField>(find.byType(TextField).last);
+    expect(nameField.controller?.text, 'BitBox Wallet');
+  });
+
+  testWidgets('BitBox forwards the descriptor as a single address', (
     tester,
   ) async {
     final portfolio = _CapturingPortfolioService();
-    final connector = _FakeWalletConnector(
-      addresses: const ['bc1qexampleaddress', 'bc1qchangeaddress'],
-    );
-    await _pumpForm(tester, connector: connector, portfolioService: portfolio);
+    await _pumpForm(tester, portfolioService: portfolio);
 
     await tester.tap(find.text('BitBox'));
     await tester.pumpAndSettle();
 
-    expect(connector.requests, [WalletType.bitbox]);
-    expect(find.text('bc1qexampleaddress'), findsOneWidget);
-    expect(find.text('bc1qchangeaddress'), findsOneWidget);
+    const descriptor =
+        "wpkh([56f89c3e/84'/0'/0']xpub6DS8bfs9fkUkkU6jann1aP9RPeoob46oiGZTgB6Ny67e5H2zz7FwKbGQ327JyGwv3YCLfgYor3FQCsUo5jk5s8T5J72ezGWD2BD8cW71n89/<0;1>/*)#c48k0cht";
+    await _enterAddress(tester, descriptor);
+    await _tapConnect(tester);
 
-    final nameField = tester.widget<TextField>(find.byType(TextField));
-    expect(nameField.controller?.text, 'BitBox');
-
-    final connectButton = find.widgetWithText(ElevatedButton, 'Connect Wallet');
-    await tester.ensureVisible(connectButton);
-    await tester.pumpAndSettle();
-    await tester.tap(connectButton);
-    await tester.pump();
-
-    expect(portfolio.capturedAddresses, [
-      'bc1qexampleaddress',
-      'bc1qchangeaddress',
-    ]);
+    expect(portfolio.capturedAddresses, [descriptor]);
+    expect(portfolio.capturedName, 'BitBox Wallet');
   });
 
-  testWidgets('shows the pairing code while the device waits', (tester) async {
-    final pending = Completer<List<String>>();
-    final connector = _FakeWalletConnector(
-      pairingCode: 'a1b2c3d4',
-      pending: pending,
-    );
-    await _pumpForm(tester, connector: connector);
-
-    await tester.tap(find.text('BitBox'));
-    await tester.pump();
-
-    expect(find.text('a1b2c3d4'), findsOneWidget);
-    expect(find.text('Confirm this code on your BitBox'), findsOneWidget);
-
-    pending.complete(const ['bc1qexampleaddress']);
-    await tester.pumpAndSettle();
-
-    expect(find.text('a1b2c3d4'), findsNothing);
-    expect(find.text('bc1qexampleaddress'), findsOneWidget);
-  });
-
-  testWidgets('unsupported BitBox falls back to manual entry', (tester) async {
-    final connector = _FakeWalletConnector(
-      failure: WalletConnectorFailure.unsupported,
-    );
-    await _pumpForm(tester, connector: connector);
-
-    await tester.tap(find.text('BitBox'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text(
-        'Direct connection for this wallet is not available yet. '
-        'Enter its address manually.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byType(BitcoinAddressInputField), findsOneWidget);
-    final nameField = tester.widget<TextField>(find.byType(TextField).last);
-    expect(nameField.controller?.text, 'BitBox');
-  });
-
-  testWidgets('browser-blocked BitBox falls back to manual entry', (
+  testWidgets('the BitBox wallet name can be changed before connecting', (
     tester,
   ) async {
-    final connector = _FakeWalletConnector(
-      failure: WalletConnectorFailure.blockedByBrowser,
-    );
-    await _pumpForm(tester, connector: connector);
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(tester, portfolioService: portfolio);
 
     await tester.tap(find.text('BitBox'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('Chrome and Edge hide security-key devices'),
-      findsOneWidget,
-    );
-    expect(find.byType(BitcoinAddressInputField), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Cold storage');
+    await tester.pumpAndSettle();
+    await _enterAddress(tester, 'wpkh(xpub123)');
+    await _tapConnect(tester);
+
+    expect(portfolio.capturedName, 'Cold storage');
   });
 
-  testWidgets('hardware failures stay on the selection step', (tester) async {
-    final connector = _FakeWalletConnector(
-      failure: WalletConnectorFailure.noDevice,
-    );
-    await _pumpForm(tester, connector: connector);
+  testWidgets('a single BitBox option prefills the default name', (
+    tester,
+  ) async {
+    await _pumpForm(tester, walletTypes: const [WalletType.bitbox]);
 
-    await tester.tap(find.text('BitBox'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text(
-        'No supported wallet was found. Check the connection and try again.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Manual Entry'), findsOneWidget);
-    expect(find.byType(BitcoinAddressInputField), findsNothing);
+    expect(find.text('Where to find it'), findsOneWidget);
+    final nameField = tester.widget<TextField>(find.byType(TextField).last);
+    expect(nameField.controller?.text, 'BitBox Wallet');
   });
 
   testWidgets('toggles the treat transactions as investments option', (

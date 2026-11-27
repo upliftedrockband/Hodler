@@ -17,6 +17,10 @@ class UiConstants {
   static const double chartWidthRatio = 0.92;
   static const double chartMaxWidth = 1080;
   static const double portfolioChartAspect = 370 / 230;
+
+  /// Width at which a full-width connected-sources section flows its cards in
+  /// two columns instead of one, so rows do not stretch across the dashboard.
+  static const double sourcesTwoColumnMinWidth = 840;
 }
 
 class Gaps {

@@ -37,7 +37,9 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
     try {
       await _storage.setLocale(supportedLocale);
       emit(LocaleLoaded(locale: supportedLocale.locale));
-    } catch (e) {}
+    } catch (e) {
+      // Ignore storage failures; the previously loaded locale stays active.
+    }
   }
 
   Future<void> _onClearLocale(

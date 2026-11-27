@@ -72,6 +72,42 @@
   "@biometricLogin": {
     "description": "Biometric login switch item"
   },
+  "biometricLoginDescription": "Unlock the app with your fingerprint or face.",
+  "@biometricLoginDescription": {
+    "description": "Subtitle for the biometric login switch"
+  },
+  "biometricLoginUnavailable": "Biometric login isn't available on this device.",
+  "@biometricLoginUnavailable": {
+    "description": "Shown when the device has no usable biometric authenticator"
+  },
+  "biometricLoginEnableReason": "Confirm your identity to enable biometric login",
+  "@biometricLoginEnableReason": {
+    "description": "System prompt reason while turning biometric login on"
+  },
+  "biometricLoginEnabled": "Biometric login enabled",
+  "@biometricLoginEnabled": {
+    "description": "Confirmation that biometric login was enabled"
+  },
+  "biometricLoginDisabled": "Biometric login disabled",
+  "@biometricLoginDisabled": {
+    "description": "Confirmation that biometric login was disabled"
+  },
+  "biometricLoginFailed": "Biometric authentication failed. Please try again.",
+  "@biometricLoginFailed": {
+    "description": "Shown when biometric authentication does not succeed"
+  },
+  "biometricUnlockTitle": "Unlock Hodler",
+  "@biometricUnlockTitle": {
+    "description": "Title of the biometric lock screen"
+  },
+  "biometricUnlockReason": "Verify your identity to access your portfolio",
+  "@biometricUnlockReason": {
+    "description": "System prompt reason shown while unlocking the app"
+  },
+  "biometricUnlockButton": "Unlock with biometrics",
+  "@biometricUnlockButton": {
+    "description": "Button that starts the biometric unlock"
+  },
   "appPreferences": "App Preferences",
   "@appPreferences": {
     "description": "App preferences section header"
@@ -1307,6 +1343,31 @@
   "@watchOnly": { "description": "Watch-only status badge label" },
   "publicAddress": "Public address",
   "@publicAddress": { "description": "Public address label" },
+  "publicAddresses": "Public addresses",
+  "@publicAddresses": {
+    "description": "Section label listing every address a wallet knows about"
+  },
+  "addressesCount": "{count, plural, =1{1 address} other{{count} addresses}}",
+  "@addressesCount": {
+    "description": "Number of addresses known for a wallet",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "showAllAddresses": "Show all addresses",
+  "@showAllAddresses": {
+    "description": "Opens the full wallet address list"
+  },
+  "primaryAddress": "Primary",
+  "@primaryAddress": {
+    "description": "Tag marking the wallet's primary receive address"
+  },
+  "noAddresses": "No address on file",
+  "@noAddresses": {
+    "description": "Empty state when a wallet has no known addresses"
+  },
+  "showQrCode": "Show QR code",
+  "@showQrCode": { "description": "Action label for the wallet address QR plate" },
   "network_label": "Network",
   "@network_label": { "description": "Network label" },
   "derivation": "Derivation",
@@ -1463,6 +1524,10 @@
   "@avatarIconOption": {
     "description": "Accessible label prefix for avatar icon swatches"
   },
+  "useWalletLogo": "Use wallet logo",
+  "@useWalletLogo": {
+    "description": "Avatar option that restores the connected wallet's brand mark"
+  },
   "discardChangesTitle": "Discard changes?",
   "@discardChangesTitle": {
     "description": "Dialog title when leaving a form with unsaved input"
@@ -1487,6 +1552,18 @@
   "@walletTypeTrezor": {
     "description": "Trezor wallet option"
   },
+  "walletTypeColdcard": "Coldcard",
+  "@walletTypeColdcard": {
+    "description": "Coldcard wallet option"
+  },
+  "walletTypeKeystone": "Keystone",
+  "@walletTypeKeystone": {
+    "description": "Keystone wallet option"
+  },
+  "walletTypeLiana": "Liana",
+  "@walletTypeLiana": {
+    "description": "Liana wallet option"
+  },
   "walletTypeCake": "Cake",
   "@walletTypeCake": {
     "description": "Cake wallet option"
@@ -1495,53 +1572,33 @@
   "@walletTypeTrust": {
     "description": "Trust wallet option"
   },
+  "walletMethodBitbox": "Descriptor from the BitBox app",
+  "@walletMethodBitbox": {
+    "description": "How a BitBox hands over its key"
+  },
+  "walletMethodColdcard": "Descriptor straight from the device",
+  "@walletMethodColdcard": {
+    "description": "How a Coldcard hands over its key"
+  },
+  "walletMethodCoordinator": "xpub through a coordinator",
+  "@walletMethodCoordinator": {
+    "description": "How a wallet that only exposes an xpub connects"
+  },
+  "walletMethodKeystone": "xpub by QR or microSD",
+  "@walletMethodKeystone": {
+    "description": "How a Keystone hands over its key"
+  },
+  "walletMethodLiana": "Miniscript descriptor file",
+  "@walletMethodLiana": {
+    "description": "How a Liana wallet hands over its key"
+  },
+  "walletMethodManual": "Paste a receive address",
+  "@walletMethodManual": {
+    "description": "What manual entry expects"
+  },
   "walletTypeManual": "Manual Entry",
   "@walletTypeManual": {
     "description": "Manual address entry option"
-  },
-  "connectingWallet": "Connecting to your wallet…",
-  "@connectingWallet": {
-    "description": "Shown while a wallet connection is in progress"
-  },
-  "pairingCodeTitle": "Confirm this code on your BitBox",
-  "@pairingCodeTitle": {
-    "description": "Header above the hardware wallet pairing code"
-  },
-  "pairingCodeHint": "The code shown on the device must match. Confirm the pairing there.",
-  "@pairingCodeHint": {
-    "description": "Instructions for confirming the hardware wallet pairing code"
-  },
-  "walletConnectionNotSupported": "Direct connection for this wallet is not available yet. Enter its address manually.",
-  "@walletConnectionNotSupported": {
-    "description": "Manual fallback for wallets without direct integration"
-  },
-  "walletNoDeviceFound": "No supported wallet was found. Check the connection and try again.",
-  "@walletNoDeviceFound": {
-    "description": "No hardware wallet was detected"
-  },
-  "walletBitBoxBlockedByBrowser": "Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.",
-  "@walletBitBoxBlockedByBrowser": {
-    "description": "Web fallback when the browser hides the BitBox02 from WebHID"
-  },
-  "walletPermissionDenied": "USB permission was denied. Allow access and try again.",
-  "@walletPermissionDenied": {
-    "description": "USB permission was denied"
-  },
-  "walletPairingRejected": "Pairing was rejected on the device.",
-  "@walletPairingRejected": {
-    "description": "Hardware wallet pairing was rejected"
-  },
-  "walletNoAddressReturned": "The wallet did not return a Bitcoin address.",
-  "@walletNoAddressReturned": {
-    "description": "Wallet returned no Bitcoin address"
-  },
-  "walletConnectionUnavailable": "Could not reach the wallet. Check the connection and try again.",
-  "@walletConnectionUnavailable": {
-    "description": "Wallet could not be reached"
-  },
-  "walletAddressesFound": "Detected address(es)",
-  "@walletAddressesFound": {
-    "description": "Header above addresses returned by a wallet"
   },
   "enterAddressManually": "Enter the wallet address manually",
   "@enterAddressManually": {
@@ -1551,8 +1608,60 @@
   "@walletManualHint": {
     "description": "Instructions for copying an address from a wallet app"
   },
+  "bitboxDefaultWalletName": "BitBox Wallet",
+  "@bitboxDefaultWalletName": {
+    "description": "Default wallet name for a BitBox watch-only import"
+  },
+  "walletDescriptorLabel": "Descriptor (wpkh) or xpub",
+  "@walletDescriptorLabel": {
+    "description": "Label for the watch-only descriptor or xpub field"
+  },
+  "walletDescriptorHint": "Paste this wallet's descriptor or xpub",
+  "@walletDescriptorHint": {
+    "description": "Placeholder for pasting a descriptor or xpub"
+  },
+  "walletDescriptorHelper": "Use the Native SegWit descriptor (starts with wpkh) or the extended public key. Watch-only: Hodler can read balances but cannot spend.",
+  "@walletDescriptorHelper": {
+    "description": "Hint explaining which key to use for a watch-only import"
+  },
+  "walletInstructionsTitle": "Where to find it",
+  "@walletInstructionsTitle": {
+    "description": "Heading above a hardware wallet import guide"
+  },
+  "bitboxInstructions": "In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.",
+  "@bitboxInstructions": {
+    "description": "Instructions for finding the BitBox descriptor or xpub"
+  },
+  "coldcardInstructions": "On the device, open Advanced/Tools → Export Wallet → Descriptor, pick your account, choose Segwit P2WPKH, then export to SD card, virtual disk, or QR. Paste the full wpkh() string, checksum included.",
+  "@coldcardInstructions": {
+    "description": "Instructions for exporting a Coldcard descriptor"
+  },
+  "ledgerInstructions": "Ledger exports the account xpub only. Connect it to a coordinator such as Sparrow, Specter, or Entropy Lab, export the xpub at m/84'/0'/0', and approve it on the device. Paste the descriptor the coordinator builds, or the xpub itself.",
+  "@ledgerInstructions": {
+    "description": "Instructions for exporting a Ledger xpub through a coordinator"
+  },
+  "trezorInstructions": "Connect the Trezor to a coordinator such as Sparrow or Specter to export the xpub at m/84'/0'/0', or run trezorctl btc get-descriptor -t wpkh -n 0. Paste the descriptor or xpub, then approve the export on the device.",
+  "@trezorInstructions": {
+    "description": "Instructions for exporting a Trezor descriptor or xpub"
+  },
+  "keystoneInstructions": "On the Keystone, open Receive BTC → […] → Export xPub to show the account xpub as a QR code, or export it to microSD. Paste the xpub, or the wpkh() descriptor a coordinator such as Sparrow, Specter, or Nunchuk builds from it.",
+  "@keystoneInstructions": {
+    "description": "Instructions for exporting a Keystone xpub"
+  },
+  "lianaInstructions": "In Liana, open Settings → Wallet → Export descriptor and save the descriptor file. Paste its contents. Liana wallets with a recovery path export Miniscript; import the wpkh() descriptor of a single-key wallet.",
+  "@lianaInstructions": {
+    "description": "Instructions for exporting a Liana descriptor"
+  },
   "changeWallet": "Change wallet",
   "@changeWallet": {
     "description": "Button that returns to wallet selection"
+  },
+  "netOfBuysAndTransfers": "Net of buys & transfers",
+  "@netOfBuysAndTransfers": {
+    "description": "Caption under the total BTC metric on the exchange details page"
+  },
+  "aes256Encrypted": "AES-256 encrypted",
+  "@aes256Encrypted": {
+    "description": "Caption under the API key metric on the exchange details page"
   }
 }

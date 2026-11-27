@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
@@ -11,6 +11,7 @@ import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
@@ -100,22 +101,22 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
             if (filter.isEmpty) {
               _allExchangeTransactions = ex;
             }
-            final nf = _netFiat(ex);
-            final btc = _totalBtc(ex);
-            final isDark = Theme.of(context).brightness == Brightness.dark;
-            final outline = Theme.of(context).colorScheme.outline;
+            final spacing = context.spacing;
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: spacing.xl,
+                vertical: spacing.lg,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildIdentity(isDark, outline),
-                  const SizedBox(height: 16),
-                  _buildMetrics(isDark, outline, nf, btc),
-                  const SizedBox(height: 32),
+                  _buildIdentity(),
+                  spacing.gapLg,
+                  _buildMetrics(ex),
+                  spacing.gapXl,
                   _buildTransactions(state, ex, filter),
-                  const SizedBox(height: 32),
+                  spacing.gapXl,
                 ],
               ),
             );
@@ -125,102 +126,71 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     );
   }
 
-  Widget _buildIdentity(bool isDark, Color outline) {
+  Widget _buildIdentity() {
     final ex = widget.exchange;
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = context.l10n;
+    final theme = context.theme;
+    final cs = theme.colorScheme;
+    final spacing = context.spacing;
+    final positive = AppThemes.positiveColor(context);
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(spacing.xl),
       child: Row(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white : Colors.black87,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: outline),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              (ex.name ?? 'EX').substring(0, 2).toUpperCase(),
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.black : Colors.white,
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
+          _buildExchangeMark(ex),
+          spacing.gapWLg,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l10n.connectedExchange.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 10,
+                  style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w500,
                     letterSpacing: 1.44,
+                    color: cs.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  ex.name ?? '',
-                  style: Theme.of(context).textTheme.headlineLarge,
-                ),
-                const SizedBox(height: 6),
+                spacing.gapXs,
+                Text(ex.name, style: theme.textTheme.headlineLarge),
+                spacing.gapXs,
                 Row(
                   children: [
-                    Icon(Icons.sync, size: 11, color: AppThemes.success),
-                    Gaps.gapW4,
+                    Icon(Icons.sync, size: 12, color: positive),
+                    spacing.gapWXs,
                     Text(
                       ex.lastSynced != null
                           ? '${l10n.lastSynced} ${DateFormat('MMM d, yyyy HH:mm').format(ex.lastSynced!)}'
                           : '',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontFamily: 'JetBrains Mono, monospace',
-                      ),
+                      style: AppThemes.mono(11, cs.onSurfaceVariant),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: AppThemes.success.withValues(alpha: 0.1),
-                        border: Border.all(
-                          color: AppThemes.success.withValues(alpha: 0.3),
+                spacing.gapXs,
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: spacing.sm,
+                    vertical: spacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(context.radii.sm),
+                    border: Border.all(color: positive.withValues(alpha: 0.35)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.verified_user, size: 12, color: positive),
+                      spacing.gapWXs,
+                      Text(
+                        l10n.active.toUpperCase(),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.8,
+                          color: positive,
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.verified_user,
-                            size: 12,
-                            color: AppThemes.success,
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            l10n.active.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.8,
-                              color: AppThemes.success,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -230,41 +200,111 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     );
   }
 
-  Widget _buildMetrics(bool isDark, Color outline, double nf, double btc) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+  /// The exchange's official brand mark on a white plate, matching the
+  /// connection wizard. Unknown exchanges fall back to a monogram tile.
+  Widget _buildExchangeMark(ExchangeDto exchange) {
+    final theme = context.theme;
+    final exchangeInfo = ExchangeData.getExchangeById(
+      exchange.cryptoExchangeId,
+    );
+    final monogram = _monogram(exchange.name);
+    final plate = BoxDecoration(
+      color: AppThemes.surfaceLight,
+      borderRadius: BorderRadius.circular(context.radii.md),
+      border: Border.all(color: theme.colorScheme.outline),
+    );
+
+    final monogramTile = Container(
+      width: 64,
+      height: 64,
+      decoration: plate,
+      alignment: Alignment.center,
+      child: Text(
+        monogram,
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.bold,
+          color: AppThemes.textLight,
+        ),
+      ),
+    );
+
+    if (exchangeInfo == null) return monogramTile;
+
+    return Container(
+      width: 64,
+      height: 64,
+      padding: EdgeInsets.all(context.spacing.sm),
+      decoration: plate,
+      child: Image.asset(
+        exchangeInfo.logoPath,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => Center(
+          child: Text(
+            monogram,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppThemes.textLight,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _monogram(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    return trimmed.substring(0, trimmed.length < 2 ? 1 : 2).toUpperCase();
+  }
+
+  Widget _buildMetrics(List<TransactionInfoDto> transactions) {
+    final l10n = context.l10n;
+    final theme = context.theme;
+    final cs = theme.colorScheme;
+    final spacing = context.spacing;
+    // Transactions carry their own fiat currency; net them in that currency
+    // instead of assuming euro.
+    final currency = transactions.isNotEmpty
+        ? transactions.first.fiatAmount.fiatCurrency
+        : FiatCurrency.euro;
+    final netFiat = NumberFormat.currency(
+      symbol: currency.symbol,
+      decimalDigits: 2,
+    ).format(_netFiat(transactions).abs());
+    final totalBtc = NumberFormat.currency(
+      symbol: '\u20BF',
+      decimalDigits: 4,
+    ).format(_totalBtc(transactions));
 
     return MetricsGrid(
       columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 3,
       metrics: [
         MetricEntry(
           l10n.netFiatSpent,
-          subtitle: Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: Text('All currency'),
-          ),
-          // todo: use FiatCurrency and right symbol
-          '\u20AC${NumberFormat.currency(symbol: '\u20AC', decimalDigits: 2).format(nf.abs()).replaceAll('\u20AC', '')}',
-          color: Theme.of(context).colorScheme.onSurface,
+          netFiat,
+          color: cs.onSurface,
+          subtitle: Text(currency.shortName),
         ),
         MetricEntry(
           l10n.totalBitcoin,
-          '\u20BF ${btc.toStringAsFixed(4)}',
-          color: AppThemes.primary,
-          subtitle: Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: Text('Net of buys & transfers'),
-          ),
+          totalBtc,
+          color: AppThemes.primaryTextColor(context),
+          subtitle: Text(l10n.netOfBuysAndTransfers),
         ),
         MetricEntry(
           l10n.apiKey,
-          'kr........51d',
-          color: Theme.of(context).colorScheme.onSurface,
-          // todo: placeholder till it's implemented in api
+          widget.exchange.maskedApiKey ?? l10n.noData,
+          color: cs.onSurface,
           subtitle: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.verified_user_outlined),
-              Text('AES-256 encrypted'),
+              Icon(
+                Icons.verified_user_outlined,
+                size: 14,
+                color: cs.onSurfaceVariant,
+              ),
+              spacing.gapWXs,
+              Text(l10n.aes256Encrypted),
             ],
           ),
         ),
@@ -305,8 +345,9 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     for (final t in transactions) {
       if (t.type.isReceiveOrBuy) {
         n += t.fiatAmount.amount.abs();
-      } else if (t.type.isSendOrSell)
+      } else if (t.type.isSendOrSell) {
         n -= t.fiatAmount.amount.abs();
+      }
     }
     return n;
   }
@@ -316,8 +357,9 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     for (final t in transactions) {
       if (t.type.isReceiveOrBuy) {
         b += t.btcAmount.abs();
-      } else if (t.type.isSendOrSell)
+      } else if (t.type.isSendOrSell) {
         b -= t.btcAmount.abs();
+      }
     }
     return b;
   }

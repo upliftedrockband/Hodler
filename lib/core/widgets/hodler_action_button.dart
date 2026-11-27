@@ -14,39 +14,62 @@ class HodlerActionButton extends StatelessWidget {
     this.isDestructive = false,
     this.isPrimary = false,
   });
+
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.all(5.0),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final disabled = onPressed == null;
+
+    // The foreground has to be spelled out: the text themes carry an explicit
+    // colour, so inheriting it would paint dark-on-dark in one theme and
+    // light-on-light in the other.
+    final Color background;
+    final Color foreground;
+    if (isDestructive) {
+      background = scheme.errorContainer;
+      foreground = scheme.onErrorContainer;
+    } else if (isPrimary) {
+      background = scheme.primary;
+      foreground = scheme.onPrimary;
+    } else {
+      background = Colors.transparent;
+      foreground = scheme.onSurface;
+    }
+
+    return SizedBox(
+      width: double.infinity,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: isDestructive
-              ? theme.colorScheme.errorContainer
-              : isPrimary
-                  ? theme.colorScheme.secondaryContainer
-                  : theme.colorScheme.surfaceContainer,
-          foregroundColor: isDestructive
-              ? theme.colorScheme.onErrorContainer
-              : isPrimary
-                  ? theme.colorScheme.onSecondary
-                  : theme.colorScheme.onSurfaceVariant,
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          backgroundColor: background,
+          foregroundColor: foreground,
+          disabledBackgroundColor: scheme.onSurface.withValues(alpha: 0.06),
+          disabledForegroundColor: scheme.onSurfaceVariant,
+          elevation: 0,
+          side: isPrimary || isDestructive
+              ? BorderSide.none
+              : BorderSide(color: scheme.outline),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: Icon(icon, size: 24),
-              ),
-            if (icon != null) const SizedBox(width: 8),
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 8),
+            ],
             Flexible(
               child: Text(
                 text,
-                style: theme.textTheme.bodyLarge,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: disabled ? scheme.onSurfaceVariant : foreground,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive launcher foreground: the dark "H" of the Hodler mark.
+     Derived from assets/logo/hodler-mark.svg (the "H" subpaths only); the
+     orange background comes from @color/ic_launcher_background. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="-27.386"
+        android:translateY="-114.11"
+        android:scaleX="0.331477"
+        android:scaleY="0.331477">
+        <path
+            android:fillColor="#09090A"
+            android:fillType="evenOdd"
+            android:pathData="M173.06 431.8C173.06 481.8 173.06 531.81 173.06 581.81C181.58 582.3 190.19 581.99 198.72 582C204.03 582.01 209.63 582.6 214.71 581.2C214.71 531.4 214.71 481.6 214.71 431.8C200.83 431.8 186.94 431.8 173.06 431.8ZM276.04 431.76C276.04 481.84 276.04 531.91 276.04 581.98C290 581.98 303.96 581.98 317.92 581.98C317.92 531.91 317.92 481.84 317.92 431.76C303.96 431.76 290 431.76 276.04 431.76ZM271.07 485.03C253.96 487.79 236.85 490.54 219.74 493.3C219.74 505.65 219.74 518.01 219.74 530.36C236.85 527.5 253.96 524.65 271.07 521.79C271.07 509.54 271.07 497.28 271.07 485.03Z" />
+    </group>
+</vector>

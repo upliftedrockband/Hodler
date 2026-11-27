@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 
 import '../domain/portfolio/bitcoin_wallet_dto.dart';
 import '../domain/portfolio/portfolio_summary_dto.dart';
@@ -91,19 +92,37 @@ class PortfolioService {
       return Right(errorMessage);
     }
 
+    Future<Response<dynamic>> postConnect(String icon) => _dio.post(
+      '/api/Portfolio/Wallets/connect',
+      data: {
+        'addresses': walletAddresses,
+        'name': name,
+        'icon': icon,
+        'color': color,
+        'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
+      },
+    );
+
     try {
-      final response = await _dio.post(
-        '/api/Portfolio/Wallets/connect',
-        data: {
-          'addresses': walletAddresses,
-          'name': name,
-          'icon': emoji,
-          'color': color,
-          'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
-        },
-      );
+      final response = await postConnect(emoji);
       if (response.statusCode == 200) {
         return const Left(true);
+      }
+      return Right(errorMessage);
+    } on DioException catch (error) {
+      // Servers older than the brand-avatar change reject any icon that is not
+      // a single grapheme, which would fail the whole connection. Retry once
+      // with the plain default icon so the wallet still connects; only a
+      // rejected avatar is downgraded, not the address import itself.
+      if (error.response?.statusCode == 400 && WalletIcons.isBrand(emoji)) {
+        try {
+          final retry = await postConnect(WalletIcons.defaultCodePoint);
+          if (retry.statusCode == 200) {
+            return const Left(true);
+          }
+        } on Exception {
+          // Fall through to the generic failure below.
+        }
       }
       return Right(errorMessage);
     } on Exception {

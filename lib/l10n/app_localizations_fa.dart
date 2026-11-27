@@ -63,6 +63,37 @@ class AppLocalizationsFa extends AppLocalizations {
   String get biometricLogin => 'ورود بیومتریک';
 
   @override
+  String get biometricLoginDescription =>
+      'برنامه را با اثر انگشت یا چهره‌ات باز کن.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'ورود بیومتریک در این دستگاه در دسترس نیست.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'برای فعال‌سازی ورود بیومتریک هویتت را تأیید کن';
+
+  @override
+  String get biometricLoginEnabled => 'ورود بیومتریک فعال شد';
+
+  @override
+  String get biometricLoginDisabled => 'ورود بیومتریک غیرفعال شد';
+
+  @override
+  String get biometricLoginFailed =>
+      'احراز هویت بیومتریک ناموفق بود. دوباره تلاش کن.';
+
+  @override
+  String get biometricUnlockTitle => 'باز کردن قفل هودلر';
+
+  @override
+  String get biometricUnlockReason => 'برای دسترسی به پرتفوی هویتت را تأیید کن';
+
+  @override
+  String get biometricUnlockButton => 'باز کردن قفل با بیومتریک';
+
+  @override
   String get appPreferences => 'تنظیمات برنامه';
 
   @override
@@ -1103,6 +1134,32 @@ class AppLocalizationsFa extends AppLocalizations {
   String get publicAddress => 'آدرس عمومی';
 
   @override
+  String get publicAddresses => 'آدرس‌های عمومی';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آدرس',
+      one: 'یک آدرس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'نمایش همه آدرس‌ها';
+
+  @override
+  String get primaryAddress => 'اصلی';
+
+  @override
+  String get noAddresses => 'هیچ آدرسی ثبت نشده است';
+
+  @override
+  String get showQrCode => 'نمایش کد QR';
+
+  @override
   String get network_label => 'شبکه';
 
   @override
@@ -1265,6 +1322,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get avatarIconOption => 'نماد آواتار';
 
   @override
+  String get useWalletLogo => 'استفاده از لوگوی کیف پول';
+
+  @override
   String get discardChangesTitle => 'تغییرات دور انداخته شود؟';
 
   @override
@@ -1284,52 +1344,40 @@ class AppLocalizationsFa extends AppLocalizations {
   String get walletTypeTrezor => 'Trezor';
 
   @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
   String get walletTypeCake => 'Cake';
 
   @override
   String get walletTypeTrust => 'Trust';
 
   @override
+  String get walletMethodBitbox => 'Descriptor از برنامه BitBox';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor مستقیم از دستگاه';
+
+  @override
+  String get walletMethodCoordinator => 'xpub با یک هماهنگ‌کننده';
+
+  @override
+  String get walletMethodKeystone => 'xpub با QR یا microSD';
+
+  @override
+  String get walletMethodLiana => 'فایل Descriptor مینی‌اسکریپت';
+
+  @override
+  String get walletMethodManual => 'یک آدرس دریافت را جای‌گذاری کنید';
+
+  @override
   String get walletTypeManual => 'ورود دستی';
-
-  @override
-  String get connectingWallet => 'در حال اتصال به کیف‌پول…';
-
-  @override
-  String get pairingCodeTitle => 'این کد را روی BitBox خود تأیید کنید';
-
-  @override
-  String get pairingCodeHint =>
-      'کدی که روی دستگاه نمایش داده می‌شود باید یکسان باشد. جفت‌سازی را روی دستگاه تأیید کنید.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'اتصال مستقیم برای این کیف‌پول هنوز در دسترس نیست. آدرس آن را دستی وارد کنید.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'هیچ کیف‌پول پشتیبانی‌شده‌ای پیدا نشد. اتصال را بررسی و دوباره تلاش کنید.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'کروم و اج دستگاه‌های کلید امنیتی مانند BitBox02 را از صفحات وب پنهان می‌کنند، بنابراین مرورگر آن را ندید. نشانی را همین‌جا دستی وارد کنید یا کیف‌پول را در برنامه اندروید متصل کنید.';
-
-  @override
-  String get walletPermissionDenied =>
-      'دسترسی USB رد شد. دسترسی را مجاز کنید و دوباره تلاش کنید.';
-
-  @override
-  String get walletPairingRejected => 'جفت‌سازی روی دستگاه رد شد.';
-
-  @override
-  String get walletNoAddressReturned => 'کیف‌پول هیچ آدرس بیت‌کوینی برنگرداند.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'دسترسی به کیف‌پول ممکن نشد. اتصال را بررسی و دوباره تلاش کنید.';
-
-  @override
-  String get walletAddressesFound => 'آدرس(های) شناسایی‌شده';
 
   @override
   String get enterAddressManually => 'آدرس کیف‌پول را دستی وارد کنید';
@@ -1339,5 +1387,52 @@ class AppLocalizationsFa extends AppLocalizations {
       'آدرس دریافت را از برنامه کیف‌پول کپی کنید و در پایین جای‌گذاری کنید.';
 
   @override
+  String get bitboxDefaultWalletName => 'کیف‌پول BitBox';
+
+  @override
+  String get walletDescriptorLabel => 'Descriptor (wpkh) یا xpub';
+
+  @override
+  String get walletDescriptorHint =>
+      'Descriptor یا xpub این کیف پول را جای‌گذاری کنید';
+
+  @override
+  String get walletDescriptorHelper =>
+      'از Descriptor نیتیو سگویت (با wpkh شروع می‌شود) یا کلید عمومی گسترده استفاده کنید. فقط‌خواندنی: Hodler موجودی را می‌خواند و نمی‌تواند وجهی خرج کند.';
+
+  @override
+  String get walletInstructionsTitle => 'کجا آن را پیدا کنید';
+
+  @override
+  String get bitboxInstructions =>
+      'در برنامه BitBox، حساب بیت‌کوین خود را انتخاب کنید، Account info → View account details را باز کنید و Descriptor (wpkh) یا Extended public key را کپی کنید. این کلید فقط‌خواندنی به Hodler اجازه می‌دهد موجودی و آدرس‌ها را بدون دستگاه بخواند؛ نمی‌تواند وجهی خرج کند.';
+
+  @override
+  String get coldcardInstructions =>
+      'روی دستگاه Advanced/Tools → Export Wallet → Descriptor را باز کنید، حساب خود را انتخاب کنید، Segwit P2WPKH را بزنید و به کارت SD، دیسک مجازی یا QR صادر کنید. رشته کامل wpkh() همراه با checksum را جای‌گذاری کنید.';
+
+  @override
+  String get ledgerInstructions =>
+      'Ledger فقط xpub حساب را صادر می‌کند. آن را به یک هماهنگ‌کننده مانند Sparrow، Specter یا Entropy Lab وصل کنید، xpub را در m/84\'/0\'/0\' صادر و روی دستگاه تأیید کنید. Descriptor ساخته‌شده یا خود xpub را جای‌گذاری کنید.';
+
+  @override
+  String get trezorInstructions =>
+      'Trezor را به هماهنگ‌کننده‌ای مانند Sparrow یا Specter وصل کنید تا xpub در m/84\'/0\'/0\' صادر شود، یا trezorctl btc get-descriptor -t wpkh -n 0 را اجرا کنید. Descriptor یا xpub را جای‌گذاری و صدور را روی دستگاه تأیید کنید.';
+
+  @override
+  String get keystoneInstructions =>
+      'در Keystone، Receive BTC → […] → Export xPub را باز کنید تا xpub به‌صورت QR نمایش داده شود، یا آن را به microSD صادر کنید. xpub یا Descriptor wpkh() ساخته‌شده توسط Sparrow، Specter یا Nunchuk را جای‌گذاری کنید.';
+
+  @override
+  String get lianaInstructions =>
+      'در Liana، Settings → Wallet → Export descriptor را باز کنید و فایل را ذخیره کنید. محتوای آن را جای‌گذاری کنید. کیف پول‌های Liana با مسیر بازیابی، مینی‌اسکریپت صادر می‌کنند؛ Descriptor wpkh() یک کیف پول تک‌کلید را وارد کنید.';
+
+  @override
   String get changeWallet => 'تغییر کیف‌پول';
+
+  @override
+  String get netOfBuysAndTransfers => 'خالص خریدها و انتقال‌ها';
+
+  @override
+  String get aes256Encrypted => 'رمزگذاری‌شده با AES-256';
 }

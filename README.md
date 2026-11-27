@@ -27,24 +27,39 @@ A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.
 
 ## Wallet connections
 
-Hodler reads public Bitcoin addresses; it never asks a wallet to sign
-anything. The connect flow currently offers **BitBox02** and **manual address
-entry**.
+Hodler reads public Bitcoin wallet data; it never asks a wallet to sign
+anything. The connect flow imports a watch-only descriptor or xpub from a
+hardware wallet, or takes a single receive address, and works identically on
+web and mobile. No USB, WebHID or device transport is involved: the brand only
+decides which export steps Hodler shows.
 
-- **BitBox02** — USB on Android only. Browsers cannot reach it: Chromium hides
-  security-key (FIDO) HID devices from WebHID, so the web connect sheet opens
-  straight into manual entry.
-- **Manual entry** — available everywhere and works with any Bitcoin wallet:
-  copy the receive address from the wallet app and paste it in.
+- **BitBox (BitBox02)** — in the BitBoxApp, open the Bitcoin account, choose
+  **Account info → View account details**, and copy the **Descriptor (wpkh)**
+  or **Extended public key**. The app shows the full descriptor on screen, so
+  no coordinator is needed.
+- **Coldcard** — on the device, open **Advanced/Tools → Export Wallet →
+  Descriptor**, pick the account, choose **Segwit P2WPKH**, and export to SD
+  card, virtual disk, NFC or QR. Paste the full `wpkh(...)` string with its
+  checksum.
+- **Ledger** — Ledger exposes the account xpub only. Export it at
+  `m/84'/0'/0'` through a BIP-388 coordinator (Sparrow, Specter, Entropy Lab)
+  and approve it on the device, then paste the descriptor it builds or the
+  xpub itself.
+- **Trezor** — the same coordinator route (Sparrow, Specter), or
+  `trezorctl btc get-descriptor -t wpkh -n 0`, then paste the descriptor or
+  xpub.
+- **Keystone** — **Receive BTC → […] → Export xPub** shows the xpub as a QR
+  code; export to microSD or paste the xpub that a coordinator (Sparrow,
+  Specter, Nunchuk) wraps into a `wpkh(...)` descriptor.
+- **Liana** — **Settings → Wallet → Export descriptor** saves a descriptor
+  file. Wallets with a recovery path export Miniscript; import the `wpkh()`
+  descriptor of a single-key wallet.
+- **Manual entry** — works with any Bitcoin wallet: copy the receive address
+  from the wallet app and paste it in.
 
-The `WalletType` enum and `WalletConnector` interface also reserve slots for
-Ledger, Trezor, Cake and Trust so their integrations can land without changing
-the connect flow. Manual entry sends a single-element `addresses` list to the
-backend, which persists every address and syncs its history.
-
-To exercise the web BitBox path by hand, launch Chrome with
-`--disable-hid-blocklist`; with default settings the browser hides the device
-from the WebHID picker.
+`WalletType` keeps Cake and Trust reserved for future integrations. Every
+connect sends a single-element `addresses` list to the backend, which persists
+it and syncs its history.
 
 The selected server must be reachable before connecting; the address import is
 performed by the backend outbox.

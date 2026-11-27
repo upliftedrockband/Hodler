@@ -7,10 +7,12 @@ import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/application/exchange_state.dart';
+import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/exchange/presentation/connected_exchanges.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
 import 'package:hodler/features/wallets/presentation/connected_wallets.dart';
@@ -44,9 +46,17 @@ class _DashboardPageState extends State<DashboardPage>
   PortfolioSummaryDto? _portfolioSummary;
   PortfolioChartLoaded? _portfolioChartData;
   final notificationService = getIt<NotificationService>();
-  bool _isWalletsEmpty = true;
-  bool _isExchangesEmpty = true;
+
+  /// Cached connected sources. The connected-sources layout renders only the
+  /// sections that actually have rows, so an empty wallet or exchange section
+  /// never leaves an empty column behind.
+  List<BitcoinWalletDto>? _wallets;
+  List<ExchangeDto>? _exchanges;
   bool _hubConnected = false;
+
+  bool get _sourcesResolved => _wallets != null && _exchanges != null;
+
+  bool get _sourcesEmpty => _wallets!.isEmpty && _exchanges!.isEmpty;
 
   @override
   void initState() {
@@ -71,7 +81,6 @@ class _DashboardPageState extends State<DashboardPage>
 
   Widget _buildPage() {
     final l10n = AppLocalizations.of(context)!;
-    final bothEmpty = _isWalletsEmpty && _isExchangesEmpty;
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
@@ -125,7 +134,9 @@ class _DashboardPageState extends State<DashboardPage>
                       ? _buildChartAndTransactions()
                       : const ShimmerLoading(height: 350, borderRadius: 16),
                   Gaps.gap16,
-                  if (bothEmpty)
+                  if (!_sourcesResolved)
+                    const ShimmerLoading(height: 150, borderRadius: 16)
+                  else if (_sourcesEmpty)
                     _buildEmptyState(l10n)
                   else
                     _buildConnectedSources(),
@@ -172,15 +183,9 @@ class _DashboardPageState extends State<DashboardPage>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!isInitial)
-                Expanded(
-                  flex: 2,
-                  child: yearlyChart,
-                ),
+              if (!isInitial) Expanded(flex: 2, child: yearlyChart),
               if (!isInitial) Gaps.gapW16,
-              Expanded(
-                child: transactionCard,
-              ),
+              Expanded(child: transactionCard),
             ],
           ),
         );
@@ -191,27 +196,71 @@ class _DashboardPageState extends State<DashboardPage>
   Widget _buildConnectedSources() {
     const walletsKey = ValueKey('connected_wallets');
     const exchangesKey = ValueKey('connected_exchanges');
-    final wallets = const ConnectedWallets(key: walletsKey);
-    final exchanges = const ConnectedExchanges(key: exchangesKey);
+
+    final wallets = _wallets ?? const [];
+    final exchanges = _exchanges ?? const [];
+
+    final sections = <Widget>[
+      if (wallets.isNotEmpty)
+        ConnectedWallets(
+          key: walletsKey,
+          wallets: wallets,
+          currentBitcoinPrice: _portfolioSummary?.currentBitcoinPrice,
+          onDisconnect: _disconnectWallet,
+        ),
+      if (exchanges.isNotEmpty)
+        ConnectedExchanges(
+          key: exchangesKey,
+          exchanges: exchanges,
+          onDisconnect: _disconnectExchange,
+        ),
+    ];
+
+    // Only one source is connected: let it own the full width instead of
+    // leaving an empty column behind.
+    if (sections.length == 1) return sections.single;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 600;
-        return Wrap(
-          runSpacing: 16,
-          spacing: isWide ? 16 : 0,
+        if (constraints.maxWidth < MediaQueryService.breakpointCompact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < sections.length; i++) ...[
+                if (i > 0) Gaps.gap16,
+                sections[i],
+              ],
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: isWide ? (constraints.maxWidth - 16) / 2 : double.infinity,
-              child: wallets,
-            ),
-            SizedBox(
-              width: isWide ? (constraints.maxWidth - 16) / 2 : double.infinity,
-              child: exchanges,
-            ),
+            Expanded(child: sections[0]),
+            Gaps.gapW16,
+            Expanded(child: sections[1]),
           ],
         );
       },
+    );
+  }
+
+  void _disconnectWallet(BitcoinWalletDto wallet) {
+    setState(() {
+      _wallets = [...?_wallets]
+        ..removeWhere((candidate) => candidate.id == wallet.id);
+    });
+    context.read<PortfolioBloc>().add(DisconnectWallet(wallet.id));
+  }
+
+  void _disconnectExchange(ExchangeDto exchange, bool removeTransactions) {
+    setState(() {
+      _exchanges = [...?_exchanges]
+        ..removeWhere((candidate) => candidate.id == exchange.id);
+    });
+    context.read<ExchangeBloc>().add(
+      DisconnectExchange(exchange.cryptoExchangeId, removeTransactions),
     );
   }
 
@@ -233,14 +282,17 @@ class _DashboardPageState extends State<DashboardPage>
         if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
           _hubConnected = true;
           context.read<PortfolioBloc>().add(
-                ConnectToPortfolioSummaryHub(
-                  portfolioId: _portfolioSummary!.portfolioId!,
-                ),
-              );
+            ConnectToPortfolioSummaryHub(
+              portfolioId: _portfolioSummary!.portfolioId!,
+            ),
+          );
         }
       });
     } else if (state is WalletsLoaded) {
-      setState(() => _isWalletsEmpty = state.wallets.isEmpty);
+      setState(() => _wallets = state.wallets);
+    } else if (state is WalletsError) {
+      setState(() => _wallets ??= const []);
+      notificationService.error(context, state.message);
     } else if (state is PortfolioError) {
       notificationService.error(context, state.message);
     } else {
@@ -251,8 +303,15 @@ class _DashboardPageState extends State<DashboardPage>
 
   void _onExchangeStateChanged(BuildContext context, ExchangeState state) {
     if (state is ExchangesLoaded) {
-      setState(() => _isExchangesEmpty = state.exchanges.isEmpty);
+      setState(() => _exchanges = state.exchanges);
+    } else if (state is ExchangeConnected) {
+      notificationService.success(
+        context,
+        AppLocalizations.of(context)!.exchangeConnectedSuccess,
+      );
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else if (state is ExchangeError) {
+      setState(() => _exchanges ??= const []);
       notificationService.error(context, state.message);
     }
   }
@@ -269,12 +328,11 @@ class _DashboardPageState extends State<DashboardPage>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => YearDetailPage(
-          year: year,
-          spots: _portfolioChartData?.spots ?? [],
-        ),
+        builder: (_) =>
+            YearDetailPage(year: year, spots: _portfolioChartData?.spots ?? []),
       ),
     ).then((_) {
+      if (!mounted) return;
       context.read<TransactionBloc>().add(LoadYearTransactions(year));
     });
   }
@@ -291,13 +349,17 @@ class _DashboardPageState extends State<DashboardPage>
               height: 100,
             ),
             const SizedBox(height: 16),
-            Text(l10n.connectWalletOrExchange,
-                style: context.theme.textTheme.titleMedium,
-                textAlign: TextAlign.center),
+            Text(
+              l10n.connectWalletOrExchange,
+              style: context.theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 8),
-            Text(l10n.connectExchangeToSync,
-                style: context.theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center),
+            Text(
+              l10n.connectExchangeToSync,
+              style: context.theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
@@ -327,11 +389,13 @@ class _DashboardPageState extends State<DashboardPage>
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: ExchangeConnectionWizard(
           onConnect: (exchangeType, apiKey, secret) {
-            context.read<ExchangeBloc>().add(ConnectExchange(
-                  cryptoExchangeId: exchangeType,
-                  apiKey: apiKey,
-                  secret: secret,
-                ));
+            context.read<ExchangeBloc>().add(
+              ConnectExchange(
+                cryptoExchangeId: exchangeType,
+                apiKey: apiKey,
+                secret: secret,
+              ),
+            );
             Navigator.pop(context);
           },
         ),

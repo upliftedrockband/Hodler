@@ -1,34 +1,45 @@
-/// Wallets that Hodler can read public Bitcoin addresses from.
+/// Wallets that Hodler can track.
+///
+/// Every hardware wallet is imported through its watch-only descriptor or
+/// extended public key, so they all work the same on web and mobile without a
+/// device transport: the brand only decides which instructions to show.
 enum WalletType {
   bitbox,
+  coldcard,
   ledger,
   trezor,
+  keystone,
+  liana,
   cake,
   trust,
   manual;
 
   /// Wallet types offered in the connect sheet. The remaining values are kept
   /// for future integrations; selecting them is not possible today.
-  static const List<WalletType> selectable = [bitbox, manual];
+  static const List<WalletType> selectable = [
+    bitbox,
+    coldcard,
+    ledger,
+    trezor,
+    keystone,
+    liana,
+    manual,
+  ];
 
-  /// Wallet types offered in the connect sheet on the current platform.
-  ///
-  /// The BitBox02 needs WebHID, which Chromium withholds from security-key
-  /// (FIDO) devices such as this one, so it is only offered outside the
-  /// browser. Web users enter their address manually.
-  static List<WalletType> selectableOn({required bool isWeb}) => isWeb
-      ? selectable
-            .where((type) => type != WalletType.bitbox)
-            .toList(growable: false)
-      : selectable;
+  /// Whether connecting this wallet means pasting a descriptor or an xpub
+  /// rather than a single receive address.
+  bool get importsDescriptor => this != manual;
 
-  /// Hardware wallets talk to the device directly or through a bridge.
-  bool get isHardware =>
-      this == WalletType.bitbox ||
-      this == WalletType.ledger ||
-      this == WalletType.trezor;
-
-  /// Hot wallets are mobile apps; without a direct integration they require
-  /// the address to be copied into the manual field.
-  bool get isHot => this == WalletType.cake || this == WalletType.trust;
+  /// The stored avatar value that renders this wallet's official brand mark.
+  /// Manual entry has no brand, and Cake/Trust have no mark in the app yet, so
+  /// they fall back to the default icon avatar.
+  String? get brandAvatarCode => switch (this) {
+    bitbox => 'brand:bitbox',
+    coldcard => 'brand:coldcard',
+    ledger => 'brand:ledger',
+    trezor => 'brand:trezor',
+    keystone => 'brand:keystone',
+    liana => 'brand:liana',
+    cake || trust || manual => null,
+  };
 }

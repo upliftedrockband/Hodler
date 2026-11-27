@@ -22,6 +22,45 @@ class SettingsInitial extends SettingsState {
   const SettingsInitial();
 }
 
+/// Locally cached preferences, emitted before authentication completes so the
+/// app can apply the theme, language and currency the user last used.
+class SettingsCached extends SettingsState {
+  final ThemeMode themeMode;
+  final String languageCode;
+  final FiatCurrency displayCurrency;
+  final int taxExemptionHoldingPeriod;
+
+  const SettingsCached({
+    required this.themeMode,
+    required this.languageCode,
+    required this.displayCurrency,
+    required this.taxExemptionHoldingPeriod,
+  });
+
+  SettingsCached copyWith({
+    ThemeMode? themeMode,
+    String? languageCode,
+    FiatCurrency? displayCurrency,
+    int? taxExemptionHoldingPeriod,
+  }) {
+    return SettingsCached(
+      themeMode: themeMode ?? this.themeMode,
+      languageCode: languageCode ?? this.languageCode,
+      displayCurrency: displayCurrency ?? this.displayCurrency,
+      taxExemptionHoldingPeriod:
+          taxExemptionHoldingPeriod ?? this.taxExemptionHoldingPeriod,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    themeMode,
+    languageCode,
+    displayCurrency,
+    taxExemptionHoldingPeriod,
+  ];
+}
+
 class SettingsLoading extends SettingsState {}
 
 class SettingsLoaded extends SettingsState {
@@ -58,12 +97,12 @@ class SettingsLoaded extends SettingsState {
 
   @override
   List<Object?> get props => [
-        user,
-        themeMode,
-        languageCode,
-        displayCurrency,
-        taxExemptionHoldingPeriod
-      ];
+    user,
+    themeMode,
+    languageCode,
+    displayCurrency,
+    taxExemptionHoldingPeriod,
+  ];
 }
 
 class ApiKeyAdded extends SettingsState {}

@@ -1,15 +1,17 @@
-import 'dart:html' as html;
+import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:web/web.dart' as web;
+
 void downloadFile(Uint8List bytes, String fileName) {
-  final blob = html.Blob(<dynamic>[bytes]);
-  final url = html.Url.createObjectUrl(blob);
-  final anchor = html.AnchorElement()
+  final blob = web.Blob(<JSAny>[bytes.toJS].toJS);
+  final url = web.URL.createObjectURL(blob);
+  final anchor = web.HTMLAnchorElement()
     ..href = url
     ..download = fileName
     ..style.display = 'none';
-  html.document.body!.append(anchor);
+  web.document.body!.append(anchor);
   anchor.click();
   anchor.remove();
-  html.Url.revokeObjectUrl(url);
+  web.URL.revokeObjectURL(url);
 }

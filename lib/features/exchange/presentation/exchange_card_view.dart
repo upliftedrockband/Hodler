@@ -1,136 +1,155 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/features/exchange/application/exchange_bloc.dart';
+import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/exchange/presentation/exchange_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../application/exchange_bloc.dart';
-import '../application/exchange_event.dart';
-
-class ExchangeCardView extends StatelessWidget {
+class ExchangeCardView extends StatefulWidget {
   final ExchangeDto exchange;
 
-  const ExchangeCardView({super.key, required this.exchange});
+  /// Called after the row has animated away, with the dialog's "remove all
+  /// transactions" choice. The owning section removes the row from its list in
+  /// the same frame, so the widget is never rebuilt after dismissal.
+  final ValueChanged<bool> onDismissed;
+
+  const ExchangeCardView({
+    super.key,
+    required this.exchange,
+    required this.onDismissed,
+  });
+
+  @override
+  State<ExchangeCardView> createState() => _ExchangeCardViewState();
+}
+
+class _ExchangeCardViewState extends State<ExchangeCardView> {
+  bool _removeTransactionsOnDismiss = false;
+
+  ExchangeDto get exchange => widget.exchange;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context);
-    final exchangeInfo =
-        ExchangeData.getExchangeById(exchange.cryptoExchangeId);
+    final exchangeInfo = ExchangeData.getExchangeById(
+      exchange.cryptoExchangeId,
+    );
     final connectedSince =
         '${l10n.connected}: ${FormattingService.formatDate(exchange.connectedSince, locale)}';
     final lastSynced = exchange.lastSynced != null
         ? '${l10n.lastSynced}: ${FormattingService.formatDateTime(exchange.lastSynced!, locale)}'
         : l10n.notSyncedYet;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Dismissible(
-        key: Key(exchange.id),
-        direction: DismissDirection.endToStart,
-        background: Container(
-          alignment: AlignmentDirectional.centerEnd,
-          padding: const EdgeInsetsDirectional.only(end: 20),
-          decoration: BoxDecoration(
-            color: AppThemes.error,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(Icons.delete_outline, color: Colors.white),
+    return Dismissible(
+      key: Key(exchange.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
+        decoration: BoxDecoration(
+          color: AppThemes.error,
+          borderRadius: BorderRadius.circular(12),
         ),
-        confirmDismiss: (_) async {
-          return await _showDisconnectDialog(context);
-        },
-        onDismissed: (_) {},
-        child: Semantics(
-            button: true,
-            label: '${l10n.exchange} · ${exchange.cryptoExchangeId.name}',
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ExchangeDetailsPage(exchange: exchange),
-                  ),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: context.theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    if (exchangeInfo != null)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.asset(
-                          exchangeInfo.logoPath,
-                          width: 44,
-                          height: 44,
-                          errorBuilder: (context, error, stackTrace) =>
-                              _placeholderIcon(),
-                        ),
-                      )
-                    else
-                      _placeholderIcon(),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            exchange.name,
-                            style: context.theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            connectedSince,
-                            style: context.theme.textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            lastSynced,
-                            style: context.theme.textTheme.bodySmall
-                                ?.copyWith(fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        context
-                            .read<ExchangeBloc>()
-                            .add(SyncExchange(exchange.cryptoExchangeId));
-                      },
-                      icon: const Icon(Icons.sync, size: 20),
-                      tooltip: AppLocalizations.of(context)!.syncTransactions,
-                      style: IconButton.styleFrom(
-                        backgroundColor:
-                            AppThemes.primary.withValues(alpha: 0.15),
-                        foregroundColor: AppThemes.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 20,
-                      color: Color(0xFF94A3B8),
-                    ),
-                  ],
-                ),
+        child: const Icon(Icons.delete_outline, color: Colors.white),
+      ),
+      confirmDismiss: (_) async {
+        final removeTransactions = await _showDisconnectDialog(context);
+        if (removeTransactions == null) return false;
+        _removeTransactionsOnDismiss = removeTransactions;
+        return true;
+      },
+      onDismissed: (_) => widget.onDismissed(_removeTransactionsOnDismiss),
+      child: Semantics(
+        button: true,
+        label: '${l10n.exchange} · ${exchange.cryptoExchangeId.name}',
+        child: GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ExchangeDetailsPage(exchange: exchange),
               ),
-            )),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: context.theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                if (exchangeInfo != null)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      exchangeInfo.logoPath,
+                      width: 44,
+                      height: 44,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _placeholderIcon(),
+                    ),
+                  )
+                else
+                  _placeholderIcon(),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        exchange.name,
+                        style: context.theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        connectedSince,
+                        style: context.theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        lastSynced,
+                        style: context.theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    context.read<ExchangeBloc>().add(
+                      SyncExchange(exchange.cryptoExchangeId),
+                    );
+                  },
+                  icon: const Icon(Icons.sync, size: 20),
+                  tooltip: AppLocalizations.of(context)!.syncTransactions,
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppThemes.primary.withValues(alpha: 0.15),
+                    foregroundColor: AppThemes.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: Color(0xFF94A3B8),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -151,6 +170,7 @@ class ExchangeCardView extends StatelessWidget {
     );
   }
 
+  /// Returns the "remove all transactions" choice, or null when cancelled.
   Future<bool?> _showDisconnectDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     bool removeTransactions = false;
@@ -179,18 +199,16 @@ class ExchangeCardView extends StatelessWidget {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(l10n.cancel)),
+              onPressed: () => Navigator.pop(dialogContext, null),
+              child: Text(l10n.cancel),
+            ),
             TextButton(
-                onPressed: () {
-                  context.read<ExchangeBloc>().add(DisconnectExchange(
-                        exchange.cryptoExchangeId,
-                        removeTransactions,
-                      ));
-                  Navigator.pop(dialogContext, true);
-                },
-                child: Text(l10n.disconnect,
-                    style: const TextStyle(color: Colors.red))),
+              onPressed: () => Navigator.pop(dialogContext, removeTransactions),
+              child: Text(
+                l10n.disconnect,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
           ],
         ),
       ),

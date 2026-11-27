@@ -208,6 +208,7 @@ class TransactionRow extends StatelessWidget {
                   Expanded(
                     child: RichText(
                       text: TextSpan(
+                        style: DefaultTextStyle.of(context).style,
                         children: [
                           TextSpan(
                             text: transaction.type.label,

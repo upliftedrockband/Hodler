@@ -6,12 +6,14 @@ class ExchangeDto {
   final String name;
   final DateTime connectedSince;
   final DateTime? lastSynced;
+  final String? maskedApiKey;
   ExchangeDto({
     required this.id,
     required this.cryptoExchangeId,
     required this.name,
     required this.connectedSince,
     this.lastSynced,
+    this.maskedApiKey,
   });
   factory ExchangeDto.fromJson(Map<String, dynamic> json) => ExchangeDto(
         id: json['id'],
@@ -23,5 +25,6 @@ class ExchangeDto {
         lastSynced: json['lastSynced'] != null
             ? DateTime.parse(json['lastSynced'])
             : null,
+        maskedApiKey: json['maskedApiKey'] as String?,
       );
 }

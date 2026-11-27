@@ -64,6 +64,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricLogin => 'Biometric Login';
 
   @override
+  String get biometricLoginDescription =>
+      'Unlock the app with your fingerprint or face.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'Biometric login isn\'t available on this device.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'Confirm your identity to enable biometric login';
+
+  @override
+  String get biometricLoginEnabled => 'Biometric login enabled';
+
+  @override
+  String get biometricLoginDisabled => 'Biometric login disabled';
+
+  @override
+  String get biometricLoginFailed =>
+      'Biometric authentication failed. Please try again.';
+
+  @override
+  String get biometricUnlockTitle => 'Unlock Hodler';
+
+  @override
+  String get biometricUnlockReason =>
+      'Verify your identity to access your portfolio';
+
+  @override
+  String get biometricUnlockButton => 'Unlock with biometrics';
+
+  @override
   String get appPreferences => 'App Preferences';
 
   @override
@@ -1105,6 +1137,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publicAddress => 'Public address';
 
   @override
+  String get publicAddresses => 'Public addresses';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count addresses',
+      one: '1 address',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'Show all addresses';
+
+  @override
+  String get primaryAddress => 'Primary';
+
+  @override
+  String get noAddresses => 'No address on file';
+
+  @override
+  String get showQrCode => 'Show QR code';
+
+  @override
   String get network_label => 'Network';
 
   @override
@@ -1267,6 +1325,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarIconOption => 'Avatar icon';
 
   @override
+  String get useWalletLogo => 'Use wallet logo';
+
+  @override
   String get discardChangesTitle => 'Discard changes?';
 
   @override
@@ -1286,53 +1347,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTypeTrezor => 'Trezor';
 
   @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
   String get walletTypeCake => 'Cake';
 
   @override
   String get walletTypeTrust => 'Trust';
 
   @override
+  String get walletMethodBitbox => 'Descriptor from the BitBox app';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor straight from the device';
+
+  @override
+  String get walletMethodCoordinator => 'xpub through a coordinator';
+
+  @override
+  String get walletMethodKeystone => 'xpub by QR or microSD';
+
+  @override
+  String get walletMethodLiana => 'Miniscript descriptor file';
+
+  @override
+  String get walletMethodManual => 'Paste a receive address';
+
+  @override
   String get walletTypeManual => 'Manual Entry';
-
-  @override
-  String get connectingWallet => 'Connecting to your wallet…';
-
-  @override
-  String get pairingCodeTitle => 'Confirm this code on your BitBox';
-
-  @override
-  String get pairingCodeHint =>
-      'The code shown on the device must match. Confirm the pairing there.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'Direct connection for this wallet is not available yet. Enter its address manually.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'No supported wallet was found. Check the connection and try again.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'Chrome and Edge hide security-key devices like the BitBox02 from web pages, so the browser could not see it. Add the address manually here, or connect the wallet in the Android app.';
-
-  @override
-  String get walletPermissionDenied =>
-      'USB permission was denied. Allow access and try again.';
-
-  @override
-  String get walletPairingRejected => 'Pairing was rejected on the device.';
-
-  @override
-  String get walletNoAddressReturned =>
-      'The wallet did not return a Bitcoin address.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'Could not reach the wallet. Check the connection and try again.';
-
-  @override
-  String get walletAddressesFound => 'Detected address(es)';
 
   @override
   String get enterAddressManually => 'Enter the wallet address manually';
@@ -1342,5 +1390,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'Copy the receive address from the wallet app and paste it below.';
 
   @override
+  String get bitboxDefaultWalletName => 'BitBox Wallet';
+
+  @override
+  String get walletDescriptorLabel => 'Descriptor (wpkh) or xpub';
+
+  @override
+  String get walletDescriptorHint => 'Paste this wallet\'s descriptor or xpub';
+
+  @override
+  String get walletDescriptorHelper =>
+      'Use the Native SegWit descriptor (starts with wpkh) or the extended public key. Watch-only: Hodler can read balances but cannot spend.';
+
+  @override
+  String get walletInstructionsTitle => 'Where to find it';
+
+  @override
+  String get bitboxInstructions =>
+      'In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.';
+
+  @override
+  String get coldcardInstructions =>
+      'On the device, open Advanced/Tools → Export Wallet → Descriptor, pick your account, choose Segwit P2WPKH, then export to SD card, virtual disk, or QR. Paste the full wpkh() string, checksum included.';
+
+  @override
+  String get ledgerInstructions =>
+      'Ledger exports the account xpub only. Connect it to a coordinator such as Sparrow, Specter, or Entropy Lab, export the xpub at m/84\'/0\'/0\', and approve it on the device. Paste the descriptor the coordinator builds, or the xpub itself.';
+
+  @override
+  String get trezorInstructions =>
+      'Connect the Trezor to a coordinator such as Sparrow or Specter to export the xpub at m/84\'/0\'/0\', or run trezorctl btc get-descriptor -t wpkh -n 0. Paste the descriptor or xpub, then approve the export on the device.';
+
+  @override
+  String get keystoneInstructions =>
+      'On the Keystone, open Receive BTC → […] → Export xPub to show the account xpub as a QR code, or export it to microSD. Paste the xpub, or the wpkh() descriptor a coordinator such as Sparrow, Specter, or Nunchuk builds from it.';
+
+  @override
+  String get lianaInstructions =>
+      'In Liana, open Settings → Wallet → Export descriptor and save the descriptor file. Paste its contents. Liana wallets with a recovery path export Miniscript; import the wpkh() descriptor of a single-key wallet.';
+
+  @override
   String get changeWallet => 'Change wallet';
+
+  @override
+  String get netOfBuysAndTransfers => 'Net of buys & transfers';
+
+  @override
+  String get aes256Encrypted => 'AES-256 encrypted';
 }

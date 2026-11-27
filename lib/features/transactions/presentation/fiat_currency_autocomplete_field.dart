@@ -7,7 +7,12 @@ import 'package:hodler/l10n/app_localizations.dart';
 class FiatCurrencyAutocompleteField extends StatefulWidget {
   FiatCurrencyAutocompleteField({super.key});
 
-  FiatCurrency selectedFiatCurrency = FiatCurrency.usDollar;
+  final ValueNotifier<FiatCurrency> _selection =
+      ValueNotifier(FiatCurrency.usDollar);
+
+  FiatCurrency get selectedFiatCurrency => _selection.value;
+
+  set selectedFiatCurrency(FiatCurrency value) => _selection.value = value;
 
   @override
   State<FiatCurrencyAutocompleteField> createState() =>

@@ -63,6 +63,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get biometricLogin => 'تسجيل الدخول البيومتري';
 
   @override
+  String get biometricLoginDescription => 'افتح التطبيق ببصمة إصبعك أو وجهك.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'تسجيل الدخول البيومتري غير متاح على هذا الجهاز.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'أكّد هويتك لتفعيل تسجيل الدخول البيومتري';
+
+  @override
+  String get biometricLoginEnabled => 'تم تفعيل تسجيل الدخول البيومتري';
+
+  @override
+  String get biometricLoginDisabled => 'تم تعطيل تسجيل الدخول البيومتري';
+
+  @override
+  String get biometricLoginFailed =>
+      'فشلت المصادقة البيومترية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get biometricUnlockTitle => 'فتح Hodler';
+
+  @override
+  String get biometricUnlockReason => 'أكّد هويتك للوصول إلى محفظتك';
+
+  @override
+  String get biometricUnlockButton => 'فتح باستخدام البصمة';
+
+  @override
   String get appPreferences => 'تفضيلات التطبيق';
 
   @override
@@ -1103,6 +1133,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get publicAddress => 'العنوان العام';
 
   @override
+  String get publicAddresses => 'العناوين العامة';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنواناً',
+      two: 'عنوانان',
+      one: 'عنوان واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'عرض جميع العناوين';
+
+  @override
+  String get primaryAddress => 'أساسي';
+
+  @override
+  String get noAddresses => 'لا يوجد عنوان مسجل';
+
+  @override
+  String get showQrCode => 'إظهار رمز QR';
+
+  @override
   String get network_label => 'الشبكة';
 
   @override
@@ -1265,6 +1322,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get avatarIconOption => 'رمز الصورة الرمزية';
 
   @override
+  String get useWalletLogo => 'استخدام شعار المحفظة';
+
+  @override
   String get discardChangesTitle => 'هل تريد تجاهل التغييرات؟';
 
   @override
@@ -1283,52 +1343,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get walletTypeTrezor => 'Trezor';
 
   @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
   String get walletTypeCake => 'Cake';
 
   @override
   String get walletTypeTrust => 'Trust';
 
   @override
+  String get walletMethodBitbox => 'Descriptor من تطبيق BitBox';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor من الجهاز مباشرة';
+
+  @override
+  String get walletMethodCoordinator => 'xpub عبر منسّق';
+
+  @override
+  String get walletMethodKeystone => 'xpub عبر QR أو microSD';
+
+  @override
+  String get walletMethodLiana => 'ملف Descriptor بصيغة Miniscript';
+
+  @override
+  String get walletMethodManual => 'الصق عنوان استلام';
+
+  @override
   String get walletTypeManual => 'إدخال يدوي';
-
-  @override
-  String get connectingWallet => 'جارٍ الاتصال بالمحفظة…';
-
-  @override
-  String get pairingCodeTitle => 'أكّد هذا الرمز على جهاز BitBox';
-
-  @override
-  String get pairingCodeHint =>
-      'يجب أن يطابق الرمز الظاهر على الجهاز. أكّد الاقتران هناك.';
-
-  @override
-  String get walletConnectionNotSupported =>
-      'الاتصال المباشر بهذه المحفظة غير متاح بعد. أدخل عنوانها يدويًا.';
-
-  @override
-  String get walletNoDeviceFound =>
-      'لم يتم العثور على محفظة مدعومة. تحقق من الاتصال وحاول مرة أخرى.';
-
-  @override
-  String get walletBitBoxBlockedByBrowser =>
-      'يخفي Chrome وEdge أجهزة مفاتيح الأمان مثل BitBox02 عن صفحات الويب، لذا لم يتمكن المتصفح من رؤيتها. أدخل العنوان يدويًا هنا أو وصّل المحفظة في تطبيق Android.';
-
-  @override
-  String get walletPermissionDenied =>
-      'تم رفض إذن USB. اسمح بالوصول وحاول مرة أخرى.';
-
-  @override
-  String get walletPairingRejected => 'تم رفض الاقتران على الجهاز.';
-
-  @override
-  String get walletNoAddressReturned => 'لم تُرجع المحفظة عنوان بيتكوين.';
-
-  @override
-  String get walletConnectionUnavailable =>
-      'تعذر الوصول إلى المحفظة. تحقق من الاتصال وحاول مرة أخرى.';
-
-  @override
-  String get walletAddressesFound => 'العنوان/العناوين المكتشفة';
 
   @override
   String get enterAddressManually => 'أدخل عنوان المحفظة يدويًا';
@@ -1338,5 +1386,52 @@ class AppLocalizationsAr extends AppLocalizations {
       'انسخ عنوان الاستلام من تطبيق المحفظة والصقه أدناه.';
 
   @override
+  String get bitboxDefaultWalletName => 'محفظة BitBox';
+
+  @override
+  String get walletDescriptorLabel => 'Descriptor (wpkh) أو xpub';
+
+  @override
+  String get walletDescriptorHint =>
+      'الصق Descriptor أو xpub الخاص بهذه المحفظة';
+
+  @override
+  String get walletDescriptorHelper =>
+      'استخدم Descriptor Native SegWit (يبدأ بـ wpkh) أو المفتاح العام الموسّع. للقراءة فقط: يقرأ Hodler الأرصدة ولا يمكنه إنفاق الأموال.';
+
+  @override
+  String get walletInstructionsTitle => 'أين تجده';
+
+  @override
+  String get bitboxInstructions =>
+      'في تطبيق BitBox، اختر حساب البيتكوين، وافتح Account info → View account details، ثم انسخ Descriptor (wpkh) أو Extended public key. يتيح هذا المفتاح للقراءة فقط لـ Hodler قراءة الأرصدة والعناوين دون الجهاز، ولا يمكنه إنفاق الأموال.';
+
+  @override
+  String get coldcardInstructions =>
+      'على الجهاز، افتح Advanced/Tools → Export Wallet → Descriptor، واختر حسابك ثم Segwit P2WPKH، وصدّر إلى بطاقة SD أو قرص افتراضي أو QR. الصق سلسلة wpkh() الكاملة مع checksum.';
+
+  @override
+  String get ledgerInstructions =>
+      'لا يصدر Ledger سوى xpub الخاص بالحساب. صِله بمنسّق مثل Sparrow أو Specter أو Entropy Lab، وصدّر xpub عند m/84\'/0\'/0\' ووافق عليه على الجهاز. الصق Descriptor الذي يبنيه المنسّق أو xpub نفسه.';
+
+  @override
+  String get trezorInstructions =>
+      'صِل Trezor بمنسّق مثل Sparrow أو Specter لتصدير xpub عند m/84\'/0\'/0\'، أو نفّذ trezorctl btc get-descriptor -t wpkh -n 0. الصق Descriptor أو xpub وأكّد التصدير على الجهاز.';
+
+  @override
+  String get keystoneInstructions =>
+      'في Keystone، افتح Receive BTC → […] → Export xPub لعرض xpub كرمز QR، أو صدّره إلى microSD. الصق xpub أو Descriptor بصيغة wpkh() الذي يبنيه منسّق مثل Sparrow أو Specter أو Nunchuk.';
+
+  @override
+  String get lianaInstructions =>
+      'في Liana، افتح Settings → Wallet → Export descriptor واحفظ الملف. الصق محتواه. محافظ Liana ذات مسار استرداد تصدّر Miniscript؛ استورد Descriptor بصيغة wpkh() لمحفظة بمفتاح واحد.';
+
+  @override
   String get changeWallet => 'تغيير المحفظة';
+
+  @override
+  String get netOfBuysAndTransfers => 'صافي عمليات الشراء والتحويلات';
+
+  @override
+  String get aes256Encrypted => 'مشفّر بـ AES-256';
 }

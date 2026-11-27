@@ -55,12 +55,8 @@ dependencies:
   web: ^0.5.1
   image_picker: ^1.2.2
   world_flags: ^2.9.1
-  # BitBox02 USB support (Android). The package is experimental and not
-  # published on pub.dev; it builds a Rust bridge through cargokit.
-  bitbox_flutter:
-    git:
-      url: https://github.com/ben-kaufman/bitbox-flutter.git
-      ref: main
+  qr_flutter: ^4.1.0
+  local_auth: ^3.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -91,6 +87,11 @@ flutter:
     - assets/images/exchanges/bitpanda.png
     - assets/images/exchanges/kraken.png
     - assets/images/wallets/bitbox.png
+    - assets/images/wallets/coldcard.png
+    - assets/images/wallets/ledger.png
+    - assets/images/wallets/trezor.png
+    - assets/images/wallets/keystone.png
+    - assets/images/wallets/liana.png
     # Brand artwork (2.0x/ and 3.0x/ variants live beside these).
     - assets/logo/hodler_logo.png
     - assets/logo/hodler_logo_stacked.png

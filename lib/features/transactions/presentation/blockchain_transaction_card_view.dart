@@ -21,7 +21,6 @@ class BlockchainTransactionCardView extends StatelessWidget {
     final tx = transaction;
     final btcAmount = tx.btcAmount;
     final fiat = tx.fiatAmountOrValue;
-    final marketPrice = tx.marketPrice;
     final dateString = DateFormat('yyyy-MM-dd HH:mm').format(tx.timestamp);
     final type = tx.transactionType;
     final isReceive =

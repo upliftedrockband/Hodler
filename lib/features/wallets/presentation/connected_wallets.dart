@@ -1,69 +1,75 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/services/notification_service.dart';
-import 'package:hodler/core/utils/dependency_injection.dart';
-import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/widgets/section_header.dart';
-import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
-import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/wallets/presentation/wallet_card_view.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-class ConnectedWallets extends StatefulWidget {
-  const ConnectedWallets({super.key});
+class ConnectedWallets extends StatelessWidget {
+  final List<BitcoinWalletDto> wallets;
 
-  @override
-  State<ConnectedWallets> createState() => _ConnectedWalletsState();
-}
+  /// Current per-BTC fiat price used to price each wallet's balance.
+  final FiatAmountDto? currentBitcoinPrice;
 
-class _ConnectedWalletsState extends State<ConnectedWallets> {
-  List<dynamic>? _wallets;
+  /// Called after a row has animated away; the caller removes it from [wallets]
+  /// and issues the disconnect request.
+  final ValueChanged<BitcoinWalletDto> onDisconnect;
+
+  const ConnectedWallets({
+    super.key,
+    required this.wallets,
+    this.currentBitcoinPrice,
+    required this.onDisconnect,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocListener<PortfolioBloc, PortfolioState>(
-      listener: (context, state) {
-        if (state is WalletsError) {
-          getIt<NotificationService>().error(context, state.message);
-        }
-      },
-      child: BlocBuilder<PortfolioBloc, PortfolioState>(
-        buildWhen: (prev, curr) {
-          if (curr is WalletsLoaded) _wallets = curr.wallets;
-          return true;
-        },
-        builder: (context, state) {
-          if (state is WalletsLoaded) _wallets = state.wallets;
-          if (_wallets == null && state is WalletsLoading) {
-            return const LoadingIndicator();
-          }
-          final wallets = _wallets;
-          if (wallets == null || wallets.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: SectionHeader(
-                  title: l10n.connectedWallets,
-                  icon: Icons.wallet,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: wallets.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, i) => WalletCardView(wallet: wallets[i]),
-              ),
-            ],
-          );
-        },
-      ),
+    if (wallets.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: SectionHeader(
+            title: l10n.connectedWallets,
+            icon: Icons.wallet,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 10.0;
+              final isWide =
+                  constraints.maxWidth >= UiConstants.sourcesTwoColumnMinWidth;
+              final columns = isWide ? 2 : 1;
+              final itemWidth = columns == 1
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth - gap) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final wallet in wallets)
+                    SizedBox(
+                      key: ValueKey(wallet.id),
+                      width: itemWidth,
+                      child: WalletCardView(
+                        wallet: wallet,
+                        currentBitcoinPrice: currentBitcoinPrice,
+                        onDismissed: () => onDisconnect(wallet),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
