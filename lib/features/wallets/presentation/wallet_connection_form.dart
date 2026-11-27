@@ -6,6 +6,8 @@ import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/utils/wallet_icons.dart';
+import 'package:hodler/core/widgets/bottom_sheet_header.dart';
+import 'package:hodler/core/widgets/connect_wizard_steps.dart';
 import 'package:hodler/core/widgets/hodler_action_button.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
@@ -34,14 +36,14 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
   final _addressController = TextEditingController();
   final _nameController = TextEditingController();
   Color _avatarColor = const Color(0xFF2E1065);
-  String _avatarEmoji = '0';
+  String _avatarEmoji = WalletIcons.defaultCodePoint;
   bool _treatTransactionsAsInvestments = false;
   _ConnectStep _step = _ConnectStep.selection;
   WalletType _selectedType = WalletType.manual;
   late final List<WalletType> _types;
   bool _defaultsApplied = false;
 
-  bool get _isBitBox => _selectedType == WalletType.bitbox;
+  bool get _importsDescriptor => _selectedType.importsDescriptor;
 
   bool get _hasSelectionStep => _types.length > 1;
 
@@ -66,8 +68,8 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     super.didChangeDependencies();
     if (_defaultsApplied) return;
     _defaultsApplied = true;
-    if (!_hasSelectionStep && _selectedType == WalletType.bitbox) {
-      _setWalletName(AppLocalizations.of(context)!.bitboxDefaultWalletName);
+    if (!_hasSelectionStep && _selectedType.importsDescriptor) {
+      _setWalletName(_defaultWalletName(_selectedType));
     }
   }
 
@@ -96,29 +98,15 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.connectWallet,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.close,
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
+                    BottomSheetHeader(
+                      title: l10n.connectWallet,
+                      closeTooltip: l10n.close,
                     ),
                     const SizedBox(height: 8),
                     if (_hasSelectionStep) ...[
-                      Row(
-                        children: [
-                          _buildStepIndicator(0, l10n.choose),
-                          Expanded(child: _buildStepLine(0)),
-                          _buildStepIndicator(1, l10n.configure),
-                        ],
+                      ConnectWizardSteps(
+                        currentStep: _step.index,
+                        labels: [l10n.choose, l10n.configure],
                       ),
                       const SizedBox(height: 24),
                     ] else
@@ -137,83 +125,41 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     );
   }
 
-  Widget _buildStepIndicator(int step, String label) {
-    final isActive = _step.index >= step;
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: isActive
-                ? theme.colorScheme.primary
-                : theme.colorScheme.onSurface.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              '${step + 1}',
-              style: TextStyle(
-                color: isActive
-                    ? Colors.white
-                    : theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: isActive
-                ? theme.colorScheme.primary
-                : theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStepLine(int step) {
-    final isActive = _step.index > step;
-    return Container(
-      height: 2,
-      margin: const EdgeInsets.symmetric(horizontal: 8),
-      color: isActive
-          ? Theme.of(context).colorScheme.primary
-          : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
-    );
-  }
-
   Widget _buildSelection(AppLocalizations l10n, ThemeData theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
           l10n.selectWalletHint,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 24),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 1.1,
-          ),
-          itemCount: _types.length,
-          itemBuilder: (context, index) {
-            final type = _types[index];
-            return _WalletTypeTile(
-              type: type,
-              label: _walletTypeLabel(type, l10n),
-              onTap: () => _selectWallet(type),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Two columns on a phone sheet, three once the sheet is wide
+            // enough for the method line to stay on one or two short lines.
+            final columns = constraints.maxWidth >= 520 ? 3 : 2;
+            const gap = 10.0;
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: gap,
+                mainAxisSpacing: gap,
+                mainAxisExtent: columns == 3 ? 140 : 146,
+              ),
+              itemCount: _types.length,
+              itemBuilder: (context, index) => _WalletTypeTile(
+                type: _types[index],
+                label: _walletTypeLabel(_types[index], l10n),
+                method: _walletTypeMethod(_types[index], l10n),
+                onTap: () => _selectWallet(_types[index]),
+              ),
             );
           },
         ),
@@ -250,14 +196,14 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
-        if (_isBitBox) ...[
-          const _BitBoxInfoCard(),
+        if (_importsDescriptor) ...[
+          _WalletImportCard(type: _selectedType),
           const SizedBox(height: 16),
           BitcoinAddressInputField(
             controller: _addressController,
-            labelText: l10n.bitboxDescriptorLabel,
-            hintText: l10n.bitboxDescriptorHint,
-            helperText: l10n.bitboxDescriptorHelper,
+            labelText: l10n.walletDescriptorLabel,
+            hintText: l10n.walletDescriptorHint,
+            helperText: l10n.walletDescriptorHelper,
             onChanged: (_) => setState(() {}),
           ),
         ] else ...[
@@ -288,7 +234,6 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
             border: const OutlineInputBorder(),
             labelText: l10n.walletName,
             hintText: l10n.enterWalletName,
-            suffixText: '${_nameController.text.length}/24',
           ),
           maxLength: 24,
           onChanged: (_) => setState(() {}),
@@ -305,12 +250,15 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
           text: l10n.connectWallet,
           isPrimary: true,
         ),
-        if (_hasSelectionStep)
+        if (_hasSelectionStep) ...[
+          const SizedBox(height: 10),
           HodlerActionButton(
             onPressed: _resetToSelection,
             text: l10n.changeWallet,
             icon: Icons.arrow_back,
           ),
+        ],
+        const SizedBox(height: 10),
         HodlerActionButton(
           onPressed: () => Navigator.pop(context),
           text: l10n.cancel,
@@ -324,8 +272,8 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
       _selectedType = type;
       _step = _ConnectStep.configuration;
       _addressController.clear();
-      if (type == WalletType.bitbox) {
-        _setWalletName(AppLocalizations.of(context)!.bitboxDefaultWalletName);
+      if (type.importsDescriptor) {
+        _setWalletName(_defaultWalletName(type));
       } else {
         _nameController.clear();
       }
@@ -398,14 +346,27 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
     Navigator.pop(context);
   }
 
+  String _defaultWalletName(WalletType type) {
+    final l10n = AppLocalizations.of(context)!;
+    return type == WalletType.bitbox
+        ? l10n.bitboxDefaultWalletName
+        : _walletTypeLabel(type, l10n);
+  }
+
   String _walletTypeLabel(WalletType type, AppLocalizations l10n) {
     switch (type) {
       case WalletType.bitbox:
         return l10n.walletTypeBitbox;
+      case WalletType.coldcard:
+        return l10n.walletTypeColdcard;
       case WalletType.ledger:
         return l10n.walletTypeLedger;
       case WalletType.trezor:
         return l10n.walletTypeTrezor;
+      case WalletType.keystone:
+        return l10n.walletTypeKeystone;
+      case WalletType.liana:
+        return l10n.walletTypeLiana;
       case WalletType.cake:
         return l10n.walletTypeCake;
       case WalletType.trust:
@@ -414,10 +375,36 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
         return l10n.walletTypeManual;
     }
   }
+
+  /// One line on how this wallet hands over its key, shown under its name.
+  String _walletTypeMethod(WalletType type, AppLocalizations l10n) {
+    switch (type) {
+      case WalletType.bitbox:
+        return l10n.walletMethodBitbox;
+      case WalletType.coldcard:
+        return l10n.walletMethodColdcard;
+      case WalletType.ledger:
+        return l10n.walletMethodCoordinator;
+      case WalletType.trezor:
+        return l10n.walletMethodCoordinator;
+      case WalletType.keystone:
+        return l10n.walletMethodKeystone;
+      case WalletType.liana:
+        return l10n.walletMethodLiana;
+      case WalletType.cake:
+        return l10n.walletMethodCoordinator;
+      case WalletType.trust:
+        return l10n.walletMethodCoordinator;
+      case WalletType.manual:
+        return l10n.walletMethodManual;
+    }
+  }
 }
 
-class _BitBoxInfoCard extends StatelessWidget {
-  const _BitBoxInfoCard();
+class _WalletImportCard extends StatelessWidget {
+  const _WalletImportCard({required this.type});
+
+  final WalletType type;
 
   @override
   Widget build(BuildContext context) {
@@ -437,6 +424,7 @@ class _BitBoxInfoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 Icons.info_outline,
@@ -446,7 +434,7 @@ class _BitBoxInfoCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  l10n.bitboxDescriptorInfoTitle,
+                  l10n.walletInstructionsTitle,
                   style: theme.textTheme.titleSmall,
                 ),
               ),
@@ -454,7 +442,7 @@ class _BitBoxInfoCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.bitboxDescriptorInfo,
+            _instructions(l10n),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
               height: 1.4,
@@ -464,87 +452,153 @@ class _BitBoxInfoCard extends StatelessWidget {
       ),
     );
   }
+
+  String _instructions(AppLocalizations l10n) {
+    switch (type) {
+      case WalletType.bitbox:
+        return l10n.bitboxInstructions;
+      case WalletType.coldcard:
+        return l10n.coldcardInstructions;
+      case WalletType.ledger:
+        return l10n.ledgerInstructions;
+      case WalletType.trezor:
+        return l10n.trezorInstructions;
+      case WalletType.keystone:
+        return l10n.keystoneInstructions;
+      case WalletType.liana:
+        return l10n.lianaInstructions;
+      case WalletType.cake:
+      case WalletType.trust:
+      case WalletType.manual:
+        // Not offered as a descriptor import today; this card never shows.
+        return l10n.walletManualHint;
+    }
+  }
 }
 
 class _WalletTypeTile extends StatelessWidget {
   const _WalletTypeTile({
     required this.type,
     required this.label,
+    required this.method,
     required this.onTap,
   });
 
   final WalletType type;
   final String label;
+  final String method;
   final VoidCallback onTap;
+
+  /// Official brand marks. Manual entry is not a brand, so it keeps a glyph.
+  static const Map<WalletType, String> _logoAssets = {
+    WalletType.bitbox: 'assets/images/wallets/bitbox.png',
+    WalletType.coldcard: 'assets/images/wallets/coldcard.png',
+    WalletType.ledger: 'assets/images/wallets/ledger.png',
+    WalletType.trezor: 'assets/images/wallets/trezor.png',
+    WalletType.keystone: 'assets/images/wallets/keystone.png',
+    WalletType.liana: 'assets/images/wallets/liana.png',
+  };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(context.radii.md);
+    final foreground = theme.colorScheme.onSurface;
 
     return Semantics(
       button: true,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.04)
-                : Colors.black.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.08),
+      label: '$label, $method',
+      excludeSemantics: true,
+      child: Material(
+        color: foreground.withValues(alpha: isDark ? 0.04 : 0.025),
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.spacing.sm,
+              vertical: context.spacing.md,
             ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildLogo(theme),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelMedium,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: foreground.withValues(alpha: isDark ? 0.08 : 0.1),
               ),
-            ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _LogoPlate(type: type, asset: _logoAssets[type]),
+                const SizedBox(height: 10),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  method,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildLogo(ThemeData theme) {
-    if (type == WalletType.bitbox) {
-      return Image.asset(
-        'assets/images/wallets/bitbox.png',
-        width: 32,
-        height: 32,
-        fit: BoxFit.contain,
-        color: theme.colorScheme.onSurface,
-        colorBlendMode: BlendMode.srcIn,
-      );
-    }
-    return Icon(_iconFor(type), size: 36, color: theme.colorScheme.primary);
-  }
+/// A white plate under the mark so black and red brand artwork stays legible
+/// on the dark theme; on the light sheet it disappears into the surface.
+class _LogoPlate extends StatelessWidget {
+  const _LogoPlate({required this.type, required this.asset});
 
-  IconData _iconFor(WalletType type) {
-    switch (type) {
-      case WalletType.bitbox:
-        return Icons.account_balance_wallet_outlined;
-      case WalletType.ledger:
-        return Icons.credit_card;
-      case WalletType.trezor:
-        return Icons.shield_outlined;
-      case WalletType.cake:
-        return Icons.cake_outlined;
-      case WalletType.trust:
-        return Icons.verified_user_outlined;
-      case WalletType.manual:
-        return Icons.keyboard_outlined;
-    }
+  final WalletType type;
+  final String? asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final asset = this.asset;
+    return Container(
+      width: 44,
+      height: 44,
+      padding: const EdgeInsets.all(7),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: isDark
+            ? Border.all(color: Colors.black.withValues(alpha: 0.08))
+            : null,
+      ),
+      child: asset == null
+          ? Icon(
+              Icons.keyboard_outlined,
+              size: 24,
+              color: theme.colorScheme.onSurface,
+            )
+          : Image.asset(
+              asset,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+            ),
+    );
   }
 }
 

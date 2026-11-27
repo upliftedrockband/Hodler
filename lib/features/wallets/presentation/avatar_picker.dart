@@ -12,7 +12,7 @@ class AvatarPicker extends StatefulWidget {
     super.key,
     required this.onEmojiSelected,
     required this.onColorSelected,
-    this.initialEmoji = '0',
+    this.initialEmoji = WalletIcons.defaultCodePoint,
     this.initialColor = Colors.blue,
   });
 
@@ -36,7 +36,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
   @override
   void initState() {
     super.initState();
-    _selectedIndex = int.tryParse(widget.initialEmoji) ?? 0;
+    _selectedIndex =
+        int.tryParse(widget.initialEmoji) ??
+        int.parse(WalletIcons.defaultCodePoint);
     _selectedColor = widget.initialColor;
   }
 

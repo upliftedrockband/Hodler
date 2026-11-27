@@ -1,9 +1,14 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/bottom_sheet_header.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
@@ -12,6 +17,7 @@ import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 import 'package:hodler/features/transactions/presentation/widgets/transactions_section.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
@@ -37,10 +43,13 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final outline = Theme.of(context).colorScheme.outline;
-    final short = _short(wallet.primaryAddress);
-    final ntw = _network(wallet.primaryAddress);
+    final primaryAddress = wallet.addresses.isEmpty
+        ? null
+        : wallet.addresses.first;
+    final short = primaryAddress == null ? null : _short(primaryAddress);
+    final ntw = primaryAddress == null
+        ? '\u2014'
+        : _derivationFor(primaryAddress);
     final allTransactions = wallet.transactions
         .map(_toTransactionInfoDto)
         .toList();
@@ -58,17 +67,13 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _identity(
-              l10n,
-              short,
-              Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            _identity(l10n, short),
             const SizedBox(height: 16),
-            _balance(l10n, isDark, outline),
+            _balance(l10n),
             const SizedBox(height: 16),
             _meta(context, l10n, ntw),
             const SizedBox(height: 16),
-            _addressMetrics(context, l10n),
+            _addressesSection(context, l10n),
             const SizedBox(height: 24),
             _txSection(allTransactions, transactions),
             const SizedBox(height: 32),
@@ -78,59 +83,72 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     );
   }
 
-  Widget _identity(AppLocalizations l10n, String short, Color muted) {
+  Widget _identity(AppLocalizations l10n, String? short) {
+    final theme = context.theme;
+    final cs = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.wallet.toUpperCase(),
-          style: TextStyle(
+          style: theme.textTheme.labelSmall?.copyWith(
             fontSize: 10,
             fontWeight: FontWeight.w500,
             letterSpacing: 1.44,
-            color: muted,
+            color: cs.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           wallet.walletName,
-          style: const TextStyle(
-            fontSize: 28,
+          style: AppThemes.mono(
+            28,
+            cs.onSurface,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.5,
-            fontFamily: 'monospace',
-            color: Color(0xFFF1F5F9),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          short,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-        ),
+        if (short != null) ...[
+          const SizedBox(height: 4),
+          Text(short, style: AppThemes.mono(12, cs.onSurfaceVariant)),
+        ],
         const SizedBox(height: 10),
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            _badge(AppThemes.success, Icons.circle, l10n.synced),
-            const SizedBox(width: 8),
-            _badge(muted, Icons.visibility, l10n.watchOnly),
+            _badge(
+              AppThemes.positiveColor(context),
+              Icons.circle,
+              l10n.synced,
+              iconSize: 6,
+            ),
+            _badge(cs.onSurfaceVariant, Icons.visibility, l10n.watchOnly),
           ],
         ),
       ],
     );
   }
 
-  Widget _badge(Color c, IconData icon, String text) {
+  /// Hairline status chip. The fill is left out on purpose: a 10% tint of the
+  /// label colour lifts the surface towards the text and drops a 10px label
+  /// under 4.5:1 in the light theme.
+  Widget _badge(
+    Color color,
+    IconData icon,
+    String text, {
+    double iconSize = 12,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        color: c.withValues(alpha: 0.1),
-        border: Border.all(color: c.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: c == AppThemes.success ? 6 : 12, color: c),
+          Icon(icon, size: iconSize, color: color),
           const SizedBox(width: 4),
           Text(
             text,
@@ -138,7 +156,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
               fontSize: 10,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
-              color: c,
+              color: color,
             ),
           ),
         ],
@@ -146,13 +164,16 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     );
   }
 
-  Widget _balance(AppLocalizations l10n, bool isDark, Color outline) {
+  Widget _balance(AppLocalizations l10n) {
+    final theme = context.theme;
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final btc = NumberFormat.currency(
       symbol: '\u20BF',
       decimalDigits: 8,
     ).format(wallet.balance);
     return Container(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -163,7 +184,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: outline),
+        border: Border.all(color: cs.outline),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,52 +195,158 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
               children: [
                 Text(
                   l10n.balance,
-                  style: const TextStyle(
+                  style: theme.textTheme.labelSmall?.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 1.44,
-                    color: Color(0xFF94A3B8),
+                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  btc,
-                  style: const TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -1,
-                    fontFamily: 'monospace',
-                    color: AppThemes.primary,
+                // A satoshi-precise balance is wider than a phone card; scale
+                // it down instead of wrapping the amount mid-number.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    btc,
+                    maxLines: 1,
+                    style: AppThemes.mono(
+                      40,
+                      AppThemes.primaryTextColor(context),
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -1,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   '${l10n.lastSynced} \u00B7 ${wallet.lastSynced != null ? DateFormat('MMM d, yyyy HH:mm').format(wallet.lastSynced!) : 'N/A'}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontFamily: 'monospace',
-                    color: Color(0xFF94A3B8),
-                  ),
+                  style: AppThemes.mono(11, cs.onSurfaceVariant),
                 ),
               ],
             ),
           ),
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: isDark ? Colors.white : Colors.black87,
+          // The address itself on a white plate, dark modules and a quiet
+          // zone, so a phone camera can read it in either theme. Without a
+          // known address there is nothing to encode.
+          if (wallet.addresses.isNotEmpty) ...[
+            const SizedBox(width: 16),
+            Semantics(
+              button: true,
+              label: l10n.showQrCode,
+              excludeSemantics: true,
+              child: Tooltip(
+                message: l10n.showQrCode,
+                child: _qrPlate(
+                  size: 96,
+                  padding: 8,
+                  onTap: () => _showAddressQr(l10n),
+                ),
+              ),
             ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.qr_code,
-              size: 48,
-              color: Color(0xFF0F172A),
-            ),
-          ),
+          ],
         ],
       ),
+    );
+  }
+
+  /// White plate with near-black modules: QR ink must stay dark and the
+  /// margin must stay light, in both themes.
+  Widget _qrPlate({
+    required double size,
+    required double padding,
+    VoidCallback? onTap,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cs.outline),
+      ),
+      child: Material(
+        color: AppThemes.surfaceLight,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(padding),
+            child: QrImageView(
+              data: wallet.primaryAddress,
+              padding: EdgeInsets.zero,
+              backgroundColor: AppThemes.surfaceLight,
+              errorCorrectionLevel: QrErrorCorrectLevel.M,
+              eyeStyle: const QrEyeStyle(
+                eyeShape: QrEyeShape.square,
+                color: AppThemes.textLight,
+              ),
+              dataModuleStyle: const QrDataModuleStyle(
+                dataModuleShape: QrDataModuleShape.square,
+                color: AppThemes.textLight,
+              ),
+              semanticsLabel:
+                  AppLocalizations.of(context)!.publicAddress,
+              errorStateBuilder: (_, _) => const Icon(
+                Icons.qr_code,
+                size: 48,
+                color: AppThemes.textLight,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAddressQr(AppLocalizations l10n) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        final cs = Theme.of(ctx).colorScheme;
+        // 240dp keeps a 29-module address well above 6dp per module, where
+        // the 96dp plate is only good for a camera held up close.
+        final plateSize = math.min(260.0, MediaQuery.sizeOf(ctx).width - 96);
+        return AlertDialog(
+          backgroundColor: cs.surface,
+          title: Text(l10n.publicAddress),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _qrPlate(size: plateSize, padding: 16),
+              const SizedBox(height: 16),
+              SelectableText(
+                wallet.primaryAddress,
+                textAlign: TextAlign.center,
+                style: AppThemes.mono(12, cs.onSurfaceVariant),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.close),
+            ),
+            FilledButton.tonalIcon(
+              onPressed: () async {
+                await FormattingService.copyToClipboard(wallet.primaryAddress);
+                if (!ctx.mounted) return;
+                Navigator.pop(ctx);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.addressCopied),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy, size: 16),
+              label: Text(l10n.copy),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -248,87 +375,114 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     );
   }
 
-  Widget _addressMetrics(BuildContext context, AppLocalizations l10n) {
+  /// Every address the wallet knows, not just the primary one. Hardware wallet
+  /// imports derive a receive and a change address per used index, so the
+  /// list is capped inline and the rest live in a sheet.
+  static const int _maxInlineAddresses = 4;
+
+  Widget _addressesSection(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
-    final outline = theme.colorScheme.outline;
-    return MetricsGrid(
-      columnsForWidth: (_) => 1,
-      metrics: [
-        MetricEntry(
-          l10n.publicAddress,
-          FormattingService.shorten(wallet.primaryAddress),
-          icon: Icons.copy,
-          color: theme.colorScheme.onSurface,
-          onTap: () async {
-            await FormattingService.copyToClipboard(wallet.primaryAddress);
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l10n.addressCopied),
-                  duration: const Duration(seconds: 2),
-                ),
-              );
-            }
-          },
-          subtitle: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _actionChip(outline, Icons.copy, l10n.copy, () async {
-                await FormattingService.copyToClipboard(wallet.primaryAddress);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.addressCopied),
-                      duration: const Duration(seconds: 2),
+    final cs = theme.colorScheme;
+    final addresses = wallet.addresses;
+    final visible = addresses.take(_maxInlineAddresses).toList();
+    final hidden = addresses.length - visible.length;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.brightness == Brightness.dark
+            ? AppThemes.surfaceDark
+            : AppThemes.surfaceLight,
+        borderRadius: BorderRadius.circular(context.radii.md),
+        border: Border.all(color: cs.outline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.publicAddresses.toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.12,
+                      color: cs.onSurfaceVariant,
                     ),
-                  );
-                }
-              }),
-              const SizedBox(width: 8),
-              _actionChip(outline, Icons.open_in_new, l10n.explore, () {
-                final url = Uri.parse(
-                  'https://mempool.space/address/${wallet.primaryAddress}',
-                );
-                launchUrl(url, mode: LaunchMode.externalApplication);
-              }),
-            ],
+                  ),
+                ),
+                if (addresses.isNotEmpty)
+                  Text(
+                    l10n.addressesCount(addresses.length),
+                    style: AppThemes.mono(11, cs.onSurfaceVariant),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
+          if (addresses.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                l10n.noAddresses,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            )
+          else ...[
+            for (var i = 0; i < visible.length; i++)
+              _AddressRow(address: visible[i], isPrimary: i == 0),
+            if (hidden > 0) _showAllAddressesRow(context, l10n),
+          ],
+        ],
+      ),
     );
   }
 
-  Widget _actionChip(
-    Color outline,
-    IconData icon,
-    String label,
-    VoidCallback onTap,
-  ) {
-    final labelColor = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+  Widget _showAllAddressesRow(BuildContext context, AppLocalizations l10n) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _showAddressesSheet(l10n),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 12, 0),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: outline),
+            border: Border(top: BorderSide(color: cs.outline)),
           ),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 14, color: labelColor),
-              const SizedBox(width: 4),
-              Text(label, style: TextStyle(fontSize: 11, color: labelColor)),
+              Expanded(
+                child: Text(
+                  l10n.showAllAddresses,
+                  style: context.theme.textTheme.bodySmall?.copyWith(
+                    color: cs.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.expand_more,
+                size: 18,
+                color: cs.onSurfaceVariant,
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  void _showAddressesSheet(AppLocalizations l10n) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (_) => _AddressesSheet(addresses: wallet.addresses),
     );
   }
 
@@ -460,11 +614,211 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   String _short(String addr) => addr.length < 10
       ? addr
       : '${addr.substring(0, 6)}\u2026${addr.substring(addr.length - 4)}';
+}
 
-  String _network(String addr) {
-    if (addr.startsWith('bc1p')) return 'Taproot \u00B7 P2TR';
-    if (addr.startsWith('bc1q')) return 'Native SegWit \u00B7 P2WPKH';
-    if (addr.startsWith('3')) return 'SegWit \u00B7 P2SH-P2WPKH';
-    return 'Legacy \u00B7 P2PKH';
+String _derivationFor(String addr) {
+  if (addr.startsWith('bc1p')) return 'Taproot \u00B7 P2TR';
+  if (addr.startsWith('bc1q')) return 'Native SegWit \u00B7 P2WPKH';
+  if (addr.startsWith('3')) return 'SegWit \u00B7 P2SH-P2WPKH';
+  if (addr.startsWith('1')) return 'Legacy \u00B7 P2PKH';
+  return '\u2014';
+}
+
+/// One known address: identifier, script type, and the two actions a holder
+/// needs (copy and open in an explorer). Copy confirms in place so it works
+/// both on the page and inside the sheet.
+class _AddressRow extends StatefulWidget {
+  const _AddressRow({required this.address, required this.isPrimary});
+
+  final String address;
+  final bool isPrimary;
+
+  @override
+  State<_AddressRow> createState() => _AddressRowState();
+}
+
+class _AddressRowState extends State<_AddressRow> {
+  Timer? _copiedTimer;
+  bool _copied = false;
+
+  @override
+  void dispose() {
+    _copiedTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await FormattingService.copyToClipboard(widget.address);
+    if (!mounted) return;
+    setState(() => _copied = true);
+    _copiedTimer?.cancel();
+    _copiedTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  void _explore() {
+    final url = Uri.parse(
+      'https://mempool.space/address/${widget.address}',
+    );
+    launchUrl(url, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: cs.outline)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Tooltip(
+                    message: widget.address,
+                    child: Text(
+                      FormattingService.shorten(widget.address),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppThemes.mono(13, cs.onSurface),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _derivationFor(widget.address),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppThemes.mono(11, cs.onSurfaceVariant),
+                        ),
+                      ),
+                      if (widget.isPrimary) ...[
+                        const SizedBox(width: 8),
+                        _PrimaryTag(label: l10n.primaryAddress),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: _copied ? l10n.addressCopied : l10n.copyAddress,
+            onPressed: _copy,
+            color: _copied
+                ? AppThemes.positiveColor(context)
+                : cs.onSurfaceVariant,
+            icon: Icon(
+              _copied ? Icons.check_rounded : Icons.copy_rounded,
+              size: 18,
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.explore,
+            onPressed: _explore,
+            color: cs.onSurfaceVariant,
+            icon: const Icon(Icons.open_in_new, size: 18),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrimaryTag extends StatelessWidget {
+  const _PrimaryTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: cs.onSurfaceVariant.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
+          color: cs.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// Full address list. A bottom sheet keeps a descriptor import with many
+/// derived addresses out of the page flow and builds rows lazily.
+class _AddressesSheet extends StatelessWidget {
+  const _AddressesSheet({required this.addresses});
+
+  final List<String> addresses;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final height = MediaQuery.sizeOf(context).height;
+    final initialSize = ((addresses.length * 84 + 140) / height).clamp(
+      0.35,
+      0.9,
+    );
+
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Container(
+          decoration: context.glassBottomSheet,
+          child: SafeArea(
+            child: DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: initialSize,
+              minChildSize: 0.35,
+              maxChildSize: 0.95,
+              builder: (context, scrollController) {
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: BottomSheetHeader(
+                        title: l10n.publicAddresses,
+                        closeTooltip: l10n.close,
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        controller: scrollController,
+                        padding: EdgeInsets.zero,
+                        itemCount: addresses.length,
+                        itemBuilder: (context, index) => _AddressRow(
+                          address: addresses[index],
+                          isPrimary: index == 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

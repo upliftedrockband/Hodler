@@ -55,6 +55,7 @@ dependencies:
   web: ^0.5.1
   image_picker: ^1.2.2
   world_flags: ^2.9.1
+  qr_flutter: ^4.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -85,6 +86,11 @@ flutter:
     - assets/images/exchanges/bitpanda.png
     - assets/images/exchanges/kraken.png
     - assets/images/wallets/bitbox.png
+    - assets/images/wallets/coldcard.png
+    - assets/images/wallets/ledger.png
+    - assets/images/wallets/trezor.png
+    - assets/images/wallets/keystone.png
+    - assets/images/wallets/liana.png
     # Brand artwork (2.0x/ and 3.0x/ variants live beside these).
     - assets/logo/hodler_logo.png
     - assets/logo/hodler_logo_stacked.png

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/utils/wallet_icons.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/data/portfolio_service.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
@@ -19,6 +20,7 @@ class _CapturingPortfolioService extends PortfolioService {
 
   List<String>? capturedAddresses;
   String? capturedName;
+  String? capturedEmoji;
 
   @override
   Future<Either<bool, String>> connectWallet({
@@ -30,6 +32,7 @@ class _CapturingPortfolioService extends PortfolioService {
   }) async {
     capturedAddresses = addresses;
     capturedName = name;
+    capturedEmoji = emoji;
     return const Left(true);
   }
 
@@ -74,6 +77,14 @@ Future<void> _pumpForm(
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapWallet(WidgetTester tester, String label) async {
+  final row = find.text(label);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _enterAddress(WidgetTester tester, String address) async {
   await tester.enterText(
     find.descendant(
@@ -94,20 +105,108 @@ Future<void> _tapConnect(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('offers BitBox and manual entry', (tester) async {
+  testWidgets('offers the supported hardware wallets and manual entry', (
+    tester,
+  ) async {
     await _pumpForm(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('BitBox'), findsOneWidget);
-    expect(find.text('Manual Entry'), findsOneWidget);
+    for (final label in [
+      'BitBox',
+      'Coldcard',
+      'Ledger',
+      'Trezor',
+      'Keystone',
+      'Liana',
+      'Manual Entry',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
     expect(
       find.image(const AssetImage('assets/images/wallets/bitbox.png')),
       findsOneWidget,
     );
-    for (final label in ['Ledger', 'Trezor', 'Cake', 'Trust']) {
+    expect(find.text('Descriptor straight from the device'), findsOneWidget);
+    expect(find.text('xpub through a coordinator'), findsNWidgets(2));
+    for (final label in ['Cake', 'Trust']) {
       expect(find.text(label), findsNothing);
     }
   });
+
+  testWidgets('Coldcard shows its own export steps', (tester) async {
+    await _pumpForm(tester);
+
+    await _tapWallet(tester, 'Coldcard');
+
+    expect(find.text('Where to find it'), findsOneWidget);
+    expect(
+      find.textContaining('Advanced/Tools → Export Wallet'),
+      findsOneWidget,
+    );
+    expect(find.text('Descriptor (wpkh) or xpub'), findsWidgets);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).last).controller?.text,
+      'Coldcard',
+    );
+  });
+
+  testWidgets('Ledger explains the coordinator route', (tester) async {
+    await _pumpForm(tester);
+
+    await _tapWallet(tester, 'Ledger');
+
+    expect(
+      find.textContaining('Ledger exports the account xpub only'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Sparrow'), findsOneWidget);
+  });
+
+  testWidgets('Keystone and Liana have their own import guides', (
+    tester,
+  ) async {
+    await _pumpForm(tester);
+    await _tapWallet(tester, 'Keystone');
+    expect(find.textContaining('Export xPub'), findsOneWidget);
+
+    final changeButton = find.text('Change wallet');
+    await tester.ensureVisible(changeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(changeButton);
+    await tester.pumpAndSettle();
+
+    await _tapWallet(tester, 'Liana');
+    expect(find.textContaining('Export descriptor'), findsOneWidget);
+    expect(find.textContaining('Miniscript'), findsOneWidget);
+  });
+
+  for (final type in [
+    WalletType.bitbox,
+    WalletType.coldcard,
+    WalletType.ledger,
+    WalletType.trezor,
+    WalletType.keystone,
+    WalletType.liana,
+  ]) {
+    testWidgets('${type.name} imports a descriptor as one address', (
+      tester,
+    ) async {
+      const descriptor =
+          "wpkh([56f89c3e/84'/0'/4']xpub6DS8bfs9fkUk/<0;1>/*)#c48k0cht";
+      final portfolio = _CapturingPortfolioService();
+      await _pumpForm(tester, walletTypes: [type], portfolioService: portfolio);
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField).last).controller?.text,
+        isNotEmpty,
+      );
+      await _enterAddress(tester, descriptor);
+      await _tapConnect(tester);
+
+      expect(portfolio.capturedAddresses, [descriptor]);
+      expect(portfolio.capturedName, isNotEmpty);
+    });
+  }
 
   testWidgets('manual entry advances to the configuration step', (
     tester,
@@ -147,6 +246,53 @@ void main() {
     await _tapConnect(tester);
 
     expect(portfolio.capturedAddresses, ['bc1qsingleoption']);
+  });
+
+  testWidgets('a new wallet defaults to the wallet icon avatar', (tester) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      walletTypes: const [WalletType.manual],
+      portfolioService: portfolio,
+    );
+
+    expect(find.byIcon(WalletIcons.defaultIcon), findsOneWidget);
+
+    await _enterAddress(tester, 'bc1qdefaultavatar');
+    await tester.pumpAndSettle();
+    await _tapConnect(tester);
+
+    expect(portfolio.capturedEmoji, WalletIcons.defaultCodePoint);
+  });
+
+  testWidgets('the default avatar can be replaced with a custom one', (
+    tester,
+  ) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      size: const Size(500, 1200),
+      walletTypes: const [WalletType.manual],
+      portfolioService: portfolio,
+    );
+
+    await tester.tap(find.byIcon(WalletIcons.defaultIcon));
+    await tester.pumpAndSettle();
+    expect(find.text('Save Avatar'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.pets), findsOneWidget);
+
+    await _enterAddress(tester, 'bc1qcustomavatar');
+    await tester.pumpAndSettle();
+    await _tapConnect(tester);
+
+    final petsIndex = WalletIcons.allIcons.indexOf(Icons.pets);
+    expect(portfolio.capturedEmoji, petsIndex.toString());
   });
 
   testWidgets('manual entry forwards the typed address', (tester) async {

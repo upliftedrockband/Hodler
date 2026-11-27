@@ -32,7 +32,13 @@ class WalletIcons {
     Icons.dark_mode,
   ];
 
-  static const IconData defaultIcon = Icons.currency_bitcoin;
+  /// A new wallet starts on the plain wallet mark, not a currency symbol, so
+  /// every connection is recognisable before the user picks a custom avatar.
+  static const IconData defaultIcon = Icons.account_balance_wallet;
+
+  /// [defaultIcon]'s stored representation, since the backend keeps the icon
+  /// as an index into [_walletIcons].
+  static const String defaultCodePoint = '1';
 
   static List<IconData> get allIcons => List.unmodifiable(_walletIcons);
 

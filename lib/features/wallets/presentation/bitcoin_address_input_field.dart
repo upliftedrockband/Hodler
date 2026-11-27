@@ -33,7 +33,7 @@ class BitcoinAddressInputField extends StatelessWidget {
         labelText: labelText ?? l10n.walletAddress,
         hintText: hintText ?? l10n.enterWalletAddress,
         helperText: helperText,
-        helperMaxLines: 3,
+        helperMaxLines: 4,
         suffixIcon: IconButton(
           tooltip: l10n.pasteAddress,
           icon: const Icon(Icons.paste),
