@@ -11,11 +11,12 @@ namespace Hodler.Application.Users.Commands.Login;
 public class LoginCommandHandler(
     IUserAuthRepository userAuthRepository,
     IAuthTokenIssuer authTokenIssuer,
+    IJwtTokenService jwtTokenService,
     ITransactionService transactionService,
     ILogger<LoginCommandHandler> logger
-) : CommandHandler<LoginCommand, AuthTokens>(transactionService, logger)
+) : CommandHandler<LoginCommand, LoginResult>(transactionService, logger)
 {
-    protected override async Task<AuthTokens> HandleCommandAsync(
+    protected override async Task<LoginResult> HandleCommandAsync(
         LoginCommand request,
         CancellationToken cancellationToken
     )
@@ -29,6 +30,19 @@ public class LoginCommandHandler(
         if (user is null)
             throw new AuthenticationException("Invalid email or password.");
 
-        return await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
+        var twoFactor = await userAuthRepository.GetTwoFactorStateAsync(
+            user.Id,
+            cancellationToken
+        );
+
+        if (twoFactor.TotpEnabled)
+        {
+            var (challengeToken, _) = jwtTokenService.GenerateTwoFactorChallengeToken(user.Id);
+            return LoginResult.TwoFactorRequired(challengeToken, twoFactor.Methods);
+        }
+
+        return LoginResult.Authenticated(
+            await authTokenIssuer.IssueTokensAsync(user, cancellationToken)
+        );
     }
 }

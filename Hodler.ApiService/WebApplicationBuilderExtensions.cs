@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using System.Text;
 using Hodler.ApiService.Filters;
+using Hodler.ApiService.Users.Services;
 using Hodler.Application.Auth;
 using Hodler.Application.Users.Services;
 using Hodler.Domain.Users.Models;
@@ -40,7 +41,11 @@ public static class WebApplicationBuilderExtensions
                 "JWT secret key is too short. The secret must be at least 32 bytes long for HMAC-SHA256 signing.");
 
         builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+        builder.Services.Configure<TwoFactorSettings>(
+            builder.Configuration.GetSection("TwoFactor")
+        );
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
+        builder.Services.AddScoped<ITwoFactorChallengeStore, RedisTwoFactorChallengeStore>();
 
         var key = new SymmetricSecurityKey(secretKeyBytes);
 

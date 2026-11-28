@@ -12,6 +12,8 @@ namespace Hodler.Application.Auth;
 public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock) : IJwtTokenService
 {
     private const int RefreshTokenBytesLength = 64;
+    private const string TwoFactorPurposeClaim = "purpose";
+    private const string TwoFactorPurposeValue = "2fa";
 
     private readonly JwtSettings _settings = options.Value;
 
@@ -57,6 +59,66 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
         return (token, expiry);
     }
 
+    public (string Token, DateTimeOffset Expiry) GenerateTwoFactorChallengeToken(string userId)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, userId),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(TwoFactorPurposeClaim, TwoFactorPurposeValue),
+            new("amr", "pwd"),
+        };
+
+        var expiry = systemClock.UtcNow.AddMinutes(
+            Math.Max(1, _settings.TwoFactorChallengeExpiryMinutes)
+        );
+
+        var token = new JwtSecurityToken(
+            issuer: _settings.Issuer,
+            audience: TwoFactorAudience,
+            claims: claims,
+            expires: expiry.UtcDateTime,
+            signingCredentials: credentials);
+
+        return (new JwtSecurityTokenHandler().WriteToken(token), expiry);
+    }
+
+    public ClaimsPrincipal? ValidateTwoFactorChallengeToken(string token)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+
+        var validationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = _settings.Issuer,
+            ValidateAudience = true,
+            ValidAudience = TwoFactorAudience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = key,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = JwtRegisteredClaimNames.Sub
+        };
+
+        try
+        {
+            var handler = new JwtSecurityTokenHandler
+            {
+                MapInboundClaims = false
+            };
+            var principal = handler.ValidateToken(token, validationParameters, out _);
+            var purpose = principal.FindFirst(TwoFactorPurposeClaim)?.Value;
+            return purpose == TwoFactorPurposeValue ? principal : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public ClaimsPrincipal? ValidateAccessToken(string token)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
@@ -87,4 +149,6 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
             return null;
         }
     }
+
+    private string TwoFactorAudience => $"{_settings.Audience}:2fa";
 }

@@ -88,6 +88,22 @@ builder.Services.AddRateLimiter(options =>
                 }
             )
     );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitTwoFactor,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                context.User.Identity?.Name
+                    ?? context.Connection.RemoteIpAddress?.ToString()
+                    ?? "anonymous",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
 });
 
 // Hodler Service Core
