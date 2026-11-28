@@ -135,7 +135,7 @@ Map text to `Theme.of(context).textTheme` roles. Fixed `fontSize` values are a k
 
 ## Layout
 
-- Content is constrained: 1440px maximum on the dashboard, 440px for auth and server-selection cards, `ResponsivePageBody` (1400px max, 16/24/32px gutters) for settings pages.
+- Content is constrained: 1440px maximum on the dashboard, 440px for auth and server-selection cards, `ResponsivePageBody` (1400px max by default, 16/24/32px gutters) for settings pages. The settings index caps at 1080px, uses two independent card stacks from a 900px content width (one column below), and places its two community actions side by side from 600px of card width with capped button widths.
 - Breakpoints come from `MediaQueryService`: compact `< 600`, medium `600–1023`, expanded `>= 1024`.
 - Spacing scale: 4 / 8 / 12 / 16 / 24 via `context.spacing`.
 - Touch targets are at least 48dp on Android, 44pt on iOS. A small visual control gets its padding, not a smaller hit area.

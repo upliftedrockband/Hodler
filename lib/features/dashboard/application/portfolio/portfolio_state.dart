@@ -21,13 +21,20 @@ class PortfolioChartLoading extends PortfolioState {}
 class PortfolioSummaryLoaded extends PortfolioState {
   final PortfolioSummaryDto portfolioSummary;
 
+  /// True when the snapshot came from the on-device cache rather than the
+  /// API. The dashboard must not open the live-price hub for stale data; it
+  /// waits for the fresh summary instead.
+  final bool fromCache;
+
   const PortfolioSummaryLoaded({
     required this.portfolioSummary,
+    this.fromCache = false,
   });
 
   @override
   List<Object?> get props => [
         portfolioSummary,
+        fromCache,
       ];
 }
 

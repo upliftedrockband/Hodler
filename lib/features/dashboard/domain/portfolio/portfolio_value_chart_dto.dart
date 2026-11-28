@@ -24,4 +24,12 @@ class PortfolioValueChartDto {
           json['fiatReturnOnInvestmentPercentage'].toDouble(),
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'spots': spots.map((spot) => spot.toJson()).toList(),
+      'portfolioValueInFiat': portfolioValueInFiat.toJson(),
+      'fiatReturnOnInvestmentPercentage': fiatReturnOnInvestmentPercentage,
+    };
+  }
 }

@@ -1437,4 +1437,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aes256Encrypted => 'AES-256 encrypted';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get twoFactorRequiredTitle => 'Two-factor authentication';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'Enter the 6-digit code from your authenticator app to finish signing in.';
+
+  @override
+  String get twoFactorEnterCode => 'Authentication code';
+
+  @override
+  String get twoFactorRecoveryCode => 'Recovery code';
+
+  @override
+  String get twoFactorVerify => 'Verify';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'Use a recovery code';
+
+  @override
+  String get twoFactorUseTotpCode => 'Use an authenticator code';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'That code is not valid. Please try again.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'The verification session has expired. Please sign in again.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get twoFactorDisabled => 'Two-factor authentication is off';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'Protect your account with an authenticator app. You will also receive single-use recovery codes.';
+
+  @override
+  String get twoFactorSetUp => 'Set up authenticator app';
+
+  @override
+  String get twoFactorSetupTitle => 'Set up your authenticator app';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'Scan the QR code with your authenticator app, then enter the 6-digit code it shows.';
+
+  @override
+  String get twoFactorScanQr =>
+      'Scan this QR code with your authenticator app.';
+
+  @override
+  String get twoFactorManualKey => 'Can\'t scan? Enter this key manually:';
+
+  @override
+  String get twoFactorCopyKey => 'Copy key';
+
+  @override
+  String get twoFactorConfirmCode => '6-digit code';
+
+  @override
+  String get twoFactorEnable => 'Enable two-factor authentication';
+
+  @override
+  String get twoFactorRecoveryCodesTitle => 'Save your recovery codes';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes => 'Regenerate recovery codes';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'These codes can be used once each to sign in if you lose access to your authenticator app.';
+
+  @override
+  String get twoFactorCopyAll => 'Copy all codes';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'These codes are shown only once. Store them somewhere safe.';
+
+  @override
+  String get twoFactorDone => 'Done';
+
+  @override
+  String get twoFactorEnabled => 'Two-factor authentication is on';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'You will be asked for a code from your authenticator app when signing in.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining => 'Recovery codes remaining';
+
+  @override
+  String get twoFactorDisableTitle => 'Disable two-factor authentication';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'Confirm your password and a current authenticator or recovery code.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'Password';
+
+  @override
+  String get twoFactorCodeToDisable => 'Authenticator or recovery code';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'Enter a current authenticator or recovery code to replace your recovery codes.';
+
+  @override
+  String get twoFactorCurrentCode => 'Current code';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'Could not start two-factor setup. Please try again.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'Could not enable two-factor authentication. Please try again.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'Could not disable two-factor authentication. Please try again.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'Could not update recovery codes. Please try again.';
+
+  @override
+  String get twoFactorInvalidPassword => 'That password is not correct.';
 }

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:hodler/features/auth/domain/two_factor.dart';
 
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
@@ -29,3 +30,17 @@ class CheckAuthEvent extends AuthEvent {
 class RefreshTokenEvent extends AuthEvent {}
 
 class LogoutEvent extends AuthEvent {}
+
+class VerifyTwoFactorCode extends AuthEvent {
+  final String code;
+  final TwoFactorMethod method;
+
+  const VerifyTwoFactorCode({required this.code, required this.method});
+
+  @override
+  List<Object?> get props => [code, method];
+}
+
+class CancelTwoFactor extends AuthEvent {
+  const CancelTwoFactor();
+}

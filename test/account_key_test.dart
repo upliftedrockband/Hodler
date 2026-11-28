@@ -48,10 +48,10 @@ void main() {
   });
 
   group('biometricEnrollmentMatches', () {
-    test('locks a restored session for the owning account', () {
+    test('locks a restored session for an enrolled account', () {
       expect(
         biometricEnrollmentMatches(
-          boundAccountKey: 'alice@example.com',
+          enrolledAccountKeys: {'alice@example.com'},
           sessionAccountKey: 'alice@example.com',
           restored: true,
         ),
@@ -59,10 +59,10 @@ void main() {
       );
     });
 
-    test('never locks another account with a different owner', () {
+    test('never locks an account that is not enrolled', () {
       expect(
         biometricEnrollmentMatches(
-          boundAccountKey: 'alice@example.com',
+          enrolledAccountKeys: {'alice@example.com'},
           sessionAccountKey: 'bob@example.com',
           restored: true,
         ),
@@ -73,7 +73,7 @@ void main() {
     test('does not lock a fresh interactive login', () {
       expect(
         biometricEnrollmentMatches(
-          boundAccountKey: 'alice@example.com',
+          enrolledAccountKeys: {'alice@example.com'},
           sessionAccountKey: 'alice@example.com',
           restored: false,
         ),
@@ -84,7 +84,7 @@ void main() {
     test('does not lock when either side has no account key', () {
       expect(
         biometricEnrollmentMatches(
-          boundAccountKey: null,
+          enrolledAccountKeys: <String>{},
           sessionAccountKey: 'alice@example.com',
           restored: true,
         ),
@@ -92,7 +92,7 @@ void main() {
       );
       expect(
         biometricEnrollmentMatches(
-          boundAccountKey: 'alice@example.com',
+          enrolledAccountKeys: {'alice@example.com'},
           sessionAccountKey: null,
           restored: true,
         ),

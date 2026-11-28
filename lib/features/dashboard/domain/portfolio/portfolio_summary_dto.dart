@@ -42,6 +42,22 @@ class PortfolioSummaryDto extends Equatable {
         portfolioId,
       ];
 
+  Map<String, dynamic> toJson() {
+    return {
+      'fiatNetInvested': fiatNetInvested.toJson(),
+      'totalBitcoin': totalBitcoin,
+      'currentBitcoinPrice': currentBitcoinPrice.toJson(),
+      'portfolioValue': portfolioValue.toJson(),
+      'fiatReturnOnInvestment': fiatReturnOnInvestment.toJson(),
+      'fiatReturnOnInvestmentPercentage': fiatReturnOnInvestmentPercentage,
+      'averageBitcoinPrice': averageBitcoinPrice.toJson(),
+      'taxFreeFiatReturnOnInvestment': taxFreeFiatReturnOnInvestment.toJson(),
+      'taxFreeFiatReturnOnInvestmentPercentage':
+          taxFreeFiatReturnOnInvestmentPercentage,
+      'portfolioId': portfolioId,
+    };
+  }
+
   static PortfolioSummaryDto createTestPortfolioSummary() {
     final fiatNetInvested =
         FiatAmountDto(amount: 232349.7823, fiatCurrency: FiatCurrency.euro);

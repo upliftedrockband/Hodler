@@ -8,6 +8,13 @@ abstract class PortfolioEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Emits the last cached dashboard snapshot before the network requests run,
+/// so a returning user never sees the loading skeleton for data that is
+/// already on the device.
+class RestoreCachedPortfolio extends PortfolioEvent {
+  const RestoreCachedPortfolio();
+}
+
 class LoadPortfolioSummary extends PortfolioEvent {
   const LoadPortfolioSummary();
   @override

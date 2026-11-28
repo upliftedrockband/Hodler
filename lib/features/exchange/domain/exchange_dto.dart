@@ -27,4 +27,13 @@ class ExchangeDto {
             : null,
         maskedApiKey: json['maskedApiKey'] as String?,
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'cryptoExchangeId': cryptoExchangeId.index,
+        'name': name,
+        'connectedSince': connectedSince.toIso8601String(),
+        'lastSynced': lastSynced?.toIso8601String(),
+        'maskedApiKey': maskedApiKey,
+      };
 }

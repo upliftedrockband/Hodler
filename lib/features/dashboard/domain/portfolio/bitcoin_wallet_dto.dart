@@ -56,6 +56,23 @@ class BitcoinWalletDto {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'walletName': walletName,
+      'addresses': addresses,
+      'balance': balance,
+      'connectedDate': connectedDate.toIso8601String(),
+      'lastSynced': lastSynced?.toIso8601String(),
+      'transactions':
+          transactions.map((transaction) => transaction.toJson()).toList(),
+      'totalTransactionCount': totalTransactionCount,
+      'icon': icon,
+      'color': color,
+      'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
+    };
+  }
+
   /// Display address; the first address is the wallet's primary address.
   String get primaryAddress => addresses.isEmpty ? '' : addresses.first;
 

@@ -13,11 +13,12 @@ class AuthInterceptor extends Interceptor {
     '/api/auth/login',
     '/api/auth/logout',
     '/api/auth/register',
+    // A rejected TOTP/recovery code is a normal verification failure, not an
+    // expired session; it must not trigger an automatic logout.
+    '/api/auth/2fa',
   };
 
-  AuthInterceptor({
-    required this.tokenStorage,
-  });
+  AuthInterceptor({required this.tokenStorage});
 
   void setAuthBloc(AuthBloc bloc) {
     authBloc = bloc;
@@ -37,11 +38,14 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     if (err.response?.statusCode == 401) {
       final path = err.requestOptions.path.toLowerCase();
       final isAuthPath = _authPaths.any((p) => path.contains(p));
-      final alreadyLoggedOut = authBloc?.state is AuthUnauthenticated ||
+      final alreadyLoggedOut =
+          authBloc?.state is AuthUnauthenticated ||
           authBloc?.state is AuthInitial;
 
       if (!isAuthPath && !alreadyLoggedOut) {

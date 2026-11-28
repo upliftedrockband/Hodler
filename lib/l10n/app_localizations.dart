@@ -2767,6 +2767,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AES-256 encrypted'**
   String get aes256Encrypted;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to login'**
+  String get backToLogin;
+
+  /// No description provided for @twoFactorRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication'**
+  String get twoFactorRequiredTitle;
+
+  /// No description provided for @twoFactorRequiredDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app to finish signing in.'**
+  String get twoFactorRequiredDescription;
+
+  /// No description provided for @twoFactorEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication code'**
+  String get twoFactorEnterCode;
+
+  /// No description provided for @twoFactorRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get twoFactorRecoveryCode;
+
+  /// No description provided for @twoFactorVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get twoFactorVerify;
+
+  /// No description provided for @twoFactorUseRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a recovery code'**
+  String get twoFactorUseRecoveryCode;
+
+  /// No description provided for @twoFactorUseTotpCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an authenticator code'**
+  String get twoFactorUseTotpCode;
+
+  /// No description provided for @twoFactorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not valid. Please try again.'**
+  String get twoFactorInvalidCode;
+
+  /// No description provided for @twoFactorChallengeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The verification session has expired. Please sign in again.'**
+  String get twoFactorChallengeExpired;
+
+  /// No description provided for @twoFactorTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get twoFactorTooManyAttempts;
+
+  /// No description provided for @twoFactorDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is off'**
+  String get twoFactorDisabled;
+
+  /// No description provided for @twoFactorNotEnabledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your account with an authenticator app. You will also receive single-use recovery codes.'**
+  String get twoFactorNotEnabledDescription;
+
+  /// No description provided for @twoFactorSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up authenticator app'**
+  String get twoFactorSetUp;
+
+  /// No description provided for @twoFactorSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your authenticator app'**
+  String get twoFactorSetupTitle;
+
+  /// No description provided for @twoFactorSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code with your authenticator app, then enter the 6-digit code it shows.'**
+  String get twoFactorSetupDescription;
+
+  /// No description provided for @twoFactorScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this QR code with your authenticator app.'**
+  String get twoFactorScanQr;
+
+  /// No description provided for @twoFactorManualKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t scan? Enter this key manually:'**
+  String get twoFactorManualKey;
+
+  /// No description provided for @twoFactorCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy key'**
+  String get twoFactorCopyKey;
+
+  /// No description provided for @twoFactorConfirmCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get twoFactorConfirmCode;
+
+  /// No description provided for @twoFactorEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable two-factor authentication'**
+  String get twoFactorEnable;
+
+  /// No description provided for @twoFactorRecoveryCodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your recovery codes'**
+  String get twoFactorRecoveryCodesTitle;
+
+  /// No description provided for @twoFactorRegenerateRecoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate recovery codes'**
+  String get twoFactorRegenerateRecoveryCodes;
+
+  /// No description provided for @twoFactorRecoveryCodesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'These codes can be used once each to sign in if you lose access to your authenticator app.'**
+  String get twoFactorRecoveryCodesWarning;
+
+  /// No description provided for @twoFactorCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all codes'**
+  String get twoFactorCopyAll;
+
+  /// No description provided for @twoFactorRecoveryCodesShownOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'These codes are shown only once. Store them somewhere safe.'**
+  String get twoFactorRecoveryCodesShownOnce;
+
+  /// No description provided for @twoFactorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get twoFactorDone;
+
+  /// No description provided for @twoFactorEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is on'**
+  String get twoFactorEnabled;
+
+  /// No description provided for @twoFactorEnabledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be asked for a code from your authenticator app when signing in.'**
+  String get twoFactorEnabledDescription;
+
+  /// No description provided for @twoFactorRecoveryCodesRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes remaining'**
+  String get twoFactorRecoveryCodesRemaining;
+
+  /// No description provided for @twoFactorDisableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable two-factor authentication'**
+  String get twoFactorDisableTitle;
+
+  /// No description provided for @twoFactorDisableDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password and a current authenticator or recovery code.'**
+  String get twoFactorDisableDialogDescription;
+
+  /// No description provided for @twoFactorPasswordToDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get twoFactorPasswordToDisable;
+
+  /// No description provided for @twoFactorCodeToDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator or recovery code'**
+  String get twoFactorCodeToDisable;
+
+  /// No description provided for @twoFactorRegenerateDialogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a current authenticator or recovery code to replace your recovery codes.'**
+  String get twoFactorRegenerateDialogDescription;
+
+  /// No description provided for @twoFactorCurrentCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Current code'**
+  String get twoFactorCurrentCode;
+
+  /// No description provided for @twoFactorSetupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start two-factor setup. Please try again.'**
+  String get twoFactorSetupFailed;
+
+  /// No description provided for @twoFactorEnableFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not enable two-factor authentication. Please try again.'**
+  String get twoFactorEnableFailed;
+
+  /// No description provided for @twoFactorDisableFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not disable two-factor authentication. Please try again.'**
+  String get twoFactorDisableFailed;
+
+  /// No description provided for @twoFactorRecoveryCodesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update recovery codes. Please try again.'**
+  String get twoFactorRecoveryCodesFailed;
+
+  /// No description provided for @twoFactorInvalidPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password is not correct.'**
+  String get twoFactorInvalidPassword;
 }
 
 class _AppLocalizationsDelegate

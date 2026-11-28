@@ -1,11 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hodler/core/interceptors/auth_interceptor.dart';
+import 'package:hodler/features/auth/data/two_factor_service.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
+import 'package:hodler/features/settings/application/two_factor_bloc.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/dashboard/application/portfolio/portfolio_bloc.dart';
+import '../../features/dashboard/data/portfolio_cache_service.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
 import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
@@ -23,13 +26,14 @@ import '../services/token_storage_service.dart';
 final getIt = GetIt.instance;
 
 Future<void> registerServices() async {
+  // AuthBloc depends on the biometric service, so it must be registered first.
+  registerBiometricServices();
   await registerAuthServices();
   registerLocaleServices();
   registerServerServices();
   registerPortfolioServices();
   registerTransactionServices();
   registerSettingsServices();
-  registerBiometricServices();
 }
 
 void registerBiometricServices() {
@@ -38,11 +42,24 @@ void registerBiometricServices() {
 
 void registerPortfolioServices() {
   getIt.registerSingleton<PortfolioService>(PortfolioService(getIt<Dio>()));
+  getIt.registerSingleton<PortfolioCacheService>(
+    PortfolioCacheServiceImpl(
+      tokenStorage: getIt<TokenStorageService>(),
+      serverStorage: getIt<ServerStorageService>(),
+    ),
+  );
   getIt.registerSingleton<PortfolioBloc>(
-    PortfolioBloc(getIt<PortfolioService>()),
+    PortfolioBloc(
+      getIt<PortfolioService>(),
+      getIt<PortfolioCacheService>(),
+    ),
   );
   getIt.registerSingleton<ExchangeBloc>(
-    ExchangeBloc(getIt<Dio>(), getIt<PortfolioBloc>()),
+    ExchangeBloc(
+      getIt<Dio>(),
+      getIt<PortfolioBloc>(),
+      getIt<PortfolioCacheService>(),
+    ),
   );
 }
 
@@ -61,6 +78,9 @@ void registerSettingsServices() {
       settingsService: getIt<SettingsService>(),
       settingsStorage: getIt<SettingsStorageService>(),
     ),
+  );
+  getIt.registerFactory<TwoFactorBloc>(
+    () => TwoFactorBloc(getIt<TwoFactorService>()),
   );
 }
 
@@ -96,7 +116,13 @@ Future<void> registerAuthServices() async {
   getIt.registerSingleton<AuthInterceptor>(authInterceptor);
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
   getIt.registerSingleton<ServerStorageService>(serverStorageService);
-  final authBloc = AuthBloc(getIt<Dio>(), getIt<TokenStorageService>());
+  getIt.registerSingleton<TwoFactorService>(TwoFactorService(getIt<Dio>()));
+  final authBloc = AuthBloc(
+    getIt<Dio>(),
+    getIt<TokenStorageService>(),
+    getIt<BiometricService>(),
+    getIt<TwoFactorService>(),
+  );
   authInterceptor.setAuthBloc(authBloc);
   getIt.registerSingleton<AuthBloc>(authBloc);
 }

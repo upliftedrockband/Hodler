@@ -5,22 +5,25 @@ BiometricService createPlatformBiometricService() =>
 
 class _UnsupportedBiometricService implements BiometricService {
   @override
+  bool get isAvailableOnPlatform => false;
+
+  @override
   Future<bool> isSupported() async => false;
 
   @override
-  Future<String?> boundAccountKey() async => null;
+  Future<Set<String>> enrolledAccountKeys() async => <String>{};
 
   @override
   Future<bool> isEnabledFor(String accountKey) async => false;
 
   @override
-  Future<bool> enable({
+  Future<BiometricEnableOutcome> enable({
     required String accountKey,
     required String reason,
-  }) async => false;
+  }) async => BiometricEnableOutcome.unsupported;
 
   @override
-  Future<void> disable() async {}
+  Future<bool> disable(String accountKey) async => false;
 
   @override
   Future<bool> authenticate({required String reason}) async => false;

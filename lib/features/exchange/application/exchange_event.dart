@@ -4,6 +4,11 @@ abstract class ExchangeEvent {
   const ExchangeEvent();
 }
 
+/// Emits the cached connected exchanges before the network request runs.
+class RestoreCachedExchanges extends ExchangeEvent {
+  const RestoreCachedExchanges();
+}
+
 class LoadExchanges extends ExchangeEvent {
   const LoadExchanges();
 }
