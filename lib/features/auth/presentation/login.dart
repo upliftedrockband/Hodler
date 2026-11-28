@@ -75,16 +75,20 @@ class LoginPage extends StatelessWidget {
                             const SizedBox(height: 48),
                             const _LoginForm(),
                             const SizedBox(height: 24),
-                            TextButton.icon(
-                              onPressed: () => context
-                                  .read<ServerBloc>()
-                                  .add(const ClearServerUri()),
-                              icon: const Icon(Icons.dns_outlined, size: 14),
-                              label: Text(
-                                AppLocalizations.of(context)!.changeServer,
-                                style: const TextStyle(fontSize: 12),
+                            // A web app served by the Hodler API is already
+                            // bound to that server, so changing it would only
+                            // lead back to the same origin.
+                            if (!context.read<ServerBloc>().isEmbedded)
+                              TextButton.icon(
+                                onPressed: () => context
+                                    .read<ServerBloc>()
+                                    .add(const ClearServerUri()),
+                                icon: const Icon(Icons.dns_outlined, size: 14),
+                                label: Text(
+                                  AppLocalizations.of(context)!.changeServer,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ),
-                            ),
                             const SizedBox(height: 32),
                           ],
                         ),

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/server_storage_service.dart';
+import 'package:hodler/core/utils/embedded_server.dart';
 
 import 'server_event.dart';
 import 'server_state.dart';
@@ -13,21 +14,35 @@ enum ServerUriError {
 class ServerBloc extends Bloc<ServerEvent, ServerState> {
   final ServerStorageService _serverStorageService;
   final Dio _dio;
+  final String? Function() _embeddedServerUri;
 
   ServerBloc(
     this._serverStorageService,
-    this._dio,
-  ) : super(ServerInitial()) {
+    this._dio, {
+    String? Function()? embeddedServerUri,
+  }) : _embeddedServerUri = embeddedServerUri ?? embeddedServerUriOrNull,
+       super(ServerInitial()) {
     on<LoadServerUri>(_onLoadServerUri);
     on<SaveServerUri>(_onSaveServerUri);
     on<ClearServerUri>(_onClearServerUri);
   }
+
+  /// Whether the app is served by the Hodler API itself. In that case the
+  /// server is already known and must not be selectable.
+  bool get isEmbedded => _embeddedServerUri() != null;
 
   Future<void> _onLoadServerUri(
     LoadServerUri event,
     Emitter<ServerState> emit,
   ) async {
     emit(ServerLoading());
+    final embeddedUri = _embeddedServerUri();
+    if (embeddedUri != null) {
+      _applyServerUri(embeddedUri);
+      emit(ServerConfigured(embeddedUri));
+      return;
+    }
+
     final uri = await _serverStorageService.getServerUri();
     if (uri != null) {
       final normalized = _normalizeUri(uri);
@@ -46,6 +61,13 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
     Emitter<ServerState> emit,
   ) async {
     emit(ServerLoading());
+    final embeddedUri = _embeddedServerUri();
+    if (embeddedUri != null) {
+      _applyServerUri(embeddedUri);
+      emit(ServerConfigured(embeddedUri));
+      return;
+    }
+
     try {
       final normalized = _normalizeUri(event.uri);
       await _serverStorageService.setServerUri(normalized);
@@ -60,6 +82,13 @@ class ServerBloc extends Bloc<ServerEvent, ServerState> {
     ClearServerUri event,
     Emitter<ServerState> emit,
   ) async {
+    final embeddedUri = _embeddedServerUri();
+    if (embeddedUri != null) {
+      _applyServerUri(embeddedUri);
+      emit(ServerConfigured(embeddedUri));
+      return;
+    }
+
     await _serverStorageService.clearServerUri();
     _applyServerUri('');
     emit(ServerUnconfigured());
