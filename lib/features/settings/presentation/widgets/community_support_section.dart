@@ -39,7 +39,6 @@ class CommunitySupportSection extends StatelessWidget {
                 icon: Icons.star_outline,
                 title: l10n.githubStarTitle,
                 description: l10n.githubStarSubtitle,
-                compactButton: wide,
                 button: SecondaryButton(
                   label: l10n.githubStarButton,
                   icon: Icons.open_in_new,
@@ -51,7 +50,6 @@ class CommunitySupportSection extends StatelessWidget {
                 icon: Icons.local_cafe_outlined,
                 title: l10n.donateTitle,
                 description: l10n.donateSubtitle,
-                compactButton: wide,
                 button: PrimaryButton(
                   label: l10n.donateButton,
                   icon: Icons.local_cafe_outlined,
