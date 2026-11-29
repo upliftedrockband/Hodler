@@ -2,6 +2,7 @@
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Integration.ExternalApis.BitcoinPrices.CurrentBitcoinPrice;
 using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.CoinDesk;
+using Hodler.Integration.ExternalApis.Caching;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.BitPanda;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Kraken;
 using Mapster;
@@ -20,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IBitPandaSpotApiClient, BitPandaSpotApiClient>();
         services.AddTransient<IKrakenApiClient, KrakenApiClient>();
         services.AddTransient<ICoinDeskApiClient, CoinDeskApiClient>();
+        services.AddTransient<ExternalApiQuotaGate>();
         services.AddCryptoClients();
 
         return services;

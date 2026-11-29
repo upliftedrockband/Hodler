@@ -6,6 +6,7 @@ using Hodler.Application.Portfolios.Commands.ImportPortfolio;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
 using Hodler.Application.Portfolios.Commands.SyncWithExchange;
+using Hodler.Application.Portfolios.Commands.UpdateTransactionNote;
 using Hodler.Application.Portfolios.Queries.ConnectedExchanges;
 using Hodler.Application.Portfolios.Queries.ExportPortfolio;
 using Hodler.Application.Portfolios.Queries.PortfolioInfo;
@@ -176,6 +177,35 @@ public class PortfolioController(IMediator mediator) : ApiController
         );
 
         var result = await mediator.Send(request, cancellationToken);
+
+        return result.IsSuccess ? Ok(result) : BadRequest(result.Failures);
+    }
+
+
+    /// <summary>
+    /// Updates only the note of a transaction. Works for both manual transactions and on-chain
+    /// wallet transactions, whose financial data is imported and must not be edited by hand.
+    /// </summary>
+    /// <param name="transactionId">The unique identifier of the transaction.</param>
+    /// <param name="request">The request containing the new note; null or empty clears it.</param>
+    /// <param name="cancellationToken">Token to monitor for cancellation requests.</param>
+    /// <returns>OK when the note was stored, or Bad Request when the transaction does not exist.</returns>
+    [HttpPost("transactions/{transactionId}/note")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateTransactionNoteAsync(
+        [FromRoute] Guid transactionId,
+        [FromBody] UpdateTransactionNoteRequestContract request,
+        CancellationToken cancellationToken
+    )
+    {
+        var command = new UpdateTransactionNoteCommand(
+            new TransactionId(transactionId),
+            UserId,
+            string.IsNullOrWhiteSpace(request.Note) ? null : request.Note
+        );
+
+        var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess ? Ok(result) : BadRequest(result.Failures);
     }

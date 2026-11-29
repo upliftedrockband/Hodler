@@ -35,12 +35,31 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Builds the per-year performance series for the given chart points, using the investment
+    /// transactions to tell real gains apart from money added to or withdrawn from the portfolio.
+    /// </summary>
+    IReadOnlyCollection<YearlyPerformance> CalculateYearlyPerformance(
+        IReadOnlyCollection<ChartSpot> spots
+    );
+
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     );
 
     PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice);
+
+    /// <summary>
+    /// Builds the client-facing ledger: manual plus on-chain wallet transactions, with net metrics
+    /// calculated from investment transactions only.
+    /// </summary>
+    PortfolioInfo GetPortfolioInfo();
+
+    /// <summary>
+    /// Updates the note of a manual or on-chain wallet transaction.
+    /// </summary>
+    IResult UpdateTransactionNote(TransactionId transactionId, string? note);
 
     Task<IResult> AddTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,

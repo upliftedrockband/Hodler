@@ -160,6 +160,15 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return chartSpots;
     }
 
+    public IReadOnlyCollection<YearlyPerformance> CalculateYearlyPerformance(
+        IReadOnlyCollection<ChartSpot> spots
+    )
+    {
+        ArgumentNullException.ThrowIfNull(spots);
+
+        return YearlyPerformance.FromSpots(spots);
+    }
+
     public async Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
@@ -180,8 +189,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             summary.FiatReturnOnInvestment,
             summary.FiatReturnOnInvestmentPercentage,
             summary.AverageBitcoinPriceInUsd,
-            summary.TaxFreeFiatReturnOnInvestment,
-            summary.TaxFreeFiatReturnOnInvestmentPercentage,
+            summary.TaxFreeFiatAmount,
+            summary.TaxFreeFiatAmountPercentage,
             Id
         );
     }
@@ -199,12 +208,133 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             summary.FiatReturnOnInvestment,
             summary.FiatReturnOnInvestmentPercentage,
             summary.AverageBitcoinPriceInUsd,
-            summary.TaxFreeFiatReturnOnInvestment,
-            summary.TaxFreeFiatReturnOnInvestmentPercentage,
+            summary.TaxFreeFiatAmount,
+            summary.TaxFreeFiatAmountPercentage,
             Id
         );
     }
 
+
+    /// <summary>
+    /// Projects the whole ledger for clients: manual transactions plus every connected wallet's
+    /// on-chain transactions, together with the net metrics calculated from the investment
+    /// transactions only.
+    /// </summary>
+    /// <remarks>
+    /// Wallet transactions are always part of <see cref="PortfolioInfo.Transactions"/> so users can
+    /// see their on-chain history next to their manual bookkeeping. They are excluded from the net
+    /// metrics unless the wallet opted into <see cref="BitcoinWallet.TreatTransactionsAsInvestments"/>,
+    /// which keeps a BTC purchase on an exchange from being counted twice when the same coins are
+    /// later imported through a connected wallet.
+    /// </remarks>
+    public PortfolioInfo GetPortfolioInfo()
+    {
+        var transactions = ManualTransactions
+            .NonRemovedTransactions
+            .Concat(BitcoinWallets.SelectMany(wallet => wallet.Transactions))
+            .OrderByDescending(transaction => transaction.Timestamp)
+            .Select(ToTransactionInfo)
+            .ToList();
+
+        var investmentTransactions = GetInvestmentTransactions()
+            .Where(transaction => transaction.Type is TransactionType.Buy or TransactionType.Sell)
+            .ToList();
+        var netBtc = investmentTransactions.Sum(transaction =>
+            transaction.Type == TransactionType.Buy
+                ? transaction.BtcAmount.Amount
+                : -transaction.BtcAmount.Amount
+        );
+
+        var netFiatTransactions = investmentTransactions
+            .Where(transaction => transaction.FiatAmountInDisplayCurrency.Amount > 0)
+            .ToList();
+        var netFiat = netFiatTransactions.Sum(transaction =>
+            transaction.Type == TransactionType.Buy
+                ? transaction.FiatAmountInDisplayCurrency.Amount
+                : -transaction.FiatAmountInDisplayCurrency.Amount
+        );
+        var netFiatAmount = netFiatTransactions.Count == 0 || netFiat == 0
+            ? null
+            : new FiatAmount(
+                netFiat,
+                netFiatTransactions[0].FiatAmountInDisplayCurrency.FiatCurrency
+            );
+
+        return new PortfolioInfo(Id, transactions, netBtc, netFiatAmount);
+    }
+
+    /// <summary>
+    /// Stores a note on a transaction without touching its immutable financial data.
+    /// Supports both manual transactions and on-chain wallet transactions.
+    /// </summary>
+    public IResult UpdateTransactionNote(TransactionId transactionId, string? note)
+    {
+        ArgumentNullException.ThrowIfNull(transactionId);
+
+        var manualTransaction = ManualTransactions
+            .AsValueEnumerable()
+            .FirstOrDefault(transaction => transaction.Id == transactionId);
+        if (manualTransaction is not null)
+        {
+            if (manualTransaction.Note == note)
+                return new SuccessResult();
+
+            ManualTransactions = new ManualTransactions(
+                ManualTransactions
+                    .AsValueEnumerable()
+                    .Select(transaction => transaction.Id == transactionId
+                        ? transaction with { Note = note }
+                        : transaction)
+                    .ToList()
+            );
+
+            return new SuccessResult();
+        }
+
+        foreach (var wallet in BitcoinWallets)
+        {
+            var walletTransaction = wallet.Transactions
+                .AsValueEnumerable()
+                .FirstOrDefault(transaction => transaction.TransactionId == transactionId);
+            if (walletTransaction is null)
+                continue;
+
+            if (walletTransaction.Note == note)
+                return new SuccessResult();
+
+            var updatedWallet = wallet.WithTransactions(
+                wallet.Transactions
+                    .AsValueEnumerable()
+                    .Select(transaction => transaction.TransactionId == transactionId
+                        ? transaction with { Note = note }
+                        : transaction)
+                    .ToList()
+            );
+
+            BitcoinWallets = new BitcoinWalletsCollection(
+                BitcoinWallets
+                    .AsValueEnumerable()
+                    .Select(existing => existing.Id == wallet.Id ? updatedWallet : existing)
+                    .ToList()
+            );
+
+            return new SuccessResult();
+        }
+
+        return new FailureResult(new TransactionDoesNotExistFailure(transactionId));
+    }
+
+    private static TransactionInfo ToTransactionInfo(Transaction transaction) =>
+        new(
+            transaction.Id,
+            transaction.Type,
+            transaction.FiatAmountInDisplayCurrency,
+            transaction.BtcAmount,
+            transaction.MarketPriceInUsd,
+            transaction.Timestamp,
+            transaction.TransactionSource,
+            transaction.Note
+        );
 
     public async Task<IResult> AddTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,

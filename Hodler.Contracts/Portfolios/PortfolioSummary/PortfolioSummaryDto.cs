@@ -1,4 +1,4 @@
-﻿using Hodler.Contracts.Shared;
+using Hodler.Contracts.Shared;
 
 namespace Hodler.Contracts.Portfolios.PortfolioSummary;
 
@@ -10,7 +10,7 @@ public record PortfolioSummaryDto(
     FiatAmountDto FiatReturnOnInvestment,
     double FiatReturnOnInvestmentPercentage,
     FiatAmountDto AverageBitcoinPrice,
-    FiatAmountDto TaxFreeFiatReturnOnInvestment,
-    double TaxFreeFiatReturnOnInvestmentPercentage,
+    FiatAmountDto TaxFreeFiatAmount,
+    double TaxFreeFiatAmountPercentage,
     Guid PortfolioId
 );

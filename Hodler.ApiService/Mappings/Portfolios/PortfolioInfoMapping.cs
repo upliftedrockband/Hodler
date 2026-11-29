@@ -56,29 +56,11 @@ public class PortfolioInfoMapping : IRegister
     private static PortfolioTransactionsDto MapPortfolioTransactions(PortfolioInfo src)
     {
         var txs = src.Transactions.Select(x => x.Adapt<TransactionInfoDto>()).ToList();
-        var netBtc = src.Transactions.Sum(x =>
-            x.Type == TransactionType.Sell || x.Type == TransactionType.Sent
-                ? -x.BtcAmount.Amount
-                : x.Type == TransactionType.Buy || x.Type == TransactionType.Received
-                    ? x.BtcAmount.Amount
-                    : 0m);
-        var netFiat = src.Transactions
-            .Where(x => x.FiatAmount.Amount > 0)
-            .Sum(x => x.Type == TransactionType.Sell || x.Type == TransactionType.Sent
-                ? -x.FiatAmount.Amount
-                : x.FiatAmount.Amount);
-        var firstTx = src.Transactions.FirstOrDefault();
-        var currency = firstTx != null ? firstTx.FiatAmount.FiatCurrency : null;
-        var contractCurrency = currency != null
-            ? (Hodler.Contracts.Shared.FiatCurrency)currency.Id
-            : Hodler.Contracts.Shared.FiatCurrency.UsDollar;
         return new PortfolioTransactionsDto(
             src.Id.Value,
             txs,
-            netBtc,
-            currency != null && netFiat != 0
-                ? new FiatAmountDto { Amount = Math.Abs(netFiat), FiatCurrency = contractCurrency }
-                : null
+            src.NetBtc,
+            src.NetFiatAmount?.Adapt<FiatAmountDto>()
         );
     }
 }
