@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
+import 'package:hodler/core/widgets/privacy.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 class YearlyPerformanceChart extends StatelessWidget {
-  final List<ChartSpotDto> spots;
+  final List<YearlyPerformanceDto> years;
   final void Function(int year)? onYearTap;
+
+  /// Masks the bars: their relative heights expose the portfolio's performance
+  /// even without printed figures.
+  final bool valuesHidden;
 
   const YearlyPerformanceChart({
     super.key,
-    required this.spots,
+    required this.years,
     this.onYearTap,
+    this.valuesHidden = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    if (spots.isEmpty) return const SizedBox.shrink();
+    if (years.isEmpty) return const SizedBox.shrink();
 
-    final yearlyData = _computeYearlyData();
+    final yearlyData = years;
     if (yearlyData.isEmpty) return const SizedBox.shrink();
 
     final maxPos = yearlyData
@@ -26,7 +34,10 @@ class YearlyPerformanceChart extends StatelessWidget {
         .fold<double>(0, (m, y) => y.fiatDelta > m ? y.fiatDelta : m);
     final maxNeg = yearlyData
         .where((y) => y.fiatDelta < 0)
-        .fold<double>(0, (m, y) => y.fiatDelta.abs() > m ? y.fiatDelta.abs() : m);
+        .fold<double>(
+          0,
+          (m, y) => y.fiatDelta.abs() > m ? y.fiatDelta.abs() : m,
+        );
 
     if (maxPos == 0 && maxNeg == 0) return const SizedBox.shrink();
 
@@ -50,9 +61,8 @@ class YearlyPerformanceChart extends StatelessWidget {
                     Flexible(
                       child: Text(
                         l10n.yearlyPerformance,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -61,20 +71,23 @@ class YearlyPerformanceChart extends StatelessWidget {
                       child: Icon(
                         Icons.info_outline,
                         size: 14,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.4),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.4),
                       ),
                     ),
                   ],
                 ),
               ),
               _LegendDot(
-                  color: AppThemes.positiveColor(context), label: l10n.gain),
+                color: AppThemes.positiveColor(context),
+                label: l10n.gain,
+              ),
               const SizedBox(width: 12),
               _LegendDot(
-                  color: AppThemes.negativeColor(context), label: l10n.loss),
+                color: AppThemes.negativeColor(context),
+                label: l10n.loss,
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -88,74 +101,108 @@ class YearlyPerformanceChart extends StatelessWidget {
           const SizedBox(height: 24),
           SizedBox(
             height: barAreaH,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final availH = constraints.maxHeight;
-                final posRatio =
-                    totalRange > 0 ? maxPos / totalRange : 0.5;
-                final posSpace =
-                    (availH * posRatio).clamp(barMinH, availH - barMinH - 1);
-                final negSpace = (availH - posSpace - 1).clamp(0.0, availH); // 1px baseline
+            child: valuesHidden
+                ? const PrivacyPlaceholder(height: barAreaH)
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final availH = constraints.maxHeight;
+                      final posRatio = totalRange > 0
+                          ? maxPos / totalRange
+                          : 0.5;
+                      final posSpace = (availH * posRatio).clamp(
+                        barMinH,
+                        availH - barMinH - 1,
+                      );
+                      final negSpace = (availH - posSpace - 1).clamp(
+                        0.0,
+                        availH,
+                      ); // 1px baseline
 
-                return Column(
-                  children: [
-                    SizedBox(
-                      height: posSpace,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: yearlyData.map((y) {
-                          final absVal = y.fiatDelta.abs();
-                          final barH = maxPos > 0
-                              ? (absVal / maxPos * posSpace)
-                                  .clamp(barMinH, posSpace)
-                              : 0.0;
-                          return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              child: y.fiatDelta > 0
-                                  ? _Bar(
-                                      height: barH,
-                                      isPositive: true,
-                                      onTap: onYearTap != null
-                                          ? () => onYearTap!(y.year) : null,
-                                    )
-                                  : const SizedBox.shrink(),
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: posSpace,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: yearlyData.map((y) {
+                                final absVal = y.fiatDelta.abs();
+                                final barH = maxPos > 0
+                                    ? (absVal / maxPos * posSpace).clamp(
+                                        barMinH,
+                                        posSpace,
+                                      )
+                                    : 0.0;
+                                return Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: y.fiatDelta > 0
+                                        ? _Bar(
+                                            key: ValueKey(
+                                              'yearly-bar-${y.year}',
+                                            ),
+                                            year: y.year,
+                                            percentageChange:
+                                                y.percentageChange,
+                                            height: barH,
+                                            isPositive: true,
+                                            onTap: onYearTap != null
+                                                ? () => onYearTap!(y.year)
+                                                : null,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    Container(height: 1, color: outline),
-                    SizedBox(
-                      height: negSpace,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: yearlyData.map((y) {
-                          final absVal = y.fiatDelta.abs();
-                          final barH = maxNeg > 0
-                              ? (absVal / maxNeg * negSpace)
-                                  .clamp(barMinH, negSpace)
-                              : 0.0;
-                          return Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              child: y.fiatDelta < 0
-                                  ? _Bar(
-                                      height: barH,
-                                      isPositive: false,
-                                      onTap: onYearTap != null
-                                          ? () => onYearTap!(y.year) : null,
-                                    )
-                                  : const SizedBox.shrink(),
+                          ),
+                          Container(
+                            key: const ValueKey('yearly-baseline'),
+                            height: 1,
+                            color: outline,
+                          ),
+                          SizedBox(
+                            height: negSpace,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: yearlyData.map((y) {
+                                final absVal = y.fiatDelta.abs();
+                                final barH = maxNeg > 0
+                                    ? (absVal / maxNeg * negSpace).clamp(
+                                        barMinH,
+                                        negSpace,
+                                      )
+                                    : 0.0;
+                                return Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: y.fiatDelta < 0
+                                        ? _Bar(
+                                            key: ValueKey(
+                                              'yearly-bar-${y.year}',
+                                            ),
+                                            year: y.year,
+                                            percentageChange:
+                                                y.percentageChange,
+                                            height: barH,
+                                            isPositive: false,
+                                            onTap: onYearTap != null
+                                                ? () => onYearTap!(y.year)
+                                                : null,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
           ),
           const SizedBox(height: 10),
           Row(
@@ -179,83 +226,152 @@ class YearlyPerformanceChart extends StatelessWidget {
       ),
     );
   }
+}
 
-  List<_YearData> _computeYearlyData() {
-    final yearlyData = <_YearData>[];
-    final sorted = List<ChartSpotDto>.from(spots)
-      ..sort((a, b) => a.date.compareTo(b.date));
-    int? currentYear;
-    double? yearStartValue;
-    for (int i = 0; i < sorted.length; i++) {
-      final spot = sorted[i];
-      final year = spot.date.year;
-      if (currentYear != year) {
-        if (currentYear != null && yearStartValue != null) {
-          final endVal = sorted[i - 1].portfolioValue.amount;
-          final fiatDelta = endVal - yearStartValue;
-          final pct =
-              yearStartValue > 0 ? (fiatDelta / yearStartValue * 100) : 0.0;
-          yearlyData.add(_YearData(currentYear, pct, fiatDelta));
-        }
-        currentYear = year;
-        yearStartValue = spot.portfolioValue.amount;
-      }
-    }
-    if (currentYear != null && yearStartValue != null) {
-      final endVal = sorted.last.portfolioValue.amount;
-      final fiatDelta = endVal - yearStartValue;
-      final pct = yearStartValue > 0 ? (fiatDelta / yearStartValue * 100) : 0.0;
-      yearlyData.add(_YearData(currentYear, pct, fiatDelta));
-    }
-    if (yearlyData.length > 5) {
-      yearlyData.removeRange(0, yearlyData.length - 5);
-    }
-    return yearlyData;
+/// Places the readout just above the bar's top edge. The default Tooltip
+/// placement centres on the target, which would bury the callout inside a tall
+/// bar; this keeps it in the empty space above the bar instead.
+Offset _positionAboveBar(TooltipPositionContext context) {
+  const edge = 8.0;
+  const gutter = 16.0;
+  final topEdge = context.target.dy - context.targetSize.height / 2;
+  final bottomEdge = context.target.dy + context.targetSize.height / 2;
+  var top = topEdge - context.verticalOffset - context.tooltipSize.height;
+  if (top < edge) {
+    top = bottomEdge + context.verticalOffset;
   }
+  // Stay inside the page gutter so the chip never hangs off a narrow screen.
+  final maxLeft =
+      context.overlaySize.width - context.tooltipSize.width - gutter;
+  final left = (context.target.dx - context.tooltipSize.width / 2).clamp(
+    gutter,
+    maxLeft < gutter ? gutter : maxLeft,
+  );
+  return Offset(left, top);
 }
 
 class _Bar extends StatelessWidget {
+  final int year;
+  final double percentageChange;
   final double height;
   final bool isPositive;
   final VoidCallback? onTap;
 
-  const _Bar({required this.height, required this.isPositive, this.onTap});
+  const _Bar({
+    super.key,
+    required this.year,
+    required this.percentageChange,
+    required this.height,
+    required this.isPositive,
+    this.onTap,
+  });
+
+  /// The backend's year-over-year percentage, signed and locale-formatted.
+  String _percentageLabel(BuildContext context) {
+    final formatted = NumberFormat.decimalPercentPattern(
+      locale: Localizations.localeOf(context).toLanguageTag(),
+      decimalDigits: 2,
+    ).format(percentageChange / 100);
+    return percentageChange > 0 ? '+$formatted' : formatted;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final color = isPositive
         ? AppThemes.success.withValues(alpha: 0.7)
         : AppThemes.error.withValues(alpha: 0.7);
+    final accent = isPositive ? AppThemes.success : AppThemes.error;
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Material(
+    // The readout is a dark instrument chip in both themes, so the gain/loss
+    // accent keeps the contrast it has on the dark base.
+    final chipColor = isDark
+        ? Color.alphaBlend(
+            theme.colorScheme.onSurface.withValues(alpha: 0.08),
+            theme.colorScheme.surface,
+          )
+        : theme.colorScheme.inverseSurface;
+    final chipLabelColor = isDark
+        ? theme.colorScheme.onSurfaceVariant
+        : theme.colorScheme.onInverseSurface.withValues(alpha: 0.72);
+
+    // The surrounding Row aligns the bar to the baseline: positive bars end at the
+    // baseline, negative bars start at it. The bar itself must keep its intrinsic
+    // height instead of expanding to the full half of the chart.
+    return Tooltip(
+      // Hovering with a mouse shows the readout without a press; on touch this
+      // trigger mode waits for a long press. A tap still opens the year.
+      triggerMode: TooltipTriggerMode.longPress,
+      richMessage: TextSpan(
+        children: [
+          TextSpan(
+            text: '$year \u00B7 ',
+            style: TextStyle(
+              fontFamily: AppThemes.fontFamily,
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.6,
+              color: chipLabelColor,
+            ),
+          ),
+          TextSpan(
+            text: _percentageLabel(context),
+            style: AppThemes.mono(
+              12,
+              accent,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
+      ),
+      textStyle: const TextStyle(
+        fontFamily: AppThemes.fontFamily,
+        fontSize: 12,
+        height: 1.2,
+      ),
+      decoration: BoxDecoration(
+        color: chipColor,
+        borderRadius: BorderRadius.circular(context.radii.sm),
+        border: isDark
+            ? Border.all(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.14),
+              )
+            : null,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.spacing.md,
+        vertical: context.spacing.xs + 2,
+      ),
+      preferBelow: false,
+      verticalOffset: 8,
+      positionDelegate: _positionAboveBar,
+      waitDuration: const Duration(milliseconds: 150),
+      showDuration: const Duration(seconds: 3),
+      ignorePointer: true,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
             hoverColor: color.withValues(alpha: 0.3),
             splashColor: color.withValues(alpha: 0.5),
             child: Container(
-              height: height,
-              width: double.infinity,
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                borderRadius: isPositive
+                    ? const BorderRadius.vertical(top: Radius.circular(4))
+                    : const BorderRadius.vertical(bottom: Radius.circular(4)),
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
-}
-
-class _YearData {
-  final int year;
-  final double pctChange;
-  final double fiatDelta;
-  _YearData(this.year, this.pctChange, this.fiatDelta);
 }
 
 class _LegendDot extends StatelessWidget {

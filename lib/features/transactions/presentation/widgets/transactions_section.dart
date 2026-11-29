@@ -28,6 +28,11 @@ class TransactionsSection extends StatefulWidget {
   final void Function(SortOption option, SortOrder order) onSortChanged;
   final TextEditingController? searchController;
   final bool showEmptyMessage;
+  final bool valuesHidden;
+
+  /// Wallet ids the app currently knows to be connected. Rows from unknown or
+  /// disconnected wallets stay deletable.
+  final Set<String>? connectedWalletIds;
 
   const TransactionsSection({
     super.key,
@@ -40,6 +45,8 @@ class TransactionsSection extends StatefulWidget {
     required this.onSortChanged,
     this.searchController,
     this.showEmptyMessage = true,
+    this.valuesHidden = false,
+    this.connectedWalletIds,
   });
 
   @override
@@ -72,10 +79,12 @@ class _TransactionsSectionState extends State<TransactionsSection> {
     _searchDebounce = Timer(const Duration(milliseconds: 250), () {
       if (!mounted) return;
       final text = _searchController.text;
-      widget.onFilterChanged(widget.filter.copyWith(
-        searchQuery: text.isEmpty ? null : text,
-        clearSearchQuery: text.isEmpty,
-      ));
+      widget.onFilterChanged(
+        widget.filter.copyWith(
+          searchQuery: text.isEmpty ? null : text,
+          clearSearchQuery: text.isEmpty,
+        ),
+      );
     });
   }
 
@@ -86,17 +95,16 @@ class _TransactionsSectionState extends State<TransactionsSection> {
   }
 
   Map<TransactionType?, int> get _filterCounts {
-    final counts = <TransactionType?, int>{
-      null: widget.allTransactions.length,
-    };
+    final counts = <TransactionType?, int>{null: widget.allTransactions.length};
     for (final type in const [
       TransactionType.buy,
       TransactionType.sell,
       TransactionType.sent,
       TransactionType.received,
     ]) {
-      counts[type] =
-          widget.allTransactions.where((tx) => tx.type == type).length;
+      counts[type] = widget.allTransactions
+          .where((tx) => tx.type == type)
+          .length;
     }
     return counts;
   }
@@ -125,77 +133,96 @@ class _TransactionsSectionState extends State<TransactionsSection> {
 
     if (filter.type != null && filter.type!.isNotEmpty) {
       for (final t in filter.type!) {
-        chips.add(RemovableChip(
-          label: t.label,
-          onDeleted: () {
-            final newSet = {...filter.type!}..remove(t);
-            apply(filter.copyWith(
-              type: newSet.isEmpty ? null : newSet,
-              clearType: newSet.isEmpty,
-            ));
-          },
-        ));
+        chips.add(
+          RemovableChip(
+            label: t.label,
+            onDeleted: () {
+              final newSet = {...filter.type!}..remove(t);
+              apply(
+                filter.copyWith(
+                  type: newSet.isEmpty ? null : newSet,
+                  clearType: newSet.isEmpty,
+                ),
+              );
+            },
+          ),
+        );
       }
     }
     if (filter.minFiatAmount != null) {
-      chips.add(RemovableChip(
-        label:
-            '${l10n.fiatAmount} \u2265 ${filter.minFiatAmount!.toStringAsFixed(0)}',
-        onDeleted: () => apply(filter.copyWith(clearMinFiatAmount: true)),
-      ));
+      chips.add(
+        RemovableChip(
+          label:
+              '${l10n.fiatAmount} \u2265 ${filter.minFiatAmount!.toStringAsFixed(0)}',
+          onDeleted: () => apply(filter.copyWith(clearMinFiatAmount: true)),
+        ),
+      );
     }
     if (filter.maxFiatAmount != null) {
-      chips.add(RemovableChip(
-        label:
-            '${l10n.fiatAmount} \u2264 ${filter.maxFiatAmount!.toStringAsFixed(0)}',
-        onDeleted: () => apply(filter.copyWith(clearMaxFiatAmount: true)),
-      ));
+      chips.add(
+        RemovableChip(
+          label:
+              '${l10n.fiatAmount} \u2264 ${filter.maxFiatAmount!.toStringAsFixed(0)}',
+          onDeleted: () => apply(filter.copyWith(clearMaxFiatAmount: true)),
+        ),
+      );
     }
     if (filter.minBtcAmount != null) {
-      chips.add(RemovableChip(
-        label:
-            '${l10n.bitcoinAmount} \u2265 ${filter.minBtcAmount!.toStringAsFixed(8)}',
-        onDeleted: () => apply(filter.copyWith(clearMinBtcAmount: true)),
-      ));
+      chips.add(
+        RemovableChip(
+          label:
+              '${l10n.bitcoinAmount} \u2265 ${filter.minBtcAmount!.toStringAsFixed(8)}',
+          onDeleted: () => apply(filter.copyWith(clearMinBtcAmount: true)),
+        ),
+      );
     }
     if (filter.maxBtcAmount != null) {
-      chips.add(RemovableChip(
-        label:
-            '${l10n.bitcoinAmount} \u2264 ${filter.maxBtcAmount!.toStringAsFixed(8)}',
-        onDeleted: () => apply(filter.copyWith(clearMaxBtcAmount: true)),
-      ));
+      chips.add(
+        RemovableChip(
+          label:
+              '${l10n.bitcoinAmount} \u2264 ${filter.maxBtcAmount!.toStringAsFixed(8)}',
+          onDeleted: () => apply(filter.copyWith(clearMaxBtcAmount: true)),
+        ),
+      );
     }
     if (filter.startDate != null || filter.endDate != null) {
       final df = DateFormat.Md().add_y();
-      final start =
-          filter.startDate != null ? df.format(filter.startDate!) : '';
+      final start = filter.startDate != null
+          ? df.format(filter.startDate!)
+          : '';
       final end = filter.endDate != null ? df.format(filter.endDate!) : '';
       final label = (start.isNotEmpty && end.isNotEmpty)
           ? '${l10n.date}: $start - $end'
           : start.isNotEmpty
-              ? '${l10n.date}: ${l10n.from} $start'
-              : '${l10n.date}: ${l10n.to} $end';
-      chips.add(RemovableChip(
-        label: label,
-        onDeleted: () =>
-            apply(filter.copyWith(clearStartDate: true, clearEndDate: true)),
-      ));
+          ? '${l10n.date}: ${l10n.from} $start'
+          : '${l10n.date}: ${l10n.to} $end';
+      chips.add(
+        RemovableChip(
+          label: label,
+          onDeleted: () =>
+              apply(filter.copyWith(clearStartDate: true, clearEndDate: true)),
+        ),
+      );
     }
     if (filter.sourceType != null) {
-      chips.add(RemovableChip(
-        label: '${l10n.source}: ${filter.sourceType!.name}',
-        onDeleted: () => apply(filter.copyWith(clearSourceType: true)),
-      ));
+      chips.add(
+        RemovableChip(
+          label: '${l10n.source}: ${filter.sourceType!.name}',
+          onDeleted: () => apply(filter.copyWith(clearSourceType: true)),
+        ),
+      );
     }
     if (chips.isEmpty) return null;
     return chips;
   }
 
   void _onQuickFilterTap(TransactionType? type) {
-    widget.onFilterChanged(widget.filter.copyWith(
-      type: type != null ? {type} : null,
-      clearType: type == null,
-    ));
+    widget.onFilterChanged(
+      widget.filter.copyWith(
+        type: type != null ? {type} : null,
+        clearType: type == null,
+      ),
+    );
   }
 
   void _showFilterSheet() {
@@ -256,7 +283,11 @@ class _TransactionsSectionState extends State<TransactionsSection> {
               ),
               if (widget.transactions.isNotEmpty) ...[
                 spacing.gapSm,
-                _TransactionsTable(transactions: widget.transactions),
+                _TransactionsTable(
+                  transactions: widget.transactions,
+                  valuesHidden: widget.valuesHidden,
+                  connectedWalletIds: widget.connectedWalletIds,
+                ),
               ] else if (widget.showEmptyMessage) ...[
                 spacing.gapXl,
                 Center(
@@ -287,16 +318,23 @@ class _TransactionsSectionState extends State<TransactionsSection> {
 
 class _TransactionsTable extends StatelessWidget {
   final List<TransactionInfoDto> transactions;
+  final bool valuesHidden;
+  final Set<String>? connectedWalletIds;
 
-  const _TransactionsTable({required this.transactions});
+  const _TransactionsTable({
+    required this.transactions,
+    this.valuesHidden = false,
+    this.connectedWalletIds,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? AppThemes.surfaceDark : AppThemes.surfaceLight;
+    final surfaceColor = isDark
+        ? AppThemes.surfaceDark
+        : AppThemes.surfaceLight;
 
     return Container(
       decoration: BoxDecoration(
@@ -308,17 +346,21 @@ class _TransactionsTable extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LayoutBuilder(builder: (context, constraints) {
-            if (constraints.maxWidth >= 600) {
-              return _buildDesktopColumnHeaders(context, l10n, cs);
-            }
-            return const SizedBox.shrink();
-          }),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 600) {
+                return _buildDesktopColumnHeaders(context, l10n, cs);
+              }
+              return const SizedBox.shrink();
+            },
+          ),
           ...List.generate(
             transactions.length,
             (i) => TransactionRow(
               transactions[i],
               isLast: i == transactions.length - 1,
+              valuesHidden: valuesHidden,
+              connectedWalletIds: connectedWalletIds,
             ),
           ),
         ],
@@ -345,23 +387,28 @@ class _TransactionsTable extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: cs.outline)),
       ),
-      child: Row(children: [
-        Expanded(
-            flex: 4, child: Text(l10n.transactionColumn, style: style)),
-        Expanded(flex: 2, child: Text(l10n.source, style: style)),
-        Expanded(
+      child: Row(
+        children: [
+          Expanded(flex: 4, child: Text(l10n.transactionColumn, style: style)),
+          Expanded(flex: 2, child: Text(l10n.source, style: style)),
+          Expanded(
             flex: 2,
-            child: Text(l10n.amount,
-                textAlign: TextAlign.end, style: style)),
-        Expanded(
+            child: Text(l10n.amount, textAlign: TextAlign.end, style: style),
+          ),
+          Expanded(
             flex: 2,
-            child: Text(l10n.valueColumn,
-                textAlign: TextAlign.end, style: style)),
-        SizedBox(
+            child: Text(
+              l10n.valueColumn,
+              textAlign: TextAlign.end,
+              style: style,
+            ),
+          ),
+          SizedBox(
             width: 56,
-            child: Text(l10n.status,
-                textAlign: TextAlign.end, style: style)),
-      ]),
+            child: Text(l10n.status, textAlign: TextAlign.end, style: style),
+          ),
+        ],
+      ),
     );
   }
 }

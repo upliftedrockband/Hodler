@@ -8,6 +8,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -16,11 +17,13 @@ import 'package:intl/intl.dart';
 class PortfolioHeaderCard extends StatefulWidget {
   final PortfolioChartLoaded data;
   final void Function(Duration selectedInterval)? onPeriodChanged;
+  final bool valuesHidden;
 
   const PortfolioHeaderCard({
     super.key,
     required this.data,
     this.onPeriodChanged,
+    this.valuesHidden = false,
   });
 
   @override
@@ -49,7 +52,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   double get portfolioValueDelta => _spotsData.length < 2
       ? 0.0
       : _spotsData.last.portfolioValue.amount -
-          _spotsData.first.portfolioValue.amount;
+            _spotsData.first.portfolioValue.amount;
 
   double get roiPercentage => _spotsData.length < 2
       ? 0.0
@@ -99,10 +102,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     _spotsData = data.spots.where((x) => x.date.isAfter(start)).toList();
     _spotsData.sort((a, b) => a.date.compareTo(b.date));
     if (_spotsData.isNotEmpty) {
-      _spotsData.add(ChartSpotDto(
-        date: now,
-        portfolioValue: data.portfolioValueInFiat,
-      ));
+      _spotsData.add(
+        ChartSpotDto(date: now, portfolioValue: data.portfolioValueInFiat),
+      );
     }
   }
 
@@ -110,10 +112,13 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final data = widget.data;
+    final hidden = widget.valuesHidden;
+    final cs = context.theme.colorScheme;
 
     final isNegative = roiPercentage < 0;
-    final roiValue = NumberFormat.decimalPercentPattern(decimalDigits: 2)
-        .format(roiPercentage / 100);
+    final roiValue = NumberFormat.decimalPercentPattern(
+      decimalDigits: 2,
+    ).format(roiPercentage / 100);
     final portfolioValue = data.portfolioValueInFiat.amount > 99999999
         ? data.portfolioValueInFiat.toString()
         : NumberFormat.currency(
@@ -127,8 +132,9 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     ).format(portfolioValueDelta.abs());
 
     final today = DateTime.now();
-    final yesterdaySpots =
-        data.spots.where((s) => s.date.isBefore(today)).toList();
+    final yesterdaySpots = data.spots
+        .where((s) => s.date.isBefore(today))
+        .toList();
     yesterdaySpots.sort((a, b) => a.date.compareTo(b.date));
     final yesterdayClose = yesterdaySpots.isNotEmpty
         ? yesterdaySpots.last.portfolioValue.amount
@@ -140,11 +146,11 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
     ).format(todayDeltaAmount.abs());
     final todayIsPositive = todayDeltaAmount >= 0;
 
-    final flashColor = _valueWentUp == null
+    final flashColor = hidden || _valueWentUp == null
         ? context.theme.colorScheme.onSurface
         : (_valueWentUp as bool
-            ? AppThemes.positiveColor(context)
-            : AppThemes.negativeColor(context));
+              ? AppThemes.positiveColor(context)
+              : AppThemes.negativeColor(context));
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -180,21 +186,23 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
                                   BoxShadow(
                                     color: AppThemes.success,
                                     blurRadius: 4,
-                                  )
+                                  ),
                                 ]
                               : null,
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Text(connected ? l10n.live : l10n.offline,
-                          style: TextStyle(
-                              fontSize: 12,
-                              color:
-                                  context.theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        connected ? l10n.live : l10n.offline,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   );
                 },
-              )
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -202,17 +210,30 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
             animation: _flashController,
             builder: (context, child) {
               final tint = Color.lerp(
-                  flashColor,
-                  context.theme.colorScheme.onSurface,
-                  Curves.easeOut.transform(_flashController.value))!;
-              return Text(portfolioValue,
-                  style: context.theme.textTheme.displayLarge
-                      ?.copyWith(fontSize: 36, letterSpacing: -1, color: tint));
+                flashColor,
+                context.theme.colorScheme.onSurface,
+                Curves.easeOut.transform(_flashController.value),
+              )!;
+              final valueStyle = context.theme.textTheme.displayLarge?.copyWith(
+                fontSize: 36,
+                letterSpacing: -1,
+                color: tint,
+              );
+              return PrivacyText(
+                portfolioValue,
+                hidden: hidden,
+                style: valueStyle,
+                hiddenStyle: valueStyle?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  letterSpacing: 2,
+                ),
+              );
             },
           ),
           const SizedBox(height: 4),
-          Text(
+          PrivacyText(
             '${l10n.today}: ${todayIsPositive ? '+' : ''}$todayDeltaFormatted',
+            hidden: hidden,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -220,55 +241,92 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
                   ? AppThemes.positiveColor(context)
                   : AppThemes.negativeColor(context),
             ),
+            hiddenStyle: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
-          AnimatedBuilder(
-            animation: _flashController,
-            builder: (context, child) {
-              final roiTint = Color.lerp(
+          if (hidden)
+            // The chip keeps its shape so the card does not reflow, but drops
+            // the trend glyph: the direction of the return is as sensitive as
+            // the figure itself.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: cs.onSurface.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                privacyMask,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            AnimatedBuilder(
+              animation: _flashController,
+              builder: (context, child) {
+                final roiTint = Color.lerp(
                   flashColor,
                   (isNegative
                       ? AppThemes.negativeColor(context)
                       : AppThemes.positiveColor(context)),
-                  Curves.easeOut.transform(_flashController.value))!;
-              return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: roiTint.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isNegative
-                          ? Icons.trending_down_rounded
-                          : Icons.trending_up_rounded,
-                      size: 14,
-                      color: roiTint,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '$roiValue ($fiatDelta)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                  Curves.easeOut.transform(_flashController.value),
+                )!;
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: roiTint.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isNegative
+                            ? Icons.trending_down_rounded
+                            : Icons.trending_up_rounded,
+                        size: 14,
                         color: roiTint,
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            label: AppLocalizations.of(context)!.portfolioValue,
-            child: ExcludeSemantics(
-              child: SizedBox(height: 160, child: _buildPortfolioValueChart()),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$roiValue ($fiatDelta)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: roiTint,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
-          ),
+          const SizedBox(height: 16),
+          if (hidden)
+            const PrivacyPlaceholder(height: 160)
+          else
+            Semantics(
+              label: AppLocalizations.of(context)!.portfolioValue,
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  height: 160,
+                  child: _buildPortfolioValueChart(),
+                ),
+              ),
+            ),
+          // The period selector is not sensitive, and keeping it mounted stops
+          // the card (and the page below it) from jumping when values toggle.
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: _buildPeriodSelector(),
@@ -279,55 +337,66 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   }
 
   Widget _buildPeriodSelector() {
-    return Center(
-        child: Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: context.theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(100),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final key in _timeIntervals.keys)
-            Semantics(
-              button: true,
-              selected: selectedTimeInterval == _timeIntervals[key],
-              label: key,
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() {
-                  selectedTimeInterval = _timeIntervals[key]!;
-                  _recalculateSpots();
-                  widget.onPeriodChanged?.call(selectedTimeInterval);
-                }),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: selectedTimeInterval == _timeIntervals[key]
-                        ? AppThemes.primary
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: Text(
-                    key,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: selectedTimeInterval == _timeIntervals[key]
-                          ? AppThemes.onAccent
-                          : context.theme.colorScheme.onSurfaceVariant,
+    // Seven periods do not fit a phone-width card: let the pill row scroll
+    // instead of overflowing, while keeping it centred when it does fit.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: context.theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final key in _timeIntervals.keys)
+                    Semantics(
+                      button: true,
+                      selected: selectedTimeInterval == _timeIntervals[key],
+                      label: key,
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() {
+                          selectedTimeInterval = _timeIntervals[key]!;
+                          _recalculateSpots();
+                          widget.onPeriodChanged?.call(selectedTimeInterval);
+                        }),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 40),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: selectedTimeInterval == _timeIntervals[key]
+                                ? AppThemes.primary
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Text(
+                            key,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: selectedTimeInterval == _timeIntervals[key]
+                                  ? AppThemes.onAccent
+                                  : context.theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                ],
               ),
             ),
-        ],
+          ),
+        ),
       ),
-    ));
+    );
   }
 
   Widget _buildPortfolioValueChart() {

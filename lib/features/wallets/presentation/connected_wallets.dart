@@ -15,12 +15,14 @@ class ConnectedWallets extends StatelessWidget {
   /// Called after a row has animated away; the caller removes it from [wallets]
   /// and issues the disconnect request.
   final ValueChanged<BitcoinWalletDto> onDisconnect;
+  final bool valuesHidden;
 
   const ConnectedWallets({
     super.key,
     required this.wallets,
     this.currentBitcoinPrice,
     required this.onDisconnect,
+    this.valuesHidden = false,
   });
 
   @override
@@ -62,6 +64,7 @@ class ConnectedWallets extends StatelessWidget {
                         wallet: wallet,
                         currentBitcoinPrice: currentBitcoinPrice,
                         onDismissed: () => onDisconnect(wallet),
+                        valuesHidden: valuesHidden,
                       ),
                     ),
                 ],

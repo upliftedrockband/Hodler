@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
 
 import '../../domain/portfolio/bitcoin_wallet_dto.dart';
 import '../../domain/portfolio/portfolio_summary_dto.dart';
@@ -32,29 +33,29 @@ class PortfolioSummaryLoaded extends PortfolioState {
   });
 
   @override
-  List<Object?> get props => [
-        portfolioSummary,
-        fromCache,
-      ];
+  List<Object?> get props => [portfolioSummary, fromCache];
 }
 
 class PortfolioChartLoaded extends PortfolioState {
   final List<ChartSpotDto> spots;
   final FiatAmountDto portfolioValueInFiat;
   final double fiatReturnOnInvestmentPercentage;
+  final List<YearlyPerformanceDto> yearlyPerformance;
 
   const PortfolioChartLoaded({
     required this.spots,
     required this.portfolioValueInFiat,
     required this.fiatReturnOnInvestmentPercentage,
+    this.yearlyPerformance = const [],
   });
 
   @override
   List<Object?> get props => [
-        spots,
-        portfolioValueInFiat,
-        fiatReturnOnInvestmentPercentage,
-      ];
+    spots,
+    portfolioValueInFiat,
+    fiatReturnOnInvestmentPercentage,
+    yearlyPerformance,
+  ];
 }
 
 class PortfolioError extends PortfolioState {

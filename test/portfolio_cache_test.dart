@@ -105,8 +105,8 @@ Map<String, dynamic> _summaryJson() => {
       'fiatReturnOnInvestment': _fiat(24000),
       'fiatReturnOnInvestmentPercentage': 12.5,
       'averageBitcoinPrice': _fiat(2000),
-      'taxFreeFiatReturnOnInvestment': _fiat(100),
-      'taxFreeFiatReturnOnInvestmentPercentage': 4.2,
+      'taxFreeFiatAmount': _fiat(100),
+      'taxFreeFiatAmountPercentage': 4.2,
     };
 
 Map<String, dynamic> _chartJson() => {

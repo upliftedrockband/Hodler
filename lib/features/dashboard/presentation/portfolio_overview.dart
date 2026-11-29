@@ -45,7 +45,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
     var totalBtc = NumberFormat.currency(symbol: '₿', decimalDigits: 5)
         .format(summary.totalBitcoin);
     var totalPL = summary.fiatReturnOnInvestment.toString();
-    var taxFreeFiat = summary.taxFreeFiatReturnOnInvestment.toString();
+    var taxFreeFiat = summary.taxFreeFiatAmount.toString();
     var netInvestment = summary.fiatNetInvested.toString();
     var currentBtcPrice = summary.currentBitcoinPrice.toString();
     var avgBtcPrice = summary.averageBitcoinPrice.toString();
@@ -65,7 +65,7 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
             // A holding period of 0 means there is no exemption window, so the
             // tax-free amount is not meaningful and is hidden.
             final showTaxFree = settingsState is! SettingsLoaded ||
-                settingsState.taxExemptionHoldingPeriod > 0;
+                settingsState.taxExemptionHoldingPeriod >= 0;
 
             return GridView(
               padding: EdgeInsets.zero,
@@ -113,11 +113,13 @@ class _PortfolioValueViewState extends State<PortfolioOverview> {
                   color: Colors.purple,
                 ),
                 if (showTaxFree)
+                  // The tax-free amount is always a positive figure, so it is
+                  // a neutral metric, not a gain/loss signal.
                   MetricCard(
-                    title: 'Tax-Free Fiat',
+                    title: l10n.taxFreeAmount,
                     value: taxFreeFiat,
                     icon: Icons.attach_money_rounded,
-                    color: Colors.blue,
+                    color: context.theme.colorScheme.onSurface,
                   ),
               ],
             );

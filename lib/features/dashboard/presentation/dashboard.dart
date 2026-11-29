@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
@@ -9,6 +10,7 @@ import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/application/exchange_state.dart';
@@ -56,6 +58,11 @@ class _DashboardPageState extends State<DashboardPage>
   /// never leaves an empty column behind.
   List<BitcoinWalletDto>? _wallets;
   List<ExchangeDto>? _exchanges;
+
+  /// True only after a wallet list actually arrived from the cache or the API.
+  /// A failed load leaves it false so the transactions page cannot mistake
+  /// every wallet row for an orphan and unlock deletion.
+  bool _walletsResolved = false;
   bool _hubConnected = false;
 
   bool get _sourcesResolved => _wallets != null && _exchanges != null;
@@ -79,16 +86,21 @@ class _DashboardPageState extends State<DashboardPage>
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<PortfolioBloc, PortfolioState>(
-      listener: _onPortfolioStateChanged,
-      child: BlocListener<ExchangeBloc, ExchangeState>(
-        listener: _onExchangeStateChanged,
-        child: _buildPage(),
-      ),
+    // The privacy flag is app-wide, so the whole page re-renders when it flips
+    // from here or from any other screen's app bar toggle.
+    return PrivacyBuilder(
+      builder: (context, valuesHidden) =>
+          BlocListener<PortfolioBloc, PortfolioState>(
+            listener: _onPortfolioStateChanged,
+            child: BlocListener<ExchangeBloc, ExchangeState>(
+              listener: _onExchangeStateChanged,
+              child: _buildPage(valuesHidden),
+            ),
+          ),
     );
   }
 
-  Widget _buildPage() {
+  Widget _buildPage(bool valuesHidden) {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -103,6 +115,7 @@ class _DashboardPageState extends State<DashboardPage>
           ],
         ),
         actions: [
+          const PrivacyToggleButton(),
           IconButton(
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),
@@ -135,17 +148,23 @@ class _DashboardPageState extends State<DashboardPage>
                   // in on their own while the chart and yearly performance are
                   // still loading.
                   if (_portfolioChartData != null)
-                    PortfolioHeaderCard(data: _portfolioChartData!)
+                    PortfolioHeaderCard(
+                      data: _portfolioChartData!,
+                      valuesHidden: valuesHidden,
+                    )
                   else
                     ShimmerLoading(height: 200, borderRadius: 16),
                   Gaps.gap16,
                   _portfolioSummary != null &&
                           (_portfolioChartData != null || _chartSettled)
-                      ? PortfolioMetricsCard(summary: _portfolioSummary!)
+                      ? PortfolioMetricsCard(
+                          summary: _portfolioSummary!,
+                          valuesHidden: valuesHidden,
+                        )
                       : ShimmerLoading(height: 180, borderRadius: 16),
                   Gaps.gap16,
                   _portfolioChartData != null
-                      ? _buildChartAndTransactions()
+                      ? _buildChartAndTransactions(valuesHidden)
                       : const ShimmerLoading(height: 350, borderRadius: 16),
                   Gaps.gap16,
                   if (!_sourcesResolved)
@@ -153,7 +172,7 @@ class _DashboardPageState extends State<DashboardPage>
                   else if (_sourcesEmpty)
                     _buildEmptyState(l10n)
                   else
-                    _buildConnectedSources(),
+                    _buildConnectedSources(valuesHidden),
                   const SizedBox(height: 100),
                 ],
               ),
@@ -168,12 +187,13 @@ class _DashboardPageState extends State<DashboardPage>
     );
   }
 
-  Widget _buildChartAndTransactions() {
+  Widget _buildChartAndTransactions(bool valuesHidden) {
     final spots = _portfolioChartData?.spots ?? [];
 
     final yearlyChart = YearlyPerformanceChart(
-      spots: spots,
+      years: _portfolioChartData?.yearlyPerformance ?? const [],
       onYearTap: _showYearDetail,
+      valuesHidden: valuesHidden,
     );
 
     final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
@@ -207,7 +227,7 @@ class _DashboardPageState extends State<DashboardPage>
     );
   }
 
-  Widget _buildConnectedSources() {
+  Widget _buildConnectedSources(bool valuesHidden) {
     const walletsKey = ValueKey('connected_wallets');
     const exchangesKey = ValueKey('connected_exchanges');
 
@@ -221,6 +241,7 @@ class _DashboardPageState extends State<DashboardPage>
           wallets: wallets,
           currentBitcoinPrice: _portfolioSummary?.currentBitcoinPrice,
           onDisconnect: _disconnectWallet,
+          valuesHidden: valuesHidden,
         ),
       if (exchanges.isNotEmpty)
         ConnectedExchanges(
@@ -294,6 +315,7 @@ class _DashboardPageState extends State<DashboardPage>
             portfolioValueInFiat: state.portfolioSummary.portfolioValue,
             fiatReturnOnInvestmentPercentage:
                 state.portfolioSummary.fiatReturnOnInvestmentPercentage,
+            yearlyPerformance: _portfolioChartData!.yearlyPerformance,
           );
         }
         if (!_hubConnected &&
@@ -308,9 +330,15 @@ class _DashboardPageState extends State<DashboardPage>
         }
       });
     } else if (state is WalletsLoaded) {
-      setState(() => _wallets = state.wallets);
+      setState(() {
+        _wallets = state.wallets;
+        _walletsResolved = true;
+      });
     } else if (state is WalletsError) {
-      setState(() => _wallets ??= const []);
+      setState(() {
+        _wallets ??= const [];
+        _walletsResolved = false;
+      });
       notificationService.error(context, state.message);
     } else if (state is PortfolioError) {
       setState(() => _chartSettled = true);
@@ -339,17 +367,35 @@ class _DashboardPageState extends State<DashboardPage>
   void _openTransactions() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const TransactionsPage()),
+      MaterialPageRoute(
+        builder: (_) => TransactionsPage(
+          connectedWalletIds: _walletsResolved
+              ? _wallets!.map((wallet) => wallet.id).toSet()
+              : null,
+        ),
+      ),
     );
+  }
+
+  YearlyPerformanceDto? _performanceForYear(int year) {
+    final years = _portfolioChartData?.yearlyPerformance ?? const [];
+    for (final performance in years) {
+      if (performance.year == year) return performance;
+    }
+    return null;
   }
 
   void _showYearDetail(int year) {
     context.read<TransactionBloc>().add(LoadTransactions());
+    final performance = _performanceForYear(year);
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            YearDetailPage(year: year, spots: _portfolioChartData?.spots ?? []),
+        builder: (_) => YearDetailPage(
+          year: year,
+          spots: _portfolioChartData?.spots ?? [],
+          performance: performance,
+        ),
       ),
     ).then((_) {
       if (!mounted) return;

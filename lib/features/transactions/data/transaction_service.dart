@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
+import 'package:hodler/features/transactions/domain/transaction_error_keys.dart';
 
 import '../../dashboard/domain/portfolio/portfolio_transactions_dto.dart';
 
@@ -12,12 +13,10 @@ class TransactionService {
   TransactionService(this._dio);
 
   Future<Either<PortfolioTransactionsDto, String>>
-      getPortfolioTransactions() async {
+  getPortfolioTransactions() async {
     const errorMessage = 'Failed to load portfolio transactions';
     try {
-      final response = await _dio.get(
-        '/api/Portfolio/transactions',
-      );
+      final response = await _dio.get('/api/Portfolio/transactions');
       if (response.statusCode == 200) {
         return Left(PortfolioTransactionsDto.fromJson(response.data));
       }
@@ -35,11 +34,12 @@ class TransactionService {
         '/api/Portfolio/transactions',
         data: request.toJson(),
       );
-      return Left(response.statusCode == 200);
-    } catch (ex) {
-      var msg = (ex as DioException).response?.data['title'] ??
-          "Something went wrong while adding the transaction";
-      return Right(msg);
+      if (response.statusCode == 200) return const Left(true);
+      return Right(_failureMessage(response));
+    } on DioException catch (ex) {
+      return Right(_saveFailureMessage(ex));
+    } catch (_) {
+      return const Right(TransactionErrorKeys.failed);
     }
   }
 
@@ -52,10 +52,47 @@ class TransactionService {
         '/api/Portfolio/transactions/$transactionId',
         data: request.toJson(),
       );
-      return Left(response.statusCode == 200);
-    } catch (ex) {
-      return Right("Something went wrong while updating the transaction");
+      if (response.statusCode == 200) return const Left(true);
+      return Right(_failureMessage(response));
+    } on DioException catch (ex) {
+      return Right(_saveFailureMessage(ex));
+    } catch (_) {
+      return const Right(TransactionErrorKeys.failed);
     }
+  }
+
+  /// Turns a typed Dio failure into a message the form can explain.
+  ///
+  /// A timeout is deliberately distinct from a rejection: the server may still
+  /// complete the write after the client gave up, so the UI must not claim the
+  /// transaction failed outright.
+  String _saveFailureMessage(DioException ex) {
+    switch (ex.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.cancel:
+        return TransactionErrorKeys.timedOut;
+      case DioExceptionType.badResponse:
+        return _failureMessage(ex.response);
+      case DioExceptionType.transformTimeout:
+      case DioExceptionType.connectionError:
+      case DioExceptionType.badCertificate:
+      case DioExceptionType.unknown:
+        return TransactionErrorKeys.failed;
+    }
+  }
+
+  String _failureMessage(Response<dynamic>? response) {
+    final data = response?.data;
+    // Server-side faults return a generic RFC 9110 problem document; keep only
+    // validation details from 4xx responses, which are actionable for the user.
+    final status = response?.statusCode ?? 0;
+    if (status >= 400 && status < 500 && data is Map) {
+      final title = data['title'] as String?;
+      if (title != null && title.isNotEmpty) return title;
+    }
+    return TransactionErrorKeys.failed;
   }
 
   Future<Either<bool, String>> deleteTransaction(String transactionId) async {
@@ -66,6 +103,23 @@ class TransactionService {
       return Left(response.statusCode == 204);
     } catch (ex) {
       return Right(ex.toString());
+    }
+  }
+
+  /// Updates only the note of a transaction. Wallet (on-chain) transactions can be
+  /// annotated but their financial data is imported and must not be edited.
+  Future<Either<bool, String>> updateTransactionNote(
+    String transactionId,
+    String? note,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '/api/Portfolio/transactions/$transactionId/note',
+        data: {'note': note},
+      );
+      return Left(response.statusCode == 200);
+    } catch (ex) {
+      return Right("Something went wrong while updating the transaction note");
     }
   }
 }

@@ -205,6 +205,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get edit => 'Edit';
 
   @override
+  String get editNote => 'Edit note';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
   String get next => 'Next';
 
   @override
@@ -454,6 +460,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionAdded => 'Transaction added successfully';
+
+  @override
+  String get savingTransaction => 'Saving…';
+
+  @override
+  String get optionalNotesHint => 'Optional notes…';
+
+  @override
+  String get transactionSaveSlow =>
+      'The server is taking longer than usual. Hold on.';
+
+  @override
+  String get transactionSaveTimedOut =>
+      'The server did not confirm in time. The transaction may not have been saved — check the ledger before adding it again.';
+
+  @override
+  String get transactionSaveFailed =>
+      'The transaction could not be saved. Your entries are still here — try again.';
 
   @override
   String get transactionUpdated => 'Transaction updated successfully';
@@ -1080,7 +1104,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netInvested => 'Net Invested';
 
   @override
-  String get taxFreeGain => 'Tax-Free Gain';
+  String get taxFreeAmount => 'Tax-Free Amount';
+
+  @override
+  String get totalBitcoinTooltip =>
+      'The BTC you acquired through buys, minus BTC sold. Wallet transactions count only when that wallet is marked as an investment.';
+
+  @override
+  String get totalPlTooltip =>
+      'Current portfolio value minus your net invested amount. The percentage is the return relative to net invested.';
+
+  @override
+  String get btcPriceTooltip =>
+      'The current market price of 1 BTC in your display currency.';
+
+  @override
+  String get avgBtcPriceTooltip =>
+      'The average price you paid across your BTC transactions.';
+
+  @override
+  String get netInvestedTooltip =>
+      'Fiat spent on buys minus fiat received from sells.';
+
+  @override
+  String get taxFreeAmountTooltip =>
+      'The fiat amount you could cash out tax-free today by selling the BTC you have held longer than your tax exemption period.';
+
+  @override
+  String get netBtcTooltip =>
+      'Net BTC acquired through buys and sells. Wallet transfers count only when that wallet is marked as an investment.';
+
+  @override
+  String get netFiatTooltip => 'Net fiat invested: buys minus sells.';
+
+  @override
+  String get portfolioValueTooltip =>
+      'The market value of your BTC at the current price.';
 
   @override
   String get gain => 'Gain';
@@ -1542,14 +1601,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get twoFactorDisableTitle => 'Disable two-factor authentication';
 
   @override
+  String get twoFactorDisableConfirm => 'Disable';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'Confirm your password and a current authenticator or recovery code.';
+      'You will sign in with just your password after this. Confirm your password and the current 6-digit code from your authenticator app.';
 
   @override
   String get twoFactorPasswordToDisable => 'Password';
 
   @override
-  String get twoFactorCodeToDisable => 'Authenticator or recovery code';
+  String get twoFactorCodeToDisable => 'Authentication code';
 
   @override
   String get twoFactorRegenerateDialogDescription =>
@@ -1620,4 +1682,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authUserCreated => 'User registered successfully!';
+
+  @override
+  String get hideValues => 'Hide values';
+
+  @override
+  String get showValues => 'Show values';
+
+  @override
+  String get valuesHidden => 'Values hidden';
 }

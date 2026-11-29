@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
@@ -11,6 +12,7 @@ import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/bottom_sheet_header.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
+import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
 import 'package:hodler/features/transactions/domain/transaction_filter.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
@@ -42,6 +44,12 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    return PrivacyBuilder(
+      builder: (context, valuesHidden) => _buildPage(valuesHidden),
+    );
+  }
+
+  Widget _buildPage(bool valuesHidden) {
     final l10n = AppLocalizations.of(context)!;
     final primaryAddress = wallet.addresses.isEmpty
         ? null
@@ -60,7 +68,10 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      appBar: HodlerAppBar(title: '${l10n.wallet} \u00B7 ${wallet.walletName}'),
+      appBar: HodlerAppBar(
+        title: '${l10n.wallet} \u00B7 ${wallet.walletName}',
+        actions: const [PrivacyToggleButton()],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Column(
@@ -68,13 +79,13 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
           children: [
             _identity(l10n),
             const SizedBox(height: 16),
-            _balance(l10n),
+            _balance(l10n, valuesHidden),
             const SizedBox(height: 16),
             _meta(context, l10n, ntw),
             const SizedBox(height: 16),
             _addressesSection(context, l10n),
             const SizedBox(height: 24),
-            _txSection(allTransactions, transactions),
+            _txSection(allTransactions, transactions, valuesHidden),
             const SizedBox(height: 32),
           ],
         ),
@@ -159,7 +170,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     );
   }
 
-  Widget _balance(AppLocalizations l10n) {
+  Widget _balance(AppLocalizations l10n, bool valuesHidden) {
     final theme = context.theme;
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -203,12 +214,19 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
+                  child: PrivacyText(
                     btc,
+                    hidden: valuesHidden,
                     maxLines: 1,
                     style: AppThemes.mono(
                       40,
                       AppThemes.primaryTextColor(context),
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -1,
+                    ),
+                    hiddenStyle: AppThemes.mono(
+                      40,
+                      cs.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -1,
                     ),
@@ -281,8 +299,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
                 dataModuleShape: QrDataModuleShape.square,
                 color: AppThemes.textLight,
               ),
-              semanticsLabel:
-                  AppLocalizations.of(context)!.publicAddress,
+              semanticsLabel: AppLocalizations.of(context)!.publicAddress,
               errorStateBuilder: (_, _) => const Icon(
                 Icons.qr_code,
                 size: 48,
@@ -459,11 +476,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
                   ),
                 ),
               ),
-              Icon(
-                Icons.expand_more,
-                size: 18,
-                color: cs.onSurfaceVariant,
-              ),
+              Icon(Icons.expand_more, size: 18, color: cs.onSurfaceVariant),
             ],
           ),
         ),
@@ -484,10 +497,12 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   Widget _txSection(
     List<TransactionInfoDto> allTransactions,
     List<TransactionInfoDto> transactions,
+    bool valuesHidden,
   ) {
     return TransactionsSection(
       transactions: transactions,
       allTransactions: allTransactions,
+      valuesHidden: valuesHidden,
       filter: _filter,
       sortOption: _sortOption,
       sortOrder: _sortOrder,
@@ -649,9 +664,7 @@ class _AddressRowState extends State<_AddressRow> {
   }
 
   void _explore() {
-    final url = Uri.parse(
-      'https://mempool.space/address/${widget.address}',
-    );
+    final url = Uri.parse('https://mempool.space/address/${widget.address}');
     launchUrl(url, mode: LaunchMode.externalApplication);
   }
 

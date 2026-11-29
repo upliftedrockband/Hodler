@@ -151,6 +151,10 @@ Bottom sheets (`context.glassBottomSheet`) follow the same logic: dark theme kee
 
 Do not stack a border on a wide soft shadow, and do not add a second shadow vocabulary.
 
+### Metric tiles
+
+`MetricsGrid` tiles (`lib/core/widgets/metrics_grid.dart`) show a label, one primary figure, and optionally a percentage annotation (`MetricEntry.valueSuffix`). The percentage sits **beside the fiat amount on the same row** — `€87,199.45 (4,124.92%)` — in parentheses, in the same colour as the amount and one step down in size. It is never stacked under the amount by default and never shrinks the figure with a `FittedBox`; when a tile is too narrow for both, the percentage wraps onto the next line whole so neither number is truncated. Labels end with a tooltip (`MetricEntry.description`), the icon sits to their right.
+
 ## Shapes
 
 - Radii: 8 (small controls, chips), 12 (cards, inputs, buttons), 20 (large surfaces), 100 (pills and period selectors).
@@ -186,6 +190,14 @@ The configuration step opens with the selected wallet's avatar, not a generic wa
 
 - Material app bars with leading back, left-aligned title (`HodlerAppBar` for detail screens).
 - The dashboard is the hub: settings from the app bar, add-wallet/add-exchange from the expanding FAB, transactions one tap from the promo card.
+
+### Privacy mode
+
+- `PrivacyCubit` (`lib/core/application/privacy_cubit.dart`) holds one session-scoped flag for the whole app. Every figure-bearing screen carries the eye toggle (`PrivacyToggleButton`, `visibility_outlined` / `visibility_off_outlined`) in its app bar, so flipping it on the dashboard also masks the ledger, transaction details, wallet details, exchange details and the year-detail page. The mode is never persisted: restarting the app shows values again rather than leaving a user staring at a page that looks broken.
+- The mask is always the same six dots (`privacyMask` in `lib/core/widgets/privacy.dart`), so it never leaks how many digits a value has. The trend glyph and gain/loss chip are dropped while hidden because direction is as sensitive as the figure.
+- Masked figures take `onSurfaceVariant` and are announced as "Values hidden". Labels, dates, wallet names, addresses, API keys and the period selector stay readable.
+- Charts are replaced by `PrivacyPlaceholder` (lock glyph plus "Values hidden"), not merely blanked. The period selector stays mounted so the card does not reflow when toggling.
+- Out of scope on purpose: the public BTC market price stays readable (the user's own average cost does not), and the form that adds or edits a transaction is never masked, since the user is typing those numbers.
 
 ### Brand mark
 

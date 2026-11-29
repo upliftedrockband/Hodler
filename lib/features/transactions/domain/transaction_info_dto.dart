@@ -27,6 +27,29 @@ class TransactionInfoDto implements TransactionDetails {
   @override
   TransactionType get transactionType => type;
 
+  /// True for rows the API imported from a wallet's on-chain history.
+  bool get hasWalletSource => source?.type == TransactionSourceType.wallet;
+
+  /// A wallet source the app can still resolve to a wallet reference. The API
+  /// can return historical rows whose source was left behind when the wallet
+  /// was removed; those arrive without an identifier.
+  bool get hasIdentifiedWalletSource =>
+      hasWalletSource && (source?.identifier?.trim().isNotEmpty ?? false);
+
+  /// On-chain rows are read-only only while their wallet is connected. Rows
+  /// from an unknown or disconnected wallet are orphaned imports: they are no
+  /// longer backed by a wallet the app can sync, so they must stay deletable
+  /// instead of being stuck in the ledger forever.
+  ///
+  /// [connectedWalletIds] is the set of wallet ids the dashboard currently has
+  /// loaded. A null set means connectivity is unknown, so the row keeps the
+  /// conservative read-only behaviour.
+  bool isReadOnlyWalletSource(Set<String>? connectedWalletIds) {
+    if (!hasIdentifiedWalletSource) return false;
+    if (connectedWalletIds == null) return true;
+    return connectedWalletIds.contains(source!.identifier);
+  }
+
   TransactionInfoDto({
     required this.id,
     required this.timestamp,
@@ -42,23 +65,29 @@ class TransactionInfoDto implements TransactionDetails {
   factory TransactionInfoDto.fromJson(Map<String, dynamic> json) {
     return TransactionInfoDto(
       id: json['id'] as String? ?? '',
-      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
+      timestamp:
+          DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.now(),
       btcAmount: (json['btcAmount'] as num?)?.toDouble() ?? 0,
       fiatAmount: FiatAmountDto.fromJson(
-          json['fiatAmount'] as Map<String, dynamic>? ?? {}),
+        json['fiatAmount'] as Map<String, dynamic>? ?? {},
+      ),
       marketPrice: FiatAmountDto.fromJson(
-          json['marketPrice'] as Map<String, dynamic>? ?? {}),
+        json['marketPrice'] as Map<String, dynamic>? ?? {},
+      ),
       type: json['type'] is int
           ? TransactionType.values[json['type'] as int]
           : TransactionType.unknown,
       source: json['source'] != null
           ? TransactionSourceDto.fromJson(
-              json['source'] as Map<String, dynamic>)
+              json['source'] as Map<String, dynamic>,
+            )
           : null,
       notes: json['notes'] as String?,
       totalFiatAmount: json['totalFiatAmount'] != null
           ? FiatAmountDto.fromJson(
-              json['totalFiatAmount'] as Map<String, dynamic>)
+              json['totalFiatAmount'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -73,8 +102,7 @@ class TransactionInfoDto implements TransactionDetails {
       'type': type.toJson(),
       if (source != null) 'source': source!.toJson(),
       if (notes != null) 'notes': notes,
-      if (totalFiatAmount != null)
-        'totalFiatAmount': totalFiatAmount!.toJson(),
+      if (totalFiatAmount != null) 'totalFiatAmount': totalFiatAmount!.toJson(),
     };
   }
 }

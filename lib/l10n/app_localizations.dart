@@ -476,6 +476,18 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get edit;
 
+  /// Button that opens the note editor for an on-chain transaction
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get editNote;
+
+  /// Notes section label
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
   /// Next button
   ///
   /// In en, this message translates to:
@@ -955,6 +967,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction added successfully'**
   String get transactionAdded;
+
+  /// Submit button label while the save request is in flight
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get savingTransaction;
+
+  /// Hint for the free-text notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Optional notes…'**
+  String get optionalNotesHint;
+
+  /// Shown under the submit button when the save takes more than a few seconds
+  ///
+  /// In en, this message translates to:
+  /// **'The server is taking longer than usual. Hold on.'**
+  String get transactionSaveSlow;
+
+  /// Shown in the add/edit transaction form when the save request times out
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not confirm in time. The transaction may not have been saved — check the ledger before adding it again.'**
+  String get transactionSaveTimedOut;
+
+  /// Shown in the add/edit transaction form when the server rejects the save
+  ///
+  /// In en, this message translates to:
+  /// **'The transaction could not be saved. Your entries are still here — try again.'**
+  String get transactionSaveFailed;
 
   /// Transaction updated notification
   ///
@@ -2114,11 +2156,65 @@ abstract class AppLocalizations {
   /// **'Net Invested'**
   String get netInvested;
 
-  /// Metric label for tax-exempt gains
+  /// Metric label for the fiat amount that can be cashed out tax-free
   ///
   /// In en, this message translates to:
-  /// **'Tax-Free Gain'**
-  String get taxFreeGain;
+  /// **'Tax-Free Amount'**
+  String get taxFreeAmount;
+
+  /// No description provided for @totalBitcoinTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The BTC you acquired through buys, minus BTC sold. Wallet transactions count only when that wallet is marked as an investment.'**
+  String get totalBitcoinTooltip;
+
+  /// No description provided for @totalPlTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Current portfolio value minus your net invested amount. The percentage is the return relative to net invested.'**
+  String get totalPlTooltip;
+
+  /// No description provided for @btcPriceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The current market price of 1 BTC in your display currency.'**
+  String get btcPriceTooltip;
+
+  /// No description provided for @avgBtcPriceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The average price you paid across your BTC transactions.'**
+  String get avgBtcPriceTooltip;
+
+  /// No description provided for @netInvestedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiat spent on buys minus fiat received from sells.'**
+  String get netInvestedTooltip;
+
+  /// No description provided for @taxFreeAmountTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The fiat amount you could cash out tax-free today by selling the BTC you have held longer than your tax exemption period.'**
+  String get taxFreeAmountTooltip;
+
+  /// No description provided for @netBtcTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Net BTC acquired through buys and sells. Wallet transfers count only when that wallet is marked as an investment.'**
+  String get netBtcTooltip;
+
+  /// No description provided for @netFiatTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Net fiat invested: buys minus sells.'**
+  String get netFiatTooltip;
+
+  /// No description provided for @portfolioValueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The market value of your BTC at the current price.'**
+  String get portfolioValueTooltip;
 
   /// Legend label for positive yearly performance bars
   ///
@@ -2954,10 +3050,16 @@ abstract class AppLocalizations {
   /// **'Disable two-factor authentication'**
   String get twoFactorDisableTitle;
 
+  /// No description provided for @twoFactorDisableConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get twoFactorDisableConfirm;
+
   /// No description provided for @twoFactorDisableDialogDescription.
   ///
   /// In en, this message translates to:
-  /// **'Confirm your password and a current authenticator or recovery code.'**
+  /// **'You will sign in with just your password after this. Confirm your password and the current 6-digit code from your authenticator app.'**
   String get twoFactorDisableDialogDescription;
 
   /// No description provided for @twoFactorPasswordToDisable.
@@ -2969,7 +3071,7 @@ abstract class AppLocalizations {
   /// No description provided for @twoFactorCodeToDisable.
   ///
   /// In en, this message translates to:
-  /// **'Authenticator or recovery code'**
+  /// **'Authentication code'**
   String get twoFactorCodeToDisable;
 
   /// No description provided for @twoFactorRegenerateDialogDescription.
@@ -3085,6 +3187,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User registered successfully!'**
   String get authUserCreated;
+
+  /// Tooltip and accessibility label for the dashboard privacy toggle while values are visible
+  ///
+  /// In en, this message translates to:
+  /// **'Hide values'**
+  String get hideValues;
+
+  /// Tooltip and accessibility label for the dashboard privacy toggle while values are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Show values'**
+  String get showValues;
+
+  /// Shown and announced in place of masked portfolio figures
+  ///
+  /// In en, this message translates to:
+  /// **'Values hidden'**
+  String get valuesHidden;
 }
 
 class _AppLocalizationsDelegate

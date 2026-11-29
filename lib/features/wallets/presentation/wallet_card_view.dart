@@ -3,6 +3,7 @@ import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/wallets/presentation/wallet_avatar.dart';
 import 'package:hodler/features/wallets/presentation/wallet_details_page.dart';
@@ -20,12 +21,14 @@ class WalletCardView extends StatelessWidget {
   /// owning section removes the row from its list before the disconnect
   /// request lands, so the widget is never rebuilt after dismissal.
   final VoidCallback onDismissed;
+  final bool valuesHidden;
 
   const WalletCardView({
     super.key,
     required this.wallet,
     this.currentBitcoinPrice,
     required this.onDismissed,
+    this.valuesHidden = false,
   });
 
   @override
@@ -142,11 +145,12 @@ class WalletCardView extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
+                    PrivacyText(
                       FormattingService.bitcoinAmount(
                         wallet.balance,
                         fractionDigits: 4,
                       ),
+                      hidden: valuesHidden,
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -155,10 +159,16 @@ class WalletCardView extends StatelessWidget {
                         AppThemes.primaryTextColor(context),
                         fontWeight: FontWeight.w600,
                       ),
+                      hiddenStyle: AppThemes.mono(
+                        16,
+                        cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    PrivacyText(
                       fiatValue?.toString() ?? '\u2014',
+                      hidden: valuesHidden && fiatValue != null,
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,

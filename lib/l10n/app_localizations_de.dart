@@ -206,6 +206,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get edit => 'Bearbeiten';
 
   @override
+  String get editNote => 'Notiz bearbeiten';
+
+  @override
+  String get notes => 'Notizen';
+
+  @override
   String get next => 'Weiter';
 
   @override
@@ -460,6 +466,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transactionAdded => 'Transaktion erfolgreich hinzugefügt';
+
+  @override
+  String get savingTransaction => 'Wird gespeichert…';
+
+  @override
+  String get optionalNotesHint => 'Optionale Notizen…';
+
+  @override
+  String get transactionSaveSlow =>
+      'Der Server braucht länger als üblich. Bitte kurz warten.';
+
+  @override
+  String get transactionSaveTimedOut =>
+      'Der Server hat nicht rechtzeitig bestätigt. Die Transaktion wurde möglicherweise nicht gespeichert – prüfe die Transaktionsliste, bevor du sie erneut hinzufügst.';
+
+  @override
+  String get transactionSaveFailed =>
+      'Die Transaktion konnte nicht gespeichert werden. Deine Eingaben sind noch da – versuche es erneut.';
 
   @override
   String get transactionUpdated => 'Transaktion erfolgreich aktualisiert';
@@ -1097,7 +1121,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get netInvested => 'Netto investiert';
 
   @override
-  String get taxFreeGain => 'Steuerfreier Gewinn';
+  String get taxFreeAmount => 'Steuerfreier Betrag';
+
+  @override
+  String get totalBitcoinTooltip =>
+      'Die durch Käufe erworbene BTC-Menge abzüglich verkaufter BTC. Wallet-Transaktionen zählen nur, wenn die Wallet als Investition markiert ist.';
+
+  @override
+  String get totalPlTooltip =>
+      'Aktueller Portfoliowert abzüglich des netto investierten Betrags. Der Prozentsatz ist die Rendite bezogen auf das netto Investierte.';
+
+  @override
+  String get btcPriceTooltip =>
+      'Der aktuelle Marktpreis für 1 BTC in deiner Anzeigewährung.';
+
+  @override
+  String get avgBtcPriceTooltip =>
+      'Der durchschnittliche Preis, den du über alle BTC-Transaktionen gezahlt hast.';
+
+  @override
+  String get netInvestedTooltip =>
+      'Für Käufe ausgegebenes Fiat abzüglich des durch Verkäufe erhaltenen Fiats.';
+
+  @override
+  String get taxFreeAmountTooltip =>
+      'Der Fiat-Betrag, den du heute steuerfrei auszahlen könntest, indem du BTC verkaufst, die du länger als deine Steuerfreigrenze gehalten hast.';
+
+  @override
+  String get netBtcTooltip =>
+      'Netto erworbene BTC durch Käufe und Verkäufe. Wallet-Transfers zählen nur, wenn die Wallet als Investition markiert ist.';
+
+  @override
+  String get netFiatTooltip =>
+      'Netto investiertes Fiat: Käufe abzüglich Verkäufe.';
+
+  @override
+  String get portfolioValueTooltip =>
+      'Der Marktwert deiner BTC zum aktuellen Preis.';
 
   @override
   String get gain => 'Gewinn';
@@ -1567,15 +1627,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zwei-Faktor-Authentifizierung deaktivieren';
 
   @override
+  String get twoFactorDisableConfirm => 'Deaktivieren';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'Bestätigen Sie Ihr Passwort und einen aktuellen Authenticator- oder Wiederherstellungscode.';
+      'Danach melden Sie sich nur noch mit Ihrem Passwort an. Bestätigen Sie Ihr Passwort und den aktuellen 6-stelligen Code aus Ihrer Authenticator-App.';
 
   @override
   String get twoFactorPasswordToDisable => 'Passwort';
 
   @override
-  String get twoFactorCodeToDisable =>
-      'Authenticator- oder Wiederherstellungscode';
+  String get twoFactorCodeToDisable => 'Authentifizierungscode';
 
   @override
   String get twoFactorRegenerateDialogDescription =>
@@ -1649,4 +1711,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authUserCreated => 'Benutzer erfolgreich registriert!';
+
+  @override
+  String get hideValues => 'Werte ausblenden';
+
+  @override
+  String get showValues => 'Werte einblenden';
+
+  @override
+  String get valuesHidden => 'Werte ausgeblendet';
 }

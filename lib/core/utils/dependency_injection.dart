@@ -17,6 +17,7 @@ import '../../features/settings/data/settings_storage_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
 import '../application/locale_bloc.dart';
 import '../application/network_bloc.dart';
+import '../application/privacy_cubit.dart';
 import '../services/biometric/biometric_service.dart';
 import '../services/locale_storage_service.dart';
 import '../services/notification_service.dart';
@@ -30,6 +31,7 @@ Future<void> registerServices() async {
   registerBiometricServices();
   await registerAuthServices();
   registerLocaleServices();
+  registerPrivacyServices();
   registerServerServices();
   registerPortfolioServices();
   registerTransactionServices();
@@ -49,10 +51,7 @@ void registerPortfolioServices() {
     ),
   );
   getIt.registerSingleton<PortfolioBloc>(
-    PortfolioBloc(
-      getIt<PortfolioService>(),
-      getIt<PortfolioCacheService>(),
-    ),
+    PortfolioBloc(getIt<PortfolioService>(), getIt<PortfolioCacheService>()),
   );
   getIt.registerSingleton<ExchangeBloc>(
     ExchangeBloc(
@@ -91,6 +90,10 @@ void registerLocaleServices() {
   getIt.registerSingleton<LocaleBloc>(
     LocaleBloc(getIt<LocaleStorageService>()),
   );
+}
+
+void registerPrivacyServices() {
+  getIt.registerSingleton<PrivacyCubit>(PrivacyCubit());
 }
 
 void registerServerServices() {
