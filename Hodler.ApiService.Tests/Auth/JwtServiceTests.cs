@@ -18,7 +18,8 @@ public class JwtServiceTests
         Audience = "test-audience",
         SecretKey = SecretKey,
         AccessTokenExpiryMinutes = 15,
-        RefreshTokenExpiryDays = 7
+        RefreshTokenExpiryDays = 7,
+        TwoFactorChallengeExpiryMinutes = 5
     };
 
     private JwtService CreateSut(DateTimeOffset? utcNow = null)
@@ -148,6 +149,88 @@ public class JwtServiceTests
 
         // Act
         var principal = sut.ValidateAccessToken(string.Empty);
+
+        // Assert
+        Assert.Null(principal);
+    }
+
+    [Fact]
+    public void GenerateTwoFactorChallengeToken_UsesSeparateAudienceAndPurpose()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var userId = Guid.NewGuid().ToString();
+
+        // Act
+        var (token, expiry) = sut.GenerateTwoFactorChallengeToken(userId);
+
+        // Assert
+        Assert.NotEmpty(token);
+        Assert.Equal(
+            _frozenTime.AddMinutes(_settings.TwoFactorChallengeExpiryMinutes),
+            expiry
+        );
+
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+        Assert.Equal(userId, jwt.Subject);
+        Assert.Contains(_settings.Audience + ":2fa", jwt.Audiences);
+        Assert.DoesNotContain(_settings.Audience, jwt.Audiences);
+        Assert.Contains(jwt.Claims, c => c.Type == "purpose" && c.Value == "2fa");
+    }
+
+    [Fact]
+    public void ValidateTwoFactorChallengeToken_WithValidToken_ReturnsPrincipal()
+    {
+        // Arrange
+        var sut = CreateSut(DateTimeOffset.UtcNow);
+        var userId = Guid.NewGuid().ToString();
+        var (token, _) = sut.GenerateTwoFactorChallengeToken(userId);
+
+        // Act
+        var principal = sut.ValidateTwoFactorChallengeToken(token);
+
+        // Assert
+        Assert.NotNull(principal);
+        Assert.Equal(userId, principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value);
+    }
+
+    [Fact]
+    public void ValidateTwoFactorChallengeToken_RejectsAccessToken()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var (accessToken, _) = sut.GenerateAccessToken("uid", "e@e.com", []);
+
+        // Act
+        var principal = sut.ValidateTwoFactorChallengeToken(accessToken);
+
+        // Assert
+        Assert.Null(principal);
+    }
+
+    [Fact]
+    public void ValidateAccessToken_RejectsTwoFactorChallengeToken()
+    {
+        // Arrange
+        var sut = CreateSut();
+        var (challengeToken, _) = sut.GenerateTwoFactorChallengeToken("uid");
+
+        // Act
+        var principal = sut.ValidateAccessToken(challengeToken);
+
+        // Assert
+        Assert.Null(principal);
+    }
+
+    [Fact]
+    public void ValidateTwoFactorChallengeToken_WithExpiredToken_ReturnsNull()
+    {
+        // Arrange
+        var sut = CreateSut(DateTimeOffset.UtcNow.AddMinutes(-10));
+        var (token, _) = sut.GenerateTwoFactorChallengeToken("uid");
+
+        // Act
+        var principal = sut.ValidateTwoFactorChallengeToken(token);
 
         // Assert
         Assert.Null(principal);

@@ -7,4 +7,5 @@ public class JwtSettings
     public string SecretKey { get; set; } = string.Empty;
     public int AccessTokenExpiryMinutes { get; set; } = 15;
     public int RefreshTokenExpiryDays { get; set; } = 7;
+    public int TwoFactorChallengeExpiryMinutes { get; set; } = 5;
 }

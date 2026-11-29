@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Hodler.Application.Users.Commands.Login;
 
-public class LoginCommand : IRequest<AuthTokens>
+public class LoginCommand : IRequest<LoginResult>
 {
     public MailAddress Email { get; }
     public UserPassword Password { get; }

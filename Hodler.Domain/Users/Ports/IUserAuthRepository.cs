@@ -34,4 +34,38 @@ public interface IUserAuthRepository
         string newPassword,
         CancellationToken cancellationToken
     );
+
+    /// <summary>Returns whether TOTP is enabled and how many recovery codes remain.</summary>
+    Task<TwoFactorState> GetTwoFactorStateAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>Creates or returns the authenticator key and its otpauth URI without enabling 2FA.</summary>
+    Task<TotpSetup> BeginTotpSetupAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>Verifies the code, enables 2FA, and returns the new recovery codes.</summary>
+    Task<IReadOnlyCollection<string>> EnableTotpAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Verifies the password and a current code, then disables 2FA and resets the key.</summary>
+    Task DisableTwoFactorAsync(
+        string userId,
+        string password,
+        string code,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Verifies a current code and replaces the recovery codes.</summary>
+    Task<IReadOnlyCollection<string>> RegenerateRecoveryCodesAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Verifies a TOTP code.</summary>
+    Task<bool> VerifyTotpAsync(string userId, string code, CancellationToken cancellationToken);
+
+    /// <summary>Redeems a single-use recovery code.</summary>
+    Task<bool> RedeemRecoveryCodeAsync(string userId, string code, CancellationToken cancellationToken);
 }

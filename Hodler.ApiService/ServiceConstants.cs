@@ -11,4 +11,5 @@ public static class ServiceConstants
     public const string DatabaseName = "hodler-db";
     public const string RateLimitWalletConnect = "wallet-connect";
     public const string RateLimitPublicConfig = "public-config";
+    public const string RateLimitTwoFactor = "two-factor";
 }
