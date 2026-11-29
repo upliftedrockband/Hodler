@@ -3,9 +3,13 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/extensions/dio_exception_extensions.dart';
+import 'package:hodler/core/services/biometric/biometric_service.dart';
 import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/account_key.dart';
 import 'package:hodler/core/utils/token_parser.dart';
+import 'package:hodler/features/auth/data/two_factor_service.dart';
+import 'package:hodler/features/auth/domain/auth_error_keys.dart';
+import 'package:hodler/features/auth/domain/two_factor.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
 import 'auth_event.dart';
@@ -14,26 +18,57 @@ import 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Dio _dio;
   final TokenStorageService? _tokenStorage;
+  final BiometricService? _biometricService;
+  final TwoFactorService? _twoFactorService;
   Completer<bool>? _refreshCompleter;
   static const _tokenRefreshThresholdSeconds = 60;
 
-  AuthBloc(this._dio, this._tokenStorage) : super(AuthInitial()) {
+  AuthBloc(
+    this._dio,
+    this._tokenStorage, [
+    this._biometricService,
+    this._twoFactorService,
+  ]) : super(AuthInitial()) {
     on<LoginEvent>(_onLoginEvent);
     on<RegisterEvent>(_onRegisterEvent);
     on<CheckAuthEvent>(_onCheckAuthEvent);
     on<RefreshTokenEvent>(_onRefreshTokenEvent);
     on<LogoutEvent>(_onLogoutEvent);
+    on<VerifyTwoFactorCode>(_onVerifyTwoFactorCode);
+    on<CancelTwoFactor>(_onCancelTwoFactor);
   }
 
   Future<void> _onLoginEvent(LoginEvent event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
+    emit(AuthSubmitting());
     try {
       final response = await _dio.post(
         '/api/Auth/login',
         data: {"email": event.email, "password": event.password},
       );
       if (response.statusCode == 200) {
-        await _saveTokensFromResponse(response.data);
+        final data = response.data;
+        final challengeToken = twoFactorReadString(data, const [
+          'twoFactorToken',
+          'TwoFactorToken',
+        ]);
+        final status = twoFactorReadString(data, const ['status', 'Status']);
+        if (challengeToken != null || status == 'twoFactorRequired') {
+          if (challengeToken == null) {
+            return emit(AuthError(message: AuthErrorKeys.twoFactorStartFailed));
+          }
+          // A password login starts a new session; never carry an older
+          // session's tokens into the challenge.
+          await _clearStoredTokensSafely();
+          return emit(
+            AuthTwoFactorRequired(
+              token: challengeToken,
+              email: event.email,
+              methods: twoFactorReadMethods(data),
+            ),
+          );
+        }
+
+        await _saveTokensFromResponse(data);
         final token = await _tokenStorage?.getAccessToken();
         return emit(
           AuthAuthenticated(
@@ -43,17 +78,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           ),
         );
       }
-      return emit(
+      return emit(AuthError(message: AuthErrorKeys.loginFailed));
+    } on DioException catch (dioError) {
+      emit(
         AuthError(
-          message: 'Login failed. Please check your credentials and try again.',
+          message: dioError.getDioErrorMessage(
+            fallback: AuthErrorKeys.loginFailed,
+          ),
         ),
       );
-    } on DioException catch (dioError) {
-      emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception {
-      emit(
-        AuthError(message: 'An unexpected error occurred. Please try again.'),
-      );
+      emit(AuthError(message: AuthErrorKeys.unexpected));
     }
   }
 
@@ -61,7 +96,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     RegisterEvent event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthLoading());
+    emit(AuthSubmitting());
     try {
       final response = await _dio.post(
         '/api/Auth/register',
@@ -74,13 +109,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (response.statusCode == 200) {
         return emit(AuthUserCreated());
       }
-      emit(AuthError(message: 'Registration failed. Please try again.'));
+      emit(AuthError(message: AuthErrorKeys.registrationFailed));
     } on DioException catch (dioError) {
-      emit(AuthError(message: dioError.getDioErrorMessage()));
-    } on Exception {
       emit(
-        AuthError(message: 'An unexpected error occurred. Please try again.'),
+        AuthError(
+          message: dioError.getDioErrorMessage(
+            fallback: AuthErrorKeys.registrationFailed,
+          ),
+        ),
       );
+    } on Exception {
+      emit(AuthError(message: AuthErrorKeys.unexpected));
     }
   }
 
@@ -136,13 +175,108 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     LogoutEvent event,
     Emitter<AuthState> emit,
   ) async {
+    final currentState = state;
+    final accountKey =
+        (currentState is AuthAuthenticated ? currentState.accountKey : null) ??
+        accountKeyFromAccessToken(await _tokenStorage?.getAccessToken());
+
     try {
       await _dio.post('/api/Auth/logout');
     } catch (_) {}
     try {
+      if (accountKey != null && accountKey.isNotEmpty) {
+        await _biometricService?.disable(accountKey);
+      }
+    } catch (_) {
+      // Local cleanup must never block logout.
+    }
+    try {
       await _tokenStorage?.clearTokens();
     } catch (_) {}
     emit(AuthUnauthenticated());
+  }
+
+  Future<void> _onVerifyTwoFactorCode(
+    VerifyTwoFactorCode event,
+    Emitter<AuthState> emit,
+  ) async {
+    final current = state;
+    if (current is! AuthTwoFactorState) {
+      return;
+    }
+
+    final service = _twoFactorService;
+    if (service == null) {
+      emit(
+        AuthTwoFactorError(
+          token: current.token,
+          email: current.email,
+          methods: current.methods,
+          messageKey: TwoFactorErrorKeys.generic,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      AuthTwoFactorVerifying(
+        token: current.token,
+        email: current.email,
+        methods: current.methods,
+      ),
+    );
+
+    final result = await service.verifyCode(
+      token: current.token,
+      code: event.code,
+      method: event.method,
+    );
+
+    final tokens = result.fold<IssuedTokens?>((value) => value, (_) => null);
+    if (tokens != null) {
+      try {
+        await _tokenStorage?.saveTokens(
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken,
+        );
+      } catch (_) {}
+      final storedToken = await _tokenStorage?.getAccessToken();
+      emit(
+        AuthAuthenticated(
+          accountKey:
+              accountKeyFromAccessToken(storedToken ?? tokens.accessToken) ??
+              accountKeyFromEmail(current.email),
+        ),
+      );
+      return;
+    }
+
+    final messageKey = result.fold<String>(
+      (_) => TwoFactorErrorKeys.generic,
+      (value) => value,
+    );
+    emit(
+      AuthTwoFactorError(
+        token: current.token,
+        email: current.email,
+        methods: current.methods,
+        messageKey: messageKey,
+      ),
+    );
+  }
+
+  Future<void> _onCancelTwoFactor(
+    CancelTwoFactor event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _clearStoredTokensSafely();
+    emit(AuthUnauthenticated());
+  }
+
+  Future<void> _clearStoredTokensSafely() async {
+    try {
+      await _tokenStorage?.clearTokens();
+    } catch (_) {}
   }
 
   Future<void> _saveTokensFromResponse(dynamic data) async {

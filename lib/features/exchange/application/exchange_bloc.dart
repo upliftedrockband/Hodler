@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/data/portfolio_cache_service.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 
@@ -11,13 +14,24 @@ import 'exchange_state.dart';
 class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   final Dio _dio;
   final PortfolioBloc _portfolioBloc;
+  final PortfolioCacheService? _cacheService;
 
-  ExchangeBloc(this._dio, this._portfolioBloc)
+  ExchangeBloc(this._dio, this._portfolioBloc, [this._cacheService])
       : super(const ExchangeInitial()) {
+    on<RestoreCachedExchanges>(_onRestoreCachedExchanges);
     on<LoadExchanges>(_onLoadExchanges);
     on<ConnectExchange>(_onConnectExchange);
     on<DisconnectExchange>(_onDisconnectExchange);
     on<SyncExchange>(_onSyncExchange);
+  }
+
+  Future<void> _onRestoreCachedExchanges(
+    RestoreCachedExchanges event,
+    Emitter<ExchangeState> emit,
+  ) async {
+    final exchanges = await _cacheService?.getExchanges();
+    if (exchanges == null || isClosed) return;
+    emit(ExchangesLoaded(exchanges));
   }
 
   Future<void> _onLoadExchanges(
@@ -33,6 +47,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
           .map((json) => ExchangeDto.fromJson(json))
           .toList();
       emit(ExchangesLoaded(exchanges));
+      unawaited(_cacheService?.saveExchanges(exchanges));
     } catch (e) {
       emit(ExchangeError("Failed to retrieve connected exchanges"));
     }

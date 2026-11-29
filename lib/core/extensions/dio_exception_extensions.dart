@@ -1,46 +1,42 @@
 import 'package:dio/dio.dart';
+import 'package:hodler/features/auth/domain/auth_error_keys.dart';
 
 extension GetDioErrorMessage on DioException {
-  String getDioErrorMessage() {
-    if (response?.data is String && response?.data.isNotEmpty) {
-      return response?.data;
+  /// Returns a stable authentication error key.
+  ///
+  /// The caller passes a flow-specific fallback (for example login vs.
+  /// registration). The UI maps the key to localized text with
+  /// `localizedAuthError`.
+  String getDioErrorMessage({String fallback = AuthErrorKeys.unexpected}) {
+    final status = response?.statusCode;
+    if (status == 401) {
+      return AuthErrorKeys.invalidCredentials;
     }
-    final data = response?.data;
-    if (data is Map<String, dynamic>) {
-      final errors = data['errors'] as Map<String, dynamic>?;
-      if (errors != null) {
-        final errorMessages = <String>[];
-        errors.forEach((key, value) {
-          if (value is List) {
-            errorMessages.addAll(value.cast<String>());
-          }
-        });
-        if (errorMessages.isNotEmpty) return errorMessages.join('\n');
-      }
-      final detail = data['detail'] as String?;
-      if (detail != null && detail.isNotEmpty) return detail;
-      final title = data['title'] as String?;
-      if (title != null && title.isNotEmpty) return title;
+    if (status == 404) {
+      return AuthErrorKeys.notFound;
     }
+    if (status == 429) {
+      return AuthErrorKeys.tooManyAttempts;
+    }
+    if (status == 502 || status == 503 || status == 504) {
+      return AuthErrorKeys.serverUnavailable;
+    }
+
     switch (type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return 'Request timeout. Please check your internet connection and try again.';
-      case DioExceptionType.badResponse:
-        if (response?.statusCode == 401) {
-          return 'Unauthorized. Please check your credentials and try again.';
-        } else if (response?.statusCode == 404) {
-          return 'Resource not found. Please try again later.';
-        } else {
-          return 'An error occurred. Please try again.';
-        }
+        return AuthErrorKeys.timeout;
+      case DioExceptionType.connectionError:
+        return AuthErrorKeys.connection;
       case DioExceptionType.cancel:
-        return 'Request was cancelled. Please try again.';
+        return AuthErrorKeys.cancelled;
+      case DioExceptionType.badResponse:
+        return fallback;
       case DioExceptionType.unknown:
-        return 'An unexpected error occurred. Please check your internet connection and try again.';
+        return AuthErrorKeys.unexpected;
       default:
-        return 'An unexpected error occurred. Please try again.';
+        return fallback;
     }
   }
 }

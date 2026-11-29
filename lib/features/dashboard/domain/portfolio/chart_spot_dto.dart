@@ -17,7 +17,7 @@ class ChartSpotDto {
   Map<String, dynamic> toJson() {
     return {
       'date': date.toIso8601String(),
-      'portfolioValue': portfolioValue,
+      'portfolioValue': portfolioValue.toJson(),
     };
   }
 

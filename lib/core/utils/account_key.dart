@@ -38,24 +38,21 @@ String? accountKeyFromEmail(String? email) {
   return normalized;
 }
 
-/// Whether a restored session belongs to the account that owns the local
-/// biometric enrolment.
+/// Whether a restored session belongs to one of the accounts with a local
+/// biometric enrollment.
 ///
-/// Interactive logins are never gated, and an enrolment with no matching owner
-/// is never applied to another account.
+/// Interactive logins are never gated, and an enrollment that does not contain
+/// the session account is never applied to it.
 bool biometricEnrollmentMatches({
-  required String? boundAccountKey,
+  required Set<String> enrolledAccountKeys,
   required String? sessionAccountKey,
   required bool restored,
 }) {
   if (!restored) {
     return false;
   }
-  if (boundAccountKey == null || boundAccountKey.isEmpty) {
-    return false;
-  }
   if (sessionAccountKey == null || sessionAccountKey.isEmpty) {
     return false;
   }
-  return boundAccountKey == sessionAccountKey;
+  return enrolledAccountKeys.contains(sessionAccountKey);
 }

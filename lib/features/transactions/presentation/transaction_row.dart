@@ -176,7 +176,7 @@ class TransactionRow extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              _buildStatusBadge(style, l10n),
+              _buildStatusBadge(context, l10n),
               const SizedBox(width: 6),
               Icon(Icons.chevron_right_rounded,
                   size: 16, color: cs.onSurface.withValues(alpha: 0.2)),
@@ -287,20 +287,24 @@ class TransactionRow extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusBadge(TransactionTypeStyle style, AppLocalizations l10n) {
+  /// Status is a property of the transaction, not of its direction: a confirmed
+  /// send or sell is as healthy as a confirmed receive, so the chip takes the
+  /// positive hue instead of the row's gain/loss colour. Hairline outline, no
+  /// fill, per the status-chip rule in DESIGN.md.
+  Widget _buildStatusBadge(BuildContext context, AppLocalizations l10n) {
+    final color = AppThemes.positiveColor(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),
-        color: style.bgColor,
-        border: Border.all(color: style.ringColor, width: 1),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 1),
       ),
       child: Text(
         l10n.statusOK,
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
-          color: style.color,
+          color: color,
           letterSpacing: 0.8,
         ),
       ),

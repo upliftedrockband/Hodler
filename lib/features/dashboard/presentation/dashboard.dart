@@ -45,6 +45,10 @@ class _DashboardPageState extends State<DashboardPage>
     with TickerProviderStateMixin {
   PortfolioSummaryDto? _portfolioSummary;
   PortfolioChartLoaded? _portfolioChartData;
+
+  /// Whether the chart request has finished, successfully or not. Metrics
+  /// wait for the chart, but must not shimmer forever when it fails.
+  bool _chartSettled = false;
   final notificationService = getIt<NotificationService>();
 
   /// Cached connected sources. The connected-sources layout renders only the
@@ -61,11 +65,16 @@ class _DashboardPageState extends State<DashboardPage>
   @override
   void initState() {
     super.initState();
+    // Restore the cached snapshot first so a returning user sees their last
+    // portfolio immediately, then refresh it from the API in the background.
     context.read<PortfolioBloc>()
+      ..add(const RestoreCachedPortfolio())
       ..add(const LoadPortfolioChart())
       ..add(const LoadPortfolioSummary())
       ..add(const LoadConnectedWallets());
-    context.read<ExchangeBloc>().add(const LoadExchanges());
+    context.read<ExchangeBloc>()
+      ..add(const RestoreCachedExchanges())
+      ..add(const LoadExchanges());
   }
 
   @override
@@ -121,12 +130,17 @@ class _DashboardPageState extends State<DashboardPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // The header, metrics and chart form one visual block. Hold
+                  // metrics until the chart snapshot is in, otherwise they pop
+                  // in on their own while the chart and yearly performance are
+                  // still loading.
                   if (_portfolioChartData != null)
                     PortfolioHeaderCard(data: _portfolioChartData!)
                   else
                     ShimmerLoading(height: 200, borderRadius: 16),
                   Gaps.gap16,
-                  _portfolioSummary != null
+                  _portfolioSummary != null &&
+                          (_portfolioChartData != null || _chartSettled)
                       ? PortfolioMetricsCard(summary: _portfolioSummary!)
                       : ShimmerLoading(height: 180, borderRadius: 16),
                   Gaps.gap16,
@@ -266,7 +280,10 @@ class _DashboardPageState extends State<DashboardPage>
 
   void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
     if (state is PortfolioChartLoaded) {
-      setState(() => _portfolioChartData = state);
+      setState(() {
+        _portfolioChartData = state;
+        _chartSettled = true;
+      });
     }
     if (state is PortfolioSummaryLoaded) {
       setState(() {
@@ -279,7 +296,9 @@ class _DashboardPageState extends State<DashboardPage>
                 state.portfolioSummary.fiatReturnOnInvestmentPercentage,
           );
         }
-        if (!_hubConnected && _portfolioSummary?.portfolioId != null) {
+        if (!_hubConnected &&
+            !state.fromCache &&
+            _portfolioSummary?.portfolioId != null) {
           _hubConnected = true;
           context.read<PortfolioBloc>().add(
             ConnectToPortfolioSummaryHub(
@@ -294,6 +313,7 @@ class _DashboardPageState extends State<DashboardPage>
       setState(() => _wallets ??= const []);
       notificationService.error(context, state.message);
     } else if (state is PortfolioError) {
+      setState(() => _chartSettled = true);
       notificationService.error(context, state.message);
     } else {
       notificationService.hideCurrentSnackBar(context);

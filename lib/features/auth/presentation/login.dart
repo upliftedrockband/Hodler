@@ -25,15 +25,17 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthError) {
-          notificationService.error(context, state.message);
-        }
         if (state is AuthUserCreated) {
-          notificationService.success(context, AuthUserCreated.message);
+          notificationService.success(
+            context,
+            AppLocalizations.of(context)!.authUserCreated,
+          );
         }
-        if (state is AuthLoading) {
+        if (state is AuthLoading || state is AuthSubmitting) {
           notificationService.showSnackBar(
-              context, AppLocalizations.of(context)!.loading);
+            context,
+            AppLocalizations.of(context)!.loading,
+          );
         }
       },
       child: Scaffold(
@@ -75,16 +77,20 @@ class LoginPage extends StatelessWidget {
                             const SizedBox(height: 48),
                             const _LoginForm(),
                             const SizedBox(height: 24),
-                            TextButton.icon(
-                              onPressed: () => context
-                                  .read<ServerBloc>()
-                                  .add(const ClearServerUri()),
-                              icon: const Icon(Icons.dns_outlined, size: 14),
-                              label: Text(
-                                AppLocalizations.of(context)!.changeServer,
-                                style: const TextStyle(fontSize: 12),
+                            // A web app served by the Hodler API is already
+                            // bound to that server, so changing it would only
+                            // lead back to the same origin.
+                            if (!context.read<ServerBloc>().isEmbedded)
+                              TextButton.icon(
+                                onPressed: () => context.read<ServerBloc>().add(
+                                  const ClearServerUri(),
+                                ),
+                                icon: const Icon(Icons.dns_outlined, size: 14),
+                                label: Text(
+                                  AppLocalizations.of(context)!.changeServer,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ),
-                            ),
                             const SizedBox(height: 32),
                           ],
                         ),
@@ -132,7 +138,8 @@ class _LoginFormState extends State<_LoginForm> {
 
   void _onFieldChanged() {
     final l10n = AppLocalizations.of(context)!;
-    final valid = validateEmail(emailController.text, l10n) == null &&
+    final valid =
+        validateEmail(emailController.text, l10n) == null &&
         validatePassword(passwordController.text, l10n) == null;
     if (valid != _isFormValid) {
       setState(() => _isFormValid = valid);
@@ -142,6 +149,7 @@ class _LoginFormState extends State<_LoginForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final submitting = context.watch<AuthBloc>().state is AuthSubmitting;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
@@ -154,9 +162,11 @@ class _LoginFormState extends State<_LoginForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.login,
-                    style: context.theme.textTheme.titleLarge,
-                    textAlign: TextAlign.center),
+                Text(
+                  l10n.login,
+                  style: context.theme.textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 24),
                 CredentialFields(
                   emailController: emailController,
@@ -171,13 +181,16 @@ class _LoginFormState extends State<_LoginForm> {
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed:
-                      _isFormValid ? () => _submit(context, false) : null,
+                  onPressed: _isFormValid && !submitting
+                      ? () => _submit(context, false)
+                      : null,
                   child: Text(l10n.login),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: _isFormValid ? () => _submit(context, true) : null,
+                  onPressed: _isFormValid && !submitting
+                      ? () => _submit(context, true)
+                      : null,
                   child: Text(l10n.createNewAccount),
                 ),
               ],
@@ -189,14 +202,17 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   void _submit(BuildContext context, bool isRegister) {
+    if (context.read<AuthBloc>().state is AuthSubmitting) {
+      return;
+    }
     if (_formKey.currentState!.validate()) {
       final email = emailController.text;
       final password = passwordController.text;
       context.read<AuthBloc>().add(
-            isRegister
-                ? RegisterEvent(email: email, password: password)
-                : LoginEvent(email: email, password: password),
-          );
+        isRegister
+            ? RegisterEvent(email: email, password: password)
+            : LoginEvent(email: email, password: password),
+      );
     }
   }
 

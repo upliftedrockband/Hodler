@@ -330,10 +330,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectedExchanges => 'Exchanges conectados';
 
   @override
-  String get connectedExchange => 'Connected Exchange';
+  String get connectedExchange => 'Exchange conectado';
 
   @override
-  String get active => 'Active';
+  String get active => 'Activo';
 
   @override
   String get connectExchangeToSync =>
@@ -569,49 +569,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectionFailed => 'Conexión fallida';
 
   @override
-  String get weekly => 'weekly';
+  String get weekly => 'semanal';
 
   @override
-  String get yearly => 'yearly';
+  String get yearly => 'anual';
 
   @override
-  String get monthly => 'monthly';
+  String get monthly => 'mensual';
 
   @override
-  String get january => 'January';
+  String get january => 'enero';
 
   @override
-  String get february => 'February';
+  String get february => 'febrero';
 
   @override
-  String get march => 'march';
+  String get march => 'marzo';
 
   @override
-  String get april => 'april';
+  String get april => 'abril';
 
   @override
-  String get may => 'may';
+  String get may => 'mayo';
 
   @override
-  String get june => 'june';
+  String get june => 'junio';
 
   @override
-  String get july => 'july';
+  String get july => 'julio';
 
   @override
-  String get august => 'august';
+  String get august => 'agosto';
 
   @override
-  String get september => 'september';
+  String get september => 'septiembre';
 
   @override
-  String get october => 'october';
+  String get october => 'octubre';
 
   @override
-  String get november => 'november';
+  String get november => 'noviembre';
 
   @override
-  String get december => 'December';
+  String get december => 'diciembre';
 
   @override
   String get retry => 'Reintentar';
@@ -736,10 +736,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get address => 'Dirección';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Copiar';
 
   @override
-  String get explore => 'Explore';
+  String get explore => 'Explorar';
 
   @override
   String get copyAddress => 'Copiar dirección';
@@ -1075,10 +1075,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioTitle => 'Portafolio';
 
   @override
-  String get online => 'online';
+  String get online => 'En línea';
 
   @override
-  String get offline => 'Offline';
+  String get offline => 'Sin conexión';
 
   @override
   String get live => 'En vivo';
@@ -1459,4 +1459,199 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aes256Encrypted => 'Cifrado con AES-256';
+
+  @override
+  String get backToLogin => 'Volver al inicio de sesión';
+
+  @override
+  String get twoFactorRequiredTitle => 'Autenticación de dos factores';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'Ingresa el código de 6 dígitos de tu app de autenticación para terminar de iniciar sesión.';
+
+  @override
+  String get twoFactorEnterCode => 'Código de autenticación';
+
+  @override
+  String get twoFactorRecoveryCode => 'Código de recuperación';
+
+  @override
+  String get twoFactorVerify => 'Verificar';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'Usar un código de recuperación';
+
+  @override
+  String get twoFactorUseTotpCode =>
+      'Usar un código de la app de autenticación';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'Ese código no es válido. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'La sesión de verificación ha caducado. Inicia sesión de nuevo.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get twoFactorDisabled =>
+      'La autenticación de dos factores está desactivada';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'Protege tu cuenta con una app de autenticación. También recibirás códigos de recuperación de un solo uso.';
+
+  @override
+  String get twoFactorSetUp => 'Configurar app de autenticación';
+
+  @override
+  String get twoFactorSetupTitle => 'Configura tu app de autenticación';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'Escanea el código QR con tu app de autenticación y luego ingresa el código de 6 dígitos que muestra.';
+
+  @override
+  String get twoFactorScanQr =>
+      'Escanea este código QR con tu app de autenticación.';
+
+  @override
+  String get twoFactorManualKey =>
+      '¿No puedes escanear? Ingresa esta clave manualmente:';
+
+  @override
+  String get twoFactorCopyKey => 'Copiar clave';
+
+  @override
+  String get twoFactorConfirmCode => 'Código de 6 dígitos';
+
+  @override
+  String get twoFactorEnable => 'Activar la autenticación de dos factores';
+
+  @override
+  String get twoFactorRecoveryCodesTitle =>
+      'Guarda tus códigos de recuperación';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes =>
+      'Regenerar códigos de recuperación';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'Cada uno de estos códigos se puede usar una vez para iniciar sesión si pierdes acceso a tu app de autenticación.';
+
+  @override
+  String get twoFactorCopyAll => 'Copiar todos los códigos';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'Estos códigos se muestran solo una vez. Guárdalos en un lugar seguro.';
+
+  @override
+  String get twoFactorDone => 'Listo';
+
+  @override
+  String get twoFactorEnabled =>
+      'La autenticación de dos factores está activada';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'Se te pedirá un código de tu app de autenticación al iniciar sesión.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining =>
+      'Códigos de recuperación restantes';
+
+  @override
+  String get twoFactorDisableTitle =>
+      'Desactivar la autenticación de dos factores';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'Confirma tu contraseña y un código de autenticación o de recuperación actual.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'Contraseña';
+
+  @override
+  String get twoFactorCodeToDisable =>
+      'Código de autenticación o de recuperación';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'Ingresa un código de autenticación o de recuperación actual para sustituir tus códigos de recuperación.';
+
+  @override
+  String get twoFactorCurrentCode => 'Código actual';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'No se pudo iniciar la configuración de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'No se pudo activar la autenticación de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'No se pudo desactivar la autenticación de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'No se pudieron actualizar los códigos de recuperación. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorInvalidPassword => 'Esa contraseña no es correcta.';
+
+  @override
+  String get authInvalidCredentials =>
+      'Correo electrónico o contraseña no válidos.';
+
+  @override
+  String get authLoginFailed =>
+      'No se pudo iniciar sesión. Comprueba tus credenciales e inténtalo de nuevo.';
+
+  @override
+  String get authRegistrationFailed =>
+      'No se pudo completar el registro. Inténtalo de nuevo.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'No se pudo iniciar la autenticación de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get authUnexpectedError =>
+      'Se produjo un error inesperado. Inténtalo de nuevo.';
+
+  @override
+  String get authRequestTimeout =>
+      'Se agotó el tiempo de espera de la solicitud. Comprueba tu conexión a internet e inténtalo de nuevo.';
+
+  @override
+  String get authServerUnreachable =>
+      'No se puede conectar con el servidor. Comprueba tu conexión a internet o la dirección del servidor e inténtalo de nuevo.';
+
+  @override
+  String get authServerUnavailable =>
+      'El servidor no está disponible temporalmente. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get authResourceNotFound =>
+      'No se encontró el recurso. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get authRequestCancelled =>
+      'Se canceló la solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get authUserCreated => '¡Usuario registrado correctamente!';
 }

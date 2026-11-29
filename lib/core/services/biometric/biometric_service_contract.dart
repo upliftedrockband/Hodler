@@ -3,28 +3,32 @@
 /// The biometric prompt is only a local gate: it never talks to the API and it
 /// does not replace the auth tokens stored by the backend session.
 ///
-/// An enrollment is always owned by a single account. Only the account that
-/// turned biometrics on can have its restored session gated by it.
+/// Enrollments are per account. Each account has its own independent on/off
+/// setting on the device, and removing one account never affects another.
 abstract class BiometricService {
+  /// False on web. Used to hide the setting entirely, not merely disable it.
+  bool get isAvailableOnPlatform;
+
   /// Whether this device can perform a biometric check.
   Future<bool> isSupported();
 
-  /// The account key that owns the current enrollment, or null when biometrics
-  /// are disabled.
-  Future<String?> boundAccountKey();
+  /// All account keys with biometric unlock enabled on this device.
+  Future<Set<String>> enrolledAccountKeys();
 
   /// Whether biometric unlock is enabled for [accountKey].
   Future<bool> isEnabledFor(String accountKey);
 
-  /// Prompts the user and, on success, binds biometric unlock to [accountKey].
-  ///
-  /// Returns false when the device does not support it or the user cancels.
-  /// Replaces any previous enrollment owned by another account.
-  Future<bool> enable({required String accountKey, required String reason});
+  /// Prompts the user and, on success, enrolls [accountKey].
+  Future<BiometricEnableOutcome> enable({
+    required String accountKey,
+    required String reason,
+  });
 
-  /// Turns biometric unlock off and forgets the account binding.
-  Future<void> disable();
+  /// Removes [accountKey] only. Returns true when it was enrolled.
+  Future<bool> disable(String accountKey);
 
   /// Prompts the user for biometrics. Returns true when they succeeded.
   Future<bool> authenticate({required String reason});
 }
+
+enum BiometricEnableOutcome { enabled, unsupported, cancelled, failed }

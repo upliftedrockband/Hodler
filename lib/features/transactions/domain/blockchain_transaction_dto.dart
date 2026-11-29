@@ -59,6 +59,24 @@ class BlockchainTransactionDto implements TransactionDetails {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'amount': amount,
+      'transactionHash': transactionHash,
+      'marketPrice': marketPrice.toJson(),
+      'fiatValue': fiatValue.toJson(),
+      'timestamp': timestamp.toIso8601String(),
+      'status': status.value,
+      'fromAddress': fromAddress,
+      'toAddress': toAddress,
+      'networkFee': networkFee,
+      'fiatFee': fiatFee.toJson(),
+      'note': note,
+      'transactionType': transactionType.index,
+      'bitcoinWalletId': bitcoinWalletId,
+    };
+  }
+
   @override
   String get identifier => transactionHash;
 

@@ -317,10 +317,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectedExchanges => 'صرافی‌های متصل';
 
   @override
-  String get connectedExchange => 'Connected Exchange';
+  String get connectedExchange => 'صرافی متصل';
 
   @override
-  String get active => 'Active';
+  String get active => 'فعال';
 
   @override
   String get connectExchangeToSync =>
@@ -554,49 +554,49 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectionFailed => 'اتصال ناموفق';
 
   @override
-  String get weekly => 'weekly';
+  String get weekly => 'هفتگی';
 
   @override
-  String get yearly => 'yearly';
+  String get yearly => 'سالانه';
 
   @override
-  String get monthly => 'monthly';
+  String get monthly => 'ماهانه';
 
   @override
-  String get january => 'January';
+  String get january => 'ژانویه';
 
   @override
-  String get february => 'February';
+  String get february => 'فوریه';
 
   @override
-  String get march => 'march';
+  String get march => 'مارس';
 
   @override
-  String get april => 'april';
+  String get april => 'آوریل';
 
   @override
-  String get may => 'may';
+  String get may => 'مه';
 
   @override
-  String get june => 'june';
+  String get june => 'ژوئن';
 
   @override
-  String get july => 'july';
+  String get july => 'ژوئیه';
 
   @override
-  String get august => 'august';
+  String get august => 'اوت';
 
   @override
-  String get september => 'september';
+  String get september => 'سپتامبر';
 
   @override
-  String get october => 'october';
+  String get october => 'اکتبر';
 
   @override
-  String get november => 'november';
+  String get november => 'نوامبر';
 
   @override
-  String get december => 'December';
+  String get december => 'دسامبر';
 
   @override
   String get retry => 'تلاش مجدد';
@@ -721,10 +721,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get address => 'آدرس';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'کپی';
 
   @override
-  String get explore => 'Explore';
+  String get explore => 'کاوش';
 
   @override
   String get copyAddress => 'کپی آدرس';
@@ -1053,10 +1053,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get portfolioTitle => 'پرتفوی';
 
   @override
-  String get online => 'online';
+  String get online => 'آنلاین';
 
   @override
-  String get offline => 'Offline';
+  String get offline => 'آفلاین';
 
   @override
   String get live => 'زنده';
@@ -1435,4 +1435,189 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aes256Encrypted => 'رمزگذاری‌شده با AES-256';
+
+  @override
+  String get backToLogin => 'بازگشت به ورود';
+
+  @override
+  String get twoFactorRequiredTitle => 'احراز هویت دو مرحله‌ای';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'برای تکمیل ورود، کد ۶ رقمی برنامه احراز هویت خود را وارد کنید.';
+
+  @override
+  String get twoFactorEnterCode => 'کد احراز هویت';
+
+  @override
+  String get twoFactorRecoveryCode => 'کد بازیابی';
+
+  @override
+  String get twoFactorVerify => 'تأیید';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'استفاده از کد بازیابی';
+
+  @override
+  String get twoFactorUseTotpCode => 'استفاده از کد برنامه احراز هویت';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'این کد معتبر نیست. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'نشست تأیید منقضی شده است. لطفاً دوباره وارد شوید.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'تلاش‌های بیش از حد. لطفاً کمی صبر کنید و دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorDisabled => 'احراز هویت دو مرحله‌ای غیرفعال است';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'با یک برنامه احراز هویت از حساب خود محافظت کنید. همچنین کدهای بازیابی یک‌بارمصرف دریافت خواهید کرد.';
+
+  @override
+  String get twoFactorSetUp => 'راه‌اندازی برنامه احراز هویت';
+
+  @override
+  String get twoFactorSetupTitle => 'برنامه احراز هویت خود را راه‌اندازی کنید';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'کد QR را با برنامه احراز هویت خود اسکن کنید، سپس کد ۶ رقمی نمایش‌داده‌شده را وارد کنید.';
+
+  @override
+  String get twoFactorScanQr =>
+      'این کد QR را با برنامه احراز هویت خود اسکن کنید.';
+
+  @override
+  String get twoFactorManualKey =>
+      'نمی‌توانید اسکن کنید؟ این کلید را دستی وارد کنید:';
+
+  @override
+  String get twoFactorCopyKey => 'کپی کلید';
+
+  @override
+  String get twoFactorConfirmCode => 'کد ۶ رقمی';
+
+  @override
+  String get twoFactorEnable => 'فعال‌سازی احراز هویت دو مرحله‌ای';
+
+  @override
+  String get twoFactorRecoveryCodesTitle => 'کدهای بازیابی خود را ذخیره کنید';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes => 'تولید مجدد کدهای بازیابی';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'در صورت از دست دادن دسترسی به برنامه احراز هویت، هر یک از این کدها یک بار برای ورود قابل استفاده است.';
+
+  @override
+  String get twoFactorCopyAll => 'کپی همه کدها';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'این کدها فقط یک بار نمایش داده می‌شوند. آن‌ها را در جای امنی نگه دارید.';
+
+  @override
+  String get twoFactorDone => 'تمام';
+
+  @override
+  String get twoFactorEnabled => 'احراز هویت دو مرحله‌ای فعال است';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'هنگام ورود، کدی از برنامه احراز هویت شما خواسته می‌شود.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining => 'کدهای بازیابی باقی‌مانده';
+
+  @override
+  String get twoFactorDisableTitle => 'غیرفعال‌سازی احراز هویت دو مرحله‌ای';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'رمز عبور و یک کد احراز هویت یا بازیابی فعلی را تأیید کنید.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'رمز عبور';
+
+  @override
+  String get twoFactorCodeToDisable => 'کد احراز هویت یا بازیابی';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'برای جایگزینی کدهای بازیابی، یک کد احراز هویت یا بازیابی فعلی وارد کنید.';
+
+  @override
+  String get twoFactorCurrentCode => 'کد فعلی';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'راه‌اندازی احراز هویت دو مرحله‌ای آغاز نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'فعال‌سازی احراز هویت دو مرحله‌ای ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'غیرفعال‌سازی احراز هویت دو مرحله‌ای ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'به‌روزرسانی کدهای بازیابی ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorInvalidPassword => 'این رمز عبور درست نیست.';
+
+  @override
+  String get authInvalidCredentials => 'ایمیل یا رمز عبور نامعتبر است.';
+
+  @override
+  String get authLoginFailed =>
+      'ورود ناموفق بود. لطفاً اطلاعات ورود خود را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authRegistrationFailed =>
+      'ثبت‌نام ناموفق بود. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'شروع احراز هویت دو مرحله‌ای ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authUnexpectedError =>
+      'خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authRequestTimeout =>
+      'زمان درخواست به پایان رسید. لطفاً اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authServerUnreachable =>
+      'دسترسی به سرور ممکن نیست. اتصال اینترنت یا آدرس سرور را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authServerUnavailable =>
+      'سرور موقتاً در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.';
+
+  @override
+  String get authResourceNotFound =>
+      'منبع یافت نشد. لطفاً بعداً دوباره تلاش کنید.';
+
+  @override
+  String get authRequestCancelled => 'درخواست لغو شد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authTooManyAttempts =>
+      'تلاش‌های بیش از حد. لطفاً کمی صبر کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authUserCreated => 'کاربر با موفقیت ثبت‌نام شد!';
 }
