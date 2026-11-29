@@ -34,18 +34,40 @@ Ensure you have the following installed:
     ```bash
     dotnet restore
     ```
-3. Configure CoinDesk Api:
+3. Configure the historical price provider:
 
-Update the `appsettings.json` file with your personal api key.
+Hodler reads historical daily Bitcoin prices from the
+[CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) and needs an
+API key. The key is free to create, but the free plan is heavily rate limited (roughly 1
+request per second, 10 per minute, 100 per hour, 100 per day and 100 per 30 days at the time
+of writing), so check your plan limits before importing a long history.
+
 ```json
 {
    "ExternalApis": {
       "CoinDesk": {
-         "ApiKey": "your_api_key_here"
+         "ApiKey": "your_api_key_here",
+         "PageRequestIntervalMilliseconds": 1100,
+         "FailureCooldownMinutes": 5,
+         "RateLimitFallbackMinutes": 60
       }
    }
 }
 ```
+
+- `PageRequestIntervalMilliseconds` is the pause between the paginated history requests. The
+  default respects the one-request-per-second limit of the free plans.
+- `FailureCooldownMinutes` pauses the client after a generic failure so a page read cannot
+  hammer the API.
+- `RateLimitFallbackMinutes` is used only when a `429` response carries no reset information;
+  otherwise the reset reported by CoinDesk is honoured.
+
+When CoinDesk answers `429 Too Many Requests`, Hodler records the reset instant in the
+distributed cache and stops requesting prices on every instance until it expires. Requests that
+need a price keep working with the values already stored in the database. Today's candle is
+never requested from the historical endpoint: it is still open, so the current spot price (see
+the Bitpanda acknowledgement below) is stored as today's price instead. Closed ranges are
+downloaded in pages of at most 2000 days, and only for dates that are missing from the database.
 
 Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random
 secret of at least 32 characters to keep that encryption key independent from
@@ -91,7 +113,34 @@ This project is licensed under the [LICENSE NAME] license. See the `LICENSE` fil
 
 ## Acknowledgments
 
-- [List libraries, frameworks, or support resources you used in the project, e.g., ASP.NET Core, Entity Framework Core, etc.]
+Hodler would not work without the free and public services below. Please respect their terms and
+rate limits; the defaults in this repository are chosen to stay inside them.
+
+### Free and public data sources
+
+- [CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) — historical
+  daily Bitcoin candles. Requires an API key; free plans have small call quotas (see
+  [Configure the historical price provider](#installation)).
+- [Bitpanda API](https://developers.bitpanda.com/) — current Bitcoin ticker used for real-time
+  portfolio values, and the spot trade history imported when a Bitpanda account is connected.
+- [Blockstream Esplora API](https://github.com/Blockstream/esplora/blob/master/API.md) — on-chain
+  wallet transactions, address balances and fee data for watch-only wallets. You can point
+  `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance to avoid the public rate limit.
+- [Kraken API](https://docs.kraken.com/api/) — ledger and trade history imported when a Kraken
+  account is connected.
+
+### Libraries and frameworks
+
+- [.NET](https://dotnet.microsoft.com/) and [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/)
+- [Entity Framework Core](https://learn.microsoft.com/ef/core/) and PostgreSQL
+- [MediatR](https://github.com/jbogard/MediatR), [Mapster](https://github.com/MapsterMapper/Mapster)
+  and [ZLinq](https://github.com/Cysharp/ZLinq)
+- [SignalR](https://learn.microsoft.com/aspnet/core/signalr/), [Redis](https://redis.io/)
+  and [NBitcoin](https://github.com/MetacoSA/NBitcoin)
+- [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) and
+  [Bitpanda.RestClient](https://github.com/holardean/Bitpanda.RestClient)
+- [xUnit](https://xunit.net/), [Moq](https://github.com/devlooped/moq) and
+  [OpenTelemetry](https://opentelemetry.io/)
 
 ## Contact
 

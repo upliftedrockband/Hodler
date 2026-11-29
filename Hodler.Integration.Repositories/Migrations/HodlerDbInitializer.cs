@@ -122,24 +122,39 @@ internal class HodlerDbInitializer(
 
             var latestPrice = await bitcoinPriceDbContext
                 .BitcoinPrices
+                .Where(x => x.Currency == FiatCurrency.UsDollar.Id)
                 .OrderByDescending(x => x.Date)
                 .FirstOrDefaultAsync(cancellationToken);
 
             const int syncPeriodInYears = 10;
+            var today = DateTime.UtcNow.ToDate();
+
             if (latestPrice == null)
                 logger.LogInformation("No historical bitcoin price data available. Syncing prices of last {Years} years.", syncPeriodInYears);
 
-            var fromDate = latestPrice?.Date ?? DateTime.UtcNow.AddYears(-syncPeriodInYears).ToDate();
-            var toDate = DateTime.UtcNow.ToDate();
+            // Today's row is written from the current spot price on demand, so the first missing
+            // day is the day after the newest stored one. Without the increment every restart
+            // would download the last stored day again.
+            var fromDate = latestPrice?.Date.AddDays(1) ?? today.AddYears(-syncPeriodInYears);
 
-            if (fromDate == toDate)
+            if (fromDate > today)
             {
                 logger.LogInformation("Bitcoin prices are already up to date.");
                 return;
             }
 
             var bitcoinPrices = await bitcoinPriceSyncService
-                .SyncMissingPricesAsync(FiatCurrency.UsDollar, fromDate, toDate, cancellationToken);
+                .SyncMissingPricesAsync(FiatCurrency.UsDollar, fromDate, today, cancellationToken);
+
+            if (bitcoinPrices.Count == 0)
+            {
+                logger.LogWarning(
+                    "No bitcoin prices were synchronized between ({From}) and ({To}); the price source may be rate limited",
+                    fromDate,
+                    today
+                );
+                return;
+            }
 
             logger.LogInformation(
                 "Stored prices from ({From}) to ({To}) in USD.",
