@@ -4,19 +4,42 @@ import 'package:hodler/features/auth/application/auth_bloc.dart';
 import 'package:hodler/features/auth/application/auth_event.dart';
 import 'package:hodler/features/auth/application/auth_state.dart';
 
+/// Paths that should never trigger an automatic logout on 401.
+const _authPaths = {
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/register',
+  // A rejected TOTP/recovery code is a normal verification failure, not an
+  // expired session; it must not trigger an automatic logout.
+  '/api/auth/2fa',
+};
+
+/// Whether a 401 response should end the local session.
+///
+/// Background requests made before tokens exist (for example the connectivity
+/// ping during a 2FA challenge) must not cancel the sign-in flow. Only a
+/// request that actually carried credentials can prove the session is invalid.
+bool shouldLogoutOnUnauthorized({
+  required String path,
+  required AuthState? state,
+  required bool hadCredentials,
+}) {
+  final lowerPath = path.toLowerCase();
+  if (_authPaths.any((p) => lowerPath.contains(p))) {
+    return false;
+  }
+  if (state is AuthUnauthenticated || state is AuthInitial) {
+    return false;
+  }
+  if (state is AuthTwoFactorState) {
+    return false;
+  }
+  return hadCredentials;
+}
+
 class AuthInterceptor extends Interceptor {
   final TokenStorageService tokenStorage;
   AuthBloc? authBloc;
-
-  /// Paths that should never trigger an automatic logout on 401.
-  static const _authPaths = {
-    '/api/auth/login',
-    '/api/auth/logout',
-    '/api/auth/register',
-    // A rejected TOTP/recovery code is a normal verification failure, not an
-    // expired session; it must not trigger an automatic logout.
-    '/api/auth/2fa',
-  };
 
   AuthInterceptor({required this.tokenStorage});
 
@@ -41,16 +64,15 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode == 401) {
-      final path = err.requestOptions.path.toLowerCase();
-      final isAuthPath = _authPaths.any((p) => path.contains(p));
-      final alreadyLoggedOut =
-          authBloc?.state is AuthUnauthenticated ||
-          authBloc?.state is AuthInitial;
-
-      if (!isAuthPath && !alreadyLoggedOut) {
-        authBloc?.add(LogoutEvent());
-      }
+    if (err.response?.statusCode == 401 &&
+        shouldLogoutOnUnauthorized(
+          path: err.requestOptions.path,
+          state: authBloc?.state,
+          hadCredentials: err.requestOptions.headers.containsKey(
+            'Authorization',
+          ),
+        )) {
+      authBloc?.add(LogoutEvent());
     }
     return handler.next(err);
   }
