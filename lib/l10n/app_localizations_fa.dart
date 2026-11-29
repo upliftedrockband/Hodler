@@ -1435,4 +1435,144 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aes256Encrypted => 'رمزگذاری‌شده با AES-256';
+
+  @override
+  String get backToLogin => 'بازگشت به ورود';
+
+  @override
+  String get twoFactorRequiredTitle => 'احراز هویت دو مرحله‌ای';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'برای تکمیل ورود، کد ۶ رقمی برنامه احراز هویت خود را وارد کنید.';
+
+  @override
+  String get twoFactorEnterCode => 'کد احراز هویت';
+
+  @override
+  String get twoFactorRecoveryCode => 'کد بازیابی';
+
+  @override
+  String get twoFactorVerify => 'تأیید';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'استفاده از کد بازیابی';
+
+  @override
+  String get twoFactorUseTotpCode => 'استفاده از کد برنامه احراز هویت';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'این کد معتبر نیست. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'نشست تأیید منقضی شده است. لطفاً دوباره وارد شوید.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'تلاش‌های بیش از حد. لطفاً کمی صبر کنید و دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorDisabled => 'احراز هویت دو مرحله‌ای غیرفعال است';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'با یک برنامه احراز هویت از حساب خود محافظت کنید. همچنین کدهای بازیابی یک‌بارمصرف دریافت خواهید کرد.';
+
+  @override
+  String get twoFactorSetUp => 'راه‌اندازی برنامه احراز هویت';
+
+  @override
+  String get twoFactorSetupTitle => 'برنامه احراز هویت خود را راه‌اندازی کنید';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'کد QR را با برنامه احراز هویت خود اسکن کنید، سپس کد ۶ رقمی نمایش‌داده‌شده را وارد کنید.';
+
+  @override
+  String get twoFactorScanQr =>
+      'این کد QR را با برنامه احراز هویت خود اسکن کنید.';
+
+  @override
+  String get twoFactorManualKey =>
+      'نمی‌توانید اسکن کنید؟ این کلید را دستی وارد کنید:';
+
+  @override
+  String get twoFactorCopyKey => 'کپی کلید';
+
+  @override
+  String get twoFactorConfirmCode => 'کد ۶ رقمی';
+
+  @override
+  String get twoFactorEnable => 'فعال‌سازی احراز هویت دو مرحله‌ای';
+
+  @override
+  String get twoFactorRecoveryCodesTitle => 'کدهای بازیابی خود را ذخیره کنید';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes => 'تولید مجدد کدهای بازیابی';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'در صورت از دست دادن دسترسی به برنامه احراز هویت، هر یک از این کدها یک بار برای ورود قابل استفاده است.';
+
+  @override
+  String get twoFactorCopyAll => 'کپی همه کدها';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'این کدها فقط یک بار نمایش داده می‌شوند. آن‌ها را در جای امنی نگه دارید.';
+
+  @override
+  String get twoFactorDone => 'تمام';
+
+  @override
+  String get twoFactorEnabled => 'احراز هویت دو مرحله‌ای فعال است';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'هنگام ورود، کدی از برنامه احراز هویت شما خواسته می‌شود.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining => 'کدهای بازیابی باقی‌مانده';
+
+  @override
+  String get twoFactorDisableTitle => 'غیرفعال‌سازی احراز هویت دو مرحله‌ای';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'رمز عبور و یک کد احراز هویت یا بازیابی فعلی را تأیید کنید.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'رمز عبور';
+
+  @override
+  String get twoFactorCodeToDisable => 'کد احراز هویت یا بازیابی';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'برای جایگزینی کدهای بازیابی، یک کد احراز هویت یا بازیابی فعلی وارد کنید.';
+
+  @override
+  String get twoFactorCurrentCode => 'کد فعلی';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'راه‌اندازی احراز هویت دو مرحله‌ای آغاز نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'فعال‌سازی احراز هویت دو مرحله‌ای ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'غیرفعال‌سازی احراز هویت دو مرحله‌ای ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'به‌روزرسانی کدهای بازیابی ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get twoFactorInvalidPassword => 'این رمز عبور درست نیست.';
 }

@@ -1434,4 +1434,142 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aes256Encrypted => 'مشفّر بـ AES-256';
+
+  @override
+  String get backToLogin => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get twoFactorRequiredTitle => 'المصادقة الثنائية';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة لإكمال تسجيل الدخول.';
+
+  @override
+  String get twoFactorEnterCode => 'رمز المصادقة';
+
+  @override
+  String get twoFactorRecoveryCode => 'رمز الاسترداد';
+
+  @override
+  String get twoFactorVerify => 'تحقق';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'استخدام رمز استرداد';
+
+  @override
+  String get twoFactorUseTotpCode => 'استخدام رمز من تطبيق المصادقة';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'هذا الرمز غير صالح. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'انتهت جلسة التحقق. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'محاولات كثيرة جدًا. يرجى الانتظار قليلًا والمحاولة مرة أخرى.';
+
+  @override
+  String get twoFactorDisabled => 'المصادقة الثنائية معطّلة';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'احمِ حسابك بتطبيق مصادقة. ستتلقى أيضًا رموز استرداد تُستخدم مرة واحدة.';
+
+  @override
+  String get twoFactorSetUp => 'إعداد تطبيق المصادقة';
+
+  @override
+  String get twoFactorSetupTitle => 'أعدّ تطبيق المصادقة الخاص بك';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'امسح رمز QR بتطبيق المصادقة، ثم أدخل الرمز المكوّن من 6 أرقام الذي يعرضه.';
+
+  @override
+  String get twoFactorScanQr => 'امسح رمز QR هذا بتطبيق المصادقة.';
+
+  @override
+  String get twoFactorManualKey => 'لا يمكنك المسح؟ أدخل هذا المفتاح يدويًا:';
+
+  @override
+  String get twoFactorCopyKey => 'نسخ المفتاح';
+
+  @override
+  String get twoFactorConfirmCode => 'الرمز المكوّن من 6 أرقام';
+
+  @override
+  String get twoFactorEnable => 'تفعيل المصادقة الثنائية';
+
+  @override
+  String get twoFactorRecoveryCodesTitle => 'احفظ رموز الاسترداد';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes => 'إعادة إنشاء رموز الاسترداد';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'يمكن استخدام كل من هذه الرموز مرة واحدة لتسجيل الدخول إذا فقدت الوصول إلى تطبيق المصادقة.';
+
+  @override
+  String get twoFactorCopyAll => 'نسخ جميع الرموز';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'تُعرض هذه الرموز مرة واحدة فقط. احفظها في مكان آمن.';
+
+  @override
+  String get twoFactorDone => 'تم';
+
+  @override
+  String get twoFactorEnabled => 'المصادقة الثنائية مفعّلة';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'سيُطلب منك رمز من تطبيق المصادقة عند تسجيل الدخول.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining => 'رموز الاسترداد المتبقية';
+
+  @override
+  String get twoFactorDisableTitle => 'تعطيل المصادقة الثنائية';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'أكّد كلمة المرور ورمز مصادقة أو استرداد حالي.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'كلمة المرور';
+
+  @override
+  String get twoFactorCodeToDisable => 'رمز المصادقة أو الاسترداد';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'أدخل رمز مصادقة أو استرداد حالي لاستبدال رموز الاسترداد.';
+
+  @override
+  String get twoFactorCurrentCode => 'الرمز الحالي';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'تعذّر بدء إعداد المصادقة الثنائية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'تعذّر تفعيل المصادقة الثنائية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'تعذّر تعطيل المصادقة الثنائية. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'تعذّر تحديث رموز الاسترداد. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get twoFactorInvalidPassword => 'كلمة المرور هذه غير صحيحة.';
 }

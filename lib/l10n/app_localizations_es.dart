@@ -1459,4 +1459,152 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aes256Encrypted => 'Cifrado con AES-256';
+
+  @override
+  String get backToLogin => 'Volver al inicio de sesión';
+
+  @override
+  String get twoFactorRequiredTitle => 'Autenticación de dos factores';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'Ingresa el código de 6 dígitos de tu app de autenticación para terminar de iniciar sesión.';
+
+  @override
+  String get twoFactorEnterCode => 'Código de autenticación';
+
+  @override
+  String get twoFactorRecoveryCode => 'Código de recuperación';
+
+  @override
+  String get twoFactorVerify => 'Verificar';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'Usar un código de recuperación';
+
+  @override
+  String get twoFactorUseTotpCode =>
+      'Usar un código de la app de autenticación';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'Ese código no es válido. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'La sesión de verificación ha caducado. Inicia sesión de nuevo.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get twoFactorDisabled =>
+      'La autenticación de dos factores está desactivada';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'Protege tu cuenta con una app de autenticación. También recibirás códigos de recuperación de un solo uso.';
+
+  @override
+  String get twoFactorSetUp => 'Configurar app de autenticación';
+
+  @override
+  String get twoFactorSetupTitle => 'Configura tu app de autenticación';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'Escanea el código QR con tu app de autenticación y luego ingresa el código de 6 dígitos que muestra.';
+
+  @override
+  String get twoFactorScanQr =>
+      'Escanea este código QR con tu app de autenticación.';
+
+  @override
+  String get twoFactorManualKey =>
+      '¿No puedes escanear? Ingresa esta clave manualmente:';
+
+  @override
+  String get twoFactorCopyKey => 'Copiar clave';
+
+  @override
+  String get twoFactorConfirmCode => 'Código de 6 dígitos';
+
+  @override
+  String get twoFactorEnable => 'Activar la autenticación de dos factores';
+
+  @override
+  String get twoFactorRecoveryCodesTitle =>
+      'Guarda tus códigos de recuperación';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes =>
+      'Regenerar códigos de recuperación';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'Cada uno de estos códigos se puede usar una vez para iniciar sesión si pierdes acceso a tu app de autenticación.';
+
+  @override
+  String get twoFactorCopyAll => 'Copiar todos los códigos';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'Estos códigos se muestran solo una vez. Guárdalos en un lugar seguro.';
+
+  @override
+  String get twoFactorDone => 'Listo';
+
+  @override
+  String get twoFactorEnabled =>
+      'La autenticación de dos factores está activada';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'Se te pedirá un código de tu app de autenticación al iniciar sesión.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining =>
+      'Códigos de recuperación restantes';
+
+  @override
+  String get twoFactorDisableTitle =>
+      'Desactivar la autenticación de dos factores';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'Confirma tu contraseña y un código de autenticación o de recuperación actual.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'Contraseña';
+
+  @override
+  String get twoFactorCodeToDisable =>
+      'Código de autenticación o de recuperación';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'Ingresa un código de autenticación o de recuperación actual para sustituir tus códigos de recuperación.';
+
+  @override
+  String get twoFactorCurrentCode => 'Código actual';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'No se pudo iniciar la configuración de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'No se pudo activar la autenticación de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'No se pudo desactivar la autenticación de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'No se pudieron actualizar los códigos de recuperación. Inténtalo de nuevo.';
+
+  @override
+  String get twoFactorInvalidPassword => 'Esa contraseña no es correcta.';
 }
