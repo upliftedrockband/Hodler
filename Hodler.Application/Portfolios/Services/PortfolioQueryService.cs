@@ -102,7 +102,8 @@ internal class PortfolioQueryService : IPortfolioQueryService
         var chartInfo = new PortfolioValueChartInfo(
             chart,
             portfolioSummaryInfo.PortfolioValue,
-            portfolioSummaryInfo.FiatReturnOnInvestmentPercentage
+            portfolioSummaryInfo.FiatReturnOnInvestmentPercentage,
+            portfolio.CalculateYearlyPerformance(chart)
         );
 
         return chartInfo;

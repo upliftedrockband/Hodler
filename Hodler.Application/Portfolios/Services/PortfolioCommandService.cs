@@ -2,6 +2,7 @@ using Hodler.Application.Portfolios.Backup;
 using Hodler.Application.Portfolios.Commands.AddTransaction;
 using Hodler.Application.Portfolios.Commands.ModifyTransaction;
 using Hodler.Application.Portfolios.Commands.RemoveTransaction;
+using Hodler.Application.Portfolios.Commands.UpdateTransactionNote;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Portfolios.Failures;
@@ -106,6 +107,27 @@ public class PortfolioCommandService : IPortfolioCommandService
         return !result.IsSuccess && result.Failures.First() is TransactionAlreadyExistsFailure
             ? new SuccessResult()
             : result;
+    }
+
+    public async Task<IResult> UpdateTransactionNoteAsync(
+        UpdateTransactionNoteCommand request,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var portfolio = await _portfolioQueryService
+            .FindPortfolioAsync(request.UserId, cancellationToken);
+
+        if (portfolio is null)
+            return new FailureResult(new NoPortfolioFoundForUserFailure(request.UserId));
+
+        var result = portfolio.UpdateTransactionNote(request.TransactionId, request.Note);
+
+        if (result.IsSuccess)
+            await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
+
+        return result;
     }
 
     public async Task<IResult> ImportTransactionsAsync(

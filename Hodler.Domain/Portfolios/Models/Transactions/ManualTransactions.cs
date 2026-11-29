@@ -130,26 +130,37 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
         var currentValue = netBitcoinAmount.Amount * currentBtcPriceInDisplayCurrency;
         var netProfitLossFiat = currentValue - netInvestedFiat;
-        var totalProfitLossPercentage = netInvestedFiat != 0
+        var totalProfitLossPercentage = netInvestedFiat.Amount != 0
             ? Convert.ToDouble(netProfitLossFiat.Amount / netInvestedFiat.Amount * 100)
             : 0.0;
 
         var avgBtcPriceInUsd = new FiatAmount(activeTransactions.Average(x => x.MarketPriceInUsd), FiatCurrency.UsDollar);
 
         var taxFreeTransactions = taxExemptionMinimumHoldingPeriod == Portfolio.AlwaysTaxableHoldingPeriod
-            ? new HashSet<Transaction>()
+            ? []
             : activeTransactions
-                .Where(t => t.Timestamp <= DateTimeOffset.UtcNow.AddYears(-taxExemptionMinimumHoldingPeriod))
-                .ToHashSet();
+                .Where(t =>
+                    t.Type == TransactionType.Buy
+                    && t.Timestamp <= DateTimeOffset.UtcNow.AddYears(-taxExemptionMinimumHoldingPeriod)
+                )
+                .ToList();
 
-        var taxFreeTotalBtcInvestment = taxFreeTransactions.Sum(t => t.BtcAmount);
+        // Only the BTC that is still held can be tax-free. Sells consume the oldest lots first,
+        // so subtract every sell from the eligible buys and cap the result at current holdings.
+        var eligibleBuyBitcoin = taxFreeTransactions.Sum(t => t.BtcAmount.Amount);
+        var totalSoldBitcoin = activeTransactions
+            .Where(t => t.Type == TransactionType.Sell)
+            .Sum(t => t.BtcAmount.Amount);
+        var taxFreeBitcoin = Math.Min(
+            Math.Max(eligibleBuyBitcoin - totalSoldBitcoin, 0),
+            Math.Max(netBitcoinAmount.Amount, 0)
+        );
 
-        var taxFreeFiatAmount = taxFreeTotalBtcInvestment * currentBtcPriceInDisplayCurrency;
-
-        var fiatInvestedInMinimumHoldingPeriod = taxFreeTransactions.Sum(t => t.FiatAmountInDisplayCurrency!.Amount);
-
-        var taxFreeFiatReturnOnInvestmentPercentage = fiatInvestedInMinimumHoldingPeriod != 0
-            ? Convert.ToDouble(taxFreeFiatAmount.Amount / fiatInvestedInMinimumHoldingPeriod * 100)
+        // The tax-free amount is the fiat the user could cash out today by selling the eligible
+        // BTC. It is a value, not a gain, so it can never exceed the current portfolio value.
+        var taxFreeFiatAmount = taxFreeBitcoin * currentBtcPriceInDisplayCurrency;
+        var taxFreeFiatAmountPercentage = currentValue.Amount != 0
+            ? Convert.ToDouble(taxFreeFiatAmount.Amount / currentValue.Amount * 100)
             : 0.0;
 
         return new PortfolioSummaryInfo(
@@ -161,7 +172,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
             totalProfitLossPercentage,
             avgBtcPriceInUsd,
             taxFreeFiatAmount,
-            taxFreeFiatReturnOnInvestmentPercentage
+            taxFreeFiatAmountPercentage
         );
     }
 

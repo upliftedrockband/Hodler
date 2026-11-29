@@ -147,6 +147,21 @@ public class PortfolioMappingBackwardsCompatibilityTests
         Assert.Equal(descriptor, roundTripped.Descriptor);
     }
 
+    [Fact]
+    public void Adapt_Wallet_PreservesTheTreatTransactionsAsInvestmentsFlag()
+    {
+        // Arrange
+        var config = CreateConfig();
+        var portfolio = CreatePortfolioEntity(FiatCurrency.UsDollar, legacyTransaction: false);
+        portfolio.BitcoinWallets.Single().TreatTransactionsAsInvestments = false;
+
+        // Act
+        var adapted = portfolio.Adapt<Hodler.Domain.Portfolios.Models.IPortfolio>(config);
+
+        // Assert
+        Assert.False(adapted.BitcoinWallets.Single().TreatTransactionsAsInvestments);
+    }
+
     private static TypeAdapterConfig CreateConfig()
     {
         var config = new TypeAdapterConfig();
