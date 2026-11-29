@@ -8,6 +8,7 @@ import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/account_key.dart';
 import 'package:hodler/core/utils/token_parser.dart';
 import 'package:hodler/features/auth/data/two_factor_service.dart';
+import 'package:hodler/features/auth/domain/auth_error_keys.dart';
 import 'package:hodler/features/auth/domain/two_factor.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 
@@ -38,7 +39,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onLoginEvent(LoginEvent event, Emitter<AuthState> emit) async {
-    emit(AuthLoading());
+    emit(AuthSubmitting());
     try {
       final response = await _dio.post(
         '/api/Auth/login',
@@ -53,12 +54,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final status = twoFactorReadString(data, const ['status', 'Status']);
         if (challengeToken != null || status == 'twoFactorRequired') {
           if (challengeToken == null) {
-            return emit(
-              AuthError(
-                message:
-                    'Two-factor authentication could not be started. Please try again.',
-              ),
-            );
+            return emit(AuthError(message: AuthErrorKeys.twoFactorStartFailed));
           }
           // A password login starts a new session; never carry an older
           // session's tokens into the challenge.
@@ -82,17 +78,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           ),
         );
       }
-      return emit(
+      return emit(AuthError(message: AuthErrorKeys.loginFailed));
+    } on DioException catch (dioError) {
+      emit(
         AuthError(
-          message: 'Login failed. Please check your credentials and try again.',
+          message: dioError.getDioErrorMessage(
+            fallback: AuthErrorKeys.loginFailed,
+          ),
         ),
       );
-    } on DioException catch (dioError) {
-      emit(AuthError(message: dioError.getDioErrorMessage()));
     } on Exception {
-      emit(
-        AuthError(message: 'An unexpected error occurred. Please try again.'),
-      );
+      emit(AuthError(message: AuthErrorKeys.unexpected));
     }
   }
 
@@ -100,7 +96,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     RegisterEvent event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthLoading());
+    emit(AuthSubmitting());
     try {
       final response = await _dio.post(
         '/api/Auth/register',
@@ -113,13 +109,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (response.statusCode == 200) {
         return emit(AuthUserCreated());
       }
-      emit(AuthError(message: 'Registration failed. Please try again.'));
+      emit(AuthError(message: AuthErrorKeys.registrationFailed));
     } on DioException catch (dioError) {
-      emit(AuthError(message: dioError.getDioErrorMessage()));
-    } on Exception {
       emit(
-        AuthError(message: 'An unexpected error occurred. Please try again.'),
+        AuthError(
+          message: dioError.getDioErrorMessage(
+            fallback: AuthErrorKeys.registrationFailed,
+          ),
+        ),
       );
+    } on Exception {
+      emit(AuthError(message: AuthErrorKeys.unexpected));
     }
   }
 

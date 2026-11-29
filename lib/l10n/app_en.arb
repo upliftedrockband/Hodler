@@ -1704,5 +1704,17 @@
   "twoFactorEnableFailed": "Could not enable two-factor authentication. Please try again.",
   "twoFactorDisableFailed": "Could not disable two-factor authentication. Please try again.",
   "twoFactorRecoveryCodesFailed": "Could not update recovery codes. Please try again.",
-  "twoFactorInvalidPassword": "That password is not correct."
+  "twoFactorInvalidPassword": "That password is not correct.",
+  "authInvalidCredentials": "Invalid email or password.",
+  "authLoginFailed": "Login failed. Please check your credentials and try again.",
+  "authRegistrationFailed": "Registration failed. Please try again.",
+  "authTwoFactorStartFailed": "Two-factor authentication could not be started. Please try again.",
+  "authUnexpectedError": "An unexpected error occurred. Please try again.",
+  "authRequestTimeout": "Request timeout. Please check your internet connection and try again.",
+  "authServerUnreachable": "Cannot reach the server. Check your internet connection or the server address and try again.",
+  "authServerUnavailable": "The server is temporarily unavailable. Please try again later.",
+  "authResourceNotFound": "Resource not found. Please try again later.",
+  "authRequestCancelled": "Request was cancelled. Please try again.",
+  "authTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+  "authUserCreated": "User registered successfully!"
 }

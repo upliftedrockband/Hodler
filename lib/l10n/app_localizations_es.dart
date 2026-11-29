@@ -330,10 +330,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectedExchanges => 'Exchanges conectados';
 
   @override
-  String get connectedExchange => 'Connected Exchange';
+  String get connectedExchange => 'Exchange conectado';
 
   @override
-  String get active => 'Active';
+  String get active => 'Activo';
 
   @override
   String get connectExchangeToSync =>
@@ -569,49 +569,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectionFailed => 'Conexión fallida';
 
   @override
-  String get weekly => 'weekly';
+  String get weekly => 'semanal';
 
   @override
-  String get yearly => 'yearly';
+  String get yearly => 'anual';
 
   @override
-  String get monthly => 'monthly';
+  String get monthly => 'mensual';
 
   @override
-  String get january => 'January';
+  String get january => 'enero';
 
   @override
-  String get february => 'February';
+  String get february => 'febrero';
 
   @override
-  String get march => 'march';
+  String get march => 'marzo';
 
   @override
-  String get april => 'april';
+  String get april => 'abril';
 
   @override
-  String get may => 'may';
+  String get may => 'mayo';
 
   @override
-  String get june => 'june';
+  String get june => 'junio';
 
   @override
-  String get july => 'july';
+  String get july => 'julio';
 
   @override
-  String get august => 'august';
+  String get august => 'agosto';
 
   @override
-  String get september => 'september';
+  String get september => 'septiembre';
 
   @override
-  String get october => 'october';
+  String get october => 'octubre';
 
   @override
-  String get november => 'november';
+  String get november => 'noviembre';
 
   @override
-  String get december => 'December';
+  String get december => 'diciembre';
 
   @override
   String get retry => 'Reintentar';
@@ -736,10 +736,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get address => 'Dirección';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Copiar';
 
   @override
-  String get explore => 'Explore';
+  String get explore => 'Explorar';
 
   @override
   String get copyAddress => 'Copiar dirección';
@@ -1075,10 +1075,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioTitle => 'Portafolio';
 
   @override
-  String get online => 'online';
+  String get online => 'En línea';
 
   @override
-  String get offline => 'Offline';
+  String get offline => 'Sin conexión';
 
   @override
   String get live => 'En vivo';
@@ -1607,4 +1607,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get twoFactorInvalidPassword => 'Esa contraseña no es correcta.';
+
+  @override
+  String get authInvalidCredentials =>
+      'Correo electrónico o contraseña no válidos.';
+
+  @override
+  String get authLoginFailed =>
+      'No se pudo iniciar sesión. Comprueba tus credenciales e inténtalo de nuevo.';
+
+  @override
+  String get authRegistrationFailed =>
+      'No se pudo completar el registro. Inténtalo de nuevo.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'No se pudo iniciar la autenticación de dos factores. Inténtalo de nuevo.';
+
+  @override
+  String get authUnexpectedError =>
+      'Se produjo un error inesperado. Inténtalo de nuevo.';
+
+  @override
+  String get authRequestTimeout =>
+      'Se agotó el tiempo de espera de la solicitud. Comprueba tu conexión a internet e inténtalo de nuevo.';
+
+  @override
+  String get authServerUnreachable =>
+      'No se puede conectar con el servidor. Comprueba tu conexión a internet o la dirección del servidor e inténtalo de nuevo.';
+
+  @override
+  String get authServerUnavailable =>
+      'El servidor no está disponible temporalmente. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get authResourceNotFound =>
+      'No se encontró el recurso. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get authRequestCancelled =>
+      'Se canceló la solicitud. Inténtalo de nuevo.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get authUserCreated => '¡Usuario registrado correctamente!';
 }

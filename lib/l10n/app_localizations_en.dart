@@ -1576,4 +1576,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twoFactorInvalidPassword => 'That password is not correct.';
+
+  @override
+  String get authInvalidCredentials => 'Invalid email or password.';
+
+  @override
+  String get authLoginFailed =>
+      'Login failed. Please check your credentials and try again.';
+
+  @override
+  String get authRegistrationFailed => 'Registration failed. Please try again.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'Two-factor authentication could not be started. Please try again.';
+
+  @override
+  String get authUnexpectedError =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get authRequestTimeout =>
+      'Request timeout. Please check your internet connection and try again.';
+
+  @override
+  String get authServerUnreachable =>
+      'Cannot reach the server. Check your internet connection or the server address and try again.';
+
+  @override
+  String get authServerUnavailable =>
+      'The server is temporarily unavailable. Please try again later.';
+
+  @override
+  String get authResourceNotFound =>
+      'Resource not found. Please try again later.';
+
+  @override
+  String get authRequestCancelled => 'Request was cancelled. Please try again.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authUserCreated => 'User registered successfully!';
 }

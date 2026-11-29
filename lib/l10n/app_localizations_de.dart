@@ -328,10 +328,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectedExchanges => 'Verbundene Börsen';
 
   @override
-  String get connectedExchange => 'Connected Exchange';
+  String get connectedExchange => 'Verbundene Börse';
 
   @override
-  String get active => 'Active';
+  String get active => 'Aktiv';
 
   @override
   String get connectExchangeToSync =>
@@ -566,49 +566,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectionFailed => 'Verbindung fehlgeschlagen';
 
   @override
-  String get weekly => 'weekly';
+  String get weekly => 'wöchentlich';
 
   @override
-  String get yearly => 'yearly';
+  String get yearly => 'jährlich';
 
   @override
-  String get monthly => 'monthly';
+  String get monthly => 'monatlich';
 
   @override
-  String get january => 'January';
+  String get january => 'Januar';
 
   @override
-  String get february => 'February';
+  String get february => 'Februar';
 
   @override
-  String get march => 'march';
+  String get march => 'März';
 
   @override
-  String get april => 'april';
+  String get april => 'April';
 
   @override
-  String get may => 'may';
+  String get may => 'Mai';
 
   @override
-  String get june => 'june';
+  String get june => 'Juni';
 
   @override
-  String get july => 'july';
+  String get july => 'Juli';
 
   @override
-  String get august => 'august';
+  String get august => 'August';
 
   @override
-  String get september => 'september';
+  String get september => 'September';
 
   @override
-  String get october => 'october';
+  String get october => 'Oktober';
 
   @override
-  String get november => 'november';
+  String get november => 'November';
 
   @override
-  String get december => 'December';
+  String get december => 'Dezember';
 
   @override
   String get retry => 'Wiederholen';
@@ -726,7 +726,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eingehende Transaktionen zählen als Käufe und ausgehende als Verkäufe. So fließt die Aktivität dieser Wallet in Portfoliowert und Rendite ein.';
 
   @override
-  String get walletDetails => 'Wallet Details';
+  String get walletDetails => 'Wallet-Details';
 
   @override
   String get recentTransactions => 'Letzte Transaktionen';
@@ -735,10 +735,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get address => 'Adresse';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Kopieren';
 
   @override
-  String get explore => 'Explore';
+  String get explore => 'Erkunden';
 
   @override
   String get copyAddress => 'Adresse kopieren';
@@ -1073,7 +1073,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get portfolioTitle => 'Portfolio';
 
   @override
-  String get online => 'online';
+  String get online => 'Online';
 
   @override
   String get offline => 'Offline';
@@ -1602,4 +1602,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get twoFactorInvalidPassword => 'Dieses Passwort ist nicht korrekt.';
+
+  @override
+  String get authInvalidCredentials =>
+      'Ungültige E-Mail oder ungültiges Passwort.';
+
+  @override
+  String get authLoginFailed =>
+      'Anmeldung fehlgeschlagen. Bitte prüfen Sie Ihre Zugangsdaten und versuchen Sie es erneut.';
+
+  @override
+  String get authRegistrationFailed =>
+      'Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'Die Zwei-Faktor-Authentifizierung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get authUnexpectedError =>
+      'Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get authRequestTimeout =>
+      'Zeitüberschreitung der Anfrage. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get authServerUnreachable =>
+      'Der Server ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung oder die Serveradresse und versuchen Sie es erneut.';
+
+  @override
+  String get authServerUnavailable =>
+      'Der Server ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.';
+
+  @override
+  String get authResourceNotFound =>
+      'Ressource nicht gefunden. Bitte versuchen Sie es später erneut.';
+
+  @override
+  String get authRequestCancelled =>
+      'Die Anfrage wurde abgebrochen. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.';
+
+  @override
+  String get authUserCreated => 'Benutzer erfolgreich registriert!';
 }

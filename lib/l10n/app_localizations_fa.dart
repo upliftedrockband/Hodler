@@ -317,10 +317,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectedExchanges => 'صرافی‌های متصل';
 
   @override
-  String get connectedExchange => 'Connected Exchange';
+  String get connectedExchange => 'صرافی متصل';
 
   @override
-  String get active => 'Active';
+  String get active => 'فعال';
 
   @override
   String get connectExchangeToSync =>
@@ -554,49 +554,49 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectionFailed => 'اتصال ناموفق';
 
   @override
-  String get weekly => 'weekly';
+  String get weekly => 'هفتگی';
 
   @override
-  String get yearly => 'yearly';
+  String get yearly => 'سالانه';
 
   @override
-  String get monthly => 'monthly';
+  String get monthly => 'ماهانه';
 
   @override
-  String get january => 'January';
+  String get january => 'ژانویه';
 
   @override
-  String get february => 'February';
+  String get february => 'فوریه';
 
   @override
-  String get march => 'march';
+  String get march => 'مارس';
 
   @override
-  String get april => 'april';
+  String get april => 'آوریل';
 
   @override
-  String get may => 'may';
+  String get may => 'مه';
 
   @override
-  String get june => 'june';
+  String get june => 'ژوئن';
 
   @override
-  String get july => 'july';
+  String get july => 'ژوئیه';
 
   @override
-  String get august => 'august';
+  String get august => 'اوت';
 
   @override
-  String get september => 'september';
+  String get september => 'سپتامبر';
 
   @override
-  String get october => 'october';
+  String get october => 'اکتبر';
 
   @override
-  String get november => 'november';
+  String get november => 'نوامبر';
 
   @override
-  String get december => 'December';
+  String get december => 'دسامبر';
 
   @override
   String get retry => 'تلاش مجدد';
@@ -721,10 +721,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get address => 'آدرس';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'کپی';
 
   @override
-  String get explore => 'Explore';
+  String get explore => 'کاوش';
 
   @override
   String get copyAddress => 'کپی آدرس';
@@ -1053,10 +1053,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get portfolioTitle => 'پرتفوی';
 
   @override
-  String get online => 'online';
+  String get online => 'آنلاین';
 
   @override
-  String get offline => 'Offline';
+  String get offline => 'آفلاین';
 
   @override
   String get live => 'زنده';
@@ -1575,4 +1575,49 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get twoFactorInvalidPassword => 'این رمز عبور درست نیست.';
+
+  @override
+  String get authInvalidCredentials => 'ایمیل یا رمز عبور نامعتبر است.';
+
+  @override
+  String get authLoginFailed =>
+      'ورود ناموفق بود. لطفاً اطلاعات ورود خود را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authRegistrationFailed =>
+      'ثبت‌نام ناموفق بود. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'شروع احراز هویت دو مرحله‌ای ممکن نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authUnexpectedError =>
+      'خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authRequestTimeout =>
+      'زمان درخواست به پایان رسید. لطفاً اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authServerUnreachable =>
+      'دسترسی به سرور ممکن نیست. اتصال اینترنت یا آدرس سرور را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authServerUnavailable =>
+      'سرور موقتاً در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.';
+
+  @override
+  String get authResourceNotFound =>
+      'منبع یافت نشد. لطفاً بعداً دوباره تلاش کنید.';
+
+  @override
+  String get authRequestCancelled => 'درخواست لغو شد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get authTooManyAttempts =>
+      'تلاش‌های بیش از حد. لطفاً کمی صبر کنید و دوباره تلاش کنید.';
+
+  @override
+  String get authUserCreated => 'کاربر با موفقیت ثبت‌نام شد!';
 }

@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/services/biometric/biometric_service.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/account_key.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/auth/domain/auth_error_mapper.dart';
 import 'package:hodler/features/server_selection/application/server_bloc.dart';
 import 'package:hodler/features/server_selection/application/server_state.dart';
 import 'package:hodler/features/server_selection/presentation/server_selection_page.dart';
@@ -69,6 +71,20 @@ class _AppWrapperState extends State<AppWrapper> {
   }
 
   Future<void> _handleAuthChange(AuthState state) async {
+    if (state is AuthError) {
+      // The login page is rebuilt when AuthError is emitted, so its own
+      // listener can miss the state. Notify from here, where the listener is
+      // mounted for the whole auth flow.
+      final notificationService = getIt<NotificationService>();
+      notificationService.hideCurrentSnackBar(context);
+      notificationService.error(
+        context,
+        localizedAuthError(context, state.message),
+      );
+    }
+    if (state is AuthAuthenticated || state is AuthTwoFactorState) {
+      getIt<NotificationService>().hideCurrentSnackBar(context);
+    }
     if (state is AuthUnauthenticated || state is AuthError) {
       if (_unlocked && mounted) {
         setState(() => _unlocked = false);
@@ -115,12 +131,18 @@ class _AppWrapperState extends State<AppWrapper> {
                 }
                 return const DashboardPage();
               }
-              if (state is AuthUnauthenticated || state is AuthError) {
-                // Pop all routes to prevent back-navigation to authenticated
-                // pages.
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  Navigator.of(context).popUntil((route) => route.isFirst);
-                });
+              if (state is AuthUnauthenticated ||
+                  state is AuthError ||
+                  state is AuthSubmitting ||
+                  state is AuthUserCreated) {
+                // Keep the login form mounted while a login/registration is in
+                // flight so its fields survive an error. Pop routes only when
+                // the session is actually gone.
+                if (state is AuthUnauthenticated || state is AuthError) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  });
+                }
                 return LoginPage();
               }
               return const Scaffold(body: Center(child: LoadingIndicator()));

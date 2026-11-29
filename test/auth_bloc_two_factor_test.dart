@@ -9,6 +9,7 @@ import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/features/auth/application/auth_bloc.dart';
 import 'package:hodler/features/auth/application/auth_event.dart';
 import 'package:hodler/features/auth/application/auth_state.dart';
+import 'package:hodler/features/auth/domain/auth_error_keys.dart';
 import 'package:hodler/features/auth/data/two_factor_service.dart';
 import 'package:hodler/features/auth/domain/two_factor.dart';
 
@@ -116,6 +117,24 @@ class _AuthAdapter implements HttpClientAdapter {
       },
     );
   }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _ErrorAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    'Invalid email or password.',
+    401,
+    headers: {
+      Headers.contentTypeHeader: ['text/plain'],
+    },
+  );
 
   @override
   void close({bool force = false}) {}
@@ -287,4 +306,38 @@ void main() {
     expect(storage.accessToken, isNull);
     await bloc.close();
   });
+
+  test(
+    'a failed login emits AuthSubmitting then a readable AuthError',
+    () async {
+      final storage = FakeTokenStorage();
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+      dio.httpClientAdapter = _ErrorAdapter();
+      final bloc = AuthBloc(
+        dio,
+        storage,
+        FakeBiometricService(),
+        FakeTwoFactorService(),
+      );
+
+      final states = expectLater(
+        bloc.stream,
+        emitsInOrder([
+          isA<AuthSubmitting>(),
+          isA<AuthError>().having(
+            (error) => error.message,
+            'message',
+            AuthErrorKeys.invalidCredentials,
+          ),
+        ]),
+      );
+
+      bloc.add(
+        const LoginEvent(email: 'alice@example.com', password: 'secret'),
+      );
+      await states;
+      expect(storage.accessToken, isNull);
+      await bloc.close();
+    },
+  );
 }

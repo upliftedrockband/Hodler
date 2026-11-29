@@ -3013,6 +3013,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That password is not correct.'**
   String get twoFactorInvalidPassword;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed. Please check your credentials and try again.'**
+  String get authLoginFailed;
+
+  /// No description provided for @authRegistrationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration failed. Please try again.'**
+  String get authRegistrationFailed;
+
+  /// No description provided for @authTwoFactorStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication could not be started. Please try again.'**
+  String get authTwoFactorStartFailed;
+
+  /// No description provided for @authUnexpectedError.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get authUnexpectedError;
+
+  /// No description provided for @authRequestTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timeout. Please check your internet connection and try again.'**
+  String get authRequestTimeout;
+
+  /// No description provided for @authServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check your internet connection or the server address and try again.'**
+  String get authServerUnreachable;
+
+  /// No description provided for @authServerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is temporarily unavailable. Please try again later.'**
+  String get authServerUnavailable;
+
+  /// No description provided for @authResourceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Resource not found. Please try again later.'**
+  String get authResourceNotFound;
+
+  /// No description provided for @authRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request was cancelled. Please try again.'**
+  String get authRequestCancelled;
+
+  /// No description provided for @authTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authTooManyAttempts;
+
+  /// No description provided for @authUserCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'User registered successfully!'**
+  String get authUserCreated;
 }
 
 class _AppLocalizationsDelegate

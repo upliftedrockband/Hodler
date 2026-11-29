@@ -11,11 +11,12 @@ class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
+/// An interactive login or registration request is in flight. The login form
+/// stays mounted so its fields are not lost if the request fails.
+class AuthSubmitting extends AuthState {}
+
 class AuthUserCreated extends AuthState {
-  static const message = 'User registered successfully!';
   const AuthUserCreated();
-  @override
-  List<Object?> get props => [message];
 }
 
 class AuthAuthenticated extends AuthState {
