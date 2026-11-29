@@ -12,6 +12,9 @@ public class PortfolioSummaryMappingTests
     public void Adapt_Loss_ExposesNegativeReturnAmountAndPercentage()
     {
         // Arrange
+        // The outer map uses this config, but PortfolioSummaryMapping calls Adapt<FiatAmountDto>()
+        // inside its expression, which resolves against TypeAdapterConfig.GlobalSettings. The test
+        // assembly scans the mapping assemblies once in MapsterTestSetup, like the API does at startup.
         var config = new TypeAdapterConfig();
         new PortfolioSummaryMapping().Register(config);
         var summary = new PortfolioSummaryInfo(
