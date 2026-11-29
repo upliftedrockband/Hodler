@@ -202,6 +202,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get edit => 'ویرایش';
 
   @override
+  String get editNote => 'ویرایش یادداشت';
+
+  @override
+  String get notes => 'یادداشت‌ها';
+
+  @override
   String get next => 'بعدی';
 
   @override
@@ -449,6 +455,24 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get transactionAdded => 'تراکنش با موفقیت اضافه شد';
+
+  @override
+  String get savingTransaction => 'در حال ذخیره…';
+
+  @override
+  String get optionalNotesHint => 'یادداشت‌های اختیاری…';
+
+  @override
+  String get transactionSaveSlow =>
+      'سرور بیش از حد معمول طول می‌کشد. کمی صبر کنید.';
+
+  @override
+  String get transactionSaveTimedOut =>
+      'سرور به‌موقع تأیید نکرد. ممکن است تراکنش ذخیره نشده باشد — پیش از افزودن دوباره، دفتر تراکنش‌ها را بررسی کنید.';
+
+  @override
+  String get transactionSaveFailed =>
+      'تراکنش ذخیره نشد. ورودی‌های شما هنوز باقی است — دوباره تلاش کنید.';
 
   @override
   String get transactionUpdated => 'تراکنش با موفقیت به‌روزرسانی شد';
@@ -1077,7 +1101,42 @@ class AppLocalizationsFa extends AppLocalizations {
   String get netInvested => 'خالص سرمایه‌گذاری';
 
   @override
-  String get taxFreeGain => 'سود معاف از مالیات';
+  String get taxFreeAmount => 'مبلغ معاف از مالیات';
+
+  @override
+  String get totalBitcoinTooltip =>
+      'بیت‌کوین‌هایی که با خرید به دست آورده‌اید منهای بیت‌کوین‌های فروخته‌شده. تراکنش‌های کیف پول فقط وقتی حساب می‌شوند که آن کیف پول به‌عنوان سرمایه‌گذاری علامت‌گذاری شده باشد.';
+
+  @override
+  String get totalPlTooltip =>
+      'ارزش فعلی پرتفوی منهای مبلغ خالص سرمایه‌گذاری‌شده. درصد، بازده نسبت به سرمایه خالص است.';
+
+  @override
+  String get btcPriceTooltip => 'قیمت بازار فعلی ۱ بیت‌کوین به ارز نمایش شما.';
+
+  @override
+  String get avgBtcPriceTooltip =>
+      'میانگین قیمتی که در تمام تراکنش‌های بیت‌کوین پرداخت کرده‌اید.';
+
+  @override
+  String get netInvestedTooltip =>
+      'فیات خرج‌شده برای خریدها منهای فیات دریافت‌شده از فروش‌ها.';
+
+  @override
+  String get taxFreeAmountTooltip =>
+      'مبلغ فیاتی که امروز می‌توانید با فروش بیت‌کوین‌هایی که بیش از دوره معافیت مالیاتی نگه داشته‌اید، به‌صورت معاف از مالیات نقد کنید.';
+
+  @override
+  String get netBtcTooltip =>
+      'بیت‌کوین خالص به‌دست‌آمده از خرید و فروش. انتقال‌های کیف پول فقط وقتی حساب می‌شوند که کیف پول به‌عنوان سرمایه‌گذاری علامت‌گذاری شده باشد.';
+
+  @override
+  String get netFiatTooltip =>
+      'فیات خالص سرمایه‌گذاری‌شده: خریدها منهای فروش‌ها.';
+
+  @override
+  String get portfolioValueTooltip =>
+      'ارزش بازار بیت‌کوین‌های شما با قیمت فعلی.';
 
   @override
   String get gain => 'سود';
@@ -1620,4 +1679,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get authUserCreated => 'کاربر با موفقیت ثبت‌نام شد!';
+
+  @override
+  String get hideValues => 'پنهان کردن مقادیر';
+
+  @override
+  String get showValues => 'نمایش مقادیر';
+
+  @override
+  String get valuesHidden => 'مقادیر پنهان است';
 }

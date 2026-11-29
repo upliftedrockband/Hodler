@@ -21,7 +21,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   DateTime? _lastSummaryCacheWrite;
 
   PortfolioBloc(this._portfolioService, [this._cacheService])
-      : super(PortfolioInitial()) {
+    : super(PortfolioInitial()) {
     on<RestoreCachedPortfolio>(_onRestoreCachedPortfolio);
     on<LoadPortfolioSummary>(_onLoadPortfolioSummary);
     on<LoadPortfolioChart>(_onLoadPortfolioChart);
@@ -49,9 +49,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
 
     final summary = results[0] as PortfolioSummaryDto?;
     if (summary != null) {
-      emit(
-        PortfolioSummaryLoaded(portfolioSummary: summary, fromCache: true),
-      );
+      emit(PortfolioSummaryLoaded(portfolioSummary: summary, fromCache: true));
     }
     final chart = results[1] as PortfolioValueChartDto?;
     if (chart != null) {
@@ -61,6 +59,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
           portfolioValueInFiat: chart.portfolioValueInFiat,
           fiatReturnOnInvestmentPercentage:
               chart.fiatReturnOnInvestmentPercentage,
+          yearlyPerformance: chart.yearlyPerformance,
         ),
       );
     }
@@ -76,13 +75,10 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(PortfolioSummaryLoading());
     final summary = await _portfolioService.getPortfolioSummary();
-    summary.fold(
-      (result) {
-        emit(PortfolioSummaryLoaded(portfolioSummary: result));
-        _cacheSummary(result);
-      },
-      (error) => emit(PortfolioError(message: error)),
-    );
+    summary.fold((result) {
+      emit(PortfolioSummaryLoaded(portfolioSummary: result));
+      _cacheSummary(result);
+    }, (error) => emit(PortfolioError(message: error)));
   }
 
   Future<void> _onLoadPortfolioChart(
@@ -91,20 +87,18 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(PortfolioChartLoading());
     final portfolioInfo = await _portfolioService.getPortfolioValueChart();
-    portfolioInfo.fold(
-      (result) {
-        emit(
-          PortfolioChartLoaded(
-            spots: result.spots,
-            portfolioValueInFiat: result.portfolioValueInFiat,
-            fiatReturnOnInvestmentPercentage:
-                result.fiatReturnOnInvestmentPercentage,
-          ),
-        );
-        unawaited(_cacheService?.saveChart(result));
-      },
-      (error) => emit(PortfolioError(message: error)),
-    );
+    portfolioInfo.fold((result) {
+      emit(
+        PortfolioChartLoaded(
+          spots: result.spots,
+          portfolioValueInFiat: result.portfolioValueInFiat,
+          fiatReturnOnInvestmentPercentage:
+              result.fiatReturnOnInvestmentPercentage,
+          yearlyPerformance: result.yearlyPerformance,
+        ),
+      );
+      unawaited(_cacheService?.saveChart(result));
+    }, (error) => emit(PortfolioError(message: error)));
   }
 
   Future<void> _onLoadConnectedWallets(
@@ -113,13 +107,10 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(WalletsLoading());
     final result = await _portfolioService.getConnectedWallets();
-    result.fold(
-      (wallets) {
-        emit(WalletsLoaded(wallets));
-        unawaited(_cacheService?.saveWallets(wallets));
-      },
-      (error) => emit(WalletsError(error)),
-    );
+    result.fold((wallets) {
+      emit(WalletsLoaded(wallets));
+      unawaited(_cacheService?.saveWallets(wallets));
+    }, (error) => emit(WalletsError(error)));
   }
 
   /// Live summary updates arrive with every price tick; persist at most one
@@ -143,10 +134,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
   ) async {
     emit(WalletsLoading());
     final result = await _portfolioService.disconnectWallet(event.walletId);
-    result.fold(
-      (_) => reloadPortfolio(),
-      (error) => emit(WalletsError(error)),
-    );
+    result.fold((_) => reloadPortfolio(), (error) => emit(WalletsError(error)));
   }
 
   Future<void> _onConnectWallet(
@@ -161,15 +149,12 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       color: event.color,
       treatTransactionsAsInvestments: event.treatTransactionsAsInvestments,
     );
-    result.fold(
-      (_) {
-        // The backend imports wallet history through the outbox and emits
-        // WalletsUpdated once it is persisted. Load the current list now; the
-        // hub event refreshes it again when the import finishes.
-        reloadPortfolio();
-      },
-      (error) => emit(WalletsError(error)),
-    );
+    result.fold((_) {
+      // The backend imports wallet history through the outbox and emits
+      // WalletsUpdated once it is persisted. Load the current list now; the
+      // hub event refreshes it again when the import finishes.
+      reloadPortfolio();
+    }, (error) => emit(WalletsError(error)));
   }
 
   Future<void> _onConnectToPortfolioSummaryHub(
@@ -181,11 +166,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       final serverUri = getIt<Dio>().options.baseUrl;
       final hubUrl = Uri.parse(
         ServerBloc.buildHubUrl(serverUri, 'hub/trackPortfolioSummary'),
-      ).replace(
-        queryParameters: {
-          'portfolioId': event.portfolioId,
-        },
-      ).toString();
+      ).replace(queryParameters: {'portfolioId': event.portfolioId}).toString();
 
       _summaryHubConnection = HubConnectionBuilder()
           .withUrl(

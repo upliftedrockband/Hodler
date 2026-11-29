@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/features/transactions/domain/transaction_error_keys.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
 
 import '../data/transaction_service.dart';
@@ -26,6 +27,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     on<LoadYearTransactions>(_onLoadYearTransactions);
     on<AddTransaction>(_onAddTransaction);
     on<UpdateTransaction>(_onUpdateTransaction);
+    on<UpdateTransactionNote>(_onUpdateTransactionNote);
     on<DeleteTransaction>(_onDeleteTransaction);
     on<SortTransactions>(_onSortTransactions);
   }
@@ -38,9 +40,34 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     _currentSortOption = SortOption.date;
     _currentSortOrder = SortOrder.descending;
 
-    if (!event.forceReload && _allTransactions.isNotEmpty && _portfolioId != null) {
+    if (!event.forceReload &&
+        _allTransactions.isNotEmpty &&
+        _portfolioId != null) {
       // Emit from cache without API call — preserves data during offline
       final sorted = _applySort(List.from(_allTransactions));
+      emit(
+        TransactionsLoaded(
+          _portfolioId!,
+          sorted,
+          _currentFilter,
+          _currentSortOption,
+          _currentSortOrder,
+          netBtc: _netBtc,
+          netFiatAmount: _netFiatAmount,
+        ),
+      );
+      return;
+    }
+
+    emit(TransactionLoading());
+    try {
+      final response = await _transactionService.getPortfolioTransactions();
+      response.fold((result) {
+        _allTransactions = result.transactions;
+        _portfolioId = result.id;
+        _netBtc = result.netBtc;
+        _netFiatAmount = result.netFiatAmount?.amount;
+        final sorted = _applySort(List.from(_allTransactions));
         emit(
           TransactionsLoaded(
             _portfolioId!,
@@ -48,32 +75,15 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
             _currentFilter,
             _currentSortOption,
             _currentSortOrder,
-            netBtc: _netBtc,
-            netFiatAmount: _netFiatAmount,
+            netBtc: result.netBtc,
+            netFiatAmount: result.netFiatAmount?.amount,
           ),
         );
-      return;
-    }
-
-    emit(TransactionLoading());
-    try {
-      final response = await _transactionService.getPortfolioTransactions();
-      response.fold(
-        (result) {
-          _allTransactions = result.transactions;
-          _portfolioId = result.id;
-          _netBtc = result.netBtc;
-          _netFiatAmount = result.netFiatAmount?.amount;
-          final sorted = _applySort(List.from(_allTransactions));
-          emit(TransactionsLoaded(_portfolioId!, sorted, _currentFilter,
-              _currentSortOption, _currentSortOrder,
-              netBtc: result.netBtc,
-              netFiatAmount: result.netFiatAmount?.amount));
-        },
-        (error) => emit(TransactionError(error)),
-      );
+      }, (error) => emit(TransactionError(error)));
     } catch (e) {
-    if (!event.forceReload && _allTransactions.isNotEmpty && _portfolioId != null) {
+      if (!event.forceReload &&
+          _allTransactions.isNotEmpty &&
+          _portfolioId != null) {
         final sorted = _applySort(List.from(_allTransactions));
         emit(
           TransactionsLoaded(
@@ -115,8 +125,9 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         return;
       }
     }
-    final filtered =
-        _allTransactions.where((t) => t.timestamp.year == event.year).toList();
+    final filtered = _allTransactions
+        .where((t) => t.timestamp.year == event.year)
+        .toList();
     final sorted = _applySort(filtered);
     if (_portfolioId == null) {
       emit(TransactionError('Portfolio id unknown'));
@@ -143,14 +154,16 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     }
     final filtered = _applyFilter(_allTransactions);
     final sorted = _applySort(filtered);
-    emit(TransactionsFiltered(
-      _portfolioId!,
-      sorted,
-      !_currentFilter.isEmpty,
-      _currentFilter,
-      _currentSortOption,
-      _currentSortOrder,
-    ));
+    emit(
+      TransactionsFiltered(
+        _portfolioId!,
+        sorted,
+        !_currentFilter.isEmpty,
+        _currentFilter,
+        _currentSortOption,
+        _currentSortOrder,
+      ),
+    );
   }
 
   Future<void> _onAddTransaction(
@@ -159,17 +172,14 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
   ) async {
     try {
       var result = await _transactionService.addTransaction(event.request);
-      result.fold(
-        (success) {
-          if (success) {
-            emit(TransactionAdded());
-            add(LoadTransactions(forceReload: true));
-          } else {
-            emit(TransactionError('Failed to add transaction'));
-          }
-        },
-        (error) => emit(TransactionError(error)),
-      );
+      result.fold((success) {
+        if (success) {
+          emit(TransactionAdded());
+          add(LoadTransactions(forceReload: true));
+        } else {
+          emit(TransactionError(TransactionErrorKeys.failed));
+        }
+      }, (error) => emit(TransactionError(error)));
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
@@ -184,17 +194,36 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         event.transactionId,
         event.request,
       );
-      result.fold(
-        (success) {
-          if (success) {
-            emit(TransactionUpdated());
-            add(LoadTransactions(forceReload: true));
-          } else {
-            emit(TransactionError('Failed to update transaction'));
-          }
-        },
-        (error) => emit(TransactionError(error)),
+      result.fold((success) {
+        if (success) {
+          emit(TransactionUpdated());
+          add(LoadTransactions(forceReload: true));
+        } else {
+          emit(TransactionError(TransactionErrorKeys.failed));
+        }
+      }, (error) => emit(TransactionError(error)));
+    } catch (e) {
+      emit(TransactionError(e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateTransactionNote(
+    UpdateTransactionNote event,
+    Emitter<TransactionState> emit,
+  ) async {
+    try {
+      final result = await _transactionService.updateTransactionNote(
+        event.transactionId,
+        event.note,
       );
+      result.fold((success) {
+        if (success) {
+          emit(TransactionUpdated());
+          add(LoadTransactions(forceReload: true));
+        } else {
+          emit(TransactionError(TransactionErrorKeys.failed));
+        }
+      }, (error) => emit(TransactionError(error)));
     } catch (e) {
       emit(TransactionError(e.toString()));
     }
@@ -225,22 +254,26 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       return;
     }
     if (_currentFilter.isEmpty) {
-      emit(TransactionsLoaded(
-        _portfolioId!,
-        sorted,
-        _currentFilter,
-        _currentSortOption,
-        _currentSortOrder,
-      ));
+      emit(
+        TransactionsLoaded(
+          _portfolioId!,
+          sorted,
+          _currentFilter,
+          _currentSortOption,
+          _currentSortOrder,
+        ),
+      );
     } else {
-      emit(TransactionsFiltered(
-        _portfolioId!,
-        sorted,
-        !_currentFilter.isEmpty,
-        _currentFilter,
-        _currentSortOption,
-        _currentSortOrder,
-      ));
+      emit(
+        TransactionsFiltered(
+          _portfolioId!,
+          sorted,
+          !_currentFilter.isEmpty,
+          _currentFilter,
+          _currentSortOption,
+          _currentSortOrder,
+        ),
+      );
     }
   }
 
@@ -345,8 +378,9 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         break;
       case SortOption.fiatAmount:
         list.sort((a, b) {
-          final comparison =
-              a.fiatAmount.amount.abs().compareTo(b.fiatAmount.amount.abs());
+          final comparison = a.fiatAmount.amount.abs().compareTo(
+            b.fiatAmount.amount.abs(),
+          );
           return _currentSortOrder == SortOrder.descending
               ? -comparison
               : comparison;
@@ -362,8 +396,9 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         break;
       case SortOption.marketPrice:
         list.sort((a, b) {
-          final comparison =
-              a.marketPrice.amount.compareTo(b.marketPrice.amount);
+          final comparison = a.marketPrice.amount.compareTo(
+            b.marketPrice.amount,
+          );
           return _currentSortOrder == SortOrder.descending
               ? -comparison
               : comparison;

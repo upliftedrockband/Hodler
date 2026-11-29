@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/notification_service.dart';
@@ -7,6 +8,7 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
+import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
@@ -19,12 +21,18 @@ import 'package:hodler/l10n/app_localizations.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../application/transaction_bloc.dart';
 import '../domain/sort_option.dart';
+import '../domain/transaction_error_messages.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_info_dto.dart';
 import 'add_transaction_form.dart';
 
 class TransactionsPage extends StatefulWidget {
-  const TransactionsPage({super.key});
+  /// Wallet ids the dashboard currently has loaded. Wallet rows outside this
+  /// set are orphaned imports and stay deletable; null keeps every wallet row
+  /// read-only because connectivity is unknown.
+  final Set<String>? connectedWalletIds;
+
+  const TransactionsPage({super.key, this.connectedWalletIds});
 
   @override
   State<TransactionsPage> createState() => _TransactionsPageState();
@@ -57,70 +65,87 @@ class _TransactionsPageState extends State<TransactionsPage> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
-    return BlocListener<TransactionBloc, TransactionState>(
-      listener: (context, state) {
-        final l10n = AppLocalizations.of(context)!;
-        if (state is TransactionError) {
-          notificationService.error(context, state.message);
-          setState(() => _isLoading = false);
-        } else if (state is TransactionsLoaded) {
-          setState(() {
-            _isLoading = false;
-            _transactions = state.transactions;
-            if (state.filter.isEmpty) {
-              _allTransactions = state.transactions;
-            }
-            _hasActiveFilter = !state.filter.isEmpty;
-            _currentFilter = state.filter;
-            _sortOption = state.sortOption;
-            _sortOrder = state.sortOrder;
-            _apiNetBtc = state.netBtc;
-            _apiNetFiat = state.netFiatAmount;
-          });
-        } else if (state is TransactionsFiltered) {
-          setState(() {
-            _isLoading = false;
-            _transactions = state.transactions;
-            _hasActiveFilter = state.hasActiveFilter;
-            _currentFilter = state.filter;
-            _sortOption = state.sortOption;
-            _sortOrder = state.sortOrder;
-          });
-        } else if (state is TransactionAdded) {
-          notificationService.success(context, l10n.transactionAdded);
-        } else if (state is TransactionUpdated) {
-          notificationService.success(context, l10n.transactionUpdated);
-        } else if (state is TransactionDeleted) {
-          notificationService.success(context, l10n.transactionDeleted);
-        }
-      },
-      child: Scaffold(
-        key: scaffoldKey,
-        appBar: HodlerAppBar(title: l10n.transactions),
-        body: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: () async {
-              setState(() {
-                _isLoading = true;
-                _sectionKey++;
-              });
-              context
-                  .read<TransactionBloc>()
-                  .add(LoadTransactions(forceReload: true));
+    return PrivacyBuilder(
+      builder: (context, valuesHidden) =>
+          BlocListener<TransactionBloc, TransactionState>(
+            listener: (context, state) {
+              final l10n = AppLocalizations.of(context)!;
+              if (state is TransactionError) {
+                // The add/edit form shows save failures inline and keeps the entered
+                // values, so do not stack a snackbar on top of it.
+                final hasFormOnTop =
+                    !(ModalRoute.of(context)?.isCurrent ?? true);
+                if (!hasFormOnTop) {
+                  notificationService.error(
+                    context,
+                    localizedTransactionError(l10n, state.message),
+                  );
+                }
+                setState(() => _isLoading = false);
+              } else if (state is TransactionsLoaded) {
+                setState(() {
+                  _isLoading = false;
+                  _transactions = state.transactions;
+                  if (state.filter.isEmpty) {
+                    _allTransactions = state.transactions;
+                  }
+                  _hasActiveFilter = !state.filter.isEmpty;
+                  _currentFilter = state.filter;
+                  _sortOption = state.sortOption;
+                  _sortOrder = state.sortOrder;
+                  _apiNetBtc = state.netBtc;
+                  _apiNetFiat = state.netFiatAmount;
+                });
+              } else if (state is TransactionsFiltered) {
+                setState(() {
+                  _isLoading = false;
+                  _transactions = state.transactions;
+                  _hasActiveFilter = state.hasActiveFilter;
+                  _currentFilter = state.filter;
+                  _sortOption = state.sortOption;
+                  _sortOrder = state.sortOrder;
+                });
+              } else if (state is TransactionAdded) {
+                notificationService.success(context, l10n.transactionAdded);
+              } else if (state is TransactionUpdated) {
+                notificationService.success(context, l10n.transactionUpdated);
+              } else if (state is TransactionDeleted) {
+                notificationService.success(context, l10n.transactionDeleted);
+              }
             },
-            child: _isLoading
-                ? const Center(child: LoadingIndicator())
-                : _transactions.isEmpty && !_hasActiveFilter
-                    ? _buildEmptyState()
-                    : _buildSliverContent(l10n, cs),
+            child: Scaffold(
+              key: scaffoldKey,
+              appBar: HodlerAppBar(
+                title: l10n.transactions,
+                actions: const [PrivacyToggleButton()],
+              ),
+              body: SafeArea(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    setState(() {
+                      _isLoading = true;
+                      _sectionKey++;
+                    });
+                    context.read<TransactionBloc>().add(
+                      LoadTransactions(forceReload: true),
+                    );
+                  },
+                  child: _isLoading
+                      ? const Center(child: LoadingIndicator())
+                      : _transactions.isEmpty && !_hasActiveFilter
+                      ? _buildEmptyState()
+                      : _buildSliverContent(l10n, cs, valuesHidden),
+                ),
+              ),
+              floatingActionButton: FloatingActionButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => AddTransactionForm()),
+                ),
+                child: const Icon(Icons.add_rounded),
+              ),
+            ),
           ),
-        ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () => Navigator.push(
-              context, MaterialPageRoute(builder: (_) => AddTransactionForm())),
-          child: const Icon(Icons.add_rounded),
-        ),
-      ),
     );
   }
 
@@ -132,7 +157,11 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  Widget _buildSliverContent(AppLocalizations l10n, ColorScheme cs) {
+  Widget _buildSliverContent(
+    AppLocalizations l10n,
+    ColorScheme cs,
+    bool valuesHidden,
+  ) {
     return CustomScrollView(
       slivers: [
         SliverPadding(
@@ -141,7 +170,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
             child: Center(
               child: SizedBox(
                 width: 1440,
-                child: _buildHeader(l10n, cs),
+                child: _buildHeader(l10n, cs, valuesHidden),
               ),
             ),
           ),
@@ -157,13 +186,15 @@ class _TransactionsPageState extends State<TransactionsPage> {
               filter: _currentFilter,
               sortOption: _sortOption,
               sortOrder: _sortOrder,
-              onFilterChanged: (filter) => context
-                  .read<TransactionBloc>()
-                  .add(FilterTransactions(filter)),
+              onFilterChanged: (filter) => context.read<TransactionBloc>().add(
+                FilterTransactions(filter),
+              ),
               onSortChanged: (option, order) => context
                   .read<TransactionBloc>()
                   .add(SortTransactions(option, order)),
               showEmptyMessage: _hasActiveFilter,
+              valuesHidden: valuesHidden,
+              connectedWalletIds: widget.connectedWalletIds,
             ),
           ),
         ),
@@ -172,42 +203,70 @@ class _TransactionsPageState extends State<TransactionsPage> {
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n, ColorScheme cs) {
+  Widget _buildHeader(
+    AppLocalizations l10n,
+    ColorScheme cs,
+    bool valuesHidden,
+  ) {
     final btc = _formatNetBtc(_apiNetBtc);
     final fiat = _apiNetFiat != null ? _formatAmount(_apiNetFiat!) : '-';
+    final muted = cs.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.ledger.toUpperCase(),
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: cs.onSurfaceVariant,
-                  letterSpacing: 2.16)),
+          Text(
+            l10n.ledger.toUpperCase(),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: cs.onSurfaceVariant,
+              letterSpacing: 2.16,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.transactions,
-              style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                  height: 1.15)),
+          Text(
+            l10n.transactions,
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: cs.onSurface,
+              height: 1.15,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(l10n.transactionLedgerDescription,
-              style: TextStyle(
-                  fontSize: 13, color: cs.onSurfaceVariant, height: 1.4)),
+          Text(
+            l10n.transactionLedgerDescription,
+            style: TextStyle(
+              fontSize: 13,
+              color: cs.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
           const SizedBox(height: 18),
           MetricsGrid(
             metrics: [
-              MetricEntry(l10n.netBtc, btc,
-                  color: !btc.startsWith('-') && btc != '-'
-                      ? AppThemes.positiveColor(context)
-                      : AppThemes.negativeColor(context)),
-              MetricEntry(l10n.netFiat, fiat,
-                  color: !fiat.startsWith('-') && fiat != '-'
-                      ? AppThemes.positiveColor(context)
-                      : AppThemes.negativeColor(context)),
+              MetricEntry(
+                l10n.netBtc,
+                valuesHidden ? privacyMask : btc,
+                description: l10n.netBtcTooltip,
+                color: valuesHidden
+                    ? muted
+                    : !btc.startsWith('-') && btc != '-'
+                    ? AppThemes.positiveColor(context)
+                    : AppThemes.negativeColor(context),
+              ),
+              MetricEntry(
+                l10n.netFiat,
+                valuesHidden ? privacyMask : fiat,
+                description: l10n.netFiatTooltip,
+                color: valuesHidden
+                    ? muted
+                    : !fiat.startsWith('-') && fiat != '-'
+                    ? AppThemes.positiveColor(context)
+                    : AppThemes.negativeColor(context),
+              ),
             ],
             columnsForWidth: (_) => 2,
           ),
@@ -231,7 +290,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
 
   void _navigateToConnectWallet() {
     Navigator.push(
-        context, MaterialPageRoute(builder: (_) => const ConnectWalletForm()));
+      context,
+      MaterialPageRoute(builder: (_) => const ConnectWalletForm()),
+    );
   }
 
   void _navigateToConnectExchange() {
@@ -242,8 +303,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
       barrierColor: Colors.black54,
       builder: (_) => ExchangeConnectionWizard(
         onConnect: (exchangeType, apiKey, secret) {
-          context.read<ExchangeBloc>().add(ConnectExchange(
-              cryptoExchangeId: exchangeType, apiKey: apiKey, secret: secret));
+          context.read<ExchangeBloc>().add(
+            ConnectExchange(
+              cryptoExchangeId: exchangeType,
+              apiKey: apiKey,
+              secret: secret,
+            ),
+          );
           Navigator.pop(context);
           context.read<TransactionBloc>().add(LoadTransactions());
         },
@@ -252,7 +318,9 @@ class _TransactionsPageState extends State<TransactionsPage> {
   }
 
   void _navigateToRestoreBackup() {
-    Navigator.push(context,
-        MaterialPageRoute(builder: (_) => const RestorePortfolioPage()));
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RestorePortfolioPage()),
+    );
   }
 }

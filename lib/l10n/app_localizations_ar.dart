@@ -201,6 +201,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get edit => 'تعديل';
 
   @override
+  String get editNote => 'تعديل الملاحظة';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
   String get next => 'التالي';
 
   @override
@@ -449,6 +455,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionAdded => 'تمت إضافة المعاملة بنجاح';
+
+  @override
+  String get savingTransaction => 'جارٍ الحفظ…';
+
+  @override
+  String get optionalNotesHint => 'ملاحظات اختيارية…';
+
+  @override
+  String get transactionSaveSlow =>
+      'يستغرق الخادم وقتًا أطول من المعتاد. انتظر قليلًا.';
+
+  @override
+  String get transactionSaveTimedOut =>
+      'لم يؤكد الخادم في الوقت المناسب. قد لا تكون المعاملة قد حُفظت — راجع السجل قبل إضافتها مرة أخرى.';
+
+  @override
+  String get transactionSaveFailed =>
+      'تعذّر حفظ المعاملة. ما أدخلته ما زال موجودًا — حاول مرة أخرى.';
 
   @override
   String get transactionUpdated => 'تم تحديث المعاملة بنجاح';
@@ -1076,7 +1100,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get netInvested => 'صافي الاستثمار';
 
   @override
-  String get taxFreeGain => 'ربح معفى من الضريبة';
+  String get taxFreeAmount => 'المبلغ المعفى من الضرائب';
+
+  @override
+  String get totalBitcoinTooltip =>
+      'البيتكوين الذي حصلت عليه عبر عمليات الشراء ناقص البيتكوين المبيع. لا تُحتسب معاملات المحفظة إلا إذا كانت المحفظة محددة كاستثمار.';
+
+  @override
+  String get totalPlTooltip =>
+      'قيمة المحفظة الحالية ناقص صافي المبلغ المستثمر. النسبة هي العائد مقارنةً بصافي المستثمر.';
+
+  @override
+  String get btcPriceTooltip =>
+      'سعر السوق الحالي لبيتكوين واحد بعملة العرض الخاصة بك.';
+
+  @override
+  String get avgBtcPriceTooltip =>
+      'متوسط السعر الذي دفعته عبر جميع معاملات البيتكوين.';
+
+  @override
+  String get netInvestedTooltip =>
+      'العملة الورقية المنفقة على الشراء ناقص العملة المستلمة من البيع.';
+
+  @override
+  String get taxFreeAmountTooltip =>
+      'المبلغ النقدي الذي يمكنك سحبه معفى من الضريبة اليوم ببيع البيتكوين الذي احتفظت به أطول من فترة الإعفاء الضريبي.';
+
+  @override
+  String get netBtcTooltip =>
+      'صافي البيتكوين المكتسب عبر الشراء والبيع. لا تُحتسب تحويلات المحفظة إلا إذا كانت المحفظة محددة كاستثمار.';
+
+  @override
+  String get netFiatTooltip =>
+      'صافي العملة الورقية المستثمرة: الشراء ناقص البيع.';
+
+  @override
+  String get portfolioValueTooltip =>
+      'القيمة السوقية لبيتكوين الخاص بك بالسعر الحالي.';
 
   @override
   String get gain => 'ربح';
@@ -1617,4 +1677,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authUserCreated => 'تم تسجيل المستخدم بنجاح!';
+
+  @override
+  String get hideValues => 'إخفاء القيم';
+
+  @override
+  String get showValues => 'إظهار القيم';
+
+  @override
+  String get valuesHidden => 'القيم مخفية';
 }

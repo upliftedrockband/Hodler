@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/services/media_query_service.dart';
@@ -8,7 +9,9 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
+import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
 import 'package:hodler/features/transactions/domain/transaction_filter.dart';
@@ -20,8 +23,14 @@ import 'package:intl/intl.dart';
 class YearDetailPage extends StatefulWidget {
   final int year;
   final List<ChartSpotDto> spots;
+  final YearlyPerformanceDto? performance;
 
-  const YearDetailPage({super.key, required this.year, required this.spots});
+  const YearDetailPage({
+    super.key,
+    required this.year,
+    required this.spots,
+    this.performance,
+  });
 
   @override
   State<YearDetailPage> createState() => _YearDetailPageState();
@@ -38,25 +47,38 @@ class _YearDetailPageState extends State<YearDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Reads the app-wide flag, so the page follows a toggle flipped on the
+    // dashboard or from its own app bar.
+    return PrivacyBuilder(
+      builder: (context, valuesHidden) => _buildPage(valuesHidden),
+    );
+  }
+
+  Widget _buildPage(bool valuesHidden) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final yearSpots =
         widget.spots.where((s) => s.date.year == widget.year).toList()
           ..sort((a, b) => a.date.compareTo(b.date));
-    final delta = yearSpots.length >= 2
-        ? yearSpots.last.portfolioValue.amount -
-              yearSpots.first.portfolioValue.amount
-        : 0.0;
-    final isPositive = delta >= 0;
-    final percent = yearSpots.length >= 2
-        ? (delta / yearSpots.first.portfolioValue.amount * 100).toStringAsFixed(
-            2,
-          )
-        : '0.00';
-    final symbol = yearSpots.isNotEmpty
-        ? yearSpots.first.portfolioValue.fiatCurrency.symbol
-        : '\u20AC';
-    final deltaFormatted = yearSpots.isNotEmpty
+    // Every performance figure below is calculated by the backend; this page only
+    // formats it.
+    final performance = widget.performance;
+    final delta = performance?.fiatDelta ?? 0.0;
+    final isPositive = performance != null
+        ? performance.fiatDelta >= 0
+        : delta >= 0;
+    final percent = (performance?.percentageChange ?? 0).toStringAsFixed(2);
+    final symbol =
+        performance?.yearEndValue.fiatCurrency.symbol ??
+        (yearSpots.isNotEmpty
+            ? yearSpots.first.portfolioValue.fiatCurrency.symbol
+            : '\u20AC');
+    final deltaFormatted = performance != null
+        ? NumberFormat.currency(
+            symbol: symbol,
+            decimalDigits: 2,
+          ).format(performance.fiatDelta.abs())
+        : yearSpots.isNotEmpty
         ? NumberFormat.currency(
             symbol: symbol,
             decimalDigits: 2,
@@ -65,19 +87,35 @@ class _YearDetailPageState extends State<YearDetailPage> {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
-      appBar: HodlerAppBar(title: '${l10n.fiscalYear} \u00B7 ${widget.year}'),
+      appBar: HodlerAppBar(
+        title: '${l10n.fiscalYear} \u00B7 ${widget.year}',
+        actions: const [PrivacyToggleButton()],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHero(l10n, theme, isPositive, percent, deltaFormatted),
+            _buildHero(
+              l10n,
+              theme,
+              isPositive,
+              percent,
+              deltaFormatted,
+              valuesHidden,
+            ),
             const SizedBox(height: 16),
-            _buildChartCard(theme, yearSpots),
+            _buildChartCard(theme, yearSpots, performance, valuesHidden),
             const SizedBox(height: 16),
-            _buildBreakdown(theme, yearSpots, symbol, delta),
+            _buildBreakdown(
+              theme,
+              yearSpots,
+              symbol,
+              performance,
+              valuesHidden,
+            ),
             const SizedBox(height: 32),
-            _buildTransactions(),
+            _buildTransactions(valuesHidden),
             const SizedBox(height: 32),
           ],
         ),
@@ -91,6 +129,7 @@ class _YearDetailPageState extends State<YearDetailPage> {
     bool isPositive,
     String percent,
     String deltaFormatted,
+    bool valuesHidden,
   ) {
     final color = isPositive
         ? AppThemes.positiveOn(theme.brightness)
@@ -132,53 +171,70 @@ class _YearDetailPageState extends State<YearDetailPage> {
             spacing: 12,
             runSpacing: 8,
             children: [
-              Text(
+              PrivacyText(
                 '${isPositive ? '+' : ''}$percent%',
+                hidden: valuesHidden,
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -1,
                   color: color,
                 ),
+                hiddenStyle: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 2,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-              Text(
+              PrivacyText(
                 '(${isPositive ? '+' : '\u2212'}$deltaFormatted)',
+                hidden: valuesHidden,
                 style: TextStyle(
                   fontSize: 16,
                   fontFamily: 'monospace',
                   color: color.withValues(alpha: 0.8),
                 ),
+                hiddenStyle: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'monospace',
+                  letterSpacing: 2,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isPositive ? Icons.trending_up : Icons.trending_down,
-                      size: 12,
-                      color: color,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      isPositive ? 'Net gain' : 'Net loss',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.8,
-                        color: theme.colorScheme.onSurfaceVariant,
+              // The gain/loss chip names the direction of the year, which is as
+              // sensitive as the figure, so it is dropped while hidden.
+              if (!valuesHidden)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: theme.colorScheme.outline),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isPositive ? Icons.trending_up : Icons.trending_down,
+                        size: 12,
+                        color: color,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        isPositive ? 'Net gain' : 'Net loss',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.8,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ],
@@ -186,9 +242,16 @@ class _YearDetailPageState extends State<YearDetailPage> {
     );
   }
 
-  Widget _buildChartCard(ThemeData theme, List<ChartSpotDto> yearSpots) {
+  Widget _buildChartCard(
+    ThemeData theme,
+    List<ChartSpotDto> yearSpots,
+    YearlyPerformanceDto? performance,
+    bool valuesHidden,
+  ) {
     final l10n = AppLocalizations.of(context)!;
-    final currency = yearSpots.first.portfolioValue.fiatCurrency.shortName;
+    final currency = yearSpots.isNotEmpty
+        ? yearSpots.first.portfolioValue.fiatCurrency.shortName
+        : performance?.yearEndValue.fiatCurrency.shortName ?? '';
 
     return Container(
       padding: const EdgeInsets.all(28),
@@ -224,22 +287,25 @@ class _YearDetailPageState extends State<YearDetailPage> {
           const SizedBox(height: 20),
           SizedBox(
             height: 200,
-            child: yearSpots.isEmpty
+            child: valuesHidden
+                ? const PrivacyPlaceholder(height: 200)
+                : yearSpots.isEmpty
                 ? Center(child: Text(l10n.noData))
-                : _buildYearChart(context, yearSpots),
+                : _buildYearChart(context, yearSpots, performance),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildYearChart(BuildContext context, List<ChartSpotDto> yearSpots) {
+  Widget _buildYearChart(
+    BuildContext context,
+    List<ChartSpotDto> yearSpots,
+    YearlyPerformanceDto? performance,
+  ) {
     final theme = Theme.of(context);
-    final delta = yearSpots.length < 2
-        ? 0.0
-        : yearSpots.last.portfolioValue.amount -
-              yearSpots.first.portfolioValue.amount;
-    final chartColor = delta >= 0
+    final isGain = performance == null || performance.fiatDelta >= 0;
+    final chartColor = isGain
         ? AppThemes.positiveColor(context)
         : AppThemes.negativeColor(context);
 
@@ -375,46 +441,63 @@ class _YearDetailPageState extends State<YearDetailPage> {
     ThemeData theme,
     List<ChartSpotDto> yearSpots,
     String symbol,
-    double delta,
+    YearlyPerformanceDto? performance,
+    bool valuesHidden,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    final lastValue = yearSpots.isNotEmpty
-        ? yearSpots.last.portfolioValue
-        : null;
+    final delta = performance?.fiatDelta ?? 0.0;
+    final isPositive = performance != null
+        ? performance.fiatDelta >= 0
+        : delta >= 0;
     final totalPL =
-        '${delta >= 0 ? '+' : '\u2212'}${NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(delta.abs())}';
-    final currentValue = lastValue?.toString() ?? '$symbol\u2014';
-    final netInvested = lastValue != null
+        '${isPositive ? '+' : '\u2212'}${NumberFormat.currency(symbol: symbol, decimalDigits: 2).format(delta.abs())}';
+    final currentValue = performance != null
+        ? performance.yearEndValue.toString()
+        : yearSpots.isNotEmpty
+        ? yearSpots.last.portfolioValue.toString()
+        : '$symbol\u2014';
+    final netInvested = performance != null
+        ? performance.fiatNetInvested.toString()
+        : yearSpots.isNotEmpty
         ? NumberFormat.currency(
             symbol: symbol,
             decimalDigits: 2,
-          ).format(lastValue.amount - delta)
+          ).format(yearSpots.last.portfolioValue.amount - delta)
         : '$symbol\u2014';
-    final isPositive = delta >= 0;
+    final hidden = valuesHidden;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    String value(String raw) => hidden ? privacyMask : raw;
 
     return MetricsGrid(
       columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 3,
       metrics: [
         MetricEntry(
           l10n.netInvested,
-          netInvested,
-          color: theme.colorScheme.onSurface,
+          value(netInvested),
+          description: l10n.netInvestedTooltip,
+          color: hidden ? muted : theme.colorScheme.onSurface,
         ),
         MetricEntry(
           l10n.totalValue,
-          currentValue,
-          color: theme.colorScheme.onSurface,
+          value(currentValue),
+          description: l10n.portfolioValueTooltip,
+          color: hidden ? muted : theme.colorScheme.onSurface,
         ),
         MetricEntry(
           l10n.totalPL,
-          totalPL,
-          color: isPositive ? AppThemes.success : AppThemes.error,
+          value(totalPL),
+          description: l10n.totalPlTooltip,
+          color: hidden
+              ? muted
+              : isPositive
+              ? AppThemes.success
+              : AppThemes.error,
         ),
       ],
     );
   }
 
-  Widget _buildTransactions() {
+  Widget _buildTransactions(bool valuesHidden) {
     return BlocBuilder<TransactionBloc, TransactionState>(
       buildWhen: (p, c) => c is TransactionsLoaded || c is TransactionsFiltered,
       builder: (context, state) {
@@ -441,6 +524,7 @@ class _YearDetailPageState extends State<YearDetailPage> {
               ? yearTransactions
               : _allYearTransactions,
           filter: filter,
+          valuesHidden: valuesHidden,
           sortOption: state is TransactionsLoaded
               ? state.sortOption
               : state is TransactionsFiltered

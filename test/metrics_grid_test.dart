@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 
+/// Loads the bundled Inter faces so width-sensitive assertions run against the
+/// metrics the app actually renders instead of the default test font, whose
+/// every glyph is a full em square.
+Future<void> _loadInter() async {
+  final loader = FontLoader('Inter')
+    ..addFont(rootBundle.load('assets/fonts/Inter-Regular.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/Inter-SemiBold.ttf'));
+  await loader.load();
+}
+
 List<MetricEntry> _metrics(int count) => [
-      for (var i = 0; i < count; i++) MetricEntry('Label $i', 'Value $i'),
-    ];
+  for (var i = 0; i < count; i++) MetricEntry('Label $i', 'Value $i'),
+];
 
 Future<void> _pumpGrid(WidgetTester tester, int count, double width) async {
   await tester.pumpWidget(
@@ -29,7 +40,11 @@ Finder _tileOf(int index) => find
     .first;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('MetricsGrid', () {
+    setUpAll(_loadInter);
+
     // Counts that are not multiples of the configured column counts exercise
     // the partial last row (e.g. 5 metrics in 2/3 columns used to throw a
     // RangeError when the tax-free metric was hidden).
@@ -40,30 +55,29 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(find.text('Label 0'.toUpperCase()), findsOneWidget);
-          expect(
-            find.text('Label ${count - 1}'.toUpperCase()),
-            findsOneWidget,
-          );
+          expect(find.text('Label ${count - 1}'.toUpperCase()), findsOneWidget);
         });
       }
     }
 
     testWidgets(
-        'last row with one metric spans the full width instead of leaving an empty cell',
-        (tester) async {
-      // Width 400 => 2 columns. 5 metrics => 2 + 2 + 1.
-      await _pumpGrid(tester, 5, 400);
+      'last row with one metric spans the full width instead of leaving an empty cell',
+      (tester) async {
+        // Width 400 => 2 columns. 5 metrics => 2 + 2 + 1.
+        await _pumpGrid(tester, 5, 400);
 
-      final firstTile = tester.getSize(_tileOf(0));
-      final lastTile = tester.getSize(_tileOf(4));
+        final firstTile = tester.getSize(_tileOf(0));
+        final lastTile = tester.getSize(_tileOf(4));
 
-      // The last row contains only the 5th metric, expanded across both columns.
-      expect(lastTile.width, closeTo(398, 2));
-      expect(lastTile.width, greaterThan(firstTile.width * 1.9));
-    });
+        // The last row contains only the 5th metric, expanded across both columns.
+        expect(lastTile.width, closeTo(398, 2));
+        expect(lastTile.width, greaterThan(firstTile.width * 1.9));
+      },
+    );
 
-    testWidgets('partial last row distributes across the available width',
-        (tester) async {
+    testWidgets('partial last row distributes across the available width', (
+      tester,
+    ) async {
       // Width 800 => 3 columns. 5 metrics => 3 + 2.
       await _pumpGrid(tester, 5, 800);
 
@@ -75,6 +89,132 @@ void main() {
       expect(firstTile.width, closeTo(798 / 3, 2));
       expect(fourthTile.width, closeTo(798 / 2, 2));
       expect(fifthTile.width, closeTo(798 / 2, 2));
+    });
+
+    testWidgets('renders the value suffix under the amount in its colour', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              child: MetricsGrid(
+                columnsForWidth: (_) => 1,
+                metrics: const [
+                  MetricEntry(
+                    'Total P/L',
+                    '€87,199.45',
+                    valueSuffix: '4,124.92%',
+                    color: Colors.green,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final amount = find.text('€87,199.45');
+      final suffix = find.text('(4,124.92%)');
+      expect(amount, findsOneWidget);
+      expect(suffix, findsOneWidget);
+
+      // The percentage always sits on its own line under the amount, even when
+      // the tile would have room to put both on one line.
+      expect(
+        tester.getTopLeft(suffix).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
+      );
+      expect(
+        tester.getTopLeft(suffix).dx,
+        lessThan(tester.getTopRight(amount).dx),
+      );
+
+      // Both figures share the amount's colour rather than the muted variant.
+      final amountColor = tester.widget<Text>(amount).style!.color;
+      final suffixColor = tester.widget<Text>(suffix).style!.color;
+      expect(amountColor, Colors.green);
+      expect(suffixColor, amountColor);
+    });
+
+    testWidgets('a wide dashboard tile stacks the return under its amount', (
+      tester,
+    ) async {
+      // 1440dp gives the default six columns ~208dp of content per tile; the
+      // percentage must stay on its own line there as well, not squeeze beside
+      // the amount and risk truncation.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: Scaffold(
+            body: SizedBox(
+              width: 1440,
+              child: MetricsGrid(
+                metrics: const [
+                  MetricEntry(
+                    'Total P/L',
+                    r'-$17,325.18',
+                    valueSuffix: '-18.78%',
+                    color: Colors.red,
+                  ),
+                  MetricEntry('Total Bitcoin', '₿0.2481'),
+                  MetricEntry('BTC Price', r'$69,841.20'),
+                  MetricEntry('Avg BTC Price', r'$74,092.11'),
+                  MetricEntry('Net Invested', r'$104,534.37'),
+                  MetricEntry('Tax-Free Amount', r'$12,004.00'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final amount = find.text(r'-$17,325.18');
+      final suffix = find.text('(-18.78%)');
+      expect(amount, findsOneWidget);
+      expect(suffix, findsOneWidget);
+      expect(
+        tester.getTopLeft(suffix).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
+      );
+    });
+
+    testWidgets('long value plus suffix does not overflow at 360dp', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 360,
+              child: MetricsGrid(
+                metrics: const [
+                  MetricEntry(
+                    'Tax-Free Gain',
+                    '€289,199.45',
+                    valueSuffix: '4,124.92%',
+                  ),
+                  MetricEntry('Net Invested', '€1,234,567.89'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('€289,199.45'), findsOneWidget);
+      expect(find.text('(4,124.92%)'), findsOneWidget);
+
+      // Two columns at 360dp leave no room for the pair on one line, so the
+      // percentage keeps its own line there rather than being truncated.
+      final amount = find.text('€289,199.45');
+      final suffix = find.text('(4,124.92%)');
+      expect(
+        tester.getTopLeft(suffix).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
+      );
     });
   });
 }

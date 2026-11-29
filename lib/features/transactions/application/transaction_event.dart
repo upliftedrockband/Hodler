@@ -34,6 +34,14 @@ class UpdateTransaction extends TransactionEvent {
   UpdateTransaction(this.transactionId, this.request);
 }
 
+/// Updates only the note of a transaction, used for read-only on-chain wallet rows.
+class UpdateTransactionNote extends TransactionEvent {
+  final String transactionId;
+  final String? note;
+
+  UpdateTransactionNote(this.transactionId, this.note);
+}
+
 class DeleteTransaction extends TransactionEvent {
   final TransactionInfoDto transaction;
 

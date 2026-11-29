@@ -254,6 +254,14 @@
   "@edit": {
     "description": "Edit button text"
   },
+  "editNote": "Edit note",
+  "@editNote": {
+    "description": "Button that opens the note editor for an on-chain transaction"
+  },
+  "notes": "Notes",
+  "@notes": {
+    "description": "Notes section label"
+  },
   "next": "Next",
   "@next": {
     "description": "Next button"
@@ -575,6 +583,26 @@
   "transactionAdded": "Transaction added successfully",
   "@transactionAdded": {
     "description": "Transaction added notification"
+  },
+  "savingTransaction": "Saving…",
+  "@savingTransaction": {
+    "description": "Submit button label while the save request is in flight"
+  },
+  "optionalNotesHint": "Optional notes…",
+  "@optionalNotesHint": {
+    "description": "Hint for the free-text notes field"
+  },
+  "transactionSaveSlow": "The server is taking longer than usual. Hold on.",
+  "@transactionSaveSlow": {
+    "description": "Shown under the submit button when the save takes more than a few seconds"
+  },
+  "transactionSaveTimedOut": "The server did not confirm in time. The transaction may not have been saved — check the ledger before adding it again.",
+  "@transactionSaveTimedOut": {
+    "description": "Shown in the add/edit transaction form when the save request times out"
+  },
+  "transactionSaveFailed": "The transaction could not be saved. Your entries are still here — try again.",
+  "@transactionSaveFailed": {
+    "description": "Shown in the add/edit transaction form when the server rejects the save"
   },
   "transactionUpdated": "Transaction updated successfully",
   "@transactionUpdated": {
@@ -1292,9 +1320,18 @@
   "@netInvested": {
     "description": "Metric label for net fiat amount invested"
   },
-  "taxFreeGain": "Tax-Free Gain",
-  "@taxFreeGain": {
-    "description": "Metric label for tax-exempt gains"
+  "taxFreeAmount": "Tax-Free Amount",
+  "totalBitcoinTooltip": "The BTC you acquired through buys, minus BTC sold. Wallet transactions count only when that wallet is marked as an investment.",
+  "totalPlTooltip": "Current portfolio value minus your net invested amount. The percentage is the return relative to net invested.",
+  "btcPriceTooltip": "The current market price of 1 BTC in your display currency.",
+  "avgBtcPriceTooltip": "The average price you paid across your BTC transactions.",
+  "netInvestedTooltip": "Fiat spent on buys minus fiat received from sells.",
+  "taxFreeAmountTooltip": "The fiat amount you could cash out tax-free today by selling the BTC you have held longer than your tax exemption period.",
+  "netBtcTooltip": "Net BTC acquired through buys and sells. Wallet transfers count only when that wallet is marked as an investment.",
+  "netFiatTooltip": "Net fiat invested: buys minus sells.",
+  "portfolioValueTooltip": "The market value of your BTC at the current price.",
+  "@taxFreeAmount": {
+    "description": "Metric label for the fiat amount that can be cashed out tax-free"
   },
   "gain": "Gain",
   "@gain": {
@@ -1716,5 +1753,17 @@
   "authResourceNotFound": "Resource not found. Please try again later.",
   "authRequestCancelled": "Request was cancelled. Please try again.",
   "authTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
-  "authUserCreated": "User registered successfully!"
+  "authUserCreated": "User registered successfully!",
+  "hideValues": "Hide values",
+  "@hideValues": {
+    "description": "Tooltip and accessibility label for the dashboard privacy toggle while values are visible"
+  },
+  "showValues": "Show values",
+  "@showValues": {
+    "description": "Tooltip and accessibility label for the dashboard privacy toggle while values are hidden"
+  },
+  "valuesHidden": "Values hidden",
+  "@valuesHidden": {
+    "description": "Shown and announced in place of masked portfolio figures"
+  }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/services/media_query_service.dart';
@@ -9,6 +10,7 @@ import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
+import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
@@ -46,83 +48,88 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocListener<TransactionBloc, TransactionState>(
-      listener: (context, state) {
-        if (state is TransactionAdded) {
-          _notificationService.success(context, l10n.transactionAdded);
-        }
-        if (state is TransactionUpdated) {
-          _notificationService.success(context, l10n.transactionUpdated);
-        }
-        if (state is TransactionDeleted) {
-          _notificationService.success(context, l10n.transactionDeleted);
-        }
-      },
-      child: Scaffold(
-        backgroundColor: context.theme.scaffoldBackgroundColor,
-        appBar: HodlerAppBar(
-          title:
-              '${l10n.exchange} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
-          actions: [
-            IconButton(
-              tooltip: l10n.refresh,
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                context.read<ExchangeBloc>().add(
-                  SyncExchange(widget.exchange.cryptoExchangeId),
-                );
-                context.read<TransactionBloc>().add(LoadTransactions());
-              },
-            ),
-          ],
-        ),
-        body: BlocBuilder<TransactionBloc, TransactionState>(
-          buildWhen: (p, c) =>
-              c is TransactionsLoaded || c is TransactionsFiltered,
-          builder: (context, state) {
-            final transactions = state is TransactionsLoaded
-                ? state.transactions
-                : state is TransactionsFiltered
-                ? state.transactions
-                : <TransactionInfoDto>[];
-            final filter = state is TransactionsLoaded
-                ? state.filter
-                : state is TransactionsFiltered
-                ? state.filter
-                : TransactionFilter.empty;
-            final ex = transactions
-                .where(
-                  (t) =>
-                      t.source != null &&
-                      t.source!.type == TransactionSourceType.cryptoExchange &&
-                      t.source!.identifier == _srcId,
-                )
-                .toList();
-            if (filter.isEmpty) {
-              _allExchangeTransactions = ex;
-            }
-            final spacing = context.spacing;
-
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: spacing.xl,
-                vertical: spacing.lg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildIdentity(),
-                  spacing.gapLg,
-                  _buildMetrics(ex),
-                  spacing.gapXl,
-                  _buildTransactions(state, ex, filter),
-                  spacing.gapXl,
+    return PrivacyBuilder(
+      builder: (context, valuesHidden) =>
+          BlocListener<TransactionBloc, TransactionState>(
+            listener: (context, state) {
+              if (state is TransactionAdded) {
+                _notificationService.success(context, l10n.transactionAdded);
+              }
+              if (state is TransactionUpdated) {
+                _notificationService.success(context, l10n.transactionUpdated);
+              }
+              if (state is TransactionDeleted) {
+                _notificationService.success(context, l10n.transactionDeleted);
+              }
+            },
+            child: Scaffold(
+              backgroundColor: context.theme.scaffoldBackgroundColor,
+              appBar: HodlerAppBar(
+                title:
+                    '${l10n.exchange} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
+                actions: [
+                  IconButton(
+                    tooltip: l10n.refresh,
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () {
+                      context.read<ExchangeBloc>().add(
+                        SyncExchange(widget.exchange.cryptoExchangeId),
+                      );
+                      context.read<TransactionBloc>().add(LoadTransactions());
+                    },
+                  ),
+                  const PrivacyToggleButton(),
                 ],
               ),
-            );
-          },
-        ),
-      ),
+              body: BlocBuilder<TransactionBloc, TransactionState>(
+                buildWhen: (p, c) =>
+                    c is TransactionsLoaded || c is TransactionsFiltered,
+                builder: (context, state) {
+                  final transactions = state is TransactionsLoaded
+                      ? state.transactions
+                      : state is TransactionsFiltered
+                      ? state.transactions
+                      : <TransactionInfoDto>[];
+                  final filter = state is TransactionsLoaded
+                      ? state.filter
+                      : state is TransactionsFiltered
+                      ? state.filter
+                      : TransactionFilter.empty;
+                  final ex = transactions
+                      .where(
+                        (t) =>
+                            t.source != null &&
+                            t.source!.type ==
+                                TransactionSourceType.cryptoExchange &&
+                            t.source!.identifier == _srcId,
+                      )
+                      .toList();
+                  if (filter.isEmpty) {
+                    _allExchangeTransactions = ex;
+                  }
+                  final spacing = context.spacing;
+
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: spacing.xl,
+                      vertical: spacing.lg,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildIdentity(),
+                        spacing.gapLg,
+                        _buildMetrics(ex, valuesHidden),
+                        spacing.gapXl,
+                        _buildTransactions(state, ex, filter, valuesHidden),
+                        spacing.gapXl,
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
     );
   }
 
@@ -257,7 +264,10 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     return trimmed.substring(0, trimmed.length < 2 ? 1 : 2).toUpperCase();
   }
 
-  Widget _buildMetrics(List<TransactionInfoDto> transactions) {
+  Widget _buildMetrics(
+    List<TransactionInfoDto> transactions,
+    bool valuesHidden,
+  ) {
     final l10n = context.l10n;
     final theme = context.theme;
     final cs = theme.colorScheme;
@@ -276,19 +286,23 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
       decimalDigits: 4,
     ).format(_totalBtc(transactions));
 
+    final muted = cs.onSurfaceVariant;
+
     return MetricsGrid(
       columnsForWidth: (_) => MediaQueryService.isCompact(context) ? 1 : 3,
       metrics: [
         MetricEntry(
           l10n.netFiatSpent,
-          netFiat,
-          color: cs.onSurface,
+          valuesHidden ? privacyMask : netFiat,
+          description: l10n.netFiatTooltip,
+          color: valuesHidden ? muted : cs.onSurface,
           subtitle: Text(currency.shortName),
         ),
         MetricEntry(
           l10n.totalBitcoin,
-          totalBtc,
-          color: AppThemes.primaryTextColor(context),
+          valuesHidden ? privacyMask : totalBtc,
+          description: l10n.totalBitcoinTooltip,
+          color: valuesHidden ? muted : AppThemes.primaryTextColor(context),
           subtitle: Text(l10n.netOfBuysAndTransfers),
         ),
         MetricEntry(
@@ -316,12 +330,14 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     TransactionState state,
     List<TransactionInfoDto> transactions,
     TransactionFilter filter,
+    bool valuesHidden,
   ) {
     return TransactionsSection(
       transactions: transactions,
       allTransactions: _allExchangeTransactions.isEmpty
           ? transactions
           : _allExchangeTransactions,
+      valuesHidden: valuesHidden,
       filter: filter,
       sortOption: state is TransactionsLoaded
           ? state.sortOption

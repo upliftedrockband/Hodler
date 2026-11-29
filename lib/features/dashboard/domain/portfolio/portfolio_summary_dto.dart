@@ -11,8 +11,8 @@ class PortfolioSummaryDto extends Equatable {
   final FiatAmountDto fiatReturnOnInvestment;
   final double fiatReturnOnInvestmentPercentage;
   final FiatAmountDto averageBitcoinPrice;
-  final FiatAmountDto taxFreeFiatReturnOnInvestment;
-  final double taxFreeFiatReturnOnInvestmentPercentage;
+  final FiatAmountDto taxFreeFiatAmount;
+  final double taxFreeFiatAmountPercentage;
   final String? portfolioId;
 
   const PortfolioSummaryDto({
@@ -23,8 +23,8 @@ class PortfolioSummaryDto extends Equatable {
     required this.fiatReturnOnInvestment,
     required this.fiatReturnOnInvestmentPercentage,
     required this.averageBitcoinPrice,
-    required this.taxFreeFiatReturnOnInvestment,
-    required this.taxFreeFiatReturnOnInvestmentPercentage,
+    required this.taxFreeFiatAmount,
+    required this.taxFreeFiatAmountPercentage,
     this.portfolioId,
   });
 
@@ -37,8 +37,8 @@ class PortfolioSummaryDto extends Equatable {
         fiatReturnOnInvestment,
         fiatReturnOnInvestmentPercentage,
         averageBitcoinPrice,
-        taxFreeFiatReturnOnInvestment,
-        taxFreeFiatReturnOnInvestmentPercentage,
+        taxFreeFiatAmount,
+        taxFreeFiatAmountPercentage,
         portfolioId,
       ];
 
@@ -51,9 +51,9 @@ class PortfolioSummaryDto extends Equatable {
       'fiatReturnOnInvestment': fiatReturnOnInvestment.toJson(),
       'fiatReturnOnInvestmentPercentage': fiatReturnOnInvestmentPercentage,
       'averageBitcoinPrice': averageBitcoinPrice.toJson(),
-      'taxFreeFiatReturnOnInvestment': taxFreeFiatReturnOnInvestment.toJson(),
-      'taxFreeFiatReturnOnInvestmentPercentage':
-          taxFreeFiatReturnOnInvestmentPercentage,
+      'taxFreeFiatAmount': taxFreeFiatAmount.toJson(),
+      'taxFreeFiatAmountPercentage':
+          taxFreeFiatAmountPercentage,
       'portfolioId': portfolioId,
     };
   }
@@ -69,7 +69,7 @@ class PortfolioSummaryDto extends Equatable {
         amount: 523434.234 - 234234.7823, fiatCurrency: FiatCurrency.euro);
     final averageBitcoinPrice =
         FiatAmountDto(amount: 84848.5235, fiatCurrency: FiatCurrency.euro);
-    final taxFreeFiatReturnOnInvestment =
+    final taxFreeFiatAmount =
         FiatAmountDto(amount: 144245.523, fiatCurrency: FiatCurrency.euro);
     return PortfolioSummaryDto(
       fiatNetInvested: fiatNetInvested,
@@ -79,8 +79,8 @@ class PortfolioSummaryDto extends Equatable {
       fiatReturnOnInvestment: fiatReturnOnInvestment,
       fiatReturnOnInvestmentPercentage: 4124.9223,
       averageBitcoinPrice: averageBitcoinPrice,
-      taxFreeFiatReturnOnInvestment: taxFreeFiatReturnOnInvestment,
-      taxFreeFiatReturnOnInvestmentPercentage: 23.768,
+      taxFreeFiatAmount: taxFreeFiatAmount,
+      taxFreeFiatAmountPercentage: 23.768,
     );
   }
 
@@ -97,10 +97,14 @@ class PortfolioSummaryDto extends Equatable {
       fiatReturnOnInvestmentPercentage:
           json['fiatReturnOnInvestmentPercentage'].toDouble(),
       averageBitcoinPrice: FiatAmountDto.fromJson(json['averageBitcoinPrice']),
-      taxFreeFiatReturnOnInvestment:
-          FiatAmountDto.fromJson(json['taxFreeFiatReturnOnInvestment']),
-      taxFreeFiatReturnOnInvestmentPercentage:
-          json['taxFreeFiatReturnOnInvestmentPercentage'].toDouble(),
+      taxFreeFiatAmount: FiatAmountDto.fromJson(
+        json['taxFreeFiatAmount'] ?? json['taxFreeFiatReturnOnInvestment'] ?? {},
+      ),
+      taxFreeFiatAmountPercentage:
+          (json['taxFreeFiatAmountPercentage'] ??
+                  json['taxFreeFiatReturnOnInvestmentPercentage'] ??
+                  0)
+              .toDouble(),
       portfolioId: portfolioId != null && portfolioId != '00000000-0000-0000-0000-000000000000'
           ? portfolioId
           : null,
