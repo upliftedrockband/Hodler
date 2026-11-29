@@ -183,7 +183,7 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(height: 16),
               _buildSections(context),
               const SizedBox(height: 24),
-              _buildLogoutButton(context),
+              _buildAccountFooter(context),
               const SizedBox(height: 40),
             ],
           ),
@@ -365,7 +365,6 @@ class _SettingsPageState extends State<SettingsPage> {
           MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()),
         ),
       ),
-      const AppVersionItem(),
     ]);
 
     const community = CommunitySupportSection();
@@ -520,24 +519,37 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Closes the page with build metadata on the leading edge and the account
+  /// action on the trailing edge. The version moved here from Support & Legal
+  /// so the two card columns end level, and the logout button keeps its natural
+  /// width instead of stretching the full page as if it were the primary action.
+  Widget _buildAccountFooter(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const Expanded(child: AppVersionItem()),
+        const SizedBox(width: 16),
+        _buildLogoutButton(context),
+      ],
+    );
+  }
+
   Widget _buildLogoutButton(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: () => context.read<AuthBloc>()..add(LogoutEvent()),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppThemes.negativeColor(context),
-          side: BorderSide(color: AppThemes.error.withValues(alpha: 0.3)),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+    return OutlinedButton(
+      onPressed: () => context.read<AuthBloc>()..add(LogoutEvent()),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppThemes.negativeColor(context),
+        side: BorderSide(color: AppThemes.error.withValues(alpha: 0.3)),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+        minimumSize: const Size(148, 0),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
-          l10n.logout,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
+      ),
+      child: Text(
+        l10n.logout,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
       ),
     );
   }
