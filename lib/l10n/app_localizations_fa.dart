@@ -1600,14 +1600,17 @@ class AppLocalizationsFa extends AppLocalizations {
   String get twoFactorDisableTitle => 'غیرفعال‌سازی احراز هویت دو مرحله‌ای';
 
   @override
+  String get twoFactorDisableConfirm => 'غیرفعال کردن';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'رمز عبور و یک کد احراز هویت یا بازیابی فعلی را تأیید کنید.';
+      'پس از این فقط با رمز عبور خود وارد می‌شوید. رمز عبور و کد ۶ رقمی فعلی برنامه احراز هویت خود را تأیید کنید.';
 
   @override
   String get twoFactorPasswordToDisable => 'رمز عبور';
 
   @override
-  String get twoFactorCodeToDisable => 'کد احراز هویت یا بازیابی';
+  String get twoFactorCodeToDisable => 'کد احراز هویت';
 
   @override
   String get twoFactorRegenerateDialogDescription =>

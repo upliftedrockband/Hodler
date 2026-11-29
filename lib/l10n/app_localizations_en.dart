@@ -1601,14 +1601,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get twoFactorDisableTitle => 'Disable two-factor authentication';
 
   @override
+  String get twoFactorDisableConfirm => 'Disable';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'Confirm your password and a current authenticator or recovery code.';
+      'You will sign in with just your password after this. Confirm your password and the current 6-digit code from your authenticator app.';
 
   @override
   String get twoFactorPasswordToDisable => 'Password';
 
   @override
-  String get twoFactorCodeToDisable => 'Authenticator or recovery code';
+  String get twoFactorCodeToDisable => 'Authentication code';
 
   @override
   String get twoFactorRegenerateDialogDescription =>

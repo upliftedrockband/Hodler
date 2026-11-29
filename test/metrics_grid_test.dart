@@ -91,7 +91,7 @@ void main() {
       expect(fifthTile.width, closeTo(798 / 2, 2));
     });
 
-    testWidgets('renders the value suffix under the amount in its colour', (
+    testWidgets('renders the value suffix beside the amount in its colour', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -120,15 +120,15 @@ void main() {
       expect(amount, findsOneWidget);
       expect(suffix, findsOneWidget);
 
-      // The percentage always sits on its own line under the amount, even when
-      // the tile would have room to put both on one line.
-      expect(
-        tester.getTopLeft(suffix).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
-      );
+      // One row: the percentage starts to the right of the amount and the two
+      // share a line instead of being stacked.
       expect(
         tester.getTopLeft(suffix).dx,
-        lessThan(tester.getTopRight(amount).dx),
+        greaterThanOrEqualTo(tester.getTopRight(amount).dx),
+      );
+      expect(
+        tester.getTopLeft(suffix).dy,
+        lessThan(tester.getBottomLeft(amount).dy),
       );
 
       // Both figures share the amount's colour rather than the muted variant.
@@ -138,12 +138,11 @@ void main() {
       expect(suffixColor, amountColor);
     });
 
-    testWidgets('a wide dashboard tile stacks the return under its amount', (
+    testWidgets('a wide dashboard tile keeps the return beside its amount', (
       tester,
     ) async {
       // 1440dp gives the default six columns ~208dp of content per tile; the
-      // percentage must stay on its own line there as well, not squeeze beside
-      // the amount and risk truncation.
+      // percentage sits on the amount's line there.
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(fontFamily: 'Inter'),
@@ -175,46 +174,60 @@ void main() {
       expect(amount, findsOneWidget);
       expect(suffix, findsOneWidget);
       expect(
+        tester.getTopLeft(suffix).dx,
+        greaterThanOrEqualTo(tester.getTopRight(amount).dx),
+      );
+      expect(
         tester.getTopLeft(suffix).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
+        lessThan(tester.getBottomLeft(amount).dy),
       );
     });
 
-    testWidgets('long value plus suffix does not overflow at 360dp', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SizedBox(
-              width: 360,
-              child: MetricsGrid(
-                metrics: const [
-                  MetricEntry(
-                    'Tax-Free Gain',
-                    '€289,199.45',
-                    valueSuffix: '4,124.92%',
-                  ),
-                  MetricEntry('Net Invested', '€1,234,567.89'),
-                ],
+    testWidgets(
+      'long value plus suffix wraps instead of overflowing at 360dp',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 360,
+                child: MetricsGrid(
+                  metrics: const [
+                    MetricEntry(
+                      'Tax-Free Gain',
+                      '€289,199.45',
+                      valueSuffix: '4,124.92%',
+                    ),
+                    MetricEntry('Net Invested', '€1,234,567.89'),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('€289,199.45'), findsOneWidget);
-      expect(find.text('(4,124.92%)'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        expect(find.text('€289,199.45'), findsOneWidget);
+        expect(find.text('(4,124.92%)'), findsOneWidget);
 
-      // Two columns at 360dp leave no room for the pair on one line, so the
-      // percentage keeps its own line there rather than being truncated.
-      final amount = find.text('€289,199.45');
-      final suffix = find.text('(4,124.92%)');
-      expect(
-        tester.getTopLeft(suffix).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
-      );
-    });
+        // No room for both on one line at 360dp: the percentage wraps onto the
+        // next line whole rather than being truncated.
+        final amount = find.text('€289,199.45');
+        final suffix = find.text('(4,124.92%)');
+        expect(
+          tester.getTopLeft(suffix).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(amount).dy),
+        );
+        final tile = tester.getRect(
+          find
+              .ancestor(
+                of: find.text('TAX-FREE GAIN'),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        expect(tester.getRect(suffix).right, lessThanOrEqualTo(tile.right));
+      },
+    );
   });
 }

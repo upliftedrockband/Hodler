@@ -1627,15 +1627,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zwei-Faktor-Authentifizierung deaktivieren';
 
   @override
+  String get twoFactorDisableConfirm => 'Deaktivieren';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'Bestätigen Sie Ihr Passwort und einen aktuellen Authenticator- oder Wiederherstellungscode.';
+      'Danach melden Sie sich nur noch mit Ihrem Passwort an. Bestätigen Sie Ihr Passwort und den aktuellen 6-stelligen Code aus Ihrer Authenticator-App.';
 
   @override
   String get twoFactorPasswordToDisable => 'Passwort';
 
   @override
-  String get twoFactorCodeToDisable =>
-      'Authenticator- oder Wiederherstellungscode';
+  String get twoFactorCodeToDisable => 'Authentifizierungscode';
 
   @override
   String get twoFactorRegenerateDialogDescription =>

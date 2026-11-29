@@ -12,10 +12,11 @@ class MetricEntry {
   /// Optional explanation shown from an info affordance next to [label].
   final String? description;
 
-  /// Secondary figure rendered in parentheses on its own line under [value],
-  /// e.g. the percentage that belongs to a fiat return. It is set one step down
-  /// in size but keeps the amount's colour; because the two never share a line,
-  /// a large amount cannot crowd the percentage out of the tile.
+  /// Secondary figure rendered in parentheses next to [value], e.g. the
+  /// percentage that belongs to a fiat return: `€87,199.45 (4,124.92%)`. It is
+  /// set one step down in size but keeps the amount's colour. It rides beside
+  /// the amount on one line and wraps onto the next line only when the tile
+  /// cannot fit both.
   final String? valueSuffix;
   final IconData? icon;
   final Color? color;
@@ -137,16 +138,14 @@ class _MetricValue extends StatelessWidget {
       return amount;
     }
 
-    // The percentage annotates the amount, so the pair should read as one
-    // figure: same colour, one step down in size, in parentheses. It always
-    // takes its own line under the amount, so a large amount can never crowd
-    // the percentage out of a narrow tile. Do not fold it back onto the
-    // amount's line for short values: the column keeps every metric tile
-    // consistent and overflow-free by construction, whatever the currency's
-    // digit count or text scale.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // The percentage rides next to the amount on one line: "€87,199.45
+    // (4,124.92%)". It shares the amount's colour and sits one step down in
+    // size. When the tile is too narrow for both, the percentage wraps onto the
+    // next line instead of being truncated or squeezing the amount.
+    return Wrap(
+      spacing: 6,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.end,
       children: [
         amount,
         Text(

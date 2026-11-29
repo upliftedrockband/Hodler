@@ -151,6 +151,10 @@ Bottom sheets (`context.glassBottomSheet`) follow the same logic: dark theme kee
 
 Do not stack a border on a wide soft shadow, and do not add a second shadow vocabulary.
 
+### Metric tiles
+
+`MetricsGrid` tiles (`lib/core/widgets/metrics_grid.dart`) show a label, one primary figure, and optionally a percentage annotation (`MetricEntry.valueSuffix`). The percentage sits **beside the fiat amount on the same row** — `€87,199.45 (4,124.92%)` — in parentheses, in the same colour as the amount and one step down in size. It is never stacked under the amount by default and never shrinks the figure with a `FittedBox`; when a tile is too narrow for both, the percentage wraps onto the next line whole so neither number is truncated. Labels end with a tooltip (`MetricEntry.description`), the icon sits to their right.
+
 ## Shapes
 
 - Radii: 8 (small controls, chips), 12 (cards, inputs, buttons), 20 (large surfaces), 100 (pills and period selectors).

@@ -3050,10 +3050,16 @@ abstract class AppLocalizations {
   /// **'Disable two-factor authentication'**
   String get twoFactorDisableTitle;
 
+  /// No description provided for @twoFactorDisableConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get twoFactorDisableConfirm;
+
   /// No description provided for @twoFactorDisableDialogDescription.
   ///
   /// In en, this message translates to:
-  /// **'Confirm your password and a current authenticator or recovery code.'**
+  /// **'You will sign in with just your password after this. Confirm your password and the current 6-digit code from your authenticator app.'**
   String get twoFactorDisableDialogDescription;
 
   /// No description provided for @twoFactorPasswordToDisable.
@@ -3065,7 +3071,7 @@ abstract class AppLocalizations {
   /// No description provided for @twoFactorCodeToDisable.
   ///
   /// In en, this message translates to:
-  /// **'Authenticator or recovery code'**
+  /// **'Authentication code'**
   String get twoFactorCodeToDisable;
 
   /// No description provided for @twoFactorRegenerateDialogDescription.

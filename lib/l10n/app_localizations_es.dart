@@ -1631,15 +1631,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desactivar la autenticación de dos factores';
 
   @override
+  String get twoFactorDisableConfirm => 'Desactivar';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'Confirma tu contraseña y un código de autenticación o de recuperación actual.';
+      'A partir de ahora iniciarás sesión solo con tu contraseña. Confirma tu contraseña y el código de 6 dígitos actual de tu app de autenticación.';
 
   @override
   String get twoFactorPasswordToDisable => 'Contraseña';
 
   @override
-  String get twoFactorCodeToDisable =>
-      'Código de autenticación o de recuperación';
+  String get twoFactorCodeToDisable => 'Código de autenticación';
 
   @override
   String get twoFactorRegenerateDialogDescription =>

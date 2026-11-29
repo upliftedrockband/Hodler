@@ -1598,14 +1598,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get twoFactorDisableTitle => 'تعطيل المصادقة الثنائية';
 
   @override
+  String get twoFactorDisableConfirm => 'تعطيل';
+
+  @override
   String get twoFactorDisableDialogDescription =>
-      'أكّد كلمة المرور ورمز مصادقة أو استرداد حالي.';
+      'بعد الآن ستسجّل الدخول بكلمة المرور فقط. أكّد كلمة المرور ورمز المصادقة الحالي المكوّن من 6 أرقام.';
 
   @override
   String get twoFactorPasswordToDisable => 'كلمة المرور';
 
   @override
-  String get twoFactorCodeToDisable => 'رمز المصادقة أو الاسترداد';
+  String get twoFactorCodeToDisable => 'رمز المصادقة';
 
   @override
   String get twoFactorRegenerateDialogDescription =>

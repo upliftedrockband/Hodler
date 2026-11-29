@@ -4,76 +4,11 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
 
-int _viewCounter = 0;
-bool _stylesInjected = false;
+import 'autofill_overlay_styles.dart';
 
-const String _overlayCss = r'''
-.hodler-credentials {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  pointer-events: none;
-}
-.hodler-credentials .cf-input {
-  position: absolute;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  pointer-events: auto;
-  appearance: none;
-  -webkit-appearance: none;
-}
-.hodler-credentials .cf-input::placeholder {
-  color: transparent;
-}
-.hodler-credentials .cf-input:-webkit-autofill,
-.hodler-credentials .cf-input:-webkit-autofill:hover,
-.hodler-credentials .cf-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px var(--cf-fill, transparent) inset;
-  -webkit-text-fill-color: var(--cf-text, inherit);
-  caret-color: var(--cf-text, auto);
-  transition: background-color 5000s ease-in-out 0s;
-}
-.hodler-credentials .cf-submit {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  overflow: hidden;
-}
-''';
+int _viewCounter = 0;
 
 enum _CredentialField { email, password }
-
-void _ensureStylesInjected() {
-  if (_stylesInjected) return;
-  _stylesInjected = true;
-  html.document.head!.append(html.StyleElement()..text = _overlayCss);
-}
-
-String _cssColor(Color color) {
-  final r = (color.r * 255).round();
-  final g = (color.g * 255).round();
-  final b = (color.b * 255).round();
-  return 'rgba($r,$g,$b,${color.a.toStringAsFixed(3)})';
-}
-
-String _cssFontFamily(TextStyle style) {
-  final family = style.fontFamily;
-  return family == null || family.isEmpty
-      ? 'sans-serif'
-      : '"$family", sans-serif';
-}
 
 /// Email + password fields for the login / registration form, on web.
 ///
@@ -139,7 +74,7 @@ class _CredentialFieldsState extends State<CredentialFields> {
   @override
   void initState() {
     super.initState();
-    _ensureStylesInjected();
+    ensureOverlayStylesInjected();
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       return _createForm();
     });
@@ -392,22 +327,22 @@ class _CredentialFieldsState extends State<CredentialFields> {
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     form.style
-      ..setProperty('--cf-fill', _cssColor(fill))
-      ..setProperty('--cf-text', _cssColor(textColor));
+      ..setProperty('--cf-fill', cssColor(fill))
+      ..setProperty('--cf-text', cssColor(textColor));
     form.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
 
     for (final input in [_emailInput, _passwordInput]) {
       if (input == null) continue;
       input.style
         ..fontSize = '${textStyle.fontSize ?? 16}px'
-        ..fontFamily = _cssFontFamily(textStyle)
+        ..fontFamily = cssFontFamily(textStyle)
         ..fontWeight = '${(textStyle.fontWeight ?? FontWeight.w400).value}'
         ..letterSpacing = '${textStyle.letterSpacing ?? 0}px'
-        ..color = _cssColor(textColor)
+        ..color = cssColor(textColor)
         ..textAlign = isRtl ? 'right' : 'left';
       input.style
-        ..setProperty('caret-color', _cssColor(textColor))
-        ..setProperty('-webkit-text-fill-color', _cssColor(textColor));
+        ..setProperty('caret-color', cssColor(textColor))
+        ..setProperty('-webkit-text-fill-color', cssColor(textColor));
     }
   }
 
