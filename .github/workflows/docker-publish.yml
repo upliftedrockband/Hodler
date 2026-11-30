@@ -24,20 +24,18 @@ jobs:
 
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
-      # This is used to complete the identity challenge
-      # with sigstore/fulcio when running outside of PRs.
+      # Keyless (Sigstore) signing of release tags only.
       id-token: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Install the cosign tool except on PR
-      # https://github.com/sigstore/cosign-installer
+      # cosign is only needed to sign release tags.
       - name: Install cosign
-        if: github.event_name != 'pull_request'
+        if: github.ref_type == 'tag'
         uses: sigstore/cosign-installer@v3.7.0
         with:
           cosign-release: 'v2.4.1'
@@ -65,10 +63,13 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # Exactly one tag per event: `dev` on the dev branch, `latest` on main,
+          # and a single semver tag on release tags. Never publish the branch name
+          # itself, and never emit extra moving aliases.
           tags: |
-            type=ref,event=branch
+            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/dev' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
 
       # Verify the Flutter UI image is pullable (fail fast with a clear error)
       - name: Verify Flutter UI image exists
@@ -112,17 +113,39 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # Sign the resulting Docker image digest except on PRs.
-      # This will only write to the public Rekor transparency log when the Docker
-      # repository is public to avoid leaking data.  If you would like to publish
-      # transparency data even for private images, pass --force to cosign below.
-      # https://github.com/sigstore/cosign
-      - name: Sign the published Docker image
-        if: ${{ github.event_name != 'pull_request' }}
+      # GHCR does not implement the OCI 1.1 Referrers API, so cosign would have to
+      # store the signature as a `sha256-<digest>.sig` tag inside the image package.
+      # Sign offline instead and publish the bundle as a release asset, so the
+      # registry only ever receives the image itself.
+      #
+      # Verify with:
+      #   cosign verify \
+      #     --certificate-identity-regexp 'https://github.com/<owner>/<repo>/.github/workflows/docker-publish.yml@refs/tags/.*' \
+      #     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+      #     --signature hodler-<tag>.sig --certificate hodler-<tag>.pem \
+      #     ghcr.io/<owner>/<repo>@<digest>
+      - name: Sign release image (offline)
+        if: github.ref_type == 'tag'
+        shell: bash
         env:
-          # https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-an-intermediate-environment-variable
-          TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           DIGEST: ${{ steps.build-and-push.outputs.digest }}
-        # This step uses the identity token to provision an ephemeral certificate
-        # against the sigstore community Fulcio instance.
-        run: echo "${TAGS}" | xargs -I {} cosign sign --yes {}@${DIGEST}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cosign sign --yes --upload=false \
+            --output-signature "hodler-${TAG}.sig" \
+            --output-certificate "hodler-${TAG}.pem" \
+            "${IMAGE}@${DIGEST}"
+
+      - name: Attach signature to the GitHub Release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release view "${TAG}" >/dev/null 2>&1 \
+            || gh release create "${TAG}" --title "${TAG}" --generate-notes
+          gh release upload "${TAG}" "hodler-${TAG}.sig" "hodler-${TAG}.pem" --clobber
