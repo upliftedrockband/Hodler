@@ -18,6 +18,8 @@ public interface IFiatAmountCatalog : IReadOnlyCollection<FiatAmount>
                 FiatCurrency.PolishZloty,
                 FiatCurrency.HungarianForint,
                 FiatCurrency.CzechKoruna,
+                FiatCurrency.NorwegianKrone,
+                FiatCurrency.RomanianLeu,
                 FiatCurrency.SwedishKrona,
                 FiatCurrency.DanishKrone
             ];

@@ -3,7 +3,6 @@ using Hodler.Domain.Shared;
 using Hodler.Domain.Shared.Models;
 using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.CoinDesk;
 using Hodler.Integration.ExternalApis.Caching;
-using Mapster;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
@@ -16,9 +15,6 @@ public class CoinDeskApiClientTests
 {
     private static readonly DateOnly StartDate = new(2024, 1, 1);
     private static readonly DateOnly EndDate = new(2024, 1, 10);
-
-    static CoinDeskApiClientTests() =>
-        TypeAdapterConfig.GlobalSettings.Scan(typeof(CoinDeskApiClient).Assembly);
 
     [Fact]
     public async Task GetHistoricalDailyBitcoinPricesAsync_WhenRateLimited_PausesInsteadOfRetryingEveryRequest()

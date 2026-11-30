@@ -3,7 +3,6 @@ using Hodler.ApiService.Hubs;
 using Hodler.Application;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 using Hodler.Domain.BitcoinPrices.Ports;
-using Hodler.Application.WalletConnect;
 using Hodler.Domain;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Integration.ExternalApis;
@@ -26,10 +25,6 @@ builder.Services
     .AddDomain()
     .AddApplication()
     .AddExternalApis();
-
-builder.Services.Configure<WalletConnectOptions>(
-    builder.Configuration.GetSection(WalletConnectOptions.SectionName)
-);
 
 // Blockstream (or a self-hosted Esplora) is configurable so deployments can raise the
 // import depth or remove the public API's rate limit.
@@ -54,7 +49,7 @@ builder.Services.AddScoped<IBitcoinBlockchainService>(serviceProvider =>
 });
 
 // Wallet connect imports every page of every address, so it is deliberately
-// budgeted per user. The public config endpoint is cheap but still limited per IP.
+// budgeted per user.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -69,20 +64,6 @@ builder.Services.AddRateLimiter(options =>
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = 5,
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0,
-                }
-            )
-    );
-
-    options.AddPolicy(
-        ServiceConstants.RateLimitPublicConfig,
-        context =>
-            RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 60,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 }

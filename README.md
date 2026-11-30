@@ -113,14 +113,25 @@ This project is licensed under the [LICENSE NAME] license. See the `LICENSE` fil
 
 ## Acknowledgments
 
-Hodler would not work without the free and public services below. Please respect their terms and
-rate limits; the defaults in this repository are chosen to stay inside them.
+Hodler would not work without the free and public services below, both at runtime and when the
+embedded price seed is refreshed. Please respect their terms and rate limits; the defaults in
+this repository are chosen to stay inside them.
 
 ### Free and public data sources
 
 - [CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) — historical
-  daily Bitcoin candles. Requires an API key; free plans have small call quotas (see
+  daily Bitcoin candles for the days that are newer than the embedded seed. Requires an API key;
+  free plans have small call quotas (see
   [Configure the historical price provider](#installation)).
+- [Bitstamp public market data](https://www.bitstamp.net/api/) — daily BTC/USD and BTC/EUR candles
+  used to build the embedded price seed.
+- [blockchain.info charts](https://www.blockchain.com/explorer/charts/market-price) — daily market
+  price for the first year of the seed (2010–2011), before exchange candles are available.
+- [European Central Bank reference rates](https://data.ecb.europa.eu/) — daily EUR exchange rates
+  used to derive the CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK history, and to fill BTC/EUR before
+  Bitstamp's EUR pair starts.
+- [CoinGecko API](https://www.coingecko.com/en/api) — fallback for the most recent 365 days when
+  the seed is refreshed (free plan window).
 - [Bitpanda API](https://developers.bitpanda.com/) — current Bitcoin ticker used for real-time
   portfolio values, and the spot trade history imported when a Bitpanda account is connected.
 - [Blockstream Esplora API](https://github.com/Blockstream/esplora/blob/master/API.md) — on-chain
@@ -146,37 +157,61 @@ rate limits; the defaults in this repository are chosen to stay inside them.
 
 For queries or collaborations, reach out at [your-email@example.com].
 
-## WalletConnect
+## Historical price seed
 
-The web client can pair a Bitcoin wallet over WalletConnect. The backend exposes
-the public configuration at `GET /api/config/walletconnect` so a self-hosted
-deployment can change the Reown project id and relay without rebuilding the
-Flutter client.
+Hodler ships a gzip CSV of daily Bitcoin closes embedded in
+`Hodler.Integration.Repositories` (`BitcoinPrices/Seed/bitcoin-prices.csv.gz`). On startup
+`HodlerDbInitializer` imports the missing rows before the CoinDesk tail sync, so a fresh
+installation has the full history of every display currency without spending API quota. Rows
+that already exist are never overwritten.
 
-Set these values in `.env` (used by `docker-compose.yaml`):
+- Range: 2010-08-18 to the day before the seed was generated. Bitcoin did not trade before
+  2010-07-17, and none of the free sources have a price for its first month of trading, so the
+  file starts at 2010-08-18 (nothing is invented for 2008–2010).
+- USD: Bitstamp daily closes (2011-08 and later), blockchain.info daily averages before that.
+- EUR: Bitstamp BTC/EUR closes (2016-04 and later), otherwise derived from BTC-USD and the ECB
+  EUR/USD reference rate.
+- CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK, DKK: BTC-EUR × the ECB reference rate of the day. Rates are
+  forward filled over weekends and TARGET holidays, so every BTC day has a value.
+- `bitcoin-prices.seed.json` next to the CSV records the generated date, sources and row count
+  per currency.
 
-```dotenv
-REOWN_PROJECT_ID=your_reown_project_id
-REOWN_RELAY_URL=wss://relay.walletconnect.com
+Set `Bitcoin__PricesSeed__Enabled=false` to skip the import (for example when the table is
+already populated and you want a faster startup). After the seed, CoinDesk is only used for days
+newer than the file, and today's price comes from the current ticker.
+
+### Refreshing the seed
+
+The one-off tool lives in `tools/Hodler.PriceHistoryImport` and is not part of the runtime:
+
+```bash
+# write a fresh seed from the free sources (no database needed)
+dotnet run --project tools/Hodler.PriceHistoryImport -- build \
+  --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
+
+# inspect what would be imported into a database
+dotnet run --project tools/Hodler.PriceHistoryImport -- import \
+  --connection "Host=localhost;Port=5432;Username=postgres;Password=...;Database=hodler-db" --dry-run
+
+# report coverage, gaps and invalid values
+dotnet run --project tools/Hodler.PriceHistoryImport -- verify \
+  --connection "Host=localhost;Port=5432;Username=postgres;Password=...;Database=hodler-db"
+
+# apply the embedded seed without restarting the API
+dotnet run --project tools/Hodler.PriceHistoryImport -- seed \
+  --connection "Host=localhost;Port=5432;Username=postgres;Password=...;Database=hodler-db"
 ```
 
-`REOWN_PROJECT_ID` comes from [cloud.reown.com](https://cloud.reown.com). Leave it
-empty to hide the WalletConnect entry point.
-
-`REOWN_RELAY_URL` is a **WalletConnect relay WebSocket URL**, not the Hodler
-URL. For a deployment reachable at `hodler.mydomain.com`, keep the default
-`wss://relay.walletconnect.com`. If you run your own WalletConnect relay, point
-it at that separate service, for example `wss://relay.mydomain.com`; pointing it
-at `hodler.mydomain.com` will not work because the Hodler API is not a relay.
-
-The Flutter client also accepts `--dart-define=REOWN_PROJECT_ID` and
-`--dart-define=REOWN_RELAY_URL` for standalone builds, but server-provided
-values take precedence when the backend exposes them.
+`build` caches every raw response under `.price-cache/`, so re-runs do not hit the APIs again.
+CoinGecko is the fallback for missing days within the last 365 days (the free plan window), and
+`--eur-from-usd` derives BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's pair.
+Scheduled releases can run `build` before tagging, which keeps the newest gap at a few weeks at
+most; the runtime CoinDesk sync fills the rest.
 
 ## Full transaction history
 
-Wallet connections persist every address returned by WalletConnect's
-`getAccountAddresses` call. `POST /api/Portfolio/Wallets/connect` accepts an
+Wallet connections persist every address the client sends.
+`POST /api/Portfolio/Wallets/connect` accepts an
 `addresses` array (the first entry becomes the wallet's primary address); the
 API and the Flutter models expose `addresses` only. The legacy `Address` column
 is backfilled into `Addresses` and then dropped by the

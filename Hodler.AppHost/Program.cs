@@ -24,11 +24,15 @@ var postgresComponent = builder
 var hodlerDb = postgresComponent
     .AddDatabase(dbName);
 
+// AddProject<T> is obsolete in Aspire 17 in favor of AddDotnetProject, which needs the
+// Aspire CLI bundle. Keep the typed overload until the staged SDK migration (see the csproj).
+#pragma warning disable CS0618
 var apiService = builder
     .AddProject<Hodler_ApiService>(apiServiceName)
     .WithReference(hodlerDb)
     .WithReference(cache)
     .WaitFor(hodlerDb);
+#pragma warning restore CS0618
 
 
 builder.Build().Run();

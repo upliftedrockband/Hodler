@@ -35,6 +35,12 @@
 /Hodler.ApiService.Tests/bin/*
 /Hodler.ApiService.Tests/obj/*
 
+/tools/Hodler.PriceHistoryImport/bin/*
+/tools/Hodler.PriceHistoryImport/obj/*
+
+# Raw responses cached by the price history import tool
+/.price-cache/
+
 obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets
 
 # JetBrains Rider user-specific settings
