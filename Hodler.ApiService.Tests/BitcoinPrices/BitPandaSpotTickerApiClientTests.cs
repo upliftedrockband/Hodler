@@ -20,6 +20,8 @@ public class BitPandaSpotTickerApiClientTests
             "PLN": 260000,
             "HUF": 23000000,
             "CZK": 1500000,
+            "NOK": 700000,
+            "RON": 300000,
             "SEK": 680000,
             "DKK": 450000
           }

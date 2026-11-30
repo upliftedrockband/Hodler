@@ -13,11 +13,6 @@ public class BitcoinWalletMappingTests
     private const string AddressA = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT";
     private const string AddressB = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
 
-    // The transaction DTO mapping calls Adapt<FiatAmountDto>() inside its expression, which
-    // resolves against the global config exactly like the running API does.
-    static BitcoinWalletMappingTests() =>
-        TypeAdapterConfig.GlobalSettings.Scan(typeof(BitcoinWalletMapping).Assembly);
-
     [Fact]
     public void Adapt_ExposesPrimaryAndAllWalletAddresses()
     {

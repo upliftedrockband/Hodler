@@ -3,6 +3,7 @@ using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories.BitcoinPrices.Repositories;
+using Hodler.Integration.Repositories.BitcoinPrices.Seed;
 using Hodler.Integration.Repositories.Migrations;
 using Hodler.Integration.Repositories.Outbox;
 using Hodler.Integration.Repositories.Portfolios.Repositories;
@@ -20,6 +21,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IPortfolioRepository, PortfolioRepository>();
         services.AddScoped<IBitcoinPriceRepository, BitcoinPriceRepository>();
+        services.AddScoped<BitcoinPriceSeedImporter>();
         services.AddScoped<UserRepository>();
         services.AddScoped<IUserRepository>(sp => sp.GetRequiredService<UserRepository>());
         services.AddScoped<IUserAuthRepository>(sp => sp.GetRequiredService<UserRepository>());

@@ -68,6 +68,7 @@ public class BlockchainInfoCurrentBitcoinPriceProvider : ICurrentBitcoinPricePro
 
         var bitcoinPriceCatalog = new FiatAmountCatalog(
             IFiatAmountCatalog.SupportedFiatCurrencies
+                .Where(fiatCurrency => bitcoinPrice.ContainsKey(fiatCurrency.Ticker))
                 .Select(fiatCurrency => new FiatAmount(bitcoinPrice[fiatCurrency.Ticker], fiatCurrency))
                 .ToList()
         );

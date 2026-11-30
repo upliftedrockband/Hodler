@@ -5,6 +5,7 @@ using Hodler.Domain.BitcoinPrices.Services;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
+using Hodler.Integration.Repositories.BitcoinPrices.Seed;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
 using Microsoft.EntityFrameworkCore;
@@ -120,6 +121,8 @@ internal class HodlerDbInitializer(
 
             var sw = Stopwatch.StartNew();
 
+            await SeedBitcoinPricesAsync(scope.ServiceProvider, cancellationToken);
+
             var latestPrice = await bitcoinPriceDbContext
                 .BitcoinPrices
                 .Where(x => x.Currency == FiatCurrency.UsDollar.Id)
@@ -167,6 +170,28 @@ internal class HodlerDbInitializer(
         catch (Exception e)
         {
             logger.LogError(e, "Error occurred while syncing bitcoin prices to database");
+        }
+    }
+
+    /// <summary>
+    /// Loads the embedded daily prices before the tail sync, so a fresh install starts with the
+    /// full 2010+ history of every display currency. A failing seed must never block startup:
+    /// the tail sync and CoinDesk fallback still work.
+    /// </summary>
+    private async Task SeedBitcoinPricesAsync(
+        IServiceProvider scopeServiceProvider,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            var seedImporter = scopeServiceProvider.GetRequiredService<BitcoinPriceSeedImporter>();
+
+            await seedImporter.ImportAsync(cancellationToken);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            logger.LogError(e, "Error occurred while seeding historical bitcoin prices");
         }
     }
 }

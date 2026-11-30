@@ -4,7 +4,6 @@ using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
-using Mapster;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -13,11 +12,6 @@ namespace Hodler.ApiService.Tests.Hubs;
 
 public class RealTimePortfolioTrackingServiceTests
 {
-    static RealTimePortfolioTrackingServiceTests()
-    {
-        TypeAdapterConfig.GlobalSettings.Scan(typeof(TrackPortfolioSummaryHub).Assembly);
-    }
-
     private static PortfolioSummaryInfo EmptySummary => PortfolioSummaryInfo.Empty;
 
     private (

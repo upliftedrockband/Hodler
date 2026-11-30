@@ -12,6 +12,8 @@ public enum FiatCurrency
     [Description("PLN")] PolishZloty = 6,
     [Description("HUF")] HungarianForint = 7,
     [Description("CZK")] CzechKoruna = 8,
+    [Description("NOK")] NorwegianKrone = 9,
+    [Description("RON")] RomanianLeu = 10,
     [Description("SEK")] SwedishKrona = 15,
     [Description("DKK")] DanishKrone = 17
 }

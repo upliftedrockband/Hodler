@@ -10,7 +10,7 @@ public class BitcoinAddresses : ReadOnlyCollection<BitcoinAddress>
 {
     /// <summary>
     /// Upper bound that keeps address import requests bounded while comfortably covering
-    /// WalletConnect's recommended gap limit.
+    /// the BIP44 gap limit.
     /// </summary>
     public const int MaxAddresses = 100;
 

@@ -17,11 +17,9 @@ services:
       Bitcoin__BlockstreamUrl: "${BITCOIN_BLOCKSTREAM_URL:-https://blockstream.info/api}"
       Bitcoin__MaxTransactionsPerAddress: "${BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS:-2000}"
       Bitcoin__PageRequestIntervalMilliseconds: "${BITCOIN_PAGE_REQUEST_INTERVAL_MS:-1000}"
-      # WalletConnect / Reown. The project id comes from cloud.reown.com.
-      # RelayUrl is a WalletConnect relay WebSocket endpoint, NOT the Hodler
-      # domain. Use wss://relay.mydomain.com only if you run your own relay.
-      WalletConnect__ProjectId: "${REOWN_PROJECT_ID:-}"
-      WalletConnect__RelayUrl: "${REOWN_RELAY_URL:-wss://relay.walletconnect.com}"
+      # Daily closes of all supported currencies are embedded in the image and
+      # imported on startup. Set to false to skip the import.
+      Bitcoin__PricesSeed__Enabled: "${BITCOIN_PRICES_SEED_ENABLED:-true}"
     ports:
       - "5469:5469"
     depends_on:
