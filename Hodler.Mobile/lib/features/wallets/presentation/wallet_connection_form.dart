@@ -371,6 +371,7 @@ class _ConnectWalletFormState extends State<ConnectWalletForm> {
         _avatarEmoji,
         avatarColor,
         treatTransactionsAsInvestments: _treatTransactionsAsInvestments,
+        brand: _selectedType.brandAvatarCode,
       ),
     );
     Navigator.pop(context);

@@ -62,6 +62,9 @@ Future<void> _pumpForm(
   TransactionService? transactionService,
   Size surfaceSize = const Size(400, 900),
 }) async {
+  transactionService ??= _FixedPriceService(
+    const FiatAmountDto(amount: 50000, fiatCurrency: FiatCurrency.usDollar),
+  );
   await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -180,6 +183,30 @@ void main() {
   });
 
   testWidgets(
+    'entering the bitcoin amount prefills fiat without changing the date',
+    (tester) async {
+      final service = _PendingTransactionService();
+      final priceService = _FixedPriceService(
+        const FiatAmountDto(amount: 50000, fiatCurrency: FiatCurrency.usDollar),
+      );
+      final bloc = TransactionBloc(service);
+      addTearDown(bloc.close);
+
+      await _pumpForm(tester, bloc, transactionService: priceService);
+
+      await tester.enterText(_moneyField(0), '0.2');
+      // Let the input debounce fire, then the price request settle.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(priceService.requestedDate, isNotNull);
+      expect(priceService.requestedCurrency, FiatCurrency.usDollar);
+      expect(_moneyFieldText(tester, 1), '10000');
+      expect(find.textContaining('Market Price'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'changing the date prefills the fiat amount from the market price',
     (tester) async {
       final service = _PendingTransactionService();
@@ -197,9 +224,6 @@ void main() {
         surfaceSize: const Size(600, 900),
       );
 
-      await tester.enterText(_moneyField(0), '0.5');
-      await tester.pumpAndSettle();
-
       // Accepting the date and time pickers without changing the day still runs
       // the same "date changed" path.
       final calendarIcon = find.byIcon(Icons.calendar_month);
@@ -210,6 +234,9 @@ void main() {
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_moneyField(0), '0.5');
       await tester.pumpAndSettle();
 
       expect(priceService.requestedDate, isNotNull);

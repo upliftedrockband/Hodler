@@ -56,8 +56,9 @@ class _LandingPageState extends State<LandingPage> {
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     Scrollable.ensureVisible(
       target,
-      duration:
-          reduceMotion ? Duration.zero : const Duration(milliseconds: 620),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 620),
       curve: Curves.easeInOutCubic,
       alignment: 0.02,
     );
@@ -500,8 +501,11 @@ class LandingHero extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
+                // The scrim follows the copy, not the photograph: in RTL the
+                // text sits on the right and needs the dark side there, while
+                // the artwork itself is never flipped.
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
                 colors: !layout.heroSplit
                     ? [
                         LandingPalette.bg,
@@ -515,7 +519,7 @@ class LandingHero extends StatelessWidget {
                         LandingPalette.bg.withValues(alpha: 0.45),
                         LandingPalette.bg.withValues(alpha: 0.05),
                       ],
-                stops: const [0, 0.34, 0.66, 1],
+                stops: const [0, 0.4, 0.7, 1],
               ),
             ),
           ),

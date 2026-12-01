@@ -73,6 +73,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   FiatAmountDto? _marketPrice;
   int _priceRequestToken = 0;
   bool _fiatAmountManuallyEdited = false;
+  Timer? _marketPriceDebounce;
   final Map<String, bool> _dirtyFields = {
     'dateTime': false,
     'bitcoinAmount': false,
@@ -157,6 +158,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   @override
   void dispose() {
     _fiatCurrencySelection.removeListener(_onFiatCurrencyChanged);
+    _marketPriceDebounce?.cancel();
     _slowTimer?.cancel();
     _dateTimeController.dispose();
     _bitcoinAmountController.dispose();
@@ -181,6 +183,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   void _onFiatCurrencyChanged() {
     _markDirty('fiatCurrency');
+    _marketPriceDebounce?.cancel();
     unawaited(_refreshMarketPrice());
   }
 
@@ -239,7 +242,24 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   void _onBitcoinAmountChanged() {
     if (_fiatAmountManuallyEdited) return;
-    _applyCachedMarketPrice(_currentMarketPriceKey);
+
+    // A cached price fills the amount instantly. Without one, wait for the
+    // typing to settle so the lookup is not repeated for every keystroke; this
+    // also covers the common case where the date is left at "now".
+    _marketPriceDebounce?.cancel();
+    if (_applyCachedMarketPrice(_currentMarketPriceKey)) return;
+
+    final btcAmount = double.tryParse(_bitcoinAmountController.text);
+    final shouldLookUpPrice =
+        _selectedSourceType == TransactionSourceType.cryptoExchange &&
+        btcAmount != null &&
+        btcAmount > 0;
+    if (!shouldLookUpPrice) return;
+
+    _marketPriceDebounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted || _fiatAmountManuallyEdited) return;
+      unawaited(_refreshMarketPrice());
+    });
   }
 
   String _formatFiatInput(double amount) {
@@ -335,8 +355,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                       _markDirty('sourceType');
                       _validateForm();
                     });
+                    _marketPriceDebounce?.cancel();
                     if (type == TransactionSourceType.cryptoExchange) {
-                      _applyCachedMarketPrice(_currentMarketPriceKey);
+                      unawaited(_refreshMarketPrice());
                     }
                   },
                 ),
@@ -624,6 +645,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           _validateForm();
         });
         // The market price is per day, so a new date means a new price.
+        _marketPriceDebounce?.cancel();
         unawaited(_refreshMarketPrice());
       }
     }

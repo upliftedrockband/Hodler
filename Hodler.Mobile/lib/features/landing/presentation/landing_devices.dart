@@ -212,24 +212,12 @@ class _SamePortfolioStageState extends State<SamePortfolioStage>
         child: MouseRegion(
           onEnter: (_) => _setHovered(true),
           onExit: (_) => _setHovered(false),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, 0.96),
-                radius: 0.92,
-                colors: [
-                  LandingPalette.accent.withValues(alpha: 0.13),
-                  LandingPalette.accent.withValues(alpha: 0),
-                ],
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10, bottom: 18),
-              child: _Lineup(
-                entrance: _entrance,
-                hovered: _hovered,
-                hidden: widget.hidden,
-              ),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 18),
+            child: _Lineup(
+              entrance: _entrance,
+              hovered: _hovered,
+              hidden: widget.hidden,
             ),
           ),
         ),
@@ -260,6 +248,36 @@ class _Lineup extends StatelessWidget {
     );
   }
 
+  /// The stage's accent pool.
+  ///
+  /// It is painted as a radial wash whose alpha reaches zero on its own edge,
+  /// then squashed into a wide ellipse. Both ends fade out, so no box edge can
+  /// cut the wash into a visible rectangle, and it stays inside the stage so
+  /// the clipped sections above and below never trim it either.
+  static Widget _pool({
+    required double track,
+    required double stageHeight,
+  }) {
+    final size = stageHeight;
+    final scaleX = math.min(2.0, track / size);
+    return PositionedDirectional(
+      start: 0,
+      end: 0,
+      bottom: 0,
+      height: size,
+      child: IgnorePointer(
+        child: Transform.scale(
+          scaleX: scaleX,
+          scaleY: 0.45,
+          alignment: Alignment.bottomCenter,
+          child: DecoratedBox(
+            decoration: LandingDecor.glow(alpha: 0.2),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _trio(double track) {
     final laptopWidth = track * 0.79;
     final laptopHeight = _Laptop.heightFor(laptopWidth);
@@ -280,6 +298,7 @@ class _Lineup extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
+          _pool(track: track, stageHeight: stageHeight),
           PositionedDirectional(
             top: 0,
             start: 0,
@@ -349,17 +368,22 @@ class _Lineup extends StatelessWidget {
   }
 
   Widget _pair(double track) {
-    final laptopWidth = track;
+    final laptopWidth = track * 0.9;
     final laptopHeight = _Laptop.heightFor(laptopWidth);
-    final phoneWidth = math.min(track * 0.4, 188.0);
+    final phoneWidth = math.min(track * 0.33, 168.0);
     final phoneHeight = phoneWidth / _DashboardPhone.aspect;
-    final stageHeight = laptopHeight * 0.62 + phoneHeight;
+
+    // The phone tucks into the laptop's lower-right corner and hangs only a
+    // third of its own height below it. Sizing the stage to the full phone
+    // height instead leaves a tall empty pocket under the laptop.
+    final stageHeight = laptopHeight + phoneHeight * 0.34;
 
     return SizedBox(
       height: stageHeight,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
+          _pool(track: track, stageHeight: stageHeight),
           PositionedDirectional(
             top: 0,
             start: 0,
@@ -508,16 +532,12 @@ class _Laptop extends StatelessWidget {
           width: screenWidth,
           padding: EdgeInsets.all(bezel),
           decoration: BoxDecoration(
-            color: const Color(0xFF141416),
+            color: LandingPalette.chrome,
             borderRadius: BorderRadius.circular(radius),
             border: Border.all(color: LandingPalette.hairlineStrong),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.55),
-                blurRadius: 44,
-                offset: const Offset(0, 24),
-              ),
-            ],
+            // The page is near-black, so a wide black blur only darkens a
+            // rectangle around the screen. The hairline border and the lighter
+            // chrome are what make the frame read as an object.
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius * 0.55),
@@ -547,13 +567,6 @@ class _Laptop extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [Color(0xFFC9C9CE), Color(0xFF95959B)],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
           ),
         ),
       ],
@@ -636,16 +649,9 @@ class _Shell extends StatelessWidget {
       width: width,
       padding: EdgeInsets.all(bezel),
       decoration: BoxDecoration(
-        color: const Color(0xFF141416),
+        color: LandingPalette.chrome,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: LandingPalette.hairlineStrong),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.6),
-            blurRadius: 36,
-            offset: const Offset(0, 20),
-          ),
-        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius * 0.62),

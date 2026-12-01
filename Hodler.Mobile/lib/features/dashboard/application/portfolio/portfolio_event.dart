@@ -33,6 +33,11 @@ class ConnectWallet extends PortfolioEvent {
   final String color;
   final bool treatTransactionsAsInvestments;
 
+  /// The wallet brand's mark when a branded wallet is being connected, even
+  /// when the chosen avatar is custom. Kept by the backend so the logo can be
+  /// restored later.
+  final String? brand;
+
   /// Every address the wallet shared, including change addresses. Manual entry
   /// sends a single-element list.
   final List<String> addresses;
@@ -43,6 +48,7 @@ class ConnectWallet extends PortfolioEvent {
     this.emoji,
     this.color, {
     this.treatTransactionsAsInvestments = false,
+    this.brand,
   });
   @override
   List<Object?> get props => [
@@ -50,6 +56,7 @@ class ConnectWallet extends PortfolioEvent {
         emoji,
         color,
         treatTransactionsAsInvestments,
+        brand,
         addresses.join(','),
       ];
 }

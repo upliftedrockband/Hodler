@@ -542,7 +542,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         WalletName walletName,
         WalletAvatar? avatar = null,
         bool treatTransactionsAsInvestments = false,
-        WatchOnlyDescriptor? descriptor = null
+        WatchOnlyDescriptor? descriptor = null,
+        WalletIcon? brand = null
     )
     {
         ArgumentNullException.ThrowIfNull(addresses);
@@ -565,7 +566,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             walletName,
             avatar,
             treatTransactionsAsInvestments,
-            descriptor
+            descriptor,
+            brand
         );
 
         BitcoinWallets = new BitcoinWalletsCollection(

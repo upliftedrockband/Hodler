@@ -75,6 +75,37 @@ public class PortfolioUpdateWalletTests
     }
 
     [Fact]
+    public void Create_CapturesTheBrandEvenWhenTheConnectAvatarIsCustom()
+    {
+        // Act: a Ledger wallet connected with the user's own icon from the start.
+        var wallet = BitcoinWallet.Create(
+            _portfolioId,
+            new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
+            new WalletName("Ledger"),
+            new WalletAvatar(new WalletIcon("3"), new WalletColor("#FF1A237E")),
+            brand: new WalletIcon("brand:ledger")
+        );
+
+        // Assert: the picker can still offer "Use wallet logo".
+        Assert.Equal("3", wallet.Avatar.Icon.Value);
+        Assert.Equal("brand:ledger", wallet.Brand?.Value);
+    }
+
+    [Fact]
+    public void Create_RejectsABrandThatIsNotABrandCode()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            BitcoinWallet.Create(
+                _portfolioId,
+                new BitcoinAddresses([new BitcoinAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")]),
+                new WalletName("Wallet"),
+                new WalletAvatar(new WalletIcon("3"), new WalletColor("#FF1A237E")),
+                brand: new WalletIcon("3")
+            )
+        );
+    }
+
+    [Fact]
     public void Create_DoesNotInventABrandForAManualWallet()
     {
         // Act

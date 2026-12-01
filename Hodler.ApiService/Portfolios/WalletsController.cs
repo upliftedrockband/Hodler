@@ -66,13 +66,29 @@ public class WalletsController(IMediator mediator) : ApiController
                 ? BitcoinAddresses.From(requestedAddresses)
                 : BitcoinAddresses.From([descriptor.PrimaryAddress]);
 
+            // The client sends the wallet brand separately from the avatar, so a wallet
+            // connected with a custom avatar can still offer its logo later.
+            WalletIcon? brand = null;
+            if (!string.IsNullOrWhiteSpace(dto.Brand))
+            {
+                brand = new WalletIcon(dto.Brand);
+
+                if (!brand.IsBrand)
+                {
+                    return BadRequest(
+                        "The wallet brand must be a brand code such as \"brand:ledger\"."
+                    );
+                }
+            }
+
             var command = new ConnectBitcoinWalletCommand(
                 UserId,
                 addresses,
                 new WalletName(dto.Name),
                 new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color)),
                 dto.TreatTransactionsAsInvestments,
-                descriptor
+                descriptor,
+                brand
             );
 
             var result = await mediator.Send(command, cancellationToken);

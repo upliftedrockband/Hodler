@@ -102,6 +102,7 @@ class PortfolioService {
     required String emoji,
     required String color,
     bool treatTransactionsAsInvestments = false,
+    String? brand,
   }) async {
     final errorMessage = 'Failed to connect wallet';
     final walletAddresses = addresses
@@ -121,6 +122,7 @@ class PortfolioService {
         'icon': icon,
         'color': color,
         'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
+        if (brand != null) 'brand': brand,
       },
     );
 

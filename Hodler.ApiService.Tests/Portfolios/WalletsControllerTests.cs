@@ -48,6 +48,55 @@ public class WalletsControllerTests
     }
 
     [Fact]
+    public async Task ConnectBitcoinWalletAsync_MapsTheBrandIntoTheCommand()
+    {
+        var mediator = new Mock<IMediator>();
+        IRequest<DomainResult>? sentRequest = null;
+        mediator
+            .Setup(x => x.Send(It.IsAny<IRequest<DomainResult>>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<DomainResult>, CancellationToken>(
+                (request, _) => sentRequest = request
+            )
+            .ReturnsAsync(new SuccessResult());
+
+        var controller = CreateController(mediator.Object);
+
+        // The avatar is custom, yet the wallet brand travels alongside it.
+        var result = await controller.ConnectBitcoinWalletAsync(
+            new ConnectBitcoinWalletRequest(
+                "Wallet",
+                [AddressA],
+                "3",
+                "#2E1065",
+                Brand: "brand:ledger"
+            )
+        );
+
+        Assert.IsType<OkResult>(result);
+        var command = Assert.IsType<ConnectBitcoinWalletCommand>(sentRequest);
+        Assert.Equal("brand:ledger", command.Brand?.Value);
+        Assert.Equal("3", command.Avatar.Icon.Value);
+    }
+
+    [Fact]
+    public async Task ConnectBitcoinWalletAsync_WithANonBrandIcon_ReturnsBadRequest()
+    {
+        var mediator = new Mock<IMediator>();
+        var controller = CreateController(mediator.Object);
+
+        var result = await controller.ConnectBitcoinWalletAsync(
+            new ConnectBitcoinWalletRequest("Wallet", [AddressA], "3", "#2E1065", Brand: "3")
+        );
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.IsType<string>(badRequest.Value);
+        mediator.Verify(
+            x => x.Send(It.IsAny<IRequest<DomainResult>>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
     public async Task ConnectBitcoinWalletAsync_WithWatchOnlyDescriptor_DerivesThePrimaryAddress()
     {
         const string descriptor =

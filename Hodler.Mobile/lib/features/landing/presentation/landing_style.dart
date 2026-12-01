@@ -14,10 +14,19 @@ class LandingPalette {
   static const muted = AppThemes.textMutedDark;
   static const accent = AppThemes.primary;
   static const accentInk = AppThemes.onAccent;
-  static const positive = AppThemes.success;
-  static const negative = AppThemes.error;
   static const hairline = Color(0x1AFFFFFF);
   static const hairlineStrong = Color(0x33FFFFFF);
+
+  /// The slightly lifted band that separates the marketing chapters from the
+  /// page's base.
+  static const band = Color(0xFF0D0D0F);
+
+  /// Flat panel fill behind previews that should read as surface, not glass.
+  static const panel = Color(0xFF101012);
+
+  /// Device and window chrome. Darker than the captures so a frame reads as
+  /// the object around the screen instead of a second border on the bitmap.
+  static const chrome = Color(0xFF141416);
 
   /// The ground the app captures were taken on. Window chrome that touches a
   /// capture uses it so the frame and the bitmap read as one surface; the
@@ -132,14 +141,6 @@ class LandingText {
     color: LandingPalette.muted,
   );
 
-  static const nav = TextStyle(
-    fontFamily: AppThemes.fontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    height: 1.2,
-    color: LandingPalette.text,
-  );
-
   static TextStyle mono(
     double size, {
     Color color = LandingPalette.text,
@@ -169,7 +170,7 @@ class LandingDecor {
     return BoxDecoration(
       color: overImage
           ? LandingPalette.surface.withValues(alpha: 0.93)
-          : const Color(0xFF101012),
+          : LandingPalette.panel,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: LandingPalette.hairline),
       boxShadow: lifted
@@ -187,10 +188,21 @@ class LandingDecor {
   static Border get topHairline =>
       const Border(top: BorderSide(color: LandingPalette.hairline));
 
-  static Border get sectionHairline => const Border(
-    top: BorderSide(color: LandingPalette.hairline),
-    bottom: BorderSide(color: LandingPalette.hairline),
-  );
+  /// A soft accent wash for the page's decorative glows.
+  ///
+  /// The transparent stop lands on the box's inscribed circle, so the wash
+  /// fades out before the box edge and never leaves a rectangular seam. Keep
+  /// the box inside its clipped parent (or larger than the visible wash).
+  static BoxDecoration glow({double alpha = 0.12}) {
+    return BoxDecoration(
+      gradient: RadialGradient(
+        colors: [
+          LandingPalette.accent.withValues(alpha: alpha),
+          LandingPalette.accent.withValues(alpha: 0),
+        ],
+      ),
+    );
+  }
 }
 
 /// Page-width wrapper for every landing section.
@@ -215,7 +227,7 @@ class LandingSection extends StatelessWidget {
     final layout = LandingLayout.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: band ? const Color(0xFF0D0D0F) : null,
+        color: band ? LandingPalette.band : null,
         border: Border(
           top: topHairline
               ? const BorderSide(color: LandingPalette.hairline)
@@ -295,7 +307,7 @@ class LandingButton extends StatelessWidget {
           disabledBackgroundColor: LandingPalette.surface,
           disabledForegroundColor: LandingPalette.muted,
           elevation: 0,
-          minimumSize: const Size(0, 46),
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: shape,
           textStyle: const TextStyle(
@@ -311,7 +323,7 @@ class LandingButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: LandingPalette.text,
           disabledForegroundColor: LandingPalette.muted,
-          minimumSize: const Size(0, 46),
+          minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           side: const BorderSide(color: LandingPalette.hairlineStrong),
           shape: shape,
@@ -413,62 +425,21 @@ class LandingIconButton extends StatelessWidget {
   }
 }
 
-class LandingPill extends StatelessWidget {
-  const LandingPill({
-    super.key,
-    required this.label,
-    this.color = LandingPalette.muted,
-    this.icon,
-    this.textDirection,
-  });
-
-  final String label;
-  final Color color;
-  final IconData? icon;
-  final TextDirection? textDirection;
-
-  @override
-  Widget build(BuildContext context) {
-    final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 5),
-        ],
-        Text(
-          label,
-          textDirection: textDirection,
-          style: TextStyle(
-            fontFamily: AppThemes.fontFamily,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            height: 1.2,
-            color: color,
-          ),
-        ),
-      ],
-    );
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: textDirection == null
-          ? content
-          : Directionality(textDirection: textDirection!, child: content),
-    );
-  }
-}
-
 /// Displays one of the app's real captures.
 ///
-/// The capture is decoded at its own resolution (the files are already sized
-/// for the largest slot they appear in) and sampled with a cubic filter, so a
-/// fixed `cacheWidth` guess can never upscale it on a high-density display or
-/// soften it while downscaling. The captures are opaque bitmaps; the app's
-/// rounded card edge lives in the image.
+/// The slots these images fill are laid out in logical pixels but painted in
+/// device pixels, and a 2× screen needs twice the pixels a 1× screen does.
+/// Left alone, Flutter decodes the file at its stored size and lets the GPU
+/// resample it into the slot, so a 1600px capture drawn at 900 logical pixels
+/// is stretched to 1800 physical pixels and every label inside it goes soft.
+///
+/// [`cacheWidth`] hands the decode target to the engine instead: the bitmap is
+/// produced at the exact physical width the slot paints at, the image is drawn
+/// 1:1 (no resampling pass) and a high-density screen gets real pixels rather
+/// than interpolated ones. The value is read from the render constraints and
+/// rounded up to a 32px step so a slow window resize does not re-decode on
+/// every frame. The captures are opaque bitmaps; the app's rounded card edge
+/// lives in the image.
 class LandingCapture extends StatelessWidget {
   const LandingCapture({
     super.key,
@@ -481,14 +452,31 @@ class LandingCapture extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
 
+  static int _decodeWidth(double logicalWidth, double devicePixelRatio) {
+    final physical = logicalWidth * devicePixelRatio;
+    if (!physical.isFinite || physical <= 0) return 0;
+    return (physical / 32).ceil() * 32;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      asset,
-      fit: fit,
-      alignment: alignment,
-      filterQuality: FilterQuality.high,
-      excludeFromSemantics: true,
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cacheWidth = _decodeWidth(constraints.maxWidth, dpr);
+        return Image.asset(
+          asset,
+          fit: fit,
+          alignment: alignment,
+          cacheWidth: cacheWidth == 0 ? null : cacheWidth,
+          // Mipmapped linear sampling keeps the leftover sub-pixel scale (and
+          // any shrink after the 32px rounding) crisp; cubic softening is what
+          // made downscaled text smear.
+          filterQuality: FilterQuality.medium,
+          excludeFromSemantics: true,
+        );
+      },
     );
   }
 }

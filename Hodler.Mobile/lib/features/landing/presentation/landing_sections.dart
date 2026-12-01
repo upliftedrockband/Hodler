@@ -794,22 +794,16 @@ class PrivacySection extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
+        // Kept fully inside the Stack so the wash fades to nothing before the
+        // clipped edges; a bleeding glow leaves a visible rectangular seam.
         PositionedDirectional(
-          top: -140,
-          end: -100,
+          top: 0,
+          end: 0,
           child: IgnorePointer(
-            child: Container(
-              width: 440,
-              height: 440,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    LandingPalette.accent.withValues(alpha: 0.12),
-                    LandingPalette.accent.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
+            child: SizedBox(
+              width: math.min(320.0, layout.width - layout.gutter * 2),
+              height: math.min(320.0, layout.width - layout.gutter * 2),
+              child: DecoratedBox(decoration: LandingDecor.glow(alpha: 0.12)),
             ),
           ),
         ),
@@ -1186,18 +1180,24 @@ class _FaqItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    return Semantics(
-      button: true,
-      expanded: open,
-      child: InkWell(
-        onTap: onToggle,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+    return InkWell(
+      onTap: onToggle,
+      // The header carries the button semantics (question only); the answer
+      // below stays readable as body text instead of becoming part of the
+      // button's accessible name.
+      excludeFromSemantics: true,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              container: true,
+              button: true,
+              expanded: open,
+              onTap: onToggle,
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
@@ -1229,8 +1229,11 @@ class _FaqItem extends StatelessWidget {
                   ),
                 ],
               ),
-              if (open)
-                Padding(
+            ),
+            if (open)
+              Semantics(
+                container: true,
+                child: Padding(
                   padding: const EdgeInsetsDirectional.only(top: 10, end: 32),
                   // Keeps the long connection answer inside a readable measure
                   // instead of stretching across the whole FAQ column.
@@ -1242,8 +1245,8 @@ class _FaqItem extends StatelessWidget {
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -1392,24 +1395,14 @@ class FinalCtaSection extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.hardEdge,
       children: [
-        Positioned(
-          top: -220,
-          left: 0,
-          right: 0,
+        Positioned.fill(
           child: IgnorePointer(
-            child: Center(
-              child: Container(
-                width: 620,
-                height: 620,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      LandingPalette.accent.withValues(alpha: 0.13),
-                      LandingPalette.accent.withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
+            child: Align(
+              alignment: const Alignment(0, -0.35),
+              child: SizedBox(
+                width: 560,
+                height: 420,
+                child: DecoratedBox(decoration: LandingDecor.glow(alpha: 0.13)),
               ),
             ),
           ),

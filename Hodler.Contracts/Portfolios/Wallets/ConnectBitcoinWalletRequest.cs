@@ -14,10 +14,16 @@ namespace Hodler.Contracts.Portfolios.Wallets;
 /// <param name="Icon">Avatar icon code.</param>
 /// <param name="Color">Avatar color in hex.</param>
 /// <param name="TreatTransactionsAsInvestments">Whether wallet transactions count as buys/sells.</param>
+/// <param name="Brand">
+/// The wallet brand's mark (for example <c>brand:ledger</c>) when the client connected a branded
+/// wallet, whether or not the chosen avatar is that mark. It is remembered so the logo can be
+/// restored after a custom avatar replaces it. Omit it for manual address entry.
+/// </param>
 public record ConnectBitcoinWalletRequest(
     string Name,
     IReadOnlyCollection<string> Addresses,
     string Icon,
     string Color,
-    bool TreatTransactionsAsInvestments = false
+    bool TreatTransactionsAsInvestments = false,
+    string? Brand = null
 );

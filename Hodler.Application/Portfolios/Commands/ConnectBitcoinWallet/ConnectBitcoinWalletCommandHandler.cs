@@ -28,7 +28,8 @@ public class ConnectBitcoinWalletCommandHandler(
             command.WalletName,
             command.Avatar,
             command.TreatTransactionsAsInvestments,
-            command.Descriptor
+            command.Descriptor,
+            command.Brand
         );
 
         if (result.IsSuccess)

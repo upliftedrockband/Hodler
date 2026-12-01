@@ -123,6 +123,40 @@ void main() {
   );
 
   test(
+    'connectWallet sends the brand even when a custom avatar is chosen',
+    () async {
+      final adapter = _RecordingAdapter([200]);
+      final service = _serviceWith(adapter);
+
+      final result = await service.connectWallet(
+        addresses: ['bc1qfirst'],
+        name: 'BitBox Wallet',
+        emoji: '2',
+        color: '#2E1065',
+        brand: 'brand:bitbox',
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(adapter.payloads.single['icon'], '2');
+      expect(adapter.payloads.single['brand'], 'brand:bitbox');
+    },
+  );
+
+  test('connectWallet omits the brand for manual entry', () async {
+    final adapter = _RecordingAdapter([200]);
+    final service = _serviceWith(adapter);
+
+    await service.connectWallet(
+      addresses: ['bc1qfirst'],
+      name: 'Pasted',
+      emoji: '0',
+      color: '#2E1065',
+    );
+
+    expect(adapter.payloads.single.containsKey('brand'), isFalse);
+  });
+
+  test(
     'connectWallet downgrades a rejected brand avatar instead of failing',
     () async {
       // Older servers reject multi-character icons with a 400.

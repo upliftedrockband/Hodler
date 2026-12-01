@@ -266,7 +266,8 @@ public class BitcoinWallet : IBitcoinWallet
         WalletName walletName,
         WalletAvatar? avatar = null,
         bool treatTransactionsAsInvestments = false,
-        WatchOnlyDescriptor? descriptor = null
+        WatchOnlyDescriptor? descriptor = null,
+        WalletIcon? brand = null
     )
     {
         ArgumentNullException.ThrowIfNull(addresses);
@@ -278,6 +279,9 @@ public class BitcoinWallet : IBitcoinWallet
             : BitcoinAddresses.From([descriptor.PrimaryAddress]);
 
         var effectiveAvatar = avatar ?? new WalletAvatar();
+
+        if (brand is not null && !brand.IsBrand)
+            throw new ArgumentException("Brand must be a brand code such as \"brand:ledger\".");
 
         return new BitcoinWallet(
             id: new BitcoinWalletId(Guid.NewGuid()),
@@ -291,9 +295,10 @@ public class BitcoinWallet : IBitcoinWallet
             avatar: effectiveAvatar,
             treatTransactionsAsInvestments: treatTransactionsAsInvestments,
             descriptor: descriptor,
-            // The connect sheet sends the brand's own mark as the starting avatar; remember it so
-            // the picker can offer it again after a custom avatar replaces it.
-            brand: effectiveAvatar.Icon.IsBrand ? effectiveAvatar.Icon : null
+            // The client also sends the brand separately, so a wallet connected with a custom
+            // avatar still remembers its logo. Older clients only send the brand as the starting
+            // avatar; fall back to that.
+            brand: brand ?? (effectiveAvatar.Icon.IsBrand ? effectiveAvatar.Icon : null)
         );
     }
 }

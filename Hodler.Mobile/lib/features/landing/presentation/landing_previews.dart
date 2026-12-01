@@ -90,16 +90,7 @@ class LedgerPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment.center,
-          radius: 0.92,
-          colors: [
-            LandingPalette.accent.withValues(alpha: 0.1),
-            LandingPalette.accent.withValues(alpha: 0),
-          ],
-        ),
-      ),
+      decoration: LandingDecor.glow(alpha: 0.1),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         child: Center(
@@ -108,16 +99,12 @@ class LedgerPreviewCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF141416),
+                color: LandingPalette.chrome,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: LandingPalette.hairlineStrong),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    blurRadius: 44,
-                    offset: const Offset(0, 24),
-                  ),
-                ],
+                // A black drop shadow on a near-black page just smears a dark
+                // rectangle around the phone; the chrome and hairline already
+                // read as an object over the accent wash.
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(23),
@@ -153,13 +140,9 @@ class _PreviewWindow extends StatelessWidget {
         color: LandingPalette.captureSurface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: LandingPalette.hairline),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 64,
-            offset: const Offset(0, 26),
-          ),
-        ],
+        // No drop shadow: the page is near-black, so a black blur behind the
+        // window reads as a smudge around the screenshot instead of depth.
+        // The hairline and the lighter capture surface do the separating.
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -442,7 +425,7 @@ class _PeriodButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: BorderRadius.circular(100),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 42),
+            constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),

@@ -21,6 +21,7 @@ class _CapturingPortfolioService extends PortfolioService {
   List<String>? capturedAddresses;
   String? capturedName;
   String? capturedEmoji;
+  String? capturedBrand;
 
   @override
   Future<Either<bool, String>> connectWallet({
@@ -29,10 +30,12 @@ class _CapturingPortfolioService extends PortfolioService {
     required String emoji,
     required String color,
     bool treatTransactionsAsInvestments = false,
+    String? brand,
   }) async {
     capturedAddresses = addresses;
     capturedName = name;
     capturedEmoji = emoji;
+    capturedBrand = brand;
     return const Left(true);
   }
 
@@ -284,6 +287,36 @@ void main() {
     await _tapConnect(tester);
 
     expect(portfolio.capturedEmoji, 'brand:bitbox');
+  });
+
+  testWidgets('a branded wallet keeps its brand when a custom avatar is chosen', (
+    tester,
+  ) async {
+    final portfolio = _CapturingPortfolioService();
+    await _pumpForm(
+      tester,
+      size: const Size(500, 1200),
+      walletTypes: const [WalletType.bitbox],
+      portfolioService: portfolio,
+    );
+
+    await tester.tap(
+      find.image(const AssetImage('assets/images/wallets/bitbox.png')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.pets));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Avatar'));
+    await tester.pumpAndSettle();
+
+    await _enterAddress(tester, 'wpkh(xpub123)');
+    await _tapConnect(tester);
+
+    // The custom avatar is used, but the brand still reaches the backend so the
+    // edit sheet can offer "Use wallet logo" later.
+    final petsIndex = WalletIcons.allIcons.indexOf(Icons.pets);
+    expect(portfolio.capturedEmoji, petsIndex.toString());
+    expect(portfolio.capturedBrand, 'brand:bitbox');
   });
 
   testWidgets('a custom avatar can replace and restore the brand mark', (

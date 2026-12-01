@@ -166,6 +166,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
       emoji: event.emoji,
       color: event.color,
       treatTransactionsAsInvestments: event.treatTransactionsAsInvestments,
+      brand: event.brand,
     );
     result.fold((_) {
       // The backend imports wallet history through the outbox and emits
