@@ -56,7 +56,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _biometricLoginBusy = false;
   bool _biometricLoginLoading = true;
   String? _biometricAccountKey;
-  String _displayCurrency = 'USD';
+  String _displayCurrency = FiatCurrency.usDollar.longName;
   int _holdingPeriod = 1;
 
   @override
@@ -291,7 +291,11 @@ class _SettingsPageState extends State<SettingsPage> {
                     MaterialPageRoute(builder: (_) => const CurrencyPage()),
                   );
                   if (result != null && mounted) {
-                    setState(() => _displayCurrency = result);
+                    setState(
+                      () => _displayCurrency = FiatCurrencyExtension.fromCode(
+                        result,
+                      ).longName,
+                    );
                   }
                 },
               );

@@ -47,4 +47,5 @@ pubspec.lock
 
 .opencode
 .agentbridge/*
+.impeccable/
 .github/prompts/*

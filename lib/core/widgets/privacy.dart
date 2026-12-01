@@ -21,6 +21,7 @@ class PrivacyText extends StatelessWidget {
   final TextOverflow? overflow;
   final bool? softWrap;
   final TextAlign? textAlign;
+  final TextDirection? textDirection;
 
   const PrivacyText(
     this.value, {
@@ -32,25 +33,33 @@ class PrivacyText extends StatelessWidget {
     this.overflow,
     this.softWrap,
     this.textAlign,
+    this.textDirection,
   });
 
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final text = Text(
+    final Widget text = Text(
       hidden ? privacyMask : value,
       style: hidden ? (hiddenStyle ?? style?.copyWith(color: muted)) : style,
       maxLines: maxLines,
       overflow: overflow,
       softWrap: softWrap,
       textAlign: textAlign,
+      textDirection: textDirection,
     );
+    // Figures keep their own direction even inside an RTL page. The explicit
+    // Directionality also protects the base direction on renderers that derive
+    // it from the ambient widget tree.
+    final Widget directed = textDirection == null
+        ? text
+        : Directionality(textDirection: textDirection!, child: text);
 
-    if (!hidden) return text;
+    if (!hidden) return directed;
 
     return Semantics(
       label: AppLocalizations.of(context)!.valuesHidden,
-      child: ExcludeSemantics(child: text),
+      child: ExcludeSemantics(child: directed),
     );
   }
 }

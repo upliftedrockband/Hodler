@@ -85,6 +85,7 @@ flutter:
   assets:
     - assets/images/empty_wallet.png
     - assets/images/no_portfolio_data.png
+    - assets/images/landing/bitcoin-horizon.jpg
     - assets/images/exchanges/bitpanda.png
     - assets/images/exchanges/kraken.png
     - assets/images/wallets/bitbox.png

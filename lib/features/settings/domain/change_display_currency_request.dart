@@ -7,7 +7,7 @@ class ChangeDisplayCurrencyRequestContract {
   });
   Map<String, dynamic> toJson() {
     return {
-      'newDisplayCurrency': newDisplayCurrency.index,
+      'newDisplayCurrency': newDisplayCurrency.value,
     };
   }
 }

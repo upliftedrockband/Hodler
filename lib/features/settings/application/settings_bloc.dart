@@ -40,12 +40,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     _ => null,
   };
 
-  static FiatCurrency _parseCurrency(String? code) {
-    return FiatCurrency.values.firstWhere(
-      (c) => c.code == code,
-      orElse: () => FiatCurrency.usDollar,
-    );
-  }
+  static FiatCurrency _parseCurrency(String? code) =>
+      FiatCurrencyExtension.fromCode(code);
 
   SettingsBloc({
     required SettingsService settingsService,

@@ -15,7 +15,12 @@ import 'package:hodler/l10n/app_localizations.dart';
 class ServerSelectionPage extends StatelessWidget {
   final bool allowBack;
 
-  const ServerSelectionPage({super.key, this.allowBack = false});
+  /// Optional route back to the public overview. Used by the standalone web
+  /// build, where the landing page is the first screen and the visitor can
+  /// return to it without reloading the app.
+  final VoidCallback? onBack;
+
+  const ServerSelectionPage({super.key, this.allowBack = false, this.onBack});
 
   @override
   Widget build(BuildContext context) {
@@ -49,39 +54,54 @@ class ServerSelectionPage extends StatelessWidget {
             ),
           ),
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Column(
-                          children: [
-                            const SizedBox(height: 32),
-                            const HodlerLogoStacked(),
-                            const SizedBox(height: 40),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: BackdropFilter(
-                                filter:
-                                    ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                child: Container(
-                                  padding: const EdgeInsets.all(24),
-                                  decoration: context.glassCard,
-                                  child: const _ServerForm(),
+            child: Stack(
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Column(
+                              children: [
+                                SizedBox(height: onBack == null ? 32 : 64),
+                                const HodlerLogoStacked(),
+                                const SizedBox(height: 40),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: BackdropFilter(
+                                    filter: ImageFilter.blur(
+                                      sigmaX: 10,
+                                      sigmaY: 10,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(24),
+                                      decoration: context.glassCard,
+                                      child: const _ServerForm(),
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(height: 32),
+                              ],
                             ),
-                            const SizedBox(height: 32),
-                          ],
+                          ),
                         ),
                       ),
+                    );
+                  },
+                ),
+                if (onBack != null)
+                  PositionedDirectional(
+                    top: 4,
+                    start: 4,
+                    child: BackButton(
+                      color: Colors.white,
+                      onPressed: onBack,
                     ),
                   ),
-                );
-              },
+              ],
             ),
           ),
         ),

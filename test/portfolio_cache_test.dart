@@ -94,7 +94,7 @@ class _DashboardAdapter implements HttpClientAdapter {
 
 Map<String, dynamic> _fiat(double amount) => {
       'amount': amount,
-      'fiatCurrency': FiatCurrency.euro.index,
+      'fiatCurrency': FiatCurrency.euro.value,
     };
 
 Map<String, dynamic> _summaryJson() => {

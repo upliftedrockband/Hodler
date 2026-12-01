@@ -1,8 +1,8 @@
 {
   "name": "Hodler — Bitcoin Portfolio Tracker",
   "short_name": "Hodler",
-  "description": "Privacy-focused Bitcoin portfolio tracker. Monitor your BTC holdings, track gains and losses, and manage your portfolio across wallets and exchanges.",
-  "start_url": ".",
+  "description": "Privacy-focused, self-hostable Bitcoin portfolio tracker. Track BTC across wallets and exchanges, with tax-exemption tracking and no vendor account.",
+  "start_url": "./?app=1",
   "scope": "/",
   "id": "/",
   "lang": "en",

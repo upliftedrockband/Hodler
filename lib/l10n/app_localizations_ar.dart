@@ -1689,4 +1689,336 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get valuesHidden => 'القيم مخفية';
+
+  @override
+  String get landingNavProduct => 'المنتج';
+
+  @override
+  String get landingNavPrivacy => 'الخصوصية';
+
+  @override
+  String get landingNavIntegrations => 'التكاملات';
+
+  @override
+  String get landingNavFaq => 'الأسئلة الشائعة';
+
+  @override
+  String get landingOpenApp => 'افتح Hodler';
+
+  @override
+  String get landingOpenAppShort => 'افتح التطبيق';
+
+  @override
+  String get landingViewGithub => 'عرض على GitHub';
+
+  @override
+  String get landingHeroTitleLead => 'بيتكوينك.';
+
+  @override
+  String get landingHeroTitleAccent => 'في منظور واضح.';
+
+  @override
+  String get landingHeroBody =>
+      'تابع كل محفظة ومنصة في محفظة استثمارية خاصة واحدة. اعرف ما تملك، وكم كلّفك، وما يمكنك بيعه دون ضرائب — من دون تسليم أرقامك إلى مزوّد.';
+
+  @override
+  String get landingTrustSelfHosted => 'قابل للاستضافة الذاتية';
+
+  @override
+  String get landingTrustWatchOnly => 'للقراءة فقط';
+
+  @override
+  String get landingTrustOpenSource => 'مفتوح المصدر';
+
+  @override
+  String get landingIllustrative =>
+      'بيانات توضيحية — أرقامك الحقيقية تأتي من خادمك.';
+
+  @override
+  String get landingYtd => 'منذ بداية العام';
+
+  @override
+  String get landingAvgCost => 'متوسط التكلفة';
+
+  @override
+  String get landingTaxFree => 'معفى من الضرائب';
+
+  @override
+  String get landingWallets => 'المحافظ';
+
+  @override
+  String get landingIntegrationsTitle => 'محافظك ومنصاتك. اربطها كما هي.';
+
+  @override
+  String get landingIntegrationsBody =>
+      'اربط المحافظ للقراءة فقط، وأضف أي عنوان بيتكوين، أو اربط Kraken أو Bitpanda. لا يطلب Hodler أبدًا عبارة استرداد أو مفتاحًا خاصًا أو توقيعًا.';
+
+  @override
+  String get landingIntegrationsPrev => 'التكاملات السابقة';
+
+  @override
+  String get landingIntegrationsNext => 'التكاملات التالية';
+
+  @override
+  String get landingAnyAddress => 'أي عنوان بيتكوين';
+
+  @override
+  String get landingHowConnectionsWork => 'كيف تعمل الاتصالات';
+
+  @override
+  String get landingFeaturesTitle => 'وضوح أكبر في كل خطوة.';
+
+  @override
+  String get landingFeaturesBody =>
+      'الأرقام تأتي من خادمك. يعرضها Hodler بالترتيب الذي تحتاجه، من دون إعادة اشتقاق أي رقم.';
+
+  @override
+  String get landingFeature1Title => 'كل ساتوشي. صورة واحدة واضحة.';
+
+  @override
+  String get landingFeature1Body =>
+      'الرصيد، ومتوسط التكلفة، والربح والخسارة، وصافي الاستثمار، والأداء السنوي. خادمك يحسب، وHodler يعرض النتيجة من دون إعادة اشتقاق أي رقم.';
+
+  @override
+  String get landingFeature1Point1 =>
+      'قيمة المحفظة والربح/الخسارة، مع النسبة بجانب المبلغ';
+
+  @override
+  String get landingFeature1Point2 =>
+      'متوسط التكلفة وصافي الاستثمار للمحفظة بأكملها';
+
+  @override
+  String get landingFeature1Point3 => 'الأداء السنوي تمامًا كما يحسبه خادمك';
+
+  @override
+  String get landingFeature2Title => 'السجل كاملًا. من كل مصدر.';
+
+  @override
+  String get landingFeature2Body =>
+      'الإدخالات اليدوية، وتداولات المنصات، ونشاط المحافظ على السلسلة في سجل واحد قابل للتصفية. افتح أي صف لرؤية التفاصيل أو ملاحظة أو مستكشف الكتل.';
+
+  @override
+  String get landingFeature2Point1 => 'صفِّ حسب السنة أو النوع أو المنصة';
+
+  @override
+  String get landingFeature2Point2 =>
+      'تبقى صفوف السلسلة للقراءة فقط ما دامت المحفظة متصلة';
+
+  @override
+  String get landingFeature2Point3 =>
+      'عدّل ملاحظات المحفظة من دون تحويل صف على السلسلة إلى صفقة يدوية';
+
+  @override
+  String get landingFeature3Title => 'اعرف ما يمكنك بيعه معفى من الضرائب.';
+
+  @override
+  String get landingFeature3Body =>
+      'حدّد فترة الاحتفاظ المعتمدة في بلدك. يطبّقها Hodler على سجلك ويعرض المبلغ بالعملة الورقية الذي يمكنك صرفه اليوم معفى من الضرائب.';
+
+  @override
+  String get landingFeature3Point1 =>
+      'سنة واحدة، أو خمس سنوات، أو بلا حد أدنى، أو خاضع للضريبة دائمًا';
+
+  @override
+  String get landingFeature3Point2 =>
+      'يتبع المبلغ المعفى سعر البيتكوين المباشر';
+
+  @override
+  String get landingFeature3Point3 =>
+      'نقرة واحدة تخفي كل أرقام محفظتك في التطبيق';
+
+  @override
+  String get landingEverywhereTitleLead => 'محفظة واحدة.';
+
+  @override
+  String get landingEverywhereTitleAccent => 'كل شاشة.';
+
+  @override
+  String get landingEverywhereBody =>
+      'على مكتبك أو أثناء التنقل. كل شاشة تقرأ من الخادم نفسه، فلا يختلف السجل أو الرسم البياني أو الرقم الضريبي أبدًا.';
+
+  @override
+  String get landingEverywhereWeb => 'تطبيق الويب (PWA)';
+
+  @override
+  String get landingEverywhereAndroid => 'أندرويد (APK)';
+
+  @override
+  String get landingEverywhereAlt =>
+      'المحفظة نفسها على الحاسوب واللوحي والهاتف.';
+
+  @override
+  String get landingTaxFreeAmount => 'المبلغ المعفى من الضرائب';
+
+  @override
+  String get landingHoldingPeriod => 'فترة الاحتفاظ';
+
+  @override
+  String get landingHoldingNone => 'بلا حد أدنى';
+
+  @override
+  String get landingHoldingOneYear => 'سنة واحدة';
+
+  @override
+  String get landingHoldingFiveYears => 'خمس سنوات';
+
+  @override
+  String get landingOfPortfolio => 'من المحفظة';
+
+  @override
+  String get landingPrivacyToggle => 'تبديل وضع الخصوصية';
+
+  @override
+  String get landingPrivacyDemo =>
+      'جرّبه — وضع الخصوصية على بعد نقرة واحدة في التطبيق.';
+
+  @override
+  String get landingPrivacyTitle => 'خادمك. مفاتيحك. أرقامك.';
+
+  @override
+  String get landingPrivacyBody =>
+      'لا يملك Hodler حسابًا لدينا، ولا إعلانات ولا جدار دفع. يطلب عنوان واجهة Hodler API ثم يتحدث مع ذلك الخادم فقط. شغّل نسختك الخاصة أو استخدم نسخة تثق بها.';
+
+  @override
+  String get landingPrivacyPoint1Title => 'للقراءة فقط بالتصميم';
+
+  @override
+  String get landingPrivacyPoint1Body =>
+      'وصفات عامة ومفاتيح عامة موسعة وعناوين فقط. بلا توقيع وبلا عبارات استرداد.';
+
+  @override
+  String get landingPrivacyPoint2Title => 'استضافة ذاتية عندما تريد';
+
+  @override
+  String get landingPrivacyPoint2Body =>
+      'تُنشر نسخة الويب كصورة Docker. ويقبل تطبيق Android أي عنوان خادم.';
+
+  @override
+  String get landingPrivacyPoint3Title => 'خاص افتراضيًا';
+
+  @override
+  String get landingPrivacyPoint3Body =>
+      'وضع الخصوصية يخفي أرقام محفظتك ورسومها البيانية وشارات الربح/الخسارة في التطبيق.';
+
+  @override
+  String get landingReadSource => 'اقرأ الكود';
+
+  @override
+  String get landingLanguagesTitle => 'عشر عملات. خمس لغات. بيتكوين واحد.';
+
+  @override
+  String get landingLanguagesBody =>
+      'اقرأ كل رقم بالعملة الورقية التي تفكر بها. الواجهة متاحة بالإنجليزية والألمانية والإسبانية والفارسية والعربية، مع تخطيط كامل من اليمين إلى اليسار.';
+
+  @override
+  String get landingCurrencies => 'العملات';
+
+  @override
+  String get landingLanguages => 'اللغات';
+
+  @override
+  String get landingLanguageNote => 'يتابع التطبيق كله اللغة التي تختارها هنا.';
+
+  @override
+  String get landingFaqTitle => 'أمور قليلة تستحق المعرفة.';
+
+  @override
+  String get landingFaqConnectionsQ => 'كيف تعمل الاتصالات؟';
+
+  @override
+  String get landingFaqConnectionsA =>
+      'اختر محفظة أو بورصة، ثم الصق ما تمنحك إياه: وصف المحفظة أو مفتاحها العام الموسع، أو أي عنوان بيتكوين، أو مفاتيح API للقراءة فقط لمنصتي Kraken وBitpanda. يمرر Hodler ذلك إلى خادمك، الذي يقرأ الأرصدة والسجل من السلسلة أو من البورصة.\n\nلا يمر عبر Hodler أي شيء قادر على إنفاق عملة: لا عبارة استرداد، ولا مفتاح خاص، ولا توقيع. احذف أي اتصال وقتما تشاء، وألغِ مفتاح البورصة هناك لقطعه من المصدر.';
+
+  @override
+  String get landingFaq1Q => 'هل يجب أن أشغّل خادمي الخاص؟';
+
+  @override
+  String get landingFaq1A =>
+      'يحتاج Hodler إلى واجهة Hodler API. وجّه التطبيق إلى نسخة تديرها أو تثق بها؛ لا يوجد حساب معنا، ولا يُرسل شيء إلى أي مكان آخر.';
+
+  @override
+  String get landingFaq2Q => 'هل يرى Hodler مفاتيحي يومًا؟';
+
+  @override
+  String get landingFaq2A =>
+      'لا. اتصالات المحافظ للقراءة فقط: وصف أو مفتاح عام موسع أو عنوان واحد. لا يطلب Hodler أبدًا عبارة استرداد أو مفتاحًا خاصًا أو توقيعًا.';
+
+  @override
+  String get landingFaq3Q => 'كم يكلف؟';
+
+  @override
+  String get landingFaq3A =>
+      'لا شيء. Hodler مجاني ومفتوح المصدر. إذا استضفته بنفسك، فأنت تدفع فقط ثمن الجهاز.';
+
+  @override
+  String get landingFaq4Q => 'هل رقم الضريبة نصيحة ضريبية؟';
+
+  @override
+  String get landingFaq4A =>
+      'لا. يتابع Hodler فترات الاحتفاظ ويعرض المبلغ الذي يمكنك بيعه معفى من الضرائب وفق الفترة التي تحددها. راجع قواعد بلدك مع مستشار مؤهل.';
+
+  @override
+  String get landingFaq5Q => 'أي العملات مدعومة؟';
+
+  @override
+  String get landingFaq5A =>
+      'بيتكوين. بيتكوين فقط. بلا عملات بديلة أو رموز أو لوحة «كريبتو».';
+
+  @override
+  String get landingGithubTitle => 'مفتوح المصدر من البداية إلى النهاية.';
+
+  @override
+  String get landingGithubBody =>
+      'اقرأ كل سطر قبل أن تأتمنه على رقم. يُطوَّر Hodler في العلن؛ المشكلات وطلبات الدمج مرحّب بها.';
+
+  @override
+  String get landingStarGithub => 'أضف نجمة على GitHub';
+
+  @override
+  String get landingReportIssue => 'أبلغ عن مشكلة';
+
+  @override
+  String get landingSupportTitle => 'ادعم المشروع';
+
+  @override
+  String get landingSupportBody =>
+      'هودلر مجاني ومفتوح المصدر، بلا إعلانات ولا حساب ولا جدار دفع. إن وفّر عليك الوقت، فإن إكرامية لمرة واحدة تُبقي العمل مستمرًا. ولا شيء في التطبيق مقفل خلفها.';
+
+  @override
+  String get landingSupportCoffee => 'Buy me a coffee';
+
+  @override
+  String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get landingSupportKofiCta => 'ادعمني على Ko-fi';
+
+  @override
+  String get landingFinalTitle => 'شاهد البيتكوين بوضوح أكبر.';
+
+  @override
+  String get landingFinalBody =>
+      'افتح Hodler، ووجّهه إلى خادمك، واستعد أرقامك.';
+
+  @override
+  String get landingFinalCta => 'افتح Hodler';
+
+  @override
+  String get landingFooterTagline =>
+      'متتبع محفظة بيتكوين سلس وآمن وبلا تعقيد. للجميع.';
+
+  @override
+  String get landingFooterSource => 'المصدر';
+
+  @override
+  String get landingFooterIssues => 'المشكلات';
+
+  @override
+  String get landingFooterProject => 'المشروع';
+
+  @override
+  String get landingFooterSupport => 'الدعم';
+
+  @override
+  String get landingFooterBitcoinOnly => 'بيتكوين فقط.';
 }

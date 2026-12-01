@@ -3205,6 +3205,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Values hidden'**
   String get valuesHidden;
+
+  /// No description provided for @landingNavProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get landingNavProduct;
+
+  /// No description provided for @landingNavPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get landingNavPrivacy;
+
+  /// No description provided for @landingNavIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations'**
+  String get landingNavIntegrations;
+
+  /// No description provided for @landingNavFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ'**
+  String get landingNavFaq;
+
+  /// No description provided for @landingOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Hodler'**
+  String get landingOpenApp;
+
+  /// No description provided for @landingOpenAppShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get landingOpenAppShort;
+
+  /// No description provided for @landingViewGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'View on GitHub'**
+  String get landingViewGithub;
+
+  /// No description provided for @landingHeroTitleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Bitcoin.'**
+  String get landingHeroTitleLead;
+
+  /// No description provided for @landingHeroTitleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'In perspective.'**
+  String get landingHeroTitleAccent;
+
+  /// No description provided for @landingHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Track every wallet and exchange in one private portfolio. See what you own, what it cost, and what you could sell tax-free — without handing your numbers to a vendor.'**
+  String get landingHeroBody;
+
+  /// No description provided for @landingTrustSelfHosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-hostable'**
+  String get landingTrustSelfHosted;
+
+  /// No description provided for @landingTrustWatchOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch-only'**
+  String get landingTrustWatchOnly;
+
+  /// No description provided for @landingTrustOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get landingTrustOpenSource;
+
+  /// No description provided for @landingIllustrative.
+  ///
+  /// In en, this message translates to:
+  /// **'Illustrative data — your server supplies the real numbers.'**
+  String get landingIllustrative;
+
+  /// No description provided for @landingYtd.
+  ///
+  /// In en, this message translates to:
+  /// **'YTD'**
+  String get landingYtd;
+
+  /// No description provided for @landingAvgCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. cost'**
+  String get landingAvgCost;
+
+  /// No description provided for @landingTaxFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax-free'**
+  String get landingTaxFree;
+
+  /// No description provided for @landingWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets'**
+  String get landingWallets;
+
+  /// No description provided for @landingIntegrationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring your own wallets and exchanges.'**
+  String get landingIntegrationsTitle;
+
+  /// No description provided for @landingIntegrationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.'**
+  String get landingIntegrationsBody;
+
+  /// No description provided for @landingIntegrationsPrev.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous integrations'**
+  String get landingIntegrationsPrev;
+
+  /// No description provided for @landingIntegrationsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next integrations'**
+  String get landingIntegrationsNext;
+
+  /// No description provided for @landingAnyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Any Bitcoin address'**
+  String get landingAnyAddress;
+
+  /// No description provided for @landingHowConnectionsWork.
+  ///
+  /// In en, this message translates to:
+  /// **'How connections work'**
+  String get landingHowConnectionsWork;
+
+  /// No description provided for @landingFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More clarity at every step.'**
+  String get landingFeaturesTitle;
+
+  /// No description provided for @landingFeaturesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers come from your backend. Hodler shows them in the order you need them, without re-deriving a single figure.'**
+  String get landingFeaturesBody;
+
+  /// No description provided for @landingFeature1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Every sat. One clear picture.'**
+  String get landingFeature1Title;
+
+  /// No description provided for @landingFeature1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance, average cost, profit and loss, net investment and yearly performance. Your backend calculates; Hodler renders the result without re-deriving a single figure.'**
+  String get landingFeature1Body;
+
+  /// No description provided for @landingFeature1Point1.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio value and P/L, with the percentage beside the amount'**
+  String get landingFeature1Point1;
+
+  /// No description provided for @landingFeature1Point2.
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost and net investment for the whole portfolio'**
+  String get landingFeature1Point2;
+
+  /// No description provided for @landingFeature1Point3.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly performance exactly as your backend calculates it'**
+  String get landingFeature1Point3;
+
+  /// No description provided for @landingFeature2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole ledger, from every source.'**
+  String get landingFeature2Title;
+
+  /// No description provided for @landingFeature2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entries, exchange trades and on-chain wallet activity in one filterable ledger. Open a row for details, a note, or the block explorer.'**
+  String get landingFeature2Body;
+
+  /// No description provided for @landingFeature2Point1.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by year, type or exchange'**
+  String get landingFeature2Point1;
+
+  /// No description provided for @landingFeature2Point2.
+  ///
+  /// In en, this message translates to:
+  /// **'On-chain rows stay read-only while the wallet is connected'**
+  String get landingFeature2Point2;
+
+  /// No description provided for @landingFeature2Point3.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet notes are editable without turning a chain row into a manual trade'**
+  String get landingFeature2Point3;
+
+  /// No description provided for @landingFeature3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Know what you could sell tax-free.'**
+  String get landingFeature3Title;
+
+  /// No description provided for @landingFeature3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the holding period your jurisdiction uses. Hodler applies it to your ledger and shows the fiat amount you could cash out tax-free today.'**
+  String get landingFeature3Body;
+
+  /// No description provided for @landingFeature3Point1.
+  ///
+  /// In en, this message translates to:
+  /// **'One year, five years, no minimum, or always taxable'**
+  String get landingFeature3Point1;
+
+  /// No description provided for @landingFeature3Point2.
+  ///
+  /// In en, this message translates to:
+  /// **'The tax-free amount follows the live BTC price'**
+  String get landingFeature3Point2;
+
+  /// No description provided for @landingFeature3Point3.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap hides every portfolio figure across the app'**
+  String get landingFeature3Point3;
+
+  /// No description provided for @landingEverywhereTitleLead.
+  ///
+  /// In en, this message translates to:
+  /// **'One portfolio.'**
+  String get landingEverywhereTitleLead;
+
+  /// No description provided for @landingEverywhereTitleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Every screen.'**
+  String get landingEverywhereTitleAccent;
+
+  /// No description provided for @landingEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'At your desk or on the move. Every screen reads the same server, so the ledger, the chart and the tax figure never diverge.'**
+  String get landingEverywhereBody;
+
+  /// No description provided for @landingEverywhereWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web app (PWA)'**
+  String get landingEverywhereWeb;
+
+  /// No description provided for @landingEverywhereAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android (APK)'**
+  String get landingEverywhereAndroid;
+
+  /// No description provided for @landingEverywhereAlt.
+  ///
+  /// In en, this message translates to:
+  /// **'The same portfolio shown on a desktop, a tablet and a phone.'**
+  String get landingEverywhereAlt;
+
+  /// No description provided for @landingTaxFreeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax-free amount'**
+  String get landingTaxFreeAmount;
+
+  /// No description provided for @landingHoldingPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding period'**
+  String get landingHoldingPeriod;
+
+  /// No description provided for @landingHoldingNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No minimum'**
+  String get landingHoldingNone;
+
+  /// No description provided for @landingHoldingOneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get landingHoldingOneYear;
+
+  /// No description provided for @landingHoldingFiveYears.
+  ///
+  /// In en, this message translates to:
+  /// **'5 years'**
+  String get landingHoldingFiveYears;
+
+  /// No description provided for @landingOfPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'of portfolio'**
+  String get landingOfPortfolio;
+
+  /// No description provided for @landingPrivacyToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle privacy mode'**
+  String get landingPrivacyToggle;
+
+  /// No description provided for @landingPrivacyDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it — privacy mode is one tap in the app.'**
+  String get landingPrivacyDemo;
+
+  /// No description provided for @landingPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your server. Your keys. Your numbers.'**
+  String get landingPrivacyTitle;
+
+  /// No description provided for @landingPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler has no account with us, no ads and no paywall. It asks for the address of a Hodler API, then talks to that server and nothing else. Run your own instance, or point it at one you trust.'**
+  String get landingPrivacyBody;
+
+  /// No description provided for @landingPrivacyPoint1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch-only by design'**
+  String get landingPrivacyPoint1Title;
+
+  /// No description provided for @landingPrivacyPoint1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Public descriptors, xpubs and addresses only. No signing, no seed phrases.'**
+  String get landingPrivacyPoint1Body;
+
+  /// No description provided for @landingPrivacyPoint2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-hosted when you want'**
+  String get landingPrivacyPoint2Title;
+
+  /// No description provided for @landingPrivacyPoint2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The web build ships as a Docker image. The Android app takes any server URL.'**
+  String get landingPrivacyPoint2Body;
+
+  /// No description provided for @landingPrivacyPoint3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by default'**
+  String get landingPrivacyPoint3Title;
+
+  /// No description provided for @landingPrivacyPoint3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy mode masks your portfolio figures, charts and gain/loss chips across the app.'**
+  String get landingPrivacyPoint3Body;
+
+  /// No description provided for @landingReadSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the source'**
+  String get landingReadSource;
+
+  /// No description provided for @landingLanguagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten currencies. Five languages. One Bitcoin.'**
+  String get landingLanguagesTitle;
+
+  /// No description provided for @landingLanguagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read every figure in the fiat currency you think in. The interface ships in English, German, Spanish, Persian and Arabic, with complete right-to-left layouts.'**
+  String get landingLanguagesBody;
+
+  /// No description provided for @landingCurrencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies'**
+  String get landingCurrencies;
+
+  /// No description provided for @landingLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get landingLanguages;
+
+  /// No description provided for @landingLanguageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole app follows the language you pick here.'**
+  String get landingLanguageNote;
+
+  /// No description provided for @landingFaqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A few things worth knowing.'**
+  String get landingFaqTitle;
+
+  /// No description provided for @landingFaqConnectionsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do connections work?'**
+  String get landingFaqConnectionsQ;
+
+  /// No description provided for @landingFaqConnectionsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.'**
+  String get landingFaqConnectionsA;
+
+  /// No description provided for @landingFaq1Q.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I have to run my own server?'**
+  String get landingFaq1Q;
+
+  /// No description provided for @landingFaq1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler needs a Hodler API. You point the app at an instance you operate or trust; there is no account with us, and nothing is sent anywhere else.'**
+  String get landingFaq1A;
+
+  /// No description provided for @landingFaq2Q.
+  ///
+  /// In en, this message translates to:
+  /// **'Does Hodler ever see my keys?'**
+  String get landingFaq2Q;
+
+  /// No description provided for @landingFaq2A.
+  ///
+  /// In en, this message translates to:
+  /// **'No. Wallet connections are watch-only: a descriptor, an extended public key or a single address. Hodler never asks for a seed phrase, a private key or a signature.'**
+  String get landingFaq2A;
+
+  /// No description provided for @landingFaq3Q.
+  ///
+  /// In en, this message translates to:
+  /// **'What does it cost?'**
+  String get landingFaq3Q;
+
+  /// No description provided for @landingFaq3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing. Hodler is free and open source. If you self-host, you pay only for the machine it runs on.'**
+  String get landingFaq3A;
+
+  /// No description provided for @landingFaq4Q.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the tax figure tax advice?'**
+  String get landingFaq4Q;
+
+  /// No description provided for @landingFaq4A.
+  ///
+  /// In en, this message translates to:
+  /// **'No. Hodler tracks holding periods and shows the fiat amount you could sell tax-free under the period you set. Check your local rules with a qualified adviser.'**
+  String get landingFaq4A;
+
+  /// No description provided for @landingFaq5Q.
+  ///
+  /// In en, this message translates to:
+  /// **'Which coins are supported?'**
+  String get landingFaq5Q;
+
+  /// No description provided for @landingFaq5A.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin. Only Bitcoin. No altcoins, no tokens, no “crypto” dashboard.'**
+  String get landingFaq5A;
+
+  /// No description provided for @landingGithubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source, end to end.'**
+  String get landingGithubTitle;
+
+  /// No description provided for @landingGithubBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Read every line before you trust it with a number. Hodler is developed in the open; issues and pull requests are welcome.'**
+  String get landingGithubBody;
+
+  /// No description provided for @landingStarGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Star on GitHub'**
+  String get landingStarGithub;
+
+  /// No description provided for @landingReportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get landingReportIssue;
+
+  /// No description provided for @landingSupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the project'**
+  String get landingSupportTitle;
+
+  /// No description provided for @landingSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.'**
+  String get landingSupportBody;
+
+  /// No description provided for @landingSupportCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy me a coffee'**
+  String get landingSupportCoffee;
+
+  /// No description provided for @landingSupportKofi.
+  ///
+  /// In en, this message translates to:
+  /// **'Ko-fi'**
+  String get landingSupportKofi;
+
+  /// Button that opens the Ko-fi page
+  ///
+  /// In en, this message translates to:
+  /// **'Support me on Ko-fi'**
+  String get landingSupportKofiCta;
+
+  /// No description provided for @landingFinalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See Bitcoin more clearly.'**
+  String get landingFinalTitle;
+
+  /// No description provided for @landingFinalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Hodler, point it at your server, and get your numbers back.'**
+  String get landingFinalBody;
+
+  /// No description provided for @landingFinalCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Hodler'**
+  String get landingFinalCta;
+
+  /// No description provided for @landingFooterTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.'**
+  String get landingFooterTagline;
+
+  /// No description provided for @landingFooterSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get landingFooterSource;
+
+  /// No description provided for @landingFooterIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get landingFooterIssues;
+
+  /// No description provided for @landingFooterProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get landingFooterProject;
+
+  /// No description provided for @landingFooterSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get landingFooterSupport;
+
+  /// No description provided for @landingFooterBitcoinOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin only.'**
+  String get landingFooterBitcoinOnly;
 }
 
 class _AppLocalizationsDelegate

@@ -27,7 +27,7 @@ class FiatAmountDto extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'amount': amount,
-      'fiatCurrency': fiatCurrency.index,
+      'fiatCurrency': fiatCurrency.value,
     };
   }
 

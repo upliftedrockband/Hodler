@@ -1724,4 +1724,340 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get valuesHidden => 'Valores ocultos';
+
+  @override
+  String get landingNavProduct => 'Producto';
+
+  @override
+  String get landingNavPrivacy => 'Privacidad';
+
+  @override
+  String get landingNavIntegrations => 'Integraciones';
+
+  @override
+  String get landingNavFaq => 'Preguntas';
+
+  @override
+  String get landingOpenApp => 'Abrir Hodler';
+
+  @override
+  String get landingOpenAppShort => 'Abrir app';
+
+  @override
+  String get landingViewGithub => 'Ver en GitHub';
+
+  @override
+  String get landingHeroTitleLead => 'Tu Bitcoin.';
+
+  @override
+  String get landingHeroTitleAccent => 'En perspectiva.';
+
+  @override
+  String get landingHeroBody =>
+      'Gestiona todas tus carteras y exchanges en un único portafolio privado. Mira lo que tienes, lo que costó y lo que podrías vender sin impuestos, sin entregar tus cifras a un proveedor.';
+
+  @override
+  String get landingTrustSelfHosted => 'Autoalojable';
+
+  @override
+  String get landingTrustWatchOnly => 'Solo lectura';
+
+  @override
+  String get landingTrustOpenSource => 'Código abierto';
+
+  @override
+  String get landingIllustrative =>
+      'Datos ilustrativos: los reales los aporta tu servidor.';
+
+  @override
+  String get landingYtd => 'En el año';
+
+  @override
+  String get landingAvgCost => 'Coste medio';
+
+  @override
+  String get landingTaxFree => 'Sin impuestos';
+
+  @override
+  String get landingWallets => 'Carteras';
+
+  @override
+  String get landingIntegrationsTitle =>
+      'Tus carteras y exchanges, en un solo sitio.';
+
+  @override
+  String get landingIntegrationsBody =>
+      'Conecta carteras en modo solo lectura, añade cualquier dirección Bitcoin o vincula Kraken o Bitpanda. Hodler nunca pide una frase semilla, una clave privada ni una firma.';
+
+  @override
+  String get landingIntegrationsPrev => 'Integraciones anteriores';
+
+  @override
+  String get landingIntegrationsNext => 'Siguientes integraciones';
+
+  @override
+  String get landingAnyAddress => 'Cualquier dirección Bitcoin';
+
+  @override
+  String get landingHowConnectionsWork => 'Cómo funcionan las conexiones';
+
+  @override
+  String get landingFeaturesTitle => 'Más claridad en cada paso.';
+
+  @override
+  String get landingFeaturesBody =>
+      'Las cifras vienen de tu backend. Hodler las muestra en el orden que necesitas, sin recalcular ninguna.';
+
+  @override
+  String get landingFeature1Title => 'Cada sat. Una imagen clara.';
+
+  @override
+  String get landingFeature1Body =>
+      'Saldo, coste medio, ganancias y pérdidas, inversión neta y rendimiento anual. Tu backend calcula; Hodler muestra el resultado sin recalcular ninguna cifra.';
+
+  @override
+  String get landingFeature1Point1 =>
+      'Valor del portafolio y G/P, con el porcentaje junto al importe';
+
+  @override
+  String get landingFeature1Point2 =>
+      'Coste medio e inversión neta de todo el portafolio';
+
+  @override
+  String get landingFeature1Point3 =>
+      'Rendimiento anual exactamente como lo calcula tu backend';
+
+  @override
+  String get landingFeature2Title => 'Todo el libro. Desde cualquier fuente.';
+
+  @override
+  String get landingFeature2Body =>
+      'Entradas manuales, operaciones de exchange y actividad on-chain en un libro filtrable. Abre una fila para ver detalles, una nota o el explorador de bloques.';
+
+  @override
+  String get landingFeature2Point1 => 'Filtra por año, tipo o exchange';
+
+  @override
+  String get landingFeature2Point2 =>
+      'Las filas on-chain siguen en solo lectura mientras la cartera está conectada';
+
+  @override
+  String get landingFeature2Point3 =>
+      'Edita notas de cartera sin convertir una fila de la cadena en una operación manual';
+
+  @override
+  String get landingFeature3Title => 'Sabe qué podrías vender sin impuestos.';
+
+  @override
+  String get landingFeature3Body =>
+      'Define el periodo de tenencia de tu jurisdicción. Hodler lo aplica a tu libro y muestra el importe fiat que podrías cobrar hoy sin impuestos.';
+
+  @override
+  String get landingFeature3Point1 =>
+      'Un año, cinco años, sin mínimo o siempre sujeto a impuestos';
+
+  @override
+  String get landingFeature3Point2 =>
+      'El importe libre de impuestos sigue el precio BTC en vivo';
+
+  @override
+  String get landingFeature3Point3 =>
+      'Un toque oculta cada cifra del portafolio en toda la app';
+
+  @override
+  String get landingEverywhereTitleLead => 'Un portafolio.';
+
+  @override
+  String get landingEverywhereTitleAccent => 'Cada pantalla.';
+
+  @override
+  String get landingEverywhereBody =>
+      'En el escritorio o en movimiento. Cada pantalla lee el mismo servidor, así que el libro, el gráfico y la cifra fiscal nunca divergen.';
+
+  @override
+  String get landingEverywhereWeb => 'App web (PWA)';
+
+  @override
+  String get landingEverywhereAndroid => 'Android (APK)';
+
+  @override
+  String get landingEverywhereAlt =>
+      'El mismo portafolio en escritorio, tableta y teléfono.';
+
+  @override
+  String get landingTaxFreeAmount => 'Importe libre de impuestos';
+
+  @override
+  String get landingHoldingPeriod => 'Periodo de tenencia';
+
+  @override
+  String get landingHoldingNone => 'Sin mínimo';
+
+  @override
+  String get landingHoldingOneYear => '1 año';
+
+  @override
+  String get landingHoldingFiveYears => '5 años';
+
+  @override
+  String get landingOfPortfolio => 'del portafolio';
+
+  @override
+  String get landingPrivacyToggle => 'Activar modo privacidad';
+
+  @override
+  String get landingPrivacyDemo =>
+      'Pruébalo: el modo privacidad está a un toque en la app.';
+
+  @override
+  String get landingPrivacyTitle => 'Tu servidor. Tus claves. Tus cifras.';
+
+  @override
+  String get landingPrivacyBody =>
+      'Hodler no tiene cuenta con nosotros, ni anuncios ni pago. Pide la dirección de una API de Hodler y solo habla con ese servidor. Ejecuta tu propia instancia o usa una de confianza.';
+
+  @override
+  String get landingPrivacyPoint1Title => 'Solo lectura por diseño';
+
+  @override
+  String get landingPrivacyPoint1Body =>
+      'Solo descriptores, xpubs y direcciones públicas. Sin firmas ni frases semilla.';
+
+  @override
+  String get landingPrivacyPoint2Title => 'Autoalojado cuando quieras';
+
+  @override
+  String get landingPrivacyPoint2Body =>
+      'La versión web se publica como imagen Docker. La app de Android acepta cualquier URL de servidor.';
+
+  @override
+  String get landingPrivacyPoint3Title => 'Privado por defecto';
+
+  @override
+  String get landingPrivacyPoint3Body =>
+      'El modo privacidad oculta tus cifras de portafolio, gráficos y chips de ganancia/pérdida en toda la app.';
+
+  @override
+  String get landingReadSource => 'Leer el código';
+
+  @override
+  String get landingLanguagesTitle =>
+      'Diez monedas. Cinco idiomas. Un Bitcoin.';
+
+  @override
+  String get landingLanguagesBody =>
+      'Lee cada cifra en la moneda fiat en la que piensas. La interfaz está en inglés, alemán, español, persa y árabe, con diseños completos de derecha a izquierda.';
+
+  @override
+  String get landingCurrencies => 'Monedas';
+
+  @override
+  String get landingLanguages => 'Idiomas';
+
+  @override
+  String get landingLanguageNote =>
+      'Toda la app sigue el idioma que elijas aquí.';
+
+  @override
+  String get landingFaqTitle => 'Unas cuantas cosas que conviene saber.';
+
+  @override
+  String get landingFaqConnectionsQ => '¿Cómo funcionan las conexiones?';
+
+  @override
+  String get landingFaqConnectionsA =>
+      'Elige una cartera o un exchange y pega lo que te da: el descriptor o la clave pública extendida de una cartera, cualquier dirección Bitcoin, o claves API de solo lectura para Kraken o Bitpanda. Hodler lo pasa a tu servidor, que lee saldos e historial de la cadena o del exchange.\n\nNada que pueda gastar una moneda pasa por Hodler: ni frase semilla, ni clave privada, ni firma. Elimina una conexión cuando quieras y revoca allí la clave del exchange para cortarla en origen.';
+
+  @override
+  String get landingFaq1Q => '¿Tengo que ejecutar mi propio servidor?';
+
+  @override
+  String get landingFaq1A =>
+      'Hodler necesita una API de Hodler. Apunta la app a una instancia que ejecutes o en la que confíes; no hay cuenta con nosotros y nada se envía a otro sitio.';
+
+  @override
+  String get landingFaq2Q => '¿Hodler ve alguna vez mis claves?';
+
+  @override
+  String get landingFaq2A =>
+      'No. Las conexiones son de solo lectura: un descriptor, una clave pública extendida o una dirección. Hodler nunca pide frase semilla, clave privada ni firma.';
+
+  @override
+  String get landingFaq3Q => '¿Cuánto cuesta?';
+
+  @override
+  String get landingFaq3A =>
+      'Nada. Hodler es gratis y de código abierto. Si lo autoalojas, solo pagas la máquina.';
+
+  @override
+  String get landingFaq4Q => '¿La cifra de impuestos es asesoramiento fiscal?';
+
+  @override
+  String get landingFaq4A =>
+      'No. Hodler sigue los periodos de tenencia y muestra el importe que podrías vender sin impuestos según el periodo que elijas. Consulta tus normas locales con un asesor cualificado.';
+
+  @override
+  String get landingFaq5Q => '¿Qué monedas admite?';
+
+  @override
+  String get landingFaq5A =>
+      'Bitcoin. Solo Bitcoin. Sin altcoins, sin tokens, sin panel de «cripto».';
+
+  @override
+  String get landingGithubTitle => 'Código abierto, de principio a fin.';
+
+  @override
+  String get landingGithubBody =>
+      'Lee cada línea antes de confiarle una cifra. Hodler se desarrolla en abierto; las issues y los pull requests son bienvenidos.';
+
+  @override
+  String get landingStarGithub => 'Dar una estrella en GitHub';
+
+  @override
+  String get landingReportIssue => 'Informar de un problema';
+
+  @override
+  String get landingSupportTitle => 'Apoya el proyecto';
+
+  @override
+  String get landingSupportBody =>
+      'Hodler es gratis y de código abierto, sin anuncios, sin cuenta y sin muro de pago. Si te ahorra tiempo, una propina puntual mantiene el trabajo en marcha. Nada en la app queda bloqueado por ello.';
+
+  @override
+  String get landingSupportCoffee => 'Buy me a coffee';
+
+  @override
+  String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get landingSupportKofiCta => 'Apóyame en Ko-fi';
+
+  @override
+  String get landingFinalTitle => 'Ve Bitcoin con más claridad.';
+
+  @override
+  String get landingFinalBody =>
+      'Abre Hodler, apúntalo a tu servidor y recupera tus cifras.';
+
+  @override
+  String get landingFinalCta => 'Abrir Hodler';
+
+  @override
+  String get landingFooterTagline =>
+      'Un tracker de portafolio Bitcoin sencillo, seguro y sin tonterías. Para todos.';
+
+  @override
+  String get landingFooterSource => 'Código';
+
+  @override
+  String get landingFooterIssues => 'Incidencias';
+
+  @override
+  String get landingFooterProject => 'Proyecto';
+
+  @override
+  String get landingFooterSupport => 'Apoyar';
+
+  @override
+  String get landingFooterBitcoinOnly => 'Solo Bitcoin.';
 }

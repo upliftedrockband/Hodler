@@ -23,6 +23,7 @@ flutter build web --release --base-href "/" --pwa-strategy offline-first
 ## Architecture
 
 - Feature-first layout: `lib/features/<feature>/{application,data,domain,presentation}`. State management is `flutter_bloc` only.
+- The public landing page is a Flutter surface in `lib/features/landing/`, not a separate web app. `AppWrapper` shows it only on a standalone web build with no configured server; `?app=1` (also the PWA `start_url`) skips it. It forces the dark theme, its portfolio/ledger/tax previews are illustrative and labelled, and its tax-card privacy toggle is the one live interaction.
 - Services and blocs are registered with GetIt in `lib/core/utils/dependency_injection.dart`; register new ones there (`main()` calls `registerServices()` before `runApp`).
 - `Dio` is a singleton whose `baseUrl` is read once from secure storage at startup; `ServerBloc` rewrites `dio.options.baseUrl` when the user changes servers. Build SignalR URLs with `ServerBloc.buildHubUrl(...)`. `ServerBloc.isEmbedded` is true when `core/utils/embedded_server.dart` finds the `hodler-embedded` meta tag; in that mode loading, saving and clearing always resolve to the current origin, and the login screen hides "Change Server".
 - Navigation is imperative (`Navigator.push`) from `MaterialApp(home: AppWrapper)`; there are no named routes and no `go_router`. `AppWrapper` gates server selection → auth → dashboard.

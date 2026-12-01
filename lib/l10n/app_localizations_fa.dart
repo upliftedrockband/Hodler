@@ -1691,4 +1691,338 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get valuesHidden => 'مقادیر پنهان است';
+
+  @override
+  String get landingNavProduct => 'محصول';
+
+  @override
+  String get landingNavPrivacy => 'حریم خصوصی';
+
+  @override
+  String get landingNavIntegrations => 'یکپارچه‌سازی‌ها';
+
+  @override
+  String get landingNavFaq => 'پرسش‌های متداول';
+
+  @override
+  String get landingOpenApp => 'باز کردن Hodler';
+
+  @override
+  String get landingOpenAppShort => 'باز کردن برنامه';
+
+  @override
+  String get landingViewGithub => 'مشاهده در GitHub';
+
+  @override
+  String get landingHeroTitleLead => 'بیت‌کوین شما.';
+
+  @override
+  String get landingHeroTitleAccent => 'در یک نگاه.';
+
+  @override
+  String get landingHeroBody =>
+      'همه کیف‌پول‌ها و صرافی‌ها را در یک پرتفوی خصوصی دنبال کن. ببین چه داری، چقدر خریده‌اند و چه مقدار را می‌توانی بدون مالیات بفروشی — بدون اینکه اعدادت را به یک ارائه‌دهنده بسپاری.';
+
+  @override
+  String get landingTrustSelfHosted => 'قابل میزبانی شخصی';
+
+  @override
+  String get landingTrustWatchOnly => 'فقط خواندنی';
+
+  @override
+  String get landingTrustOpenSource => 'متن‌باز';
+
+  @override
+  String get landingIllustrative =>
+      'داده‌های نمونه — اعداد واقعی از سرور خودت می‌آید.';
+
+  @override
+  String get landingYtd => 'از ابتدای سال';
+
+  @override
+  String get landingAvgCost => 'میانگین هزینه';
+
+  @override
+  String get landingTaxFree => 'معاف از مالیات';
+
+  @override
+  String get landingWallets => 'کیف‌پول‌ها';
+
+  @override
+  String get landingIntegrationsTitle =>
+      'کیف‌پول‌ها و صرافی‌های خودت را بیاور.';
+
+  @override
+  String get landingIntegrationsBody =>
+      'کیف‌پول‌ها را فقط خواندنی وصل کن، هر آدرس بیت‌کوین را اضافه کن یا Kraken یا Bitpanda را متصل کن. Hodler هرگز عبارت بازیابی، کلید خصوصی یا امضا نمی‌خواهد.';
+
+  @override
+  String get landingIntegrationsPrev => 'یکپارچه‌سازی‌های قبلی';
+
+  @override
+  String get landingIntegrationsNext => 'یکپارچه‌سازی‌های بعدی';
+
+  @override
+  String get landingAnyAddress => 'هر آدرس بیت‌کوین';
+
+  @override
+  String get landingHowConnectionsWork => 'اتصال‌ها چگونه کار می‌کنند';
+
+  @override
+  String get landingFeaturesTitle => 'شفافیت بیشتر در هر قدم.';
+
+  @override
+  String get landingFeaturesBody =>
+      'اعداد از بک‌اند تو می‌آیند. Hodler آن‌ها را به ترتیبی که لازم داری نشان می‌دهد، بدون اینکه هیچ رقمی را دوباره بسازد.';
+
+  @override
+  String get landingFeature1Title => 'هر ساتوشی. یک تصویر روشن.';
+
+  @override
+  String get landingFeature1Body =>
+      'موجودی، میانگین هزینه، سود و زیان، سرمایه‌گذاری خالص و عملکرد سالانه. بک‌اند تو محاسبه می‌کند؛ Hodler نتیجه را نشان می‌دهد بدون اینکه هیچ رقمی را دوباره بسازد.';
+
+  @override
+  String get landingFeature1Point1 =>
+      'ارزش پرتفوی و سود/زیان، با درصد کنار مبلغ';
+
+  @override
+  String get landingFeature1Point2 =>
+      'میانگین هزینه و سرمایه‌گذاری خالص برای کل پرتفوی';
+
+  @override
+  String get landingFeature1Point3 =>
+      'عملکرد سالانه دقیقاً همان‌طور که بک‌اند محاسبه می‌کند';
+
+  @override
+  String get landingFeature2Title => 'کل دفتر. از هر منبع.';
+
+  @override
+  String get landingFeature2Body =>
+      'ورودی‌های دستی، معاملات صرافی و فعالیت آنچین کیف‌پول در یک دفتر قابل فیلتر. هر ردیف را برای جزئیات، یادداشت یا مرورگر بلاک باز کن.';
+
+  @override
+  String get landingFeature2Point1 => 'فیلتر بر اساس سال، نوع یا صرافی';
+
+  @override
+  String get landingFeature2Point2 =>
+      'ردیف‌های آنچین تا وقتی کیف‌پول متصل است فقط خواندنی می‌مانند';
+
+  @override
+  String get landingFeature2Point3 =>
+      'یادداشت کیف‌پول را ویرایش کن بدون اینکه ردیف آنچین به معامله دستی تبدیل شود';
+
+  @override
+  String get landingFeature3Title => 'بدان چه را می‌توانی بدون مالیات بفروشی.';
+
+  @override
+  String get landingFeature3Body =>
+      'دوره نگهداری کشورت را تعیین کن. Hodler آن را روی دفترت اعمال می‌کند و مبلغ فیات را نشان می‌دهد که امروز می‌توانی بدون مالیات نقد کنی.';
+
+  @override
+  String get landingFeature3Point1 =>
+      'یک سال، پنج سال، بدون حداقل، یا همیشه مشمول مالیات';
+
+  @override
+  String get landingFeature3Point2 =>
+      'مبلغ معاف از مالیات با قیمت زنده بیت‌کوین همراه است';
+
+  @override
+  String get landingFeature3Point3 =>
+      'یک ضربه همه اعداد پرتفوی را در کل برنامه پنهان می‌کند';
+
+  @override
+  String get landingEverywhereTitleLead => 'یک پرتفوی.';
+
+  @override
+  String get landingEverywhereTitleAccent => 'هر نمایشگر.';
+
+  @override
+  String get landingEverywhereBody =>
+      'پشت میز یا در حرکت. هر نمایشگر از همان سرور می‌خواند، پس دفتر، نمودار و رقم مالیاتی هرگز از هم جدا نمی‌شوند.';
+
+  @override
+  String get landingEverywhereWeb => 'اپ وب (PWA)';
+
+  @override
+  String get landingEverywhereAndroid => 'اندروید (APK)';
+
+  @override
+  String get landingEverywhereAlt => 'همان پرتفوی روی رایانه، تبلت و گوشی.';
+
+  @override
+  String get landingTaxFreeAmount => 'مبلغ معاف از مالیات';
+
+  @override
+  String get landingHoldingPeriod => 'دوره نگهداری';
+
+  @override
+  String get landingHoldingNone => 'بدون حداقل';
+
+  @override
+  String get landingHoldingOneYear => '۱ سال';
+
+  @override
+  String get landingHoldingFiveYears => '۵ سال';
+
+  @override
+  String get landingOfPortfolio => 'از پرتفوی';
+
+  @override
+  String get landingPrivacyToggle => 'تغییر حالت حریم خصوصی';
+
+  @override
+  String get landingPrivacyDemo =>
+      'امتحان کن — حالت حریم خصوصی در برنامه یک ضربه فاصله دارد.';
+
+  @override
+  String get landingPrivacyTitle => 'سرور تو. کلیدهای تو. اعداد تو.';
+
+  @override
+  String get landingPrivacyBody =>
+      'Hodler نزد ما حساب کاربری، تبلیغ یا پرداخت اجباری ندارد. آدرس یک Hodler API را می‌پرسد و بعد فقط با همان سرور حرف می‌زند. نمونه خودت را اجرا کن یا از نمونه‌ای که به آن اعتماد داری استفاده کن.';
+
+  @override
+  String get landingPrivacyPoint1Title => 'فقط خواندنی به‌صورت طراحی';
+
+  @override
+  String get landingPrivacyPoint1Body =>
+      'فقط descriptor، xpub و آدرس‌های عمومی. بدون امضا، بدون عبارت بازیابی.';
+
+  @override
+  String get landingPrivacyPoint2Title => 'میزبانی شخصی وقتی بخواهی';
+
+  @override
+  String get landingPrivacyPoint2Body =>
+      'نسخه وب به‌صورت ایمیج Docker منتشر می‌شود. اپ اندروید هر آدرس سروری را می‌پذیرد.';
+
+  @override
+  String get landingPrivacyPoint3Title => 'خصوصی به‌صورت پیش‌فرض';
+
+  @override
+  String get landingPrivacyPoint3Body =>
+      'حالت حریم خصوصی اعداد پرتفوی، نمودارها و نشان‌های سود/زیان را در کل برنامه پنهان می‌کند.';
+
+  @override
+  String get landingReadSource => 'کد منبع را بخوان';
+
+  @override
+  String get landingLanguagesTitle => 'ده ارز. پنج زبان. یک بیت‌کوین.';
+
+  @override
+  String get landingLanguagesBody =>
+      'هر عدد را به ارز فیاتی که با آن فکر می‌کنی بخوان. رابط به انگلیسی، آلمانی، اسپانیایی، فارسی و عربی با چیدمان کامل راست‌به‌چپ ارائه می‌شود.';
+
+  @override
+  String get landingCurrencies => 'ارزها';
+
+  @override
+  String get landingLanguages => 'زبان‌ها';
+
+  @override
+  String get landingLanguageNote =>
+      'کل برنامه از زبانی که اینجا انتخاب می‌کنی پیروی می‌کند.';
+
+  @override
+  String get landingFaqTitle => 'چند نکته که خوب است بدانی.';
+
+  @override
+  String get landingFaqConnectionsQ => 'اتصال‌ها چگونه کار می‌کنند؟';
+
+  @override
+  String get landingFaqConnectionsA =>
+      'یک کیف‌پول یا صرافی را انتخاب کن و آنچه در اختیارت می‌گذارد را جای‌گذاری کن: descriptor یا کلید عمومی گستردهٔ کیف‌پول، هر آدرس بیت‌کوین، یا کلیدهای API فقط‌خواندنی برای Kraken یا Bitpanda. Hodler آن را به سرور خودت می‌رساند و سرور موجودی و تاریخچه را از زنجیره یا صرافی می‌خواند.\n\nچیزی که بتواند سکه‌ای خرج کند از Hodler نمی‌گذرد: نه عبارت بازیابی، نه کلید خصوصی، نه امضا. هر زمان خواستی اتصال را حذف کن و کلید صرافی را همان‌جا باطل کن تا از مبدأ قطع شود.';
+
+  @override
+  String get landingFaq1Q => 'آیا باید سرور خودم را اجرا کنم؟';
+
+  @override
+  String get landingFaq1A =>
+      'Hodler به یک Hodler API نیاز دارد. برنامه را به نمونه‌ای که خودت اداره می‌کنی یا به آن اعتماد داری وصل کن؛ حسابی نزد ما وجود ندارد و چیزی جای دیگری فرستاده نمی‌شود.';
+
+  @override
+  String get landingFaq2Q => 'آیا Hodler هرگز کلیدهایم را می‌بیند؟';
+
+  @override
+  String get landingFaq2A =>
+      'نه. اتصال کیف‌پول‌ها فقط خواندنی است: یک descriptor، کلید عمومی گسترده یا یک آدرس. Hodler هرگز عبارت بازیابی، کلید خصوصی یا امضا نمی‌خواهد.';
+
+  @override
+  String get landingFaq3Q => 'هزینه‌اش چقدر است؟';
+
+  @override
+  String get landingFaq3A =>
+      'هیچ. Hodler رایگان و متن‌باز است. اگر خودت میزبانی کنی، فقط هزینه دستگاه را می‌پردازی.';
+
+  @override
+  String get landingFaq4Q => 'آیا رقم مالیات مشاوره مالیاتی است؟';
+
+  @override
+  String get landingFaq4A =>
+      'نه. Hodler دوره‌های نگهداری را دنبال می‌کند و مبلغی را نشان می‌دهد که بر اساس دوره انتخابی می‌توانی بدون مالیات بفروشی. قوانین محلی را با مشاور واجد شرایط بررسی کن.';
+
+  @override
+  String get landingFaq5Q => 'کدام ارزها پشتیبانی می‌شوند؟';
+
+  @override
+  String get landingFaq5A =>
+      'بیت‌کوین. فقط بیت‌کوین. بدون آلت‌کوین، توکن یا داشبورد «کریپتو».';
+
+  @override
+  String get landingGithubTitle => 'متن‌باز، از ابتدا تا انتها.';
+
+  @override
+  String get landingGithubBody =>
+      'هر خط را بخوان قبل از اینکه رقمی را به آن بسپاری. Hodler آشکارا توسعه می‌یابد؛ ایشوها و پول‌رکوئست‌ها خوش‌آمده‌اند.';
+
+  @override
+  String get landingStarGithub => 'ستاره دادن در GitHub';
+
+  @override
+  String get landingReportIssue => 'گزارش مشکل';
+
+  @override
+  String get landingSupportTitle => 'از پروژه حمایت کنید';
+
+  @override
+  String get landingSupportBody =>
+      'هودلر رایگان و متن‌باز است، بدون تبلیغ، بدون حساب کاربری و بدون دیوار پرداخت. اگر برایتان در وقت صرفه‌جویی می‌کند، یک انعام یک‌باره کار را ادامه‌دار می‌کند. هیچ بخشی از برنامه پشت آن قفل نیست.';
+
+  @override
+  String get landingSupportCoffee => 'Buy me a coffee';
+
+  @override
+  String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get landingSupportKofiCta => 'از من در Ko-fi حمایت کنید';
+
+  @override
+  String get landingFinalTitle => 'بیت‌کوین را روشن‌تر ببین.';
+
+  @override
+  String get landingFinalBody =>
+      'Hodler را باز کن، به سرور خودت وصل کن و اعدادت را پس بگیر.';
+
+  @override
+  String get landingFinalCta => 'باز کردن Hodler';
+
+  @override
+  String get landingFooterTagline =>
+      'یک ردیاب پرتفوی بیت‌کوین روان، امن و بدون حاشیه. برای همه.';
+
+  @override
+  String get landingFooterSource => 'منبع';
+
+  @override
+  String get landingFooterIssues => 'مشکلات';
+
+  @override
+  String get landingFooterProject => 'پروژه';
+
+  @override
+  String get landingFooterSupport => 'حمایت';
+
+  @override
+  String get landingFooterBitcoinOnly => 'فقط بیت‌کوین.';
 }

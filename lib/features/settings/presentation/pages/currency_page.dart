@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/core/services/notification_service.dart';
@@ -28,9 +29,19 @@ class _CurrencyPageState extends State<CurrencyPage> {
   void initState() {
     super.initState();
     final state = context.read<SettingsBloc>().state;
-    if (state is SettingsLoaded) {
-      _selectedCurrency = state.displayCurrency.code;
-    }
+    _selectedCurrency = switch (state) {
+      SettingsLoaded(:final displayCurrency) => displayCurrency.code,
+      SettingsCached(:final displayCurrency) => displayCurrency.code,
+      _ => _selectedCurrency,
+    };
+  }
+
+  /// Column count chosen so the twelve supported currencies fill complete rows:
+  /// two, three and four all divide twelve evenly, so no row is left ragged.
+  static int _columnsForWidth(double width) {
+    if (width >= 900) return 4;
+    if (width >= 600) return 3;
+    return 2;
   }
 
   @override
@@ -94,28 +105,25 @@ class _CurrencyPageState extends State<CurrencyPage> {
                     ? Center(child: Text(l10n.noCurrenciesFound))
                     : LayoutBuilder(
                         builder: (context, constraints) {
-                          final useGrid = constraints.maxWidth >= 700;
-                          if (!useGrid) {
-                            return ListView.separated(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              itemCount: _filteredCurrencies.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 8),
-                              itemBuilder: (context, index) =>
-                                  _buildCurrencyTile(
-                                    context,
-                                    _filteredCurrencies[index],
-                                  ),
-                            );
-                          }
+                          final spacing = context.spacing.md;
+                          // Grow the row height with the system text size so the
+                          // tile label and code never clip.
+                          final textScale =
+                              MediaQuery.textScalerOf(context).scale(14) / 14;
+                          final scale = (textScale - 1)
+                              .clamp(0.0, 1.0)
+                              .toDouble();
+                          final rowHeight = 120.0 + 34.0 * scale;
                           return GridView.builder(
                             padding: const EdgeInsets.only(bottom: 16),
                             gridDelegate:
-                                const SliverGridDelegateWithMaxCrossAxisExtent(
-                                  maxCrossAxisExtent: 420,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
-                                  childAspectRatio: 4.2,
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: _columnsForWidth(
+                                    constraints.maxWidth,
+                                  ),
+                                  crossAxisSpacing: spacing,
+                                  mainAxisSpacing: spacing,
+                                  mainAxisExtent: rowHeight,
                                 ),
                             itemCount: _filteredCurrencies.length,
                             itemBuilder: (context, index) => _buildCurrencyTile(
@@ -134,48 +142,93 @@ class _CurrencyPageState extends State<CurrencyPage> {
   }
 
   Widget _buildCurrencyTile(BuildContext context, FiatCurrency currency) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final spacing = context.spacing;
     final isSelected = _selectedCurrency == currency.code;
-    final primary = Theme.of(context).colorScheme.primary;
-    return InkWell(
-      onTap: () {
-        setState(() => _selectedCurrency = currency.code);
-        context.read<SettingsBloc>().add(
-          ChangeDisplayCurrency(currency: currency),
-        );
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? primary : Colors.transparent,
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            FlagIcon(countryCode: currency.flag, size: 44),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+    final radius = BorderRadius.circular(context.radii.md);
+
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: Material(
+          color: isSelected
+              ? Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.06),
+                  colors.surface,
+                )
+              : colors.surface,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              setState(() => _selectedCurrency = currency.code);
+              context.read<SettingsBloc>().add(
+                ChangeDisplayCurrency(currency: currency),
+              );
+            },
+            hoverColor: colors.onSurface.withValues(alpha: 0.04),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: spacing.sm,
+                vertical: spacing.md,
+              ),
+              // Painted foreground so the selected ring never nudges the content.
+              foregroundDecoration: BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(
+                  color: isSelected ? colors.primary : colors.outline,
+                  width: isSelected ? 2 : 1,
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Text(
-                    currency.longName,
-                    style: Theme.of(context).textTheme.titleSmall,
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      FlagIcon(countryCode: currency.flag, size: 34),
+                      spacing.gapSm,
+                      Text(
+                        currency.longName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      spacing.gapXs,
+                      // The ticker leads the symbol, so keep this run LTR even
+                      // in Arabic and Farsi; otherwise bidi flips it to
+                      // "$ · USD".
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          '${currency.code} · ${currency.symbol}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    '${currency.code} (${currency.symbol})',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  if (isSelected)
+                    PositionedDirectional(
+                      top: 0,
+                      end: 0,
+                      child: Icon(
+                        Icons.check_circle,
+                        color: colors.primary,
+                        size: 18,
+                      ),
+                    ),
                 ],
               ),
             ),
-            if (isSelected) Icon(Icons.check_circle, color: primary, size: 24),
-          ],
+          ),
         ),
       ),
     );

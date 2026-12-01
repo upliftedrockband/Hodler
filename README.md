@@ -63,3 +63,12 @@ it and syncs its history.
 
 The selected server must be reachable before connecting; the address import is
 performed by the backend outbox.
+
+## Support
+
+Hodler is free and open source, with no ads, no account and no paywall. If it
+saves you time, a one-off tip is welcome. It stays voluntary and unlocks
+nothing in the app.
+
+- [Buy me a coffee](https://buymeacoffee.com/upliftedrockband)
+- [Ko-fi](https://ko-fi.com/upliftedrockband)
