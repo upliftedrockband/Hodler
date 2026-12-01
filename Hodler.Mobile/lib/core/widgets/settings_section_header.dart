@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+
+class SettingsSectionHeader extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  const SettingsSectionHeader({
+    super.key,
+    required this.icon,
+    required this.title,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        context.spacing.md,
+        context.spacing.sm,
+        context.spacing.md,
+        context.spacing.xs,
+      ),
+      child: Text(
+        title.toUpperCase(),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+      ),
+    );
+  }
+}

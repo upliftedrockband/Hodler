@@ -1,0 +1,1629 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:hodler/core/constants/app_links.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
+import 'package:hodler/core/models/supported_locale.dart';
+import 'package:hodler/core/utils/link_launcher.dart';
+import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/flag_icon.dart';
+import 'package:hodler/core/widgets/hodler_logo.dart';
+import 'package:hodler/features/landing/presentation/landing_devices.dart';
+import 'package:hodler/features/landing/presentation/landing_previews.dart';
+import 'package:hodler/features/landing/presentation/landing_style.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
+class IntegrationsSection extends StatefulWidget {
+  const IntegrationsSection({super.key, required this.onShowConnections});
+
+  /// Scrolls to the FAQ answer that explains what a connection actually is.
+  final VoidCallback onShowConnections;
+
+  @override
+  State<IntegrationsSection> createState() => _IntegrationsSectionState();
+}
+
+class _IntegrationsSectionState extends State<IntegrationsSection>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const _gap = 12.0;
+  static const _edgeFade = 36.0;
+
+  /// The rail drifts at a calm reading pace rather than snapping between
+  /// cards: a full set of nine tiles takes just under a minute to pass.
+  static const _driftSpeed = 30.0;
+
+  static const _items = <_IntegrationItem>[
+    _IntegrationItem('BitBox02', asset: 'assets/images/wallets/bitbox.png'),
+    _IntegrationItem('Coldcard', asset: 'assets/images/wallets/coldcard.png'),
+    _IntegrationItem('Ledger', asset: 'assets/images/wallets/ledger.png'),
+    _IntegrationItem('Trezor', asset: 'assets/images/wallets/trezor.png'),
+    _IntegrationItem('Keystone', asset: 'assets/images/wallets/keystone.png'),
+    _IntegrationItem('Liana', asset: 'assets/images/wallets/liana.png'),
+    _IntegrationItem('Kraken', asset: 'assets/images/exchanges/kraken.png'),
+    _IntegrationItem('Bitpanda', asset: 'assets/images/exchanges/bitpanda.png'),
+  ];
+
+  final _controller = ScrollController();
+
+  late final Ticker _ticker;
+  Duration _lastTick = Duration.zero;
+
+  ScrollPosition? _pagePosition;
+  double _tileWidth = 170;
+  bool _visible = false;
+  bool _hovered = false;
+  bool _dragging = false;
+  bool _appActive = true;
+  bool _motionAllowed = true;
+  bool _canGoBack = false;
+  bool _canGoForward = true;
+
+  /// Width of one full lap of the rail, including the gap that separates the
+  /// last tile of a lap from the first tile of the next one. The loop is
+  /// seamless because the track repeats on exactly this period.
+  double get _pitch => (_items.length + 1) * (_tileWidth + _gap);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _ticker = createTicker(_tick);
+    _controller.addListener(_updateArrows);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _motionAllowed = !(MediaQuery.maybeOf(context)?.disableAnimations ?? false);
+    _tileWidth = LandingLayout.of(context).compact ? 150.0 : 170.0;
+
+    // The landing page is one long vertical scroll. Watch it so the loop only
+    // runs while the rail is actually on screen.
+    final pagePosition = Scrollable.maybeOf(
+      context,
+      axis: Axis.vertical,
+    )?.position;
+    if (!identical(pagePosition, _pagePosition)) {
+      _pagePosition?.removeListener(_checkVisibility);
+      _pagePosition = pagePosition;
+      _pagePosition?.addListener(_checkVisibility);
+    }
+
+    _syncTicker();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _checkVisibility();
+      _updateArrows();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final appActive = state == AppLifecycleState.resumed;
+    if (appActive == _appActive) return;
+    _appActive = appActive;
+    _syncTicker();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pagePosition?.removeListener(_checkVisibility);
+    _ticker
+      ..stop()
+      ..dispose();
+    _controller
+      ..removeListener(_updateArrows)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _tick(Duration elapsed) {
+    final delta = elapsed - _lastTick;
+    _lastTick = elapsed;
+    if (delta <= Duration.zero || !_controller.hasClients) return;
+
+    final position = _controller.position;
+    if (!position.hasContentDimensions) return;
+
+    final seconds = delta.inMicroseconds / Duration.microsecondsPerSecond;
+    final step = _driftSpeed * seconds.clamp(0.0, 0.1).toDouble();
+    // A manual scrub can park the rail anywhere in the repeated track; reducing
+    // modulo one lap keeps the drift going without a visible jump.
+    position.jumpTo((position.pixels + step) % _pitch);
+  }
+
+  /// Starts or stops the drift so it only runs when it can be seen, is not
+  /// being read or dragged, and the app is in the foreground. The rail has no
+  /// pause control: it settles under the pointer and runs on its own again as
+  /// soon as the pointer leaves.
+  void _syncTicker() {
+    if (!mounted) return;
+    final shouldRun =
+        _motionAllowed && _visible && _appActive && !_hovered && !_dragging;
+    if (shouldRun) {
+      if (!_ticker.isActive) {
+        _lastTick = Duration.zero;
+        _ticker.start();
+      }
+    } else if (_ticker.isActive) {
+      _ticker.stop();
+    }
+  }
+
+  void _checkVisibility() {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+
+    final viewportState = Scrollable.maybeOf(context, axis: Axis.vertical);
+    final viewport = viewportState?.context.findRenderObject() as RenderBox?;
+    bool visible;
+    if (viewport == null || !viewport.hasSize) {
+      visible = true;
+    } else {
+      final top = box.localToGlobal(Offset.zero).dy;
+      final viewportTop = viewport.localToGlobal(Offset.zero).dy;
+      final viewportBottom = viewportTop + viewport.size.height;
+      visible = top + box.size.height > viewportTop && top < viewportBottom;
+    }
+    if (visible == _visible) return;
+    _visible = visible;
+    _syncTicker();
+  }
+
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (!_motionAllowed) return false;
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
+      if (!_dragging) {
+        _dragging = true;
+        _syncTicker();
+      }
+    } else if (notification is ScrollEndNotification && _dragging) {
+      _dragging = false;
+      _syncTicker();
+    }
+    return false;
+  }
+
+  void _setHovered(bool hovered) {
+    if (_hovered == hovered) return;
+    _hovered = hovered;
+    _syncTicker();
+  }
+
+  void _updateArrows() {
+    if (!mounted || _motionAllowed || !_controller.hasClients) return;
+    final position = _controller.position;
+    final canGoBack = position.pixels > 1;
+    final canGoForward = position.pixels < position.maxScrollExtent - 1;
+    if (canGoBack == _canGoBack && canGoForward == _canGoForward) return;
+    setState(() {
+      _canGoBack = canGoBack;
+      _canGoForward = canGoForward;
+    });
+  }
+
+  void _scroll(int direction) {
+    if (!_controller.hasClients) return;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final position = _controller.position;
+    final target = (position.pixels + direction * (_tileWidth + _gap) * 2)
+        .clamp(0.0, position.maxScrollExtent);
+    _controller.animateTo(
+      target.toDouble(),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 420),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Motion mode runs without a control: the rail drifts on its own and stops
+  /// under the pointer. With reduce motion on there is no drift and the track
+  /// renders once, so the paged chevrons are the only way to reach the rest of
+  /// the list.
+  Widget? _buildControls(AppLocalizations l10n) {
+    if (_motionAllowed) return null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LandingIconButton(
+          icon: Icons.chevron_left,
+          tooltip: l10n.landingIntegrationsPrev,
+          onPressed: _canGoBack ? () => _scroll(-1) : null,
+        ),
+        const SizedBox(width: 8),
+        LandingIconButton(
+          icon: Icons.chevron_right,
+          tooltip: l10n.landingIntegrationsNext,
+          onPressed: _canGoForward ? () => _scroll(1) : null,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTrack(double tileWidth, int copies) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var copy = 0; copy < copies; copy++)
+          // Only the first lap is read out; the repeats exist to make the wrap
+          // invisible, not to duplicate the list for screen readers.
+          ExcludeSemantics(
+            excluding: copy > 0,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < _items.length; i++) ...[
+                  if (i > 0) const SizedBox(width: _gap),
+                  _IntegrationTile(item: _items[i], width: tileWidth),
+                ],
+                const SizedBox(width: _gap),
+                _ManualEntryTile(width: tileWidth),
+                const SizedBox(width: _gap),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+    final tileWidth = _tileWidth;
+    final controls = _buildControls(l10n);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.landingIntegrationsTitle,
+                      style: LandingText.h2(context),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Text(
+                      l10n.landingIntegrationsBody,
+                      style: LandingText.body(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!layout.compact && controls != null) ...[
+              const SizedBox(width: 24),
+              controls,
+            ],
+          ],
+        ),
+        const SizedBox(height: 28),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final copies = !_motionAllowed
+                ? 1
+                : math.max(
+                    2,
+                    constraints.hasBoundedWidth
+                        ? (constraints.maxWidth / _pitch).ceil() + 1
+                        : 3,
+                  );
+            final rail = ScrollConfiguration(
+              behavior: const _LandingScrollBehavior(),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _handleScrollNotification,
+                child: MouseRegion(
+                  onEnter: (_) => _setHovered(true),
+                  onExit: (_) => _setHovered(false),
+                  child: SingleChildScrollView(
+                    controller: _controller,
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: _buildTrack(tileWidth, copies),
+                  ),
+                ),
+              ),
+            );
+            if (!_motionAllowed) return rail;
+            return ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) {
+                final fade = (_edgeFade / bounds.width).clamp(0.0, 0.12);
+                return LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: const [
+                    Colors.transparent,
+                    Colors.white,
+                    Colors.white,
+                    Colors.transparent,
+                  ],
+                  stops: [0.0, fade, 1 - fade, 1.0],
+                ).createShader(bounds);
+              },
+              child: rail,
+            );
+          },
+        ),
+        if (layout.compact && controls != null) ...[
+          const SizedBox(height: 16),
+          controls,
+        ],
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: LandingTextLink(
+            label: l10n.landingHowConnectionsWork,
+            icon: Icons.arrow_downward,
+            onPressed: widget.onShowConnections,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _IntegrationItem {
+  const _IntegrationItem(this.name, {required this.asset});
+
+  final String name;
+  final String asset;
+}
+
+class _IntegrationTile extends StatelessWidget {
+  const _IntegrationTile({required this.item, required this.width});
+
+  final _IntegrationItem item;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 108,
+      padding: const EdgeInsets.all(14),
+      decoration: LandingDecor.panel(radius: 16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Image.asset(
+              item.asset,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: AppThemes.fontFamily,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: LandingPalette.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ManualEntryTile extends StatelessWidget {
+  const _ManualEntryTile({required this.width});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      width: width,
+      height: 108,
+      padding: const EdgeInsets.all(14),
+      decoration: LandingDecor.panel(radius: 16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: LandingPalette.accent,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.currency_bitcoin,
+              size: 24,
+              color: LandingPalette.accentInk,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            l10n.landingAnyAddress,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: AppThemes.fontFamily,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: LandingPalette.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LandingScrollBehavior extends MaterialScrollBehavior {
+  const _LandingScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+  };
+}
+
+class FeaturesSection extends StatelessWidget {
+  const FeaturesSection({
+    super.key,
+    required this.hidden,
+    required this.onToggleHidden,
+  });
+
+  final bool hidden;
+  final VoidCallback onToggleHidden;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SplitIntro(
+          title: l10n.landingFeaturesTitle,
+          body: l10n.landingFeaturesBody,
+        ),
+        const SizedBox(height: 12),
+        _Chapter(
+          first: true,
+          copy: _FeatureCopy(
+            title: l10n.landingFeature1Title,
+            body: l10n.landingFeature1Body,
+            points: [
+              l10n.landingFeature1Point1,
+              l10n.landingFeature1Point2,
+              l10n.landingFeature1Point3,
+            ],
+          ),
+          visual: DashboardPreviewCard(hidden: hidden),
+        ),
+        _Chapter(
+          reverse: true,
+          copy: _FeatureCopy(
+            title: l10n.landingFeature2Title,
+            body: l10n.landingFeature2Body,
+            points: [
+              l10n.landingFeature2Point1,
+              l10n.landingFeature2Point2,
+              l10n.landingFeature2Point3,
+            ],
+          ),
+          visual: LedgerPreviewCard(hidden: hidden),
+        ),
+        _Chapter(
+          copy: _FeatureCopy(
+            title: l10n.landingFeature3Title,
+            body: l10n.landingFeature3Body,
+            points: [
+              l10n.landingFeature3Point1,
+              l10n.landingFeature3Point2,
+              l10n.landingFeature3Point3,
+            ],
+          ),
+          visual: TaxPreviewCard(
+            hidden: hidden,
+            onToggleHidden: onToggleHidden,
+          ),
+        ),
+        EverywhereSection(hidden: hidden),
+        const SizedBox(height: 18),
+        Text(
+          l10n.landingIllustrative,
+          style: LandingText.small.copyWith(fontSize: 11.5),
+        ),
+      ],
+    );
+  }
+}
+
+class _SplitIntro extends StatelessWidget {
+  const _SplitIntro({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = LandingLayout.of(context);
+    final heading = Semantics(
+      header: true,
+      child: Text(title, style: LandingText.h2(context)),
+    );
+    final copy = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 430),
+      child: Text(body, style: LandingText.body(context)),
+    );
+
+    if (!layout.wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [heading, const SizedBox(height: 16), copy],
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          flex: 6,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: heading,
+          ),
+        ),
+        const SizedBox(width: 48),
+        Expanded(flex: 4, child: copy),
+      ],
+    );
+  }
+}
+
+class _Chapter extends StatelessWidget {
+  const _Chapter({
+    required this.copy,
+    required this.visual,
+    this.reverse = false,
+    this.first = false,
+  });
+
+  final Widget copy;
+  final Widget visual;
+  final bool reverse;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = LandingLayout.of(context);
+    final content = layout.wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (!reverse) ...[
+                Expanded(flex: 5, child: copy),
+                const SizedBox(width: 64),
+                Expanded(flex: 6, child: visual),
+              ] else ...[
+                Expanded(flex: 6, child: visual),
+                const SizedBox(width: 64),
+                Expanded(flex: 5, child: copy),
+              ],
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [copy, const SizedBox(height: 28), visual],
+          );
+
+    return Container(
+      padding: EdgeInsets.only(top: layout.sectionGapTight),
+      decoration: BoxDecoration(
+        border: first
+            ? null
+            : const Border(top: BorderSide(color: LandingPalette.hairline)),
+      ),
+      child: content,
+    );
+  }
+}
+
+class _FeatureCopy extends StatelessWidget {
+  const _FeatureCopy({
+    required this.title,
+    required this.body,
+    required this.points,
+  });
+
+  final String title;
+  final String body;
+  final List<String> points;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: LandingText.h3(context)),
+        ),
+        const SizedBox(height: 16),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Text(body, style: LandingText.body(context)),
+        ),
+        const SizedBox(height: 24),
+        for (final point in points)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 3),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 17,
+                    color: LandingPalette.accent,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    point,
+                    style: TextStyle(
+                      fontFamily: AppThemes.fontFamily,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                      color: LandingPalette.text.withValues(alpha: 0.86),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class PrivacySection extends StatelessWidget {
+  const PrivacySection({super.key, required this.onOpenApp});
+
+  final VoidCallback onOpenApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.landingPrivacyTitle, style: LandingText.h2(context)),
+        ),
+        const SizedBox(height: 18),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Text(
+            l10n.landingPrivacyBody,
+            style: LandingText.lead(context),
+          ),
+        ),
+        const SizedBox(height: 28),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            LandingButton(
+              label: l10n.landingOpenApp,
+              icon: Icons.arrow_forward,
+              onPressed: onOpenApp,
+            ),
+            LandingButton(
+              label: l10n.landingReadSource,
+              icon: Icons.arrow_outward,
+              variant: LandingButtonVariant.secondary,
+              onPressed: () =>
+                  openExternalLink(context, AppLinks.githubRepository),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final points = Column(
+      children: [
+        _PrivacyPoint(
+          icon: Icons.visibility_off_outlined,
+          title: l10n.landingPrivacyPoint1Title,
+          body: l10n.landingPrivacyPoint1Body,
+        ),
+        const LandingRule(),
+        _PrivacyPoint(
+          icon: Icons.dns_outlined,
+          title: l10n.landingPrivacyPoint2Title,
+          body: l10n.landingPrivacyPoint2Body,
+        ),
+        const LandingRule(),
+        _PrivacyPoint(
+          icon: Icons.lock_outline,
+          title: l10n.landingPrivacyPoint3Title,
+          body: l10n.landingPrivacyPoint3Body,
+        ),
+      ],
+    );
+
+    return Stack(
+      clipBehavior: Clip.hardEdge,
+      children: [
+        PositionedDirectional(
+          top: -140,
+          end: -100,
+          child: IgnorePointer(
+            child: Container(
+              width: 440,
+              height: 440,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    LandingPalette.accent.withValues(alpha: 0.12),
+                    LandingPalette.accent.withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        layout.wide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 5, child: copy),
+                  const SizedBox(width: 80),
+                  Expanded(flex: 6, child: points),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [copy, const SizedBox(height: 40), points],
+              ),
+      ],
+    );
+  }
+}
+
+class _PrivacyPoint extends StatelessWidget {
+  const _PrivacyPoint({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: LandingPalette.hairlineStrong),
+            ),
+            child: Icon(icon, size: 19, color: LandingPalette.accent),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: AppThemes.fontFamily,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                    color: LandingPalette.text,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  body,
+                  style: LandingText.body(context).copyWith(fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class LanguagesSection extends StatelessWidget {
+  const LanguagesSection({super.key, required this.onLocaleSelected});
+
+  final ValueChanged<String> onLocaleSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+    final currentLocale = Localizations.localeOf(context).languageCode;
+
+    final intro = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.landingLanguagesTitle,
+            style: LandingText.h2(context),
+          ),
+        ),
+        const SizedBox(height: 18),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Text(
+            l10n.landingLanguagesBody,
+            style: LandingText.lead(context),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.landingLanguageNote, style: LandingText.small),
+      ],
+    );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.landingCurrencies.toUpperCase(),
+          style: LandingText.label.copyWith(
+            color: LandingPalette.text.withValues(alpha: 0.7),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final currency in FiatCurrency.values)
+              if (currency != FiatCurrency.none)
+                _CurrencyChip(currency: currency),
+          ],
+        ),
+        const SizedBox(height: 28),
+        Text(
+          l10n.landingLanguages.toUpperCase(),
+          style: LandingText.label.copyWith(
+            color: LandingPalette.text.withValues(alpha: 0.7),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final locale in SupportedLocale.values)
+              _LanguageChip(
+                locale: locale,
+                selected: locale.code == currentLocale,
+                onPressed: () => onLocaleSelected(locale.code),
+              ),
+          ],
+        ),
+      ],
+    );
+
+    return layout.wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 5, child: intro),
+              const SizedBox(width: 80),
+              Expanded(flex: 6, child: content),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [intro, const SizedBox(height: 40), content],
+          );
+  }
+}
+
+class _CurrencyChip extends StatelessWidget {
+  const _CurrencyChip({required this.currency});
+
+  final FiatCurrency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: LandingPalette.hairline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (currency == FiatCurrency.euro)
+            Container(
+              width: 18,
+              height: 18,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: LandingPalette.hairlineStrong),
+              ),
+              child: const Text(
+                '€',
+                style: TextStyle(
+                  fontFamily: AppThemes.fontFamily,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                  color: LandingPalette.text,
+                ),
+              ),
+            )
+          else
+            FlagIcon(countryCode: currency.flag, size: 18),
+          const SizedBox(width: 9),
+          Text(
+            currency.code,
+            style: LandingText.mono(12, color: LandingPalette.text),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LanguageChip extends StatelessWidget {
+  const _LanguageChip({
+    required this.locale,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final SupportedLocale locale;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? LandingPalette.accent : Colors.transparent,
+        borderRadius: BorderRadius.circular(100),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(100),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(100),
+              border: Border.all(
+                color: selected
+                    ? LandingPalette.accent
+                    : LandingPalette.hairline,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FlagIcon(countryCode: locale.flag, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  locale.nativeName,
+                  style: TextStyle(
+                    fontFamily: AppThemes.fontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    color: selected
+                        ? LandingPalette.accentInk
+                        : LandingPalette.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class FaqSection extends StatefulWidget {
+  const FaqSection({super.key});
+
+  /// The connection explainer leads the list, so "How connections work" in the
+  /// integrations band can jump straight into a readable answer.
+  static const connectionsIndex = 0;
+
+  @override
+  State<FaqSection> createState() => FaqSectionState();
+}
+
+class FaqSectionState extends State<FaqSection> {
+  /// Open items live here rather than inside each row, so a link elsewhere on
+  /// the page can expand the answer it points at.
+  final Set<int> _open = {1};
+
+  /// Expands [index] without closing anything already open.
+  void open(int index) {
+    if (_open.contains(index)) return;
+    setState(() => _open.add(index));
+  }
+
+  void _toggle(int index) {
+    setState(() {
+      if (!_open.remove(index)) _open.add(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+    final items = [
+      (l10n.landingFaqConnectionsQ, l10n.landingFaqConnectionsA),
+      (l10n.landingFaq1Q, l10n.landingFaq1A),
+      (l10n.landingFaq2Q, l10n.landingFaq2A),
+      (l10n.landingFaq3Q, l10n.landingFaq3A),
+      (l10n.landingFaq4Q, l10n.landingFaq4A),
+      (l10n.landingFaq5Q, l10n.landingFaq5A),
+    ];
+
+    final heading = Semantics(
+      header: true,
+      child: Text(l10n.landingFaqTitle, style: LandingText.h2(context)),
+    );
+
+    final list = Column(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const LandingRule(),
+          _FaqItem(
+            question: items[i].$1,
+            answer: items[i].$2,
+            open: _open.contains(i),
+            onToggle: () => _toggle(i),
+          ),
+        ],
+      ],
+    );
+
+    return layout.wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 380),
+                  child: heading,
+                ),
+              ),
+              const SizedBox(width: 72),
+              Expanded(flex: 7, child: list),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [heading, const SizedBox(height: 24), list],
+          );
+  }
+}
+
+class _FaqItem extends StatelessWidget {
+  const _FaqItem({
+    required this.question,
+    required this.answer,
+    required this.open,
+    required this.onToggle,
+  });
+
+  final String question;
+  final String answer;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      question,
+                      style: const TextStyle(
+                        fontFamily: AppThemes.fontFamily,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.35,
+                        color: LandingPalette.text,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: AnimatedSwitcher(
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      child: Icon(
+                        open ? Icons.remove : Icons.add,
+                        key: ValueKey(open),
+                        size: 18,
+                        color: LandingPalette.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (open)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 10, end: 32),
+                  // Keeps the long connection answer inside a readable measure
+                  // instead of stretching across the whole FAQ column.
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Text(
+                      answer,
+                      style: LandingText.body(context).copyWith(fontSize: 14),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class GithubSection extends StatelessWidget {
+  const GithubSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.landingGithubTitle, style: LandingText.h2(context)),
+        ),
+        const SizedBox(height: 18),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Text(l10n.landingGithubBody, style: LandingText.lead(context)),
+        ),
+        const SizedBox(height: 28),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            LandingButton(
+              label: l10n.landingStarGithub,
+              icon: Icons.star_outline,
+              variant: LandingButtonVariant.secondary,
+              onPressed: () =>
+                  openExternalLink(context, AppLinks.githubRepository),
+            ),
+            LandingButton(
+              label: l10n.landingReportIssue,
+              icon: Icons.bug_report_outlined,
+              variant: LandingButtonVariant.ghost,
+              onPressed: () => openExternalLink(context, AppLinks.githubIssues),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    return layout.wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(flex: 5, child: copy),
+              const SizedBox(width: 80),
+              const Expanded(flex: 6, child: _SupportBlock()),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [copy, const SizedBox(height: 36), const _SupportBlock()],
+          );
+  }
+}
+
+/// Voluntary support, kept inside the source band: the project stays free and
+/// nothing is gated, so the ask is a footnote to the open-source story rather
+/// than a call to action of its own.
+///
+/// The provider buttons are drawn here rather than embedding the services'
+/// scripts, so the landing stays offline-safe and testable; only the fills come
+/// from their brand.
+class _SupportBlock extends StatelessWidget {
+  const _SupportBlock();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: LandingDecor.panel(radius: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.favorite_border,
+                size: 16,
+                color: LandingPalette.accent,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.landingSupportTitle,
+                    style: const TextStyle(
+                      fontFamily: AppThemes.fontFamily,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                      color: LandingPalette.text,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Text(
+              l10n.landingSupportBody,
+              style: LandingText.body(
+                context,
+              ).copyWith(fontSize: 14, height: 1.6),
+            ),
+          ),
+          const SizedBox(height: 22),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _SupportServiceButton(
+                label: l10n.landingSupportCoffee,
+                background: LandingPalette.serviceCoffee,
+                onPressed: () =>
+                    openExternalLink(context, AppLinks.buyMeACoffee),
+              ),
+              _SupportServiceButton(
+                label: l10n.landingSupportKofiCta,
+                background: LandingPalette.serviceKofi,
+                onPressed: () => openExternalLink(context, AppLinks.koFi),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A provider-branded button, drawn with Flutter. Both brands use a light fill,
+/// so the label stays black: white on Ko-fi blue measures 2.5:1.
+class _SupportServiceButton extends StatelessWidget {
+  const _SupportServiceButton({
+    required this.label,
+    required this.background,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color background;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: LandingPalette.accentInk,
+        elevation: 0,
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        overlayColor: Colors.black.withValues(alpha: 0.08),
+        textStyle: const TextStyle(
+          fontFamily: AppThemes.fontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      // A long translated label wraps inside the button instead of pushing
+      // the open-in-new glyph past the panel edge on a phone.
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+          const SizedBox(width: 8),
+          const Icon(Icons.open_in_new, size: 15),
+        ],
+      ),
+    );
+  }
+}
+
+class FinalCtaSection extends StatelessWidget {
+  const FinalCtaSection({super.key, required this.onOpenApp});
+
+  final VoidCallback onOpenApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Stack(
+      clipBehavior: Clip.hardEdge,
+      children: [
+        Positioned(
+          top: -220,
+          left: 0,
+          right: 0,
+          child: IgnorePointer(
+            child: Center(
+              child: Container(
+                width: 620,
+                height: 620,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      LandingPalette.accent.withValues(alpha: 0.13),
+                      LandingPalette.accent.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              children: [
+                const HodlerLogoMark(size: 54),
+                const SizedBox(height: 26),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.landingFinalTitle,
+                    textAlign: TextAlign.center,
+                    style: LandingText.h2(context),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.landingFinalBody,
+                  textAlign: TextAlign.center,
+                  style: LandingText.lead(context),
+                ),
+                const SizedBox(height: 30),
+                LandingButton(
+                  label: l10n.landingFinalCta,
+                  icon: Icons.arrow_forward,
+                  onPressed: onOpenApp,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.landingFooterBitcoinOnly,
+                  style: LandingText.small.copyWith(fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class FooterSection extends StatelessWidget {
+  const FooterSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+
+    final brand = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const HodlerLogoLockup(height: 30),
+        const SizedBox(height: 14),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340),
+          child: Text(
+            l10n.landingFooterTagline,
+            style: LandingText.small.copyWith(fontSize: 12.5),
+          ),
+        ),
+      ],
+    );
+
+    final links = Wrap(
+      spacing: 48,
+      runSpacing: 28,
+      children: [
+        _FooterLinkGroup(
+          title: l10n.landingFooterProject,
+          links: [
+            LandingTextLink(
+              label: l10n.landingFooterSource,
+              icon: Icons.open_in_new,
+              onPressed: () =>
+                  openExternalLink(context, AppLinks.githubRepository),
+            ),
+            LandingTextLink(
+              label: l10n.landingFooterIssues,
+              icon: Icons.open_in_new,
+              onPressed: () => openExternalLink(context, AppLinks.githubIssues),
+            ),
+          ],
+        ),
+        _FooterLinkGroup(
+          title: l10n.landingFooterSupport,
+          links: [
+            LandingTextLink(
+              label: l10n.landingSupportCoffee,
+              icon: Icons.open_in_new,
+              onPressed: () => openExternalLink(context, AppLinks.buyMeACoffee),
+            ),
+            LandingTextLink(
+              label: l10n.landingSupportKofi,
+              icon: Icons.open_in_new,
+              onPressed: () => openExternalLink(context, AppLinks.koFi),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (layout.wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: brand),
+              const SizedBox(width: 48),
+              links,
+            ],
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [brand, const SizedBox(height: 28), links],
+          ),
+        const SizedBox(height: 28),
+        const LandingRule(),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.landingFooterBitcoinOnly,
+                style: LandingText.small.copyWith(fontSize: 11.5),
+              ),
+            ),
+            Text('Hodler', style: LandingText.small.copyWith(fontSize: 11.5)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _FooterLinkGroup extends StatelessWidget {
+  const _FooterLinkGroup({required this.title, required this.links});
+
+  final String title;
+  final List<Widget> links;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10, bottom: 2),
+          child: Text(
+            title.toUpperCase(),
+            style: LandingText.label.copyWith(
+              color: LandingPalette.text.withValues(alpha: 0.7),
+            ),
+          ),
+        ),
+        for (final link in links) link,
+      ],
+    );
+  }
+}

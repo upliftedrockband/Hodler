@@ -1,0 +1,239 @@
+---
+name: Hodler
+description: Bitcoin-only portfolio tracker — glass surfaces over a near-black base, one orange accent.
+colors:
+  primary: "#FC9E30"
+  primary-dark: "#E07C0C"
+  primary-on-light: "#C2410C"
+  secondary: "#FB9D30"
+  on-accent: "#000000"
+  bg-dark: "#0A0A0C"
+  surface-dark: "#131315"
+  text-dark: "#F1F5F9"
+  text-muted-dark: "#A1A1AA"
+  bg-light: "#F8FAFC"
+  surface-light: "#FFFFFF"
+  text-light: "#020000"
+  text-muted-light: "#71717C"
+  success: "#22C55E"
+  success-on-light: "#15803D"
+  error: "#EF4444"
+  error-on-light: "#B91C1C"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-1px"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "Inter"
+    fontSize: "18px"
+    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: "Inter"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "Inter"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1.3
+  mono:
+    fontFamily: "JetBrainsMono"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.4
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "20px"
+  pill: "100px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  button-secondary:
+    textColor: "{colors.text-dark}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  card-glass:
+    backgroundColor: "{colors.surface-dark}"
+    rounded: "{rounded.lg}"
+    padding: "16px"
+  input:
+    backgroundColor: "{colors.surface-dark}"
+    rounded: "{rounded.md}"
+    height: "50px"
+  fab:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-accent}"
+    rounded: "16px"
+    size: "56px"
+---
+
+# Design System: Hodler
+
+## Overview
+
+Hodler is a Bitcoin-only portfolio tracker for Android and the web. The visual world is a near-black base with a single saturated orange accent, and content floating on translucent glass cards. It is not a marketing surface: every screen is an operating surface for reading numbers, so the hierarchy is built around legibility of amounts and dates, and the decoration is held to one idea (the glass layer).
+
+Both themes are first-class. Dark is the default because the app is used at night, in bed, checking a price; light exists for daylight use and must never be a quick inversion.
+
+The palette, type and shape all live in `lib/core/utils/theme.dart` and `lib/core/theme/app_theme_extensions.dart`. Those files are the source of truth; this document records them so new screens do not invent a parallel system.
+
+## Colors
+
+### Primary
+
+- **Bitcoin orange `#FC9E30`** — the only accent. Primary buttons, FAB, the selected state, the brand mark, chart accents.
+- **On accent is black `#000000`.** White on `#FC9E30` measures 2.08:1 and is banned; black measures 10.07:1.
+- **Primary dark `#E07C0C`** — used for the small action buttons that expand off the FAB. Also carries black foreground.
+- **Accent text on light `#C2410C`** — `AppThemes.primaryTextColor(context)`. The accent fill drops to 2.08:1 on white, so any *orange text or numeral* on a light surface (the wallet balance, an accent value) uses this instead. Dark surfaces keep `#FC9E30`.
+
+### Neutral
+
+- **Dark base `#0A0A0C`**, surface `#131315`. Text `#F1F5F9`, muted text `#A1A1AA` (7.7:1 on the base).
+- **Light base `#F8FAFC`**, surface `#FFFFFF`. Text `#020000`, muted text `#71717C` (4.6:1 — the floor, do not lighten it).
+
+### Named Rules
+
+- **Gain and loss are semantic, not decorative.** Use `AppThemes.positiveColor(context)` / `negativeColor(context)`; the raw `success` and `error` constants are for *fills* only, because `#22C55E` on white is 2.28:1.
+- **Never grey out secondary text on a colored fill.** Tint it from that hue or use the on-accent foreground.
+- **Small labels skip the tinted fill.** A 10% hue fill lifts the surface toward the label colour and pushes a 10px chip label below 4.5:1 on light. Status chips (synced, watch-only, OK) are hairline outlines in the label colour instead.
+- **White plates keep dark artwork.** Anything that sits on a white plate (wallet marks, the QR plate on wallet details) uses `surfaceLight` with a `textLight` glyph and a hairline `outline` border so the plate separates from a light card.
+
+## Typography
+
+Inter for everything, JetBrains Mono for quantities that must align (BTC amounts, fees, hashes). Both are bundled under `assets/fonts` and declared in `pubspec.yaml`; nothing is fetched at runtime.
+
+### Hierarchy
+
+- **Display** — 32px / 700, used for the app wordmark and the largest balance.
+- **Headline** — 24px / 700, page and section heads.
+- **Title** — 18px / 600, card titles and list-row primary text.
+- **Body** — 14px / 400, default copy.
+- **Label** — 12px / 500, field labels, captions, table headers (often uppercased with tracking).
+- **Mono** — 13px / 400 via `AppThemes.mono(...)`; 10px captions via `monoCaption`.
+
+Map text to `Theme.of(context).textTheme` roles. Fixed `fontSize` values are a known drift in older screens, not a pattern to copy.
+
+## Layout
+
+- Content is constrained: 1440px maximum on the dashboard, 440px for auth and server-selection cards, `ResponsivePageBody` (1400px max by default, 16/24/32px gutters) for settings pages. The settings index caps at 1080px, uses two independent card stacks from a 900px content width (one column below), and places its two community actions side by side from 600px of card width with capped button widths.
+- Breakpoints come from `MediaQueryService`: compact `< 600`, medium `600–1023`, expanded `>= 1024`.
+- Spacing scale: 4 / 8 / 12 / 16 / 24 via `context.spacing`.
+- Touch targets are at least 48dp on Android, 44pt on iOS. A small visual control gets its padding, not a smaller hit area.
+
+## Elevation & Depth
+
+Two devices only:
+
+1. **Glass** — `GlassCard` / `context.glassCard`: a translucent surface over the page, a 1px hairline border, and a wide soft shadow (`blur 24`, `offset (0, 8)`). It falls back to an opaque surface when the system asks for reduced motion.
+2. **Outline** — tables, metric grids and detail panels use a 1px `colorScheme.outline` border with no shadow.
+
+Bottom sheets (`context.glassBottomSheet`) follow the same logic: dark theme keeps the translucent white tint, light theme uses a near-opaque white surface (`surfaceLight` at 0.95) so the sheet is readable over the page instead of a washed-out grey.
+
+Do not stack a border on a wide soft shadow, and do not add a second shadow vocabulary.
+
+### Metric tiles
+
+`MetricsGrid` tiles (`lib/core/widgets/metrics_grid.dart`) show a label, one primary figure, and optionally a percentage annotation (`MetricEntry.valueSuffix`). The percentage sits **beside the fiat amount on the same row** — `€87,199.45 (4,124.92%)` — in parentheses, in the same colour as the amount and one step down in size. It is never stacked under the amount by default and never shrinks the figure with a `FittedBox`; when a tile is too narrow for both, the percentage wraps onto the next line whole so neither number is truncated. Labels end with a tooltip (`MetricEntry.description`), the icon sits to their right.
+
+## Shapes
+
+- Radii: 8 (small controls, chips), 12 (cards, inputs, buttons), 20 (large surfaces), 100 (pills and period selectors).
+- Cards stay at 12–20. Pills are for the segmented period control and status chips only.
+- The FAB is a 56dp rounded square (16px radius), not a circle.
+
+## Components
+
+### Buttons
+
+- **Primary** — orange fill, black text, 16px vertical padding, 12px radius. Disabled state drops to the surface, never to a faded orange.
+- **Secondary** — outlined, `onSurface` text.
+- **Destructive** — `negativeColor(context)` text or a red fill for swipe backgrounds; the label always says what is deleted.
+
+### Cards / Containers
+
+- `GlassCard` for content that floats over the page background; `institutionalZincCard` for flat panels that need to read as data, not decoration.
+- One card per idea. No cards inside cards.
+
+### Inputs / Fields
+
+- Filled with a translucent glass tint, 12px radius, 50dp height (`context.sizes.inputHeight`), orange 1.5px border only on focus.
+- Light theme fills with a 3% ink tint and a 14% ink border, because white-on-white would erase the field.
+- Every field has a visible label; errors appear inline under the field.
+
+### Connect sheets
+
+Both the wallet and exchange sheets share one header (`BottomSheetHeader`) and one step rail (`ConnectWizardSteps`): accent-filled numerals, neutral labels, a completed orange connector. Options are a grid of tiles — two or three wallet columns by width, two or three exchange columns by count — each showing an official brand mark on a white plate so dark-on-dark artwork stays legible in the dark theme. Manual entry is the only glyph, since it is not a brand.
+
+The configuration step opens with the selected wallet's avatar, not a generic wallet icon: hardware wallets default to their brand mark on the same white plate, manual entry to the Bitcoin glyph on the avatar colour. Tapping the avatar (or its edit badge) opens `AvatarPicker`, which offers the brand mark back, seven avatar colours, and the icon set; a custom choice is stored in the wallet's `icon`/`color` and rendered by the shared `WalletAvatar` in the connect sheet, picker and wallet list alike. Brand marks are stored as `brand:<type>` rather than an icon index.
+
+### Navigation
+
+- Material app bars with leading back, left-aligned title (`HodlerAppBar` for detail screens).
+- The dashboard is the hub: settings from the app bar, add-wallet/add-exchange from the expanding FAB, transactions one tap from the promo card.
+
+### Privacy mode
+
+- `PrivacyCubit` (`lib/core/application/privacy_cubit.dart`) holds one session-scoped flag for the whole app. Every figure-bearing screen carries the eye toggle (`PrivacyToggleButton`, `visibility_outlined` / `visibility_off_outlined`) in its app bar, so flipping it on the dashboard also masks the ledger, transaction details, wallet details, exchange details and the year-detail page. The mode is never persisted: restarting the app shows values again rather than leaving a user staring at a page that looks broken.
+- The mask is always the same six dots (`privacyMask` in `lib/core/widgets/privacy.dart`), so it never leaks how many digits a value has. The trend glyph and gain/loss chip are dropped while hidden because direction is as sensitive as the figure.
+- Masked figures take `onSurfaceVariant` and are announced as "Values hidden". Labels, dates, wallet names, addresses, API keys and the period selector stay readable.
+- Charts are replaced by `PrivacyPlaceholder` (lock glyph plus "Values hidden"), not merely blanked. The period selector stays mounted so the card does not reflow when toggling.
+- Out of scope on purpose: the public BTC market price stays readable (the user's own average cost does not), and the form that adds or edits a transaction is never masked, since the user is typing those numbers.
+
+### Brand mark
+
+`assets/logo/` holds the source artwork plus 1x/2x/3x PNGs; never redraw, recolor or stretch them. Two lockups are derived from the source SVG: the horizontal `hodler_logo.png` (mark beside wordmark) and the stacked `hodler_logo_stacked.png` (mark above wordmark). Spacious surfaces — login, server selection, the README hero — use `HodlerLogoStacked`; compact surfaces use `HodlerLogoMark` (the orange tile with the dark "H") at 28dp beside the product name in an app bar. The wordmark is cut light from the dark app-icon canvas, so both lockups belong only on dark surfaces (the README serves `hodler-lockup-stacked-on-light.svg`, a dark-wordmark variant, for light mode). Do not put the mark back inside a tinted rounded container — the tile already is one. `web/favicon.png` and `web/icons/Icon-*.png` (PWA, maskable, Apple touch) are rasterized from `hodler-mark.svg` at 64px and 192/512px, and the Android launcher art is derived from it too: `mipmap-*/ic_launcher.png` (the tile, API < 26), `mipmap-anydpi-v26/ic_launcher.xml` (orange background + `drawable/ic_launcher_foreground.xml`, the dark "H", with a monochrome layer), and `drawable-*/splash_logo.png` (the stacked lockup on `#0A0A0C`). Keep them in sync if the artwork changes. On Android 12+ the system splash (`values-v31/styles.xml`) uses `@mipmap/ic_launcher` on `@color/splash_background`; older versions show `drawable/launch_background.xml`.
+
+### Landing page (standalone web)
+
+The public landing lives in `lib/features/landing/` and is shown only by a standalone web build, when no server has been configured. A build served by the Hodler API is already inside its own instance and skips it; `?app=1` is the PWA and direct-app entry and also skips it. The server-selection screen keeps a back arrow to the landing, and the landing updates the address bar so a reload stays where the visitor was.
+
+- The landing is a **Persuade** surface. It keeps the app's dark, near-black glass world and forces `AppThemes.darkTheme`; it does not follow the app's light setting, because the brand lockups and the hero photograph are cut for dark surfaces.
+- Composition is editorial rather than a card grid: a photographic hero, a horizontal integration rail, three alternating product chapters, a cross-platform stage, a privacy band, a currency/language band, an FAQ, a source band and a centred close. Do not add eyebrow labels or a row of equal icon cards.
+- In the nav the wordmark and the open-app button keep the line: the locale menu hides below 420px, because the language band further down still offers every locale.
+- The product previews are **illustrative**. Every preview is synthetic, labelled "Illustrative data", and never claims live prices. The tax preview's privacy toggle is real: it masks figures with the app's fixed six-dot `privacyMask` and blanks the chart, so the marketing page demonstrates the app's privacy mode.
+- The cross-platform stage (`landing_devices.dart`) shows the same synthetic portfolio on a desktop, a tablet and a phone. Each frame reflows rather than crops: desktop is one six-metric row with the chart beside the ledger, tablet is a 2×3 metric grid, phone stacks the total above a 2×2 grid. Every figure is masked when privacy mode is on. The stage drops the tablet below 1180px of content width, and below 760px the phone overlaps the desktop instead of shrinking all three into thumbnails. The stage is one image in the semantics tree, announced by `landingEverywhereAlt`.
+- Timeseries charts stay left-to-right inside RTL layouts so the bars and year labels do not disagree. The terminal command likewise stays LTR. The hero's coin photograph is never flipped (the Bitcoin glyph would mirror); the copy and card columns mirror over the unflipped image, and figures keep an explicit LTR direction inside RTL cards.
+- Integrations use the bundled brand marks on white plates. Nothing is fetched at runtime. The source band closes with a "Support the project" panel opposite the GitHub actions: the two tip providers are rebuilt as Flutter buttons in their own fills (Buy Me a Coffee `#FFDD00`, Ko-fi `#72A4F2`) with black labels, never as embedded scripts, and those fills appear nowhere else on the page.
+- The integration rail is the landing's one continuous motion: it drifts at 30 px/s (a full lap just under a minute) around a seamlessly repeated track, with a soft mask at both edges. It runs without a control and pauses on hover, on drag, while it is scrolled out of view and when the app is backgrounded, so the moving content stays readable without a button to manage. With reduce motion on, the drift stops, the track renders once, and the paged chevrons take over.
+- Hero imagery: `assets/images/landing/bitcoin-horizon.jpg`, taken from the user's `tracker-glow-up` design mockup (originally a Lovable upload). Confirm distribution rights before publishing the asset publicly; the app itself does not fetch it remotely.
+
+### Signature Component: the portfolio chart
+
+`ChartService.buildLineChart` — a 2.5px line in `positiveColor`/`negativeColor` with a faded area under it, a 160px-tall glass card wrapper, and a pill period selector below it (1D / 1W / 1M / 1Y / ALL). The selector is the control; the chart is never interactive without it.
+
+## Do's and Don'ts
+
+### Do:
+
+- Use tokens: `context.spacing`, `context.radii`, `context.sizes`, `context.insets`, `Theme.of(context).colorScheme`.
+- Keep amounts in mono so digits line up across rows.
+- Check both themes and both text directions (Arabic and Farsi ship).
+- Keep every tappable control at 48dp, with a `tooltip` or `Semantics` label.
+
+### Don't:
+
+- Put white text on the orange accent, or green/red text on light surfaces without the `*OnLight` variants.
+- Introduce a second accent color. Bitcoin orange is the only one.
+- Use blur as decoration on scrollable content, or stack glass inside glass.
+- Hard-code a hex value in a screen — extend the theme instead.
+- Add an altcoin, a token list, or "crypto" framing. The product is Bitcoin only.

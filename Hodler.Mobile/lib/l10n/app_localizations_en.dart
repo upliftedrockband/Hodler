@@ -1,0 +1,2030 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Hodler';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get emailHint => 'example@mail.com';
+
+  @override
+  String get passwordHint => '********';
+
+  @override
+  String get createNewAccount => 'Create New Account';
+
+  @override
+  String get validationErrorInvalid => 'Ups, am afraid this is not enough..';
+
+  @override
+  String get passwordValidation =>
+      'Password must be at least 6 characters long';
+
+  @override
+  String get emailValidation => 'Please enter a valid email';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get personalInformation => 'Personal Information';
+
+  @override
+  String get profileDetails => 'Profile Details';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get twoFactorAuth => 'Two-Factor Authentication';
+
+  @override
+  String get biometricLogin => 'Biometric Login';
+
+  @override
+  String get biometricLoginDescription =>
+      'Unlock the app with your fingerprint or face.';
+
+  @override
+  String get biometricLoginUnavailable =>
+      'Biometric login isn\'t available on this device.';
+
+  @override
+  String get biometricLoginEnableReason =>
+      'Confirm your identity to enable biometric login';
+
+  @override
+  String get biometricLoginEnabled => 'Biometric login enabled';
+
+  @override
+  String get biometricLoginDisabled => 'Biometric login disabled';
+
+  @override
+  String get biometricLoginFailed =>
+      'Biometric authentication failed. Please try again.';
+
+  @override
+  String get biometricUnlockTitle => 'Unlock Hodler';
+
+  @override
+  String get biometricUnlockReason =>
+      'Verify your identity to access your portfolio';
+
+  @override
+  String get biometricUnlockButton => 'Unlock with biometrics';
+
+  @override
+  String get appPreferences => 'App Preferences';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get displayCurrency => 'Display Currency';
+
+  @override
+  String get supportAndLegal => 'Support & Legal';
+
+  @override
+  String get helpCenter => 'Help Center';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get appVersion => 'App Version';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get searchLanguages => 'Search languages';
+
+  @override
+  String get noLanguagesFound => 'No languages found';
+
+  @override
+  String get noCurrenciesFound => 'No currencies found';
+
+  @override
+  String get languageUpdated => 'Language updated successfully';
+
+  @override
+  String get currencyUpdated => 'Currency updated successfully';
+
+  @override
+  String get failedToChangeDisplayCurrency =>
+      'Failed to change display currency';
+
+  @override
+  String get themeUpdated => 'Theme updated successfully';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get passwordChanged => 'Password changed successfully';
+
+  @override
+  String error(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get settingsServiceNotAvailable => 'Settings service not available';
+
+  @override
+  String get portfolioValue => 'Portfolio Value';
+
+  @override
+  String get portfolioOverview => 'Portfolio Overview';
+
+  @override
+  String get lastUpdated => 'Last updated';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get transactions => 'Transactions';
+
+  @override
+  String get noTransactions => 'No transactions';
+
+  @override
+  String get addTransaction => 'Add Transaction';
+
+  @override
+  String get updateTransaction => 'Update Transaction';
+
+  @override
+  String get deleteTransaction => 'Delete Transaction';
+
+  @override
+  String get confirmDeletion => 'Confirm Deletion';
+
+  @override
+  String get deleteTransactionConfirm =>
+      'Are you sure you want to delete this transaction?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get editNote => 'Edit note';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get transactionDetails => 'Transaction Details';
+
+  @override
+  String get fiatPrice => 'Fiat Price';
+
+  @override
+  String get confirmDeleteTransaction =>
+      'Are you sure you want to delete this transaction?';
+
+  @override
+  String get connectBitcoinWallet => 'Connect Bitcoin Wallet';
+
+  @override
+  String get syncFromBitcoinWallet => 'Sync From Bitcoin Wallet';
+
+  @override
+  String get importFromExchange => 'Import From Exchange';
+
+  @override
+  String get selectExchangeHint => 'Select the exchange you want to connect';
+
+  @override
+  String get noWalletsConnected => 'No wallets connected yet.';
+
+  @override
+  String get connectFirstWallet => 'Connect your first wallet to get started!';
+
+  @override
+  String get noExchangesConnected => 'No exchanges connected yet.';
+
+  @override
+  String get disconnectWallet => 'Disconnect Wallet';
+
+  @override
+  String get disconnectExchange => 'Disconnect Exchange';
+
+  @override
+  String get copied => 'Copied!';
+
+  @override
+  String get addressCopied => 'Address copied!';
+
+  @override
+  String labelCopied(String label) {
+    return '$label copied!';
+  }
+
+  @override
+  String get pleaseEnterAddressAndName => 'Please enter both address and name';
+
+  @override
+  String get tapToChooseAvatar => 'Tap to choose a wallet avatar';
+
+  @override
+  String get saveAvatar => 'Save Avatar';
+
+  @override
+  String get bitcoinPriceCatalog => 'Bitcoin Price Catalog';
+
+  @override
+  String get waitingForPriceUpdates => 'Waiting for price updates...';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeAllTransactions =>
+      'Remove all transactions from this source';
+
+  @override
+  String get helpCenterComingSoon => 'Help Center Page - Coming Soon';
+
+  @override
+  String get privacyPolicyComingSoon => 'Privacy Policy Page - Coming Soon';
+
+  @override
+  String get twoFactorAuthComingSoon =>
+      'Two-Factor Authentication Page - Coming Soon';
+
+  @override
+  String get dark => 'Dark';
+
+  @override
+  String get light => 'Light';
+
+  @override
+  String get system => 'System';
+
+  @override
+  String get noTransactionsTitle => 'No Transactions';
+
+  @override
+  String get noTransactionsDescription =>
+      'You still didn\'t add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!';
+
+  @override
+  String get connectedWallets => 'Connected Wallets';
+
+  @override
+  String get connectedExchanges => 'Connected Exchanges';
+
+  @override
+  String get connectedExchange => 'Connected Exchange';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get connectExchangeToSync =>
+      'Connect an exchange to automatically sync your transactions!';
+
+  @override
+  String get exchangeConnectedSuccess => 'Exchange connected successfully!';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get balance => 'Balance';
+
+  @override
+  String get pleaseEnterBothAddressAndName =>
+      'Please enter both address and name';
+
+  @override
+  String get areYouSureDisconnectWallet =>
+      'Are you sure you want to disconnect this wallet?';
+
+  @override
+  String connectedSince(String date) {
+    return 'Connected since $date';
+  }
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get sortBy => 'Sort By';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get type => 'Type';
+
+  @override
+  String get ascending => 'Ascending';
+
+  @override
+  String get descending => 'Descending';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get filterTransactions => 'Filter Transactions';
+
+  @override
+  String get transactionType => 'Transaction Type';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get sell => 'Sell';
+
+  @override
+  String get sent => 'Sent';
+
+  @override
+  String get received => 'Received';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get dateRange => 'Date Range';
+
+  @override
+  String get from => 'From';
+
+  @override
+  String get to => 'To';
+
+  @override
+  String get source => 'Source';
+
+  @override
+  String get wallet => 'Wallet';
+
+  @override
+  String get exchange => 'Exchange';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get editTransaction => 'Edit Transaction';
+
+  @override
+  String get bitcoinAmount => 'Bitcoin Amount';
+
+  @override
+  String get fiatAmount => 'Fiat Amount';
+
+  @override
+  String get fiatCurrency => 'Fiat Currency';
+
+  @override
+  String get sourceType => 'Source Type';
+
+  @override
+  String get walletName => 'Wallet Name';
+
+  @override
+  String get walletAddress => 'Wallet Address';
+
+  @override
+  String get exchangeName => 'Exchange Name';
+
+  @override
+  String get transactionAdded => 'Transaction added successfully';
+
+  @override
+  String get savingTransaction => 'Saving…';
+
+  @override
+  String get optionalNotesHint => 'Optional notes…';
+
+  @override
+  String get transactionSaveSlow =>
+      'The server is taking longer than usual. Hold on.';
+
+  @override
+  String get transactionSaveTimedOut =>
+      'The server did not confirm in time. The transaction may not have been saved — check the ledger before adding it again.';
+
+  @override
+  String get transactionSaveFailed =>
+      'The transaction could not be saved. Your entries are still here — try again.';
+
+  @override
+  String get transactionUpdated => 'Transaction updated successfully';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted successfully';
+
+  @override
+  String get pleaseSelectTransactionType => 'Please select a transaction type';
+
+  @override
+  String get pleaseEnterBitcoinAmount => 'Please enter Bitcoin amount';
+
+  @override
+  String get pleaseEnterFiatAmount => 'Please enter fiat amount';
+
+  @override
+  String get pleaseSelectSourceType => 'Please select source type';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get timestamp => 'Timestamp';
+
+  @override
+  String get confirmDelete => 'Confirm Delete';
+
+  @override
+  String get areYouSureDeleteTransaction =>
+      'Are you sure you want to delete this transaction?';
+
+  @override
+  String get metrics => 'Metrics';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get totalValue => 'Total Value';
+
+  @override
+  String get returnLabel => 'Return';
+
+  @override
+  String get roi => 'ROI';
+
+  @override
+  String get connectExchange => 'Connect Exchange';
+
+  @override
+  String get connectWallet => 'Connect Wallet';
+
+  @override
+  String get enterWalletAddress => 'Enter wallet address';
+
+  @override
+  String get enterWalletName => 'Enter wallet name';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String step(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get selectExchange => 'Select Exchange';
+
+  @override
+  String get enterApiKey => 'Enter API Key';
+
+  @override
+  String get enterApiKeyHint =>
+      'You can find your API keys in your exchange account settings';
+
+  @override
+  String get apiKeyRequired => 'API Key is required';
+
+  @override
+  String get enterApiSecret => 'Enter API Secret';
+
+  @override
+  String get apiSecretRequired => 'API Secret is required';
+
+  @override
+  String get apiKey => 'API Key';
+
+  @override
+  String get apiSecret => 'API Secret';
+
+  @override
+  String get verifying => 'Verifying...';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get connectionFailed => 'Connection failed';
+
+  @override
+  String get weekly => 'weekly';
+
+  @override
+  String get yearly => 'yearly';
+
+  @override
+  String get monthly => 'monthly';
+
+  @override
+  String get january => 'January';
+
+  @override
+  String get february => 'February';
+
+  @override
+  String get march => 'march';
+
+  @override
+  String get april => 'april';
+
+  @override
+  String get may => 'may';
+
+  @override
+  String get june => 'june';
+
+  @override
+  String get july => 'july';
+
+  @override
+  String get august => 'august';
+
+  @override
+  String get september => 'september';
+
+  @override
+  String get october => 'october';
+
+  @override
+  String get november => 'november';
+
+  @override
+  String get december => 'December';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noData => 'No data available';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchCurrencies => 'Search currencies...';
+
+  @override
+  String get searchCurrenciesHint => 'Start typing for the currency';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get fiatAmountRange => 'Fiat Amount Range';
+
+  @override
+  String get bitcoinAmountRange => 'Bitcoin Amount Range';
+
+  @override
+  String filterWithCount(int count) {
+    return 'Filter ($count)';
+  }
+
+  @override
+  String get netFiatSpent => 'Net Fiat Spent';
+
+  @override
+  String get noTransactionsMatchFilters => 'No transactions match your filters';
+
+  @override
+  String get tryAdjustingFilters => 'Try adjusting your filter criteria';
+
+  @override
+  String get transactionSource => 'Transaction Source';
+
+  @override
+  String get dateTime => 'Date & Time';
+
+  @override
+  String get whenDidYouBuySell => 'When did you buy/sell?';
+
+  @override
+  String get howMuchBitcoin => 'How much bitcoin?';
+
+  @override
+  String get howMuchFiat => 'How much fiat?';
+
+  @override
+  String get walletNameOptional => 'Wallet Name (Optional)';
+
+  @override
+  String get connectedWalletOptional => 'Connected Wallet (Optional)';
+
+  @override
+  String get sortTransactions => 'Sort Transactions';
+
+  @override
+  String get pleaseEnterValidNumber => 'Please enter a valid number';
+
+  @override
+  String get connected => 'Connected';
+
+  @override
+  String get notSyncedYet => 'Not synced yet';
+
+  @override
+  String get confirmDisconnectWallet =>
+      'Are you sure you want to disconnect this wallet?';
+
+  @override
+  String get confirmDisconnectExchange =>
+      'Are you sure you want to disconnect this exchange?';
+
+  @override
+  String get removeAllTransactionsFromSource =>
+      'Remove all transactions from this source';
+
+  @override
+  String get lastSynced => 'Last Synced';
+
+  @override
+  String get chooseExchange => 'Choose Exchange';
+
+  @override
+  String get enterApiKeys => 'Enter API Keys';
+
+  @override
+  String get choose => 'Choose';
+
+  @override
+  String get configure => 'Configure';
+
+  @override
+  String get enterAddressAndName => 'Enter address and name';
+
+  @override
+  String get treatTransactionsAsInvestments =>
+      'Treat transactions as investments';
+
+  @override
+  String get treatTransactionsAsInvestmentsInfo =>
+      'Incoming transactions count as buys and outgoing transactions as sells, so this wallet\'s activity is included in your portfolio value and returns.';
+
+  @override
+  String get walletDetails => 'Wallet Details';
+
+  @override
+  String get recentTransactions => 'Recent Transactions';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get explore => 'Explore';
+
+  @override
+  String get copyAddress => 'Copy Address';
+
+  @override
+  String get timePeriod => 'Time Period';
+
+  @override
+  String get selectDateRange => 'Select Date Range';
+
+  @override
+  String get resetFilters => 'Reset Filters';
+
+  @override
+  String get chain => 'Chain';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get transactionHash => 'Transaction Hash';
+
+  @override
+  String get pricePerCoin => 'Price per Coin';
+
+  @override
+  String get fee => 'Fee';
+
+  @override
+  String get noFee => 'No fee';
+
+  @override
+  String get marketPrice => 'Market Price';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get transactionId => 'Transaction ID';
+
+  @override
+  String get selectServer => 'Select Server';
+
+  @override
+  String get selectServerSubtitle =>
+      'Enter your Hodler server address to connect.';
+
+  @override
+  String get serverAddress => 'Server Address';
+
+  @override
+  String get serverAddressHint => 'https://your-server.com';
+
+  @override
+  String get changeServer => 'Change Server';
+
+  @override
+  String get serverUrlValidationRequired => 'Server address is required.';
+
+  @override
+  String get serverUrlValidationInvalid =>
+      'Enter a valid URL starting with http:// or https://.';
+
+  @override
+  String get dataManagement => 'Data Management';
+
+  @override
+  String get taxExemptionPeriod => 'Tax Exemption Period';
+
+  @override
+  String get taxExemptionAlwaysTaxable => 'Always taxable';
+
+  @override
+  String get taxExemptionPeriodDescription =>
+      'Choose how long you must hold Bitcoin before a sale is tax-exempt. Select “Always taxable” if gains in your country are never exempt, 0 for no minimum holding period, or a number of years.';
+
+  @override
+  String taxExemptionPeriodYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+      zero: 'No minimum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taxExemptionPeriodUpdated => 'Tax exemption period updated';
+
+  @override
+  String get failedToChangeTaxExemptionPeriod =>
+      'Failed to change the tax exemption period. Please try again.';
+
+  @override
+  String get backupPortfolio => 'Backup Portfolio';
+
+  @override
+  String get backupPortfolioInfo =>
+      'Save a copy of your portfolio data as a JSON file';
+
+  @override
+  String get restorePortfolio => 'Restore Portfolio';
+
+  @override
+  String get restorePortfolioInfo =>
+      'Restore your portfolio from a previously saved backup file';
+
+  @override
+  String get restoreFromBackup => 'Restore from a backup';
+
+  @override
+  String get portfolioBackupSuccess => 'Portfolio backup saved successfully';
+
+  @override
+  String get portfolioRestoreSuccess => 'Portfolio restored successfully';
+
+  @override
+  String get portfolioBackupError => 'Failed to backup portfolio';
+
+  @override
+  String get portfolioRestoreError => 'Failed to restore portfolio';
+
+  @override
+  String get encryptionKey => 'Encryption Key';
+
+  @override
+  String get encryptionKeyHint => 'Optional - use if your backup is encrypted';
+
+  @override
+  String get selectBackupFile => 'Select Backup File';
+
+  @override
+  String get backupFileName => 'portfolio-backup.json';
+
+  @override
+  String get failedToLoadProfile => 'Failed to load profile';
+
+  @override
+  String get failedToUpdateProfile => 'Failed to update profile';
+
+  @override
+  String get failedToChangePassword => 'Failed to change password';
+
+  @override
+  String get failedToUploadAvatar => 'Failed to upload avatar';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get displayName => 'Display Name';
+
+  @override
+  String get changeAvatar => 'Change Avatar';
+
+  @override
+  String get connectWalletOrExchange =>
+      'Connect a wallet or exchange to start tracking your portfolio';
+
+  @override
+  String get helpAboutTitle => 'About Hodler';
+
+  @override
+  String get helpAboutBody =>
+      'Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.';
+
+  @override
+  String get helpCenterIntro =>
+      'Answers to the most common questions about Hodler, wallets, exchanges and your portfolio. If you cannot find what you need, open an issue on GitHub.';
+
+  @override
+  String get helpWalletsTitle => 'Connecting Wallets';
+
+  @override
+  String get helpWalletsBody =>
+      'To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.';
+
+  @override
+  String get helpExchangesTitle => 'Connecting Exchanges';
+
+  @override
+  String get helpExchangesBody =>
+      'To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.';
+
+  @override
+  String get helpDashboardTitle => 'Understanding the Dashboard';
+
+  @override
+  String get helpDashboardBody =>
+      'The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart';
+
+  @override
+  String get helpTransactionsTitle => 'Transactions';
+
+  @override
+  String get helpTransactionsBody =>
+      'View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.';
+
+  @override
+  String get helpPrivacyTitle => 'Privacy & Security';
+
+  @override
+  String get helpPrivacyBody =>
+      'Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only';
+
+  @override
+  String get helpSupportTitle => 'Need More Help?';
+
+  @override
+  String get helpSupportBody =>
+      'For additional support, reach out to us on GitHub.';
+
+  @override
+  String get privacyLastUpdated => 'Last updated: November 2026';
+
+  @override
+  String get privacyIntro =>
+      'Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.';
+
+  @override
+  String get privacyCollectTitle => 'Information We Collect';
+
+  @override
+  String get privacyCollectBody =>
+      'We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.';
+
+  @override
+  String get privacyUseTitle => 'How We Use Your Information';
+
+  @override
+  String get privacyUseBody =>
+      'Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.';
+
+  @override
+  String get privacySecurityTitle => 'Data Storage & Security';
+
+  @override
+  String get privacySecurityBody =>
+      'We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.';
+
+  @override
+  String get privacyThirdPartyTitle => 'Third-Party Services';
+
+  @override
+  String get privacyThirdPartyBody =>
+      'Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.';
+
+  @override
+  String get privacyExternalTitle => 'External Links & Support';
+
+  @override
+  String get privacyExternalBody =>
+      'Hodler contains links to external websites, including the project\'s GitHub repository and the Buy Me a Coffee platform. When you open such a link, you leave Hodler and the respective provider\'s privacy policy applies. Hodler does not transmit personal data to these providers; your browser or device connects to them directly. We have no control over the content or data processing of these third-party sites.';
+
+  @override
+  String get privacyRightsTitle => 'Your Rights';
+
+  @override
+  String get privacyRightsBody =>
+      'Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.';
+
+  @override
+  String get privacyChangesTitle => 'Changes to This Policy';
+
+  @override
+  String get privacyChangesBody =>
+      'We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get privacyContactBody =>
+      'For questions about this Privacy Policy, please open an issue in our GitHub repository.';
+
+  @override
+  String get currentPasswordHint => 'Enter current password';
+
+  @override
+  String get newPasswordHint => 'Enter new password';
+
+  @override
+  String get confirmNewPasswordHint => 'Confirm new password';
+
+  @override
+  String get pleaseEnterCurrentPassword => 'Please enter your current password';
+
+  @override
+  String get pleaseEnterNewPassword => 'Please enter a new password';
+
+  @override
+  String get passwordAtLeast8Characters =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get pleaseConfirmNewPassword => 'Please confirm your new password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get enterDisplayName => 'Enter your display name';
+
+  @override
+  String get pleaseEnterDisplayName => 'Please enter a display name';
+
+  @override
+  String get avatarUploadComingSoon => 'Avatar upload coming soon';
+
+  @override
+  String get yearlyPerformance => 'Yearly Performance';
+
+  @override
+  String get netGainsLossesPerYear => 'Net gains/losses per year';
+
+  @override
+  String get portfolioTitle => 'Portfolio';
+
+  @override
+  String get online => 'online';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String get live => 'Live';
+
+  @override
+  String get totalBitcoin => 'Total BTC acquired';
+
+  @override
+  String get totalPL => 'Total P/L';
+
+  @override
+  String get btcPrice => 'BTC Price';
+
+  @override
+  String get avgBtcPrice => 'Avg BTC Price';
+
+  @override
+  String get netInvested => 'Net Invested';
+
+  @override
+  String get taxFreeAmount => 'Tax-Free Amount';
+
+  @override
+  String get totalBitcoinTooltip =>
+      'The BTC you acquired through buys, minus BTC sold. Wallet transactions count only when that wallet is marked as an investment.';
+
+  @override
+  String get totalPlTooltip =>
+      'Current portfolio value minus your net invested amount. The percentage is the return relative to net invested.';
+
+  @override
+  String get btcPriceTooltip =>
+      'The current market price of 1 BTC in your display currency.';
+
+  @override
+  String get avgBtcPriceTooltip =>
+      'The average price you paid across your BTC transactions.';
+
+  @override
+  String get netInvestedTooltip =>
+      'Fiat spent on buys minus fiat received from sells.';
+
+  @override
+  String get taxFreeAmountTooltip =>
+      'The fiat amount you could cash out tax-free today by selling the BTC you have held longer than your tax exemption period.';
+
+  @override
+  String get netBtcTooltip =>
+      'Net BTC acquired through buys and sells. Wallet transfers count only when that wallet is marked as an investment.';
+
+  @override
+  String get netFiatTooltip => 'Net fiat invested: buys minus sells.';
+
+  @override
+  String get portfolioValueTooltip =>
+      'The market value of your BTC at the current price.';
+
+  @override
+  String get gain => 'Gain';
+
+  @override
+  String get loss => 'Loss';
+
+  @override
+  String get viewLedger => 'View ledger';
+
+  @override
+  String get browseLedgerDescription =>
+      'Browse the full ledger of buys, sells, and transfers across all sources.';
+
+  @override
+  String yearPerformanceTitle(int year) {
+    return 'Year $year Performance';
+  }
+
+  @override
+  String get netGain => 'Net gain';
+
+  @override
+  String get netLoss => 'Net loss';
+
+  @override
+  String get fiscalYear => 'Fiscal year';
+
+  @override
+  String get portfolioValueMonthly => 'Portfolio value · monthly';
+
+  @override
+  String get chartMonthlySubtitle => '12-month closing-price equivalent in ';
+
+  @override
+  String transactionsInYear(Object year) {
+    return 'Transactions in $year';
+  }
+
+  @override
+  String get transactionsInYearSubtitle =>
+      'All buys, sells, and transfers booked to this fiscal year.';
+
+  @override
+  String get fiatPriceLabel => 'Fiat price:';
+
+  @override
+  String get synced => 'Synced';
+
+  @override
+  String get watchOnly => 'Watch-only';
+
+  @override
+  String get publicAddress => 'Public address';
+
+  @override
+  String get publicAddresses => 'Public addresses';
+
+  @override
+  String addressesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count addresses',
+      one: '1 address',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get showAllAddresses => 'Show all addresses';
+
+  @override
+  String get primaryAddress => 'Primary';
+
+  @override
+  String get noAddresses => 'No address on file';
+
+  @override
+  String get showQrCode => 'Show QR code';
+
+  @override
+  String get network_label => 'Network';
+
+  @override
+  String get derivation => 'Derivation';
+
+  @override
+  String get recentActivity => 'Recent Activity';
+
+  @override
+  String get ledger => 'Ledger';
+
+  @override
+  String get transactionLedgerDescription =>
+      'A consolidated record of every buy, sell, and on-chain movement across your connected sources.';
+
+  @override
+  String get netBtc => 'Net BTC';
+
+  @override
+  String get netFiat => 'Net Fiat';
+
+  @override
+  String get searchTransactionsHint => 'Search ID, source, hash...';
+
+  @override
+  String get transactionColumn => 'Transaction';
+
+  @override
+  String get valueColumn => 'Value';
+
+  @override
+  String showingTransactionsCount(int count, int total) {
+    return 'Showing $count of $total transactions';
+  }
+
+  @override
+  String get statusOK => 'OK';
+
+  @override
+  String get totalProceeds => 'Total proceeds';
+
+  @override
+  String get totalCost => 'Total cost';
+
+  @override
+  String get netMoved => 'Net moved';
+
+  @override
+  String get unitPrice => 'Unit price';
+
+  @override
+  String get onChain => 'On-chain';
+
+  @override
+  String get txHash => 'Tx hash';
+
+  @override
+  String get copiedToClipboard => 'Copied to clipboard';
+
+  @override
+  String get viewOnExplorer => 'View on explorer';
+
+  @override
+  String get verifiedAgainstSourceLedger => 'Verified against source ledger';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get newest => 'Newest';
+
+  @override
+  String get oldest => 'Oldest';
+
+  @override
+  String get highAmount => 'High';
+
+  @override
+  String get lowAmount => 'Low';
+
+  @override
+  String get amountSection => 'Amount';
+
+  @override
+  String get openIssueOnGithub => 'Open an issue on GitHub';
+
+  @override
+  String get communityAndSupport => 'Community & Support';
+
+  @override
+  String get githubStarTitle => 'Star Hodler on GitHub';
+
+  @override
+  String get githubStarSubtitle =>
+      'Hodler is free and open source. A star helps others discover the project and motivates further development.';
+
+  @override
+  String get githubStarButton => 'Star on GitHub';
+
+  @override
+  String get donateTitle => 'Support Hodler';
+
+  @override
+  String get donateSubtitle =>
+      'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.';
+
+  @override
+  String get donateButton => 'Buy me a coffee';
+
+  @override
+  String get donationLegalNote =>
+      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider\'s privacy policy and terms apply.';
+
+  @override
+  String get donationDialogTitle => 'Continue to Buy Me a Coffee?';
+
+  @override
+  String get donationDialogBody =>
+      'You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.';
+
+  @override
+  String get donationDialogCancel => 'Cancel';
+
+  @override
+  String get donationDialogContinue => 'Continue';
+
+  @override
+  String get externalLinkOpenFailed =>
+      'Could not open the link. Please try again.';
+
+  @override
+  String get genericErrorMessage => 'Something went wrong. Please try again.';
+
+  @override
+  String get serverUrlHint =>
+      'Self-hosted servers can use http:// on your local network. Public addresses should use https://.';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get syncTransactions => 'Sync transactions';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get pasteAddress => 'Paste address';
+
+  @override
+  String get avatarColorOption => 'Avatar color';
+
+  @override
+  String get avatarIconOption => 'Avatar icon';
+
+  @override
+  String get useWalletLogo => 'Use wallet logo';
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get selectWalletHint =>
+      'Choose how you want to connect your Bitcoin wallet.';
+
+  @override
+  String get walletTypeBitbox => 'BitBox';
+
+  @override
+  String get walletTypeLedger => 'Ledger';
+
+  @override
+  String get walletTypeTrezor => 'Trezor';
+
+  @override
+  String get walletTypeColdcard => 'Coldcard';
+
+  @override
+  String get walletTypeKeystone => 'Keystone';
+
+  @override
+  String get walletTypeLiana => 'Liana';
+
+  @override
+  String get walletTypeCake => 'Cake';
+
+  @override
+  String get walletTypeTrust => 'Trust';
+
+  @override
+  String get walletMethodBitbox => 'Descriptor from the BitBox app';
+
+  @override
+  String get walletMethodColdcard => 'Descriptor straight from the device';
+
+  @override
+  String get walletMethodCoordinator => 'xpub through a coordinator';
+
+  @override
+  String get walletMethodKeystone => 'xpub by QR or microSD';
+
+  @override
+  String get walletMethodLiana => 'Miniscript descriptor file';
+
+  @override
+  String get walletMethodManual => 'Paste a receive address';
+
+  @override
+  String get walletTypeManual => 'Manual Entry';
+
+  @override
+  String get enterAddressManually => 'Enter the wallet address manually';
+
+  @override
+  String get walletManualHint =>
+      'Copy the receive address from the wallet app and paste it below.';
+
+  @override
+  String get bitboxDefaultWalletName => 'BitBox Wallet';
+
+  @override
+  String get walletDescriptorLabel => 'Descriptor (wpkh) or xpub';
+
+  @override
+  String get walletDescriptorHint => 'Paste this wallet\'s descriptor or xpub';
+
+  @override
+  String get walletDescriptorHelper =>
+      'Use the Native SegWit descriptor (starts with wpkh) or the extended public key. Watch-only: Hodler can read balances but cannot spend.';
+
+  @override
+  String get walletInstructionsTitle => 'Where to find it';
+
+  @override
+  String get bitboxInstructions =>
+      'In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.';
+
+  @override
+  String get coldcardInstructions =>
+      'On the device, open Advanced/Tools → Export Wallet → Descriptor, pick your account, choose Segwit P2WPKH, then export to SD card, virtual disk, or QR. Paste the full wpkh() string, checksum included.';
+
+  @override
+  String get ledgerInstructions =>
+      'Ledger exports the account xpub only. Connect it to a coordinator such as Sparrow, Specter, or Entropy Lab, export the xpub at m/84\'/0\'/0\', and approve it on the device. Paste the descriptor the coordinator builds, or the xpub itself.';
+
+  @override
+  String get trezorInstructions =>
+      'Connect the Trezor to a coordinator such as Sparrow or Specter to export the xpub at m/84\'/0\'/0\', or run trezorctl btc get-descriptor -t wpkh -n 0. Paste the descriptor or xpub, then approve the export on the device.';
+
+  @override
+  String get keystoneInstructions =>
+      'On the Keystone, open Receive BTC → […] → Export xPub to show the account xpub as a QR code, or export it to microSD. Paste the xpub, or the wpkh() descriptor a coordinator such as Sparrow, Specter, or Nunchuk builds from it.';
+
+  @override
+  String get lianaInstructions =>
+      'In Liana, open Settings → Wallet → Export descriptor and save the descriptor file. Paste its contents. Liana wallets with a recovery path export Miniscript; import the wpkh() descriptor of a single-key wallet.';
+
+  @override
+  String get changeWallet => 'Change wallet';
+
+  @override
+  String get netOfBuysAndTransfers => 'Net of buys & transfers';
+
+  @override
+  String get aes256Encrypted => 'AES-256 encrypted';
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get twoFactorRequiredTitle => 'Two-factor authentication';
+
+  @override
+  String get twoFactorRequiredDescription =>
+      'Enter the 6-digit code from your authenticator app to finish signing in.';
+
+  @override
+  String get twoFactorEnterCode => 'Authentication code';
+
+  @override
+  String get twoFactorRecoveryCode => 'Recovery code';
+
+  @override
+  String get twoFactorVerify => 'Verify';
+
+  @override
+  String get twoFactorUseRecoveryCode => 'Use a recovery code';
+
+  @override
+  String get twoFactorUseTotpCode => 'Use an authenticator code';
+
+  @override
+  String get twoFactorInvalidCode =>
+      'That code is not valid. Please try again.';
+
+  @override
+  String get twoFactorChallengeExpired =>
+      'The verification session has expired. Please sign in again.';
+
+  @override
+  String get twoFactorTooManyAttempts =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get twoFactorDisabled => 'Two-factor authentication is off';
+
+  @override
+  String get twoFactorNotEnabledDescription =>
+      'Protect your account with an authenticator app. You will also receive single-use recovery codes.';
+
+  @override
+  String get twoFactorSetUp => 'Set up authenticator app';
+
+  @override
+  String get twoFactorSetupTitle => 'Set up your authenticator app';
+
+  @override
+  String get twoFactorSetupDescription =>
+      'Scan the QR code with your authenticator app, then enter the 6-digit code it shows.';
+
+  @override
+  String get twoFactorScanQr =>
+      'Scan this QR code with your authenticator app.';
+
+  @override
+  String get twoFactorManualKey => 'Can\'t scan? Enter this key manually:';
+
+  @override
+  String get twoFactorCopyKey => 'Copy key';
+
+  @override
+  String get twoFactorConfirmCode => '6-digit code';
+
+  @override
+  String get twoFactorEnable => 'Enable two-factor authentication';
+
+  @override
+  String get twoFactorRecoveryCodesTitle => 'Save your recovery codes';
+
+  @override
+  String get twoFactorRegenerateRecoveryCodes => 'Regenerate recovery codes';
+
+  @override
+  String get twoFactorRecoveryCodesWarning =>
+      'These codes can be used once each to sign in if you lose access to your authenticator app.';
+
+  @override
+  String get twoFactorCopyAll => 'Copy all codes';
+
+  @override
+  String get twoFactorRecoveryCodesShownOnce =>
+      'These codes are shown only once. Store them somewhere safe.';
+
+  @override
+  String get twoFactorDone => 'Done';
+
+  @override
+  String get twoFactorEnabled => 'Two-factor authentication is on';
+
+  @override
+  String get twoFactorEnabledDescription =>
+      'You will be asked for a code from your authenticator app when signing in.';
+
+  @override
+  String get twoFactorRecoveryCodesRemaining => 'Recovery codes remaining';
+
+  @override
+  String get twoFactorDisableTitle => 'Disable two-factor authentication';
+
+  @override
+  String get twoFactorDisableConfirm => 'Disable';
+
+  @override
+  String get twoFactorDisableDialogDescription =>
+      'You will sign in with just your password after this. Confirm your password and the current 6-digit code from your authenticator app.';
+
+  @override
+  String get twoFactorPasswordToDisable => 'Password';
+
+  @override
+  String get twoFactorCodeToDisable => 'Authentication code';
+
+  @override
+  String get twoFactorRegenerateDialogDescription =>
+      'Enter a current authenticator or recovery code to replace your recovery codes.';
+
+  @override
+  String get twoFactorCurrentCode => 'Current code';
+
+  @override
+  String get twoFactorSetupFailed =>
+      'Could not start two-factor setup. Please try again.';
+
+  @override
+  String get twoFactorEnableFailed =>
+      'Could not enable two-factor authentication. Please try again.';
+
+  @override
+  String get twoFactorDisableFailed =>
+      'Could not disable two-factor authentication. Please try again.';
+
+  @override
+  String get twoFactorRecoveryCodesFailed =>
+      'Could not update recovery codes. Please try again.';
+
+  @override
+  String get twoFactorInvalidPassword => 'That password is not correct.';
+
+  @override
+  String get authInvalidCredentials => 'Invalid email or password.';
+
+  @override
+  String get authLoginFailed =>
+      'Login failed. Please check your credentials and try again.';
+
+  @override
+  String get authRegistrationFailed => 'Registration failed. Please try again.';
+
+  @override
+  String get authTwoFactorStartFailed =>
+      'Two-factor authentication could not be started. Please try again.';
+
+  @override
+  String get authUnexpectedError =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get authRequestTimeout =>
+      'Request timeout. Please check your internet connection and try again.';
+
+  @override
+  String get authServerUnreachable =>
+      'Cannot reach the server. Check your internet connection or the server address and try again.';
+
+  @override
+  String get authServerUnavailable =>
+      'The server is temporarily unavailable. Please try again later.';
+
+  @override
+  String get authResourceNotFound =>
+      'Resource not found. Please try again later.';
+
+  @override
+  String get authRequestCancelled => 'Request was cancelled. Please try again.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authUserCreated => 'User registered successfully!';
+
+  @override
+  String get hideValues => 'Hide values';
+
+  @override
+  String get showValues => 'Show values';
+
+  @override
+  String get valuesHidden => 'Values hidden';
+
+  @override
+  String get landingNavProduct => 'Product';
+
+  @override
+  String get landingNavPrivacy => 'Privacy';
+
+  @override
+  String get landingNavIntegrations => 'Integrations';
+
+  @override
+  String get landingNavFaq => 'FAQ';
+
+  @override
+  String get landingOpenApp => 'Open Hodler';
+
+  @override
+  String get landingOpenAppShort => 'Open app';
+
+  @override
+  String get landingViewGithub => 'View on GitHub';
+
+  @override
+  String get landingHeroTitleLead => 'Your Bitcoin.';
+
+  @override
+  String get landingHeroTitleAccent => 'In perspective.';
+
+  @override
+  String get landingHeroBody =>
+      'Track every wallet and exchange in one private portfolio. See what you own, what it cost, and what you could sell tax-free — without handing your numbers to a vendor.';
+
+  @override
+  String get landingTrustSelfHosted => 'Self-hostable';
+
+  @override
+  String get landingTrustWatchOnly => 'Watch-only';
+
+  @override
+  String get landingTrustOpenSource => 'Open source';
+
+  @override
+  String get landingIllustrative =>
+      'Illustrative data — your server supplies the real numbers.';
+
+  @override
+  String get landingYtd => 'YTD';
+
+  @override
+  String get landingAvgCost => 'Avg. cost';
+
+  @override
+  String get landingTaxFree => 'Tax-free';
+
+  @override
+  String get landingWallets => 'Wallets';
+
+  @override
+  String get landingIntegrationsTitle =>
+      'Bring your own wallets and exchanges.';
+
+  @override
+  String get landingIntegrationsBody =>
+      'Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.';
+
+  @override
+  String get landingIntegrationsPrev => 'Previous integrations';
+
+  @override
+  String get landingIntegrationsNext => 'Next integrations';
+
+  @override
+  String get landingAnyAddress => 'Any Bitcoin address';
+
+  @override
+  String get landingHowConnectionsWork => 'How connections work';
+
+  @override
+  String get landingFeaturesTitle => 'More clarity at every step.';
+
+  @override
+  String get landingFeaturesBody =>
+      'The numbers come from your backend. Hodler shows them in the order you need them, without re-deriving a single figure.';
+
+  @override
+  String get landingFeature1Title => 'Every sat. One clear picture.';
+
+  @override
+  String get landingFeature1Body =>
+      'Balance, average cost, profit and loss, net investment and yearly performance. Your backend calculates; Hodler renders the result without re-deriving a single figure.';
+
+  @override
+  String get landingFeature1Point1 =>
+      'Portfolio value and P/L, with the percentage beside the amount';
+
+  @override
+  String get landingFeature1Point2 =>
+      'Average cost and net investment for the whole portfolio';
+
+  @override
+  String get landingFeature1Point3 =>
+      'Yearly performance exactly as your backend calculates it';
+
+  @override
+  String get landingFeature2Title => 'The whole ledger, from every source.';
+
+  @override
+  String get landingFeature2Body =>
+      'Manual entries, exchange trades and on-chain wallet activity in one filterable ledger. Open a row for details, a note, or the block explorer.';
+
+  @override
+  String get landingFeature2Point1 => 'Filter by year, type or exchange';
+
+  @override
+  String get landingFeature2Point2 =>
+      'On-chain rows stay read-only while the wallet is connected';
+
+  @override
+  String get landingFeature2Point3 =>
+      'Wallet notes are editable without turning a chain row into a manual trade';
+
+  @override
+  String get landingFeature3Title => 'Know what you could sell tax-free.';
+
+  @override
+  String get landingFeature3Body =>
+      'Set the holding period your jurisdiction uses. Hodler applies it to your ledger and shows the fiat amount you could cash out tax-free today.';
+
+  @override
+  String get landingFeature3Point1 =>
+      'One year, five years, no minimum, or always taxable';
+
+  @override
+  String get landingFeature3Point2 =>
+      'The tax-free amount follows the live BTC price';
+
+  @override
+  String get landingFeature3Point3 =>
+      'One tap hides every portfolio figure across the app';
+
+  @override
+  String get landingEverywhereTitleLead => 'One portfolio.';
+
+  @override
+  String get landingEverywhereTitleAccent => 'Every screen.';
+
+  @override
+  String get landingEverywhereBody =>
+      'At your desk or on the move. Every screen reads the same server, so the ledger, the chart and the tax figure never diverge.';
+
+  @override
+  String get landingEverywhereWeb => 'Web app (PWA)';
+
+  @override
+  String get landingEverywhereAndroid => 'Android (APK)';
+
+  @override
+  String get landingEverywhereAlt =>
+      'The same portfolio shown on a desktop, a tablet and a phone.';
+
+  @override
+  String get landingTaxFreeAmount => 'Tax-free amount';
+
+  @override
+  String get landingHoldingPeriod => 'Holding period';
+
+  @override
+  String get landingHoldingNone => 'No minimum';
+
+  @override
+  String get landingHoldingOneYear => '1 year';
+
+  @override
+  String get landingHoldingFiveYears => '5 years';
+
+  @override
+  String get landingOfPortfolio => 'of portfolio';
+
+  @override
+  String get landingPrivacyToggle => 'Toggle privacy mode';
+
+  @override
+  String get landingPrivacyDemo =>
+      'Try it — privacy mode is one tap in the app.';
+
+  @override
+  String get landingPrivacyTitle => 'Your server. Your keys. Your numbers.';
+
+  @override
+  String get landingPrivacyBody =>
+      'Hodler has no account with us, no ads and no paywall. It asks for the address of a Hodler API, then talks to that server and nothing else. Run your own instance, or point it at one you trust.';
+
+  @override
+  String get landingPrivacyPoint1Title => 'Watch-only by design';
+
+  @override
+  String get landingPrivacyPoint1Body =>
+      'Public descriptors, xpubs and addresses only. No signing, no seed phrases.';
+
+  @override
+  String get landingPrivacyPoint2Title => 'Self-hosted when you want';
+
+  @override
+  String get landingPrivacyPoint2Body =>
+      'The web build ships as a Docker image. The Android app takes any server URL.';
+
+  @override
+  String get landingPrivacyPoint3Title => 'Private by default';
+
+  @override
+  String get landingPrivacyPoint3Body =>
+      'Privacy mode masks your portfolio figures, charts and gain/loss chips across the app.';
+
+  @override
+  String get landingReadSource => 'Read the source';
+
+  @override
+  String get landingLanguagesTitle =>
+      'Ten currencies. Five languages. One Bitcoin.';
+
+  @override
+  String get landingLanguagesBody =>
+      'Read every figure in the fiat currency you think in. The interface ships in English, German, Spanish, Persian and Arabic, with complete right-to-left layouts.';
+
+  @override
+  String get landingCurrencies => 'Currencies';
+
+  @override
+  String get landingLanguages => 'Languages';
+
+  @override
+  String get landingLanguageNote =>
+      'The whole app follows the language you pick here.';
+
+  @override
+  String get landingFaqTitle => 'A few things worth knowing.';
+
+  @override
+  String get landingFaqConnectionsQ => 'How do connections work?';
+
+  @override
+  String get landingFaqConnectionsA =>
+      'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.';
+
+  @override
+  String get landingFaq1Q => 'Do I have to run my own server?';
+
+  @override
+  String get landingFaq1A =>
+      'Hodler needs a Hodler API. You point the app at an instance you operate or trust; there is no account with us, and nothing is sent anywhere else.';
+
+  @override
+  String get landingFaq2Q => 'Does Hodler ever see my keys?';
+
+  @override
+  String get landingFaq2A =>
+      'No. Wallet connections are watch-only: a descriptor, an extended public key or a single address. Hodler never asks for a seed phrase, a private key or a signature.';
+
+  @override
+  String get landingFaq3Q => 'What does it cost?';
+
+  @override
+  String get landingFaq3A =>
+      'Nothing. Hodler is free and open source. If you self-host, you pay only for the machine it runs on.';
+
+  @override
+  String get landingFaq4Q => 'Is the tax figure tax advice?';
+
+  @override
+  String get landingFaq4A =>
+      'No. Hodler tracks holding periods and shows the fiat amount you could sell tax-free under the period you set. Check your local rules with a qualified adviser.';
+
+  @override
+  String get landingFaq5Q => 'Which coins are supported?';
+
+  @override
+  String get landingFaq5A =>
+      'Bitcoin. Only Bitcoin. No altcoins, no tokens, no “crypto” dashboard.';
+
+  @override
+  String get landingGithubTitle => 'Open source, end to end.';
+
+  @override
+  String get landingGithubBody =>
+      'Read every line before you trust it with a number. Hodler is developed in the open; issues and pull requests are welcome.';
+
+  @override
+  String get landingStarGithub => 'Star on GitHub';
+
+  @override
+  String get landingReportIssue => 'Report an issue';
+
+  @override
+  String get landingSupportTitle => 'Support the project';
+
+  @override
+  String get landingSupportBody =>
+      'Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.';
+
+  @override
+  String get landingSupportCoffee => 'Buy me a coffee';
+
+  @override
+  String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get landingSupportKofiCta => 'Support me on Ko-fi';
+
+  @override
+  String get landingFinalTitle => 'See Bitcoin more clearly.';
+
+  @override
+  String get landingFinalBody =>
+      'Open Hodler, point it at your server, and get your numbers back.';
+
+  @override
+  String get landingFinalCta => 'Open Hodler';
+
+  @override
+  String get landingFooterTagline =>
+      'A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.';
+
+  @override
+  String get landingFooterSource => 'Source';
+
+  @override
+  String get landingFooterIssues => 'Issues';
+
+  @override
+  String get landingFooterProject => 'Project';
+
+  @override
+  String get landingFooterSupport => 'Support';
+
+  @override
+  String get landingFooterBitcoinOnly => 'Bitcoin only.';
+}

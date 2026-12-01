@@ -1,0 +1,148 @@
+# .github/workflows/release-apk.yml
+name: Release APK
+
+# Builds an APK for every merge into master or dev, and for manually pushed
+# v*.*.* tags.
+#
+# Branch builds are versioned and tagged automatically:
+#   master -> v<next stable version>          (regular release)
+#   dev    -> v<next version>-dev.<run number> (prerelease)
+#
+# The tag/release is created with GITHUB_TOKEN, and events triggered by
+# GITHUB_TOKEN do not start new workflow runs, so this does not loop. The
+# release step runs after a successful build, so a failed build leaves no tag
+# behind.
+on:
+  push:
+    branches: [ master, dev ]
+    tags: [ "v*.*.*" ]
+
+concurrency:
+  group: release-apk-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Tags are needed to work out the next version.
+          fetch-depth: 0
+
+      - name: Determine release version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            # Reuse the tag if this commit was already released (workflow
+            # re-run), instead of bumping the version a second time. Only
+            # reuse a tag for the same channel, so a stable push never
+            # publishes a dev tag (and vice versa).
+            if [ "$REF_NAME" = "master" ]; then
+              TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+$'
+            else
+              TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$'
+            fi
+            EXISTING=$(git tag --points-at HEAD \
+              | grep -E "$TAG_PATTERN" \
+              | sort -V | tail -n 1 || true)
+
+            if [ -n "$EXISTING" ]; then
+              TAG="$EXISTING"
+            else
+              # Highest of the pubspec version and the latest stable tag.
+              PUBSPEC_VERSION=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -n 1)
+              LATEST_STABLE=$(git tag -l 'v*' \
+                | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+                | sed 's/^v//' | sort -V | tail -n 1 || true)
+
+              BASE=$(printf '%s\n%s\n' "${PUBSPEC_VERSION:-0.0.0}" "${LATEST_STABLE:-0.0.0}" \
+                | sort -V | tail -n 1)
+
+              # If that exact version is already tagged, release the next patch.
+              if git rev-parse -q --verify "refs/tags/v$BASE" >/dev/null; then
+                IFS=. read -r MAJOR MINOR PATCH <<< "$BASE"
+                BASE="$MAJOR.$MINOR.$((PATCH + 1))"
+              fi
+
+              if [ "$REF_NAME" = "master" ]; then
+                TAG="v$BASE"
+              else
+                TAG="v$BASE-dev.$RUN_NUMBER"
+              fi
+            fi
+          fi
+
+          VERSION="${TAG#v}"
+          case "$VERSION" in
+            *-*) PRERELEASE=true ;;
+            *)   PRERELEASE=false ;;
+          esac
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "Building $TAG"
+
+      # Gradle 8.11.1 cannot parse class files from Java 25 (major version
+      # 69), which is what the runner otherwise picks up. Pin a JDK that the
+      # pinned Gradle/AGP versions support.
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.7"
+
+      - name: Point Flutter at JDK 21
+        run: flutter config --jdk-dir "$JAVA_HOME"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: |
+          flutter build apk --release \
+            --build-name="${{ steps.version.outputs.version }}" \
+            --build-number="${{ github.run_number }}"
+
+      - name: Verify release APK permissions
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          # AndroidManifest.xml inside an APK is binary XML. Depending on
+          # aapt2, its string pool is UTF-8 or UTF-16LE; plain `strings`
+          # (ASCII) misses the UTF-16 form and produces false failures.
+          if ! unzip -p "$APK" AndroidManifest.xml | strings -a | grep -q 'android.permission.INTERNET' \
+             && ! unzip -p "$APK" AndroidManifest.xml | strings -a -el | grep -q 'android.permission.INTERNET'; then
+            echo "::error::Release APK is missing android.permission.INTERNET; networking fails in release builds."
+            exit 1
+          fi
+
+      - name: Rename APK
+        run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/hodler-${{ steps.version.outputs.tag }}.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Hodler ${{ steps.version.outputs.tag }}
+          files: build/app/outputs/flutter-apk/hodler-${{ steps.version.outputs.tag }}.apk
+          generate_release_notes: true
+          prerelease: ${{ steps.version.outputs.prerelease }}
+          make_latest: ${{ steps.version.outputs.prerelease == 'false' && 'true' || 'false' }}

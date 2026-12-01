@@ -1,0 +1,471 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/privacy_cubit.dart';
+import 'package:hodler/core/constants/ui_constants.dart';
+import 'package:hodler/core/services/media_query_service.dart';
+import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/widgets/hodler_logo.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
+import 'package:hodler/features/exchange/application/exchange_bloc.dart';
+import 'package:hodler/features/exchange/application/exchange_event.dart';
+import 'package:hodler/features/exchange/application/exchange_state.dart';
+import 'package:hodler/features/exchange/domain/exchange_dto.dart';
+import 'package:hodler/features/exchange/presentation/connected_exchanges.dart';
+import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
+import 'package:hodler/features/wallets/presentation/connected_wallets.dart';
+import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
+import 'package:hodler/l10n/app_localizations.dart';
+
+import '../../../core/services/notification_service.dart';
+import '../../../core/utils/dependency_injection.dart';
+import '../../settings/presentation/settings.dart';
+import '../../transactions/application/transaction_bloc.dart';
+import '../../transactions/presentation/transactions.dart';
+import '../application/portfolio/portfolio_bloc.dart';
+import '../application/portfolio/portfolio_event.dart';
+import '../application/portfolio/portfolio_state.dart';
+import 'fab_menu.dart';
+import 'metrics_card.dart';
+import 'portfolio_header_card.dart';
+import 'transactions_promo_card.dart';
+import 'year_detail_page.dart';
+import 'yearly_chart.dart';
+
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage>
+    with TickerProviderStateMixin {
+  PortfolioSummaryDto? _portfolioSummary;
+  PortfolioChartLoaded? _portfolioChartData;
+
+  /// Whether the chart request has finished, successfully or not. Metrics
+  /// wait for the chart, but must not shimmer forever when it fails.
+  bool _chartSettled = false;
+  final notificationService = getIt<NotificationService>();
+
+  /// Cached connected sources. The connected-sources layout renders only the
+  /// sections that actually have rows, so an empty wallet or exchange section
+  /// never leaves an empty column behind.
+  List<BitcoinWalletDto>? _wallets;
+  List<ExchangeDto>? _exchanges;
+
+  /// True only after a wallet list actually arrived from the cache or the API.
+  /// A failed load leaves it false so the transactions page cannot mistake
+  /// every wallet row for an orphan and unlock deletion.
+  bool _walletsResolved = false;
+  bool _hubConnected = false;
+
+  bool get _sourcesResolved => _wallets != null && _exchanges != null;
+
+  bool get _sourcesEmpty => _wallets!.isEmpty && _exchanges!.isEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    // Restore the cached snapshot first so a returning user sees their last
+    // portfolio immediately, then refresh it from the API in the background.
+    context.read<PortfolioBloc>()
+      ..add(const RestoreCachedPortfolio())
+      ..add(const LoadPortfolioChart())
+      ..add(const LoadPortfolioSummary())
+      ..add(const LoadConnectedWallets());
+    context.read<ExchangeBloc>()
+      ..add(const RestoreCachedExchanges())
+      ..add(const LoadExchanges());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The privacy flag is app-wide, so the whole page re-renders when it flips
+    // from here or from any other screen's app bar toggle.
+    return PrivacyBuilder(
+      builder: (context, valuesHidden) =>
+          BlocListener<PortfolioBloc, PortfolioState>(
+            listener: _onPortfolioStateChanged,
+            child: BlocListener<ExchangeBloc, ExchangeState>(
+              listener: _onExchangeStateChanged,
+              child: _buildPage(valuesHidden),
+            ),
+          ),
+    );
+  }
+
+  Widget _buildPage(bool valuesHidden) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      backgroundColor: context.theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HodlerLogoMark(size: 28),
+            const SizedBox(width: 8),
+            const Text('Hodler'),
+          ],
+        ),
+        actions: [
+          const PrivacyToggleButton(),
+          IconButton(
+            tooltip: l10n.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
+            ),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          context.read<PortfolioBloc>()
+            ..add(const LoadPortfolioChart())
+            ..add(const LoadPortfolioSummary())
+            ..add(const LoadConnectedWallets());
+          context.read<ExchangeBloc>().add(const LoadExchanges());
+        },
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 1440),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // The header, metrics and chart form one visual block. Hold
+                  // metrics until the chart snapshot is in, otherwise they pop
+                  // in on their own while the chart and yearly performance are
+                  // still loading.
+                  if (_portfolioChartData != null)
+                    PortfolioHeaderCard(
+                      data: _portfolioChartData!,
+                      valuesHidden: valuesHidden,
+                    )
+                  else
+                    ShimmerLoading(height: 200, borderRadius: 16),
+                  Gaps.gap16,
+                  _portfolioSummary != null &&
+                          (_portfolioChartData != null || _chartSettled)
+                      ? PortfolioMetricsCard(
+                          summary: _portfolioSummary!,
+                          valuesHidden: valuesHidden,
+                        )
+                      : ShimmerLoading(height: 180, borderRadius: 16),
+                  Gaps.gap16,
+                  _portfolioChartData != null
+                      ? _buildChartAndTransactions(valuesHidden)
+                      : const ShimmerLoading(height: 350, borderRadius: 16),
+                  Gaps.gap16,
+                  if (!_sourcesResolved)
+                    const ShimmerLoading(height: 150, borderRadius: 16)
+                  else if (_sourcesEmpty)
+                    _buildEmptyState(l10n)
+                  else
+                    _buildConnectedSources(valuesHidden),
+                  const SizedBox(height: 100),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      floatingActionButton: DashboardFab(
+        onWalletTap: _onConnectWallet,
+        onExchangeTap: _onConnectExchange,
+      ),
+    );
+  }
+
+  Widget _buildChartAndTransactions(bool valuesHidden) {
+    final spots = _portfolioChartData?.spots ?? [];
+
+    final yearlyChart = YearlyPerformanceChart(
+      years: _portfolioChartData?.yearlyPerformance ?? const [],
+      onYearTap: _showYearDetail,
+      valuesHidden: valuesHidden,
+    );
+
+    final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
+
+    final isInitial = spots.every((spot) => spot.portfolioValue.amount <= 0);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < MediaQueryService.breakpointCompact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!isInitial) yearlyChart,
+              if (!isInitial) const SizedBox(height: 16),
+              transactionCard,
+            ],
+          );
+        }
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!isInitial) Expanded(flex: 2, child: yearlyChart),
+              if (!isInitial) Gaps.gapW16,
+              Expanded(child: transactionCard),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildConnectedSources(bool valuesHidden) {
+    const walletsKey = ValueKey('connected_wallets');
+    const exchangesKey = ValueKey('connected_exchanges');
+
+    final wallets = _wallets ?? const [];
+    final exchanges = _exchanges ?? const [];
+
+    final sections = <Widget>[
+      if (wallets.isNotEmpty)
+        ConnectedWallets(
+          key: walletsKey,
+          wallets: wallets,
+          currentBitcoinPrice: _portfolioSummary?.currentBitcoinPrice,
+          onDisconnect: _disconnectWallet,
+          valuesHidden: valuesHidden,
+        ),
+      if (exchanges.isNotEmpty)
+        ConnectedExchanges(
+          key: exchangesKey,
+          exchanges: exchanges,
+          onDisconnect: _disconnectExchange,
+        ),
+    ];
+
+    // Only one source is connected: let it own the full width instead of
+    // leaving an empty column behind.
+    if (sections.length == 1) return sections.single;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < MediaQueryService.breakpointCompact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < sections.length; i++) ...[
+                if (i > 0) Gaps.gap16,
+                sections[i],
+              ],
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: sections[0]),
+            Gaps.gapW16,
+            Expanded(child: sections[1]),
+          ],
+        );
+      },
+    );
+  }
+
+  void _disconnectWallet(BitcoinWalletDto wallet) {
+    setState(() {
+      _wallets = [...?_wallets]
+        ..removeWhere((candidate) => candidate.id == wallet.id);
+    });
+    context.read<PortfolioBloc>().add(DisconnectWallet(wallet.id));
+  }
+
+  void _disconnectExchange(ExchangeDto exchange, bool removeTransactions) {
+    setState(() {
+      _exchanges = [...?_exchanges]
+        ..removeWhere((candidate) => candidate.id == exchange.id);
+    });
+    context.read<ExchangeBloc>().add(
+      DisconnectExchange(exchange.cryptoExchangeId, removeTransactions),
+    );
+  }
+
+  void _onPortfolioStateChanged(BuildContext context, PortfolioState state) {
+    if (state is PortfolioChartLoaded) {
+      setState(() {
+        _portfolioChartData = state;
+        _chartSettled = true;
+      });
+    }
+    if (state is PortfolioSummaryLoaded) {
+      setState(() {
+        _portfolioSummary = state.portfolioSummary;
+        if (_portfolioChartData != null) {
+          _portfolioChartData = PortfolioChartLoaded(
+            spots: _portfolioChartData!.spots,
+            portfolioValueInFiat: state.portfolioSummary.portfolioValue,
+            fiatReturnOnInvestmentPercentage:
+                state.portfolioSummary.fiatReturnOnInvestmentPercentage,
+            yearlyPerformance: _portfolioChartData!.yearlyPerformance,
+          );
+        }
+        if (!_hubConnected &&
+            !state.fromCache &&
+            _portfolioSummary?.portfolioId != null) {
+          _hubConnected = true;
+          context.read<PortfolioBloc>().add(
+            ConnectToPortfolioSummaryHub(
+              portfolioId: _portfolioSummary!.portfolioId!,
+            ),
+          );
+        }
+      });
+    } else if (state is WalletsLoaded) {
+      setState(() {
+        _wallets = state.wallets;
+        _walletsResolved = true;
+      });
+    } else if (state is WalletsError) {
+      setState(() {
+        _wallets ??= const [];
+        _walletsResolved = false;
+      });
+      notificationService.error(context, state.message);
+    } else if (state is PortfolioError) {
+      setState(() => _chartSettled = true);
+      notificationService.error(context, state.message);
+    } else {
+      notificationService.hideCurrentSnackBar(context);
+      setState(() {});
+    }
+  }
+
+  void _onExchangeStateChanged(BuildContext context, ExchangeState state) {
+    if (state is ExchangesLoaded) {
+      setState(() => _exchanges = state.exchanges);
+    } else if (state is ExchangeConnected) {
+      notificationService.success(
+        context,
+        AppLocalizations.of(context)!.exchangeConnectedSuccess,
+      );
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else if (state is ExchangeError) {
+      setState(() => _exchanges ??= const []);
+      notificationService.error(context, state.message);
+    }
+  }
+
+  void _openTransactions() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TransactionsPage(
+          connectedWalletIds: _walletsResolved
+              ? _wallets!.map((wallet) => wallet.id).toSet()
+              : null,
+        ),
+      ),
+    );
+  }
+
+  YearlyPerformanceDto? _performanceForYear(int year) {
+    final years = _portfolioChartData?.yearlyPerformance ?? const [];
+    for (final performance in years) {
+      if (performance.year == year) return performance;
+    }
+    return null;
+  }
+
+  void _showYearDetail(int year) {
+    context.read<TransactionBloc>().add(LoadTransactions());
+    final performance = _performanceForYear(year);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => YearDetailPage(
+          year: year,
+          spots: _portfolioChartData?.spots ?? [],
+          performance: performance,
+        ),
+      ),
+    ).then((_) {
+      if (!mounted) return;
+      context.read<TransactionBloc>().add(LoadYearTransactions(year));
+    });
+  }
+
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            Image.asset(
+              'assets/images/empty_wallet.png',
+              width: 100,
+              height: 100,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.connectWalletOrExchange,
+              style: context.theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.connectExchangeToSync,
+              style: context.theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _onConnectWallet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (ctx) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: const ConnectWalletForm(),
+      ),
+    );
+  }
+
+  void _onConnectExchange() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (_) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: ExchangeConnectionWizard(
+          onConnect: (exchangeType, apiKey, secret) {
+            context.read<ExchangeBloc>().add(
+              ConnectExchange(
+                cryptoExchangeId: exchangeType,
+                apiKey: apiKey,
+                secret: secret,
+              ),
+            );
+            Navigator.pop(context);
+          },
+        ),
+      ),
+    );
+  }
+}
