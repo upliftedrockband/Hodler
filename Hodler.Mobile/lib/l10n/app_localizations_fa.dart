@@ -2043,4 +2043,174 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get impressumContactPlaceholder => '[ایمیل تماس الزامی است]';
+
+  @override
+  String get insights => 'بینش‌ها';
+
+  @override
+  String get insightsHeadline => 'بفهمید چه چیزی بیت‌کوین را تکان می‌دهد';
+
+  @override
+  String get insightsIntro =>
+      'توضیحی ساده برای عددی که در داشبورد می‌بینید: قیمت کجاست، ساتوشی چیست، چرا عرضه هر چهار سال کم می‌شود و این‌ها برای دارایی شما چه معنایی دارد.';
+
+  @override
+  String get insightsPromoTitle => 'بینش‌های بیت‌کوین';
+
+  @override
+  String get insightsPromoBody =>
+      'فضای بازار، ساتوشی و چرخه هاوینگ، به زبان ساده.';
+
+  @override
+  String get insightsPromoAction => 'مشاهده بینش‌ها';
+
+  @override
+  String get seeAll => 'مشاهده همه';
+
+  @override
+  String get insightsPriceNow => 'قیمت بیت‌کوین اکنون';
+
+  @override
+  String get insightsPriceContextNote =>
+      'قیمت‌های پایانی روزانه در همین نسخهٔ هادلر ذخیره شده‌اند؛ بدون پیش‌بینی و بدون شخص ثالث.';
+
+  @override
+  String get insightsChange7d => '۷ روز';
+
+  @override
+  String get insightsChange30d => '۳۰ روز';
+
+  @override
+  String get insightsChange1y => '۱ سال';
+
+  @override
+  String get insightsPriceHistoryUnavailable => 'تاریخچه قیمت در دسترس نیست';
+
+  @override
+  String get insightsYourHoldings => 'دارایی شما';
+
+  @override
+  String get insightsAverageCost => 'میانگین هزینه';
+
+  @override
+  String get insightsHoldingsAtPriceTitle => 'دارایی شما در هر قیمتی';
+
+  @override
+  String get insightsHoldingsAtPriceIntro =>
+      'بکشید تا ببینید بیت‌کوین شما در قیمتی دیگر چقدر ارزش دارد.';
+
+  @override
+  String insightsAtPrice(String price) {
+    return 'بیت‌کوین در $price';
+  }
+
+  @override
+  String insightsNetInvestedNote(String amount) {
+    return 'شما $amount سرمایه‌گذاری کرده‌اید.';
+  }
+
+  @override
+  String get insightsHypotheticalNote =>
+      'فقط یک فرض؛ نه پیش‌بینی و نه توصیه. بیت‌کوین همان‌قدر که بالا می‌رود می‌تواند پایین بیاید.';
+
+  @override
+  String get insightsSatsTitle => 'بیت‌کوین ↔ ساتوشی';
+
+  @override
+  String get insightsSatsIntro =>
+      '۱ بیت‌کوین = ۱۰۰٬۰۰۰٬۰۰۰ ساتوشی. ساتوشی کوچک‌ترین واحدی است که می‌توانید داشته باشید.';
+
+  @override
+  String get insightsSatsBitcoinLabel => 'بیت‌کوین';
+
+  @override
+  String get insightsSatsLabel => 'ساتوشی';
+
+  @override
+  String get insightsSatsFiatLabel => 'ارزش';
+
+  @override
+  String insightsSatsAtPrice(String price) {
+    return 'با $price برای هر بیت‌کوین';
+  }
+
+  @override
+  String get insightsHalvingTitle => 'چرخه هاوینگ';
+
+  @override
+  String get insightsHalvingIntro =>
+      'هر ۲۱۰٬۰۰۰ بلوک — حدوداً هر چهار سال — بیت‌کوینی که به ماینرها پرداخت می‌شود نصف می‌شود. عرضهٔ جدید طبق جدولی کم می‌شود که هیچ‌کس نمی‌تواند تغییرش دهد.';
+
+  @override
+  String get insightsHalvingReward => 'پاداش';
+
+  @override
+  String get insightsHalvingPriceThen => 'قیمت آن زمان';
+
+  @override
+  String get insightsHalvingPriceAfter => '۱۲ ماه بعد';
+
+  @override
+  String get insightsNextHalving => 'هاوینگ بعدی';
+
+  @override
+  String get insightsNextHalvingValue => '≈ ۲۰۲۸ · بلوک ۱٬۰۵۰٬۰۰۰';
+
+  @override
+  String get insightsConceptsTitle => 'به زبان کوتاه';
+
+  @override
+  String get insightsConceptPriceTitle => 'چرا قیمت نوسان می‌کند';
+
+  @override
+  String get insightsConceptPriceBody =>
+      'بیت‌کوین سود و مدیریت ندارد. قیمت آن از عرضه (سقف ۲۱ میلیون سکه)، تقاضا (صندوق‌های ETF، صرافی‌ها، ماینرها، دارندگان)، نقدینگی (نرخ بهره و دلار) و توجه (اخبار، مقررات، احساسات) می‌آید. بیشتر جهش‌های تند از تقاضا و اهرم می‌آید، نه از جدول عرضه.';
+
+  @override
+  String get insightsConceptSatoshiTitle => 'ساتوشی چیست؟';
+
+  @override
+  String get insightsConceptSatoshiBody =>
+      'کوچک‌ترین واحد بیت‌کوین: ۰٫۰۰۰۰۰۰۰۱ بیت‌کوین، به نام ساتوشی ناکاموتو. قیمت‌ها برای یک سکهٔ کامل اعلام می‌شود، اما می‌توانید کسری از آن را داشته باشید، بفرستید و جمع کنید؛ بیشتر مردم هرگز یک بیت‌کوین کامل ندارند.';
+
+  @override
+  String get insightsConceptHalvingTitle => 'هاوینگ چیست؟';
+
+  @override
+  String get insightsConceptHalvingBody =>
+      'هر ۲۱۰٬۰۰۰ بلوک پاداش تولید بلوک نصف می‌شود، پس در هر چرخه بیت‌کوین جدید کندتر به گردش می‌آید. این کد است، نه سیاست: هیچ دولت یا شرکتی نمی‌تواند جدول را تغییر دهد.';
+
+  @override
+  String get insightsConceptSupplyTitle => 'چرا ۲۱ میلیون؟';
+
+  @override
+  String get insightsConceptSupplyBody =>
+      'سقف در پروتکل نوشته شده و هر نود آن را اجرا می‌کند. کمبودی است که هیچ بانک مرکزی نمی‌تواند مشابهش را بسازد — اما کمیاب بودن یعنی باثبات بودن نیست، و کمتر بازاری با این تعداد کم فروشنده قیمت‌گذاری می‌شود.';
+
+  @override
+  String get insightsConceptDashboardTitle => 'داشبورد خود را چگونه بخوانید';
+
+  @override
+  String get insightsConceptDashboardBody =>
+      'ارزش پرتفوی یعنی ارزش بیت‌کوین شما با قیمت امروز. سرمایهٔ خالص یعنی چیزی که پرداخت کرده‌اید، با کارمزدها. عملکرد سالانه ارزش‌ها را بین سال‌ها مقایسه می‌کند، پس خرید و فروش هم روی آن اثر دارد. مبلغ معاف از مالیات بخشی است که پس از دورهٔ نگهداری می‌توانید بدون مالیات بفروشید.';
+
+  @override
+  String get insightsDisclaimer =>
+      'فقط محتوای آموزشی. هادلر مشاور سرمایه‌گذاری نیست و قیمت‌ها را پیش‌بینی نمی‌کند.';
+
+  @override
+  String get insightsAllWalletsHint =>
+      'هر چیزی که به این پرتفوی متصل است. برای ویرایش یا قطع اتصال، کیف پول را بکشید.';
+
+  @override
+  String get insightsAllExchangesHint =>
+      'هر چیزی که به این پرتفوی متصل است. برای قطع اتصال، صرافی را بکشید.';
+
+  @override
+  String insightsBreakEven(String price) {
+    return 'نقطه سر به سر در $price';
+  }
+
+  @override
+  String get insightsSatsQuick => 'چند مقدار را امتحان کنید';
 }

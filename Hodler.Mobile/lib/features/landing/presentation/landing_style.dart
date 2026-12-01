@@ -429,17 +429,18 @@ class LandingIconButton extends StatelessWidget {
 ///
 /// The slots these images fill are laid out in logical pixels but painted in
 /// device pixels, and a 2× screen needs twice the pixels a 1× screen does.
-/// Left alone, Flutter decodes the file at its stored size and lets the GPU
-/// resample it into the slot, so a 1600px capture drawn at 900 logical pixels
-/// is stretched to 1800 physical pixels and every label inside it goes soft.
+/// Each capture therefore ships as a resolution-aware asset family: a base
+/// file sized to the largest slot it fills, a `2.0x/` variant, and — where the
+/// capture really holds the pixels — a `3.0x/` variant. Flutter resolves the
+/// variant against `devicePixelRatio` and hands the engine that file, so a
+/// retina screen paints the slot with its own pixels instead of a stretched
+/// smaller bitmap. A variant only exists when the source has the resolution
+/// for it; nothing is invented by upscaling.
 ///
-/// [`cacheWidth`] hands the decode target to the engine instead: the bitmap is
-/// produced at the exact physical width the slot paints at, the image is drawn
-/// 1:1 (no resampling pass) and a high-density screen gets real pixels rather
-/// than interpolated ones. The value is read from the render constraints and
-/// rounded up to a 32px step so a slow window resize does not re-decode on
-/// every frame. The captures are opaque bitmaps; the app's rounded card edge
-/// lives in the image.
+/// The bitmap is sampled with a mipmapped linear filter, which keeps the
+/// leftover sub-pixel scale after a resize crisp; cubic softening is what made
+/// downscaled text smear. The captures are opaque bitmaps; the app's rounded
+/// card edge lives in the image.
 class LandingCapture extends StatelessWidget {
   const LandingCapture({
     super.key,
@@ -452,31 +453,14 @@ class LandingCapture extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
 
-  static int _decodeWidth(double logicalWidth, double devicePixelRatio) {
-    final physical = logicalWidth * devicePixelRatio;
-    if (!physical.isFinite || physical <= 0) return 0;
-    return (physical / 32).ceil() * 32;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cacheWidth = _decodeWidth(constraints.maxWidth, dpr);
-        return Image.asset(
-          asset,
-          fit: fit,
-          alignment: alignment,
-          cacheWidth: cacheWidth == 0 ? null : cacheWidth,
-          // Mipmapped linear sampling keeps the leftover sub-pixel scale (and
-          // any shrink after the 32px rounding) crisp; cubic softening is what
-          // made downscaled text smear.
-          filterQuality: FilterQuality.medium,
-          excludeFromSemantics: true,
-        );
-      },
+    return Image.asset(
+      asset,
+      fit: fit,
+      alignment: alignment,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
     );
   }
 }

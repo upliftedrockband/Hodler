@@ -2039,4 +2039,174 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get impressumContactPlaceholder => '[البريد الإلكتروني للتواصل مطلوب]';
+
+  @override
+  String get insights => 'رؤى';
+
+  @override
+  String get insightsHeadline => 'افهم ما يحرّك البيتكوين';
+
+  @override
+  String get insightsIntro =>
+      'شرح مبسّط للرقم الذي تراه في لوحتك: أين يقف السعر، وما هي الساتوشي، ولماذا ينخفض المعروض كل أربع سنوات، وما يعنيه ذلك لممتلكاتك.';
+
+  @override
+  String get insightsPromoTitle => 'رؤى حول البيتكوين';
+
+  @override
+  String get insightsPromoBody =>
+      'سياق السوق والساتوشي ودورة الهالفينغ بشرح مبسط.';
+
+  @override
+  String get insightsPromoAction => 'استكشف الرؤى';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get insightsPriceNow => 'سعر البيتكوين الآن';
+
+  @override
+  String get insightsPriceContextNote =>
+      'إغلاقات يومية مخزّنة في نسخة هودلر هذه، بلا تنبؤات ولا أطراف ثالثة.';
+
+  @override
+  String get insightsChange7d => '٧ أيام';
+
+  @override
+  String get insightsChange30d => '٣٠ يومًا';
+
+  @override
+  String get insightsChange1y => 'سنة واحدة';
+
+  @override
+  String get insightsPriceHistoryUnavailable => 'سجل الأسعار غير متاح';
+
+  @override
+  String get insightsYourHoldings => 'ممتلكاتك';
+
+  @override
+  String get insightsAverageCost => 'متوسط التكلفة';
+
+  @override
+  String get insightsHoldingsAtPriceTitle => 'ممتلكاتك عند أي سعر';
+
+  @override
+  String get insightsHoldingsAtPriceIntro =>
+      'اسحب لترى قيمة بيتكوينك بسعر آخر.';
+
+  @override
+  String insightsAtPrice(String price) {
+    return 'بيتكوين عند $price';
+  }
+
+  @override
+  String insightsNetInvestedNote(String amount) {
+    return 'أودعت $amount.';
+  }
+
+  @override
+  String get insightsHypotheticalNote =>
+      'افتراض وليس تنبؤًا أو نصيحة. قد ينخفض البيتكوين كما يرتفع.';
+
+  @override
+  String get insightsSatsTitle => 'بيتكوين ↔ ساتوشي';
+
+  @override
+  String get insightsSatsIntro =>
+      '١ بيتكوين = ١٠٠٬٠٠٠٬٠٠٠ ساتوشي. الساتوشي أصغر وحدة يمكنك امتلاكها.';
+
+  @override
+  String get insightsSatsBitcoinLabel => 'بيتكوين';
+
+  @override
+  String get insightsSatsLabel => 'ساتوشي';
+
+  @override
+  String get insightsSatsFiatLabel => 'القيمة';
+
+  @override
+  String insightsSatsAtPrice(String price) {
+    return 'بسعر $price للبيتكوين';
+  }
+
+  @override
+  String get insightsHalvingTitle => 'دورة الهالفينغ';
+
+  @override
+  String get insightsHalvingIntro =>
+      'كل ٢١٠٬٠٠٠ كتلة — نحو أربع سنوات — يُنصَّف البيتكوين المدفوع للمعدّنين. المعروض الجديد ينكمش وفق جدول لا يمكن لأحد تعديله.';
+
+  @override
+  String get insightsHalvingReward => 'المكافأة';
+
+  @override
+  String get insightsHalvingPriceThen => 'السعر حينها';
+
+  @override
+  String get insightsHalvingPriceAfter => 'بعد ١٢ شهرًا';
+
+  @override
+  String get insightsNextHalving => 'الهالفينغ القادم';
+
+  @override
+  String get insightsNextHalvingValue => '≈ ٢٠٢٨ · الكتلة ١٬٠٥٠٬٠٠٠';
+
+  @override
+  String get insightsConceptsTitle => 'باختصار';
+
+  @override
+  String get insightsConceptPriceTitle => 'لماذا يتحرك السعر';
+
+  @override
+  String get insightsConceptPriceBody =>
+      'لا تملك بيتكوين أرباحًا ولا إدارة. سعرها يأتي من العرض (سقفه ٢١ مليون عملة)، والطلب (صناديق المؤشرات والبورصات والمعدّنون والحائزون)، والسيولة (أسعار الفائدة والدولار)، والانتباه (الأخبار والتنظيم والمشاعر). معظم الحركات الحادة سببها الطلب والرفع المالي، لا جدول العرض.';
+
+  @override
+  String get insightsConceptSatoshiTitle => 'ما هي الساتوشي؟';
+
+  @override
+  String get insightsConceptSatoshiBody =>
+      'أصغر وحدة من البيتكوين: ٠٫٠٠٠٠٠٠٠١ بيتكوين، سُمّيت على اسم ساتوشي ناكاموتو. الأسعار تُقتبس للعملة الكاملة، لكن يمكنك امتلاك وإرسال وتجميع كسور — ومعظم الناس لا يملكون بيتكوين كاملًا أبدًا.';
+
+  @override
+  String get insightsConceptHalvingTitle => 'ما هو الهالفينغ؟';
+
+  @override
+  String get insightsConceptHalvingBody =>
+      'كل ٢١٠٬٠٠٠ كتلة تُنصَّف مكافأة إنتاج الكتلة، فيدخل بيتكوين جديد إلى التداول بوتيرة أبطأ في كل دورة. هذا كود لا سياسة: لا حكومة ولا شركة تستطيع تغيير الجدول.';
+
+  @override
+  String get insightsConceptSupplyTitle => 'لماذا ٢١ مليونًا؟';
+
+  @override
+  String get insightsConceptSupplyBody =>
+      'السقف مكتوب في البروتوكول ويفرضه كل عقدة. إنه ندرة لا يستطيع أي بنك مركزي مجاراتها — لكن الندرة لا تعني الاستقرار، وقليل من الأسواق يحدد سعرها عدد قليل من البائعين.';
+
+  @override
+  String get insightsConceptDashboardTitle => 'كيف تقرأ لوحتك';
+
+  @override
+  String get insightsConceptDashboardBody =>
+      'قيمة المحفظة هي ما يساويه بيتكوينك بالسعر الحالي. صافي المستثمر هو ما دفعته شاملًا الرسوم. الأداء السنوي يقارن القيمة بين السنوات، لذا تؤثر فيه عمليات الشراء والبيع أيضًا. المبلغ المعفى من الضريبة هو الجزء الذي يمكنك بيعه دون ضريبة بعد مدة الاحتفاظ.';
+
+  @override
+  String get insightsDisclaimer =>
+      'محتوى تعليمي فقط. هودلر ليس مستشارًا للاستثمار ولا يتنبأ بالأسعار.';
+
+  @override
+  String get insightsAllWalletsHint =>
+      'كل ما هو متصل بهذه المحفظة. اسحب المحفظة لتعديلها أو فصلها.';
+
+  @override
+  String get insightsAllExchangesHint =>
+      'كل ما هو متصل بهذه المحفظة. اسحب المنصة لفصلها.';
+
+  @override
+  String insightsBreakEven(String price) {
+    return 'نقطة التعادل عند $price';
+  }
+
+  @override
+  String get insightsSatsQuick => 'جرّب مبالغ سريعة';
 }

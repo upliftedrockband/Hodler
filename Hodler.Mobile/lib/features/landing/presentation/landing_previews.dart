@@ -17,7 +17,7 @@ class PortfolioSnapshotCard extends StatelessWidget {
   static const _aspect = 807 / 798;
   static const _radius = 22.0;
   static const _asset =
-      'docs/Screenshots/Hodler_PortfolioValueChart_Mobile.png';
+      'assets/images/screenshots/Hodler_PortfolioValueChart_Mobile.png';
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +56,7 @@ class DashboardPreviewCard extends StatelessWidget {
   final bool hidden;
 
   static const _aspect = 1600 / 913;
-  static const _asset = 'docs/Screenshots/Hodler_Dashboard_Desktop.png';
+  static const _asset = 'assets/images/screenshots/Hodler_Dashboard_Desktop.png';
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +85,7 @@ class LedgerPreviewCard extends StatelessWidget {
   final bool hidden;
 
   static const _aspect = 872 / 1586;
-  static const _asset = 'docs/Screenshots/Hodler_Transactions_Mobile.png';
+  static const _asset = 'assets/images/screenshots/Hodler_Transactions_Mobile.png';
 
   @override
   Widget build(BuildContext context) {

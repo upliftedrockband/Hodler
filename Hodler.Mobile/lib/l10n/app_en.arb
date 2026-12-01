@@ -1893,5 +1893,225 @@
   "impressumContactPlaceholder": "[Contact email required]",
   "@impressumContactPlaceholder": {
     "description": "Placeholder shown until the operator's contact email is supplied"
+  },
+  "insights": "Insights",
+  "@insights":   {
+    "description": "Title of the insights page that explains Bitcoin market context"
+  },
+  "insightsHeadline": "Understand what moves Bitcoin",
+  "@insightsHeadline":   {
+    "description": "Headline of the insights page"
+  },
+  "insightsIntro": "Plain-language context for the number on your dashboard: where the price stands, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.",
+  "@insightsIntro":   {
+    "description": "Supporting paragraph under the insights headline"
+  },
+  "insightsPromoTitle": "Bitcoin insights",
+  "@insightsPromoTitle":   {
+    "description": "Title of the dashboard card that opens the insights page"
+  },
+  "insightsPromoBody": "Market context, sats and the halving cycle, explained plainly.",
+  "@insightsPromoBody":   {
+    "description": "Subtitle of the dashboard card that opens the insights page"
+  },
+  "insightsPromoAction": "Explore insights",
+  "@insightsPromoAction":   {
+    "description": "Action label on the insights promo card"
+  },
+  "seeAll": "See all",
+  "@seeAll":   {
+    "description": "Action in a section header that opens the full list of connected wallets or exchanges"
+  },
+  "insightsPriceNow": "Bitcoin price now",
+  "@insightsPriceNow":   {
+    "description": "Label above the current Bitcoin price"
+  },
+  "insightsPriceContextNote": "Daily closes stored in this Hodler instance. No forecast, no third party.",
+  "@insightsPriceContextNote":   {
+    "description": "Provenance note under the market context figures"
+  },
+  "insightsChange7d": "7 days",
+  "@insightsChange7d":   {
+    "description": "Price change over the last seven days"
+  },
+  "insightsChange30d": "30 days",
+  "@insightsChange30d":   {
+    "description": "Price change over the last thirty days"
+  },
+  "insightsChange1y": "1 year",
+  "@insightsChange1y":   {
+    "description": "Price change over the last year"
+  },
+  "insightsPriceHistoryUnavailable": "Price history unavailable",
+  "@insightsPriceHistoryUnavailable":   {
+    "description": "Shown when the instance has no stored historical price for a period"
+  },
+  "insightsYourHoldings": "Your holdings",
+  "@insightsYourHoldings":   {
+    "description": "Label above the amount of bitcoin the user holds"
+  },
+  "insightsAverageCost": "Average cost",
+  "@insightsAverageCost":   {
+    "description": "Label for the average price the user paid per bitcoin"
+  },
+  "insightsHoldingsAtPriceTitle": "Your holdings at any price",
+  "@insightsHoldingsAtPriceTitle":   {
+    "description": "Title of the card with the hypothetical price slider"
+  },
+  "insightsHoldingsAtPriceIntro": "Drag to see what your bitcoin is worth at another price.",
+  "@insightsHoldingsAtPriceIntro":   {
+    "description": "Helper text under the price scenario card title"
+  },
+  "insightsAtPrice": "BTC at {price}",
+  "@insightsAtPrice":   {
+    "description": "Header of the price scenario slider, with a formatted fiat price",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "€90,000.00"
+      }
+    }
+  },
+  "insightsNetInvestedNote": "You put in {amount}.",
+  "@insightsNetInvestedNote":   {
+    "description": "Line under the scenario value comparing it with the fiat amount invested",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€25,000.00"
+      }
+    }
+  },
+  "insightsHypotheticalNote": "A hypothetical, not a forecast or advice. Bitcoin can fall as well as rise.",
+  "@insightsHypotheticalNote":   {
+    "description": "Disclaimer under the hypothetical portfolio value"
+  },
+  "insightsSatsTitle": "BTC ↔ sats",
+  "@insightsSatsTitle":   {
+    "description": "Title of the bitcoin to satoshi converter card"
+  },
+  "insightsSatsIntro": "1 bitcoin = 100,000,000 sats. A sat is the smallest unit you can own.",
+  "@insightsSatsIntro":   {
+    "description": "Explanation of the bitcoin to satoshi ratio"
+  },
+  "insightsSatsBitcoinLabel": "Bitcoin",
+  "@insightsSatsBitcoinLabel":   {
+    "description": "Field label for the bitcoin amount in the sats converter"
+  },
+  "insightsSatsLabel": "Sats",
+  "@insightsSatsLabel":   {
+    "description": "Result label for the satoshi amount in the sats converter"
+  },
+  "insightsSatsFiatLabel": "Worth",
+  "@insightsSatsFiatLabel":   {
+    "description": "Result label for the fiat value in the sats converter"
+  },
+  "insightsSatsAtPrice": "At {price} per BTC",
+  "@insightsSatsAtPrice":   {
+    "description": "Note under the sats converter showing the price it used",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "€90,000.00"
+      }
+    }
+  },
+  "insightsHalvingTitle": "The halving cycle",
+  "@insightsHalvingTitle":   {
+    "description": "Title of the halving schedule card"
+  },
+  "insightsHalvingIntro": "Every 210,000 blocks — roughly four years — the bitcoin paid to miners halves. New supply shrinks on a schedule nobody can edit.",
+  "@insightsHalvingIntro":   {
+    "description": "Explanation of the halving schedule"
+  },
+  "insightsHalvingReward": "Reward",
+  "@insightsHalvingReward":   {
+    "description": "Column header for the block reward after a halving"
+  },
+  "insightsHalvingPriceThen": "Price then",
+  "@insightsHalvingPriceThen":   {
+    "description": "Column header for the bitcoin price on the halving day"
+  },
+  "insightsHalvingPriceAfter": "12 months later",
+  "@insightsHalvingPriceAfter":   {
+    "description": "Column header for the bitcoin price twelve months after a halving"
+  },
+  "insightsNextHalving": "Next halving",
+  "@insightsNextHalving":   {
+    "description": "Footer label for the estimated next halving"
+  },
+  "insightsNextHalvingValue": "≈ 2028 · block 1,050,000",
+  "@insightsNextHalvingValue":   {
+    "description": "Estimated date and block height of the next halving"
+  },
+  "insightsConceptsTitle": "The short version",
+  "@insightsConceptsTitle":   {
+    "description": "Title of the glossary card at the bottom of the insights page"
+  },
+  "insightsConceptPriceTitle": "Why the price moves",
+  "@insightsConceptPriceTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptPriceBody": "Bitcoin has no earnings and no management. Its price comes from supply (capped at 21 million coins), demand (ETFs, exchanges, miners, holders), liquidity (interest rates and the dollar) and attention (news, regulation, sentiment). Most sharp moves are demand and leverage, not the supply schedule.",
+  "@insightsConceptPriceBody":   {
+    "description": "Glossary entry about price drivers"
+  },
+  "insightsConceptSatoshiTitle": "What is a satoshi?",
+  "@insightsConceptSatoshiTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptSatoshiBody": "The smallest unit of bitcoin: 0.00000001 BTC. It is named after Satoshi Nakamoto. Prices are quoted per whole coin, but you can own, send and stack fractions — most people never own a full bitcoin.",
+  "@insightsConceptSatoshiBody":   {
+    "description": "Glossary entry about satoshis"
+  },
+  "insightsConceptHalvingTitle": "What is the halving?",
+  "@insightsConceptHalvingTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptHalvingBody": "Every 210,000 blocks the reward miners get for producing a block is cut in half, so new bitcoin enters circulation more slowly each cycle. It is code, not policy: no government or company can change the schedule.",
+  "@insightsConceptHalvingBody":   {
+    "description": "Glossary entry about the halving"
+  },
+  "insightsConceptSupplyTitle": "Why 21 million?",
+  "@insightsConceptSupplyTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptSupplyBody": "The cap is written into the protocol and enforced by every node. Scarcity is fixed in a way no central bank can match — but scarce does not mean stable, and few other markets are priced by so few sellers.",
+  "@insightsConceptSupplyBody":   {
+    "description": "Glossary entry about the supply cap"
+  },
+  "insightsConceptDashboardTitle": "How to read your dashboard",
+  "@insightsConceptDashboardTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptDashboardBody": "Portfolio value is what your bitcoin is worth at the current price. Net invested is what you paid, fees included. Yearly performance compares value between years, so buying or selling moves it too. Tax-free amount is the part you could sell without tax after your holding period.",
+  "@insightsConceptDashboardBody":   {
+    "description": "Glossary entry explaining the dashboard metrics"
+  },
+  "insightsDisclaimer": "Educational content only. Hodler is not an investment adviser and does not predict prices.",
+  "@insightsDisclaimer":   {
+    "description": "Footer disclaimer of the insights page"
+  },
+  "insightsAllWalletsHint": "Everything connected to this portfolio. Swipe a wallet to edit or disconnect it.",
+  "@insightsAllWalletsHint":   {
+    "description": "Description at the top of the all-wallets page"
+  },
+  "insightsAllExchangesHint": "Everything connected to this portfolio. Swipe an exchange to disconnect it.",
+  "@insightsAllExchangesHint":   {
+    "description": "Description at the top of the all-exchanges page"
+  },
+  "insightsBreakEven": "Break-even at {price}",
+  "@insightsBreakEven":   {
+    "description": "Line under the hypothetical portfolio value naming the price at which the holdings match the amount invested",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "€45,000.00"
+      }
+    }
+  },
+  "insightsSatsQuick": "Try a few amounts",
+  "@insightsSatsQuick":   {
+    "description": "Accessibility label for the quick amount chips in the sats converter"
   }
 }

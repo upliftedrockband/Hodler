@@ -2045,4 +2045,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get impressumContactPlaceholder => '[Contact email required]';
+
+  @override
+  String get insights => 'Insights';
+
+  @override
+  String get insightsHeadline => 'Understand what moves Bitcoin';
+
+  @override
+  String get insightsIntro =>
+      'Plain-language context for the number on your dashboard: where the price stands, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.';
+
+  @override
+  String get insightsPromoTitle => 'Bitcoin insights';
+
+  @override
+  String get insightsPromoBody =>
+      'Market context, sats and the halving cycle, explained plainly.';
+
+  @override
+  String get insightsPromoAction => 'Explore insights';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get insightsPriceNow => 'Bitcoin price now';
+
+  @override
+  String get insightsPriceContextNote =>
+      'Daily closes stored in this Hodler instance. No forecast, no third party.';
+
+  @override
+  String get insightsChange7d => '7 days';
+
+  @override
+  String get insightsChange30d => '30 days';
+
+  @override
+  String get insightsChange1y => '1 year';
+
+  @override
+  String get insightsPriceHistoryUnavailable => 'Price history unavailable';
+
+  @override
+  String get insightsYourHoldings => 'Your holdings';
+
+  @override
+  String get insightsAverageCost => 'Average cost';
+
+  @override
+  String get insightsHoldingsAtPriceTitle => 'Your holdings at any price';
+
+  @override
+  String get insightsHoldingsAtPriceIntro =>
+      'Drag to see what your bitcoin is worth at another price.';
+
+  @override
+  String insightsAtPrice(String price) {
+    return 'BTC at $price';
+  }
+
+  @override
+  String insightsNetInvestedNote(String amount) {
+    return 'You put in $amount.';
+  }
+
+  @override
+  String get insightsHypotheticalNote =>
+      'A hypothetical, not a forecast or advice. Bitcoin can fall as well as rise.';
+
+  @override
+  String get insightsSatsTitle => 'BTC ↔ sats';
+
+  @override
+  String get insightsSatsIntro =>
+      '1 bitcoin = 100,000,000 sats. A sat is the smallest unit you can own.';
+
+  @override
+  String get insightsSatsBitcoinLabel => 'Bitcoin';
+
+  @override
+  String get insightsSatsLabel => 'Sats';
+
+  @override
+  String get insightsSatsFiatLabel => 'Worth';
+
+  @override
+  String insightsSatsAtPrice(String price) {
+    return 'At $price per BTC';
+  }
+
+  @override
+  String get insightsHalvingTitle => 'The halving cycle';
+
+  @override
+  String get insightsHalvingIntro =>
+      'Every 210,000 blocks — roughly four years — the bitcoin paid to miners halves. New supply shrinks on a schedule nobody can edit.';
+
+  @override
+  String get insightsHalvingReward => 'Reward';
+
+  @override
+  String get insightsHalvingPriceThen => 'Price then';
+
+  @override
+  String get insightsHalvingPriceAfter => '12 months later';
+
+  @override
+  String get insightsNextHalving => 'Next halving';
+
+  @override
+  String get insightsNextHalvingValue => '≈ 2028 · block 1,050,000';
+
+  @override
+  String get insightsConceptsTitle => 'The short version';
+
+  @override
+  String get insightsConceptPriceTitle => 'Why the price moves';
+
+  @override
+  String get insightsConceptPriceBody =>
+      'Bitcoin has no earnings and no management. Its price comes from supply (capped at 21 million coins), demand (ETFs, exchanges, miners, holders), liquidity (interest rates and the dollar) and attention (news, regulation, sentiment). Most sharp moves are demand and leverage, not the supply schedule.';
+
+  @override
+  String get insightsConceptSatoshiTitle => 'What is a satoshi?';
+
+  @override
+  String get insightsConceptSatoshiBody =>
+      'The smallest unit of bitcoin: 0.00000001 BTC. It is named after Satoshi Nakamoto. Prices are quoted per whole coin, but you can own, send and stack fractions — most people never own a full bitcoin.';
+
+  @override
+  String get insightsConceptHalvingTitle => 'What is the halving?';
+
+  @override
+  String get insightsConceptHalvingBody =>
+      'Every 210,000 blocks the reward miners get for producing a block is cut in half, so new bitcoin enters circulation more slowly each cycle. It is code, not policy: no government or company can change the schedule.';
+
+  @override
+  String get insightsConceptSupplyTitle => 'Why 21 million?';
+
+  @override
+  String get insightsConceptSupplyBody =>
+      'The cap is written into the protocol and enforced by every node. Scarcity is fixed in a way no central bank can match — but scarce does not mean stable, and few other markets are priced by so few sellers.';
+
+  @override
+  String get insightsConceptDashboardTitle => 'How to read your dashboard';
+
+  @override
+  String get insightsConceptDashboardBody =>
+      'Portfolio value is what your bitcoin is worth at the current price. Net invested is what you paid, fees included. Yearly performance compares value between years, so buying or selling moves it too. Tax-free amount is the part you could sell without tax after your holding period.';
+
+  @override
+  String get insightsDisclaimer =>
+      'Educational content only. Hodler is not an investment adviser and does not predict prices.';
+
+  @override
+  String get insightsAllWalletsHint =>
+      'Everything connected to this portfolio. Swipe a wallet to edit or disconnect it.';
+
+  @override
+  String get insightsAllExchangesHint =>
+      'Everything connected to this portfolio. Swipe an exchange to disconnect it.';
+
+  @override
+  String insightsBreakEven(String price) {
+    return 'Break-even at $price';
+  }
+
+  @override
+  String get insightsSatsQuick => 'Try a few amounts';
 }

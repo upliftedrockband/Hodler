@@ -6,7 +6,7 @@ Hodler is a Flutter app (Android + web) for Bitcoin portfolio tracking. It lives
 
 ```bash
 flutter pub get
-flutter test                                    # all tests, ~1s
+flutter test --concurrency=2                    # all tests, ~20s (read the note below)
 flutter test test/settings_bloc_test.dart       # one file
 flutter test test/settings_bloc_test.dart --plain-name "LoadSettings emits SettingsLoaded on success"
 flutter analyze                                 # not clean, see below
@@ -19,6 +19,9 @@ flutter build web --release --base-href "/" --pwa-strategy offline-first
 - CI (root `.github/workflows/flutter.yml`) runs from `Hodler.Mobile`, using Flutter **3.44.7**. The same version is used in the root `Dockerfile` Flutter stage and root `.github/workflows/release-apk.yml`; keep all three in sync with your local SDK, since API signatures differ between versions (e.g. `ExpansionTile.expandedAlignment` is `Alignment?` on 3.35.x but `AlignmentGeometry?` on 3.44.x). `flutter analyze` currently reports ~31 warnings/infos in existing code, so a non-empty analyzer is not proof you broke something; fix issues in files you touch.
 - There is no backend fixture server in this directory. After launch, the server-selection screen asks for the API URL; most screens need a live API (run the backend with `dotnet run --project Hodler.AppHost` from the repository root, which also starts the Flutter web dev server). The client skips server selection when it already knows the API: the AppHost passes `--dart-define=HODLER_API_URL=<api endpoint>` to its `flutter run -d web-server` resource, and a web build served by the Hodler API image has `<meta name="hodler-embedded" content="true">` injected into `index.html`. Standalone builds have neither and ask.
 - Tests use plain `flutter_test` with hand-written fake services (no mockito/mocktail; no integration tests).
+- **Always bound the suite to `flutter test --concurrency=2`; never run bare `flutter test` while waiting on it.** Bare `flutter test` starts one `flutter_tester` engine per CPU core. On a memory-tight machine (this one commonly has its 8 GB swap fully used, especially with Rider and its ReSharper backend resident) one engine segfaults — `TestDeviceException(Shell subprocess crashed with segmentation fault.)` — and the run stops making progress and never exits. The same tree passes all tests in ~20 s with `--concurrency=2`; the unbounded run can sit at a fixed test count for 15+ minutes until it is killed. A clean checkout hangs the same way, so treat it as the environment, not as a broken test.
+- Never pipe a test run into `tail`/`head` and then wait on it: those commands print nothing until EOF, so a stalled run produces no output at all and looks identical to one that is still compiling. Redirect to a log and read it afterwards instead: `timeout 300 flutter test --concurrency=2 > /tmp/opencode/test.log 2>&1; tail -20 /tmp/opencode/test.log`.
+- Before starting a run, check for one already in flight with `ps -eo pid,args | grep "[f]lutter_tools.snapshot test"` (no output means nothing is running). A second concurrent run does not help: each one stacks another test compiler (~800 MB) and a dozen engines onto the same exhausted memory.
 
 ## Architecture
 

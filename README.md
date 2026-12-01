@@ -222,7 +222,7 @@ flutter pub get
 
 flutter run -d chrome          # web
 flutter run                    # device or emulator
-flutter test
+flutter test --concurrency=2   # bounded on purpose; bare `flutter test` can stall
 flutter analyze                # currently reports pre-existing warnings; fix what you touch
 flutter gen-l10n               # after editing lib/l10n/*.arb
 
@@ -246,11 +246,14 @@ dotnet test
 dotnet test Hodler.Domain.Tests --filter FullyQualifiedName~PortfolioSyncTransactionsTests
 
 # Client
-cd Hodler.Mobile && flutter test
+cd Hodler.Mobile && flutter test --concurrency=2
 ```
 
-Backend tests are pure xUnit and need no database or containers. Live proof-of-concept wallet
-tests are opt-in:
+Backend tests are pure xUnit and need no database or containers. Client tests use
+`flutter_test` with hand-written fakes and no mockito/mocktail; keep the suite pinned to
+`--concurrency=2`, because bare `flutter test` starts one engine per core and can freeze
+mid-run on a memory-tight machine (see `Hodler.Mobile/AGENTS.md`). Live proof-of-concept
+wallet tests are opt-in:
 
 ```bash
 HODLER_RUN_LIVE_TESTS=1 dotnet test --filter Category=Integration

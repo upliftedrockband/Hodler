@@ -10,6 +10,7 @@ import '../../features/auth/application/auth_bloc.dart';
 import '../../features/dashboard/application/portfolio/portfolio_bloc.dart';
 import '../../features/dashboard/data/portfolio_cache_service.dart';
 import '../../features/dashboard/data/portfolio_service.dart';
+import '../../features/insights/data/insights_service.dart';
 import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
 import '../../features/settings/data/settings_service.dart';
@@ -35,6 +36,7 @@ Future<void> registerServices() async {
   registerServerServices();
   registerPortfolioServices();
   registerTransactionServices();
+  registerInsightsServices();
   registerSettingsServices();
 }
 
@@ -66,6 +68,14 @@ void registerTransactionServices() {
   getIt.registerSingleton<TransactionService>(TransactionService(getIt<Dio>()));
   getIt.registerFactory<TransactionBloc>(
     () => TransactionBloc(getIt<TransactionService>()),
+  );
+}
+
+/// The insights page reads stored daily closes through the transaction service,
+/// which already owns the `/api/Portfolio/bitcoinPrice` lookup.
+void registerInsightsServices() {
+  getIt.registerSingleton<InsightsService>(
+    InsightsService(getIt<TransactionService>()),
   );
 }
 

@@ -17,9 +17,13 @@ import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/application/exchange_state.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
+import 'package:hodler/features/exchange/presentation/all_exchanges_page.dart';
 import 'package:hodler/features/exchange/presentation/connected_exchanges.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
+import 'package:hodler/features/insights/presentation/insights_page.dart';
+import 'package:hodler/features/insights/presentation/widgets/insights_promo_card.dart';
 import 'package:hodler/features/landing/presentation/landing_page.dart';
+import 'package:hodler/features/wallets/presentation/all_wallets_page.dart';
 import 'package:hodler/features/wallets/presentation/connected_wallets.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
 import 'package:hodler/features/wallets/presentation/wallet_edit_sheet.dart';
@@ -63,6 +67,9 @@ class _DashboardPageState extends State<DashboardPage>
   /// never leaves an empty column behind.
   List<BitcoinWalletDto>? _wallets;
   List<ExchangeDto>? _exchanges;
+
+  /// Rows per source kind the dashboard shows before deferring to "See all".
+  static const int _maxVisibleSources = 3;
 
   /// True only after a wallet list actually arrived from the cache or the API.
   /// A failed load leaves it false so the transactions page cannot mistake
@@ -193,6 +200,8 @@ class _DashboardPageState extends State<DashboardPage>
                     _buildEmptyState(l10n)
                   else
                     _buildConnectedSources(valuesHidden),
+                  Gaps.gap24,
+                  InsightsPromoCard(onTap: _openInsights),
                   const SizedBox(height: 100),
                 ],
               ),
@@ -263,12 +272,16 @@ class _DashboardPageState extends State<DashboardPage>
           onDisconnect: _disconnectWallet,
           onEdit: _editWallet,
           valuesHidden: valuesHidden,
+          maxVisible: _maxVisibleSources,
+          onSeeAll: _openAllWallets,
         ),
       if (exchanges.isNotEmpty)
         ConnectedExchanges(
           key: exchangesKey,
           exchanges: exchanges,
           onDisconnect: _disconnectExchange,
+          maxVisible: _maxVisibleSources,
+          onSeeAll: _openAllExchanges,
         ),
     ];
 
@@ -398,6 +411,33 @@ class _DashboardPageState extends State<DashboardPage>
               ? _wallets!.map((wallet) => wallet.id).toSet()
               : null,
         ),
+      ),
+    );
+  }
+
+  void _openInsights() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => InsightsPage(summary: _portfolioSummary),
+      ),
+    );
+  }
+
+  void _openAllWallets() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AllWalletsPage(wallets: _wallets ?? const []),
+      ),
+    );
+  }
+
+  void _openAllExchanges() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AllExchangesPage(exchanges: _exchanges ?? const []),
       ),
     );
   }

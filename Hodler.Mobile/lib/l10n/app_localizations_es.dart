@@ -2078,4 +2078,175 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get impressumContactPlaceholder => '[Se requiere correo de contacto]';
+
+  @override
+  String get insights => 'Perspectivas';
+
+  @override
+  String get insightsHeadline => 'Entiende qué mueve a Bitcoin';
+
+  @override
+  String get insightsIntro =>
+      'Contexto en lenguaje sencillo para la cifra de tu panel: dónde está el precio, qué es un sat, por qué la oferta se reduce cada cuatro años y qué significa todo eso para tus fondos.';
+
+  @override
+  String get insightsPromoTitle => 'Perspectivas de Bitcoin';
+
+  @override
+  String get insightsPromoBody =>
+      'Contexto de mercado, sats y el ciclo de halving, explicado de forma sencilla.';
+
+  @override
+  String get insightsPromoAction => 'Abrir perspectivas';
+
+  @override
+  String get seeAll => 'Ver todo';
+
+  @override
+  String get insightsPriceNow => 'Precio de Bitcoin ahora';
+
+  @override
+  String get insightsPriceContextNote =>
+      'Cierres diarios guardados en esta instancia de Hodler. Sin pronósticos ni terceros.';
+
+  @override
+  String get insightsChange7d => '7 días';
+
+  @override
+  String get insightsChange30d => '30 días';
+
+  @override
+  String get insightsChange1y => '1 año';
+
+  @override
+  String get insightsPriceHistoryUnavailable =>
+      'Historial de precios no disponible';
+
+  @override
+  String get insightsYourHoldings => 'Tus fondos';
+
+  @override
+  String get insightsAverageCost => 'Coste medio';
+
+  @override
+  String get insightsHoldingsAtPriceTitle => 'Tus fondos a cualquier precio';
+
+  @override
+  String get insightsHoldingsAtPriceIntro =>
+      'Arrastra para ver cuánto valdrían tus bitcoins a otro precio.';
+
+  @override
+  String insightsAtPrice(String price) {
+    return 'BTC a $price';
+  }
+
+  @override
+  String insightsNetInvestedNote(String amount) {
+    return 'Aportaste $amount.';
+  }
+
+  @override
+  String get insightsHypotheticalNote =>
+      'Una hipótesis, no un pronóstico ni un consejo. Bitcoin puede bajar tanto como subir.';
+
+  @override
+  String get insightsSatsTitle => 'BTC ↔ sats';
+
+  @override
+  String get insightsSatsIntro =>
+      '1 bitcoin = 100.000.000 sats. Un sat es la unidad más pequeña que puedes tener.';
+
+  @override
+  String get insightsSatsBitcoinLabel => 'Bitcoin';
+
+  @override
+  String get insightsSatsLabel => 'Sats';
+
+  @override
+  String get insightsSatsFiatLabel => 'Valor';
+
+  @override
+  String insightsSatsAtPrice(String price) {
+    return 'A $price por BTC';
+  }
+
+  @override
+  String get insightsHalvingTitle => 'El ciclo de halving';
+
+  @override
+  String get insightsHalvingIntro =>
+      'Cada 210.000 bloques —unos cuatro años— el bitcoin que reciben los mineros se reduce a la mitad. La nueva oferta baja según un calendario que nadie puede editar.';
+
+  @override
+  String get insightsHalvingReward => 'Recompensa';
+
+  @override
+  String get insightsHalvingPriceThen => 'Precio entonces';
+
+  @override
+  String get insightsHalvingPriceAfter => '12 meses después';
+
+  @override
+  String get insightsNextHalving => 'Próximo halving';
+
+  @override
+  String get insightsNextHalvingValue => '≈ 2028 · bloque 1.050.000';
+
+  @override
+  String get insightsConceptsTitle => 'En resumen';
+
+  @override
+  String get insightsConceptPriceTitle => 'Por qué se mueve el precio';
+
+  @override
+  String get insightsConceptPriceBody =>
+      'Bitcoin no tiene beneficios ni dirección. Su precio nace de la oferta (limitada a 21 millones de monedas), la demanda (ETF, exchanges, mineros, tenedores), la liquidez (tipos de interés y dólar) y la atención (noticias, regulación, sentimiento). Los movimientos bruscos suelen venir de la demanda y el apalancamiento, no del calendario de oferta.';
+
+  @override
+  String get insightsConceptSatoshiTitle => '¿Qué es un satoshi?';
+
+  @override
+  String get insightsConceptSatoshiBody =>
+      'La unidad más pequeña de bitcoin: 0,00000001 BTC. Lleva el nombre de Satoshi Nakamoto. Los precios se cotizan por moneda entera, pero puedes tener, enviar y acumular fracciones: la mayoría nunca tendrá un bitcoin completo.';
+
+  @override
+  String get insightsConceptHalvingTitle => '¿Qué es el halving?';
+
+  @override
+  String get insightsConceptHalvingBody =>
+      'Cada 210.000 bloques la recompensa por producir un bloque se reduce a la mitad, así que cada ciclo entra menos bitcoin nuevo en circulación. Es código, no política: ningún gobierno ni empresa puede cambiar el calendario.';
+
+  @override
+  String get insightsConceptSupplyTitle => '¿Por qué 21 millones?';
+
+  @override
+  String get insightsConceptSupplyBody =>
+      'El límite está escrito en el protocolo y lo aplica cada nodo. Es una escasez que ningún banco central puede igualar, pero escaso no significa estable, y pocos mercados tienen tan pocos vendedores marcando el precio.';
+
+  @override
+  String get insightsConceptDashboardTitle => 'Cómo leer tu panel';
+
+  @override
+  String get insightsConceptDashboardBody =>
+      'El valor del portafolio es lo que valen tus bitcoins al precio actual. Lo invertido neto es lo que pagaste, con comisiones. El rendimiento anual compara valores entre años, así que comprar o vender también lo mueve. El importe libre de impuestos es la parte que podrías vender sin impuestos tras tu periodo de tenencia.';
+
+  @override
+  String get insightsDisclaimer =>
+      'Solo contenido educativo. Hodler no es un asesor de inversiones y no predice precios.';
+
+  @override
+  String get insightsAllWalletsHint =>
+      'Todo lo conectado a este portafolio. Desliza una cartera para editarla o desconectarla.';
+
+  @override
+  String get insightsAllExchangesHint =>
+      'Todo lo conectado a este portafolio. Desliza un exchange para desconectarlo.';
+
+  @override
+  String insightsBreakEven(String price) {
+    return 'Punto de equilibrio en $price';
+  }
+
+  @override
+  String get insightsSatsQuick => 'Prueba algunos importes';
 }

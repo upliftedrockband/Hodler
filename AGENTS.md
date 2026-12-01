@@ -7,7 +7,7 @@ Hodler is a Bitcoin portfolio tracker in a monorepo: an ASP.NET Core 10 backend 
 - `dotnet restore` -> `dotnet build --no-restore` -> `dotnet test --no-build`. This is exactly what CI runs; there is no lint, format, or typecheck step.
 - Single test: `dotnet test Hodler.Domain.Tests --filter FullyQualifiedName~PortfolioSyncTransactionsTests`
 - CI installs the Aspire workload (`dotnet workload install aspire`) before building; do the same if AppHost restore complains on a fresh machine.
-- Client commands run from `Hodler.Mobile`: `flutter pub get`, `flutter test`, `flutter gen-l10n` after ARB edits, and `flutter analyze` (currently reports pre-existing warnings; fix files you touch). CI pins Flutter 3.44.7; keep that version in sync with the root `Dockerfile` and the release workflow.
+- Client commands run from `Hodler.Mobile`: `flutter pub get`, `flutter test --concurrency=2`, `flutter gen-l10n` after ARB edits, and `flutter analyze` (currently reports pre-existing warnings; fix files you touch). CI pins Flutter 3.44.7; keep that version in sync with the root `Dockerfile` and the release workflow.
 
 ## Run
 - Intended dev entrypoint: `dotnet run --project Hodler.AppHost`. Aspire starts Postgres, Redis, pgweb, the API at `http://localhost:5469` (Swagger at `/swagger`) and the Flutter web dev server (`flutter run -d web-server`, clickable `web` endpoint in the dashboard). The dev server gets `--dart-define=HODLER_API_URL=<api endpoint>`, so the client skips server selection. Flutter must be on `PATH`; set `Hodler__WebDevServer=false` to run the backend stack alone.
@@ -35,7 +35,7 @@ Hodler is a Bitcoin portfolio tracker in a monorepo: an ASP.NET Core 10 backend 
 
 ## Tests
 - Backend: xUnit. `Hodler.Domain.Tests` is pure domain; `Hodler.ApiService.Tests` uses Moq and has `InternalsVisibleTo` access to ApiService internals. No test needs a database or containers, and CI has no service setup — keep it that way.
-- Client: `cd Hodler.Mobile && flutter test`. Tests use plain `flutter_test` with hand-written fakes; there are no integration tests and no mockito/mocktail.
+- Client: `cd Hodler.Mobile && flutter test --concurrency=2`. Tests use plain `flutter_test` with hand-written fakes; there are no integration tests and no mockito/mocktail. Always bound concurrency and never wait on a run piped through `tail` — see `Hodler.Mobile/AGENTS.md` for why unbounded runs stall on a memory-tight machine.
 
 ## Deploy
 - `docker-compose.yaml` reads `.env` (`POSTGRES_PASSWORD`, `CACHE_PASSWORD`, `JWT_SECRET_KEY`, `COIN_DESK_API_KEY`, optional `API_KEY_ENCRYPTION_KEY` and Bitcoin settings) and runs `ghcr.io/assemnabill/hodler:dev`. `.env.example` is the tracked template; `.env` is ignored.

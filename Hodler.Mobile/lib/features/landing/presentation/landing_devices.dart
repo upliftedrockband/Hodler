@@ -7,7 +7,7 @@ import 'package:hodler/l10n/app_localizations.dart';
 /// The landing's cross-platform chapter: one real portfolio screenshot on a
 /// laptop, a tablet and a phone, composed the way the app actually reflows.
 ///
-/// The captures are the app's own screens (docs/Screenshots), not redrawn
+/// The captures are the app's own screens (assets/images/screenshots), not redrawn
 /// previews, so the section proves the claim instead of illustrating it. The
 /// whole stage stays out of the semantics tree and is announced as one image.
 class EverywhereSection extends StatelessWidget {
@@ -542,7 +542,7 @@ class _Laptop extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius * 0.55),
             child: _Screen(
-              asset: 'docs/Screenshots/Hodler_Dashboard_Desktop.png',
+              asset: 'assets/images/screenshots/Hodler_Dashboard_Desktop.png',
               aspect: screenAspect,
               hidden: hidden,
               topAlignment: true,
@@ -595,7 +595,7 @@ class _DashboardTablet extends StatelessWidget {
       bezel: bezel,
       radius: radius,
       child: _Screen(
-        asset: 'docs/Screenshots/Hodler_Dashboard_iPad.png',
+        asset: 'assets/images/screenshots/Hodler_Dashboard_iPad.png',
         aspect: aspect,
         hidden: hidden,
         topAlignment: true,
@@ -621,7 +621,7 @@ class _DashboardPhone extends StatelessWidget {
       bezel: bezel,
       radius: radius,
       child: _Screen(
-        asset: 'docs/Screenshots/Hodler_Dashboard_Mobile.png',
+        asset: 'assets/images/screenshots/Hodler_Dashboard_Mobile.png',
         aspect: aspect,
         hidden: hidden,
         topAlignment: true,

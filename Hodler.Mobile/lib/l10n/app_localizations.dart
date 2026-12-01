@@ -3841,6 +3841,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'[Contact email required]'**
   String get impressumContactPlaceholder;
+
+  /// Title of the insights page that explains Bitcoin market context
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get insights;
+
+  /// Headline of the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'Understand what moves Bitcoin'**
+  String get insightsHeadline;
+
+  /// Supporting paragraph under the insights headline
+  ///
+  /// In en, this message translates to:
+  /// **'Plain-language context for the number on your dashboard: where the price stands, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.'**
+  String get insightsIntro;
+
+  /// Title of the dashboard card that opens the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin insights'**
+  String get insightsPromoTitle;
+
+  /// Subtitle of the dashboard card that opens the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'Market context, sats and the halving cycle, explained plainly.'**
+  String get insightsPromoBody;
+
+  /// Action label on the insights promo card
+  ///
+  /// In en, this message translates to:
+  /// **'Explore insights'**
+  String get insightsPromoAction;
+
+  /// Action in a section header that opens the full list of connected wallets or exchanges
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// Label above the current Bitcoin price
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin price now'**
+  String get insightsPriceNow;
+
+  /// Provenance note under the market context figures
+  ///
+  /// In en, this message translates to:
+  /// **'Daily closes stored in this Hodler instance. No forecast, no third party.'**
+  String get insightsPriceContextNote;
+
+  /// Price change over the last seven days
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get insightsChange7d;
+
+  /// Price change over the last thirty days
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get insightsChange30d;
+
+  /// Price change over the last year
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get insightsChange1y;
+
+  /// Shown when the instance has no stored historical price for a period
+  ///
+  /// In en, this message translates to:
+  /// **'Price history unavailable'**
+  String get insightsPriceHistoryUnavailable;
+
+  /// Label above the amount of bitcoin the user holds
+  ///
+  /// In en, this message translates to:
+  /// **'Your holdings'**
+  String get insightsYourHoldings;
+
+  /// Label for the average price the user paid per bitcoin
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost'**
+  String get insightsAverageCost;
+
+  /// Title of the card with the hypothetical price slider
+  ///
+  /// In en, this message translates to:
+  /// **'Your holdings at any price'**
+  String get insightsHoldingsAtPriceTitle;
+
+  /// Helper text under the price scenario card title
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to see what your bitcoin is worth at another price.'**
+  String get insightsHoldingsAtPriceIntro;
+
+  /// Header of the price scenario slider, with a formatted fiat price
+  ///
+  /// In en, this message translates to:
+  /// **'BTC at {price}'**
+  String insightsAtPrice(String price);
+
+  /// Line under the scenario value comparing it with the fiat amount invested
+  ///
+  /// In en, this message translates to:
+  /// **'You put in {amount}.'**
+  String insightsNetInvestedNote(String amount);
+
+  /// Disclaimer under the hypothetical portfolio value
+  ///
+  /// In en, this message translates to:
+  /// **'A hypothetical, not a forecast or advice. Bitcoin can fall as well as rise.'**
+  String get insightsHypotheticalNote;
+
+  /// Title of the bitcoin to satoshi converter card
+  ///
+  /// In en, this message translates to:
+  /// **'BTC ↔ sats'**
+  String get insightsSatsTitle;
+
+  /// Explanation of the bitcoin to satoshi ratio
+  ///
+  /// In en, this message translates to:
+  /// **'1 bitcoin = 100,000,000 sats. A sat is the smallest unit you can own.'**
+  String get insightsSatsIntro;
+
+  /// Field label for the bitcoin amount in the sats converter
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin'**
+  String get insightsSatsBitcoinLabel;
+
+  /// Result label for the satoshi amount in the sats converter
+  ///
+  /// In en, this message translates to:
+  /// **'Sats'**
+  String get insightsSatsLabel;
+
+  /// Result label for the fiat value in the sats converter
+  ///
+  /// In en, this message translates to:
+  /// **'Worth'**
+  String get insightsSatsFiatLabel;
+
+  /// Note under the sats converter showing the price it used
+  ///
+  /// In en, this message translates to:
+  /// **'At {price} per BTC'**
+  String insightsSatsAtPrice(String price);
+
+  /// Title of the halving schedule card
+  ///
+  /// In en, this message translates to:
+  /// **'The halving cycle'**
+  String get insightsHalvingTitle;
+
+  /// Explanation of the halving schedule
+  ///
+  /// In en, this message translates to:
+  /// **'Every 210,000 blocks — roughly four years — the bitcoin paid to miners halves. New supply shrinks on a schedule nobody can edit.'**
+  String get insightsHalvingIntro;
+
+  /// Column header for the block reward after a halving
+  ///
+  /// In en, this message translates to:
+  /// **'Reward'**
+  String get insightsHalvingReward;
+
+  /// Column header for the bitcoin price on the halving day
+  ///
+  /// In en, this message translates to:
+  /// **'Price then'**
+  String get insightsHalvingPriceThen;
+
+  /// Column header for the bitcoin price twelve months after a halving
+  ///
+  /// In en, this message translates to:
+  /// **'12 months later'**
+  String get insightsHalvingPriceAfter;
+
+  /// Footer label for the estimated next halving
+  ///
+  /// In en, this message translates to:
+  /// **'Next halving'**
+  String get insightsNextHalving;
+
+  /// Estimated date and block height of the next halving
+  ///
+  /// In en, this message translates to:
+  /// **'≈ 2028 · block 1,050,000'**
+  String get insightsNextHalvingValue;
+
+  /// Title of the glossary card at the bottom of the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'The short version'**
+  String get insightsConceptsTitle;
+
+  /// Glossary entry title
+  ///
+  /// In en, this message translates to:
+  /// **'Why the price moves'**
+  String get insightsConceptPriceTitle;
+
+  /// Glossary entry about price drivers
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin has no earnings and no management. Its price comes from supply (capped at 21 million coins), demand (ETFs, exchanges, miners, holders), liquidity (interest rates and the dollar) and attention (news, regulation, sentiment). Most sharp moves are demand and leverage, not the supply schedule.'**
+  String get insightsConceptPriceBody;
+
+  /// Glossary entry title
+  ///
+  /// In en, this message translates to:
+  /// **'What is a satoshi?'**
+  String get insightsConceptSatoshiTitle;
+
+  /// Glossary entry about satoshis
+  ///
+  /// In en, this message translates to:
+  /// **'The smallest unit of bitcoin: 0.00000001 BTC. It is named after Satoshi Nakamoto. Prices are quoted per whole coin, but you can own, send and stack fractions — most people never own a full bitcoin.'**
+  String get insightsConceptSatoshiBody;
+
+  /// Glossary entry title
+  ///
+  /// In en, this message translates to:
+  /// **'What is the halving?'**
+  String get insightsConceptHalvingTitle;
+
+  /// Glossary entry about the halving
+  ///
+  /// In en, this message translates to:
+  /// **'Every 210,000 blocks the reward miners get for producing a block is cut in half, so new bitcoin enters circulation more slowly each cycle. It is code, not policy: no government or company can change the schedule.'**
+  String get insightsConceptHalvingBody;
+
+  /// Glossary entry title
+  ///
+  /// In en, this message translates to:
+  /// **'Why 21 million?'**
+  String get insightsConceptSupplyTitle;
+
+  /// Glossary entry about the supply cap
+  ///
+  /// In en, this message translates to:
+  /// **'The cap is written into the protocol and enforced by every node. Scarcity is fixed in a way no central bank can match — but scarce does not mean stable, and few other markets are priced by so few sellers.'**
+  String get insightsConceptSupplyBody;
+
+  /// Glossary entry title
+  ///
+  /// In en, this message translates to:
+  /// **'How to read your dashboard'**
+  String get insightsConceptDashboardTitle;
+
+  /// Glossary entry explaining the dashboard metrics
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio value is what your bitcoin is worth at the current price. Net invested is what you paid, fees included. Yearly performance compares value between years, so buying or selling moves it too. Tax-free amount is the part you could sell without tax after your holding period.'**
+  String get insightsConceptDashboardBody;
+
+  /// Footer disclaimer of the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'Educational content only. Hodler is not an investment adviser and does not predict prices.'**
+  String get insightsDisclaimer;
+
+  /// Description at the top of the all-wallets page
+  ///
+  /// In en, this message translates to:
+  /// **'Everything connected to this portfolio. Swipe a wallet to edit or disconnect it.'**
+  String get insightsAllWalletsHint;
+
+  /// Description at the top of the all-exchanges page
+  ///
+  /// In en, this message translates to:
+  /// **'Everything connected to this portfolio. Swipe an exchange to disconnect it.'**
+  String get insightsAllExchangesHint;
+
+  /// Line under the hypothetical portfolio value naming the price at which the holdings match the amount invested
+  ///
+  /// In en, this message translates to:
+  /// **'Break-even at {price}'**
+  String insightsBreakEven(String price);
+
+  /// Accessibility label for the quick amount chips in the sats converter
+  ///
+  /// In en, this message translates to:
+  /// **'Try a few amounts'**
+  String get insightsSatsQuick;
 }
 
 class _AppLocalizationsDelegate
