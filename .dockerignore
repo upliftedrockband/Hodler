@@ -1,0 +1,35 @@
+# Keep the build context small and reproducible for both images.
+
+.git
+.github
+.idea
+.vscode
+.vs
+.agentbridge
+.opencode
+.impeccable
+.price-cache
+
+# .NET build output
+**/bin
+**/obj
+**/*.user
+
+# Flutter build output and local state
+Hodler.Mobile/.dart_tool
+Hodler.Mobile/build
+Hodler.Mobile/.flutter-plugins
+Hodler.Mobile/.flutter-plugins-dependencies
+Hodler.Mobile/.pub
+Hodler.Mobile/.pub-cache
+Hodler.Mobile/devtools_options.yaml
+
+# Client documentation and tests are not needed to build the web bundle
+Hodler.Mobile/docs
+Hodler.Mobile/design-system
+Hodler.Mobile/test
+Hodler.Mobile/**/*.md
+
+# Secrets
+.env
+.env.*

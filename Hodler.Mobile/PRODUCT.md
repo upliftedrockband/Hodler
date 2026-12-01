@@ -29,7 +29,7 @@ Fast, ad-free, no upsells, no account or integration paywalls, Bitcoin only. Ope
 ## Operating Context
 
 - Launch flow is server selection → authentication → dashboard. The API URL is chosen at runtime and stored in secure storage; nothing about the backend is baked into the build.
-- The .NET backend is not in this repository. Development and most screens require a live API instance.
+- The .NET backend lives at the repository root in the Hodler monorepo. Development and most screens require a live API instance (`dotnet run --project Hodler.AppHost`).
 - Communication is REST plus a SignalR `priceCatalogHub` for live prices.
 - Distribution: Android APK through GitHub releases and F-Droid, plus a web build published as a Docker image with PWA support.
 - Interface languages: English (template), German, Spanish, Farsi, Arabic.

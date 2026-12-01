@@ -1,19 +1,35 @@
 name: Flutter
 
-on: [ push ]
+on:
+  push:
+    branches: [ "main", "dev" ]
+    paths:
+      - "Hodler.Mobile/**"
+      - ".github/workflows/flutter.yml"
+  pull_request:
+    branches: [ "main", "dev" ]
+    paths:
+      - "Hodler.Mobile/**"
+      - ".github/workflows/flutter.yml"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: Hodler.Mobile
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: dart-lang/setup-dart@9a04e6d73cca37bd455e0608d7e5092f881fd603
+      - uses: actions/checkout@v4
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.7'
+          flutter-version: "3.44.7"
+          channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get

@@ -1,12 +1,12 @@
 # .github/workflows/release-apk.yml
 name: Release APK
 
-# Builds an APK for every merge into master or dev, and for manually pushed
-# v*.*.* tags.
+# Builds an APK for every client change merged into main or dev, and for
+# manually pushed v*.*.* tags.
 #
 # Branch builds are versioned and tagged automatically:
-#   master -> v<next stable version>          (regular release)
-#   dev    -> v<next version>-dev.<run number> (prerelease)
+#   main -> v<next stable version>           (regular release)
+#   dev  -> v<next version>-dev.<run number> (prerelease)
 #
 # The tag/release is created with GITHUB_TOKEN, and events triggered by
 # GITHUB_TOKEN do not start new workflow runs, so this does not loop. The
@@ -14,8 +14,12 @@ name: Release APK
 # behind.
 on:
   push:
-    branches: [ master, dev ]
+    branches: [ main, dev ]
+    paths:
+      - "Hodler.Mobile/**"
+      - ".github/workflows/release-apk.yml"
     tags: [ "v*.*.*" ]
+  workflow_dispatch:
 
 concurrency:
   group: release-apk-${{ github.ref_name }}
@@ -23,6 +27,10 @@ concurrency:
 
 permissions:
   contents: write
+
+defaults:
+  run:
+    working-directory: Hodler.Mobile
 
 jobs:
   build-and-release:
@@ -49,7 +57,7 @@ jobs:
             # re-run), instead of bumping the version a second time. Only
             # reuse a tag for the same channel, so a stable push never
             # publishes a dev tag (and vice versa).
-            if [ "$REF_NAME" = "master" ]; then
+            if [ "$REF_NAME" = "main" ]; then
               TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+$'
             else
               TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$'
@@ -76,7 +84,7 @@ jobs:
                 BASE="$MAJOR.$MINOR.$((PATCH + 1))"
               fi
 
-              if [ "$REF_NAME" = "master" ]; then
+              if [ "$REF_NAME" = "main" ]; then
                 TAG="v$BASE"
               else
                 TAG="v$BASE-dev.$RUN_NUMBER"
@@ -108,6 +116,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.44.7"
+          channel: stable
+          cache: true
 
       - name: Point Flutter at JDK 21
         run: flutter config --jdk-dir "$JAVA_HOME"
@@ -142,7 +152,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: Hodler ${{ steps.version.outputs.tag }}
-          files: build/app/outputs/flutter-apk/hodler-${{ steps.version.outputs.tag }}.apk
+          files: Hodler.Mobile/build/app/outputs/flutter-apk/hodler-${{ steps.version.outputs.tag }}.apk
           generate_release_notes: true
           prerelease: ${{ steps.version.outputs.prerelease }}
           make_latest: ${{ steps.version.outputs.prerelease == 'false' && 'true' || 'false' }}
