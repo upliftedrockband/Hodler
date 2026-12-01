@@ -21,7 +21,8 @@ public class BitcoinWallet : IBitcoinWallet
         DateTimeOffset? lastSynced = null,
         WalletAvatar? avatar = null,
         bool treatTransactionsAsInvestments = false,
-        WatchOnlyDescriptor? descriptor = null
+        WatchOnlyDescriptor? descriptor = null,
+        WalletIcon? brand = null
     )
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -43,6 +44,9 @@ public class BitcoinWallet : IBitcoinWallet
         Avatar = avatar ?? new WalletAvatar();
         TreatTransactionsAsInvestments = treatTransactionsAsInvestments;
         Descriptor = descriptor;
+        // The brand mark is captured the first time the wallet is created, when the client sends
+        // it as the initial avatar, and survives later custom avatars.
+        Brand = brand;
     }
 
     public BitcoinWalletId Id { get; }
@@ -62,6 +66,12 @@ public class BitcoinWallet : IBitcoinWallet
     /// was not connected by entering individual addresses.
     /// </summary>
     public WatchOnlyDescriptor? Descriptor { get; }
+
+    /// <summary>
+    /// The wallet brand's mark, captured when the wallet was connected. It is kept even after the
+    /// user replaces the avatar, so the original logo can be restored from the avatar picker.
+    /// </summary>
+    public WalletIcon? Brand { get; }
 
     public async Task<IResult<IBitcoinWallet>> SyncAsync(
         IBitcoinBlockchainService blockchainService,
@@ -115,7 +125,8 @@ public class BitcoinWallet : IBitcoinWallet
                 DateTimeOffset.UtcNow,
                 Avatar,
                 TreatTransactionsAsInvestments,
-                Descriptor
+                Descriptor,
+                brand: Brand
             )
         );
     }
@@ -153,12 +164,39 @@ public class BitcoinWallet : IBitcoinWallet
             LastSynced,
             Avatar,
             TreatTransactionsAsInvestments,
-            Descriptor
+            Descriptor,
+            brand: Brand
         );
     }
 
     /// <summary>
-    /// Returns a copy of this wallet carrying a new address range, keeping every other property
+    /// Returns a copy of this wallet carrying a new user-facing name and avatar. Only the
+    /// presentation changes: addresses, balance, history and the investment flag stay as they are.
+    /// </summary>
+    public IBitcoinWallet WithIdentity(WalletName walletName, WalletAvatar avatar)
+    {
+        ArgumentNullException.ThrowIfNull(walletName);
+        ArgumentNullException.ThrowIfNull(avatar);
+
+        return new BitcoinWallet(
+            Id,
+            PortfolioId,
+            Addresses,
+            walletName,
+            Network,
+            ConnectedDate,
+            Balance,
+            Transactions,
+            LastSynced,
+            avatar,
+            TreatTransactionsAsInvestments,
+            Descriptor,
+            brand: Brand
+        );
+    }
+
+    /// <summary>
+    /// Returns a copy this wallet carrying a new address range, keeping every other property
     /// intact. Used when a watch-only import discovers addresses beyond the stored range.
     /// </summary>
     private IBitcoinWallet WithAddresses(BitcoinAddresses addresses)
@@ -177,7 +215,8 @@ public class BitcoinWallet : IBitcoinWallet
             LastSynced,
             Avatar,
             TreatTransactionsAsInvestments,
-            Descriptor
+            Descriptor,
+            brand: Brand
         );
     }
 
@@ -238,6 +277,8 @@ public class BitcoinWallet : IBitcoinWallet
             ? addresses
             : BitcoinAddresses.From([descriptor.PrimaryAddress]);
 
+        var effectiveAvatar = avatar ?? new WalletAvatar();
+
         return new BitcoinWallet(
             id: new BitcoinWalletId(Guid.NewGuid()),
             portfolioId: portfolioId,
@@ -247,9 +288,12 @@ public class BitcoinWallet : IBitcoinWallet
             connectedDate: DateTimeOffset.UtcNow,
             balance: BitcoinAmount.Zero,
             transactions: new List<BlockchainTransaction>(),
-            avatar: avatar ?? new WalletAvatar(),
+            avatar: effectiveAvatar,
             treatTransactionsAsInvestments: treatTransactionsAsInvestments,
-            descriptor: descriptor
+            descriptor: descriptor,
+            // The connect sheet sends the brand's own mark as the starting avatar; remember it so
+            // the picker can offer it again after a custom avatar replaces it.
+            brand: effectiveAvatar.Icon.IsBrand ? effectiveAvatar.Icon : null
         );
     }
 }

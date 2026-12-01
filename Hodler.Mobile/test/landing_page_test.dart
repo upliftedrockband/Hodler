@@ -53,10 +53,11 @@ void main() {
 
     expect(find.text('€ 12,840.20'), findsOneWidget);
     final desktopPreview = find.byKey(const Key('everywhere-desktop-screen'));
-    expect(
-      find.descendant(of: desktopPreview, matching: find.text('€ 74,208.65')),
-      findsOneWidget,
+    final desktopCapture = find.descendant(
+      of: desktopPreview,
+      matching: find.byType(Image),
     );
+    expect(desktopCapture, findsOneWidget);
     final toggle = find.widgetWithIcon(IconButton, Icons.visibility_outlined);
     await tester.ensureVisible(toggle);
     await tester.tap(toggle);
@@ -68,15 +69,15 @@ void main() {
       find.widgetWithIcon(IconButton, Icons.visibility_off_outlined),
       findsOneWidget,
     );
-    // Privacy mode reaches the cross-platform previews too, not only the card
-    // that carries the toggle.
+    // Privacy mode reaches the real screen captures too, not only the card
+    // that carries the toggle: the screenshots are replaced by the lock stand-in.
+    expect(desktopCapture, findsNothing);
     expect(
-      find.descendant(of: desktopPreview, matching: find.text('€ 74,208.65')),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: desktopPreview, matching: find.text(privacyMask)),
-      findsWidgets,
+      find.descendant(
+        of: desktopPreview,
+        matching: find.byIcon(Icons.lock_outline),
+      ),
+      findsOneWidget,
     );
   });
 
@@ -146,6 +147,24 @@ void main() {
     expect(find.text('Ko-fi'), findsOneWidget);
     expect(find.text('Pay by card'), findsNothing);
     expect(find.textContaining('git clone'), findsNothing);
+
+    // Both tip buttons lead with the provider's bundled mark: the panel names
+    // the services, so a bare open-in-new glyph left them unidentifiable.
+    for (final mark in const [
+      'assets/images/support/buymeacoffee.png',
+      'assets/images/support/kofi.png',
+    ]) {
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName == mark,
+        ),
+        findsOneWidget,
+        reason: '$mark is rendered by its support button',
+      );
+    }
   });
 
   testWidgets('renders in German', (tester) async {
@@ -251,6 +270,37 @@ void main() {
       findsOneWidget,
     );
     expect(find.widgetWithIcon(IconButton, Icons.chevron_left), findsOneWidget);
+  });
+
+  testWidgets('the footer opens the impressum and returns to the landing', (
+    tester,
+  ) async {
+    await pumpLanding(tester);
+
+    final impressumLink = find.text('Impressum');
+    await tester.ensureVisible(impressumLink);
+    await tester.pumpAndSettle();
+    await tester.tap(impressumLink);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Operator information has not yet been provided. '
+        'This legal notice is incomplete.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Operator'), findsOneWidget);
+    expect(find.text('[Legal name required]'), findsOneWidget);
+    expect(find.text('Address'), findsOneWidget);
+    expect(find.text('[Postal address required]'), findsOneWidget);
+    expect(find.text('Contact'), findsOneWidget);
+    expect(find.text('[Contact email required]'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Your Bitcoin.'), findsOneWidget);
   });
 
   testWidgets('the connections link opens the FAQ answer in place', (

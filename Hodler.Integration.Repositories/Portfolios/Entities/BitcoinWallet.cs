@@ -15,6 +15,12 @@ public class BitcoinWallet : Entity
     public string AvatarIcon { get; set; } = null!;
     public string AvatarColor { get; set; } = null!;
 
+    /// <summary>
+    /// The wallet brand's mark (<c>brand:ledger</c>, ...) captured at connect time, kept so the
+    /// original logo can be restored after the user picks a custom avatar.
+    /// </summary>
+    public string? Brand { get; set; }
+
     public virtual Portfolio Portfolio { get; set; } = null!;
     public virtual ICollection<BlockchainTransaction> BlockchainTransactions { get; set; } = null!;
 }

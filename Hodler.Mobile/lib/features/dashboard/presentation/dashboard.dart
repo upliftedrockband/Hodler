@@ -1,12 +1,14 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/application/locale_bloc.dart';
+import 'package:hodler/core/application/locale_event.dart';
 import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
-import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
@@ -17,8 +19,10 @@ import 'package:hodler/features/exchange/application/exchange_state.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/exchange/presentation/connected_exchanges.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
+import 'package:hodler/features/landing/presentation/landing_page.dart';
 import 'package:hodler/features/wallets/presentation/connected_wallets.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
+import 'package:hodler/features/wallets/presentation/wallet_edit_sheet.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/services/notification_service.dart';
@@ -29,6 +33,7 @@ import '../../transactions/presentation/transactions.dart';
 import '../application/portfolio/portfolio_bloc.dart';
 import '../application/portfolio/portfolio_event.dart';
 import '../application/portfolio/portfolio_state.dart';
+import 'dashboard_brand.dart';
 import 'fab_menu.dart';
 import 'metrics_card.dart';
 import 'portfolio_header_card.dart';
@@ -100,19 +105,34 @@ class _DashboardPageState extends State<DashboardPage>
     );
   }
 
+  /// The web build's landing page is the product's front door. The app bar
+  /// brand returns to it, and its own "Open app" action pops back here, so the
+  /// dashboard is never more than one tap away.
+  void _openLanding() {
+    final localeBloc = context.read<LocaleBloc>();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (routeContext) => LandingPage(
+          onOpenApp: () => Navigator.of(routeContext).pop(),
+          onLocaleSelected: (languageCode) => localeBloc.add(
+            ChangeLocale(languageCode: languageCode),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPage(bool valuesHidden) {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const HodlerLogoMark(size: 28),
-            const SizedBox(width: 8),
-            const Text('Hodler'),
-          ],
+        // The brand's own padding is bought back here so the mark keeps the
+        // same optical left edge on web, where the lockup is tappable.
+        titleSpacing: kIsWeb ? 12 : null,
+        title: DashboardBrand(
+          onOpenLanding: kIsWeb ? _openLanding : null,
         ),
         actions: [
           const PrivacyToggleButton(),
@@ -241,6 +261,7 @@ class _DashboardPageState extends State<DashboardPage>
           wallets: wallets,
           currentBitcoinPrice: _portfolioSummary?.currentBitcoinPrice,
           onDisconnect: _disconnectWallet,
+          onEdit: _editWallet,
           valuesHidden: valuesHidden,
         ),
       if (exchanges.isNotEmpty)
@@ -287,6 +308,10 @@ class _DashboardPageState extends State<DashboardPage>
         ..removeWhere((candidate) => candidate.id == wallet.id);
     });
     context.read<PortfolioBloc>().add(DisconnectWallet(wallet.id));
+  }
+
+  void _editWallet(BitcoinWalletDto wallet) {
+    WalletEditSheet.show(context, wallet);
   }
 
   void _disconnectExchange(ExchangeDto exchange, bool removeTransactions) {

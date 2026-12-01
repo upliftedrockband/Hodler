@@ -1,5 +1,6 @@
 using Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 using Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
+using Hodler.Application.Portfolios.Commands.UpdateBitcoinWallet;
 using Hodler.Application.Portfolios.Queries.ConnectedWallets;
 using Hodler.Contracts.Portfolios.Wallets;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
@@ -78,6 +79,36 @@ public class WalletsController(IMediator mediator) : ApiController
 
             return result.IsSuccess
                 ? Ok()
+                : BadRequest(result.Failures);
+        }
+        catch (Exception exception)
+        {
+            return HandleException(exception);
+        }
+    }
+
+    [HttpPut("{walletId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateWalletAsync(
+        [FromRoute] Guid walletId,
+        [FromBody] UpdateBitcoinWalletRequest dto,
+        CancellationToken cancellationToken = default
+    )
+    {
+        try
+        {
+            var command = new UpdateBitcoinWalletCommand(
+                UserId,
+                new BitcoinWalletId(walletId),
+                new WalletName(dto.Name),
+                new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color))
+            );
+
+            var result = await mediator.Send(command, cancellationToken);
+
+            return result.IsSuccess
+                ? NoContent()
                 : BadRequest(result.Failures);
         }
         catch (Exception exception)

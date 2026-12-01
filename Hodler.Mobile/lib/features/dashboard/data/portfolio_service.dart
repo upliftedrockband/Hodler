@@ -75,6 +75,27 @@ class PortfolioService {
     }
   }
 
+  Future<Either<bool, String>> updateWallet({
+    required String walletId,
+    required String name,
+    required String icon,
+    required String color,
+  }) async {
+    const errorMessage = 'Failed to update wallet';
+    try {
+      final response = await _dio.put(
+        '/api/Portfolio/Wallets/$walletId',
+        data: {'name': name, 'icon': icon, 'color': color},
+      );
+      if (response.statusCode == 204) {
+        return const Left(true);
+      }
+      return Right(errorMessage);
+    } on Exception {
+      return Right(errorMessage);
+    }
+  }
+
   Future<Either<bool, String>> connectWallet({
     required List<String> addresses,
     required String name,

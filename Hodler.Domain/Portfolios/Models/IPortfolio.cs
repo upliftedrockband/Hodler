@@ -100,6 +100,15 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
 
     IResult DisconnectBitcoinWallet(BitcoinWalletId walletId);
 
+    /// <summary>
+    /// Renames a connected wallet and replaces its avatar without touching its history.
+    /// </summary>
+    IResult UpdateBitcoinWallet(
+        BitcoinWalletId walletId,
+        WalletName walletName,
+        WalletAvatar avatar
+    );
+
     Task<IResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,

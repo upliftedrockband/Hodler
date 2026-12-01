@@ -140,6 +140,10 @@
   "@appVersion": {
     "description": "App version label"
   },
+  "openLandingPage": "Open landing page",
+  "@openLandingPage": {
+    "description": "Tooltip on the dashboard logo that opens the public landing page"
+  },
   "logout": "Logout",
   "@logout": {
     "description": "Logout button text"
@@ -257,6 +261,10 @@
   "editNote": "Edit note",
   "@editNote": {
     "description": "Button that opens the note editor for an on-chain transaction"
+  },
+  "editWallet": "Edit wallet",
+  "@editWallet": {
+    "description": "Title of the sheet that renames a connected wallet and changes its avatar"
   },
   "notes": "Notes",
   "@notes": {
@@ -1493,29 +1501,9 @@
   "@donateSubtitle": {
     "description": "Description of the voluntary donation call to action"
   },
-  "donateButton": "Buy me a coffee",
-  "@donateButton": {
-    "description": "Button that opens the Buy Me a Coffee page"
-  },
-  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider's privacy policy and terms apply.",
+  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider's privacy policy and terms apply.",
   "@donationLegalNote": {
     "description": "Legal disclosure shown under the donation action"
-  },
-  "donationDialogTitle": "Continue to Buy Me a Coffee?",
-  "@donationDialogTitle": {
-    "description": "Title of the confirmation dialog before opening the donation page"
-  },
-  "donationDialogBody": "You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.",
-  "@donationDialogBody": {
-    "description": "Body of the confirmation dialog before opening the donation page"
-  },
-  "donationDialogCancel": "Cancel",
-  "@donationDialogCancel": {
-    "description": "Cancel button in the donation confirmation dialog"
-  },
-  "donationDialogContinue": "Continue",
-  "@donationDialogContinue": {
-    "description": "Continue button in the donation confirmation dialog"
   },
   "externalLinkOpenFailed": "Could not open the link. Please try again.",
   "@externalLinkOpenFailed": {
@@ -1855,10 +1843,10 @@
   "landingReportIssue": "Report an issue",
   "landingSupportTitle": "Support the project",
   "landingSupportBody": "Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.",
-  "landingSupportCoffee": "Buy me a coffee",
+  "supportCoffeeButton": "Buy me a coffee",
   "landingSupportKofi": "Ko-fi",
-  "landingSupportKofiCta": "Support me on Ko-fi",
-  "@landingSupportKofiCta": {
+  "supportKofiButton": "Support me on Ko-fi",
+  "@supportKofiButton": {
     "description": "Button that opens the Ko-fi page"
   },
   "landingFinalTitle": "See Bitcoin more clearly.",
@@ -1869,5 +1857,41 @@
   "landingFooterIssues": "Issues",
   "landingFooterProject": "Project",
   "landingFooterSupport": "Support",
-  "landingFooterBitcoinOnly": "Bitcoin only."
+  "landingFooterBitcoinOnly": "Bitcoin only.",
+  "landingFooterImpressum": "Impressum",
+  "@landingFooterImpressum": {
+    "description": "Footer link that opens the legal notice"
+  },
+  "impressumTitle": "Impressum",
+  "@impressumTitle": {
+    "description": "Title of the public legal notice page"
+  },
+  "impressumIntro": "Operator information has not yet been provided. This legal notice is incomplete.",
+  "@impressumIntro": {
+    "description": "Honest notice that the operator details are still missing"
+  },
+  "impressumOperatorLabel": "Operator",
+  "@impressumOperatorLabel": {
+    "description": "Legal notice row label for the person or company operating Hodler"
+  },
+  "impressumOperatorPlaceholder": "[Legal name required]",
+  "@impressumOperatorPlaceholder": {
+    "description": "Placeholder shown until the operator's legal name is supplied"
+  },
+  "impressumAddressLabel": "Address",
+  "@impressumAddressLabel": {
+    "description": "Legal notice row label for the operator's postal address"
+  },
+  "impressumAddressPlaceholder": "[Postal address required]",
+  "@impressumAddressPlaceholder": {
+    "description": "Placeholder shown until the operator's postal address is supplied"
+  },
+  "impressumContactLabel": "Contact",
+  "@impressumContactLabel": {
+    "description": "Legal notice row label for the operator's contact route"
+  },
+  "impressumContactPlaceholder": "[Contact email required]",
+  "@impressumContactPlaceholder": {
+    "description": "Placeholder shown until the operator's contact email is supplied"
+  }
 }

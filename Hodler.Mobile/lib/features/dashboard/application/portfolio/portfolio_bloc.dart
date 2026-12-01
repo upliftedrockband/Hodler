@@ -27,6 +27,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<LoadPortfolioChart>(_onLoadPortfolioChart);
     on<LoadConnectedWallets>(_onLoadConnectedWallets);
     on<DisconnectWallet>(_onDisconnectWallet);
+    on<UpdateWallet>(_onUpdateWallet);
     on<ConnectWallet>(_onConnectWallet);
     on<ConnectToPortfolioSummaryHub>(_onConnectToPortfolioSummaryHub);
     on<PortfolioSummaryUpdatedFromHub>(_onPortfolioSummaryUpdatedFromHub);
@@ -135,6 +136,23 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     emit(WalletsLoading());
     final result = await _portfolioService.disconnectWallet(event.walletId);
     result.fold((_) => reloadPortfolio(), (error) => emit(WalletsError(error)));
+  }
+
+  Future<void> _onUpdateWallet(
+    UpdateWallet event,
+    Emitter<PortfolioState> emit,
+  ) async {
+    final result = await _portfolioService.updateWallet(
+      walletId: event.walletId,
+      name: event.name,
+      icon: event.icon,
+      color: event.color,
+    );
+    result.fold((_) {
+      // A rename and avatar change only affect the wallet list; the summary and
+      // chart figures are untouched.
+      add(const LoadConnectedWallets());
+    }, (error) => emit(WalletsError(error)));
   }
 
   Future<void> _onConnectWallet(

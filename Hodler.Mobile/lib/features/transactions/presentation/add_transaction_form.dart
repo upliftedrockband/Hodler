@@ -1,15 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/field_label.dart';
 import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
+import 'package:hodler/features/transactions/data/transaction_service.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_error_messages.dart';
 import 'package:hodler/features/transactions/domain/transaction_info_dto.dart';
@@ -28,12 +31,16 @@ class AddTransactionForm extends StatefulWidget {
   final TransactionSourceType? initialSourceType;
   final List<dynamic> connectedWallets;
 
+  /// Optional override for tests; production resolves the shared singleton.
+  final TransactionService? transactionService;
+
   const AddTransactionForm({
     super.key,
     this.transaction,
     this.initialExchangeId,
     this.initialSourceType,
     this.connectedWallets = const [],
+    this.transactionService,
   });
 
   @override
@@ -60,6 +67,12 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
   String? _submitError;
   bool _slowRequest = false;
   Timer? _slowTimer;
+  TransactionService? _resolvedTransactionService;
+  late final ValueListenable<FiatCurrency> _fiatCurrencySelection;
+  final Map<String, FiatAmountDto> _marketPriceCache = {};
+  FiatAmountDto? _marketPrice;
+  int _priceRequestToken = 0;
+  bool _fiatAmountManuallyEdited = false;
   final Map<String, bool> _dirtyFields = {
     'dateTime': false,
     'bitcoinAmount': false,
@@ -77,6 +90,10 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
 
   bool get _hasUnsavedChanges =>
       !_isSubmitting && _dirtyFields.values.any((dirty) => dirty);
+
+  TransactionService get _transactionService =>
+      widget.transactionService ??
+      (_resolvedTransactionService ??= getIt<TransactionService>());
 
   Future<bool> _confirmDiscard(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
@@ -131,12 +148,15 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
       }
       _dirtyFields['sourceType'] = true;
     }
+    _fiatCurrencySelection = _fiatCurrencyField.selectionListenable;
+    _fiatCurrencySelection.addListener(_onFiatCurrencyChanged);
     _updateDateTimeController();
     _validateForm();
   }
 
   @override
   void dispose() {
+    _fiatCurrencySelection.removeListener(_onFiatCurrencyChanged);
     _slowTimer?.cancel();
     _dateTimeController.dispose();
     _bitcoinAmountController.dispose();
@@ -157,6 +177,74 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     setState(() {
       _dirtyFields[field] = true;
     });
+  }
+
+  void _onFiatCurrencyChanged() {
+    _markDirty('fiatCurrency');
+    unawaited(_refreshMarketPrice());
+  }
+
+  String _marketPriceKey(DateTime date, FiatCurrency currency) =>
+      '${DateUtils.dateOnly(date).toIso8601String()}|${currency.value}';
+
+  String get _currentMarketPriceKey => _marketPriceKey(
+    _selectedDateTime,
+    _fiatCurrencyField.selectedFiatCurrency,
+  );
+
+  /// Fetches the market price for the selected day and currency, then fills the
+  /// fiat amount when the user has not typed one. A failed lookup is silent:
+  /// the form keeps working with whatever the user entered.
+  Future<void> _refreshMarketPrice() async {
+    final currency = _fiatCurrencyField.selectedFiatCurrency;
+    final date = DateUtils.dateOnly(_selectedDateTime);
+    final key = _marketPriceKey(date, currency);
+    if (_applyCachedMarketPrice(key)) return;
+
+    final token = ++_priceRequestToken;
+    final result = await _transactionService.getBitcoinPriceAtDate(
+      date: date,
+      fiatCurrency: currency,
+    );
+    if (!mounted || token != _priceRequestToken) return;
+
+    result.fold((price) => _marketPriceCache[key] = price, (_) {});
+    _applyCachedMarketPrice(key);
+  }
+
+  /// Applies the cached per-bitcoin price to the fiat amount. It is only used
+  /// while the source is a crypto exchange and the user has not edited the fiat
+  /// amount, so a hand-entered purchase price is never overwritten.
+  bool _applyCachedMarketPrice(String key) {
+    if (key != _currentMarketPriceKey) return false;
+
+    final price = _marketPriceCache[key];
+    if (price == null) return false;
+
+    final btcAmount = double.tryParse(_bitcoinAmountController.text);
+    final canFillFiatAmount =
+        !_fiatAmountManuallyEdited &&
+        _selectedSourceType == TransactionSourceType.cryptoExchange &&
+        btcAmount != null &&
+        btcAmount > 0;
+
+    if (canFillFiatAmount) {
+      _fiatAmountController.text = _formatFiatInput(btcAmount * price.amount);
+    }
+    _marketPrice = price;
+    _validateForm();
+
+    return canFillFiatAmount;
+  }
+
+  void _onBitcoinAmountChanged() {
+    if (_fiatAmountManuallyEdited) return;
+    _applyCachedMarketPrice(_currentMarketPriceKey);
+  }
+
+  String _formatFiatInput(double amount) {
+    final fixed = amount.toStringAsFixed(2);
+    return fixed.endsWith('.00') ? fixed.substring(0, fixed.length - 3) : fixed;
   }
 
   void _validateForm() {
@@ -234,6 +322,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                   onChanged: (value) {
                     _markDirty('bitcoinAmount');
                     _validateForm();
+                    _onBitcoinAmountChanged();
                   },
                 ),
                 FieldLabel(l10n.transactionSource),
@@ -246,6 +335,9 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
                       _markDirty('sourceType');
                       _validateForm();
                     });
+                    if (type == TransactionSourceType.cryptoExchange) {
+                      _applyCachedMarketPrice(_currentMarketPriceKey);
+                    }
                   },
                 ),
                 if (_selectedSourceType == TransactionSourceType.wallet) ...[
@@ -347,13 +439,34 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
               ? l10n.howMuchFiat
               : null,
           onChanged: (value) {
+            _fiatAmountManuallyEdited = true;
             _markDirty('fiatAmount');
             _validateForm();
           },
         ),
+        _buildMarketPriceHint(),
         _fiatCurrencyField,
         _cryptoExchangeField,
       ],
+    );
+  }
+
+  Widget _buildMarketPriceHint() {
+    final price = _marketPrice;
+    if (price == null ||
+        price.fiatCurrency != _fiatCurrencyField.selectedFiatCurrency) {
+      return const SizedBox.shrink();
+    }
+
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(
+        '${l10n.marketPrice}: $price',
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 
@@ -510,6 +623,8 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
           _updateDateTimeController();
           _validateForm();
         });
+        // The market price is per day, so a new date means a new price.
+        unawaited(_refreshMarketPrice());
       }
     }
   }

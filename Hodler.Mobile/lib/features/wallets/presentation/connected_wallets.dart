@@ -15,6 +15,9 @@ class ConnectedWallets extends StatelessWidget {
   /// Called after a row has animated away; the caller removes it from [wallets]
   /// and issues the disconnect request.
   final ValueChanged<BitcoinWalletDto> onDisconnect;
+
+  /// Opens the rename/avatar sheet for the swiped wallet.
+  final ValueChanged<BitcoinWalletDto> onEdit;
   final bool valuesHidden;
 
   const ConnectedWallets({
@@ -22,6 +25,7 @@ class ConnectedWallets extends StatelessWidget {
     required this.wallets,
     this.currentBitcoinPrice,
     required this.onDisconnect,
+    required this.onEdit,
     this.valuesHidden = false,
   });
 
@@ -64,6 +68,7 @@ class ConnectedWallets extends StatelessWidget {
                         wallet: wallet,
                         currentBitcoinPrice: currentBitcoinPrice,
                         onDismissed: () => onDisconnect(wallet),
+                        onEdit: () => onEdit(wallet),
                         valuesHidden: valuesHidden,
                       ),
                     ),

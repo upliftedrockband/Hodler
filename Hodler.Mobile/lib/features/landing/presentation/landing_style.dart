@@ -19,10 +19,10 @@ class LandingPalette {
   static const hairline = Color(0x1AFFFFFF);
   static const hairlineStrong = Color(0x33FFFFFF);
 
-  /// Third-party tip buttons keep the provider's own fill. They are not
-  /// accents: nothing else on the page may use these two colours.
-  static const serviceCoffee = Color(0xFFFFDD00);
-  static const serviceKofi = Color(0xFF72A4F2);
+  /// The ground the app captures were taken on. Window chrome that touches a
+  /// capture uses it so the frame and the bitmap read as one surface; the
+  /// page's own near-black still separates them at the hairline.
+  static const captureSurface = Color(0xFF121214);
 }
 
 /// Responsive measurements for the landing page. Kept separate from
@@ -458,6 +458,37 @@ class LandingPill extends StatelessWidget {
       child: textDirection == null
           ? content
           : Directionality(textDirection: textDirection!, child: content),
+    );
+  }
+}
+
+/// Displays one of the app's real captures.
+///
+/// The capture is decoded at its own resolution (the files are already sized
+/// for the largest slot they appear in) and sampled with a cubic filter, so a
+/// fixed `cacheWidth` guess can never upscale it on a high-density display or
+/// soften it while downscaling. The captures are opaque bitmaps; the app's
+/// rounded card edge lives in the image.
+class LandingCapture extends StatelessWidget {
+  const LandingCapture({
+    super.key,
+    required this.asset,
+    this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
+  });
+
+  final String asset;
+  final BoxFit fit;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      asset,
+      fit: fit,
+      alignment: alignment,
+      filterQuality: FilterQuality.high,
+      excludeFromSemantics: true,
     );
   }
 }

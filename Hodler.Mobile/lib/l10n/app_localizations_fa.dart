@@ -118,6 +118,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appVersion => 'نسخه برنامه';
 
   @override
+  String get openLandingPage => 'باز کردن صفحه اصلی';
+
+  @override
   String get logout => 'خروج';
 
   @override
@@ -203,6 +206,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get editNote => 'ویرایش یادداشت';
+
+  @override
+  String get editWallet => 'ویرایش کیف پول';
 
   @override
   String get notes => 'یادداشت‌ها';
@@ -1326,24 +1332,8 @@ class AppLocalizationsFa extends AppLocalizations {
       'اگر هودلر در پیگیری پرتفوی شما مفید است، می‌توانید با یک قهوه از ما تشکر کنید.';
 
   @override
-  String get donateButton => 'یک قهوه مهمانم کنید';
-
-  @override
   String get donationLegalNote =>
-      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. این دکمه buymeacoffee.com (Buy Me a Coffee، آمریکا) را در مرورگر شما باز می‌کند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود.';
-
-  @override
-  String get donationDialogTitle => 'ادامه به Buy Me a Coffee؟';
-
-  @override
-  String get donationDialogBody =>
-      'شما در حال ترک هودلر و باز کردن buymeacoffee.com هستید. حمایت داوطلبانه است، کمک مالی قابل کسر از مالیات نیست و حقی نسبت به کالا یا خدمات ایجاد نمی‌کند. Buy Me a Coffee (آمریکا) هر پرداختی را پردازش می‌کند؛ سیاست حفظ حریم خصوصی و شرایط آن اعمال می‌شود.';
-
-  @override
-  String get donationDialogCancel => 'لغو';
-
-  @override
-  String get donationDialogContinue => 'ادامه';
+      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. این دکمه‌ها buymeacoffee.com (Buy Me a Coffee، آمریکا) یا ko-fi.com (Ko-fi) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1989,13 +1979,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'هودلر رایگان و متن‌باز است، بدون تبلیغ، بدون حساب کاربری و بدون دیوار پرداخت. اگر برایتان در وقت صرفه‌جویی می‌کند، یک انعام یک‌باره کار را ادامه‌دار می‌کند. هیچ بخشی از برنامه پشت آن قفل نیست.';
 
   @override
-  String get landingSupportCoffee => 'Buy me a coffee';
+  String get supportCoffeeButton => 'یک قهوه مهمانم کنید';
 
   @override
   String get landingSupportKofi => 'Ko-fi';
 
   @override
-  String get landingSupportKofiCta => 'از من در Ko-fi حمایت کنید';
+  String get supportKofiButton => 'از من در Ko-fi حمایت کنید';
 
   @override
   String get landingFinalTitle => 'بیت‌کوین را روشن‌تر ببین.';
@@ -2025,4 +2015,32 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingFooterBitcoinOnly => 'فقط بیت‌کوین.';
+
+  @override
+  String get landingFooterImpressum => 'اطلاعات حقوقی';
+
+  @override
+  String get impressumTitle => 'اطلاعات حقوقی';
+
+  @override
+  String get impressumIntro =>
+      'اطلاعات اپراتور هنوز ارائه نشده است. این اطلاعیه حقوقی ناقص است.';
+
+  @override
+  String get impressumOperatorLabel => 'اپراتور';
+
+  @override
+  String get impressumOperatorPlaceholder => '[نام حقوقی الزامی است]';
+
+  @override
+  String get impressumAddressLabel => 'نشانی';
+
+  @override
+  String get impressumAddressPlaceholder => '[نشانی پستی الزامی است]';
+
+  @override
+  String get impressumContactLabel => 'تماس';
+
+  @override
+  String get impressumContactPlaceholder => '[ایمیل تماس الزامی است]';
 }

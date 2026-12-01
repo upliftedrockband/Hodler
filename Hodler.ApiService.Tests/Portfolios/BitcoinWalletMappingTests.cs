@@ -14,6 +14,44 @@ public class BitcoinWalletMappingTests
     private const string AddressB = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
 
     [Fact]
+    public void Adapt_ReportsTheBrandMarkAfterACustomAvatarReplacesIt()
+    {
+        // A branded wallet keeps its mark even after the avatar is customised.
+        var wallet = BitcoinWallet
+            .Create(
+                new PortfolioId(Guid.NewGuid()),
+                BitcoinAddresses.From([AddressA]),
+                new WalletName("Wallet"),
+                new WalletAvatar(new WalletIcon("brand:ledger"), new WalletColor("#FF1A237E"))
+            )
+            .WithIdentity(
+                new WalletName("Wallet"),
+                new WalletAvatar(new WalletIcon("3"), new WalletColor("#FF1B5E20"))
+            );
+
+        var dto = wallet.Adapt<BitcoinWalletDto>();
+
+        Assert.Equal("3", dto.Icon);
+        Assert.Equal("brand:ledger", dto.Brand);
+    }
+
+    [Fact]
+    public void Adapt_OmitsTheBrandForAWalletWithoutABrandMark()
+    {
+        var wallet = BitcoinWallet.Create(
+            new PortfolioId(Guid.NewGuid()),
+            BitcoinAddresses.From([AddressA]),
+            new WalletName("Wallet"),
+            new WalletAvatar(new WalletIcon("3"), new WalletColor("#FF1A237E"))
+        );
+
+        var dto = wallet.Adapt<BitcoinWalletDto>();
+
+        Assert.Equal("3", dto.Icon);
+        Assert.Null(dto.Brand);
+    }
+
+    [Fact]
     public void Adapt_ExposesPrimaryAndAllWalletAddresses()
     {
         var wallet = BitcoinWallet.Create(

@@ -86,8 +86,18 @@ flutter:
     - assets/images/empty_wallet.png
     - assets/images/no_portfolio_data.png
     - assets/images/landing/bitcoin-horizon.jpg
+    # Real app captures for the landing's product previews and device stage.
+    # They live under docs/ so the marketing page and the design docs share one
+    # source; nothing here is a synthetic redraw of the app.
+    - docs/Screenshots/Hodler_Dashboard_Desktop.png
+    - docs/Screenshots/Hodler_Dashboard_iPad.png
+    - docs/Screenshots/Hodler_Dashboard_Mobile.png
+    - docs/Screenshots/Hodler_PortfolioValueChart_Mobile.png
+    - docs/Screenshots/Hodler_Transactions_Mobile.png
     - assets/images/exchanges/bitpanda.png
     - assets/images/exchanges/kraken.png
+    - assets/images/support/buymeacoffee.png
+    - assets/images/support/kofi.png
     - assets/images/wallets/bitbox.png
     - assets/images/wallets/coldcard.png
     - assets/images/wallets/ledger.png

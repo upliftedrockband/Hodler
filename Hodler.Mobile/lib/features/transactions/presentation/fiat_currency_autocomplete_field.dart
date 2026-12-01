@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -7,12 +8,17 @@ import 'package:hodler/l10n/app_localizations.dart';
 class FiatCurrencyAutocompleteField extends StatefulWidget {
   FiatCurrencyAutocompleteField({super.key});
 
-  final ValueNotifier<FiatCurrency> _selection =
-      ValueNotifier(FiatCurrency.usDollar);
+  final ValueNotifier<FiatCurrency> _selection = ValueNotifier(
+    FiatCurrency.usDollar,
+  );
 
   FiatCurrency get selectedFiatCurrency => _selection.value;
 
   set selectedFiatCurrency(FiatCurrency value) => _selection.value = value;
+
+  /// Lets the add/edit form react when the user picks another currency, so the
+  /// autofilled market price can be refreshed for it.
+  ValueListenable<FiatCurrency> get selectionListenable => _selection;
 
   @override
   State<FiatCurrencyAutocompleteField> createState() =>
@@ -47,8 +53,9 @@ class _FiatCurrencyAutocompleteFieldState
     return Autocomplete<FiatCurrency>(
       optionsBuilder: _searchCurrency,
       onSelected: _onCurrencySelected,
-      initialValue:
-          TextEditingValue(text: widget.selectedFiatCurrency.shortName),
+      initialValue: TextEditingValue(
+        text: widget.selectedFiatCurrency.shortName,
+      ),
       displayStringForOption: (FiatCurrency option) => option.displayText,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
         return Padding(
@@ -101,7 +108,9 @@ class _FiatCurrencyAutocompleteFieldState
   }
 
   FutureOr<Iterable<FiatCurrency>> _searchCurrency(TextEditingValue value) =>
-      _filteredCurrencies.where((x) =>
-          x.shortName.toLowerCase().contains(value.text.toLowerCase()) ||
-          x.longName.toLowerCase().contains(value.text.toLowerCase()));
+      _filteredCurrencies.where(
+        (x) =>
+            x.shortName.toLowerCase().contains(value.text.toLowerCase()) ||
+            x.longName.toLowerCase().contains(value.text.toLowerCase()),
+      );
 }

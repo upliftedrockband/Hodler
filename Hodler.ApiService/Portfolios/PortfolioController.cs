@@ -1,3 +1,4 @@
+using Hodler.Application.BitcoinPrices.Queries.BitcoinPriceAtDate;
 using Hodler.Application.Portfolios.Commands.AddTransaction;
 using Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 using Hodler.Application.Portfolios.Commands.ChangeTaxExemptionPeriod;
@@ -28,6 +29,8 @@ using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using ContractFiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
+using FiatAmountDto = Hodler.Contracts.Shared.FiatAmountDto;
 
 namespace Hodler.ApiService.Portfolios;
 
@@ -78,6 +81,39 @@ public class PortfolioController(IMediator mediator) : ApiController
         var dto = response.Adapt<PortfolioValueChartDto>();
 
         return Ok(dto);
+    }
+
+    /// <summary>
+    /// Retrieves the bitcoin market price on a specific day in the requested fiat currency. The
+    /// client uses it to prefill the fiat amount when the transaction date changes.
+    /// </summary>
+    /// <param name="date">The day to look up, in ISO format (for example <c>2024-01-31</c>).</param>
+    /// <param name="currency">The fiat currency the price should be expressed in.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>
+    /// The market price of one bitcoin as a <see cref="FiatAmountDto"/>, or 404 when no price is
+    /// stored for that day.
+    /// </returns>
+    [HttpGet("bitcoinPrice")]
+    [ProducesResponseType(typeof(FiatAmountDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetBitcoinPriceAsync(
+        [FromQuery] DateOnly date,
+        [FromQuery] ContractFiatCurrency currency,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!Enum.IsDefined(currency))
+            return BadRequest("Unsupported fiat currency.");
+
+        var query = new BitcoinPriceAtDateQuery(
+            Domain.Shared.Models.FiatCurrency.GetById((int)currency),
+            date
+        );
+
+        var price = await mediator.Send(query, cancellationToken);
+
+        return price is null ? NotFound() : Ok(price.Adapt<FiatAmountDto>());
     }
 
     /// <summary>

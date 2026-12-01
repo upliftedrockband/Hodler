@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
@@ -48,10 +49,12 @@ class _ExchangeCardViewState extends State<ExchangeCardView> {
 
     return Dismissible(
       key: Key(exchange.id),
-      direction: DismissDirection.endToStart,
+      // Same gesture as every other row: towards the start (right in LTR)
+      // disconnects. There is no edit action for an exchange.
+      direction: DismissDirection.startToEnd,
       background: Container(
-        alignment: AlignmentDirectional.centerEnd,
-        padding: const EdgeInsetsDirectional.only(end: 20),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsetsDirectional.only(start: 20),
         decoration: BoxDecoration(
           color: AppThemes.error,
           borderRadius: BorderRadius.circular(12),
@@ -68,6 +71,13 @@ class _ExchangeCardViewState extends State<ExchangeCardView> {
       child: Semantics(
         button: true,
         label: '${l10n.exchange} · ${exchange.cryptoExchangeId.name}',
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.disconnect): () async {
+            final removeTransactions = await _showDisconnectDialog(context);
+            if (removeTransactions == null) return;
+            widget.onDismissed(removeTransactions);
+          },
+        },
         child: GestureDetector(
           onTap: () {
             Navigator.push(

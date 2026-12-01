@@ -120,6 +120,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appVersion => 'App-Version';
 
   @override
+  String get openLandingPage => 'Landingpage öffnen';
+
+  @override
   String get logout => 'Abmelden';
 
   @override
@@ -207,6 +210,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editNote => 'Notiz bearbeiten';
+
+  @override
+  String get editWallet => 'Wallet bearbeiten';
 
   @override
   String get notes => 'Notizen';
@@ -1348,24 +1354,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn Hodler Ihnen beim Verfolgen Ihres Portfolios hilft, können Sie sich mit einem einmaligen Kaffee bedanken.';
 
   @override
-  String get donateButton => 'Kaffee spendieren';
-
-  @override
   String get donationLegalNote =>
-      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Schaltfläche öffnet buymeacoffee.com (Buy Me a Coffee, USA) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des Anbieters.';
-
-  @override
-  String get donationDialogTitle => 'Weiter zu Buy Me a Coffee?';
-
-  @override
-  String get donationDialogBody =>
-      'Sie verlassen gleich Hodler und öffnen buymeacoffee.com. Die Unterstützung ist freiwillig, keine steuerlich absetzbare Spende und begründet keinen Anspruch auf Waren oder Dienstleistungen. Zahlungen werden von Buy Me a Coffee (USA) verarbeitet; es gelten deren Datenschutzerklärung und Nutzungsbedingungen.';
-
-  @override
-  String get donationDialogCancel => 'Abbrechen';
-
-  @override
-  String get donationDialogContinue => 'Weiter';
+      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2022,13 +2012,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hodler ist kostenlos und Open Source, ohne Werbung, Konto oder Paywall. Wenn es dir Zeit spart, hält eine einmalige Spende die Arbeit am Laufen. In der App ist nichts dahinter verschlossen.';
 
   @override
-  String get landingSupportCoffee => 'Buy me a coffee';
+  String get supportCoffeeButton => 'Kaffee spendieren';
 
   @override
   String get landingSupportKofi => 'Ko-fi';
 
   @override
-  String get landingSupportKofiCta => 'Unterstütze mich auf Ko-fi';
+  String get supportKofiButton => 'Unterstütze mich auf Ko-fi';
 
   @override
   String get landingFinalTitle => 'Bitcoin klarer sehen.';
@@ -2058,4 +2048,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingFooterBitcoinOnly => 'Nur Bitcoin.';
+
+  @override
+  String get landingFooterImpressum => 'Impressum';
+
+  @override
+  String get impressumTitle => 'Impressum';
+
+  @override
+  String get impressumIntro =>
+      'Betreiberangaben wurden noch nicht hinterlegt. Diese rechtliche Angabe ist unvollständig.';
+
+  @override
+  String get impressumOperatorLabel => 'Betreiber';
+
+  @override
+  String get impressumOperatorPlaceholder => '[Rechtlicher Name erforderlich]';
+
+  @override
+  String get impressumAddressLabel => 'Anschrift';
+
+  @override
+  String get impressumAddressPlaceholder => '[Postanschrift erforderlich]';
+
+  @override
+  String get impressumContactLabel => 'Kontakt';
+
+  @override
+  String get impressumContactPlaceholder => '[Kontakt-E-Mail erforderlich]';
 }

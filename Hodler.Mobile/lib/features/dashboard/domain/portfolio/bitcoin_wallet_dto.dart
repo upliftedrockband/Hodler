@@ -14,6 +14,11 @@ class BitcoinWalletDto {
   final int totalTransactionCount;
   final String icon;
   final String color;
+
+  /// The wallet brand's official mark (a `brand:` code) captured when the
+  /// wallet was connected. It survives a custom avatar so the picker can offer
+  /// the original logo again; null for wallets without a brand mark.
+  final String? brand;
   final bool treatTransactionsAsInvestments;
   BitcoinWalletDto({
     required this.id,
@@ -26,6 +31,7 @@ class BitcoinWalletDto {
     int? totalTransactionCount,
     required this.icon,
     required this.color,
+    this.brand,
     this.treatTransactionsAsInvestments = false,
   }) : totalTransactionCount = totalTransactionCount ?? transactions.length;
   factory BitcoinWalletDto.fromJson(Map<String, dynamic> json) {
@@ -49,6 +55,7 @@ class BitcoinWalletDto {
           (json['totalTransactionCount'] ?? json['TotalTransactionCount']) as int?,
       icon: json['icon'] ?? json['Icon'],
       color: json['color'] ?? json['Color'],
+      brand: json['brand'] ?? json['Brand'],
       treatTransactionsAsInvestments:
           json['treatTransactionsAsInvestments'] ??
           json['TreatTransactionsAsInvestments'] ??
@@ -69,6 +76,7 @@ class BitcoinWalletDto {
       'totalTransactionCount': totalTransactionCount,
       'icon': icon,
       'color': color,
+      'brand': brand,
       'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
     };
   }

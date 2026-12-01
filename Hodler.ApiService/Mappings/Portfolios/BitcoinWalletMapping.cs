@@ -30,6 +30,7 @@ public class BitcoinWalletMapping : IRegister
             .Map(dest => dest.TotalTransactionCount, src => src.Transactions.Count)
             .Map(dest => dest.Icon, src => src.Avatar.Icon.Value)
             .Map(dest => dest.Color, src => src.Avatar.Color.Value)
+            .Map(dest => dest.Brand, src => src.Brand == null ? null : src.Brand.Value)
             .Map(dest => dest.TreatTransactionsAsInvestments,
                 src => src.TreatTransactionsAsInvestments);
 

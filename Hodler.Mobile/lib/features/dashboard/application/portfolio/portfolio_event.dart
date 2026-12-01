@@ -65,6 +65,25 @@ class DisconnectWallet extends PortfolioEvent {
   List<Object?> get props => [walletId];
 }
 
+/// Renames a wallet and replaces its avatar; its addresses and history stay as
+/// they are.
+class UpdateWallet extends PortfolioEvent {
+  final String walletId;
+  final String name;
+  final String icon;
+  final String color;
+
+  const UpdateWallet({
+    required this.walletId,
+    required this.name,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  List<Object?> get props => [walletId, name, icon, color];
+}
+
 class ConnectToPortfolioSummaryHub extends PortfolioEvent {
   final String portfolioId;
   const ConnectToPortfolioSummaryHub({required this.portfolioId});

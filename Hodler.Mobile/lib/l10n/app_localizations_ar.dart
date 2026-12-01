@@ -117,6 +117,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appVersion => 'إصدار التطبيق';
 
   @override
+  String get openLandingPage => 'فتح الصفحة الرئيسية';
+
+  @override
   String get logout => 'تسجيل الخروج';
 
   @override
@@ -202,6 +205,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editNote => 'تعديل الملاحظة';
+
+  @override
+  String get editWallet => 'تعديل المحفظة';
 
   @override
   String get notes => 'ملاحظات';
@@ -1327,24 +1333,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'إذا كان Hodler يساعدك في متابعة محفظتك، يمكنك شكرنا بقهوة لمرة واحدة.';
 
   @override
-  String get donateButton => 'ادعمني بقهوة';
-
-  @override
   String get donationLegalNote =>
-      'دعم تطوعي فقط. هذا ليس تبرعًا معفى من الضرائب ولا يمنح الحق في أي سلع أو خدمات. يظل Hodler مجانيًا ويعمل بكامل وظائفه دون دعم. يفتح الزر buymeacoffee.com (Buy Me a Coffee، الولايات المتحدة) في متصفحك، حيث تنطبق سياسة الخصوصية وشروط ذلك المزود.';
-
-  @override
-  String get donationDialogTitle => 'المتابعة إلى Buy Me a Coffee؟';
-
-  @override
-  String get donationDialogBody =>
-      'أنت على وشك مغادرة Hodler وفتح buymeacoffee.com. الدعم تطوعي، وليس تبرعًا معفى من الضرائب، ولا يمنح الحق في أي سلع أو خدمات. تعالج Buy Me a Coffee (الولايات المتحدة) أي دفعة؛ وتنطبق سياسة الخصوصية والشروط الخاصة بها.';
-
-  @override
-  String get donationDialogCancel => 'إلغاء';
-
-  @override
-  String get donationDialogContinue => 'متابعة';
+      'دعم تطوعي فقط. هذا ليس تبرعًا معفى من الضرائب ولا يمنح الحق في أي سلع أو خدمات. يظل Hodler مجانيًا ويعمل بكامل وظائفه دون دعم. تفتح الأزرار buymeacoffee.com (Buy Me a Coffee، الولايات المتحدة) أو ko-fi.com (Ko-fi) في متصفحك، حيث تنطبق سياسة الخصوصية وشروط ذلك المزود.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1985,13 +1975,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'هودلر مجاني ومفتوح المصدر، بلا إعلانات ولا حساب ولا جدار دفع. إن وفّر عليك الوقت، فإن إكرامية لمرة واحدة تُبقي العمل مستمرًا. ولا شيء في التطبيق مقفل خلفها.';
 
   @override
-  String get landingSupportCoffee => 'Buy me a coffee';
+  String get supportCoffeeButton => 'ادعمني بقهوة';
 
   @override
   String get landingSupportKofi => 'Ko-fi';
 
   @override
-  String get landingSupportKofiCta => 'ادعمني على Ko-fi';
+  String get supportKofiButton => 'ادعمني على Ko-fi';
 
   @override
   String get landingFinalTitle => 'شاهد البيتكوين بوضوح أكبر.';
@@ -2021,4 +2011,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get landingFooterBitcoinOnly => 'بيتكوين فقط.';
+
+  @override
+  String get landingFooterImpressum => 'بيانات قانونية';
+
+  @override
+  String get impressumTitle => 'بيانات قانونية';
+
+  @override
+  String get impressumIntro =>
+      'لم تُقدَّم بيانات المشغّل بعد. هذا الإشعار القانوني غير مكتمل.';
+
+  @override
+  String get impressumOperatorLabel => 'المشغّل';
+
+  @override
+  String get impressumOperatorPlaceholder => '[الاسم القانوني مطلوب]';
+
+  @override
+  String get impressumAddressLabel => 'العنوان';
+
+  @override
+  String get impressumAddressPlaceholder => '[العنوان البريدي مطلوب]';
+
+  @override
+  String get impressumContactLabel => 'التواصل';
+
+  @override
+  String get impressumContactPlaceholder => '[البريد الإلكتروني للتواصل مطلوب]';
 }

@@ -10,6 +10,8 @@ import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
+import 'package:hodler/core/widgets/support_service_button.dart';
+import 'package:hodler/features/landing/presentation/impressum_page.dart';
 import 'package:hodler/features/landing/presentation/landing_devices.dart';
 import 'package:hodler/features/landing/presentation/landing_previews.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
@@ -1310,10 +1312,6 @@ class GithubSection extends StatelessWidget {
 /// Voluntary support, kept inside the source band: the project stays free and
 /// nothing is gated, so the ask is a footnote to the open-source story rather
 /// than a call to action of its own.
-///
-/// The provider buttons are drawn here rather than embedding the services'
-/// scripts, so the landing stays offline-safe and testable; only the fills come
-/// from their brand.
 class _SupportBlock extends StatelessWidget {
   const _SupportBlock();
 
@@ -1366,64 +1364,17 @@ class _SupportBlock extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: [
-              _SupportServiceButton(
-                label: l10n.landingSupportCoffee,
-                background: LandingPalette.serviceCoffee,
+              SupportServiceButton.coffee(
+                label: l10n.supportCoffeeButton,
                 onPressed: () =>
                     openExternalLink(context, AppLinks.buyMeACoffee),
               ),
-              _SupportServiceButton(
-                label: l10n.landingSupportKofiCta,
-                background: LandingPalette.serviceKofi,
+              SupportServiceButton.kofi(
+                label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A provider-branded button, drawn with Flutter. Both brands use a light fill,
-/// so the label stays black: white on Ko-fi blue measures 2.5:1.
-class _SupportServiceButton extends StatelessWidget {
-  const _SupportServiceButton({
-    required this.label,
-    required this.background,
-    required this.onPressed,
-  });
-
-  final String label;
-  final Color background;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: LandingPalette.accentInk,
-        elevation: 0,
-        minimumSize: const Size(0, 46),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        overlayColor: Colors.black.withValues(alpha: 0.08),
-        textStyle: const TextStyle(
-          fontFamily: AppThemes.fontFamily,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      // A long translated label wraps inside the button instead of pushing
-      // the open-in-new glyph past the panel edge on a phone.
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: Text(label, textAlign: TextAlign.center)),
-          const SizedBox(width: 8),
-          const Icon(Icons.open_in_new, size: 15),
         ],
       ),
     );
@@ -1551,7 +1502,7 @@ class FooterSection extends StatelessWidget {
           title: l10n.landingFooterSupport,
           links: [
             LandingTextLink(
-              label: l10n.landingSupportCoffee,
+              label: l10n.supportCoffeeButton,
               icon: Icons.open_in_new,
               onPressed: () => openExternalLink(context, AppLinks.buyMeACoffee),
             ),
@@ -1593,10 +1544,64 @@ class FooterSection extends StatelessWidget {
                 style: LandingText.small.copyWith(fontSize: 11.5),
               ),
             ),
+            _FooterLegalLink(
+              label: l10n.landingFooterImpressum,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ImpressumPage()),
+              ),
+            ),
+            const SizedBox(width: 4),
             Text('Hodler', style: LandingText.small.copyWith(fontSize: 11.5)),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The footer's legal link is a quiet line of text, not a call to action:
+/// muted at rest, it resolves to the page's foreground on hover and focus.
+/// Its height still clears the 44px touch target.
+class _FooterLegalLink extends StatelessWidget {
+  const _FooterLegalLink({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = LandingPalette.muted;
+    final text = LandingPalette.text;
+    return TextButton(
+      onPressed: onPressed,
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.focused)
+              ? text
+              : muted,
+        ),
+        overlayColor: WidgetStatePropertyAll(
+          Colors.white.withValues(alpha: 0.06),
+        ),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 10),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: AppThemes.fontFamily,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w400,
+            height: 1.45,
+          ),
+        ),
+      ),
+      child: Text(label),
     );
   }
 }

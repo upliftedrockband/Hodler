@@ -18,7 +18,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.7")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -43,6 +43,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
                     b.Property<decimal>("Balance")
                         .HasColumnType("numeric");
+
+                    b.Property<string>("Brand")
+                        .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("ConnectedDate")
                         .HasColumnType("timestamp with time zone");

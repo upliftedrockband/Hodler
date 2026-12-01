@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/services/formatting_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
@@ -21,6 +22,10 @@ class WalletCardView extends StatelessWidget {
   /// owning section removes the row from its list before the disconnect
   /// request lands, so the widget is never rebuilt after dismissal.
   final VoidCallback onDismissed;
+
+  /// Opens the rename/avatar sheet. Swiping the card towards the end and the
+  /// wallet page's edit action both use it.
+  final VoidCallback onEdit;
   final bool valuesHidden;
 
   const WalletCardView({
@@ -28,6 +33,7 @@ class WalletCardView extends StatelessWidget {
     required this.wallet,
     this.currentBitcoinPrice,
     required this.onDismissed,
+    required this.onEdit,
     this.valuesHidden = false,
   });
 
@@ -56,42 +62,44 @@ class WalletCardView extends StatelessWidget {
 
     return Dismissible(
       key: Key(wallet.id),
-      direction: DismissDirection.endToStart,
+      // Mirrors a transaction row: towards the end (left in LTR) opens the
+      // editor, towards the start (right in LTR) disconnects.
+      direction: DismissDirection.horizontal,
       background: Container(
-        alignment: AlignmentDirectional.centerEnd,
-        padding: const EdgeInsetsDirectional.only(end: 20),
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsetsDirectional.only(start: 20),
         decoration: BoxDecoration(
           color: AppThemes.error,
           borderRadius: BorderRadius.circular(context.radii.md),
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      confirmDismiss: (_) async {
-        return await showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l10n.disconnectWallet),
-            content: Text(l10n.confirmDisconnectWallet),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: Text(l10n.cancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(
-                  l10n.disconnect,
-                  style: TextStyle(color: AppThemes.negativeColor(context)),
-                ),
-              ),
-            ],
-          ),
-        );
+      secondaryBackground: Container(
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20),
+        decoration: BoxDecoration(
+          color: AppThemes.primary,
+          borderRadius: BorderRadius.circular(context.radii.md),
+        ),
+        child: const Icon(Icons.edit_outlined, color: Colors.white),
+      ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.endToStart) {
+          onEdit();
+          return false;
+        }
+        return _confirmDisconnect(context);
       },
       onDismissed: (_) => onDismissed(),
       child: Semantics(
         button: true,
         label: '${l10n.wallet} \u00B7 ${wallet.walletName}',
+        customSemanticsActions: {
+          CustomSemanticsAction(label: l10n.edit): onEdit,
+          CustomSemanticsAction(label: l10n.disconnect): () async {
+            if (await _confirmDisconnect(context)) onDismissed();
+          },
+        },
         child: GestureDetector(
           onTap: () => Navigator.push(
             context,
@@ -192,11 +200,34 @@ class WalletCardView extends StatelessWidget {
     );
   }
 
-  Color _avatarColor(String stored) {
-    try {
-      return Color(int.parse(stored.replaceFirst('#', '0xff')));
-    } catch (_) {
-      return AppThemes.primary.withValues(alpha: 0.2);
-    }
+  /// Confirms the disconnect. Returns true only when the user accepts, which
+  /// dismisses the row through the swipe or, for the screen-reader action, the
+  /// explicit `onDismissed` call.
+  Future<bool> _confirmDisconnect(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.disconnectWallet),
+        content: Text(l10n.confirmDisconnectWallet),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              l10n.disconnect,
+              style: TextStyle(color: AppThemes.negativeColor(ctx)),
+            ),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
   }
+
+  Color _avatarColor(String stored) =>
+      FormattingService.hexToColor(stored, fallback: AppThemes.primary);
 }

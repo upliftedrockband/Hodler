@@ -314,6 +314,12 @@ abstract class AppLocalizations {
   /// **'App Version'**
   String get appVersion;
 
+  /// Tooltip on the dashboard logo that opens the public landing page
+  ///
+  /// In en, this message translates to:
+  /// **'Open landing page'**
+  String get openLandingPage;
+
   /// Logout button text
   ///
   /// In en, this message translates to:
@@ -481,6 +487,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit note'**
   String get editNote;
+
+  /// Title of the sheet that renames a connected wallet and changes its avatar
+  ///
+  /// In en, this message translates to:
+  /// **'Edit wallet'**
+  String get editWallet;
 
   /// Notes section label
   ///
@@ -2552,41 +2564,11 @@ abstract class AppLocalizations {
   /// **'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.'**
   String get donateSubtitle;
 
-  /// Button that opens the Buy Me a Coffee page
-  ///
-  /// In en, this message translates to:
-  /// **'Buy me a coffee'**
-  String get donateButton;
-
   /// Legal disclosure shown under the donation action
   ///
   /// In en, this message translates to:
-  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider\'s privacy policy and terms apply.'**
+  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply.'**
   String get donationLegalNote;
-
-  /// Title of the confirmation dialog before opening the donation page
-  ///
-  /// In en, this message translates to:
-  /// **'Continue to Buy Me a Coffee?'**
-  String get donationDialogTitle;
-
-  /// Body of the confirmation dialog before opening the donation page
-  ///
-  /// In en, this message translates to:
-  /// **'You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.'**
-  String get donationDialogBody;
-
-  /// Cancel button in the donation confirmation dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get donationDialogCancel;
-
-  /// Continue button in the donation confirmation dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get donationDialogContinue;
 
   /// Error shown when an external link cannot be opened
   ///
@@ -3734,11 +3716,11 @@ abstract class AppLocalizations {
   /// **'Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.'**
   String get landingSupportBody;
 
-  /// No description provided for @landingSupportCoffee.
+  /// No description provided for @supportCoffeeButton.
   ///
   /// In en, this message translates to:
   /// **'Buy me a coffee'**
-  String get landingSupportCoffee;
+  String get supportCoffeeButton;
 
   /// No description provided for @landingSupportKofi.
   ///
@@ -3750,7 +3732,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Support me on Ko-fi'**
-  String get landingSupportKofiCta;
+  String get supportKofiButton;
 
   /// No description provided for @landingFinalTitle.
   ///
@@ -3805,6 +3787,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bitcoin only.'**
   String get landingFooterBitcoinOnly;
+
+  /// Footer link that opens the legal notice
+  ///
+  /// In en, this message translates to:
+  /// **'Impressum'**
+  String get landingFooterImpressum;
+
+  /// Title of the public legal notice page
+  ///
+  /// In en, this message translates to:
+  /// **'Impressum'**
+  String get impressumTitle;
+
+  /// Honest notice that the operator details are still missing
+  ///
+  /// In en, this message translates to:
+  /// **'Operator information has not yet been provided. This legal notice is incomplete.'**
+  String get impressumIntro;
+
+  /// Legal notice row label for the person or company operating Hodler
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get impressumOperatorLabel;
+
+  /// Placeholder shown until the operator's legal name is supplied
+  ///
+  /// In en, this message translates to:
+  /// **'[Legal name required]'**
+  String get impressumOperatorPlaceholder;
+
+  /// Legal notice row label for the operator's postal address
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get impressumAddressLabel;
+
+  /// Placeholder shown until the operator's postal address is supplied
+  ///
+  /// In en, this message translates to:
+  /// **'[Postal address required]'**
+  String get impressumAddressPlaceholder;
+
+  /// Legal notice row label for the operator's contact route
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get impressumContactLabel;
+
+  /// Placeholder shown until the operator's contact email is supplied
+  ///
+  /// In en, this message translates to:
+  /// **'[Contact email required]'**
+  String get impressumContactPlaceholder;
 }
 
 class _AppLocalizationsDelegate

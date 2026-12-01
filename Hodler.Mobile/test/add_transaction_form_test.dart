@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/transaction_source_dto.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/exchange/domain/crypto_exchange_names.dart';
@@ -34,8 +36,33 @@ class _PendingTransactionService extends TransactionService {
   }
 }
 
-Future<void> _pumpForm(WidgetTester tester, TransactionBloc bloc) async {
-  await tester.binding.setSurfaceSize(const Size(400, 900));
+/// Serves a fixed market price so the form's autofill can be asserted without
+/// touching the network.
+class _FixedPriceService extends TransactionService {
+  _FixedPriceService(this.price) : super(Dio());
+
+  final FiatAmountDto price;
+  DateTime? requestedDate;
+  FiatCurrency? requestedCurrency;
+
+  @override
+  Future<Either<FiatAmountDto, String>> getBitcoinPriceAtDate({
+    required DateTime date,
+    required FiatCurrency fiatCurrency,
+  }) async {
+    requestedDate = date;
+    requestedCurrency = fiatCurrency;
+    return Left(price);
+  }
+}
+
+Future<void> _pumpForm(
+  WidgetTester tester,
+  TransactionBloc bloc, {
+  TransactionService? transactionService,
+  Size surfaceSize = const Size(400, 900),
+}) async {
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   await tester.pumpWidget(
@@ -52,9 +79,10 @@ Future<void> _pumpForm(WidgetTester tester, TransactionBloc bloc) async {
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const AddTransactionForm(
+                    builder: (_) => AddTransactionForm(
                       initialSourceType: TransactionSourceType.cryptoExchange,
                       initialExchangeId: CryptoExchangeId.kraken,
+                      transactionService: transactionService,
                     ),
                   ),
                 ),
@@ -149,5 +177,79 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AddTransactionForm), findsNothing);
+  });
+
+  testWidgets(
+    'changing the date prefills the fiat amount from the market price',
+    (tester) async {
+      final service = _PendingTransactionService();
+      final priceService = _FixedPriceService(
+        const FiatAmountDto(amount: 50000, fiatCurrency: FiatCurrency.usDollar),
+      );
+      final bloc = TransactionBloc(service);
+      addTearDown(bloc.close);
+
+      await _pumpForm(
+        tester,
+        bloc,
+        transactionService: priceService,
+        // The time picker dialog is wider than a 400px test surface.
+        surfaceSize: const Size(600, 900),
+      );
+
+      await tester.enterText(_moneyField(0), '0.5');
+      await tester.pumpAndSettle();
+
+      // Accepting the date and time pickers without changing the day still runs
+      // the same "date changed" path.
+      final calendarIcon = find.byIcon(Icons.calendar_month);
+      await tester.ensureVisible(calendarIcon);
+      await tester.pumpAndSettle();
+      await tester.tap(calendarIcon);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(priceService.requestedDate, isNotNull);
+      expect(priceService.requestedCurrency, FiatCurrency.usDollar);
+      expect(_moneyFieldText(tester, 1), '25000');
+      expect(find.textContaining('Market Price'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a fiat amount typed by the user is not overwritten', (
+    tester,
+  ) async {
+    final service = _PendingTransactionService();
+    final priceService = _FixedPriceService(
+      const FiatAmountDto(amount: 50000, fiatCurrency: FiatCurrency.usDollar),
+    );
+    final bloc = TransactionBloc(service);
+    addTearDown(bloc.close);
+
+    await _pumpForm(
+      tester,
+      bloc,
+      transactionService: priceService,
+      surfaceSize: const Size(600, 900),
+    );
+
+    await tester.enterText(_moneyField(0), '0.5');
+    await tester.enterText(_moneyField(1), '30000');
+    await tester.pumpAndSettle();
+
+    final calendarIcon = find.byIcon(Icons.calendar_month);
+    await tester.ensureVisible(calendarIcon);
+    await tester.pumpAndSettle();
+    await tester.tap(calendarIcon);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(_moneyFieldText(tester, 1), '30000');
   });
 }

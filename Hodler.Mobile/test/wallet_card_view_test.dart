@@ -41,6 +41,7 @@ Future<void> _pump(
               wallet: _wallet(),
               currentBitcoinPrice: price,
               onDismissed: () {},
+              onEdit: () {},
             ),
           ),
         ),

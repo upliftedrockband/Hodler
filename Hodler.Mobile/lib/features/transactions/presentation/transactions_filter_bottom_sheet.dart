@@ -239,14 +239,17 @@ class _TransactionsFilterBottomSheetState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            FieldLabel(label),
-            Text(
-              '${valueFormatter(minValue)} - ${valueFormatter(maxValue)}',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontSize: 12,
-                  ),
+            Flexible(child: FieldLabel(label)),
+            SizedBox(width: context.spacing.sm),
+            Expanded(
+              child: Text(
+                '${valueFormatter(minValue)} - ${valueFormatter(maxValue)}',
+                textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontSize: 12,
+                    ),
+              ),
             ),
           ],
         ),

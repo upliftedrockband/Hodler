@@ -5,6 +5,7 @@ import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_buttons.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
+import 'package:hodler/core/widgets/support_service_button.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 /// Community and voluntary support actions shown at the bottom of settings.
@@ -39,22 +40,46 @@ class CommunitySupportSection extends StatelessWidget {
                 icon: Icons.star_outline,
                 title: l10n.githubStarTitle,
                 description: l10n.githubStarSubtitle,
-                button: SecondaryButton(
+                actions: SecondaryButton(
                   label: l10n.githubStarButton,
                   icon: Icons.open_in_new,
                   onPressed: () =>
                       openExternalLink(context, AppLinks.githubRepository),
                 ),
               );
+              // The same two provider buttons the public landing page uses,
+              // in their own brand fills, so a visitor who already saw the tip
+              // options recognises them here.
+              final coffee = SupportServiceButton.coffee(
+                label: l10n.supportCoffeeButton,
+                onPressed: () =>
+                    openExternalLink(context, AppLinks.buyMeACoffee),
+              );
+              final kofi = SupportServiceButton.kofi(
+                label: l10n.supportKofiButton,
+                onPressed: () => openExternalLink(context, AppLinks.koFi),
+              );
               final support = _CommunityActionCard(
                 icon: Icons.local_cafe_outlined,
                 title: l10n.donateTitle,
                 description: l10n.donateSubtitle,
-                button: PrimaryButton(
-                  label: l10n.donateButton,
-                  icon: Icons.local_cafe_outlined,
-                  onPressed: () => _confirmDonation(context),
-                ),
+                // Two provider pills at their own measure when the card is
+                // wide; equal full-width buttons once they would stack
+                // raggedly on a phone, matching the GitHub action above.
+                actions: wide
+                    ? Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [coffee, kofi],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          coffee,
+                          const SizedBox(height: 12),
+                          kofi,
+                        ],
+                      ),
               );
 
               // The legal note is a footnote for the support action. Keeping it
@@ -119,55 +144,19 @@ class CommunitySupportSection extends StatelessWidget {
       ),
     );
   }
-
-  Future<void> _confirmDonation(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final theme = Theme.of(dialogContext);
-        return AlertDialog(
-          title: Text(l10n.donationDialogTitle),
-          content: SingleChildScrollView(
-            child: Text(
-              l10n.donationDialogBody,
-              textAlign: TextAlign.start,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.donationDialogCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.donationDialogContinue),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirmed == true && context.mounted) {
-      await openExternalLink(context, AppLinks.buyMeACoffee);
-    }
-  }
 }
 
 class _CommunityActionCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String description;
-  final Widget button;
-  final bool compactButton;
+  final Widget actions;
 
   const _CommunityActionCard({
     required this.icon,
     required this.title,
     required this.description,
-    required this.button,
-    this.compactButton = false,
+    required this.actions,
   });
 
   @override
@@ -217,14 +206,11 @@ class _CommunityActionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          // Alignment start keeps the two provider pills at their own measure
+          // instead of stretching them into full-width slabs.
           Align(
             alignment: AlignmentDirectional.centerStart,
-            // A full-bleed button only makes sense at phone width; on a wide
-            // card it reads as an oversized slab, so cap it.
-            child: SizedBox(
-              width: compactButton ? 280 : double.infinity,
-              child: button,
-            ),
+            child: actions,
           ),
         ],
       ),

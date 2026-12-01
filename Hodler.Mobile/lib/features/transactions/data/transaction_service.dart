@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:hodler/core/models/fiat_amount_dto.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/features/transactions/domain/transaction_dto.dart';
 import 'package:hodler/features/transactions/domain/transaction_error_keys.dart';
 
@@ -24,6 +26,40 @@ class TransactionService {
     } on Exception {
       return Right(errorMessage);
     }
+  }
+
+  /// The market price of one bitcoin on [date] in [fiatCurrency], used to
+  /// prefill the fiat amount when the transaction date changes.
+  Future<Either<FiatAmountDto, String>> getBitcoinPriceAtDate({
+    required DateTime date,
+    required FiatCurrency fiatCurrency,
+  }) async {
+    const errorMessage = 'Failed to load bitcoin price';
+    try {
+      final response = await _dio.get(
+        '/api/Portfolio/bitcoinPrice',
+        queryParameters: {
+          'date': _formatDate(date),
+          'currency': fiatCurrency.value,
+        },
+      );
+      if (response.statusCode == 200 && response.data is Map) {
+        return Left(
+          FiatAmountDto.fromJson(
+            Map<String, dynamic>.from(response.data as Map),
+          ),
+        );
+      }
+      return Right(errorMessage);
+    } on Exception {
+      return Right(errorMessage);
+    }
+  }
+
+  String _formatDate(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year.toString().padLeft(4, '0')}-$month-$day';
   }
 
   Future<Either<bool, String>> addTransaction(

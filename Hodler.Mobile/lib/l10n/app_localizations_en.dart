@@ -120,6 +120,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appVersion => 'App Version';
 
   @override
+  String get openLandingPage => 'Open landing page';
+
+  @override
   String get logout => 'Logout';
 
   @override
@@ -206,6 +209,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editNote => 'Edit note';
+
+  @override
+  String get editWallet => 'Edit wallet';
 
   @override
   String get notes => 'Notes';
@@ -1329,24 +1335,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.';
 
   @override
-  String get donateButton => 'Buy me a coffee';
-
-  @override
   String get donationLegalNote =>
-      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The button opens buymeacoffee.com (Buy Me a Coffee, USA) in your browser, where that provider\'s privacy policy and terms apply.';
-
-  @override
-  String get donationDialogTitle => 'Continue to Buy Me a Coffee?';
-
-  @override
-  String get donationDialogBody =>
-      'You are about to leave Hodler and open buymeacoffee.com. Support is voluntary, is not a tax-deductible donation and gives no right to goods or services. Buy Me a Coffee (USA) processes any payment; its privacy policy and terms apply.';
-
-  @override
-  String get donationDialogCancel => 'Cancel';
-
-  @override
-  String get donationDialogContinue => 'Continue';
+      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1991,13 +1981,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.';
 
   @override
-  String get landingSupportCoffee => 'Buy me a coffee';
+  String get supportCoffeeButton => 'Buy me a coffee';
 
   @override
   String get landingSupportKofi => 'Ko-fi';
 
   @override
-  String get landingSupportKofiCta => 'Support me on Ko-fi';
+  String get supportKofiButton => 'Support me on Ko-fi';
 
   @override
   String get landingFinalTitle => 'See Bitcoin more clearly.';
@@ -2027,4 +2017,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingFooterBitcoinOnly => 'Bitcoin only.';
+
+  @override
+  String get landingFooterImpressum => 'Impressum';
+
+  @override
+  String get impressumTitle => 'Impressum';
+
+  @override
+  String get impressumIntro =>
+      'Operator information has not yet been provided. This legal notice is incomplete.';
+
+  @override
+  String get impressumOperatorLabel => 'Operator';
+
+  @override
+  String get impressumOperatorPlaceholder => '[Legal name required]';
+
+  @override
+  String get impressumAddressLabel => 'Address';
+
+  @override
+  String get impressumAddressPlaceholder => '[Postal address required]';
+
+  @override
+  String get impressumContactLabel => 'Contact';
+
+  @override
+  String get impressumContactPlaceholder => '[Contact email required]';
 }

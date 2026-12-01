@@ -15,6 +15,10 @@ namespace Hodler.Contracts.Portfolios.Wallets;
 /// </param>
 /// <param name="Icon">Avatar icon code.</param>
 /// <param name="Color">Avatar color in hex.</param>
+/// <param name="Brand">
+/// The wallet brand's official mark, kept after the user replaces the avatar so the client can
+/// offer it again. Null for wallets without a brand mark.
+/// </param>
 /// <param name="TreatTransactionsAsInvestments">Whether wallet transactions count as buys/sells.</param>
 /// <param name="TotalTransactionCount">Number of transactions imported for the wallet.</param>
 public record BitcoinWalletDto(
@@ -27,6 +31,7 @@ public record BitcoinWalletDto(
     IReadOnlyCollection<BlockchainTransactionDto> Transactions,
     string Icon,
     string Color,
+    string? Brand,
     bool TreatTransactionsAsInvestments,
     int TotalTransactionCount
 );
