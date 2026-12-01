@@ -85,7 +85,7 @@ tested and released as one project.
 | `Hodler.Integration.ExternalApis/` | CoinDesk, Bitpanda, Kraken and Blockstream clients. |
 | `Hodler.Integration.Repositories/` | EF Core/PostgreSQL, migrations and the embedded price seed. |
 | `Hodler.ApiService/` | ASP.NET Core API, controllers, SignalR, authentication and DI. |
-| `Hodler.AppHost/` | .NET Aspire orchestration for local development. |
+| `Hodler.AppHost/` | Aspire orchestration: PostgreSQL, Redis, pgweb, the API and the Flutter web dev server. |
 | `Hodler.ServiceDefaults/` | Shared Aspire service defaults. |
 | `Hodler.Domain.Tests/`, `Hodler.ApiService.Tests/` | xUnit test projects. |
 | `Hodler.Mobile/` | Flutter Android + web client. See `Hodler.Mobile/AGENTS.md`. |
@@ -106,15 +106,14 @@ docker compose up -d
 Open <http://localhost:5469>. The `:dev` image runs with `ASPNETCORE_ENVIRONMENT=Development`
 and exposes Swagger at `/swagger`; the `:latest` and semver images run in Production.
 
-Images published by the CI pipeline:
+The CI pipeline publishes one image:
 
 | Image | Purpose |
 | --- | --- |
-| `ghcr.io/assemnabill/hodler` | API + embedded web client. This is the normal self-hosted image. |
-| `ghcr.io/assemnabill/hodler-app` | Standalone Flutter web/PWA served by Nginx, for deployments that separate UI and API. |
+| `ghcr.io/assemnabill/hodler` | API + embedded Flutter web client. This is the complete self-hosted instance. |
 
-Both images are published as `:dev` from the `dev` branch, `:latest` from `main`, and one
-semver tag for every `v*.*.*` release tag.
+It is published as `:dev` from the `dev` branch, `:latest` from `main`, and one semver tag
+for every `v*.*.*` release tag.
 
 ### Configuration
 
@@ -194,9 +193,16 @@ dotnet restore
 dotnet build --no-restore
 dotnet test --no-build
 
-# Local stack: PostgreSQL, Redis, pgweb and the API at http://localhost:5469
+# Local stack: PostgreSQL, Redis, pgweb, the API at http://localhost:5469
+# and the Flutter web dev server (with hot reload)
 dotnet run --project Hodler.AppHost
 ```
+
+The AppHost runs `flutter run -d web-server` from `Hodler.Mobile` and wires it to the API
+through `--dart-define=HODLER_API_URL=...`, so the dev build skips the server-selection
+screen. Open the `web` endpoint in the Aspire dashboard to use the app. Flutter must be on
+`PATH`; set `Hodler__WebDevServer=false` (or `Hodler:WebDevServer=false`) to start the
+backend stack without the UI.
 
 `dotnet run` from the repository root does not work because there is no project file there.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
@@ -224,12 +230,13 @@ flutter build apk --release
 flutter build web --release --base-href "/" --pwa-strategy offline-first
 ```
 
-Flutter **3.44.7** is used by CI, the client Dockerfile and the release workflow. Keep all
+Flutter **3.44.7** is used by CI, the root `Dockerfile` and the release workflow. Keep all
 three in sync with your local SDK; API signatures differ between Flutter versions. The app
-has no backend fixtures: after launch it asks for the API URL, and most screens need a live
+has no backend fixtures: standalone builds ask for the API URL, and most screens need a live
 server. A web build served by the combined Hodler image contains
-`<meta name="hodler-embedded" content="true">` in `index.html`, so the client binds to the
-serving origin and skips server selection.
+`<meta name="hodler-embedded" content="true">` in `index.html`, while the AppHost dev server
+passes `--dart-define=HODLER_API_URL=...`; in both cases the client binds to the known API
+and skips server selection.
 
 ### Tests
 
@@ -432,7 +439,7 @@ returns and must not merge, re-aggregate or re-derive financial data.
 | `dotnet.yml` | Restores, builds and tests the backend on pushes and pull requests to `main`/`dev`. |
 | `flutter.yml` | Installs Flutter 3.44.7, runs `flutter pub get`, checks the release Android manifest and runs `flutter test` when `Hodler.Mobile/**` changes. |
 | `release-apk.yml` | Builds and publishes the Android APK for client changes on `main`/`dev` and for `v*.*.*` tags. |
-| `docker-publish.yml` | Builds and pushes the combined `hodler` image and the standalone `hodler-app` image on `main`/`dev` and `v*.*.*` tags. |
+| `docker-publish.yml` | Builds and pushes the combined `hodler` image (API + embedded web client) on `main`/`dev` and `v*.*.*` tags. |
 
 Release tags are finalised only after a successful APK build. `main` publishes the next stable
 version, `dev` publishes a `v<version>-dev.<run_number>` prerelease, and existing tags are

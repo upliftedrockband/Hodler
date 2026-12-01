@@ -1,4 +1,4 @@
-# Keep the build context small and reproducible for both images.
+# Keep the build context small and reproducible for the combined image.
 
 .git
 .github

@@ -63,7 +63,8 @@ RUN test -f ./wwwroot/index.html || (echo "ERROR: Flutter web files missing from
 
 # Mark the UI as served by this Hodler instance. The Flutter client reads this
 # marker and binds itself to the current origin instead of showing the server
-# selection screen. The standalone hodler-app image does not set it.
+# selection screen. The Aspire AppHost passes the API URL through a dart-define
+# instead, so the dev build behaves the same way.
 RUN sed -i 's|</head>|<meta name="hodler-embedded" content="true"></head>|' ./wwwroot/index.html \
     && grep -q 'name="hodler-embedded"' ./wwwroot/index.html
 
