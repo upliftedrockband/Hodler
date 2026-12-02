@@ -1921,10 +1921,6 @@
   "@insightsPriceNow":   {
     "description": "Label above the current Bitcoin price"
   },
-  "insightsPriceContextNote": "Daily closes stored in this Hodler instance. No forecast, no third party.",
-  "@insightsPriceContextNote":   {
-    "description": "Provenance note under the market context figures"
-  },
   "insightsChange7d": "7 days",
   "@insightsChange7d":   {
     "description": "Price change over the last seven days"
@@ -1936,6 +1932,14 @@
   "insightsChange1y": "1 year",
   "@insightsChange1y":   {
     "description": "Price change over the last year"
+  },
+  "insightsPriceChartWindow": "Last 12 months",
+  "@insightsPriceChartWindow":   {
+    "description": "Caption naming the window the price chart covers"
+  },
+  "insightsPriceChartLabel": "Bitcoin price chart",
+  "@insightsPriceChartLabel":   {
+    "description": "Accessibility label for the chart of the year of stored daily closes"
   },
   "insightsPriceHistoryUnavailable": "Price history unavailable",
   "@insightsPriceHistoryUnavailable":   {

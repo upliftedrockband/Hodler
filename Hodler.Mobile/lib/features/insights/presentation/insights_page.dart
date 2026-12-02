@@ -12,6 +12,7 @@ import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/insights/data/insights_service.dart';
 import 'package:hodler/features/insights/domain/bitcoin_news.dart';
+import 'package:hodler/features/insights/domain/bitcoin_price_point.dart';
 import 'package:hodler/features/insights/domain/market_context.dart';
 import 'package:hodler/features/insights/domain/market_sentiment.dart';
 import 'package:hodler/features/insights/presentation/widgets/bitcoin_news_card.dart';
@@ -53,6 +54,7 @@ class _InsightsPageState extends State<InsightsPage> {
 
   PortfolioSummaryDto? _summary;
   MarketContext? _market;
+  List<BitcoinPricePoint>? _priceHistory;
   MarketSentiment _sentiment = const MarketSentiment.empty();
   List<BitcoinNewsArticle>? _news;
   List<HalvingPrices>? _halvingPrices;
@@ -130,6 +132,7 @@ class _InsightsPageState extends State<InsightsPage> {
                             currentPrice: _summary?.currentBitcoinPrice.amount,
                             currency: _currency,
                             market: _market,
+                            history: _priceHistory,
                             loading: _loadingHistory,
                           ),
                           FearGreedCard(
@@ -197,6 +200,7 @@ class _InsightsPageState extends State<InsightsPage> {
   Future<void> _reload() async {
     setState(() {
       _market = null;
+      _priceHistory = null;
       _sentiment = const MarketSentiment.empty();
       _news = null;
       _halvingPrices = null;
@@ -205,7 +209,7 @@ class _InsightsPageState extends State<InsightsPage> {
     await _loadHistory();
   }
 
-  /// Fetches the closes behind the market band and the halving card, the
+  /// Fetches the closes behind the market band and the price chart, the
   /// cached sentiment reading, and the headlines.
   ///
   /// The requests start together and each fills only its own card, so a gap in
@@ -228,10 +232,20 @@ class _InsightsPageState extends State<InsightsPage> {
   Future<void> _fetchHistory(PortfolioSummaryDto summary) async {
     final currency = summary.currentBitcoinPrice.fiatCurrency;
     final price = summary.currentBitcoinPrice.amount;
+    final today = DateTime.now();
 
     final marketFuture = _service
-        .marketContext(currentPrice: price, currency: currency)
+        .marketContext(currentPrice: price, currency: currency, today: today)
         .catchError((Object _) => const MarketContext());
+    // The chart covers the same year the one-year move compares against, so
+    // the line and the figure describe one window.
+    final historyFuture = _service
+        .priceHistory(
+          from: today.subtract(const Duration(days: 365)),
+          to: today,
+          currency: currency,
+        )
+        .catchError((Object _) => <BitcoinPricePoint>[]);
     final sentimentFuture = _service.marketSentiment().catchError(
       (Object _) => const MarketSentiment.empty(),
     );
@@ -245,6 +259,10 @@ class _InsightsPageState extends State<InsightsPage> {
     final market = await marketFuture;
     if (!mounted) return;
     setState(() => _market = market);
+
+    final history = await historyFuture;
+    if (!mounted) return;
+    setState(() => _priceHistory = history);
 
     final sentiment = await sentimentFuture;
     if (!mounted) return;

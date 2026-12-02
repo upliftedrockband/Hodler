@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/features/insights/domain/bitcoin_news.dart';
+import 'package:hodler/features/insights/domain/bitcoin_price_point.dart';
 import 'package:hodler/features/insights/domain/halving_cycle.dart';
 import 'package:hodler/features/insights/domain/market_context.dart';
 import 'package:hodler/features/insights/domain/market_sentiment.dart';
@@ -121,6 +122,39 @@ class InsightsService {
     );
   }
 
+  /// The stored daily closes between two days, oldest first.
+  ///
+  /// The price card charts a year of closes in one request instead of asking
+  /// for every day separately. A failed request comes back empty, so the card
+  /// says the history is unavailable instead of drawing a line from nothing.
+  Future<List<BitcoinPricePoint>> priceHistory({
+    required DateTime from,
+    required DateTime to,
+    required FiatCurrency currency,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/api/Portfolio/bitcoinPriceHistory',
+        queryParameters: {
+          'from': _isoDate(from),
+          'to': _isoDate(to),
+          'currency': currency.value,
+        },
+      );
+      if (response.statusCode != 200 || response.data is! List) return const [];
+
+      final points = <BitcoinPricePoint>[];
+      for (final item in (response.data as List).whereType<Map>()) {
+        final point = _pricePoint(item);
+        if (point != null) points.add(point);
+      }
+      points.sort((a, b) => a.date.compareTo(b.date));
+      return points;
+    } on Exception {
+      return const [];
+    }
+  }
+
   /// The closes around every completed halving, in schedule order.
   ///
   /// Two lookups per halving are issued at once; a failure only empties that
@@ -153,4 +187,28 @@ class InsightsService {
 
   DateTime _daysBefore(DateTime date, int days) =>
       date.subtract(Duration(days: days));
+
+  /// One history item, or null when the API sent a date or price the card
+  /// cannot place on the chart.
+  BitcoinPricePoint? _pricePoint(Map<dynamic, dynamic> json) {
+    final rawDate = json['date'];
+    final rawPrice = json['price'];
+    if (rawDate is! String || rawPrice is! Map) return null;
+
+    final date = DateTime.tryParse(rawDate);
+    if (date == null) return null;
+
+    final price = FiatAmountDto.fromJson(
+      Map<String, dynamic>.from(rawPrice),
+    ).amount;
+    if (price <= 0) return null;
+
+    return BitcoinPricePoint(date: date, price: price);
+  }
+
+  /// `2026-12-02`, the ISO day the history endpoint expects.
+  String _isoDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }

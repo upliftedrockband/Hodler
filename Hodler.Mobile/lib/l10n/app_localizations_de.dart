@@ -2087,10 +2087,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insightsPriceNow => 'Bitcoin-Kurs jetzt';
 
   @override
-  String get insightsPriceContextNote =>
-      'Tageskurse aus dieser Hodler-Instanz. Keine Prognose, keine Dritten.';
-
-  @override
   String get insightsChange7d => '7 Tage';
 
   @override
@@ -2098,6 +2094,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insightsChange1y => '1 Jahr';
+
+  @override
+  String get insightsPriceChartWindow => 'Letzte 12 Monate';
+
+  @override
+  String get insightsPriceChartLabel => 'Bitcoin-Kursdiagramm';
 
   @override
   String get insightsPriceHistoryUnavailable => 'Kurshistorie nicht verfügbar';

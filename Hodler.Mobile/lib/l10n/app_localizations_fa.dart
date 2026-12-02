@@ -2053,10 +2053,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsPriceNow => 'قیمت بیت‌کوین اکنون';
 
   @override
-  String get insightsPriceContextNote =>
-      'قیمت‌های پایانی روزانه در همین نسخهٔ هادلر ذخیره شده‌اند؛ بدون پیش‌بینی و بدون شخص ثالث.';
-
-  @override
   String get insightsChange7d => '۷ روز';
 
   @override
@@ -2064,6 +2060,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsChange1y => '۱ سال';
+
+  @override
+  String get insightsPriceChartWindow => '۱۲ ماه گذشته';
+
+  @override
+  String get insightsPriceChartLabel => 'نمودار قیمت بیت‌کوین';
 
   @override
   String get insightsPriceHistoryUnavailable => 'تاریخچه قیمت در دسترس نیست';

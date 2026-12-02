@@ -200,8 +200,6 @@ class _DashboardPageState extends State<DashboardPage>
                     _buildEmptyState(l10n)
                   else
                     _buildConnectedSources(valuesHidden),
-                  Gaps.gap24,
-                  InsightsPromoCard(onTap: _openInsights),
                   const SizedBox(height: 100),
                 ],
               ),
@@ -226,29 +224,73 @@ class _DashboardPageState extends State<DashboardPage>
     );
 
     final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
+    final insightsCard = InsightsPromoCard(onTap: _openInsights);
 
     final isInitial = spots.every((spot) => spot.portfolioValue.amount <= 0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < MediaQueryService.breakpointCompact) {
+        final width = constraints.maxWidth;
+
+        // One column on phones: the chart, then the two entries in the order
+        // they rank.
+        if (width < MediaQueryService.breakpointCompact) {
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!isInitial) yearlyChart,
               if (!isInitial) const SizedBox(height: 16),
               transactionCard,
+              Gaps.gap16,
+              insightsCard,
             ],
           );
         }
 
+        final promoPair = IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: transactionCard),
+              Gaps.gapW16,
+              Expanded(child: insightsCard),
+            ],
+          ),
+        );
+
+        // Below the medium breakpoint the column beside the chart cannot hold
+        // both cards' copy, so the pair moves under the chart and the page
+        // stays two-up. The empty portfolio has no chart to sit beside at all.
+        if (isInitial || width < MediaQueryService.breakpointMedium) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!isInitial) yearlyChart,
+              if (!isInitial) const SizedBox(height: 16),
+              promoPair,
+            ],
+          );
+        }
+
+        // The chart sets the row's height; the promos split what is left of the
+        // column instead of one tall tile leaving a hole under the other. Each
+        // card pins its action to its base, so the pair closes on one line.
         return IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!isInitial) Expanded(flex: 2, child: yearlyChart),
-              if (!isInitial) Gaps.gapW16,
-              Expanded(child: transactionCard),
+              Expanded(flex: 2, child: yearlyChart),
+              Gaps.gapW16,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: transactionCard),
+                    Gaps.gap16,
+                    Expanded(child: insightsCard),
+                  ],
+                ),
+              ),
             ],
           ),
         );

@@ -71,9 +71,10 @@ void registerTransactionServices() {
   );
 }
 
-/// The insights page reads stored daily closes through the transaction service,
-/// which already owns the `/api/Portfolio/bitcoinPrice` lookup, and asks the
-/// market endpoint for the sentiment reading itself.
+/// The insights page reads the three point closes through the transaction
+/// service, which owns the `/api/Portfolio/bitcoinPrice` lookup, and asks the
+/// portfolio history and market endpoints for the chart, sentiment and
+/// headlines itself.
 void registerInsightsServices() {
   getIt.registerSingleton<InsightsService>(
     InsightsService(getIt<TransactionService>(), getIt<Dio>()),

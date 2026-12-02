@@ -2055,10 +2055,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsPriceNow => 'Bitcoin price now';
 
   @override
-  String get insightsPriceContextNote =>
-      'Daily closes stored in this Hodler instance. No forecast, no third party.';
-
-  @override
   String get insightsChange7d => '7 days';
 
   @override
@@ -2066,6 +2062,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsChange1y => '1 year';
+
+  @override
+  String get insightsPriceChartWindow => 'Last 12 months';
+
+  @override
+  String get insightsPriceChartLabel => 'Bitcoin price chart';
 
   @override
   String get insightsPriceHistoryUnavailable => 'Price history unavailable';

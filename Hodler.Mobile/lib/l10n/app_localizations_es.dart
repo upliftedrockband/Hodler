@@ -2089,10 +2089,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insightsPriceNow => 'Precio de Bitcoin ahora';
 
   @override
-  String get insightsPriceContextNote =>
-      'Cierres diarios guardados en esta instancia de Hodler. Sin pronósticos ni terceros.';
-
-  @override
   String get insightsChange7d => '7 días';
 
   @override
@@ -2100,6 +2096,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsChange1y => '1 año';
+
+  @override
+  String get insightsPriceChartWindow => 'Últimos 12 meses';
+
+  @override
+  String get insightsPriceChartLabel => 'Gráfico del precio de Bitcoin';
 
   @override
   String get insightsPriceHistoryUnavailable =>

@@ -3860,12 +3860,6 @@ abstract class AppLocalizations {
   /// **'Bitcoin price now'**
   String get insightsPriceNow;
 
-  /// Provenance note under the market context figures
-  ///
-  /// In en, this message translates to:
-  /// **'Daily closes stored in this Hodler instance. No forecast, no third party.'**
-  String get insightsPriceContextNote;
-
   /// Price change over the last seven days
   ///
   /// In en, this message translates to:
@@ -3883,6 +3877,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 year'**
   String get insightsChange1y;
+
+  /// Caption naming the window the price chart covers
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12 months'**
+  String get insightsPriceChartWindow;
+
+  /// Accessibility label for the chart of the year of stored daily closes
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin price chart'**
+  String get insightsPriceChartLabel;
 
   /// Shown when the instance has no stored historical price for a period
   ///

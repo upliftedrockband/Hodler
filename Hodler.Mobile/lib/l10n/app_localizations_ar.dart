@@ -2050,10 +2050,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsPriceNow => 'سعر البيتكوين الآن';
 
   @override
-  String get insightsPriceContextNote =>
-      'إغلاقات يومية مخزّنة في نسخة هودلر هذه، بلا تنبؤات ولا أطراف ثالثة.';
-
-  @override
   String get insightsChange7d => '٧ أيام';
 
   @override
@@ -2061,6 +2057,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsChange1y => 'سنة واحدة';
+
+  @override
+  String get insightsPriceChartWindow => 'آخر ١٢ شهرًا';
+
+  @override
+  String get insightsPriceChartLabel => 'مخطط سعر البيتكوين';
 
   @override
   String get insightsPriceHistoryUnavailable => 'سجل الأسعار غير متاح';
