@@ -12,6 +12,7 @@ import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/support_service_button.dart';
 import 'package:hodler/features/landing/presentation/impressum_page.dart';
+import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
 import 'package:hodler/features/landing/presentation/landing_devices.dart';
 import 'package:hodler/features/landing/presentation/landing_previews.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
@@ -510,56 +511,67 @@ class FeaturesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final layout = LandingLayout.of(context);
+
+    // The chapters carry their own headings, so the section opens on the
+    // title alone: a body paragraph here only restated the chapters in
+    // implementation language nobody outside the codebase needs.
+    final intro = Semantics(
+      header: true,
+      child: Text(l10n.landingFeaturesTitle, style: LandingText.h2(context)),
+    );
+
+    final chapters = <Widget>[
+      _Chapter(
+        copy: _FeatureCopy(
+          title: l10n.landingFeature1Title,
+          body: l10n.landingFeature1Body,
+          points: [
+            l10n.landingFeature1Point1,
+            l10n.landingFeature1Point2,
+            l10n.landingFeature1Point3,
+          ],
+        ),
+        visual: PortfolioSnapshotCard(hidden: hidden),
+      ),
+      _Chapter(
+        reverse: true,
+        copy: _FeatureCopy(
+          title: l10n.landingFeature2Title,
+          body: l10n.landingFeature2Body,
+          points: [
+            l10n.landingFeature2Point1,
+            l10n.landingFeature2Point2,
+            l10n.landingFeature2Point3,
+          ],
+        ),
+        visual: LedgerPreviewCard(hidden: hidden),
+      ),
+      _Chapter(
+        copy: _FeatureCopy(
+          title: l10n.landingFeature3Title,
+          body: l10n.landingFeature3Body,
+          points: [
+            l10n.landingFeature3Point1,
+            l10n.landingFeature3Point2,
+            l10n.landingFeature3Point3,
+          ],
+        ),
+        visual: TaxPreviewCard(hidden: hidden, onToggleHidden: onToggleHidden),
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SplitIntro(
-          title: l10n.landingFeaturesTitle,
-          body: l10n.landingFeaturesBody,
-        ),
-        const SizedBox(height: 12),
-        _Chapter(
-          first: true,
-          copy: _FeatureCopy(
-            title: l10n.landingFeature1Title,
-            body: l10n.landingFeature1Body,
-            points: [
-              l10n.landingFeature1Point1,
-              l10n.landingFeature1Point2,
-              l10n.landingFeature1Point3,
-            ],
+        intro,
+        for (var i = 0; i < chapters.length; i++) ...[
+          SizedBox(
+            height: i == 0 ? layout.sectionGap : layout.sectionGap * 0.8,
           ),
-          visual: DashboardPreviewCard(hidden: hidden),
-        ),
-        _Chapter(
-          reverse: true,
-          copy: _FeatureCopy(
-            title: l10n.landingFeature2Title,
-            body: l10n.landingFeature2Body,
-            points: [
-              l10n.landingFeature2Point1,
-              l10n.landingFeature2Point2,
-              l10n.landingFeature2Point3,
-            ],
-          ),
-          visual: LedgerPreviewCard(hidden: hidden),
-        ),
-        _Chapter(
-          copy: _FeatureCopy(
-            title: l10n.landingFeature3Title,
-            body: l10n.landingFeature3Body,
-            points: [
-              l10n.landingFeature3Point1,
-              l10n.landingFeature3Point2,
-              l10n.landingFeature3Point3,
-            ],
-          ),
-          visual: TaxPreviewCard(
-            hidden: hidden,
-            onToggleHidden: onToggleHidden,
-          ),
-        ),
+          chapters[i],
+        ],
+        SizedBox(height: layout.sectionGap * 0.8),
         EverywhereSection(hidden: hidden),
         const SizedBox(height: 18),
         Text(
@@ -571,92 +583,40 @@ class FeaturesSection extends StatelessWidget {
   }
 }
 
-class _SplitIntro extends StatelessWidget {
-  const _SplitIntro({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final layout = LandingLayout.of(context);
-    final heading = Semantics(
-      header: true,
-      child: Text(title, style: LandingText.h2(context)),
-    );
-    final copy = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 430),
-      child: Text(body, style: LandingText.body(context)),
-    );
-
-    if (!layout.wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [heading, const SizedBox(height: 16), copy],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          flex: 6,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: heading,
-          ),
-        ),
-        const SizedBox(width: 48),
-        Expanded(flex: 4, child: copy),
-      ],
-    );
-  }
-}
-
 class _Chapter extends StatelessWidget {
   const _Chapter({
     required this.copy,
     required this.visual,
     this.reverse = false,
-    this.first = false,
   });
 
   final Widget copy;
   final Widget visual;
   final bool reverse;
-  final bool first;
 
   @override
   Widget build(BuildContext context) {
     final layout = LandingLayout.of(context);
-    final content = layout.wide
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (!reverse) ...[
-                Expanded(flex: 5, child: copy),
-                const SizedBox(width: 64),
-                Expanded(flex: 6, child: visual),
-              ] else ...[
-                Expanded(flex: 6, child: visual),
-                const SizedBox(width: 64),
-                Expanded(flex: 5, child: copy),
-              ],
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [copy, const SizedBox(height: 28), visual],
-          );
+    if (!layout.wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [copy, const SizedBox(height: 28), visual],
+      );
+    }
 
-    return Container(
-      padding: EdgeInsets.only(top: layout.sectionGapTight),
-      decoration: BoxDecoration(
-        border: first
-            ? null
-            : const Border(top: BorderSide(color: LandingPalette.hairline)),
-      ),
-      child: content,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (!reverse) ...[
+          Expanded(flex: 5, child: copy),
+          const SizedBox(width: 64),
+          Expanded(flex: 6, child: visual),
+        ] else ...[
+          Expanded(flex: 6, child: visual),
+          const SizedBox(width: 64),
+          Expanded(flex: 5, child: copy),
+        ],
+      ],
     );
   }
 }
@@ -722,6 +682,63 @@ class _FeatureCopy extends StatelessWidget {
   }
 }
 
+/// A quiet inline link to a legal document, aligned to the copy column's
+/// edge. Underlined at rest so it reads as a link, not a third button, and
+/// raised to the foreground on hover and focus.
+class _LegalTextLink extends StatelessWidget {
+  const _LegalTextLink({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.focused)
+              ? LandingPalette.text
+              : LandingPalette.text.withValues(alpha: 0.82),
+        ),
+        overlayColor: WidgetStatePropertyAll(
+          Colors.white.withValues(alpha: 0.05),
+        ),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: AppThemes.fontFamily,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+            height: 1.35,
+            decoration: TextDecoration.underline,
+            decorationColor: LandingPalette.hairlineStrong,
+            decorationThickness: 1,
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: Text(label)),
+          const SizedBox(width: 7),
+          const Icon(
+            Icons.arrow_forward,
+            size: 15,
+            color: LandingPalette.accent,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class PrivacySection extends StatelessWidget {
   const PrivacySection({super.key, required this.onOpenApp});
 
@@ -765,6 +782,18 @@ class PrivacySection extends StatelessWidget {
                   openExternalLink(context, AppLinks.githubRepository),
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _LegalTextLink(
+            label: l10n.landingPrivacyPolicyLink,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LandingPrivacyPolicyPage(),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -1353,30 +1382,29 @@ class _SupportBlock extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Text(
-              l10n.landingSupportBody,
-              style: LandingText.body(
-                context,
-              ).copyWith(fontSize: 14, height: 1.6),
-            ),
+          // The paragraph takes the panel's whole measure instead of stopping
+          // at a 440px column, so the card reads as one block rather than a
+          // left-aligned column floating in empty space.
+          Text(
+            l10n.landingSupportBody,
+            style: LandingText.body(
+              context,
+            ).copyWith(fontSize: 14, height: 1.6),
           ),
           const SizedBox(height: 22),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              SupportServiceButton.coffee(
+          LayoutBuilder(
+            builder: (context, constraints) => SupportServiceButtons(
+              stacked: SupportServiceButtons.stacksAt(constraints.maxWidth),
+              coffee: SupportServiceButton.coffee(
                 label: l10n.supportCoffeeButton,
                 onPressed: () =>
                     openExternalLink(context, AppLinks.buyMeACoffee),
               ),
-              SupportServiceButton.kofi(
+              kofi: SupportServiceButton.kofi(
                 label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
               ),
-            ],
+            ),
           ),
         ],
       ),
@@ -1448,6 +1476,12 @@ class FinalCtaSection extends StatelessWidget {
   }
 }
 
+/// The page's closing line: the lockup returns to the left edge, and the few
+/// destinations a visitor may still want after reading (privacy, legal notice,
+/// source) close the row on the right. The tagline, the project/support groups
+/// and the legal stamp that used to stack above it repeated the chapters and
+/// the source band earlier on the page, so the footer now ends the page instead
+/// of summarising it a second time.
 class FooterSection extends StatelessWidget {
   const FooterSection({super.key});
 
@@ -1456,110 +1490,92 @@ class FooterSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final layout = LandingLayout.of(context);
 
-    final brand = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const HodlerLogoLockup(height: 30),
-        const SizedBox(height: 14),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: Text(
-            l10n.landingFooterTagline,
-            style: LandingText.small.copyWith(fontSize: 12.5),
-          ),
-        ),
-      ],
+    void openPrivacy() => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const LandingPrivacyPolicyPage()),
     );
 
-    final links = Wrap(
-      spacing: 48,
-      runSpacing: 28,
-      children: [
-        _FooterLinkGroup(
-          title: l10n.landingFooterProject,
-          links: [
-            LandingTextLink(
-              label: l10n.landingFooterSource,
-              icon: Icons.open_in_new,
-              onPressed: () =>
-                  openExternalLink(context, AppLinks.githubRepository),
-            ),
-            LandingTextLink(
-              label: l10n.landingFooterIssues,
-              icon: Icons.open_in_new,
-              onPressed: () => openExternalLink(context, AppLinks.githubIssues),
-            ),
-          ],
-        ),
-        _FooterLinkGroup(
-          title: l10n.landingFooterSupport,
-          links: [
-            LandingTextLink(
-              label: l10n.supportCoffeeButton,
-              icon: Icons.open_in_new,
-              onPressed: () => openExternalLink(context, AppLinks.buyMeACoffee),
-            ),
-            LandingTextLink(
-              label: l10n.landingSupportKofi,
-              icon: Icons.open_in_new,
-              onPressed: () => openExternalLink(context, AppLinks.koFi),
-            ),
-          ],
-        ),
-      ],
-    );
+    void openImpressum() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ImpressumPage()));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (layout.wide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: brand),
-              const SizedBox(width: 48),
-              links,
-            ],
-          )
-        else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [brand, const SizedBox(height: 28), links],
-          ),
-        const SizedBox(height: 28),
-        const LandingRule(),
-        const SizedBox(height: 18),
-        Row(
+    // The three links plus the lockup still fit on one line on a phone, but
+    // stacking below 480px keeps them from wrapping into a ragged last line.
+    final stacked = layout.width < 480;
+
+    // The row's ends are the lockup and the last link's glyph. Drop the
+    // matching text-button inset on those two edges so both sit exactly on the
+    // page's gutters instead of floating a padding width inside them.
+    final links = [
+      _FooterLink(
+        label: l10n.landingFooterPrivacy,
+        onPressed: openPrivacy,
+        padding: EdgeInsetsDirectional.only(start: stacked ? 0 : 10, end: 10),
+      ),
+      _FooterLink(
+        label: l10n.landingFooterImpressum,
+        onPressed: openImpressum,
+        padding: const EdgeInsetsDirectional.only(start: 10, end: 10),
+      ),
+      _FooterLink(
+        label: l10n.landingFooterSource,
+        icon: Icons.open_in_new,
+        padding: EdgeInsetsDirectional.only(start: 10, end: stacked ? 10 : 0),
+        onPressed: () => openExternalLink(context, AppLinks.githubRepository),
+      ),
+    ];
+
+    const lockup = HodlerLogoLockup(height: 26);
+
+    if (stacked) {
+      return SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                l10n.landingFooterBitcoinOnly,
-                style: LandingText.small.copyWith(fontSize: 11.5),
-              ),
+            lockup,
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: links,
             ),
-            _FooterLegalLink(
-              label: l10n.landingFooterImpressum,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ImpressumPage()),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text('Hodler', style: LandingText.small.copyWith(fontSize: 11.5)),
           ],
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        lockup,
+        const SizedBox(width: 24),
+        Expanded(
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: links,
+          ),
         ),
       ],
     );
   }
 }
 
-/// The footer's legal link is a quiet line of text, not a call to action:
-/// muted at rest, it resolves to the page's foreground on hover and focus.
-/// Its height still clears the 44px touch target.
-class _FooterLegalLink extends StatelessWidget {
-  const _FooterLegalLink({required this.label, required this.onPressed});
+/// A footer link is a quiet line of text, not a call to action: muted at rest,
+/// it resolves to the page's foreground on hover and focus. Its height still
+/// clears the 44px touch target.
+class _FooterLink extends StatelessWidget {
+  const _FooterLink({
+    required this.label,
+    required this.onPressed,
+    required this.padding,
+    this.icon,
+  });
 
   final String label;
   final VoidCallback onPressed;
+  final EdgeInsetsGeometry padding;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -1579,9 +1595,7 @@ class _FooterLegalLink extends StatelessWidget {
           Colors.white.withValues(alpha: 0.06),
         ),
         minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 10),
-        ),
+        padding: WidgetStatePropertyAll(padding),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
@@ -1594,34 +1608,16 @@ class _FooterLegalLink extends StatelessWidget {
           ),
         ),
       ),
-      child: Text(label),
-    );
-  }
-}
-
-class _FooterLinkGroup extends StatelessWidget {
-  const _FooterLinkGroup({required this.title, required this.links});
-
-  final String title;
-  final List<Widget> links;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 10, bottom: 2),
-          child: Text(
-            title.toUpperCase(),
-            style: LandingText.label.copyWith(
-              color: LandingPalette.text.withValues(alpha: 0.7),
+      child: icon == null
+          ? Text(label)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(label),
+                const SizedBox(width: 5),
+                Icon(icon, size: 13),
+              ],
             ),
-          ),
-        ),
-        for (final link in links) link,
-      ],
     );
   }
 }

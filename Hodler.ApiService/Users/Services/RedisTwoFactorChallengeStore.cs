@@ -1,4 +1,5 @@
 using Hodler.Application.Users.Services;
+using Hodler.Integration.ExternalApis.Caching;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Hodler.ApiService.Users.Services;
@@ -43,10 +44,7 @@ public class RedisTwoFactorChallengeStore(IDistributedCache cache)
             await cache.SetStringAsync(
                 KeyPrefix + jti,
                 "1",
-                new DistributedCacheEntryOptions
-                {
-                    AbsoluteExpirationRelativeToNow = ttl,
-                },
+                CacheEntryOptions.ExpiresIn(ttl),
                 cancellationToken
             );
         }

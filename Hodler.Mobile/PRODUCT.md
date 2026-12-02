@@ -42,7 +42,7 @@ Confirmed capabilities:
 - Exchange account connections through a multi-step wizard, exchange details.
 - Transaction ledger with filtering and sorting, manual add, transaction details with explorer links, per-year and per-exchange transaction views.
 - Portfolio overview with fiat value, metrics, a yearly chart, and a year-detail page.
-- Insights page: price context from the instance's stored daily closes, a hypothetical holdings calculator, a BTC ↔ sats converter, the halving schedule with real prices around each halving, and plain-language explainers. It ships no news, sentiment or forecast feed.
+- Insights page: price context from the instance's stored daily closes, the Crypto Fear & Greed Index published by alternative.me and cached until its next daily update, headlines from Cointelegraph's Bitcoin feed and Bitcoin Magazine with links to the publishers, a hypothetical holdings calculator, a BTC ↔ sats converter, the halving schedule with real prices around each halving, and plain-language explainers. It ships no forecast feed.
 - Connected sources on the dashboard are capped at three wallets and three exchanges, with a "See all" view for the complete lists.
 - Tax-exemption minimum holding period setting, with "no minimum" and "always taxable" sentinel values.
 - Backup and restore of a portfolio, profile details, password change, two-factor authentication.

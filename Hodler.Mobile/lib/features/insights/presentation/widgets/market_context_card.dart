@@ -4,6 +4,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/insights/domain/market_context.dart';
+import 'package:hodler/features/insights/presentation/widgets/insights_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/insights_format.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -97,13 +98,16 @@ class MarketContextCard extends StatelessWidget {
             ],
           );
 
-    return GlassCard(
-      padding: EdgeInsets.all(context.spacing.xl),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final horizontal = constraints.maxWidth >= _horizontalMinWidth;
+    final padding = InsightsCard.paddingFor(context);
 
-          return Column(
+    return GlassCard(
+      padding: padding,
+      child: InsightsCardContent(
+        padding: padding,
+        builder: (context, width) {
+          final horizontal = width >= _horizontalMinWidth;
+
+          final figures = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (horizontal)
@@ -120,17 +124,36 @@ class MarketContextCard extends StatelessWidget {
                 SizedBox(height: context.spacing.lg),
                 changes,
               ],
-              SizedBox(height: context.spacing.md),
-              Container(height: 1, color: cs.outline),
-              const SizedBox(height: 10),
-              Text(
-                !loading && (market == null || market!.isEmpty)
-                    ? l10n.insightsPriceHistoryUnavailable
-                    : l10n.insightsPriceContextNote,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 11,
-                  height: 1.45,
-                  color: cs.onSurfaceVariant,
+            ],
+          );
+
+          // The note sits on the card's bottom edge like the fear and greed
+          // card's footer. When the row stretches this card to a taller
+          // neighbour, the free space collects above the rule instead of
+          // leaving a pool of empty glass under the copy.
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              figures,
+              Padding(
+                padding: EdgeInsets.only(top: context.spacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(height: 1, color: cs.outline),
+                    const SizedBox(height: 10),
+                    Text(
+                      !loading && (market == null || market!.isEmpty)
+                          ? l10n.insightsPriceHistoryUnavailable
+                          : l10n.insightsPriceContextNote,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 11,
+                        height: 1.45,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -191,11 +214,7 @@ class _ChangeStat extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppThemes.mono(
-                  14,
-                  color,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppThemes.mono(14, color, fontWeight: FontWeight.w600),
               ),
             ),
           ],

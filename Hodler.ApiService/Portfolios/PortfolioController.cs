@@ -1,4 +1,5 @@
 using Hodler.Application.BitcoinPrices.Queries.BitcoinPriceAtDate;
+using Hodler.Application.BitcoinPrices.Queries.BitcoinPriceHistory;
 using Hodler.Application.Portfolios.Commands.AddTransaction;
 using Hodler.Application.Portfolios.Commands.ChangeDisplayCurrency;
 using Hodler.Application.Portfolios.Commands.ChangeTaxExemptionPeriod;
@@ -14,6 +15,7 @@ using Hodler.Application.Portfolios.Queries.PortfolioInfo;
 using Hodler.Application.Portfolios.Queries.PortfolioSummary;
 using Hodler.Application.Portfolios.Queries.PortfolioValueChart;
 using Hodler.Contracts.Portfolios.AddTransaction;
+using Hodler.Contracts.Portfolios.BitcoinPriceHistory;
 using Hodler.Contracts.Portfolios.ChangeDisplayCurrency;
 using Hodler.Contracts.Portfolios.ChangeTaxExemptionPeriod;
 using Hodler.Contracts.Portfolios.ConnectedExchanges;
@@ -114,6 +116,59 @@ public class PortfolioController(IMediator mediator) : ApiController
         var price = await mediator.Send(query, cancellationToken);
 
         return price is null ? NotFound() : Ok(price.Adapt<FiatAmountDto>());
+    }
+
+    /// <summary>
+    /// Retrieves the stored daily closing prices of one bitcoin between two days, oldest first. The
+    /// insights page reads a whole window at once to show which sessions moved the price, instead of
+    /// issuing one request per day. Days the instance has no close for are simply absent from the
+    /// result, so the client can never mistake a gap for a zero.
+    /// </summary>
+    /// <param name="from">First day of the window, in ISO format (for example <c>2024-01-01</c>).</param>
+    /// <param name="to">Last day of the window, in ISO format (for example <c>2024-01-31</c>).</param>
+    /// <param name="currency">The fiat currency the prices should be expressed in.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    /// <returns>The closes that exist in the window, as <see cref="BitcoinPriceHistoryPointDto"/> items.</returns>
+    [HttpGet("bitcoinPriceHistory")]
+    [ProducesResponseType(
+        typeof(IReadOnlyCollection<BitcoinPriceHistoryPointDto>),
+        StatusCodes.Status200OK
+    )]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetBitcoinPriceHistoryAsync(
+        [FromQuery] DateOnly from,
+        [FromQuery] DateOnly to,
+        [FromQuery] ContractFiatCurrency currency,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!Enum.IsDefined(currency))
+            return BadRequest("Unsupported fiat currency.");
+
+        if (to < from)
+            return BadRequest("The end date must not be before the start date.");
+
+        if (to.DayNumber - from.DayNumber >= BitcoinPriceHistoryQuery.MaxDays)
+            return BadRequest(
+                $"A price history window can span at most {BitcoinPriceHistoryQuery.MaxDays} days."
+            );
+
+        var query = new BitcoinPriceHistoryQuery(
+            Domain.Shared.Models.FiatCurrency.GetById((int)currency),
+            from,
+            to
+        );
+
+        var prices = await mediator.Send(query, cancellationToken);
+        var points = prices
+            .Select(price => new BitcoinPriceHistoryPointDto
+            {
+                Date = price.Date,
+                Price = price.Price.Adapt<FiatAmountDto>(),
+            })
+            .ToList();
+
+        return Ok(points);
     }
 
     /// <summary>

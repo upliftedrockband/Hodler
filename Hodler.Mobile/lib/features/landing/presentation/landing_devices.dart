@@ -66,36 +66,32 @@ class EverywhereSection extends StatelessWidget {
       ],
     );
 
-    return Container(
-      padding: EdgeInsets.only(top: layout.sectionGapTight),
-      decoration: BoxDecoration(border: LandingDecor.topHairline),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (layout.wide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  flex: 6,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 620),
-                    child: title,
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (layout.wide)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 6,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: title,
                 ),
-                const SizedBox(width: 48),
-                Expanded(flex: 4, child: support),
-              ],
-            )
-          else
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [title, const SizedBox(height: 18), support],
-            ),
-          SizedBox(height: layout.wide ? 44 : 32),
-          SamePortfolioStage(hidden: hidden),
-        ],
-      ),
+              ),
+              const SizedBox(width: 48),
+              Expanded(flex: 4, child: support),
+            ],
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [title, const SizedBox(height: 18), support],
+          ),
+        SizedBox(height: layout.wide ? 40 : 28),
+        SamePortfolioStage(hidden: hidden),
+      ],
     );
   }
 }

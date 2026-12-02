@@ -1795,15 +1795,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get landingFeaturesTitle => 'Más claridad en cada paso.';
 
   @override
-  String get landingFeaturesBody =>
-      'Las cifras vienen de tu backend. Hodler las muestra en el orden que necesitas, sin recalcular ninguna.';
-
-  @override
   String get landingFeature1Title => 'Cada sat. Una imagen clara.';
 
   @override
   String get landingFeature1Body =>
-      'Saldo, coste medio, ganancias y pérdidas, inversión neta y rendimiento anual. Tu backend calcula; Hodler muestra el resultado sin recalcular ninguna cifra.';
+      'Saldo, coste medio, ganancias y pérdidas, inversión neta y rendimiento anual, todo en una tarjeta que sigue el precio en vivo.';
 
   @override
   String get landingFeature1Point1 =>
@@ -1815,7 +1811,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get landingFeature1Point3 =>
-      'Rendimiento anual exactamente como lo calcula tu backend';
+      'Ganancias y pérdidas de cada año, año tras año';
 
   @override
   String get landingFeature2Title => 'Todo el libro. Desde cualquier fuente.';
@@ -2033,20 +2029,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get landingFinalCta => 'Abrir Hodler';
 
   @override
-  String get landingFooterTagline =>
-      'Un tracker de portafolio Bitcoin sencillo, seguro y sin tonterías. Para todos.';
-
-  @override
   String get landingFooterSource => 'Código';
-
-  @override
-  String get landingFooterIssues => 'Incidencias';
-
-  @override
-  String get landingFooterProject => 'Proyecto';
-
-  @override
-  String get landingFooterSupport => 'Apoyar';
 
   @override
   String get landingFooterBitcoinOnly => 'Solo Bitcoin.';
@@ -2087,14 +2070,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsIntro =>
-      'Contexto en lenguaje sencillo para la cifra de tu panel: dónde está el precio, qué es un sat, por qué la oferta se reduce cada cuatro años y qué significa todo eso para tus fondos.';
+      'Contexto en lenguaje sencillo para la cifra de tu panel: dónde está el precio, cómo se siente el mercado, qué es un sat, por qué la oferta se reduce cada cuatro años y qué significa todo eso para tus fondos.';
 
   @override
   String get insightsPromoTitle => 'Perspectivas de Bitcoin';
 
   @override
   String get insightsPromoBody =>
-      'Contexto de mercado, sats y el ciclo de halving, explicado de forma sencilla.';
+      'Sentimiento de mercado, sats y el ciclo de halving, explicado de forma sencilla.';
 
   @override
   String get insightsPromoAction => 'Abrir perspectivas';
@@ -2121,6 +2104,73 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get insightsPriceHistoryUnavailable =>
       'Historial de precios no disponible';
+
+  @override
+  String get insightsSentimentTitle => 'Miedo y codicia';
+
+  @override
+  String get insightsSentimentIntro =>
+      'Dónde está hoy el ánimo del mercado de bitcoin, entre el miedo y la codicia.';
+
+  @override
+  String get insightsSentimentNote => 'Fuente: alternative.me';
+
+  @override
+  String get insightsSentimentUnavailable =>
+      'Ahora mismo no hay lectura. Vuelve con la próxima actualización diaria.';
+
+  @override
+  String get insightsSentimentMeasured => 'Actualizado';
+
+  @override
+  String get insightsSentimentContrarian =>
+      'Describe a la multitud, no al precio. No es una señal para operar.';
+
+  @override
+  String get insightsSentimentExtremeFear => 'Miedo extremo';
+
+  @override
+  String get insightsSentimentFear => 'Miedo';
+
+  @override
+  String get insightsSentimentNeutral => 'Neutral';
+
+  @override
+  String get insightsSentimentGreed => 'Codicia';
+
+  @override
+  String get insightsSentimentExtremeGreed => 'Codicia extrema';
+
+  @override
+  String get insightsSentimentExtremeFearMeaning =>
+      'Los inversores tienen miedo y venden. El miedo es mayor cuando el precio cae.';
+
+  @override
+  String get insightsSentimentFearMeaning =>
+      'Los inversores actúan con cautela y compran menos. La confianza en el mercado es frágil.';
+
+  @override
+  String get insightsSentimentNeutralMeaning =>
+      'Los inversores están divididos, así que el ánimo no se inclina a ningún lado.';
+
+  @override
+  String get insightsSentimentGreedMeaning =>
+      'Los inversores confían y compran. La codicia es mayor cuando el precio sube.';
+
+  @override
+  String get insightsSentimentExtremeGreedMeaning =>
+      'Los inversores están eufóricos y entran en masa tras una larga subida.';
+
+  @override
+  String get insightsNewsTitle => 'Noticias de Bitcoin';
+
+  @override
+  String get insightsNewsIntro =>
+      'Titulares de los feeds de Bitcoin que sigue esta instancia, unidos y actualizados aquí.';
+
+  @override
+  String get insightsNewsEmpty =>
+      'Ahora mismo no hay titulares. Esta tarjeta se completará en cuanto se pueda alcanzar un feed.';
 
   @override
   String get insightsYourHoldings => 'Tus fondos';
@@ -2224,6 +2274,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'El límite está escrito en el protocolo y lo aplica cada nodo. Es una escasez que ningún banco central puede igualar, pero escaso no significa estable, y pocos mercados tienen tan pocos vendedores marcando el precio.';
 
   @override
+  String get insightsConceptSentimentTitle =>
+      '¿Qué es la puntuación de miedo y codicia?';
+
+  @override
+  String get insightsConceptSentimentBody =>
+      'Una puntuación de 0 a 100 para el ánimo del mercado de bitcoin. Baja significa miedo y ventas; alta, confianza y compras. Dice cómo se siente la multitud, no adónde irá el precio.';
+
+  @override
   String get insightsConceptDashboardTitle => 'Cómo leer tu panel';
 
   @override
@@ -2249,4 +2307,135 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsSatsQuick => 'Prueba algunos importes';
+
+  @override
+  String get privacyDocTitle => 'Política de privacidad';
+
+  @override
+  String get privacyDocLastUpdated => 'Última actualización: diciembre de 2026';
+
+  @override
+  String get privacyDocIntro =>
+      'Hodler es un rastreador de carteras de Bitcoin de código abierto que puedes alojar tú mismo. Esta política explica qué datos personales procesan la aplicación web y la API de Hodler, con qué finalidad y qué derechos te corresponden según el Reglamento General de Protección de Datos (RGPD) de la UE.';
+
+  @override
+  String get privacyDocIncompleteNote =>
+      'Todavía no se han facilitado los datos del operador. Hasta entonces, esta política de privacidad está incompleta.';
+
+  @override
+  String get privacyDocContents => 'Contenido';
+
+  @override
+  String get privacyDocScopeTitle => 'Quién es el responsable';
+
+  @override
+  String get privacyDocScopeBody =>
+      'Los datos personales los procesa el operador de la instancia de Hodler que utilizas. Es quien decide sobre los fines y medios del tratamiento y actúa como responsable en el sentido del art. 4.7 del RGPD.\n\nLa página pública y el repositorio de código abierto los mantiene el responsable del proyecto. Si ejecutas tu propia instancia de Hodler, eres el responsable de los datos que almacena.';
+
+  @override
+  String get privacyDocWebsiteTitle => 'Al visitar este sitio web';
+
+  @override
+  String get privacyDocWebsiteBody =>
+      'El servidor web que entrega Hodler procesa automáticamente los datos que envía tu navegador: dirección IP, fecha y hora de la solicitud, archivo o interfaz solicitados, referente, navegador y sistema operativo. La API también registra metadatos de las solicitudes para detectar abusos.\n\nUsamos estos datos para entregar la página, mantener el servicio seguro y diagnosticar fallos. La base jurídica es el art. 6.1.f del RGPD (interés legítimo en un funcionamiento seguro y fiable). No se elaboran perfiles con ellos.\n\nLos registros del servidor se eliminan a los 7 días, salvo que se necesiten más tiempo para investigar un ataque.';
+
+  @override
+  String get privacyDocStorageTitle => 'Cookies y almacenamiento local';
+
+  @override
+  String get privacyDocStorageBody =>
+      'Hodler no utiliza cookies publicitarias, analíticas ni de seguimiento, ni servicios de análisis de terceros.\n\nLa aplicación web guarda en el navegador solo información estrictamente necesaria: la dirección de la API que elegiste, tu token de sesión y tus preferencias de idioma y tema. Estos datos son necesarios para que la aplicación funcione (art. 6.1.b del RGPD y § 25.2 de la TDDDG alemana) y se eliminan al cerrar sesión o borrar los datos del sitio.\n\nComo no se usan cookies no esenciales, no se muestra ningún banner de consentimiento.';
+
+  @override
+  String get privacyDocAccountTitle => 'Cuenta y autenticación';
+
+  @override
+  String get privacyDocAccountBody =>
+      'Para usar una instancia de Hodler creas una cuenta. Tratamos tu dirección de correo, un hash de tu contraseña y, si lo activas, un secreto TOTP para la autenticación en dos pasos. Las sesiones se autorizan con un token JWT.\n\nLa base jurídica es el art. 6.1.b del RGPD (prestación del servicio que solicitas). Los datos de la cuenta se conservan hasta que la elimines; los registros de seguridad siguen los plazos indicados arriba.\n\nLas contraseñas solo se guardan como hash y el operador no puede leerlas.';
+
+  @override
+  String get privacyDocPortfolioTitle => 'Datos de cartera y conexiones';
+
+  @override
+  String get privacyDocPortfolioBody =>
+      'Hodler guarda lo que añades o conectas para calcular tu cartera: transacciones manuales (importes, fechas, notas), claves API de exchanges, direcciones de cartera, claves públicas extendidas o descriptores de solo lectura y transacciones importadas de la cadena.\n\nLas claves API de los exchanges se solicitan solo con permisos de lectura. Las conexiones de cartera usan únicamente direcciones públicas, xpubs y descriptores; Hodler nunca pide una frase semilla ni un dispositivo de firma.\n\nLa base jurídica es el art. 6.1.b del RGPD. Los datos importados se eliminan junto con la cartera o el exchange conectado y con tu cuenta.';
+
+  @override
+  String get privacyDocRecipientsTitle => 'Destinatarios y encargados';
+
+  @override
+  String get privacyDocRecipientsBody =>
+      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: [proveedor de alojamiento requerido] — aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinDesk: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
+
+  @override
+  String get privacyDocTransfersTitle => 'Transferencias fuera de la UE/EEE';
+
+  @override
+  String get privacyDocTransfersBody =>
+      'Algunos destinatarios están en Estados Unidos (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Hay transferencia cuando la instancia contacta con estos servicios o cuando abres un enlace externo.\n\nCuando es necesario, la transferencia se basa en una decisión de adecuación como el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo (art. 46 del RGPD). Si no se aplica ninguna, se basa en el art. 49.1.b del RGPD, por ser necesaria para prestar el servicio que solicitas.\n\nEl autoalojamiento mantiene más datos en tu propia infraestructura: si ejecutas la API y una instancia propia de Esplora, las direcciones dejan de salir de tu servidor.';
+
+  @override
+  String get privacyDocRetentionTitle => 'Cuánto tiempo se conservan los datos';
+
+  @override
+  String get privacyDocRetentionBody =>
+      'El operador de la instancia configura los plazos. Salvo que se configure otra cosa:\n\n- Datos de cuenta, cartera y conexiones: hasta que los elimines tú o tu cuenta.\n- Tokens de sesión: hasta que caduquen o cierres sesión.\n- Registros del servidor: 7 días.\n- Copias de seguridad: hasta 30 días.\n- Precios y datos de mercado en caché: de minutos a horas; no contienen datos personales.\n\nLos datos eliminados pueden seguir en las copias de seguridad hasta que estas caduquen.';
+
+  @override
+  String get privacyDocSecurityTitle => 'Seguridad';
+
+  @override
+  String get privacyDocSecurityBody =>
+      'Hodler transmite los datos por HTTPS, guarda cifradas las claves API de los exchanges, conserva las contraseñas solo como hash y protege las sesiones con tokens firmados y autenticación en dos pasos opcional. El acceso al servidor está limitado al operador.\n\nNingún sistema es completamente seguro. Si alojas tu propia instancia, la seguridad de los datos también depende de cómo la ejecutes y actualices.';
+
+  @override
+  String get privacyDocRightsTitle => 'Tus derechos';
+
+  @override
+  String get privacyDocRightsBody =>
+      'Según el RGPD, tienes derecho a acceder a tus datos (art. 15), rectificarlos (art. 16), suprimirlos (art. 17), limitar el tratamiento (art. 18) y a la portabilidad (art. 20). Puedes oponerte al tratamiento basado en intereses legítimos (art. 21) y retirar tu consentimiento en cualquier momento con efectos futuros (art. 7.3).\n\nPara ejercerlos, contacta con el operador indicado arriba. Si crees que tus datos se tratan ilegalmente, puedes reclamar ante una autoridad de control (art. 77), en particular en el Estado miembro de tu residencia habitual, tu lugar de trabajo o el lugar de la presunta infracción. La autoridad competente para esta instancia es: [autoridad de control requerida].';
+
+  @override
+  String get privacyDocObjectTitle => 'Derecho de oposición';
+
+  @override
+  String get privacyDocObjectBody =>
+      'Cuando el tratamiento se base en el art. 6.1.f del RGPD, puedes oponerte en cualquier momento por motivos relacionados con tu situación particular. El operador deberá entonces cesar el tratamiento salvo que acredite motivos legítimos imperiosos que prevalezcan sobre tus intereses, o que el tratamiento sirva para formular, ejercer o defender reclamaciones. Oponerte al tratamiento imprescindible para el servicio puede implicar que este ya no pueda prestarse.';
+
+  @override
+  String get privacyDocAutomatedTitle => 'Sin decisiones automatizadas';
+
+  @override
+  String get privacyDocAutomatedBody =>
+      'Hodler no utiliza decisiones automatizadas, incluido el perfilado, que produzcan efectos jurídicos o te afecten significativamente de modo similar (art. 22 del RGPD). El sentimiento de mercado y las cifras de la cartera son cálculos informativos; no deciden nada sobre ti.';
+
+  @override
+  String get privacyDocProvisionTitle => 'Facilitar los datos y menores';
+
+  @override
+  String get privacyDocProvisionBody =>
+      'Facilitas los datos voluntariamente. Los datos de cuenta y conexiones son necesarios para seguir la cartera; sin ellos la aplicación no funciona. No existe obligación legal ni contractual de facilitarlos.\n\nHodler no se dirige a menores. El operador no trata conscientemente datos de menores por debajo de la edad de consentimiento fijada por el RGPD (16 años en Alemania, menos cuando el Estado miembro lo prevea).';
+
+  @override
+  String get privacyDocChangesTitle => 'Cambios en esta política';
+
+  @override
+  String get privacyDocChangesBody =>
+      'Esta política se actualiza cuando cambia el tratamiento o la ley lo exige. La fecha superior indica la versión vigente. Los cambios sustanciales se anuncian en esta página; si tienes cuenta, el operador debería informarte también en la aplicación.';
+
+  @override
+  String get privacyDocContactTitle => 'Contacto';
+
+  @override
+  String get privacyDocContactBody =>
+      'Las preguntas sobre esta política y las solicitudes sobre tus datos deben dirigirse al operador indicado arriba. Las preguntas técnicas sobre el proyecto de código abierto pueden plantearse en el repositorio de GitHub.';
+
+  @override
+  String get privacyDocBackToTop => 'Volver arriba';
+
+  @override
+  String get landingFooterPrivacy => 'Privacidad';
+
+  @override
+  String get landingPrivacyPolicyLink => 'Leer la política de privacidad';
 }

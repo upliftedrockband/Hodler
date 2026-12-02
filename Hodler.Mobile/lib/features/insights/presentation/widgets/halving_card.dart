@@ -153,6 +153,31 @@ class _NextHalvingRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.theme;
 
+    final label = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.hourglass_bottom,
+          size: 16,
+          color: AppThemes.primaryTextColor(context),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          l10n.insightsNextHalving,
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+
+    final value = Text(
+      l10n.insightsNextHalvingValue,
+      textAlign: TextAlign.end,
+      textDirection: TextDirection.ltr,
+      style: AppThemes.mono(12, theme.colorScheme.onSurfaceVariant),
+    );
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -160,33 +185,16 @@ class _NextHalvingRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(context.radii.md),
         border: Border.all(color: AppThemes.primary.withValues(alpha: 0.25)),
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.hourglass_bottom,
-            size: 16,
-            color: AppThemes.primaryTextColor(context),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            l10n.insightsNextHalving,
-            style: theme.textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.insightsNextHalvingValue,
-              textAlign: TextAlign.end,
-              textDirection: TextDirection.ltr,
-              style: AppThemes.mono(
-                12,
-                theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
+      // A Wrap keeps the pair on one line and pushes the date to the end, and
+      // drops the date under the label on a phone. It is deliberately not a
+      // LayoutBuilder: the card is measured with intrinsic heights when it sits
+      // in a paired row, and a LayoutBuilder cannot report an intrinsic height.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: [label, value],
       ),
     );
   }

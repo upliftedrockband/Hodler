@@ -63,23 +63,20 @@ class CommunitySupportSection extends StatelessWidget {
                 icon: Icons.local_cafe_outlined,
                 title: l10n.donateTitle,
                 description: l10n.donateSubtitle,
-                // Two provider pills at their own measure when the card is
-                // wide; equal full-width buttons once they would stack
-                // raggedly on a phone, matching the GitHub action above.
-                actions: wide
-                    ? Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [coffee, kofi],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          coffee,
-                          const SizedBox(height: 12),
-                          kofi,
-                        ],
-                      ),
+                // The same provider pair the landing uses: it fills the card's
+                // content width instead of leaving a dead column beside it.
+                actions: SupportServiceButtons(
+                  coffee: coffee,
+                  kofi: kofi,
+                  // The card's own content measure, not the section's: in the
+                  // two-column layout this card is only half the width.
+                  stacked: SupportServiceButtons.stacksAt(
+                    (wide
+                            ? (constraints.maxWidth - 1) / 2
+                            : constraints.maxWidth) -
+                        _CommunityActionCard.horizontalPadding * 2,
+                  ),
+                ),
               );
 
               // The legal note is a footnote for the support action. Keeping it
@@ -147,6 +144,8 @@ class CommunitySupportSection extends StatelessWidget {
 }
 
 class _CommunityActionCard extends StatelessWidget {
+  static const double horizontalPadding = 16;
+
   final IconData icon;
   final String title;
   final String description;
@@ -163,7 +162,12 @@ class _CommunityActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(
+        horizontalPadding,
+        12,
+        horizontalPadding,
+        16,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -206,12 +210,9 @@ class _CommunityActionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // Alignment start keeps the two provider pills at their own measure
-          // instead of stretching them into full-width slabs.
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: actions,
-          ),
+          // Actions own their width: the support row stretches to the card's
+          // content edge, while a single community action keeps its own measure.
+          actions,
         ],
       ),
     );

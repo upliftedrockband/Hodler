@@ -6,7 +6,6 @@ import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
-import 'package:hodler/features/landing/presentation/landing_previews.dart';
 import 'package:hodler/features/landing/presentation/landing_sections.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -110,10 +109,7 @@ class _LandingPageState extends State<LandingPage> {
                       ),
                     ],
                   ),
-                  LandingHero(
-                    hidden: _valuesHidden,
-                    onOpenApp: widget.onOpenApp,
-                  ),
+                  LandingHero(onOpenApp: widget.onOpenApp),
                   LandingSection(
                     key: _integrationsKey,
                     band: true,
@@ -349,9 +345,8 @@ class _LanguageMenu extends StatelessWidget {
 }
 
 class LandingHero extends StatelessWidget {
-  const LandingHero({super.key, required this.hidden, required this.onOpenApp});
+  const LandingHero({super.key, required this.onOpenApp});
 
-  final bool hidden;
   final VoidCallback onOpenApp;
 
   @override
@@ -451,37 +446,12 @@ class LandingHero extends StatelessWidget {
       ],
     );
 
-    final card = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PortfolioSnapshotCard(hidden: hidden),
-        const SizedBox(height: 12),
-        Text(
-          l10n.landingIllustrative,
-          style: LandingText.small.copyWith(fontSize: 11.5),
-        ),
-      ],
+    // The hero carries the promise, not a product capture. The portfolio card
+    // lives in the first product chapter, where its figures are explained.
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 660),
+      child: copy,
     );
-
-    final content = layout.heroSplit
-        ? Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(flex: 6, child: copy),
-              const SizedBox(width: 56),
-              Expanded(
-                flex: 4,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: card,
-                ),
-              ),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [copy, const SizedBox(height: 36), card],
-          );
 
     return Stack(
       clipBehavior: Clip.hardEdge,

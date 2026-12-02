@@ -5,6 +5,7 @@ import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/landing/presentation/landing_page.dart';
 import 'package:hodler/features/landing/presentation/landing_sections.dart';
+import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 void main() {
@@ -52,6 +53,14 @@ void main() {
     await pumpLanding(tester);
 
     expect(find.text('€ 12,840.20'), findsOneWidget);
+    final portfolioCard = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName ==
+              'assets/images/screenshots/Hodler_PortfolioValueChart_Mobile.png',
+    );
+    expect(portfolioCard, findsOneWidget);
     final desktopPreview = find.byKey(const Key('everywhere-desktop-screen'));
     final desktopCapture = find.descendant(
       of: desktopPreview,
@@ -71,12 +80,38 @@ void main() {
     );
     // Privacy mode reaches the real screen captures too, not only the card
     // that carries the toggle: the screenshots are replaced by the lock stand-in.
+    expect(portfolioCard, findsNothing);
     expect(desktopCapture, findsNothing);
     expect(
       find.descendant(
         of: desktopPreview,
         matching: find.byIcon(Icons.lock_outline),
       ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the portfolio card sits in the product chapter, not the hero', (
+    tester,
+  ) async {
+    await pumpLanding(tester);
+
+    final chart = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName ==
+              'assets/images/screenshots/Hodler_PortfolioValueChart_Mobile.png',
+    );
+
+    // The hero sells the offer; the capture belongs to the chapter that
+    // explains its figures.
+    expect(
+      find.descendant(of: find.byType(LandingHero), matching: chart),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: find.byType(FeaturesSection), matching: chart),
       findsOneWidget,
     );
   });
@@ -138,13 +173,12 @@ void main() {
     await tester.ensureVisible(find.text('Support the project'));
     await tester.pumpAndSettle();
 
-    // The source band and the footer both offer the two providers, and the
-    // ask stays a footnote: no extra primary call to action appears. The card
-    // route is gone, and so is the clone-command widget it used to sit beside.
+    // The source band carries the only ask, and it stays a footnote: no extra
+    // primary call to action appears. The card route is gone, and so is the
+    // clone-command widget it used to sit beside.
     expect(find.text('Support the project'), findsOneWidget);
-    expect(find.text('Buy me a coffee'), findsNWidgets(2));
+    expect(find.text('Buy me a coffee'), findsOneWidget);
     expect(find.text('Support me on Ko-fi'), findsOneWidget);
-    expect(find.text('Ko-fi'), findsOneWidget);
     expect(find.text('Pay by card'), findsNothing);
     expect(find.textContaining('git clone'), findsNothing);
 
@@ -272,6 +306,52 @@ void main() {
     expect(find.widgetWithIcon(IconButton, Icons.chevron_left), findsOneWidget);
   });
 
+  testWidgets('the footer closes with the lockup and three quiet links', (
+    tester,
+  ) async {
+    await pumpLanding(tester);
+
+    final footer = find.byType(FooterSection);
+    await tester.ensureVisible(footer);
+    await tester.pumpAndSettle();
+
+    // The lockup still opens the row; the closing links end it.
+    expect(
+      find.descendant(
+        of: footer,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName ==
+                  'assets/logo/hodler_logo.png',
+        ),
+      ),
+      findsOneWidget,
+    );
+    for (final label in const ['Privacy', 'Impressum', 'Source']) {
+      expect(
+        find.descendant(of: footer, matching: find.text(label)),
+        findsOneWidget,
+        reason: '$label is one of the footer links',
+      );
+    }
+    // Nothing repeats the chapters above: the tagline, the project/support
+    // groups and the legal stamp are gone, so the row holds only its links.
+    expect(
+      find.descendant(of: footer, matching: find.byType(TextButton)),
+      findsNWidgets(3),
+    );
+    expect(
+      find.descendant(of: footer, matching: find.textContaining('no bullshit')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: footer, matching: find.text('Bitcoin only.')),
+      findsNothing,
+    );
+  });
+
   testWidgets('the footer opens the impressum and returns to the landing', (
     tester,
   ) async {
@@ -301,6 +381,99 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Your Bitcoin.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the footer opens the privacy policy and returns to the landing',
+    (tester) async {
+      await pumpLanding(tester);
+
+      final privacyLink = find.descendant(
+        of: find.byType(FooterSection),
+        matching: find.text('Privacy'),
+      );
+      await tester.ensureVisible(privacyLink);
+      await tester.pumpAndSettle();
+      await tester.tap(privacyLink);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.text('Last updated: December 2026'), findsOneWidget);
+      expect(
+        find.textContaining('Operator details have not yet been provided.'),
+        findsOneWidget,
+      );
+      expect(find.text('Who is responsible'), findsWidgets);
+      expect(find.text('Your rights'), findsWidgets);
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Your Bitcoin.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the privacy policy jumps to a section and reads in German', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    try {
+      await pumpLanding(tester, locale: const Locale('de'));
+      final privacyLink = find.descendant(
+        of: find.byType(FooterSection),
+        matching: find.text('Datenschutz'),
+      );
+      await tester.ensureVisible(privacyLink);
+      await tester.pumpAndSettle();
+      await tester.tap(privacyLink);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Datenschutzerklärung'), findsOneWidget);
+      expect(find.text('Ihre Rechte'), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      // The contents rail is a real navigation aid, not decoration: tapping an
+      // entry scrolls its heading into the viewport.
+      final contentsEntry = find.text('Speicherdauer').first;
+      await tester.tap(contentsEntry);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    }
+  });
+
+  testWidgets('the privacy policy reads on a phone without a contents wall', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppThemes.darkTheme,
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const LandingPrivacyPolicyPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Datenschutzerklärung'), findsOneWidget);
+      // Compact layouts skip the 15-row contents list and start with the
+      // document itself; the section is still in the tree below the fold.
+      expect(find.text('Inhalt'), findsNothing);
+      expect(find.text('Wer verantwortlich ist'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    }
   });
 
   testWidgets('the connections link opens the FAQ answer in place', (

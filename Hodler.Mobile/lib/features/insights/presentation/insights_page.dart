@@ -11,10 +11,15 @@ import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.d
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/insights/data/insights_service.dart';
+import 'package:hodler/features/insights/domain/bitcoin_news.dart';
 import 'package:hodler/features/insights/domain/market_context.dart';
+import 'package:hodler/features/insights/domain/market_sentiment.dart';
+import 'package:hodler/features/insights/presentation/widgets/bitcoin_news_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/concepts_card.dart';
+import 'package:hodler/features/insights/presentation/widgets/fear_greed_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/halving_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/holdings_scenario_card.dart';
+import 'package:hodler/features/insights/presentation/widgets/insights_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/market_context_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/sats_converter_card.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -22,11 +27,11 @@ import 'package:hodler/l10n/app_localizations.dart';
 /// The learning surface behind the dashboard's insights card.
 ///
 /// Everything here is either a fact about Bitcoin itself (the halving schedule,
-/// what a sat is) or a figure read from the instance (stored daily closes, the
-/// portfolio summary). It deliberately has no news feed and no forecast: Hodler
-/// does not fetch a third-party sentiment score and does not predict prices, so
-/// the page explains the number on the dashboard instead of dressing up a
-/// guess as data.
+/// what a sat is), a figure read from the instance (stored daily closes, the
+/// portfolio summary), the Crypto Fear &amp; Greed Index published by
+/// alternative.me, or headlines from the Bitcoin feeds the instance follows.
+/// Nothing here is a forecast: the page explains the market instead of
+/// predicting it.
 ///
 /// The page lives behind the dashboard, so it reads the portfolio summary the
 /// dashboard already loaded and listens for live price ticks instead of
@@ -48,6 +53,8 @@ class _InsightsPageState extends State<InsightsPage> {
 
   PortfolioSummaryDto? _summary;
   MarketContext? _market;
+  MarketSentiment _sentiment = const MarketSentiment.empty();
+  List<BitcoinNewsArticle>? _news;
   List<HalvingPrices>? _halvingPrices;
   bool _loadingHistory = false;
   Future<void>? _historyLoad;
@@ -117,14 +124,27 @@ class _InsightsPageState extends State<InsightsPage> {
                         ),
                       ),
                       SizedBox(height: context.spacing.xl),
-                      MarketContextCard(
-                        currentPrice: _summary?.currentBitcoinPrice.amount,
-                        currency: _currency,
-                        market: _market,
+                      InsightsCardRow(
+                        children: [
+                          MarketContextCard(
+                            currentPrice: _summary?.currentBitcoinPrice.amount,
+                            currency: _currency,
+                            market: _market,
+                            loading: _loadingHistory,
+                          ),
+                          FearGreedCard(
+                            sentiment: _sentiment,
+                            loading: _loadingHistory,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: context.spacing.lg),
+                      BitcoinNewsCard(
+                        articles: _news ?? const [],
                         loading: _loadingHistory,
                       ),
                       SizedBox(height: context.spacing.lg),
-                      _CardPair(
+                      InsightsCardRow(
                         children: [
                           if (_summary == null)
                             const ShimmerLoading(height: 320)
@@ -140,7 +160,7 @@ class _InsightsPageState extends State<InsightsPage> {
                         ],
                       ),
                       SizedBox(height: context.spacing.lg),
-                      _CardPair(
+                      InsightsCardRow(
                         children: [
                           HalvingCard(
                             currency: _currency,
@@ -177,18 +197,21 @@ class _InsightsPageState extends State<InsightsPage> {
   Future<void> _reload() async {
     setState(() {
       _market = null;
+      _sentiment = const MarketSentiment.empty();
+      _news = null;
       _halvingPrices = null;
       _historyLoad = null;
     });
     await _loadHistory();
   }
 
-  /// Fetches the closes behind the market band and the halving card.
+  /// Fetches the closes behind the market band and the halving card, the
+  /// cached sentiment reading, and the headlines.
   ///
-  /// Both requests start together and each fills only its own card, so a gap in
-  /// the instance's price history blanks one cell instead of emptying the page.
-  /// Repeated calls while a load is in flight reuse it, so live summary ticks
-  /// never stack requests.
+  /// The requests start together and each fills only its own card, so a gap in
+  /// the instance's price history or an unreachable feed blanks one cell instead
+  /// of emptying the page. Repeated calls while a load is in flight reuse it, so
+  /// live summary ticks never stack requests.
   Future<void> _loadHistory() {
     final summary = _summary;
     if (summary == null) return Future.value();
@@ -209,6 +232,12 @@ class _InsightsPageState extends State<InsightsPage> {
     final marketFuture = _service
         .marketContext(currentPrice: price, currency: currency)
         .catchError((Object _) => const MarketContext());
+    final sentimentFuture = _service.marketSentiment().catchError(
+      (Object _) => const MarketSentiment.empty(),
+    );
+    final newsFuture = _service.bitcoinNews().catchError(
+      (Object _) => <BitcoinNewsArticle>[],
+    );
     final halvingFuture = _service
         .halvingHistory(currency: currency)
         .catchError((Object _) => <HalvingPrices>[]);
@@ -217,50 +246,16 @@ class _InsightsPageState extends State<InsightsPage> {
     if (!mounted) return;
     setState(() => _market = market);
 
+    final sentiment = await sentimentFuture;
+    if (!mounted) return;
+    setState(() => _sentiment = sentiment);
+
+    final news = await newsFuture;
+    if (!mounted) return;
+    setState(() => _news = news);
+
     final halving = await halvingFuture;
     if (!mounted) return;
     setState(() => _halvingPrices = halving);
-  }
-}
-
-/// Two cards side by side once the page is wide enough, stacked below that.
-///
-/// Unlike a stretched grid, each card keeps its own height: these sections are
-/// read rather than compared, so a shorter card simply ends earlier.
-class _CardPair extends StatelessWidget {
-  final List<Widget> children;
-
-  /// Width at which the pair sits side by side.
-  static const double minWidth = 880;
-
-  const _CardPair({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < minWidth) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) SizedBox(height: context.spacing.lg),
-                children[i],
-              ],
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) SizedBox(width: context.spacing.lg),
-              Expanded(child: children[i]),
-            ],
-          ],
-        );
-      },
-    );
   }
 }

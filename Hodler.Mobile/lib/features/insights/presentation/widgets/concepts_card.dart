@@ -44,6 +44,10 @@ class _ConceptsCardState extends State<ConceptsCard> {
       ),
       _Concept(l10n.insightsConceptSupplyTitle, l10n.insightsConceptSupplyBody),
       _Concept(
+        l10n.insightsConceptSentimentTitle,
+        l10n.insightsConceptSentimentBody,
+      ),
+      _Concept(
         l10n.insightsConceptDashboardTitle,
         l10n.insightsConceptDashboardBody,
       ),

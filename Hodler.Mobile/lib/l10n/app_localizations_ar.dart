@@ -1759,15 +1759,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landingFeaturesTitle => 'وضوح أكبر في كل خطوة.';
 
   @override
-  String get landingFeaturesBody =>
-      'الأرقام تأتي من خادمك. يعرضها Hodler بالترتيب الذي تحتاجه، من دون إعادة اشتقاق أي رقم.';
-
-  @override
   String get landingFeature1Title => 'كل ساتوشي. صورة واحدة واضحة.';
 
   @override
   String get landingFeature1Body =>
-      'الرصيد، ومتوسط التكلفة، والربح والخسارة، وصافي الاستثمار، والأداء السنوي. خادمك يحسب، وHodler يعرض النتيجة من دون إعادة اشتقاق أي رقم.';
+      'الرصيد، ومتوسط التكلفة، والربح والخسارة، وصافي الاستثمار، والأداء السنوي، كلها في بطاقة واحدة تتابع السعر المباشر.';
 
   @override
   String get landingFeature1Point1 =>
@@ -1778,7 +1774,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'متوسط التكلفة وصافي الاستثمار للمحفظة بأكملها';
 
   @override
-  String get landingFeature1Point3 => 'الأداء السنوي تمامًا كما يحسبه خادمك';
+  String get landingFeature1Point3 => 'الربح والخسارة لكل سنة، سنة بعد سنة';
 
   @override
   String get landingFeature2Title => 'السجل كاملًا. من كل مصدر.';
@@ -1994,20 +1990,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landingFinalCta => 'افتح Hodler';
 
   @override
-  String get landingFooterTagline =>
-      'متتبع محفظة بيتكوين سلس وآمن وبلا تعقيد. للجميع.';
-
-  @override
   String get landingFooterSource => 'المصدر';
-
-  @override
-  String get landingFooterIssues => 'المشكلات';
-
-  @override
-  String get landingFooterProject => 'المشروع';
-
-  @override
-  String get landingFooterSupport => 'الدعم';
 
   @override
   String get landingFooterBitcoinOnly => 'بيتكوين فقط.';
@@ -2048,14 +2031,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsIntro =>
-      'شرح مبسّط للرقم الذي تراه في لوحتك: أين يقف السعر، وما هي الساتوشي، ولماذا ينخفض المعروض كل أربع سنوات، وما يعنيه ذلك لممتلكاتك.';
+      'شرح مبسّط للرقم الذي تراه في لوحتك: أين يقف السعر، وكيف تكون مشاعر السوق، وما هي الساتوشي، ولماذا ينخفض المعروض كل أربع سنوات، وما يعنيه ذلك لممتلكاتك.';
 
   @override
   String get insightsPromoTitle => 'رؤى حول البيتكوين';
 
   @override
   String get insightsPromoBody =>
-      'سياق السوق والساتوشي ودورة الهالفينغ بشرح مبسط.';
+      'مشاعر السوق والساتوشي ودورة الهالفينغ بشرح مبسط.';
 
   @override
   String get insightsPromoAction => 'استكشف الرؤى';
@@ -2081,6 +2064,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsPriceHistoryUnavailable => 'سجل الأسعار غير متاح';
+
+  @override
+  String get insightsSentimentTitle => 'الخوف والطمع';
+
+  @override
+  String get insightsSentimentIntro =>
+      'أين يقف جمهور البيتكوين اليوم بين الخوف والطمع.';
+
+  @override
+  String get insightsSentimentNote => 'المصدر: alternative.me';
+
+  @override
+  String get insightsSentimentUnavailable =>
+      'لا توجد قراءة الآن. تعود مع التحديث اليومي القادم.';
+
+  @override
+  String get insightsSentimentMeasured => 'آخر تحديث';
+
+  @override
+  String get insightsSentimentContrarian =>
+      'يصف الجمهور لا السعر، وليس إشارة للتداول.';
+
+  @override
+  String get insightsSentimentExtremeFear => 'خوف شديد';
+
+  @override
+  String get insightsSentimentFear => 'خوف';
+
+  @override
+  String get insightsSentimentNeutral => 'محايد';
+
+  @override
+  String get insightsSentimentGreed => 'طمع';
+
+  @override
+  String get insightsSentimentExtremeGreed => 'طمع شديد';
+
+  @override
+  String get insightsSentimentExtremeFearMeaning =>
+      'المستثمرون خائفون ويبيعون. يبلغ الخوف ذروته حين تنخفض الأسعار.';
+
+  @override
+  String get insightsSentimentFearMeaning =>
+      'المستثمرون حذرون ويشترون أقل. الثقة في السوق ضعيفة.';
+
+  @override
+  String get insightsSentimentNeutralMeaning =>
+      'المستثمرون منقسمون، فلا تميل المشاعر إلى أي جانب.';
+
+  @override
+  String get insightsSentimentGreedMeaning =>
+      'المستثمرون واثقون ويشترون. يبلغ الطمع ذروته حين ترتفع الأسعار.';
+
+  @override
+  String get insightsSentimentExtremeGreedMeaning =>
+      'المستثمرون في نشوة ويتدفقون للشراء بعد صعود طويل.';
+
+  @override
+  String get insightsNewsTitle => 'أخبار بيتكوين';
+
+  @override
+  String get insightsNewsIntro =>
+      'عناوين من خلاصات بيتكوين التي تتابعها هذه النسخة، تُدمج وتُحدَّث هنا.';
+
+  @override
+  String get insightsNewsEmpty =>
+      'لا توجد عناوين الآن. ستمتلئ هذه البطاقة فور الوصول إلى أي خلاصة.';
 
   @override
   String get insightsYourHoldings => 'ممتلكاتك';
@@ -2184,6 +2234,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'السقف مكتوب في البروتوكول ويفرضه كل عقدة. إنه ندرة لا يستطيع أي بنك مركزي مجاراتها — لكن الندرة لا تعني الاستقرار، وقليل من الأسواق يحدد سعرها عدد قليل من البائعين.';
 
   @override
+  String get insightsConceptSentimentTitle => 'ما هو مؤشر الخوف والطمع؟';
+
+  @override
+  String get insightsConceptSentimentBody =>
+      'درجة من ٠ إلى ١٠٠ لمزاج جمهور البيتكوين. الدرجة المنخفضة تعني الخوف والبيع، والمرتفعة تعني الثقة والشراء. تقول كيف يشعر الجمهور، لا إلى أين يتجه السعر.';
+
+  @override
   String get insightsConceptDashboardTitle => 'كيف تقرأ لوحتك';
 
   @override
@@ -2209,4 +2266,136 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsSatsQuick => 'جرّب مبالغ سريعة';
+
+  @override
+  String get privacyDocTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyDocLastUpdated => 'آخر تحديث: ديسمبر 2026';
+
+  @override
+  String get privacyDocIntro =>
+      'Hodler متتبع لمحفظة البيتكوين مفتوح المصدر ويمكنك استضافته بنفسك. توضح هذه السياسة أي بيانات شخصية يعالجها تطبيق Hodler للويب وواجهة API، ولأي غرض، وما الحقوق التي تخولها لك اللائحة العامة لحماية البيانات (GDPR) في الاتحاد الأوروبي.';
+
+  @override
+  String get privacyDocIncompleteNote =>
+      'لم تُقدَّم بيانات المشغّل بعد. وإلى أن تُقدَّم، فإن سياسة الخصوصية هذه غير مكتملة.';
+
+  @override
+  String get privacyDocContents => 'المحتوى';
+
+  @override
+  String get privacyDocScopeTitle => 'من هو المسؤول';
+
+  @override
+  String get privacyDocScopeBody =>
+      'يعالج البيانات الشخصية مشغّل نسخة Hodler التي تستخدمها. وهو من يقرر أغراض المعالجة ووسائلها ويُعدّ المسؤول عن المعالجة بالمعنى المقصود في المادة 4(7) من GDPR.\n\nتُدار صفحة الهبوط العامة ومستودع المصدر المفتوح من قِبل القائم على المشروع. وإذا كنت تشغّل نسخة Hodler خاصة بك، فأنت المسؤول عن البيانات المخزنة فيها.';
+
+  @override
+  String get privacyDocWebsiteTitle => 'عند زيارة هذا الموقع';
+
+  @override
+  String get privacyDocWebsiteBody =>
+      'يعالج خادم الويب الذي يقدّم Hodler تلقائيًا البيانات التي يرسلها متصفحك: عنوان IP، وتاريخ الطلب ووقته، والملف أو الواجهة المطلوبة، والصفحة المحيلة، والمتصفح ونظام التشغيل. وتسجّل واجهة API أيضًا بيانات وصفية عن الطلبات لاكتشاف إساءة الاستخدام.\n\nنستخدم هذه البيانات لتقديم الصفحة والحفاظ على أمن الخدمة وتشخيص الأعطال. الأساس القانوني هو المادة 6(1)(f) من GDPR (المصلحة المشروعة في تشغيل آمن وموثوق). ولا تُبنى منها ملفات تعريفية.\n\nتُحذف سجلات الخادم بعد 7 أيام، إلا إذا لزم الاحتفاظ بها مدة أطول للتحقيق في هجوم.';
+
+  @override
+  String get privacyDocStorageTitle => 'ملفات تعريف الارتباط والتخزين المحلي';
+
+  @override
+  String get privacyDocStorageBody =>
+      'لا يستخدم Hodler ملفات تعريف ارتباط إعلانية أو تحليلية أو تتبّعية، ولا خدمات تحليل من جهات خارجية.\n\nيخزّن تطبيق الويب في متصفحك معلومات ضرورية تقنيًا فقط: عنوان API الذي اخترته، ورمز جلستك، وتفضيلات اللغة والمظهر. هذه البيانات لازمة لعمل التطبيق (المادة 6(1)(b) من GDPR والقسم 25(2) من قانون TDDDG الألماني) وتُحذف عند تسجيل الخروج أو مسح بيانات الموقع.\n\nولأنه لا تُستخدم ملفات تعريف ارتباط غير ضرورية، لا تظهر نافذة موافقة.';
+
+  @override
+  String get privacyDocAccountTitle => 'الحساب والمصادقة';
+
+  @override
+  String get privacyDocAccountBody =>
+      'لاستخدام نسخة Hodler تنشئ حسابًا. نعالج بريدك الإلكتروني، وتجزئة (hash) لكلمة مرورك، وسرّ TOTP للمصادقة الثنائية إذا فعّلتها. وتُصرَّح الجلسات باستخدام رمز JWT.\n\nالأساس القانوني هو المادة 6(1)(b) من GDPR (تقديم الخدمة التي طلبتها). تبقى بيانات الحساب محفوظة حتى تحذف حسابك؛ وتخضع السجلات الأمنية للمدد المذكورة أعلاه.\n\nتُخزَّن كلمات المرور كتجزئة فقط ولا يمكن للمشغّل قراءتها.';
+
+  @override
+  String get privacyDocPortfolioTitle => 'بيانات المحفظة والاتصالات';
+
+  @override
+  String get privacyDocPortfolioBody =>
+      'يخزّن Hodler ما تضيفه أو توصله لحساب محفظتك: المعاملات اليدوية (المبالغ والتواريخ والملاحظات)، ومفاتيح API للبورصات، وعناوين المحافظ، والمفاتيح العامة الموسّعة أو واصفات watch-only، والمعاملات المستوردة من الشبكة.\n\nتُطلب مفاتيح API للبورصات بصلاحيات قراءة فقط. وتستخدم اتصالات المحافظ العناوين العامة وxpubs والواصفات فقط؛ ولا يطلب Hodler أبدًا عبارة استرداد أو جهاز توقيع.\n\nالأساس القانوني هو المادة 6(1)(b) من GDPR. وتُحذف البيانات المستوردة مع المحفظة أو البورصة المتصلة ومع حسابك.';
+
+  @override
+  String get privacyDocRecipientsTitle => 'المستلمون والمعالجون';
+
+  @override
+  String get privacyDocRecipientsBody =>
+      'قد يشمل تشغيل نسخة Hodler المستلمين التاليين:\n\n- مزوّد الاستضافة: [مزوّد الاستضافة مطلوب] — يستضيف هذه النسخة ويعالج البيانات نيابة عن المشغّل وفقًا للمادة 28 من GDPR.\n- CoinDesk: يجلب أسعار سوق البيتكوين. لا تحتوي الطلبات على بيانات حساب أو محفظة، لكن المزوّد يرى عنوان IP للخادم أو لجهازك.\n- Blockstream (Esplora): يبحث في معاملات الشبكة. تُرسل العناوين التي توصلها إلى هذه الخدمة، مما يكشف أن هذه النسخة تراقبها.\n- البورصات المتصلة: فقط عند توصيل إحداها. يُستخدم مفتاح API لقراءة الأرصدة والصفقات.\n\nلا تُباع أي بيانات. ولا توجد إعلانات أو تحليلات أو تتبّع.';
+
+  @override
+  String get privacyDocTransfersTitle =>
+      'النقل خارج الاتحاد الأوروبي/المنطقة الاقتصادية الأوروبية';
+
+  @override
+  String get privacyDocTransfersBody =>
+      'يقع بعض المستلمين في الولايات المتحدة (CoinDesk وBlockstream وGitHub وBuy Me a Coffee وKo-fi). ويحدث النقل عندما تتصل النسخة بهذه الخدمات أو عندما تفتح رابطًا خارجيًا.\n\nوعند الاقتضاء، يستند النقل إلى قرار كفاية مثل إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة، أو إلى البنود التعاقدية القياسية (المادة 46 من GDPR). وإذا لم ينطبق أي منهما، يستند النقل إلى المادة 49(1)(b) من GDPR لأنه ضروري لتقديم الخدمة التي طلبتها.\n\nالاستضافة الذاتية تُبقي مزيدًا من ذلك داخل بنيتك التحتية: شغّل واجهة API ونسخة Esplora خاصة بك، ولن تخرج العناوين من خادمك.';
+
+  @override
+  String get privacyDocRetentionTitle => 'مدة الاحتفاظ بالبيانات';
+
+  @override
+  String get privacyDocRetentionBody =>
+      'يحدد مشغّل النسخة مدد الاحتفاظ. وما لم يُضبط غير ذلك:\n\n- بيانات الحساب والمحفظة والاتصالات: حتى تحذفها أنت أو تحذف حسابك.\n- رموز الجلسات: حتى تنتهي صلاحيتها أو تسجّل الخروج.\n- سجلات الخادم: 7 أيام.\n- النسخ الاحتياطية: حتى 30 يومًا.\n- الأسعار وبيانات السوق المخزّنة مؤقتًا: من دقائق إلى ساعات؛ ولا تحتوي بيانات شخصية.\n\nقد تبقى البيانات المحذوفة في النسخ الاحتياطية حتى تنتهي صلاحيتها.';
+
+  @override
+  String get privacyDocSecurityTitle => 'الأمن';
+
+  @override
+  String get privacyDocSecurityBody =>
+      'ينقل Hodler البيانات عبر HTTPS، ويخزّن مفاتيح API للبورصات مشفّرة، ويحفظ كلمات المرور كتجزئة فقط، ويحمي الجلسات برموز موقّعة ومصادقة ثنائية اختيارية. والوصول إلى الخادم مقصور على المشغّل.\n\nلا يوجد نظام آمن تمامًا. وإذا استضفت بنفسك، يعتمد أمن البيانات أيضًا على طريقة تشغيل النسخة وتحديثها.';
+
+  @override
+  String get privacyDocRightsTitle => 'حقوقك';
+
+  @override
+  String get privacyDocRightsBody =>
+      'بموجب GDPR، لك الحق في الوصول إلى بياناتك (المادة 15)، وتصحيحها (المادة 16)، ومحوها (المادة 17)، وتقييد المعالجة (المادة 18)، ونقل البيانات (المادة 20). ويمكنك الاعتراض على المعالجة المستندة إلى المصالح المشروعة (المادة 21)، وسحب موافقتك في أي وقت بأثر مستقبلي (المادة 7(3)).\n\nلممارسة هذه الحقوق، اتصل بالمشغّل المذكور أعلاه. وإذا رأيت أن بياناتك تُعالج بشكل غير قانوني، يمكنك تقديم شكوى إلى هيئة رقابية (المادة 77)، ولا سيما في الدولة العضو التي تقيم فيها عادةً أو تعمل فيها أو مكان المخالفة المزعومة. الهيئة المختصة بهذه النسخة هي: [الهيئة الرقابية مطلوبة].';
+
+  @override
+  String get privacyDocObjectTitle => 'حق الاعتراض';
+
+  @override
+  String get privacyDocObjectBody =>
+      'حين تستند المعالجة إلى المادة 6(1)(f) من GDPR، يحق لك الاعتراض في أي وقت لأسباب تتعلق بوضعك الخاص. وعلى المشغّل حينئذٍ وقف المعالجة، إلا إذا أثبت أسبابًا مشروعة قاهرة ترجح على مصالحك، أو كانت المعالجة ضرورية لإقامة دعاوى قانونية أو ممارستها أو الدفاع عنها. وقد يعني الاعتراض على المعالجة الضرورية لتشغيل الخدمة أن الخدمة لم تعد قابلة للتقديم.';
+
+  @override
+  String get privacyDocAutomatedTitle => 'لا قرارات آلية';
+
+  @override
+  String get privacyDocAutomatedBody =>
+      'لا يستخدم Hodler قرارات آلية، بما في ذلك التنميط، تُنتج آثارًا قانونية أو تؤثر عليك تأثيرًا كبيرًا مشابهًا (المادة 22 من GDPR). ومعنويات السوق وأرقام المحفظة حسابات إعلامية؛ لا تقرر شيئًا عنك.';
+
+  @override
+  String get privacyDocProvisionTitle => 'تقديم البيانات والأطفال';
+
+  @override
+  String get privacyDocProvisionBody =>
+      'تقدّم البيانات طوعًا. وبيانات الحساب والاتصالات ضرورية لتتبع المحفظة؛ وبدونها لا يعمل التطبيق. ولا يوجد التزام قانوني أو تعاقدي بتقديمها.\n\nHodler ليس موجهًا إلى الأطفال. ولا يعالج المشغّل عن علم بيانات أطفال دون سن الموافقة المحددة في GDPR (16 عامًا في ألمانيا، وأقل حيث تنص الدول الأعضاء على ذلك).';
+
+  @override
+  String get privacyDocChangesTitle => 'تغييرات هذه السياسة';
+
+  @override
+  String get privacyDocChangesBody =>
+      'تُحدَّث هذه السياسة عندما تتغير المعالجة أو يقتضي القانون ذلك. ويُظهر التاريخ أعلى الصفحة النسخة السارية. وتُعلن التغييرات الجوهرية على هذه الصفحة؛ وإذا كان لديك حساب، ينبغي للمشغّل إبلاغك داخل التطبيق أيضًا.';
+
+  @override
+  String get privacyDocContactTitle => 'التواصل';
+
+  @override
+  String get privacyDocContactBody =>
+      'تُوجَّه الأسئلة حول هذه السياسة والطلبات المتعلقة ببياناتك إلى المشغّل المذكور أعلاه. ويمكن طرح الأسئلة التقنية حول المشروع مفتوح المصدر في مستودع GitHub.';
+
+  @override
+  String get privacyDocBackToTop => 'إلى الأعلى';
+
+  @override
+  String get landingFooterPrivacy => 'الخصوصية';
+
+  @override
+  String get landingPrivacyPolicyLink => 'اقرأ سياسة الخصوصية';
 }

@@ -14,13 +14,23 @@ class InsightsCard extends StatelessWidget {
   final Widget child;
   final IconData icon;
 
+  /// Optional control or status that belongs on the title row, such as the
+  /// sentiment band chip. Without one the header is just the icon and title.
+  final Widget? trailing;
+
   const InsightsCard({
     super.key,
     required this.title,
     required this.icon,
     required this.child,
     this.description,
+    this.trailing,
   });
+
+  /// The inset every insights card applies. A card that works out its own
+  /// content width for a shared row subtracts the same number.
+  static EdgeInsets paddingFor(BuildContext context) =>
+      EdgeInsets.all(context.spacing.xl);
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +38,7 @@ class InsightsCard extends StatelessWidget {
     final cs = theme.colorScheme;
 
     return GlassCard(
-      padding: EdgeInsets.all(context.spacing.xl),
+      padding: paddingFor(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -42,6 +52,10 @@ class InsightsCard extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(fontSize: 17),
                 ),
               ),
+              if (trailing != null) ...[
+                SizedBox(width: context.spacing.sm),
+                trailing!,
+              ],
             ],
           ),
           if (description != null) ...[
@@ -109,6 +123,124 @@ class InsightsStat extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Two cards side by side once the page is wide enough, stacked below that.
+///
+/// Both cards share one row height, so their bottom edges line up instead of
+/// leaving a hole under the shorter one. [IntrinsicHeight] measures the taller
+/// card and stretches the other to it, which keeps the content at its natural
+/// height above the card's own padding.
+///
+/// The row knows the width of each slot, so it hands that number to the cards
+/// ([InsightsCardSlot]) instead of letting them measure themselves: a
+/// [LayoutBuilder] cannot answer the intrinsic-height query above, and a card
+/// that measured itself would break the row it sits in.
+class InsightsCardRow extends StatelessWidget {
+  final List<Widget> children;
+
+  /// Width at which the cards sit side by side.
+  static const double minWidth = 880;
+
+  const InsightsCardRow({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = context.spacing.lg;
+
+        if (constraints.maxWidth < minWidth) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) SizedBox(height: gap),
+                InsightsCardSlot(
+                  width: constraints.maxWidth,
+                  child: children[i],
+                ),
+              ],
+            ],
+          );
+        }
+
+        // The gaps take their share first; what is left is split evenly, so a
+        // row of two cards gives each the same cell.
+        final slotWidth =
+            (constraints.maxWidth - gap * (children.length - 1)) /
+            children.length;
+
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) SizedBox(width: gap),
+                Expanded(
+                  child: InsightsCardSlot(width: slotWidth, child: children[i]),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The width a card occupies inside an [InsightsCardRow], padding included.
+///
+/// The row already resolved the geometry, so the card reads the number from
+/// here rather than measuring the same box a second time.
+class InsightsCardSlot extends InheritedWidget {
+  final double width;
+
+  const InsightsCardSlot({
+    super.key,
+    required this.width,
+    required super.child,
+  });
+
+  static double? widthOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<InsightsCardSlot>()?.width;
+
+  @override
+  bool updateShouldNotify(InsightsCardSlot oldWidget) =>
+      oldWidget.width != width;
+}
+
+/// Builds a card's content with the width it actually has to fill.
+///
+/// Inside an [InsightsCardRow] that width comes from the slot the row measured,
+/// [padding] removed. Anywhere else the card measures itself with a
+/// [LayoutBuilder], which is safe because no row is asking it for intrinsic
+/// dimensions in that case.
+class InsightsCardContent extends StatelessWidget {
+  /// The card's own padding. It is subtracted from the slot width because the
+  /// slot spans the whole card, padding included.
+  final EdgeInsetsGeometry padding;
+
+  final Widget Function(BuildContext context, double width) builder;
+
+  const InsightsCardContent({
+    super.key,
+    required this.padding,
+    required this.builder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final slotWidth = InsightsCardSlot.widthOf(context);
+    if (slotWidth != null) {
+      final inset = padding.resolve(Directionality.of(context)).horizontal;
+      return builder(context, slotWidth > inset ? slotWidth - inset : 0);
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) => builder(context, constraints.maxWidth),
     );
   }
 }

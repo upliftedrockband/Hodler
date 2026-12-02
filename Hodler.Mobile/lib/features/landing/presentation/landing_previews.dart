@@ -4,16 +4,17 @@ import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
-/// The hero's example: a real capture of the app's portfolio value card, not a
-/// redrawn one. The figures inside are the capture's own demo data, labelled
-/// "Illustrative data" beside the card.
+/// The first product chapter's example: a real capture of the app's portfolio
+/// value card, not a redrawn one. The figures inside are the capture's own demo
+/// data, covered by the section's "Illustrative data" note.
 class PortfolioSnapshotCard extends StatelessWidget {
   const PortfolioSnapshotCard({super.key, required this.hidden});
 
   final bool hidden;
 
   // The capture is trimmed to the card itself (the app's own rounded border
-  // is the frame), so the page does not draw a second border around it.
+  // is the frame), so the page does not draw a second border around it and no
+  // black drop shadow, which would smear on the near-black page.
   static const _aspect = 807 / 798;
   static const _radius = 22.0;
   static const _asset =
@@ -21,57 +22,24 @@ class PortfolioSnapshotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 430),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_radius),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.55),
-              blurRadius: 70,
-              offset: const Offset(0, 28),
+    return DecoratedBox(
+      decoration: LandingDecor.glow(alpha: 0.09),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: AspectRatio(
+              aspectRatio: _aspect,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(_radius),
+                child: hidden
+                    ? const _HiddenPreview()
+                    : const LandingCapture(asset: _asset),
+              ),
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(_radius),
-          child: AspectRatio(
-            aspectRatio: _aspect,
-            child: hidden
-                ? const _HiddenPreview()
-                : const LandingCapture(asset: _asset),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Portfolio dashboard preview for the first feature chapter: the real
-/// dashboard capture inside the window chrome the rest of the page uses.
-class DashboardPreviewCard extends StatelessWidget {
-  const DashboardPreviewCard({super.key, required this.hidden});
-
-  final bool hidden;
-
-  static const _aspect = 1600 / 913;
-  static const _asset = 'assets/images/screenshots/Hodler_Dashboard_Desktop.png';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return _PreviewWindow(
-      label: 'Hodler / ${l10n.portfolioTitle}',
-      child: AspectRatio(
-        aspectRatio: _aspect,
-        child: hidden
-            ? const _HiddenPreview()
-            : const LandingCapture(
-                asset: _asset,
-                alignment: Alignment.topCenter,
-              ),
       ),
     );
   }
@@ -121,79 +89,6 @@ class LedgerPreviewCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _PreviewWindow extends StatelessWidget {
-  const _PreviewWindow({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: LandingPalette.captureSurface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: LandingPalette.hairline),
-        // No drop shadow: the page is near-black, so a black blur behind the
-        // window reads as a smudge around the screenshot instead of depth.
-        // The hairline and the lighter capture surface do the separating.
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: SizedBox(
-              height: 38,
-              child: Row(
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(end: i == 2 ? 0 : 5),
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: LandingPalette.text.withValues(alpha: 0.22),
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: Center(
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LandingText.small.copyWith(
-                            fontSize: 11,
-                            color: LandingPalette.text.withValues(alpha: 0.55),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.account_balance_wallet_outlined,
-                    size: 14,
-                    color: LandingPalette.text.withValues(alpha: 0.4),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const LandingRule(),
-          child,
-        ],
       ),
     );
   }

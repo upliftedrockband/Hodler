@@ -3338,12 +3338,6 @@ abstract class AppLocalizations {
   /// **'More clarity at every step.'**
   String get landingFeaturesTitle;
 
-  /// No description provided for @landingFeaturesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The numbers come from your backend. Hodler shows them in the order you need them, without re-deriving a single figure.'**
-  String get landingFeaturesBody;
-
   /// No description provided for @landingFeature1Title.
   ///
   /// In en, this message translates to:
@@ -3353,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingFeature1Body.
   ///
   /// In en, this message translates to:
-  /// **'Balance, average cost, profit and loss, net investment and yearly performance. Your backend calculates; Hodler renders the result without re-deriving a single figure.'**
+  /// **'Balance, average cost, profit and loss, net investment and yearly performance, all in one card that follows the live price.'**
   String get landingFeature1Body;
 
   /// No description provided for @landingFeature1Point1.
@@ -3371,7 +3365,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingFeature1Point3.
   ///
   /// In en, this message translates to:
-  /// **'Yearly performance exactly as your backend calculates it'**
+  /// **'Yearly gain and loss, year by year'**
   String get landingFeature1Point3;
 
   /// No description provided for @landingFeature2Title.
@@ -3752,35 +3746,11 @@ abstract class AppLocalizations {
   /// **'Open Hodler'**
   String get landingFinalCta;
 
-  /// No description provided for @landingFooterTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.'**
-  String get landingFooterTagline;
-
   /// No description provided for @landingFooterSource.
   ///
   /// In en, this message translates to:
   /// **'Source'**
   String get landingFooterSource;
-
-  /// No description provided for @landingFooterIssues.
-  ///
-  /// In en, this message translates to:
-  /// **'Issues'**
-  String get landingFooterIssues;
-
-  /// No description provided for @landingFooterProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Project'**
-  String get landingFooterProject;
-
-  /// No description provided for @landingFooterSupport.
-  ///
-  /// In en, this message translates to:
-  /// **'Support'**
-  String get landingFooterSupport;
 
   /// No description provided for @landingFooterBitcoinOnly.
   ///
@@ -3857,7 +3827,7 @@ abstract class AppLocalizations {
   /// Supporting paragraph under the insights headline
   ///
   /// In en, this message translates to:
-  /// **'Plain-language context for the number on your dashboard: where the price stands, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.'**
+  /// **'Plain-language context for the number on your dashboard: where the price stands, how the market feels, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.'**
   String get insightsIntro;
 
   /// Title of the dashboard card that opens the insights page
@@ -3869,7 +3839,7 @@ abstract class AppLocalizations {
   /// Subtitle of the dashboard card that opens the insights page
   ///
   /// In en, this message translates to:
-  /// **'Market context, sats and the halving cycle, explained plainly.'**
+  /// **'Market sentiment, sats and the halving cycle, explained plainly.'**
   String get insightsPromoBody;
 
   /// Action label on the insights promo card
@@ -3919,6 +3889,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price history unavailable'**
   String get insightsPriceHistoryUnavailable;
+
+  /// Title of the fear and greed card on the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'Fear & Greed'**
+  String get insightsSentimentTitle;
+
+  /// One-line explanation under the fear and greed card title
+  ///
+  /// In en, this message translates to:
+  /// **'Where the bitcoin crowd sits today, between fear and greed.'**
+  String get insightsSentimentIntro;
+
+  /// Provenance line under the fear and greed gauge
+  ///
+  /// In en, this message translates to:
+  /// **'Source: alternative.me'**
+  String get insightsSentimentNote;
+
+  /// Shown when the fear and greed index could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'No reading right now. It comes back with the next daily update.'**
+  String get insightsSentimentUnavailable;
+
+  /// Label before the time the fear and greed reading was measured
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get insightsSentimentMeasured;
+
+  /// Footnote warning that sentiment is not a trading signal
+  ///
+  /// In en, this message translates to:
+  /// **'It describes the crowd, not the price. It is not a signal to trade on.'**
+  String get insightsSentimentContrarian;
+
+  /// Lowest band of the fear and greed scale (0-24)
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme fear'**
+  String get insightsSentimentExtremeFear;
+
+  /// Second band of the fear and greed scale (25-44)
+  ///
+  /// In en, this message translates to:
+  /// **'Fear'**
+  String get insightsSentimentFear;
+
+  /// Middle band of the fear and greed scale (45-55)
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get insightsSentimentNeutral;
+
+  /// Fourth band of the fear and greed scale (56-75)
+  ///
+  /// In en, this message translates to:
+  /// **'Greed'**
+  String get insightsSentimentGreed;
+
+  /// Highest band of the fear and greed scale (76-100)
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme greed'**
+  String get insightsSentimentExtremeGreed;
+
+  /// Plain-language meaning of a reading in the extreme fear band
+  ///
+  /// In en, this message translates to:
+  /// **'Investors are scared and selling. Fear runs highest when prices are falling.'**
+  String get insightsSentimentExtremeFearMeaning;
+
+  /// Plain-language meaning of a reading in the fear band
+  ///
+  /// In en, this message translates to:
+  /// **'Investors are cautious and buying less. Trust in the market is thin.'**
+  String get insightsSentimentFearMeaning;
+
+  /// Plain-language meaning of a reading in the neutral band
+  ///
+  /// In en, this message translates to:
+  /// **'Investors are unsure, so the mood pulls neither way.'**
+  String get insightsSentimentNeutralMeaning;
+
+  /// Plain-language meaning of a reading in the greed band
+  ///
+  /// In en, this message translates to:
+  /// **'Investors are confident and buying. Greed runs highest when prices are climbing.'**
+  String get insightsSentimentGreedMeaning;
+
+  /// Plain-language meaning of a reading in the extreme greed band
+  ///
+  /// In en, this message translates to:
+  /// **'Investors are euphoric and piling in after a long run-up.'**
+  String get insightsSentimentExtremeGreedMeaning;
+
+  /// Title of the news card on the insights page
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin news'**
+  String get insightsNewsTitle;
+
+  /// One-line explanation under the news card title
+  ///
+  /// In en, this message translates to:
+  /// **'Headlines from the Bitcoin feeds this instance follows, merged and refreshed here.'**
+  String get insightsNewsIntro;
+
+  /// Shown when no Bitcoin feed could be read
+  ///
+  /// In en, this message translates to:
+  /// **'No headlines right now. This card fills in as soon as a feed can be reached.'**
+  String get insightsNewsEmpty;
 
   /// Label above the amount of bitcoin the user holds
   ///
@@ -4094,6 +4178,18 @@ abstract class AppLocalizations {
   /// **'The cap is written into the protocol and enforced by every node. Scarcity is fixed in a way no central bank can match — but scarce does not mean stable, and few other markets are priced by so few sellers.'**
   String get insightsConceptSupplyBody;
 
+  /// Glossary entry title for the fear and greed score
+  ///
+  /// In en, this message translates to:
+  /// **'What is the Fear & Greed score?'**
+  String get insightsConceptSentimentTitle;
+
+  /// Glossary entry explaining what the fear and greed score means
+  ///
+  /// In en, this message translates to:
+  /// **'A score from 0 to 100 for the bitcoin crowd\'s mood. Low means people are scared and selling; high means they are confident and buying. It says how the crowd feels, not where the price goes next.'**
+  String get insightsConceptSentimentBody;
+
   /// Glossary entry title
   ///
   /// In en, this message translates to:
@@ -4135,6 +4231,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try a few amounts'**
   String get insightsSatsQuick;
+
+  /// Title of the public GDPR privacy policy page
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyDocTitle;
+
+  /// Version date shown on the privacy policy page
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: December 2026'**
+  String get privacyDocLastUpdated;
+
+  /// Introductory paragraph of the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).'**
+  String get privacyDocIntro;
+
+  /// Honest notice that the operator details are still missing
+  ///
+  /// In en, this message translates to:
+  /// **'Operator details have not yet been provided. This privacy policy is incomplete until they are.'**
+  String get privacyDocIncompleteNote;
+
+  /// Label of the privacy policy table of contents
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get privacyDocContents;
+
+  /// No description provided for @privacyDocScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is responsible'**
+  String get privacyDocScopeTitle;
+
+  /// No description provided for @privacyDocScopeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data is processed by the operator of the Hodler instance you are using. That operator decides on the purposes and means of processing and is the controller within the meaning of Art. 4(7) GDPR.\n\nThe project\'s public landing page and the open-source repository are maintained by the project maintainer. If you run your own Hodler instance, you are the controller for the data stored in it.'**
+  String get privacyDocScopeBody;
+
+  /// No description provided for @privacyDocWebsiteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When you visit this website'**
+  String get privacyDocWebsiteTitle;
+
+  /// No description provided for @privacyDocWebsiteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The web server that delivers Hodler automatically processes the data your browser sends so the page can be served: IP address, date and time of the request, requested file or endpoint, referrer, browser and operating system. The API also records request metadata to detect abuse.\n\nWe use this data to deliver the page, keep the service secure and diagnose faults. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure, reliable operation). No profiles are built from it.\n\nServer logs are deleted after 7 days unless a longer period is needed to investigate an attack.'**
+  String get privacyDocWebsiteBody;
+
+  /// No description provided for @privacyDocStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies and local storage'**
+  String get privacyDocStorageTitle;
+
+  /// No description provided for @privacyDocStorageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler sets no advertising, analytics or tracking cookies and uses no third-party analytics.\n\nThe web app stores strictly necessary information in your browser: the address of the API you chose, your session token, and your language and theme preference. These entries are required for the app to work (Art. 6(1)(b) GDPR and § 25(2) TDDDG) and are removed when you sign out or clear site data.\n\nBecause no non-essential cookies are used, no consent banner is shown.'**
+  String get privacyDocStorageBody;
+
+  /// No description provided for @privacyDocAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and authentication'**
+  String get privacyDocAccountTitle;
+
+  /// No description provided for @privacyDocAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To use a Hodler instance you create an account. We process your email address, a hash of your password and — if you enable it — a TOTP secret for two-factor authentication. Sessions are authorised with a JSON Web Token.\n\nThe legal basis is Art. 6(1)(b) GDPR (performance of the service you requested). Account data is kept until you delete your account; security-relevant logs follow the periods above.\n\nPasswords are stored only as a hash and cannot be read by the operator.'**
+  String get privacyDocAccountBody;
+
+  /// No description provided for @privacyDocPortfolioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio and connection data'**
+  String get privacyDocPortfolioTitle;
+
+  /// No description provided for @privacyDocPortfolioBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler stores what you add or connect so it can calculate your portfolio: manual transactions (amounts, dates, notes), exchange API keys, wallet addresses, extended public keys or watch-only descriptors, and imported on-chain transactions.\n\nExchange API keys are requested read-only. Wallet connections use public addresses, xpubs and descriptors only; Hodler never asks for a seed phrase or a signing device.\n\nThe legal basis is Art. 6(1)(b) GDPR. Imported transaction data is deleted with the connected wallet or exchange and with your account.'**
+  String get privacyDocPortfolioBody;
+
+  /// No description provided for @privacyDocRecipientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients and processors'**
+  String get privacyDocRecipientsTitle;
+
+  /// No description provided for @privacyDocRecipientsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.'**
+  String get privacyDocRecipientsBody;
+
+  /// No description provided for @privacyDocTransfersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers outside the EU/EEA'**
+  String get privacyDocTransfersTitle;
+
+  /// No description provided for @privacyDocTransfersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Some recipients are based in the United States (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.'**
+  String get privacyDocTransfersBody;
+
+  /// No description provided for @privacyDocRetentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How long data is kept'**
+  String get privacyDocRetentionTitle;
+
+  /// No description provided for @privacyDocRetentionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator of the instance configures retention. Unless configured otherwise:\n\n- Account, portfolio and connection data: until you delete them or your account.\n- Session tokens: until they expire or you sign out.\n- Server logs: 7 days.\n- Backups: up to 30 days.\n- Cached prices and market data: minutes to hours; they contain no personal data.\n\nDeleted data may remain in backups until those backups expire.'**
+  String get privacyDocRetentionBody;
+
+  /// No description provided for @privacyDocSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get privacyDocSecurityTitle;
+
+  /// No description provided for @privacyDocSecurityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler transmits data over HTTPS, stores exchange API keys encrypted, keeps passwords only as a hash, and protects sessions with signed tokens and optional two-factor authentication. Access to the server is limited to the operator.\n\nNo system is completely secure. If you self-host, the security of the data also depends on how you run and update the instance.'**
+  String get privacyDocSecurityBody;
+
+  /// No description provided for @privacyDocRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rights'**
+  String get privacyDocRightsTitle;
+
+  /// No description provided for @privacyDocRightsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].'**
+  String get privacyDocRightsBody;
+
+  /// No description provided for @privacyDocObjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to object'**
+  String get privacyDocObjectTitle;
+
+  /// No description provided for @privacyDocObjectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where processing is based on Art. 6(1)(f) GDPR, you have the right to object at any time on grounds relating to your particular situation. The operator must then stop processing unless it can demonstrate compelling legitimate grounds that outweigh your interests, or the processing serves to assert, exercise or defend legal claims. Objecting to processing that is strictly necessary to run the service may mean the service can no longer be provided.'**
+  String get privacyDocObjectBody;
+
+  /// No description provided for @privacyDocAutomatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No automated decisions'**
+  String get privacyDocAutomatedTitle;
+
+  /// No description provided for @privacyDocAutomatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler does not use automated decision-making, including profiling, that produces legal effects or similarly significantly affects you (Art. 22 GDPR). Market sentiment and portfolio figures are informational calculations; they do not decide anything about you.'**
+  String get privacyDocAutomatedBody;
+
+  /// No description provided for @privacyDocProvisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Providing data and children'**
+  String get privacyDocProvisionTitle;
+
+  /// No description provided for @privacyDocProvisionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You provide data voluntarily. Account and connection data is required for portfolio tracking; without it the app cannot work. There is no legal or contractual obligation to provide it.\n\nHodler is not directed at children. The operator does not knowingly process data of children below the age of consent set by the GDPR (16 in Germany, lower where member states provide otherwise).'**
+  String get privacyDocProvisionBody;
+
+  /// No description provided for @privacyDocChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to this policy'**
+  String get privacyDocChangesTitle;
+
+  /// No description provided for @privacyDocChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This policy is updated when the processing changes or the law requires it. The date at the top shows the current version. Material changes are announced on this page; if you have an account, the operator should also inform you in the app.'**
+  String get privacyDocChangesBody;
+
+  /// No description provided for @privacyDocContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get privacyDocContactTitle;
+
+  /// No description provided for @privacyDocContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions about this policy and requests concerning your data go to the operator named above. Technical questions about the open-source project can be raised in the GitHub repository.'**
+  String get privacyDocContactBody;
+
+  /// Link at the end of the long privacy policy that scrolls back up
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get privacyDocBackToTop;
+
+  /// Footer link that opens the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get landingFooterPrivacy;
+
+  /// Button in the privacy section that opens the full privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Read the privacy policy'**
+  String get landingPrivacyPolicyLink;
 }
 
 class _AppLocalizationsDelegate

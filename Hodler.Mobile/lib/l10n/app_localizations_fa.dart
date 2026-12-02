@@ -1762,15 +1762,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get landingFeaturesTitle => 'شفافیت بیشتر در هر قدم.';
 
   @override
-  String get landingFeaturesBody =>
-      'اعداد از بک‌اند تو می‌آیند. Hodler آن‌ها را به ترتیبی که لازم داری نشان می‌دهد، بدون اینکه هیچ رقمی را دوباره بسازد.';
-
-  @override
   String get landingFeature1Title => 'هر ساتوشی. یک تصویر روشن.';
 
   @override
   String get landingFeature1Body =>
-      'موجودی، میانگین هزینه، سود و زیان، سرمایه‌گذاری خالص و عملکرد سالانه. بک‌اند تو محاسبه می‌کند؛ Hodler نتیجه را نشان می‌دهد بدون اینکه هیچ رقمی را دوباره بسازد.';
+      'موجودی، میانگین هزینه، سود و زیان، سرمایه‌گذاری خالص و عملکرد سالانه، همه در یک کارت که قیمت زنده را دنبال می‌کند.';
 
   @override
   String get landingFeature1Point1 =>
@@ -1781,8 +1777,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'میانگین هزینه و سرمایه‌گذاری خالص برای کل پرتفوی';
 
   @override
-  String get landingFeature1Point3 =>
-      'عملکرد سالانه دقیقاً همان‌طور که بک‌اند محاسبه می‌کند';
+  String get landingFeature1Point3 => 'سود و زیان هر سال، سال به سال';
 
   @override
   String get landingFeature2Title => 'کل دفتر. از هر منبع.';
@@ -1998,20 +1993,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get landingFinalCta => 'باز کردن Hodler';
 
   @override
-  String get landingFooterTagline =>
-      'یک ردیاب پرتفوی بیت‌کوین روان، امن و بدون حاشیه. برای همه.';
-
-  @override
   String get landingFooterSource => 'منبع';
-
-  @override
-  String get landingFooterIssues => 'مشکلات';
-
-  @override
-  String get landingFooterProject => 'پروژه';
-
-  @override
-  String get landingFooterSupport => 'حمایت';
 
   @override
   String get landingFooterBitcoinOnly => 'فقط بیت‌کوین.';
@@ -2052,14 +2034,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsIntro =>
-      'توضیحی ساده برای عددی که در داشبورد می‌بینید: قیمت کجاست، ساتوشی چیست، چرا عرضه هر چهار سال کم می‌شود و این‌ها برای دارایی شما چه معنایی دارد.';
+      'توضیحی ساده برای عددی که در داشبورد می‌بینید: قیمت کجاست، حال‌وهوای بازار چگونه است، ساتوشی چیست، چرا عرضه هر چهار سال کم می‌شود و این‌ها برای دارایی شما چه معنایی دارد.';
 
   @override
   String get insightsPromoTitle => 'بینش‌های بیت‌کوین';
 
   @override
   String get insightsPromoBody =>
-      'فضای بازار، ساتوشی و چرخه هاوینگ، به زبان ساده.';
+      'احساسات بازار، ساتوشی و چرخه هاوینگ، به زبان ساده.';
 
   @override
   String get insightsPromoAction => 'مشاهده بینش‌ها';
@@ -2085,6 +2067,73 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsPriceHistoryUnavailable => 'تاریخچه قیمت در دسترس نیست';
+
+  @override
+  String get insightsSentimentTitle => 'ترس و طمع';
+
+  @override
+  String get insightsSentimentIntro =>
+      'این‌که حال‌وهوای بازار بیت‌کوین امروز میان ترس و طمع کجاست.';
+
+  @override
+  String get insightsSentimentNote => 'منبع: alternative.me';
+
+  @override
+  String get insightsSentimentUnavailable =>
+      'در حال حاضر قرائتی نیست. با به‌روزرسانی روزانهٔ بعدی برمی‌گردد.';
+
+  @override
+  String get insightsSentimentMeasured => 'به‌روزرسانی';
+
+  @override
+  String get insightsSentimentContrarian =>
+      'این توصیف جمعیت است، نه قیمت. نشانهٔ معامله نیست.';
+
+  @override
+  String get insightsSentimentExtremeFear => 'ترس شدید';
+
+  @override
+  String get insightsSentimentFear => 'ترس';
+
+  @override
+  String get insightsSentimentNeutral => 'خنثی';
+
+  @override
+  String get insightsSentimentGreed => 'طمع';
+
+  @override
+  String get insightsSentimentExtremeGreed => 'طمع شدید';
+
+  @override
+  String get insightsSentimentExtremeFearMeaning =>
+      'سرمایه‌گذاران ترسیده‌اند و می‌فروشند. ترس وقتی بیشتر می‌شود که قیمت‌ها در حال ریزش‌اند.';
+
+  @override
+  String get insightsSentimentFearMeaning =>
+      'سرمایه‌گذاران احتیاط می‌کنند و کمتر می‌خرند. اعتماد به بازار سست است.';
+
+  @override
+  String get insightsSentimentNeutralMeaning =>
+      'سرمایه‌گذاران دو دسته‌اند و احساس بازار به هیچ سویی نمی‌رود.';
+
+  @override
+  String get insightsSentimentGreedMeaning =>
+      'سرمایه‌گذاران مطمئن‌اند و می‌خرند. طمع وقتی بیشتر می‌شود که قیمت‌ها در حال بالا رفتن‌اند.';
+
+  @override
+  String get insightsSentimentExtremeGreedMeaning =>
+      'سرمایه‌گذاران سرخوش‌اند و پس از یک رشد طولانی هجوم می‌آورند.';
+
+  @override
+  String get insightsNewsTitle => 'اخبار بیت‌کوین';
+
+  @override
+  String get insightsNewsIntro =>
+      'تیترهای فیدهای بیت‌کوینی که این نسخه دنبال می‌کند، اینجا ادغام و تازه‌سازی می‌شوند.';
+
+  @override
+  String get insightsNewsEmpty =>
+      'اکنون تیتری نیست. این کارت به‌محض در دسترس بودن یک فید پر می‌شود.';
 
   @override
   String get insightsYourHoldings => 'دارایی شما';
@@ -2188,6 +2237,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'سقف در پروتکل نوشته شده و هر نود آن را اجرا می‌کند. کمبودی است که هیچ بانک مرکزی نمی‌تواند مشابهش را بسازد — اما کمیاب بودن یعنی باثبات بودن نیست، و کمتر بازاری با این تعداد کم فروشنده قیمت‌گذاری می‌شود.';
 
   @override
+  String get insightsConceptSentimentTitle => 'امتیاز ترس و طمع چیست؟';
+
+  @override
+  String get insightsConceptSentimentBody =>
+      'امتیازی از ۰ تا ۱۰۰ برای حال‌وهوای بازار بیت‌کوین. پایین یعنی ترس و فروش، بالا یعنی اعتماد و خرید. این امتیاز احساس جمعیت را می‌گوید، نه مسیر قیمت را.';
+
+  @override
   String get insightsConceptDashboardTitle => 'داشبورد خود را چگونه بخوانید';
 
   @override
@@ -2213,4 +2269,136 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsSatsQuick => 'چند مقدار را امتحان کنید';
+
+  @override
+  String get privacyDocTitle => 'سیاست حفظ حریم خصوصی';
+
+  @override
+  String get privacyDocLastUpdated => 'آخرین به‌روزرسانی: دسامبر ۲۰۲۶';
+
+  @override
+  String get privacyDocIntro =>
+      'Hodler یک ردیاب پرتفوی بیت‌کوین متن‌باز است که می‌توانید خودتان میزبانی کنید. این سیاست توضیح می‌دهد برنامه وب و API Hodler کدام داده‌های شخصی را پردازش می‌کنند، با چه هدفی، و بر اساس مقررات عمومی حفاظت از داده اتحادیه اروپا (GDPR) چه حقوقی دارید.';
+
+  @override
+  String get privacyDocIncompleteNote =>
+      'اطلاعات اپراتور هنوز ارائه نشده است. تا آن زمان این سیاست حفظ حریم خصوصی ناقص است.';
+
+  @override
+  String get privacyDocContents => 'محتوا';
+
+  @override
+  String get privacyDocScopeTitle => 'چه کسی مسئول است';
+
+  @override
+  String get privacyDocScopeBody =>
+      'داده‌های شخصی را اپراتور نسخه‌ای از Hodler که استفاده می‌کنید پردازش می‌کند. او درباره اهداف و روش‌های پردازش تصمیم می‌گیرد و کنترل‌کننده به معنای ماده ۴(۷) GDPR است.\n\nصفحه عمومی پروژه و مخزن متن‌باز توسط نگه‌دارنده پروژه اداره می‌شود. اگر نسخه Hodler خودتان را اجرا می‌کنید، شما کنترل‌کننده داده‌های ذخیره‌شده در آن هستید.';
+
+  @override
+  String get privacyDocWebsiteTitle => 'هنگام بازدید از این وب‌سایت';
+
+  @override
+  String get privacyDocWebsiteBody =>
+      'وب‌سروری که Hodler را ارائه می‌دهد به‌طور خودکار داده‌هایی را که مرورگر شما می‌فرستد پردازش می‌کند: نشانی IP، تاریخ و زمان درخواست، فایل یا نقطه پایانی درخواستی، ارجاع‌دهنده، مرورگر و سیستم‌عامل. API نیز فراداده درخواست‌ها را برای تشخیص سوءاستفاده ثبت می‌کند.\n\nاز این داده‌ها برای ارائه صفحه، حفظ امنیت سرویس و عیب‌یابی استفاده می‌کنیم. مبنای قانونی ماده ۶(۱)(f) GDPR است (منافع مشروع در بهره‌برداری امن و قابل اعتماد). از آن‌ها نمایه‌سازی نمی‌شود.\n\nگزارش‌های سرور پس از ۷ روز حذف می‌شوند، مگر آنکه برای بررسی یک حمله مدت بیشتری لازم باشد.';
+
+  @override
+  String get privacyDocStorageTitle => 'کوکی‌ها و ذخیره‌سازی محلی';
+
+  @override
+  String get privacyDocStorageBody =>
+      'Hodler هیچ کوکی تبلیغاتی، تحلیلی یا ردیابی و هیچ سرویس تحلیلی شخص ثالثی به کار نمی‌برد.\n\nبرنامه وب فقط اطلاعات ضروری فنی را در مرورگر ذخیره می‌کند: نشانی API انتخاب‌شده، توکن نشست، و تنظیمات زبان و ظاهر. این داده‌ها برای کار برنامه لازم‌اند (ماده ۶(۱)(b) GDPR و بند ۲۵(۲) قانون TDDDG آلمان) و با خروج از حساب یا پاک‌کردن داده‌های سایت حذف می‌شوند.\n\nچون کوکی غیرضروری استفاده نمی‌شود، بنر رضایت نمایش داده نمی‌شود.';
+
+  @override
+  String get privacyDocAccountTitle => 'حساب و احراز هویت';
+
+  @override
+  String get privacyDocAccountBody =>
+      'برای استفاده از نسخه Hodler حساب می‌سازید. نشانی ایمیل، هش رمز عبور و در صورت فعال‌سازی، رمز TOTP برای احراز هویت دومرحله‌ای پردازش می‌شود. نشست‌ها با توکن JWT مجاز می‌شوند.\n\nمبنای قانونی ماده ۶(۱)(b) GDPR است (ارائه خدماتی که درخواست کرده‌اید). داده‌های حساب تا حذف حساب نگه داشته می‌شود؛ گزارش‌های امنیتی تابع مدت‌های بالا هستند.\n\nرمزهای عبور فقط به‌صورت هش ذخیره می‌شوند و اپراتور نمی‌تواند آن‌ها را بخواند.';
+
+  @override
+  String get privacyDocPortfolioTitle => 'داده‌های پرتفوی و اتصال‌ها';
+
+  @override
+  String get privacyDocPortfolioBody =>
+      'Hodler آنچه را اضافه یا متصل می‌کنید برای محاسبه پرتفوی ذخیره می‌کند: تراکنش‌های دستی (مبالغ، تاریخ‌ها، یادداشت‌ها)، کلیدهای API صرافی‌ها، نشانی‌های کیف پول، کلیدهای عمومی توسعه‌یافته یا توصیف‌گرهای فقط‌خواندنی، و تراکنش‌های واردشده از زنجیره.\n\nکلیدهای API صرافی‌ها فقط با دسترسی خواندن درخواست می‌شوند. اتصال کیف پول تنها از نشانی‌های عمومی، xpub و توصیف‌گرها استفاده می‌کند؛ Hodler هرگز عبارت بازیابی یا دستگاه امضا نمی‌خواهد.\n\nمبنای قانونی ماده ۶(۱)(b) GDPR است. داده‌های واردشده همراه با کیف پول یا صرافی متصل و همراه با حساب شما حذف می‌شوند.';
+
+  @override
+  String get privacyDocRecipientsTitle => 'دریافت‌کنندگان و پردازشگران';
+
+  @override
+  String get privacyDocRecipientsBody =>
+      'بهره‌برداری از نسخه Hodler ممکن است این دریافت‌کنندگان را در بر بگیرد:\n\n- ارائه‌دهنده میزبانی: [ارائه‌دهنده میزبانی لازم است] — این نسخه را میزبانی می‌کند و داده‌ها را به‌نیابت از اپراتور طبق ماده ۲۸ GDPR پردازش می‌کند.\n- CoinDesk: قیمت‌های بازار بیت‌کوین را دریافت می‌کند. درخواست‌ها داده حساب یا پرتفوی ندارند، اما ارائه‌دهنده نشانی IP سرور یا دستگاه شما را می‌بیند.\n- Blockstream (Esplora): تراکنش‌های زنجیره را جست‌وجو می‌کند. نشانی‌هایی که متصل می‌کنید به این سرویس فرستاده می‌شود و آشکار می‌کند که این نسخه آن‌ها را رصد می‌کند.\n- صرافی‌های متصل: فقط وقتی یکی را متصل کنید. کلید API برای خواندن موجودی و معاملات استفاده می‌شود.\n\nهیچ داده‌ای فروخته نمی‌شود. تبلیغات، تحلیل و ردیابی وجود ندارد.';
+
+  @override
+  String get privacyDocTransfersTitle =>
+      'انتقال به خارج از اتحادیه اروپا/منطقه اقتصادی اروپا';
+
+  @override
+  String get privacyDocTransfersBody =>
+      'برخی دریافت‌کنندگان در ایالات متحده هستند (CoinDesk، Blockstream، GitHub، Buy Me a Coffee، Ko-fi). انتقال زمانی رخ می‌دهد که نسخه با این سرویس‌ها تماس می‌گیرد یا شما پیوندی خارجی را باز می‌کنید.\n\nدر صورت لزوم، انتقال بر تصمیم کفایت مانند چارچوب حریم خصوصی داده اتحادیه اروپا–آمریکا یا بندهای قراردادی استاندارد (ماده ۴۶ GDPR) استوار است. اگر هیچ‌کدام اعمال نشود، انتقال بر ماده ۴۹(۱)(b) GDPR استوار است، زیرا برای ارائه خدماتی که درخواست کرده‌اید ضروری است.\n\nمیزبانی شخصی بخش بیشتری از این را در زیرساخت خودتان نگه می‌دارد: API و نسخه Esplora خودتان را اجرا کنید تا نشانی‌ها از سرور شما خارج نشوند.';
+
+  @override
+  String get privacyDocRetentionTitle => 'مدت نگهداری داده‌ها';
+
+  @override
+  String get privacyDocRetentionBody =>
+      'اپراتور نسخه مدت‌های نگهداری را تعیین می‌کند. مگر آنکه غیر از این تنظیم شود:\n\n- داده‌های حساب، پرتفوی و اتصال‌ها: تا زمانی که شما آن‌ها یا حسابتان را حذف کنید.\n- توکن‌های نشست: تا انقضا یا خروج از حساب.\n- گزارش‌های سرور: ۷ روز.\n- نسخه‌های پشتیبان: تا ۳۰ روز.\n- قیمت‌ها و داده‌های بازار در حافظه نهان: از چند دقیقه تا چند ساعت؛ داده شخصی ندارند.\n\nداده‌های حذف‌شده ممکن است تا انقضای نسخه‌های پشتیبان در آن‌ها باقی بمانند.';
+
+  @override
+  String get privacyDocSecurityTitle => 'امنیت';
+
+  @override
+  String get privacyDocSecurityBody =>
+      'Hodler داده‌ها را از طریق HTTPS منتقل می‌کند، کلیدهای API صرافی‌ها را رمزنگاری‌شده ذخیره می‌کند، رمزهای عبور را فقط به‌صورت هش نگه می‌دارد و نشست‌ها را با توکن‌های امضاشده و احراز هویت دومرحله‌ای اختیاری محافظت می‌کند. دسترسی به سرور محدود به اپراتور است.\n\nهیچ سیستمی کاملاً امن نیست. در میزبانی شخصی، امنیت داده‌ها به نحوه اجرا و به‌روزرسانی نسخه نیز بستگی دارد.';
+
+  @override
+  String get privacyDocRightsTitle => 'حقوق شما';
+
+  @override
+  String get privacyDocRightsBody =>
+      'بر اساس GDPR حق دسترسی به داده‌ها (ماده ۱۵)، اصلاح (ماده ۱۶)، حذف (ماده ۱۷)، محدودکردن پردازش (ماده ۱۸) و قابلیت انتقال داده (ماده ۲۰) را دارید. می‌توانید به پردازش مبتنی بر منافع مشروع اعتراض کنید (ماده ۲۱) و رضایت خود را هر زمان با اثر برای آینده پس بگیرید (ماده ۷(۳)).\n\nبرای اعمال این حقوق با اپراتور ذکرشده در بالا تماس بگیرید. اگر معتقدید داده‌هایتان به‌طور غیرقانونی پردازش می‌شود، می‌توانید به یک مرجع نظارتی شکایت کنید (ماده ۷۷)، به‌ویژه در کشور عضوی که اقامتگاه معمول، محل کار یا محل تخلف ادعایی در آن است. مرجع صالح برای این نسخه: [مرجع نظارتی لازم است].';
+
+  @override
+  String get privacyDocObjectTitle => 'حق اعتراض';
+
+  @override
+  String get privacyDocObjectBody =>
+      'هرگاه پردازش بر ماده ۶(۱)(f) GDPR استوار باشد، حق دارید هر زمان به دلایل مربوط به وضعیت خاص خود اعتراض کنید. اپراتور باید پردازش را متوقف کند، مگر آنکه دلایل مشروع قاطعانه‌ای را اثبات کند که بر منافع شما برتری دارد، یا پردازش برای طرح، اعمال یا دفاع از دعاوی حقوقی باشد. اعتراض به پردازش ضروری برای اداره سرویس ممکن است به این معنا باشد که دیگر نمی‌توان خدمت را ارائه کرد.';
+
+  @override
+  String get privacyDocAutomatedTitle => 'بدون تصمیم‌گیری خودکار';
+
+  @override
+  String get privacyDocAutomatedBody =>
+      'Hodler از تصمیم‌گیری خودکار، از جمله نمایه‌سازی، که اثر حقوقی داشته باشد یا به‌طور مشابه به‌شکل معناداری بر شما اثر بگذارد استفاده نمی‌کند (ماده ۲۲ GDPR). احساسات بازار و ارقام پرتفوی محاسباتی اطلاعاتی هستند؛ درباره شما تصمیمی نمی‌گیرند.';
+
+  @override
+  String get privacyDocProvisionTitle => 'ارائه داده‌ها و کودکان';
+
+  @override
+  String get privacyDocProvisionBody =>
+      'شما داده‌ها را داوطلبانه ارائه می‌کنید. داده‌های حساب و اتصال برای پیگیری پرتفوی لازم‌اند؛ بدون آن‌ها برنامه کار نمی‌کند. هیچ الزام قانونی یا قراردادی برای ارائه آن‌ها وجود ندارد.\n\nHodler برای کودکان طراحی نشده است. اپراتور آگاهانه داده‌های کودکان زیر سن رضایت تعیین‌شده در GDPR (۱۶ سال در آلمان، کمتر در صورت تعیین کشورهای عضو) را پردازش نمی‌کند.';
+
+  @override
+  String get privacyDocChangesTitle => 'تغییرات این سیاست';
+
+  @override
+  String get privacyDocChangesBody =>
+      'این سیاست هنگام تغییر پردازش یا در صورت الزام قانون به‌روزرسانی می‌شود. تاریخ بالای صفحه نسخه فعلی را نشان می‌دهد. تغییرات مهم در این صفحه اعلام می‌شوند؛ اگر حساب دارید، اپراتور باید در برنامه نیز اطلاع دهد.';
+
+  @override
+  String get privacyDocContactTitle => 'تماس';
+
+  @override
+  String get privacyDocContactBody =>
+      'پرسش‌های مربوط به این سیاست و درخواست‌های مربوط به داده‌های شما باید به اپراتور ذکرشده در بالا ارسال شود. پرسش‌های فنی درباره پروژه متن‌باز را می‌توان در مخزن GitHub مطرح کرد.';
+
+  @override
+  String get privacyDocBackToTop => 'بازگشت به بالا';
+
+  @override
+  String get landingFooterPrivacy => 'حریم خصوصی';
+
+  @override
+  String get landingPrivacyPolicyLink => 'خواندن سیاست حفظ حریم خصوصی';
 }

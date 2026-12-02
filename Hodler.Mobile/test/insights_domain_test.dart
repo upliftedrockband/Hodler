@@ -96,8 +96,10 @@ void main() {
 
     test('has no ratio or break-even without holdings or money in', () {
       expect(
-        const PriceScenario(holdings: 0.5, netInvested: 0)
-            .resultPercentageAt(60000),
+        const PriceScenario(
+          holdings: 0.5,
+          netInvested: 0,
+        ).resultPercentageAt(60000),
         isNull,
       );
       expect(

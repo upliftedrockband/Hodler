@@ -78,3 +78,54 @@ class SupportServiceButton extends StatelessWidget {
     );
   }
 }
+
+/// The coffee and Ko-fi buttons as one responsive pair that fills its parent.
+///
+/// The two tip actions share the card's width instead of sitting at their own
+/// measure with dead space beside them: equal halves while both labels fit on
+/// one line, stacked full-width once the container is too narrow for that.
+/// The landing's support panel and the settings community card both use it, so
+/// the pair breaks at the same place on either surface.
+///
+/// Callers pass [stacked] from the width they already measure. The pair cannot
+/// decide it with a [LayoutBuilder] because the settings card sits inside an
+/// [IntrinsicHeight] row, and a layout builder has no intrinsic height to
+/// report there.
+class SupportServiceButtons extends StatelessWidget {
+  const SupportServiceButtons({
+    super.key,
+    required this.coffee,
+    required this.kofi,
+    required this.stacked,
+  });
+
+  /// Below this container width the labels stop fitting side by side and the
+  /// pair stacks. It accommodates the longest shipped translation ("Unterstütze
+  /// mich auf Ko-fi" and the Farsi label) on one line.
+  static const double sideBySideMinWidth = 560;
+
+  /// Whether a container of [availableWidth] is too narrow for one line.
+  static bool stacksAt(double availableWidth) =>
+      availableWidth < sideBySideMinWidth;
+
+  final SupportServiceButton coffee;
+  final SupportServiceButton kofi;
+  final bool stacked;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!stacked) {
+      return Row(
+        children: [
+          Expanded(child: coffee),
+          const SizedBox(width: 12),
+          Expanded(child: kofi),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [coffee, const SizedBox(height: 12), kofi],
+    );
+  }
+}

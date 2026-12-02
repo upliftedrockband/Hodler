@@ -1780,12 +1780,11 @@
   "landingAnyAddress": "Any Bitcoin address",
   "landingHowConnectionsWork": "How connections work",
   "landingFeaturesTitle": "More clarity at every step.",
-  "landingFeaturesBody": "The numbers come from your backend. Hodler shows them in the order you need them, without re-deriving a single figure.",
   "landingFeature1Title": "Every sat. One clear picture.",
-  "landingFeature1Body": "Balance, average cost, profit and loss, net investment and yearly performance. Your backend calculates; Hodler renders the result without re-deriving a single figure.",
+  "landingFeature1Body": "Balance, average cost, profit and loss, net investment and yearly performance, all in one card that follows the live price.",
   "landingFeature1Point1": "Portfolio value and P/L, with the percentage beside the amount",
   "landingFeature1Point2": "Average cost and net investment for the whole portfolio",
-  "landingFeature1Point3": "Yearly performance exactly as your backend calculates it",
+  "landingFeature1Point3": "Yearly gain and loss, year by year",
   "landingFeature2Title": "The whole ledger, from every source.",
   "landingFeature2Body": "Manual entries, exchange trades and on-chain wallet activity in one filterable ledger. Open a row for details, a note, or the block explorer.",
   "landingFeature2Point1": "Filter by year, type or exchange",
@@ -1852,11 +1851,7 @@
   "landingFinalTitle": "See Bitcoin more clearly.",
   "landingFinalBody": "Open Hodler, point it at your server, and get your numbers back.",
   "landingFinalCta": "Open Hodler",
-  "landingFooterTagline": "A seamless, secure, no bullshit bitcoin portfolio tracker for everyone.",
   "landingFooterSource": "Source",
-  "landingFooterIssues": "Issues",
-  "landingFooterProject": "Project",
-  "landingFooterSupport": "Support",
   "landingFooterBitcoinOnly": "Bitcoin only.",
   "landingFooterImpressum": "Impressum",
   "@landingFooterImpressum": {
@@ -1902,7 +1897,7 @@
   "@insightsHeadline":   {
     "description": "Headline of the insights page"
   },
-  "insightsIntro": "Plain-language context for the number on your dashboard: where the price stands, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.",
+  "insightsIntro": "Plain-language context for the number on your dashboard: where the price stands, how the market feels, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.",
   "@insightsIntro":   {
     "description": "Supporting paragraph under the insights headline"
   },
@@ -1910,7 +1905,7 @@
   "@insightsPromoTitle":   {
     "description": "Title of the dashboard card that opens the insights page"
   },
-  "insightsPromoBody": "Market context, sats and the halving cycle, explained plainly.",
+  "insightsPromoBody": "Market sentiment, sats and the halving cycle, explained plainly.",
   "@insightsPromoBody":   {
     "description": "Subtitle of the dashboard card that opens the insights page"
   },
@@ -1945,6 +1940,82 @@
   "insightsPriceHistoryUnavailable": "Price history unavailable",
   "@insightsPriceHistoryUnavailable":   {
     "description": "Shown when the instance has no stored historical price for a period"
+  },
+  "insightsSentimentTitle": "Fear & Greed",
+  "@insightsSentimentTitle":   {
+    "description": "Title of the fear and greed card on the insights page"
+  },
+  "insightsSentimentIntro": "Where the bitcoin crowd sits today, between fear and greed.",
+  "@insightsSentimentIntro":   {
+    "description": "One-line explanation under the fear and greed card title"
+  },
+  "insightsSentimentNote": "Source: alternative.me",
+  "@insightsSentimentNote":   {
+    "description": "Provenance line under the fear and greed gauge"
+  },
+  "insightsSentimentUnavailable": "No reading right now. It comes back with the next daily update.",
+  "@insightsSentimentUnavailable":   {
+    "description": "Shown when the fear and greed index could not be fetched"
+  },
+  "insightsSentimentMeasured": "Updated",
+  "@insightsSentimentMeasured":   {
+    "description": "Label before the time the fear and greed reading was measured"
+  },
+  "insightsSentimentContrarian": "It describes the crowd, not the price. It is not a signal to trade on.",
+  "@insightsSentimentContrarian":   {
+    "description": "Footnote warning that sentiment is not a trading signal"
+  },
+  "insightsSentimentExtremeFear": "Extreme fear",
+  "@insightsSentimentExtremeFear":   {
+    "description": "Lowest band of the fear and greed scale (0-24)"
+  },
+  "insightsSentimentFear": "Fear",
+  "@insightsSentimentFear":   {
+    "description": "Second band of the fear and greed scale (25-44)"
+  },
+  "insightsSentimentNeutral": "Neutral",
+  "@insightsSentimentNeutral":   {
+    "description": "Middle band of the fear and greed scale (45-55)"
+  },
+  "insightsSentimentGreed": "Greed",
+  "@insightsSentimentGreed":   {
+    "description": "Fourth band of the fear and greed scale (56-75)"
+  },
+  "insightsSentimentExtremeGreed": "Extreme greed",
+  "@insightsSentimentExtremeGreed":   {
+    "description": "Highest band of the fear and greed scale (76-100)"
+  },
+  "insightsSentimentExtremeFearMeaning": "Investors are scared and selling. Fear runs highest when prices are falling.",
+  "@insightsSentimentExtremeFearMeaning":   {
+    "description": "Plain-language meaning of a reading in the extreme fear band"
+  },
+  "insightsSentimentFearMeaning": "Investors are cautious and buying less. Trust in the market is thin.",
+  "@insightsSentimentFearMeaning":   {
+    "description": "Plain-language meaning of a reading in the fear band"
+  },
+  "insightsSentimentNeutralMeaning": "Investors are unsure, so the mood pulls neither way.",
+  "@insightsSentimentNeutralMeaning":   {
+    "description": "Plain-language meaning of a reading in the neutral band"
+  },
+  "insightsSentimentGreedMeaning": "Investors are confident and buying. Greed runs highest when prices are climbing.",
+  "@insightsSentimentGreedMeaning":   {
+    "description": "Plain-language meaning of a reading in the greed band"
+  },
+  "insightsSentimentExtremeGreedMeaning": "Investors are euphoric and piling in after a long run-up.",
+  "@insightsSentimentExtremeGreedMeaning":   {
+    "description": "Plain-language meaning of a reading in the extreme greed band"
+  },
+  "insightsNewsTitle": "Bitcoin news",
+  "@insightsNewsTitle":   {
+    "description": "Title of the news card on the insights page"
+  },
+  "insightsNewsIntro": "Headlines from the Bitcoin feeds this instance follows, merged and refreshed here.",
+  "@insightsNewsIntro":   {
+    "description": "One-line explanation under the news card title"
+  },
+  "insightsNewsEmpty": "No headlines right now. This card fills in as soon as a feed can be reached.",
+  "@insightsNewsEmpty":   {
+    "description": "Shown when no Bitcoin feed could be read"
   },
   "insightsYourHoldings": "Your holdings",
   "@insightsYourHoldings":   {
@@ -2080,6 +2151,14 @@
   "@insightsConceptSupplyBody":   {
     "description": "Glossary entry about the supply cap"
   },
+  "insightsConceptSentimentTitle": "What is the Fear & Greed score?",
+  "@insightsConceptSentimentTitle":   {
+    "description": "Glossary entry title for the fear and greed score"
+  },
+  "insightsConceptSentimentBody": "A score from 0 to 100 for the bitcoin crowd's mood. Low means people are scared and selling; high means they are confident and buying. It says how the crowd feels, not where the price goes next.",
+  "@insightsConceptSentimentBody":   {
+    "description": "Glossary entry explaining what the fear and greed score means"
+  },
   "insightsConceptDashboardTitle": "How to read your dashboard",
   "@insightsConceptDashboardTitle":   {
     "description": "Glossary entry title"
@@ -2113,5 +2192,67 @@
   "insightsSatsQuick": "Try a few amounts",
   "@insightsSatsQuick":   {
     "description": "Accessibility label for the quick amount chips in the sats converter"
+  },
+  "privacyDocTitle": "Privacy Policy",
+  "@privacyDocTitle": {
+    "description": "Title of the public GDPR privacy policy page"
+  },
+  "privacyDocLastUpdated": "Last updated: December 2026",
+  "@privacyDocLastUpdated": {
+    "description": "Version date shown on the privacy policy page"
+  },
+  "privacyDocIntro": "Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).",
+  "@privacyDocIntro": {
+    "description": "Introductory paragraph of the privacy policy"
+  },
+  "privacyDocIncompleteNote": "Operator details have not yet been provided. This privacy policy is incomplete until they are.",
+  "@privacyDocIncompleteNote": {
+    "description": "Honest notice that the operator details are still missing"
+  },
+  "privacyDocContents": "Contents",
+  "@privacyDocContents": {
+    "description": "Label of the privacy policy table of contents"
+  },
+  "privacyDocScopeTitle": "Who is responsible",
+  "privacyDocScopeBody": "Personal data is processed by the operator of the Hodler instance you are using. That operator decides on the purposes and means of processing and is the controller within the meaning of Art. 4(7) GDPR.\n\nThe project's public landing page and the open-source repository are maintained by the project maintainer. If you run your own Hodler instance, you are the controller for the data stored in it.",
+  "privacyDocWebsiteTitle": "When you visit this website",
+  "privacyDocWebsiteBody": "The web server that delivers Hodler automatically processes the data your browser sends so the page can be served: IP address, date and time of the request, requested file or endpoint, referrer, browser and operating system. The API also records request metadata to detect abuse.\n\nWe use this data to deliver the page, keep the service secure and diagnose faults. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure, reliable operation). No profiles are built from it.\n\nServer logs are deleted after 7 days unless a longer period is needed to investigate an attack.",
+  "privacyDocStorageTitle": "Cookies and local storage",
+  "privacyDocStorageBody": "Hodler sets no advertising, analytics or tracking cookies and uses no third-party analytics.\n\nThe web app stores strictly necessary information in your browser: the address of the API you chose, your session token, and your language and theme preference. These entries are required for the app to work (Art. 6(1)(b) GDPR and § 25(2) TDDDG) and are removed when you sign out or clear site data.\n\nBecause no non-essential cookies are used, no consent banner is shown.",
+  "privacyDocAccountTitle": "Account and authentication",
+  "privacyDocAccountBody": "To use a Hodler instance you create an account. We process your email address, a hash of your password and — if you enable it — a TOTP secret for two-factor authentication. Sessions are authorised with a JSON Web Token.\n\nThe legal basis is Art. 6(1)(b) GDPR (performance of the service you requested). Account data is kept until you delete your account; security-relevant logs follow the periods above.\n\nPasswords are stored only as a hash and cannot be read by the operator.",
+  "privacyDocPortfolioTitle": "Portfolio and connection data",
+  "privacyDocPortfolioBody": "Hodler stores what you add or connect so it can calculate your portfolio: manual transactions (amounts, dates, notes), exchange API keys, wallet addresses, extended public keys or watch-only descriptors, and imported on-chain transactions.\n\nExchange API keys are requested read-only. Wallet connections use public addresses, xpubs and descriptors only; Hodler never asks for a seed phrase or a signing device.\n\nThe legal basis is Art. 6(1)(b) GDPR. Imported transaction data is deleted with the connected wallet or exchange and with your account.",
+  "privacyDocRecipientsTitle": "Recipients and processors",
+  "privacyDocRecipientsBody": "Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator's behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.",
+  "privacyDocTransfersTitle": "Transfers outside the EU/EEA",
+  "privacyDocTransfersBody": "Some recipients are based in the United States (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.",
+  "privacyDocRetentionTitle": "How long data is kept",
+  "privacyDocRetentionBody": "The operator of the instance configures retention. Unless configured otherwise:\n\n- Account, portfolio and connection data: until you delete them or your account.\n- Session tokens: until they expire or you sign out.\n- Server logs: 7 days.\n- Backups: up to 30 days.\n- Cached prices and market data: minutes to hours; they contain no personal data.\n\nDeleted data may remain in backups until those backups expire.",
+  "privacyDocSecurityTitle": "Security",
+  "privacyDocSecurityBody": "Hodler transmits data over HTTPS, stores exchange API keys encrypted, keeps passwords only as a hash, and protects sessions with signed tokens and optional two-factor authentication. Access to the server is limited to the operator.\n\nNo system is completely secure. If you self-host, the security of the data also depends on how you run and update the instance.",
+  "privacyDocRightsTitle": "Your rights",
+  "privacyDocRightsBody": "Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].",
+  "privacyDocObjectTitle": "Right to object",
+  "privacyDocObjectBody": "Where processing is based on Art. 6(1)(f) GDPR, you have the right to object at any time on grounds relating to your particular situation. The operator must then stop processing unless it can demonstrate compelling legitimate grounds that outweigh your interests, or the processing serves to assert, exercise or defend legal claims. Objecting to processing that is strictly necessary to run the service may mean the service can no longer be provided.",
+  "privacyDocAutomatedTitle": "No automated decisions",
+  "privacyDocAutomatedBody": "Hodler does not use automated decision-making, including profiling, that produces legal effects or similarly significantly affects you (Art. 22 GDPR). Market sentiment and portfolio figures are informational calculations; they do not decide anything about you.",
+  "privacyDocProvisionTitle": "Providing data and children",
+  "privacyDocProvisionBody": "You provide data voluntarily. Account and connection data is required for portfolio tracking; without it the app cannot work. There is no legal or contractual obligation to provide it.\n\nHodler is not directed at children. The operator does not knowingly process data of children below the age of consent set by the GDPR (16 in Germany, lower where member states provide otherwise).",
+  "privacyDocChangesTitle": "Changes to this policy",
+  "privacyDocChangesBody": "This policy is updated when the processing changes or the law requires it. The date at the top shows the current version. Material changes are announced on this page; if you have an account, the operator should also inform you in the app.",
+  "privacyDocContactTitle": "Contact",
+  "privacyDocContactBody": "Questions about this policy and requests concerning your data go to the operator named above. Technical questions about the open-source project can be raised in the GitHub repository.",
+  "privacyDocBackToTop": "Back to top",
+  "@privacyDocBackToTop": {
+    "description": "Link at the end of the long privacy policy that scrolls back up"
+  },
+  "landingFooterPrivacy": "Privacy",
+  "@landingFooterPrivacy": {
+    "description": "Footer link that opens the privacy policy"
+  },
+  "landingPrivacyPolicyLink": "Read the privacy policy",
+  "@landingPrivacyPolicyLink": {
+    "description": "Button in the privacy section that opens the full privacy policy"
   }
 }

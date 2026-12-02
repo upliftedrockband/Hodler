@@ -1,3 +1,4 @@
+using Hodler.ApiService.Tests.Caching;
 using Hodler.Integration.ExternalApis.Caching;
 using Microsoft.Extensions.Caching.Distributed;
 
@@ -70,50 +71,6 @@ public class DistributedApiCacheTests
 
         // Assert
         Assert.Equal(50_000m, value!["BTC"]);
-    }
-
-    private sealed class RecordingDistributedCache : IDistributedCache
-    {
-        private readonly Dictionary<string, byte[]> _entries = [];
-
-        public DistributedCacheEntryOptions? LastOptions { get; private set; }
-
-        public byte[]? Get(string key) =>
-            _entries.TryGetValue(key, out var value) ? value : null;
-
-        public Task<byte[]?> GetAsync(string key, CancellationToken token = default) =>
-            Task.FromResult(Get(key));
-
-        public void Set(string key, byte[] value, DistributedCacheEntryOptions options)
-        {
-            LastOptions = options;
-            _entries[key] = value;
-        }
-
-        public Task SetAsync(
-            string key,
-            byte[] value,
-            DistributedCacheEntryOptions options,
-            CancellationToken token = default
-        )
-        {
-            Set(key, value, options);
-            return Task.CompletedTask;
-        }
-
-        public void Refresh(string key)
-        {
-        }
-
-        public Task RefreshAsync(string key, CancellationToken token = default) => Task.CompletedTask;
-
-        public void Remove(string key) => _entries.Remove(key);
-
-        public Task RemoveAsync(string key, CancellationToken token = default)
-        {
-            Remove(key);
-            return Task.CompletedTask;
-        }
     }
 
     private sealed class ThrowingDistributedCache : IDistributedCache

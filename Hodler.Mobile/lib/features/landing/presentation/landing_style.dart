@@ -27,11 +27,6 @@ class LandingPalette {
   /// Device and window chrome. Darker than the captures so a frame reads as
   /// the object around the screen instead of a second border on the bitmap.
   static const chrome = Color(0xFF141416);
-
-  /// The ground the app captures were taken on. Window chrome that touches a
-  /// capture uses it so the frame and the bitmap read as one surface; the
-  /// page's own near-black still separates them at the hairline.
-  static const captureSurface = Color(0xFF121214);
 }
 
 /// Responsive measurements for the landing page. Kept separate from
@@ -184,9 +179,6 @@ class LandingDecor {
           : null,
     );
   }
-
-  static Border get topHairline =>
-      const Border(top: BorderSide(color: LandingPalette.hairline));
 
   /// A soft accent wash for the page's decorative glows.
   ///
@@ -387,7 +379,7 @@ class LandingTextLink extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label),
+          Flexible(child: Text(label)),
           if (icon != null) ...[const SizedBox(width: 7), Icon(icon, size: 16)],
         ],
       ),
