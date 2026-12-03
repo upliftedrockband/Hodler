@@ -33,31 +33,48 @@ class HalvingCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final halvings = HalvingCycle.completed;
 
+    // Paired with the glossary the card can be stretched to that row's height;
+    // the epochs then spread over it and the next-halving chip stays on the
+    // base instead of leaving the card half empty.
+    final stretched = InsightsCardSlot.isStretchedOf(context);
+
+    Widget row(int index) => _HalvingRow(
+      halving: halvings[index],
+      prices: prices != null && index < prices!.length ? prices![index] : null,
+      loading: prices == null,
+      locale: locale,
+      currency: currency,
+    );
+
     return InsightsCard(
       icon: Icons.event_repeat,
       title: l10n.insightsHalvingTitle,
       description: l10n.insightsHalvingIntro,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: stretched
+            ? MainAxisAlignment.spaceBetween
+            : MainAxisAlignment.start,
         children: [
-          for (var index = 0; index < halvings.length; index++) ...[
-            if (index > 0) ...[
-              const SizedBox(height: 10),
-              Container(height: 1, color: cs.outline),
-              const SizedBox(height: 10),
-            ],
-            _HalvingRow(
-              halving: halvings[index],
-              prices: prices != null && index < prices!.length
-                  ? prices![index]
-                  : null,
-              loading: prices == null,
-              locale: locale,
-              currency: currency,
-            ),
-          ],
-          SizedBox(height: context.spacing.lg),
-          _NextHalvingRow(halving: HalvingCycle.next),
+          // Each epoch after the first carries its rule, so extra height lands
+          // above a rule and keeps it attached to the row below.
+          for (var index = 0; index < halvings.length; index++)
+            if (index == 0)
+              row(index)
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  Container(height: 1, color: cs.outline),
+                  const SizedBox(height: 10),
+                  row(index),
+                ],
+              ),
+          Padding(
+            padding: EdgeInsets.only(top: context.spacing.lg),
+            child: _NextHalvingRow(halving: HalvingCycle.next),
+          ),
         ],
       ),
     );

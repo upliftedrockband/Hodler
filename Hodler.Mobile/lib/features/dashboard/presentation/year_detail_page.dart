@@ -87,12 +87,15 @@ class _YearDetailPageState extends State<YearDetailPage> {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
+      extendBodyBehindAppBar: true,
       appBar: HodlerAppBar(
         title: '${l10n.fiscalYear} \u00B7 ${widget.year}',
         actions: const [PrivacyToggleButton()],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: glassAppBarInset(
+          context,
+        ).add(const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

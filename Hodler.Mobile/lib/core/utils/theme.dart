@@ -114,6 +114,25 @@ class AppThemes {
   static Color negativeColor(BuildContext context) =>
       negativeOn(Theme.of(context).brightness);
 
+  /// A hairline derived from `colorScheme.outline`, scaled by [factor].
+  ///
+  /// `outline` already carries the intended alpha — white at 10% in the dark
+  /// theme, ink at 8% in the light one. Passing an alpha straight to
+  /// `withValues` *replaces* that value instead of scaling it, so
+  /// `outline.withValues(alpha: 0.6)` draws a 60% white rule rather than a
+  /// sixth of one. Route every softened border and rule through here.
+  static Color hairline(BuildContext context, [double factor = 1]) {
+    final outline = Theme.of(context).colorScheme.outline;
+    return outline.withValues(alpha: outline.a * factor);
+  }
+
+  /// A panel that lifts off the page without drawing a bright outline: the ink
+  /// or paper tint at [opacity] over whatever surface it sits on.
+  static Color raised(BuildContext context, [double opacity = 0.04]) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? Colors.white.withValues(alpha: opacity)
+      : Colors.black.withValues(alpha: opacity);
+
   static TextStyle mono(double fontSize, Color color,
           {FontWeight? fontWeight, double? height, double? letterSpacing}) =>
       TextStyle(
@@ -255,6 +274,13 @@ class AppThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      // Material 3 paints `surfaceTint` (the orange primary) over an app bar
+      // once its page scrolls under it. The bar is transparent, so that tint
+      // *is* the bar's colour: a page turned brown-orange the moment it
+      // scrolled. Keep the bar transparent — the glass page is its
+      // background — and apply no tint or elevation on scroll.
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
       iconTheme: IconThemeData(color: textDark),
       // Keep trailing actions off the page edge: the IconButton's internal
       // padding alone leaves the icon only 12px from the edge, tighter than
@@ -362,6 +388,10 @@ class AppThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      // Same reason as the dark theme: no orange tint over a transparent bar
+      // when the page scrolls, so the glass surface stays the background.
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
       iconTheme: IconThemeData(color: textLight),
       // Keep trailing actions off the page edge: the IconButton's internal
       // padding alone leaves the icon only 12px from the edge, tighter than

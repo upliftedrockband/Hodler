@@ -87,18 +87,27 @@ class _InsightsPageState extends State<InsightsPage> {
       },
       child: PrivacyBuilder(
         builder: (context, valuesHidden) => Scaffold(
+          // The glass bar blurs the page, so the page has to pass behind it.
+          extendBodyBehindAppBar: true,
           appBar: HodlerAppBar(
             title: l10n.insights,
             actions: const [PrivacyToggleButton()],
           ),
           body: RefreshIndicator(
             onRefresh: _reload,
+            // The page starts behind the bar now, so the spinner has to start
+            // below it too instead of surfacing under the glass.
+            edgeOffset: glassAppBarInset(context).top,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
+              // Start below the bar, then let the content slide under it.
+              padding: glassAppBarInset(context).add(
+                const EdgeInsets.only(top: 8),
+              ),
               child: ResponsivePageBody(
                 maxWidth: 1120,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 40),
+                  padding: const EdgeInsets.only(bottom: 40),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -136,24 +145,24 @@ class _InsightsPageState extends State<InsightsPage> {
                             market: _market,
                             history: _priceHistory,
                             loadHistory: _loadPriceHistory,
-                            loading: _loadingHistory,
+                            loading: _loading,
                           ),
                           FearGreedCard(
                             sentiment: _sentiment,
-                            loading: _loadingHistory,
+                            loading: _loading,
                           ),
                         ],
                       ),
                       SizedBox(height: context.spacing.lg),
                       BitcoinNewsCard(
                         articles: _news ?? const [],
-                        loading: _loadingHistory,
+                        loading: _loading,
                       ),
                       SizedBox(height: context.spacing.lg),
                       InsightsCardRow(
                         children: [
                           if (_summary == null)
-                            const ShimmerLoading(height: 320)
+                            const _HoldingsCardSkeleton()
                           else
                             HoldingsScenarioCard(
                               summary: _summary!,
@@ -201,6 +210,11 @@ class _InsightsPageState extends State<InsightsPage> {
 
   FiatCurrency get _currency =>
       _summary?.currentBitcoinPrice.fiatCurrency ?? FiatCurrency.none;
+
+  /// True until the page has a summary to work from and its market data has
+  /// been read. The cards keep their skeletons in that window; "unavailable" is
+  /// only true once a read has actually finished empty.
+  bool get _loading => _summary == null || _loadingHistory;
 
   /// The closes behind a window the price card's pills select. The service
   /// splits windows wider than one API request, so 2Y, 3Y and Max are one call
@@ -290,5 +304,42 @@ class _InsightsPageState extends State<InsightsPage> {
     final halving = await halvingFuture;
     if (!mounted) return;
     setState(() => _halvingPrices = halving);
+  }
+}
+
+/// The holdings card before the summary arrives.
+///
+/// It keeps the card's own header and padding so the page does not swap a
+/// card for a bare grey slab while the dashboard is still loading.
+class _HoldingsCardSkeleton extends StatelessWidget {
+  const _HoldingsCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return InsightsCard(
+      icon: Icons.tune,
+      title: l10n.insightsHoldingsAtPriceTitle,
+      description: l10n.insightsHoldingsAtPriceIntro,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Expanded(child: ShimmerLoading(height: 30, borderRadius: 6)),
+              SizedBox(width: 12),
+              Expanded(child: ShimmerLoading(height: 30, borderRadius: 6)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const ShimmerLoading(height: 16, borderRadius: 8),
+          SizedBox(height: context.spacing.lg),
+          const ShimmerLoading(width: 180, height: 26, borderRadius: 6),
+          const SizedBox(height: 8),
+          const ShimmerLoading(width: 220, height: 10, borderRadius: 4),
+        ],
+      ),
+    );
   }
 }

@@ -61,12 +61,15 @@ class _AllWalletsPageState extends State<AllWalletsPage> {
       },
       child: PrivacyBuilder(
         builder: (context, valuesHidden) => Scaffold(
+          extendBodyBehindAppBar: true,
           appBar: HodlerAppBar(
             title: l10n.connectedWallets,
             actions: const [PrivacyToggleButton()],
           ),
           body: ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            padding: glassAppBarInset(
+              context,
+            ).add(const EdgeInsets.only(top: 8, bottom: 32)),
             children: [
               Center(
                 child: ConstrainedBox(

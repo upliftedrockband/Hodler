@@ -6,7 +6,9 @@ import 'package:hodler/core/utils/theme.dart';
 ///
 /// The canvas is the mockup's fixed 560 × 200 drawing, scaled down to the card
 /// width. The flow stays left-to-right inside right-to-left layouts because the
-/// arrows describe a payment path, not reading order.
+/// arrows describe a payment path, not reading order. Labels are drawn back up
+/// toward their authored size when the card is narrow, so a phone never gets
+/// 7px node detail lines.
 class LightningRoutingDiagram extends StatelessWidget {
   final String alice;
   final String relay;
@@ -46,8 +48,8 @@ class LightningRoutingDiagram extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: cs.surface,
-          borderRadius: BorderRadius.circular(context.radii.sm),
-          border: Border.all(color: cs.outline.withValues(alpha: 0.7)),
+          borderRadius: BorderRadius.circular(context.radii.md),
+          border: Border.all(color: AppThemes.hairline(context, 0.8)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -56,7 +58,7 @@ class LightningRoutingDiagram extends StatelessWidget {
             Directionality(
               textDirection: TextDirection.ltr,
               child: AspectRatio(
-                aspectRatio: 560 / 200,
+                aspectRatio: 560 / 178,
                 child: CustomPaint(
                   painter: _RoutingPainter(
                     alice: alice,
@@ -67,13 +69,29 @@ class LightningRoutingDiagram extends StatelessWidget {
                     shopDetail: shopDetail,
                     firstHop: firstHop,
                     secondHop: secondHop,
-                    note: note,
                     brand: AppThemes.primary,
                     brandText: AppThemes.primaryTextColor(context),
                     text: cs.onSurface,
                     muted: cs.onSurfaceVariant,
-                    surface2: cs.surfaceContainerHigh,
-                    hairline: cs.outline,
+                    surface2: AppThemes.raised(context, 0.05),
+                    hairline: AppThemes.hairline(context, 0.9),
+                  ),
+                ),
+              ),
+            ),
+            // The routing note is a sentence, not geometry: set it as text so
+            // it can wrap on a phone instead of being scaled into the drawing.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  note,
+                  textAlign: TextAlign.center,
+                  style: AppThemes.mono(
+                    11,
+                    cs.onSurfaceVariant,
+                    height: 1.5,
                   ),
                 ),
               ),
@@ -82,7 +100,7 @@ class LightningRoutingDiagram extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+                  top: BorderSide(color: AppThemes.hairline(context, 0.8)),
                 ),
               ),
               child: Text(
@@ -110,7 +128,6 @@ class _RoutingPainter extends CustomPainter {
   final String shopDetail;
   final String firstHop;
   final String secondHop;
-  final String note;
   final Color brand;
   final Color brandText;
   final Color text;
@@ -127,7 +144,6 @@ class _RoutingPainter extends CustomPainter {
     required this.shopDetail,
     required this.firstHop,
     required this.secondHop,
-    required this.note,
     required this.brand,
     required this.brandText,
     required this.text,
@@ -140,7 +156,12 @@ class _RoutingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0) return;
     canvas.save();
-    canvas.scale(size.width / 560, size.height / 200);
+    canvas.scale(size.width / 560, size.height / 178);
+
+    // The figure keeps its 560 × 178 proportions, so a narrow column would
+    // shrink its labels to an unreadable size. Text is drawn back up toward
+    // its authored size while the geometry keeps scaling.
+    final labelScale = (560 / size.width).clamp(1.0, 1.5);
 
     final flow = Paint()
       ..color = brand
@@ -152,13 +173,12 @@ class _RoutingPainter extends CustomPainter {
     _arrowHead(canvas, const Offset(220, 83), const Offset(1, 0), brand);
     _arrowHead(canvas, const Offset(451, 83), const Offset(1, 0), brand);
 
-    _node(canvas, 70, alice, aliceDetail, highlighted: true);
-    _node(canvas, 280, relay, relayDetail, highlighted: false);
-    _node(canvas, 490, shop, shopDetail, highlighted: true);
+    _node(canvas, 70, alice, aliceDetail, highlighted: true, scale: labelScale);
+    _node(canvas, 280, relay, relayDetail, highlighted: false, scale: labelScale);
+    _node(canvas, 490, shop, shopDetail, highlighted: true, scale: labelScale);
 
-    _text(canvas, firstHop, 170, 53, color: brandText);
-    _text(canvas, secondHop, 390, 53, color: brandText);
-    _text(canvas, note, 280, 191, color: muted, size: 10);
+    _text(canvas, firstHop, 170, 53, color: brandText, scale: labelScale);
+    _text(canvas, secondHop, 390, 53, color: brandText, scale: labelScale);
 
     canvas.restore();
   }
@@ -169,17 +189,18 @@ class _RoutingPainter extends CustomPainter {
     String name,
     String detail, {
     required bool highlighted,
+    required double scale,
   }) {
     canvas.drawCircle(
       Offset(x, 83),
       37,
-      Paint()..color = highlighted ? brand.withValues(alpha: 0.10) : surface2,
+      Paint()..color = highlighted ? brand.withValues(alpha: 0.08) : surface2,
     );
     canvas.drawCircle(
       Offset(x, 83),
       37,
       Paint()
-        ..color = highlighted ? brand : hairline
+        ..color = highlighted ? brand.withValues(alpha: 0.75) : hairline
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
@@ -194,8 +215,8 @@ class _RoutingPainter extends CustomPainter {
       ..close();
     canvas.drawPath(bolt, Paint()..color = brand);
 
-    _text(canvas, name, x, 144, color: text, size: 14);
-    _text(canvas, detail, x, 164, color: muted, size: 11);
+    _text(canvas, name, x, 141, color: text, size: 14, scale: scale);
+    _text(canvas, detail, x, 163, color: muted, size: 11, scale: scale);
   }
 
   void _arrowHead(Canvas canvas, Offset tip, Offset direction, Color color) {
@@ -216,6 +237,7 @@ class _RoutingPainter extends CustomPainter {
     double baseline, {
     required Color color,
     double size = 11,
+    double scale = 1,
   }) {
     final painter = TextPainter(
       text: TextSpan(
@@ -223,7 +245,7 @@ class _RoutingPainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontFamily: AppThemes.monoFontFamily,
-          fontSize: size,
+          fontSize: size * scale,
           height: 1,
         ),
       ),
@@ -246,7 +268,6 @@ class _RoutingPainter extends CustomPainter {
         oldDelegate.shopDetail != shopDetail ||
         oldDelegate.firstHop != firstHop ||
         oldDelegate.secondHop != secondHop ||
-        oldDelegate.note != note ||
         oldDelegate.brand != brand ||
         oldDelegate.brandText != brandText ||
         oldDelegate.text != text ||

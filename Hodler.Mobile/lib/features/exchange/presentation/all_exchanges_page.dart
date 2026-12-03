@@ -49,12 +49,15 @@ class _AllExchangesPageState extends State<AllExchangesPage> {
       },
       child: PrivacyBuilder(
         builder: (context, valuesHidden) => Scaffold(
+          extendBodyBehindAppBar: true,
           appBar: HodlerAppBar(
             title: l10n.connectedExchanges,
             actions: const [PrivacyToggleButton()],
           ),
           body: ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 32),
+            padding: glassAppBarInset(
+              context,
+            ).add(const EdgeInsets.only(top: 8, bottom: 32)),
             children: [
               Center(
                 child: ConstrainedBox(

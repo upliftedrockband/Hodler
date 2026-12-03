@@ -147,16 +147,22 @@ class _MarketContextCardState extends State<MarketContextCard> {
           ],
         ),
         SizedBox(height: context.spacing.md),
-        Text(
-          price == null
-              ? '\u2014'
-              : InsightsFormat.fiat(price, widget.currency),
-          textDirection: TextDirection.ltr,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontSize: 34,
-            letterSpacing: -0.8,
+        // Before the summary arrives the figure is unknown, not missing: the
+        // skeleton says "still reading" where an en dash would claim the price
+        // is unavailable.
+        if (price == null && widget.loading)
+          const ShimmerLoading(width: 220, height: 34, borderRadius: 8)
+        else
+          Text(
+            price == null
+                ? '\u2014'
+                : InsightsFormat.fiat(price, widget.currency),
+            textDirection: TextDirection.ltr,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: 34,
+              letterSpacing: -0.8,
+            ),
           ),
-        ),
         SizedBox(height: context.spacing.sm),
         // The move the selected chart window describes, set under the price so
         // the headline figure and its change stay one statement while the pills

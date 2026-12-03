@@ -53,25 +53,45 @@ class _ConceptsCardState extends State<ConceptsCard> {
       ),
     ];
 
+    // A card paired with the halving card inherits that row's height. The rows
+    // spread over it so the card closes on its base instead of leaving a pool of
+    // empty glass under the last question.
+    final stretched = InsightsCardSlot.isStretchedOf(context);
+
+    Widget row(int index) => _ConceptRow(
+      concept: concepts[index],
+      open: _openIndex == index,
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      onTap: () => setState(() {
+        _openIndex = _openIndex == index ? null : index;
+      }),
+    );
+
     return InsightsCard(
       icon: Icons.menu_book_outlined,
       title: l10n.insightsConceptsTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: stretched
+            ? MainAxisAlignment.spaceBetween
+            : MainAxisAlignment.start,
         children: [
-          for (var index = 0; index < concepts.length; index++) ...[
-            if (index > 0) Container(height: 1, color: cs.outline),
-            _ConceptRow(
-              concept: concepts[index],
-              open: _openIndex == index,
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              onTap: () => setState(() {
-                _openIndex = _openIndex == index ? null : index;
-              }),
-            ),
-          ],
+          // Each block after the first carries its own rule, so the extra space
+          // a stretched card has to spend lands above a rule rather than
+          // detaching one from both of its rows.
+          for (var index = 0; index < concepts.length; index++)
+            if (index == 0)
+              row(index)
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(height: 1, color: cs.outline),
+                  row(index),
+                ],
+              ),
         ],
       ),
     );

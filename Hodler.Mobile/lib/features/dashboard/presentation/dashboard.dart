@@ -10,6 +10,7 @@ import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/promo_card.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
@@ -135,7 +136,13 @@ class _DashboardPageState extends State<DashboardPage>
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
+      // The bar is frosted glass, so the dashboard has to pass behind it.
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        flexibleSpace: glassAppBarSurface(context),
         // The brand's own padding is bought back here so the mark keeps the
         // same optical left edge on web, where the lockup is tappable.
         titleSpacing: kIsWeb ? 12 : null,
@@ -153,6 +160,9 @@ class _DashboardPageState extends State<DashboardPage>
         ],
       ),
       body: RefreshIndicator(
+        // The dashboard starts behind the glass bar, so the spinner has to
+        // start below it instead of surfacing under the glass.
+        edgeOffset: glassAppBarInset(context).top,
         onRefresh: () async {
           context.read<PortfolioBloc>()
             ..add(const LoadPortfolioChart())
@@ -165,7 +175,10 @@ class _DashboardPageState extends State<DashboardPage>
             constraints: const BoxConstraints(maxWidth: 1440),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              // Start below the bar, then let the cards slide under it.
+              padding: glassAppBarInset(context).add(
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

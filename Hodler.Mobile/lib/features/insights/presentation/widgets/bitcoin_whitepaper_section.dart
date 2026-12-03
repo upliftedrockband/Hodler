@@ -33,8 +33,8 @@ class _BitcoinWhitepaperSectionState extends State<BitcoinWhitepaperSection> {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-          bottom: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+          top: BorderSide(color: AppThemes.hairline(context)),
+          bottom: BorderSide(color: AppThemes.hairline(context)),
         ),
       ),
       padding: const EdgeInsets.symmetric(vertical: 32),
@@ -70,8 +70,8 @@ class _BitcoinWhitepaperSectionState extends State<BitcoinWhitepaperSection> {
                 Text(
                   content.summary,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                    height: 2,
+                    fontSize: 15,
+                    height: 1.7,
                     color: cs.onSurface,
                   ),
                 ),
@@ -87,7 +87,7 @@ class _BitcoinWhitepaperSectionState extends State<BitcoinWhitepaperSection> {
             padding: const EdgeInsets.only(top: 20),
             decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+                top: BorderSide(color: AppThemes.hairline(context)),
               ),
             ),
             child: LayoutBuilder(
@@ -154,9 +154,9 @@ class _BitcoinWhitepaperSectionState extends State<BitcoinWhitepaperSection> {
         fontWeight: FontWeight.w500,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.radii.sm),
+        borderRadius: BorderRadius.circular(context.radii.md),
       ),
-      side: BorderSide(color: cs.outline),
+      side: BorderSide(color: AppThemes.hairline(context, 1.2)),
     );
   }
 }
@@ -175,8 +175,8 @@ class _Steps extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 20),
       decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-          bottom: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+          top: BorderSide(color: AppThemes.hairline(context)),
+          bottom: BorderSide(color: AppThemes.hairline(context)),
         ),
       ),
       child: LayoutBuilder(
@@ -295,8 +295,8 @@ class _Concept extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: cs.surface,
-            borderRadius: BorderRadius.circular(context.radii.sm),
-            border: Border.all(color: cs.outline.withValues(alpha: 0.7)),
+            borderRadius: BorderRadius.circular(context.radii.md),
+            border: Border.all(color: AppThemes.hairline(context, 0.8)),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -311,7 +311,7 @@ class _Concept extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+                    top: BorderSide(color: AppThemes.hairline(context, 0.8)),
                   ),
                 ),
                 child: Text(
@@ -336,7 +336,7 @@ class _Concept extends StatelessWidget {
         Text(
           concept.reference,
           style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 11,
+            fontSize: 12,
             color: cs.onSurfaceVariant,
           ),
         ),
@@ -344,17 +344,17 @@ class _Concept extends StatelessWidget {
         Text(
           concept.title,
           style: theme.textTheme.titleSmall?.copyWith(
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
-            height: 24 / 14,
+            height: 24 / 15,
           ),
         ),
         SizedBox(height: context.spacing.sm),
         Text(
           concept.text,
           style: theme.textTheme.bodySmall?.copyWith(
-            fontSize: 12,
-            height: 2,
+            fontSize: 13,
+            height: 1.7,
             color: cs.onSurfaceVariant,
           ),
         ),
@@ -382,8 +382,8 @@ class _Takeaway extends StatelessWidget {
             TextSpan(
               text: '$label ',
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                height: 24 / 14,
+                fontSize: 15,
+                height: 1.7,
                 fontWeight: FontWeight.w500,
                 color: AppThemes.primaryTextColor(context),
               ),
@@ -391,8 +391,8 @@ class _Takeaway extends StatelessWidget {
             TextSpan(
               text: text,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                height: 24 / 14,
+                fontSize: 15,
+                height: 1.7,
                 color: cs.onSurface,
               ),
             ),

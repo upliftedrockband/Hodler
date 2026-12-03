@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/insights/domain/bitcoin_price_point.dart';
 import 'package:hodler/features/insights/domain/market_context.dart';
 import 'package:hodler/features/insights/presentation/widgets/market_context_card.dart';
@@ -55,6 +56,7 @@ Widget _card({
   List<BitcoinPricePoint>? history,
   Future<List<BitcoinPricePoint>> Function(DateTime, DateTime)? loadHistory,
   bool loading = false,
+  double? price = 54771.50,
   double width = 520,
   TextDirection direction = TextDirection.ltr,
   ThemeData? theme,
@@ -72,7 +74,7 @@ Widget _card({
           child: SizedBox(
             width: width,
             child: MarketContextCard(
-              currentPrice: 54771.50,
+              currentPrice: price,
               currency: FiatCurrency.euro,
               market: _market,
               history: history,
@@ -298,5 +300,24 @@ void main() {
 
     expect(find.byType(LineChart), findsNothing);
     expect(find.text('Price history unavailable'), findsNothing);
+  });
+
+  testWidgets('keeps a skeleton where the price goes until it is known', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_card(price: null, loading: true));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('\u2014'), findsNothing);
+    expect(find.byType(ShimmerLoading), findsWidgets);
+  });
+
+  testWidgets('says the price is unknown once loading ends empty', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_card(price: null));
+    await tester.pumpAndSettle();
+
+    expect(find.text('\u2014'), findsOneWidget);
   });
 }

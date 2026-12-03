@@ -69,7 +69,7 @@ class LearnSectionHeader extends StatelessWidget {
               title,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontSize: wide ? 24 : 20,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
                 height: 1.25,
               ),
@@ -78,7 +78,7 @@ class LearnSectionHeader extends StatelessWidget {
             Text(
               subtitle,
               style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 12,
+                fontSize: 13,
                 height: 1.5,
                 color: cs.onSurfaceVariant,
               ),
@@ -131,18 +131,25 @@ class ExplanationTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = context.theme.colorScheme;
+    final radius = context.radii.md;
 
     return Container(
-      // 56dp track with 4dp inset leaves a 48dp tap target per tab.
-      height: 56,
+      // 58dp track: the 4dp inset and the 1dp border on each side are both
+      // subtracted from the child, leaving the 48dp tap target per tab.
+      height: 58,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(context.radii.sm),
-        border: Border.all(color: cs.outline),
+        // The track is a recess: a barely-there ink tint, closed by a hairline
+        // rather than the bright outline a raw `withValues` would draw.
+        color: AppThemes.raised(context, 0.04),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: AppThemes.hairline(context, 0.7)),
       ),
       child: Row(
+        // Stretch, not centre: the two levels must fill the 48dp inside the
+        // track. Left loose, each plate collapsed to its text height and read
+        // as a thin lozenge floating in the middle of the recess.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: _ExplanationTab(
@@ -184,39 +191,74 @@ class _ExplanationTab extends StatelessWidget {
     final theme = context.theme;
     final cs = theme.colorScheme;
     final accent = AppThemes.primaryTextColor(context);
+    final radius = BorderRadius.circular(context.radii.md - 4);
+    final dark = theme.brightness == Brightness.dark;
 
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected ? cs.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(context.radii.sm - 2),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(context.radii.sm - 2),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: selected ? accent : cs.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? cs.onSurface : cs.onSurfaceVariant,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        // The selected level is a plate lifted off the recessed track, not a
+        // hole cut into it: a soft paper tint in dark, a white card in light.
+        decoration: BoxDecoration(
+          color: selected
+              ? (dark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : AppThemes.surfaceLight)
+              : Colors.transparent,
+          borderRadius: radius,
+          border: Border.all(
+            // 4% track vs 10% plate is a 6-point step; the edge adds the
+            // rest so the selected level reads as lifted, not as a tint.
+            color: selected
+                ? (dark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : AppThemes.hairline(context))
+                : Colors.transparent,
+          ),
+          boxShadow: selected && !dark
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: selected ? accent : cs.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontSize: 13,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: selected ? cs.onSurface : cs.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

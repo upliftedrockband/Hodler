@@ -29,7 +29,7 @@ class _LightningNetworkSectionState extends State<LightningNetworkSection> {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+          bottom: BorderSide(color: AppThemes.hairline(context)),
         ),
       ),
       padding: const EdgeInsets.only(bottom: 32),
@@ -53,8 +53,8 @@ class _LightningNetworkSectionState extends State<LightningNetworkSection> {
             child: Text(
               content.summary,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                height: 2,
+                fontSize: 15,
+                height: 1.7,
                 color: cs.onSurface,
               ),
             ),
@@ -145,8 +145,8 @@ class _LightningNetworkSectionState extends State<LightningNetworkSection> {
                     Text(
                       content.tradeoff,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12,
-                        height: 2,
+                        fontSize: 13,
+                        height: 1.7,
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -166,9 +166,9 @@ class _LightningNetworkSectionState extends State<LightningNetworkSection> {
                     fontWeight: FontWeight.w500,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.radii.sm),
+                    borderRadius: BorderRadius.circular(context.radii.md),
                   ),
-                  side: BorderSide(color: cs.outline),
+                  side: BorderSide(color: AppThemes.hairline(context, 1.2)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -251,15 +251,15 @@ class _Stages extends StatelessWidget {
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        height: 2,
+                        height: 1.35,
                       ),
                     ),
                     SizedBox(height: context.spacing.xs),
                     Text(
                       stages[index].text,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 12,
-                        height: 2,
+                        fontSize: 13,
+                        height: 1.7,
                         color: cs.onSurfaceVariant,
                       ),
                     ),
@@ -288,8 +288,8 @@ class _Facts extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 20),
       decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
-          bottom: BorderSide(color: cs.outline.withValues(alpha: 0.6)),
+          top: BorderSide(color: AppThemes.hairline(context)),
+          bottom: BorderSide(color: AppThemes.hairline(context)),
         ),
       ),
       child: LayoutBuilder(
@@ -332,8 +332,8 @@ class _Facts extends StatelessWidget {
                       Text(
                         fact.text,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 12,
-                          height: 2,
+                          fontSize: 13,
+                          height: 1.7,
                           color: cs.onSurfaceVariant,
                         ),
                       ),

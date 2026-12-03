@@ -68,12 +68,15 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
 
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
+      extendBodyBehindAppBar: true,
       appBar: HodlerAppBar(
         title: '${l10n.wallet} \u00B7 ${wallet.walletName}',
         actions: const [PrivacyToggleButton()],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        padding: glassAppBarInset(
+          context,
+        ).add(const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

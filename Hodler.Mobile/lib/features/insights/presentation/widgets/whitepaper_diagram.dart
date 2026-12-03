@@ -36,8 +36,10 @@ class WhitepaperDiagram extends StatelessWidget {
           muted: cs.onSurfaceVariant,
           positive: AppThemes.positiveColor(context),
           negative: AppThemes.negativeColor(context),
-          surface2: cs.surfaceContainerHigh,
-          hairline: cs.outline,
+          // The plates sit on the card, not on the page: a faint ink/paper tint
+          // lifts them out of the card without a second border weight.
+          surface2: AppThemes.raised(context, 0.05),
+          hairline: AppThemes.hairline(context, 0.9),
         ),
       ),
     );
@@ -173,7 +175,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
         canvas,
         Rect.fromLTWH(x, 42, 72, 78),
         fill: active ? brand.withValues(alpha: 0.10) : surface2,
-        stroke: active ? brand : hairline,
+        stroke: active ? brand.withValues(alpha: 0.6) : hairline,
         radius: 5,
       );
       _text(
@@ -212,7 +214,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
         canvas,
         Rect.fromLTWH(26, y, 119, 28),
         fill: valid ? positive.withValues(alpha: 0.10) : surface2,
-        stroke: valid ? positive : hairline,
+        stroke: valid ? positive.withValues(alpha: 0.6) : hairline,
         radius: 4,
       );
       _text(
@@ -255,7 +257,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
       canvas,
       const Rect.fromLTWH(196, 52, 98, 67),
       fill: brand.withValues(alpha: 0.10),
-      stroke: brand,
+      stroke: brand.withValues(alpha: 0.6),
       radius: 5,
     );
     _text(
@@ -324,7 +326,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
         canvas,
         Rect.fromLTWH(195, output.y, 108, 49),
         fill: brand.withValues(alpha: 0.10),
-        stroke: brand,
+        stroke: brand.withValues(alpha: 0.6),
         radius: 5,
       );
       _text(canvas, output.name, 249, output.y + 19, color: text, size: 10);
@@ -364,7 +366,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
         canvas,
         Rect.fromLTWH(key.x - 31, key.y - 16, 62, 32),
         fill: brand.withValues(alpha: 0.10),
-        stroke: brand,
+        stroke: brand.withValues(alpha: 0.6),
         radius: 4,
       );
       _text(canvas, key.label, key.x, key.y + 4, color: text);
@@ -398,7 +400,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
         canvas,
         Rect.fromLTWH(x, 40, 50, 45),
         fill: (first ? brand : positive).withValues(alpha: 0.10),
-        stroke: first ? brand : positive,
+        stroke: (first ? brand : positive).withValues(alpha: 0.6),
         radius: 4,
       );
       _text(
