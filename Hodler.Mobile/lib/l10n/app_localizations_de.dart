@@ -2435,4 +2435,422 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingPrivacyPolicyLink => 'Datenschutzerklärung lesen';
+
+  @override
+  String get insightsWhitepaperEyebrow => 'Bitcoin-Grundlagen';
+
+  @override
+  String get insightsWhitepaperTitle => 'Das Bitcoin-Whitepaper';
+
+  @override
+  String get insightsWhitepaperSubtitle =>
+      'Satoshi Nakamoto · 2008 · Bitcoin: A Peer-to-Peer Electronic Cash System';
+
+  @override
+  String get insightsLevelNonTechnical => 'Ohne Fachjargon';
+
+  @override
+  String get insightsLevelTechnical => 'Technisch';
+
+  @override
+  String get insightsWhitepaperSimpleEyebrow =>
+      'Die große Idee · Einfach erklärt';
+
+  @override
+  String get insightsWhitepaperTechnicalEyebrow =>
+      'Abstract · Technische Zusammenfassung';
+
+  @override
+  String get insightsWhitepaperSimpleSummary =>
+      'Stell dir ein gemeinsames Notizbuch für Geld vor, von dem viele Menschen eine Kopie besitzen. Du kannst digitales Geld direkt an jemand anderen senden, ohne dass eine Bank das Notizbuch für dich führt. Bitcoins große Idee ist ein Weg für diese Menschen, sich darauf zu einigen, welche Zahlungen stattgefunden haben, damit dasselbe Geld nicht zweimal ausgegeben werden kann.';
+
+  @override
+  String get insightsWhitepaperTechnicalSummary =>
+      'Das Whitepaper schlägt ein elektronisches Peer-to-Peer-Bargeldsystem vor, das doppelte Ausgaben ohne vertrauenswürdigen Finanzintermediär verhindert. Digitale Signaturen autorisieren Übertragungen; ein verteilter Zeitstempelserver ordnet Transaktionen in einer hash-verknüpften Proof-of-Work-Kette. Knoten konvergieren auf die gültige Kette mit der größten kumulierten Rechenarbeit, unter der Annahme, dass die ehrliche Mehrheit die Hash-Leistung stellt.';
+
+  @override
+  String get insightsWhitepaperSimpleStep1 => 'Du signierst eine Zahlung';
+
+  @override
+  String get insightsWhitepaperSimpleStep2 => 'Das Netzwerk prüft sie';
+
+  @override
+  String get insightsWhitepaperSimpleStep3 => 'Miner bündeln Zahlungen';
+
+  @override
+  String get insightsWhitepaperSimpleStep4 =>
+      'Ein Block wird Teil der Geschichte';
+
+  @override
+  String get insightsWhitepaperTechnicalStep1 =>
+      'Transaktionseingänge signieren';
+
+  @override
+  String get insightsWhitepaperTechnicalStep2 => 'Verbreiten & validieren';
+
+  @override
+  String get insightsWhitepaperTechnicalStep3 => 'Proof of Work erzeugen';
+
+  @override
+  String get insightsWhitepaperTechnicalStep4 => 'Die gültige Kette erweitern';
+
+  @override
+  String get insightsWhitepaperSimpleKeyReference => '§2 · Transaktionen';
+
+  @override
+  String get insightsWhitepaperSimpleKeyTitle =>
+      'Dein Schlüssel bestätigt eine Zahlung';
+
+  @override
+  String get insightsWhitepaperSimpleKeyText =>
+      'Deine Wallet nutzt einen geheimen Schlüssel, um eine Zahlung zu bestätigen — wie eine besondere Unterschrift, die nur du leisten kannst. Jeder kann die Signatur prüfen, ohne dein Geheimnis zu kennen. Sie beweist die Erlaubnis auszugeben, nicht deine reale Identität.';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookReference =>
+      '§3–5 · Zeit & Einigung';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookTitle =>
+      'Alle prüfen dasselbe Notizbuch';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookText =>
+      'Zahlungen werden zu Seiten namens Blöcken gebündelt. Jede Seite verweist auf die vorherige. Wer Bitcoin betreibt, prüft die Regeln selbst. Erscheinen zwei Versionen, folgen sie der gültigen Geschichte mit der größten gesamten Rechenarbeit — nicht einfach der mit den meisten Seiten.';
+
+  @override
+  String get insightsWhitepaperSimpleWorkReference =>
+      '§4 & §6 · Arbeit & Belohnung';
+
+  @override
+  String get insightsWhitepaperSimpleWorkTitle =>
+      'Eine Seite hinzuzufügen kostet echte Arbeit';
+
+  @override
+  String get insightsWhitepaperSimpleWorkText =>
+      'Miner stellen viele Vermutungen an, um ein schwieriges Zahlenrätsel zu lösen. Wer gewinnt, darf einen Block hinzufügen und neue Bitcoin plus Gebühren einnehmen. Alte Seiten umzuschreiben bedeutet, diese Arbeit erneut zu leisten und alle anderen einzuholen — das macht Betrug schwer.';
+
+  @override
+  String get insightsWhitepaperSimpleChangeReference =>
+      '§7–9 · Speicher & Zahlungen';
+
+  @override
+  String get insightsWhitepaperSimpleChangeTitle =>
+      'Zahlungen können Wechselgeld enthalten';
+
+  @override
+  String get insightsWhitepaperSimpleChangeText =>
+      'Wie beim Bezahlen mit einem größeren Schein, bei dem du Wechselgeld zurückbekommst, kann eine Bitcoin-Zahlung frühere Beträge ausgeben, jemanden bezahlen und den Rest an dich zurücksenden. Das Paper erklärt außerdem, wie sich Speicher sparen lässt und wie eine leichte Wallet eine Zahlung mit weniger Daten prüfen kann — mit schwächeren Garantien als bei vollständiger Prüfung.';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyReference => '§10 · Privatsphäre';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyTitle =>
+      'Öffentliche Zahlungen, kein privates Tagebuch';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyText =>
+      'Die Zahlungshistorie ist öffentlich, nutzt aber Schlüssel statt Namen. Das macht Bitcoin nicht anonym: Zahlungen lassen sich miteinander und manchmal mit einer Person verbinden. Das Paper empfiehlt neue Schlüssel, um das Verknüpfen von Zahlungen zu erschweren.';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityReference => '§11–12 · Sicherheit';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityTitle =>
+      'Mehr Blöcke bedeuten mehr Sicherheit';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityText =>
+      'Eine Zahlung wird schwerer rückgängig zu machen, je mehr Blöcke danach hinzukommen. Das ist kein Versprechen, dass Betrug unmöglich ist. Das Sicherheitsargument des Papers setzt voraus, dass ehrliche Miner mehr Rechenleistung kontrollieren als ein Angreifer. Es geht um sichere Zahlungen — nicht um Kursprognosen.';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyReference => '§2 · Transaktionen';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyTitle =>
+      'Digitale Signaturen & Eigentum';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyText =>
+      'Das Paper modelliert eine Münze als Kette digitaler Signaturen. Jeder Eigentümer signiert den Hash der vorherigen Transaktion und den öffentlichen Schlüssel des nächsten Eigentümers. Signaturen belegen die Autorisierung, können aber nicht allein belegen, dass ein Eingang noch nicht ausgegeben wurde; die Reihenfolge der Transaktionen braucht Netzwerkkonsens.';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookReference =>
+      '§3–5 · Zeit & Einigung';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookTitle =>
+      'Zeitstempel & Kettenauswahl';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookText =>
+      'Hash-verknüpfte Blöcke legen die Transaktionshistorie fest. Knoten validieren Transaktionen und Proof of Work und erweitern dann die gültige Kette mit der größten kumulierten Arbeit. Der Begriff „längste Kette“ im Paper meint angesammelte Rechenarbeit, keine bedingungslose Bevorzugung der Blockanzahl. Konkurrierende Zweige können vorübergehend bestehen, bis zusätzliche Arbeit sie auflöst.';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkReference =>
+      '§4 & §6 · Arbeit & Belohnung';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkTitle =>
+      'Proof of Work & wirtschaftliche Anreize';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkText =>
+      'Miner suchen eine Nonce, deren Block-Hash das Schwierigkeitsziel erfüllt. Einen historischen Block zu ändern erfordert, seinen Proof of Work und den der folgenden Blöcke neu zu berechnen und die ehrliche Kette zu überholen. Neu ausgegebene Coins und Transaktionsgebühren schaffen Anreize; das Paper erwartet einen Übergang zu gebührenfinanzierten Belohnungen.';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeReference =>
+      '§7–9 · Speicher & Zahlungen';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeTitle =>
+      'Merkle-Beweise & Transaktionsstruktur';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeText =>
+      'Merkle-Bäume ermöglichen Einschlussbeweise für Transaktionen und das Abschneiden alter Transaktionsdaten. Simplified Payment Verification nutzt Block-Header und Merkle-Zweige statt vollständiger Validierung und bietet schwächere Zusicherungen gegenüber einem Angreifer. Mehrere Eingänge und Ausgänge erlauben Wertbündelung und Wechselgeld; Eingänge verbrauchen zuvor ungenutzte Transaktionsausgänge.';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyReference =>
+      '§10 · Privatsphäre';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyTitle =>
+      'Pseudonymität & Verknüpfbarkeit';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyText =>
+      'Privatsphäre beruht darauf, öffentliche Schlüssel von realen Identitäten zu trennen, statt den Transaktionsgraphen zu verbergen. Neue Schlüsselpaare verringern direkte Verknüpfungen, aber Transaktionen mit mehreren Eingängen und andere beobachtbare Beziehungen können gemeinsames Eigentum offenlegen. Das vorgeschlagene Modell garantiert keine Anonymität.';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityReference =>
+      '§11–12 · Sicherheit';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityTitle =>
+      'Probabilistische Finalität & Annahmen';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityText =>
+      'Die Angreiferanalyse modelliert ein Rennen zwischen ehrlichen und gegnerischen Proof-of-Work-Ketten. Liegt der Hash-Leistungsanteil des Angreifers unter dem ehrlichen Anteil, sinkt die Wahrscheinlichkeit aufzuholen mit der Bestätigungstiefe unter den Annahmen des Papers. Bestätigungen bieten probabilistische, keine absolute Finalität; die Analyse belegt weder Marktwert noch Anlagerenditen.';
+
+  @override
+  String get insightsWhitepaperSimpleTakeaway =>
+      'Bitcoin ersetzt einen einzelnen vertrauenswürdigen Buchhalter durch eine öffentliche Geschichte, unabhängig geprüfte Regeln und Mining-Arbeit, die das Umschreiben dieser Geschichte erschwert.';
+
+  @override
+  String get insightsWhitepaperTechnicalTakeaway =>
+      'Der Beitrag ist die Kombination aus signaturbasierter Autorisierung, Proof-of-Work-Zeitstempeln, unabhängiger Validierung und Anreizen, um ohne zentralen Intermediär probabilistischen Konsens zu erreichen.';
+
+  @override
+  String get insightsWhitepaperKeyTakeaway => 'Das Wichtigste:';
+
+  @override
+  String get insightsWhitepaperReadOriginal => 'Das Original lesen';
+
+  @override
+  String get insightsWhitepaperDiagramSimple1 =>
+      'Nur dein geheimer Schlüssel kann deine Zahlung bestätigen.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple2 =>
+      'Jede neue Seite ist mit der vorherigen verknüpft.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple3 =>
+      'Miner probieren viele Vermutungen, um den nächsten Block zu verdienen.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple4 =>
+      'Bezahle jemanden und schicke den Rest zurück in deine Wallet.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple5 =>
+      'Namen sind verborgen, aber Zahlungen lassen sich trotzdem verknüpfen.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple6 =>
+      'Mehr Blöcke nach einer Zahlung schaffen mehr Sicherheit.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical1 =>
+      'Ein privater Schlüssel signiert; der öffentliche Schlüssel verifiziert.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical2 =>
+      'Jeder Block bindet den Hash des vorherigen Blocks ein.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical3 =>
+      'Viele Nonce-Versuche; nur ein gültiger Hash trifft das Ziel.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical4 =>
+      'Eingänge finanzieren einen Zahlungsausgang und einen Wechselgeldausgang.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical5 =>
+      'Öffentliche Schlüssel sind sichtbar; Identitätsverknüpfungen können dennoch entstehen.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical6 =>
+      'Späterer Proof of Work erschwert das Umschreiben der Geschichte.';
+
+  @override
+  String get insightsLightningEyebrow => 'Jenseits der Basiskette';
+
+  @override
+  String get insightsLightningTitle => 'Das Lightning-Netzwerk';
+
+  @override
+  String get insightsLightningSubtitle =>
+      'Dieselben Bitcoin. Eine andere Art zu zahlen.';
+
+  @override
+  String get insightsLightningSimpleSummary =>
+      'Lightning lässt dich echte Bitcoin über Zahlungskanäle senden, statt jede Zahlung auf Bitcoins Hauptkette zu speichern. Denk an eine gemeinsame Rechnung: Du legst Bitcoin beiseite, aktualisierst beim Bezahlen, wem was gehört, und rechnest den Endsaldo on-chain ab, wenn der Kanal schließt. Es ist keine neue Coin.';
+
+  @override
+  String get insightsLightningTechnicalSummary =>
+      'Lightning ist ein Bitcoin-Layer-2-Protokoll aus bidirektionalen Zahlungskanälen. Ein On-Chain-Funding-Output sichert Off-Chain-Commitment-Updates ab. Multi-Hop-Zahlungen nutzen meist Hash Time-Locked Contracts (HTLCs) und Onion-Routing, um die Weiterleitung an das Zahlungsgeheimnis des Empfängers zu binden, ohne jede Übertragung auf der Basiskette zu veröffentlichen.';
+
+  @override
+  String get insightsLightningSimpleStage1Title =>
+      'Eine gemeinsame Rechnung öffnen';
+
+  @override
+  String get insightsLightningSimpleStage1Text =>
+      'Ein Kanal sperrt Bitcoin in einer On-Chain-Transaktion. Mit einer selbstverwahrten Lightning-Wallet kontrollierst du deine Schlüssel; manche Wallets verwalten Kanäle für dich.';
+
+  @override
+  String get insightsLightningSimpleStage2Title =>
+      'Sats durch das Netzwerk senden';
+
+  @override
+  String get insightsLightningSimpleStage2Text =>
+      'Zahlungen aktualisieren die Kanalsalden. Du brauchst keinen direkten Kanal zu jeder Person: Eine Zahlung kann über verbundene Kanäle laufen, mit kleinen Routing-Gebühren.';
+
+  @override
+  String get insightsLightningSimpleStage3Title => 'Auf Bitcoin abrechnen';
+
+  @override
+  String get insightsLightningSimpleStage3Text =>
+      'Das Schließen des Kanals bringt die Endsalen on-chain zurück. Zwischen Öffnen und Schließen können viele Zahlungen stattfinden, ohne jedes Mal eine eigene On-Chain-Transaktion.';
+
+  @override
+  String get insightsLightningTechnicalStage1Title => 'Einen Kanal finanzieren';
+
+  @override
+  String get insightsLightningTechnicalStage1Text =>
+      'Eine Funding-Transaktion erzeugt typischerweise einen 2-von-2-Multisig-Output. Commitment-Transaktionen bilden die Salden der Peers ab; Widerrufsmechanismen schrecken vor der Veröffentlichung veralteter Zustände ab.';
+
+  @override
+  String get insightsLightningTechnicalStage2Title =>
+      'Off-Chain aktualisieren & routen';
+
+  @override
+  String get insightsLightningTechnicalStage2Text =>
+      'Peers tauschen signierte Zustandsaktualisierungen aus. Multi-Hop-HTLCs verknüpfen bedingte Übertragungen über Kanäle; das Preimage des Empfängers ermöglicht die Abrechnung entlang der Route. Routing-Gebühren und gerichtete Liquidität begrenzen die Pfade.';
+
+  @override
+  String get insightsLightningTechnicalStage3Title =>
+      'Schließen & on-chain durchsetzen';
+
+  @override
+  String get insightsLightningTechnicalStage3Text =>
+      'Ein kooperatives Schließen rechnet die vereinbarten Salden ab. Ein einseitiges Schließen veröffentlicht eine Commitment-Transaktion und kann Timelocks und weitere Transaktionen erfordern, mit On-Chain-Gebühren und verzögerter Ausgabemöglichkeit.';
+
+  @override
+  String get insightsLightningSimpleRouting =>
+      'Alice kann einen Shop über einen verbundenen Relay bezahlen. Der Relay leitet die Zahlung weiter — er erhält das Geld des Shops nicht als eigenes.';
+
+  @override
+  String get insightsLightningTechnicalRouting =>
+      'Eine Multi-Hop-Zahlung verschiebt lokale Salden auf jedem Kanal. HTLC-Bedingungen koordinieren die Abrechnung; Onion-Routing begrenzt die Sicht jedes Weiterleitungsknotens, garantiert aber keine Anonymität.';
+
+  @override
+  String get insightsLightningTradeoffTitle => 'Die Kompromisse';
+
+  @override
+  String get insightsLightningSimpleTradeoff =>
+      'Schnell heißt nicht garantiert: Eine Route braucht genug ausgebbares Guthaben in der richtigen Richtung. Zahlungen können fehlschlagen, Gebühren schwanken. Selbstverwahrte Kanäle müssen überwacht werden (oder einen Watchtower nutzen); ein erzwungenes Schließen kann den Zugriff auf Gelder verzögern. Eine verwahrte Wallet erfordert Vertrauen in ihren Anbieter.';
+
+  @override
+  String get insightsLightningTechnicalTradeoff =>
+      'Der Erfolg hängt von gerichteter Kanalliquidität, erreichbaren Peers und Routenbedingungen ab. Empfangen erfordert eingehende Liquidität. Nicht verwahrte Nutzer müssen auf widerrufene Commitments achten oder die Überwachung an einen Watchtower delegieren. Verwahrte Salden sind Ansprüche an einen Anbieter, keine selbst kontrollierten Kanalfonds.';
+
+  @override
+  String get insightsLightningResources => 'Lightning-Ressourcen';
+
+  @override
+  String get insightsLightningSpeedTitle => 'Geschwindigkeit';
+
+  @override
+  String get insightsLightningSpeedText =>
+      'Lightning-Zahlungen sind oft in Sekunden abgeschlossen; die On-Chain-Bestätigung hängt von der Aufnahme in einen Block ab.';
+
+  @override
+  String get insightsLightningFeesTitle => 'Gebühren';
+
+  @override
+  String get insightsLightningFeesText =>
+      'Routing-Gebühren sind oft klein, aber nicht immer null. Das Öffnen und Schließen von Kanälen verursacht On-Chain-Gebühren.';
+
+  @override
+  String get insightsLightningBestSuitedTitle => 'Am besten geeignet für';
+
+  @override
+  String get insightsLightningBestSuitedText =>
+      'Häufige, kleinere Zahlungen. Große Übertragungen können durch verfügbare Routenliquidität begrenzt sein.';
+
+  @override
+  String get insightsLightningAlice => 'Alice';
+
+  @override
+  String get insightsLightningRelay => 'Relay';
+
+  @override
+  String get insightsLightningShop => 'Shop';
+
+  @override
+  String get insightsLightningSimpleAliceDetail => 'Deine Wallet';
+
+  @override
+  String get insightsLightningSimpleRelayDetail => 'Verbundene Wallet';
+
+  @override
+  String get insightsLightningSimpleShopDetail => 'Erhält deine Sats';
+
+  @override
+  String get insightsLightningTechnicalAliceDetail => 'Sender';
+
+  @override
+  String get insightsLightningTechnicalRelayDetail => 'Weiterleitungsknoten';
+
+  @override
+  String get insightsLightningTechnicalShopDetail => 'Empfänger';
+
+  @override
+  String get insightsLightningSimpleChannel1 => 'Kanal 1';
+
+  @override
+  String get insightsLightningSimpleChannel2 => 'Kanal 2';
+
+  @override
+  String get insightsLightningTechnicalChannel1 => 'HTLC · Hop 1';
+
+  @override
+  String get insightsLightningTechnicalChannel2 => 'HTLC · Hop 2';
+
+  @override
+  String get insightsLightningSimpleDiagramNote =>
+      'Kein direkter Kanal von Alice zum Shop nötig';
+
+  @override
+  String get insightsLightningTechnicalDiagramNote =>
+      'Off-Chain-Updates · On-Chain-Durchsetzung';
+
+  @override
+  String get insightsLightningDiagramAria =>
+      'Alice bezahlt einen Shop über einen Relay mit zwei verbundenen Lightning-Kanälen';
 }

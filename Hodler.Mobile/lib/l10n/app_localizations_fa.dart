@@ -2400,4 +2400,412 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingPrivacyPolicyLink => 'خواندن سیاست حفظ حریم خصوصی';
+
+  @override
+  String get insightsWhitepaperEyebrow => 'مبانی بیت‌کوین';
+
+  @override
+  String get insightsWhitepaperTitle => 'وایت‌پیپر بیت‌کوین';
+
+  @override
+  String get insightsWhitepaperSubtitle =>
+      'ساتوشی ناکاموتو · ۲۰۰۸ · بیت‌کوین: یک سیستم پول نقد الکترونیکی همتا به همتا';
+
+  @override
+  String get insightsLevelNonTechnical => 'بدون اصطلاح فنی';
+
+  @override
+  String get insightsLevelTechnical => 'فنی';
+
+  @override
+  String get insightsWhitepaperSimpleEyebrow => 'ایده بزرگ · بسیار ساده';
+
+  @override
+  String get insightsWhitepaperTechnicalEyebrow => 'چکیده · خلاصه فنی';
+
+  @override
+  String get insightsWhitepaperSimpleSummary =>
+      'تصور کن دفترچه‌ای مشترک برای پول که افراد زیادی نسخه‌ای از آن را نگه می‌دارند. می‌توانی پول دیجیتال را مستقیم برای کسی بفرستی، بدون اینکه بانکی دفترچه را برایت نگه دارد. ایده بزرگ بیت‌کوین راهی است تا این افراد بر سر اینکه کدام پرداخت‌ها رخ داده‌اند توافق کنند، تا همان پول دو بار خرج نشود.';
+
+  @override
+  String get insightsWhitepaperTechnicalSummary =>
+      'وایت‌پیپر یک سیستم پول نقد الکترونیکی همتا به همتا پیشنهاد می‌کند که بدون واسطه مالی مورد اعتماد از خرج دوباره جلوگیری می‌کند. امضاهای دیجیتال انتقال‌ها را مجاز می‌کنند؛ یک سرور زمان‌سنج توزیع‌شده تراکنش‌ها را در زنجیره اثبات کار متصل با هش مرتب می‌کند. گره‌ها بر زنجیره معتبری همگرا می‌شوند که بیشترین کار تجمعی را نشان می‌دهد، با فرض اینکه اکثریت صادق توان هش را در اختیار دارند.';
+
+  @override
+  String get insightsWhitepaperSimpleStep1 => 'یک پرداخت را امضا می‌کنی';
+
+  @override
+  String get insightsWhitepaperSimpleStep2 => 'شبکه آن را بررسی می‌کند';
+
+  @override
+  String get insightsWhitepaperSimpleStep3 =>
+      'ماینرها پرداخت‌ها را دسته می‌کنند';
+
+  @override
+  String get insightsWhitepaperSimpleStep4 => 'یک بلوک به تاریخ می‌پیوندد';
+
+  @override
+  String get insightsWhitepaperTechnicalStep1 => 'ورودی‌های تراکنش را امضا کن';
+
+  @override
+  String get insightsWhitepaperTechnicalStep2 => 'پخش و اعتبارسنجی';
+
+  @override
+  String get insightsWhitepaperTechnicalStep3 => 'اثبات کار را بساز';
+
+  @override
+  String get insightsWhitepaperTechnicalStep4 => 'زنجیره معتبر را گسترش بده';
+
+  @override
+  String get insightsWhitepaperSimpleKeyReference => '§2 · تراکنش‌ها';
+
+  @override
+  String get insightsWhitepaperSimpleKeyTitle =>
+      'کلید تو یک پرداخت را تأیید می‌کند';
+
+  @override
+  String get insightsWhitepaperSimpleKeyText =>
+      'کیف پول تو با یک کلید مخفی پرداخت را تأیید می‌کند، مانند امضایی ویژه که فقط تو می‌توانی بسازی. همه می‌توانند امضا را بدون دانستن راز تو بررسی کنند. این امضا اجازه خرج کردن را ثابت می‌کند، نه هویت واقعی تو را.';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookReference => '§3–5 · زمان و توافق';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookTitle =>
+      'همه همان دفترچه را بررسی می‌کنند';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookText =>
+      'پرداخت‌ها در صفحه‌هایی به نام بلوک دسته می‌شوند. هر صفحه به صفحه پیش از خود اشاره می‌کند. کسانی که بیت‌کوین را اجرا می‌کنند خودشان قوانین را بررسی می‌کنند. اگر دو نسخه ظاهر شود، از تاریخ معتبری پیروی می‌کنند که بیشترین کار استخراج کل را دارد — نه صرفاً بیشترین صفحه.';
+
+  @override
+  String get insightsWhitepaperSimpleWorkReference => '§4 و §6 · کار و پاداش';
+
+  @override
+  String get insightsWhitepaperSimpleWorkTitle =>
+      'افزودن صفحه کار واقعی می‌خواهد';
+
+  @override
+  String get insightsWhitepaperSimpleWorkText =>
+      'ماینرها برای حل یک معماي دشوار عددی حدس‌های زیادی می‌زنند. برنده می‌تواند یک بلوک اضافه کند و بیت‌کوین تازه به‌همراه کارمزدها را بگیرد. بازنویسی صفحه‌های قدیمی یعنی دوباره انجام دادن آن کار و رسیدن به دیگران، که تقلب را دشوار می‌کند.';
+
+  @override
+  String get insightsWhitepaperSimpleChangeReference =>
+      '§7–9 · ذخیره‌سازی و پرداخت';
+
+  @override
+  String get insightsWhitepaperSimpleChangeTitle =>
+      'پرداخت‌ها می‌توانند باقی‌مانده داشته باشند';
+
+  @override
+  String get insightsWhitepaperSimpleChangeText =>
+      'مانند پرداخت با اسکناس بزرگ‌تر و گرفتن باقی‌مانده، یک پرداخت بیت‌کوین می‌تواند مبالغ قبلی را خرج کند، به کسی پرداخت کند و باقی را به تو برگرداند. مقاله همچنین راه‌هایی برای صرفه‌جویی در ذخیره‌سازی و نحوه بررسی پرداخت با داده کمتر توسط کیف پول سبک را توضیح می‌دهد، هرچند با تضمین‌هایی ضعیف‌تر از بررسی کامل.';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyReference => '§10 · حریم خصوصی';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyTitle =>
+      'پرداخت‌های عمومی، نه دفتر خاطرات خصوصی';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyText =>
+      'تاریخ پرداخت‌ها عمومی است، اما به‌جای نام از کلید استفاده می‌کند. این بیت‌کوین را ناشناس نمی‌کند: پرداخت‌ها می‌توانند به هم و گاهی به یک شخص مرتبط شوند. مقاله پیشنهاد می‌کند از کلیدهای تازه استفاده شود تا پیوند دادن پرداخت‌ها سخت‌تر شود.';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityReference => '§11–12 · امنیت';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityTitle =>
+      'بلوک‌های بیشتر یعنی اطمینان بیشتر';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityText =>
+      'هرچه بلوک‌های بیشتری پس از یک پرداخت اضافه شود، برگرداندن آن سخت‌تر می‌شود. این وعده نیست که تقلب ناممکن است. استدلال امنیتی مقاله فرض می‌کند ماینرهای صادق توان محاسباتی بیشتری از مهاجم دارند. موضوع پرداخت امن است، نه پیش‌بینی قیمت بیت‌کوین.';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyReference => '§2 · تراکنش‌ها';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyTitle => 'امضاهای دیجیتال و مالکیت';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyText =>
+      'مقاله یک سکه را زنجیره‌ای از امضاهای دیجیتال مدل می‌کند. هر مالک هش تراکنش قبلی و کلید عمومی مالک بعدی را امضا می‌کند. امضاها مجوز را ثابت می‌کنند، اما به‌تنهایی نمی‌توانند ثابت کنند ورودی قبلاً خرج نشده است؛ ترتیب تراکنش‌ها به اجماع شبکه نیاز دارد.';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookReference =>
+      '§3–5 · زمان و توافق';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookTitle =>
+      'زمان‌سنجی و انتخاب زنجیره';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookText =>
+      'بلوک‌های متصل با هش تاریخ تراکنش‌ها را ثبت می‌کنند. گره‌ها تراکنش‌ها و اثبات کار را اعتبارسنجی می‌کنند و سپس زنجیره معتبر با بیشترین کار تجمعی را گسترش می‌دهند. اصطلاح «طولانی‌ترین زنجیره» در مقاله به کار تجمعی اشاره دارد، نه ترجیح بی‌قیدوشرط تعداد بلوک. شاخه‌های رقیب ممکن است تا حل شدن با کار بیشتر موقتاً هم‌زیستی کنند.';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkReference =>
+      '§4 و §6 · کار و پاداش';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkTitle =>
+      'اثبات کار و انگیزه‌های اقتصادی';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkText =>
+      'ماینرها به دنبال nonceای می‌گردند که هش بلوکش هدف دشواری را برآورده کند. تغییر یک بلوک تاریخی نیازمند محاسبه دوباره اثبات کار آن و بلوک‌های بعدی و سپس پیشی گرفتن از زنجیره صادق است. سکه‌های تازه صادرشده و کارمزد تراکنش‌ها انگیزه مشارکت می‌دهند؛ مقاله گذار به پاداش‌های مبتنی بر کارمزد را پیش‌بینی می‌کند.';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeReference =>
+      '§7–9 · ذخیره‌سازی و پرداخت';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeTitle =>
+      'اثبات‌های مرکل و ساختار تراکنش';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeText =>
+      'درخت‌های مرکل اثبات حضور تراکنش و هرس داده‌های قدیمی را ممکن می‌کنند. تأیید ساده پرداخت از سرآیند بلوک و شاخه‌های مرکل به‌جای اعتبارسنجی کامل استفاده می‌کند و در برابر مهاجم تضمین ضعیف‌تری می‌دهد. چند ورودی و خروجی امکان تجمیع ارزش و باقی‌مانده را می‌دهند؛ ورودی‌ها خروجی‌های خرج‌نشده قبلی را مصرف می‌کنند.';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyReference => '§10 · حریم خصوصی';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyTitle =>
+      'شبه‌ناشناسی و قابلیت پیوند';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyText =>
+      'حریم خصوصی به جدا کردن کلیدهای عمومی از هویت‌های واقعی تکیه دارد، نه پنهان کردن گراف تراکنش‌ها. جفت‌کلیدهای تازه پیوند مستقیم را کم می‌کنند، اما تراکنش‌های چندورودی و روابط قابل مشاهده دیگر می‌توانند مالکیت مشترک را آشکار کنند. مدل پیشنهادی ناشناسی را تضمین نمی‌کند.';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityReference => '§11–12 · امنیت';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityTitle =>
+      'تسویه احتمالاتی و فرض‌ها';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityText =>
+      'تحلیل مهاجم مسابقه‌ای بین زنجیره‌های اثبات کار صادق و خصمانه را مدل می‌کند. وقتی سهم توان هش مهاجم کمتر از سهم صادق باشد، احتمال رسیدن با عمق تأییدها تحت فرض‌های مقاله کاهش می‌یابد. تأییدها نهایی‌بودن احتمالاتی می‌دهند، نه مطلق؛ تحلیل ارزش بازار یا بازده سرمایه‌گذاری را ثابت نمی‌کند.';
+
+  @override
+  String get insightsWhitepaperSimpleTakeaway =>
+      'بیت‌کوین حسابدار مورد اعتماد واحد را با تاریخ عمومی، قوانین مستقلاً بررسی‌شده و کار استخراجی جایگزین می‌کند که بازنویسی آن تاریخ را دشوار می‌سازد.';
+
+  @override
+  String get insightsWhitepaperTechnicalTakeaway =>
+      'سهم اصلی ترکیب مجوز مبتنی بر امضا، زمان‌سنجی اثبات کار، اعتبارسنجی مستقل و انگیزه‌ها برای رسیدن به اجماع احتمالاتی بدون واسطه مرکزی است.';
+
+  @override
+  String get insightsWhitepaperKeyTakeaway => 'نکته کلیدی:';
+
+  @override
+  String get insightsWhitepaperReadOriginal => 'متن اصلی را بخوان';
+
+  @override
+  String get insightsWhitepaperDiagramSimple1 =>
+      'فقط کلید مخفی تو می‌تواند پرداختت را تأیید کند.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple2 =>
+      'هر صفحه تازه به صفحه پیش از خود پیوند دارد.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple3 =>
+      'ماینرها برای کسب بلوک بعدی حدس‌های زیادی می‌زنند.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple4 =>
+      'به کسی پرداخت کن و باقی‌مانده را به کیف پولت برگردان.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple5 =>
+      'نام‌ها پنهان‌اند، اما پرداخت‌ها باز هم قابل پیوند هستند.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple6 =>
+      'بلوک‌های بیشتر پس از یک پرداخت اطمینان را افزایش می‌دهند.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical1 =>
+      'کلید خصوصی امضا می‌کند؛ کلید عمومی تأیید می‌کند.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical2 =>
+      'هر بلوک به هش بلوک پیشین متعهد می‌شود.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical3 =>
+      'تلاش‌های زیاد nonce؛ فقط هش معتبر هدف را برآورده می‌کند.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical4 =>
+      'ورودی‌ها یک خروجی پرداخت و یک خروجی باقی‌مانده را تأمین می‌کنند.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical5 =>
+      'کلیدهای عمومی دیده می‌شوند؛ پیوندهای هویتی باز هم می‌توانند پدیدار شوند.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical6 =>
+      'اثبات کار بعدی بازنویسی تاریخ را دشوارتر می‌کند.';
+
+  @override
+  String get insightsLightningEyebrow => 'فراتر از زنجیره پایه';
+
+  @override
+  String get insightsLightningTitle => 'شبکه لایتنینگ';
+
+  @override
+  String get insightsLightningSubtitle =>
+      'همان بیت‌کوین. راهی متفاوت برای پرداخت.';
+
+  @override
+  String get insightsLightningSimpleSummary =>
+      'لایتنینگ به تو اجازه می‌دهد بیت‌کوین واقعی را از طریق کانال‌های پرداخت بفرستی، به‌جای ثبت هر پرداخت روی زنجیره اصلی بیت‌کوین. مثل یک حساب مشترک است: بیت‌کوین کنار می‌گذاری، هنگام پرداخت به‌روز می‌کنی که چه کسی چه مقدار دارد و هنگام بستن کانال، موجودی نهایی را روی زنجیره تسویه می‌کنی. این یک سکه جدید نیست.';
+
+  @override
+  String get insightsLightningTechnicalSummary =>
+      'لایتنینگ یک پروتکل لایه دوم بیت‌کوین است که از کانال‌های پرداخت دوسویه ساخته شده. یک خروجی تأمین مالی روی زنجیره پشتوانه به‌روزرسانی‌های تعهدی خارج از زنجیره است. پرداخت‌های چندگامی معمولاً از قراردادهای قفل زمانی هش (HTLC) و مسیریابی پیازی استفاده می‌کنند تا ارسال را به راز پرداخت گیرنده مشروط کنند، بدون انتشار هر انتقال روی زنجیره پایه.';
+
+  @override
+  String get insightsLightningSimpleStage1Title => 'یک حساب مشترک باز کن';
+
+  @override
+  String get insightsLightningSimpleStage1Text =>
+      'یک کانال بیت‌کوین را در یک تراکنش روی زنجیره قفل می‌کند. با کیف پول لایتنینگ خودحضانتی، کلیدها در اختیار تو هستند؛ برخی کیف پول‌ها کانال‌ها را برایت مدیریت می‌کنند.';
+
+  @override
+  String get insightsLightningSimpleStage2Title => 'سَت‌ها را در شبکه بفرست';
+
+  @override
+  String get insightsLightningSimpleStage2Text =>
+      'پرداخت‌ها موجودی کانال‌ها را به‌روز می‌کنند. برای هر شخص به کانال مستقیم نیاز نداری: پرداخت می‌تواند از کانال‌های متصل عبور کند، با کارمزد مسیریابی اندک.';
+
+  @override
+  String get insightsLightningSimpleStage3Title => 'روی بیت‌کوین تسویه کن';
+
+  @override
+  String get insightsLightningSimpleStage3Text =>
+      'بستن کانال موجودی‌های نهایی را به زنجیره برمی‌گرداند. بین باز و بسته شدن می‌توانند پرداخت‌های زیادی رخ دهند، بدون یک تراکنش جداگانه روی زنجیره برای هر بار.';
+
+  @override
+  String get insightsLightningTechnicalStage1Title =>
+      'یک کانال را تأمین مالی کن';
+
+  @override
+  String get insightsLightningTechnicalStage1Text =>
+      'یک تراکنش تأمین مالی معمولاً یک خروجی چندامضایی ۲ از ۲ می‌سازد. تراکنش‌های تعهدی موجودی طرفین را نشان می‌دهند؛ سازوکارهای ابطال مانع انتشار وضعیت‌های منسوخ می‌شوند.';
+
+  @override
+  String get insightsLightningTechnicalStage2Title =>
+      'به‌روزرسانی و مسیریابی خارج زنجیره';
+
+  @override
+  String get insightsLightningTechnicalStage2Text =>
+      'طرفین به‌روزرسانی‌های وضعیت امضاشده را مبادله می‌کنند. HTLCهای چندگامی انتقال‌های مشروط را بین کانال‌ها پیوند می‌دهند؛ preimage گیرنده تسویه در طول مسیر را ممکن می‌کند. کارمزد مسیریابی و نقدینگی جهت‌دار مسیرها را محدود می‌کنند.';
+
+  @override
+  String get insightsLightningTechnicalStage3Title => 'بستن و اجرا روی زنجیره';
+
+  @override
+  String get insightsLightningTechnicalStage3Text =>
+      'بستن همکارانه موجودی‌های توافق‌شده را تسویه می‌کند. بستن یک‌طرفه یک تراکنش تعهدی منتشر می‌کند و ممکن است قفل‌های زمانی و تراکنش‌های اضافی داشته باشد، با کارمزد روی زنجیره و تأخیر در خرج کردن.';
+
+  @override
+  String get insightsLightningSimpleRouting =>
+      'آلیس می‌تواند از طریق یک رله متصل به فروشگاهی پرداخت کند. رله پرداخت را هدایت می‌کند — پول فروشگاه را به‌عنوان مال خود دریافت نمی‌کند.';
+
+  @override
+  String get insightsLightningTechnicalRouting =>
+      'یک پرداخت چندگامی موجودی‌های محلی هر کانال را جابه‌جا می‌کند. شرایط HTLC تسویه را هماهنگ می‌کند؛ مسیریابی پیازی دید هر گره ارسال‌کننده را محدود می‌کند، اما ناشناسی را تضمین نمی‌کند.';
+
+  @override
+  String get insightsLightningTradeoffTitle => 'مصالحه و هزینه‌ها';
+
+  @override
+  String get insightsLightningSimpleTradeoff =>
+      'سریع بودن یعنی تضمین‌شده نبودن: یک مسیر به موجودی قابل خرج کافی در جهت درست نیاز دارد. پرداخت‌ها می‌توانند شکست بخورند و کارمزدها متغیرند. کانال‌های خودحضانتی به پایش (یا watchtower) نیاز دارند؛ بستن اجباری می‌تواند دسترسی به وجوه را به تأخیر بیندازد. کیف پول حضانتی اعتماد به ارائه‌دهنده را اضافه می‌کند.';
+
+  @override
+  String get insightsLightningTechnicalTradeoff =>
+      'موفقیت به نقدینگی جهت‌دار کانال، همتایان قابل دسترس و محدودیت‌های مسیر بستگی دارد. دریافت به نقدینگی ورودی نیاز دارد. کاربران غیرحضانتی باید تعهدهای ابطال‌شده را پایش کنند یا پایش را به watchtower بسپارند. موجودی حضانتی ادعایی نسبت به ارائه‌دهنده است، نه وجوه کانال تحت کنترل مستقل.';
+
+  @override
+  String get insightsLightningResources => 'منابع لایتنینگ';
+
+  @override
+  String get insightsLightningSpeedTitle => 'سرعت';
+
+  @override
+  String get insightsLightningSpeedText =>
+      'پرداخت‌های لایتنینگ اغلب در چند ثانیه کامل می‌شوند؛ تأیید روی زنجیره به قرار گرفتن در بلوک بستگی دارد.';
+
+  @override
+  String get insightsLightningFeesTitle => 'کارمزدها';
+
+  @override
+  String get insightsLightningFeesText =>
+      'کارمزد مسیریابی معمولاً اندک است، اما همیشه صفر نیست. باز و بستن کانال‌ها کارمزد روی زنجیره دارد.';
+
+  @override
+  String get insightsLightningBestSuitedTitle => 'مناسب‌ترین برای';
+
+  @override
+  String get insightsLightningBestSuitedText =>
+      'پرداخت‌های مکرر و کوچک‌تر. انتقال‌های بزرگ ممکن است با نقدینگی مسیر موجود محدود شوند.';
+
+  @override
+  String get insightsLightningAlice => 'آلیس';
+
+  @override
+  String get insightsLightningRelay => 'رله';
+
+  @override
+  String get insightsLightningShop => 'فروشگاه';
+
+  @override
+  String get insightsLightningSimpleAliceDetail => 'کیف پول تو';
+
+  @override
+  String get insightsLightningSimpleRelayDetail => 'کیف پول متصل';
+
+  @override
+  String get insightsLightningSimpleShopDetail => 'سَت‌هایت را می‌گیرد';
+
+  @override
+  String get insightsLightningTechnicalAliceDetail => 'فرستنده';
+
+  @override
+  String get insightsLightningTechnicalRelayDetail => 'گره ارسال‌کننده';
+
+  @override
+  String get insightsLightningTechnicalShopDetail => 'گیرنده';
+
+  @override
+  String get insightsLightningSimpleChannel1 => 'کانال ۱';
+
+  @override
+  String get insightsLightningSimpleChannel2 => 'کانال ۲';
+
+  @override
+  String get insightsLightningTechnicalChannel1 => 'HTLC · گام ۱';
+
+  @override
+  String get insightsLightningTechnicalChannel2 => 'HTLC · گام ۲';
+
+  @override
+  String get insightsLightningSimpleDiagramNote =>
+      'به کانال مستقیم آلیس به فروشگاه نیازی نیست';
+
+  @override
+  String get insightsLightningTechnicalDiagramNote =>
+      'به‌روزرسانی خارج زنجیره · اجرا روی زنجیره';
+
+  @override
+  String get insightsLightningDiagramAria =>
+      'آلیس از طریق یک رله با دو کانال لایتنینگ متصل به فروشگاهی پرداخت می‌کند';
 }

@@ -2397,4 +2397,408 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get landingPrivacyPolicyLink => 'اقرأ سياسة الخصوصية';
+
+  @override
+  String get insightsWhitepaperEyebrow => 'أساسيات بيتكوين';
+
+  @override
+  String get insightsWhitepaperTitle => 'الورقة البيضاء لبيتكوين';
+
+  @override
+  String get insightsWhitepaperSubtitle =>
+      'ساتوشي ناكاموتو · 2008 · بيتكوين: نظام نقد إلكتروني من نظير إلى نظير';
+
+  @override
+  String get insightsLevelNonTechnical => 'بدون مصطلحات تقنية';
+
+  @override
+  String get insightsLevelTechnical => 'تقني';
+
+  @override
+  String get insightsWhitepaperSimpleEyebrow => 'الفكرة الكبرى · ببساطة';
+
+  @override
+  String get insightsWhitepaperTechnicalEyebrow => 'الملخص · موجز تقني';
+
+  @override
+  String get insightsWhitepaperSimpleSummary =>
+      'تخيل دفتراً مشتركاً للمال يحتفظ كثيرون بنسخة منه. يمكنك إرسال مال رقمي مباشرة إلى شخص آخر، دون أن يحتفظ بنك بالدفتر نيابة عنك. فكرة بيتكوين الكبرى هي طريقة يتفق بها هؤلاء الناس على أي المدفوعات حدثت، حتى لا يُنفق المال نفسه مرتين.';
+
+  @override
+  String get insightsWhitepaperTechnicalSummary =>
+      'تقترح الورقة البيضاء نظام نقد إلكتروني من نظير إلى نظير يمنع الإنفاق المزدوج دون وسيط مالي موثوق. تسمح التوقيعات الرقمية بالتحويلات؛ ويُرتّب خادم طوابع زمنية موزّع المعاملات في سلسلة إثبات عمل مترابطة بالتجزئة. تتقارب العقد على السلسلة الصالحة التي تمثل أكبر قدر تراكمي من العمل، بافتراض أن الأغلبية الصادقة تسيطر على قدرة التجزئة.';
+
+  @override
+  String get insightsWhitepaperSimpleStep1 => 'توقّع عملية دفع';
+
+  @override
+  String get insightsWhitepaperSimpleStep2 => 'تتحقق الشبكة منها';
+
+  @override
+  String get insightsWhitepaperSimpleStep3 => 'يجمع المعدّنون المدفوعات';
+
+  @override
+  String get insightsWhitepaperSimpleStep4 => 'ينضم كتلة إلى السجل';
+
+  @override
+  String get insightsWhitepaperTechnicalStep1 => 'وقّع مدخلات المعاملة';
+
+  @override
+  String get insightsWhitepaperTechnicalStep2 => 'بثّ وتحقق';
+
+  @override
+  String get insightsWhitepaperTechnicalStep3 => 'ابنِ إثبات العمل';
+
+  @override
+  String get insightsWhitepaperTechnicalStep4 => 'مدّد السلسلة الصالحة';
+
+  @override
+  String get insightsWhitepaperSimpleKeyReference => '§2 · المعاملات';
+
+  @override
+  String get insightsWhitepaperSimpleKeyTitle => 'مفتاحك يعتمد الدفع';
+
+  @override
+  String get insightsWhitepaperSimpleKeyText =>
+      'تستخدم محفظتك مفتاحاً سرياً لاعتماد الدفع، مثل توقيع خاص لا تصنعه إلا أنت. يمكن للجميع التحقق من التوقيع دون معرفة سرك. إنه يثبت إذن الإنفاق، لا هويتك الحقيقية.';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookReference =>
+      '§3–5 · الزمن والاتفاق';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookTitle =>
+      'الجميع يتحققون من الدفتر نفسه';
+
+  @override
+  String get insightsWhitepaperSimpleNotebookText =>
+      'تُجمّع المدفوعات في صفحات تسمى كتلًا. وكل صفحة تشير إلى التي قبلها. من يشغّلون بيتكوين يتحققون من القواعد بأنفسهم. وإذا ظهرت نسختان، يتبعون السجل الصالح ذا أكبر قدر إجمالي من عمل التعدين، لا مجرد الأكثر صفحات.';
+
+  @override
+  String get insightsWhitepaperSimpleWorkReference =>
+      '§4 و §6 · العمل والمكافآت';
+
+  @override
+  String get insightsWhitepaperSimpleWorkTitle =>
+      'إضافة صفحة تتطلب عملًا حقيقيًا';
+
+  @override
+  String get insightsWhitepaperSimpleWorkText =>
+      'يقدّم المعدّنون تخمينات كثيرة لحل لغز رقمي صعب. والفائز يستطيع إضافة كتلة وجمع بيتكوين جديدة مع رسوم الدفع. أما إعادة كتابة الصفحات القديمة فتتطلب تكرار ذلك العمل واللحاق بالجميع، ما يجعل الغش صعبًا.';
+
+  @override
+  String get insightsWhitepaperSimpleChangeReference =>
+      '§7–9 · التخزين والمدفوعات';
+
+  @override
+  String get insightsWhitepaperSimpleChangeTitle => 'قد تتضمن المدفوعات باقيًا';
+
+  @override
+  String get insightsWhitepaperSimpleChangeText =>
+      'مثل الدفع بورقة نقدية أكبر وأخذ الباقي، يمكن لدفعة بيتكوين أن تنفق مبالغ سابقة، وتدفع لشخص، وتعيد المتبقي إليك. وتشرح الورقة أيضًا طرقًا لتوفير مساحة التخزين وكيف يمكن لمحفظة خفيفة التحقق من دفعة ببيانات أقل، لكن بضمانات أضعف من التحقق الكامل.';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyReference => '§10 · الخصوصية';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyTitle =>
+      'مدفوعات علنية، لا مذكرات خاصة';
+
+  @override
+  String get insightsWhitepaperSimplePrivacyText =>
+      'سجل المدفوعات علني، لكنه يستخدم مفاتيح بدل الأسماء. وهذا لا يجعل بيتكوين مجهولًا: فالمدفوعات يمكن ربطها ببعضها، وأحيانًا بشخص. وتقترح الورقة استخدام مفاتيح جديدة لجعل ربط المدفوعات أصعب.';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityReference => '§11–12 · الأمان';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityTitle => 'كتل أكثر تعني ثقة أكبر';
+
+  @override
+  String get insightsWhitepaperSimpleSecurityText =>
+      'يصبح إلغاء الدفعة أصعب كلما أُضيفت كتل أكثر بعدها. وهذا ليس وعدًا باستحالة الغش. تفترض حجة الأمان في الورقة أن المعدّنين الصادقين يسيطرون على قدرة حوسبة أكبر من المهاجم. والأمر يتعلق بالمدفوعات الآمنة، لا بالتنبؤ بسعر بيتكوين.';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyReference => '§2 · المعاملات';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyTitle =>
+      'التوقيعات الرقمية والملكية';
+
+  @override
+  String get insightsWhitepaperTechnicalKeyText =>
+      'تُنمذج الورقة العملة كسلسلة من التوقيعات الرقمية. يوقّع كل مالك تجزئة المعاملة السابقة والمفتاح العام للمالك التالي. تثبت التوقيعات الإذن، لكنها لا تستطيع وحدها إثبات أن المدخل لم يُنفق سابقًا؛ فترتيب المعاملات يحتاج إلى إجماع الشبكة.';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookReference =>
+      '§3–5 · الزمن والاتفاق';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookTitle =>
+      'الطوابع الزمنية واختيار السلسلة';
+
+  @override
+  String get insightsWhitepaperTechnicalNotebookText =>
+      'تُثبّت الكتل المترابطة بالتجزئة سجل المعاملات. تتحقق العقد من المعاملات وإثبات العمل، ثم تمدّد السلسلة الصالحة ذات أكبر عمل تراكمي. ويشير مصطلح «أطول سلسلة» في الورقة إلى إثبات العمل المتراكم، لا إلى تفضيل غير مشروط لعدد الكتل. وقد تتعايش الفروع المتنافسة مؤقتًا حتى يحسمها عمل إضافي.';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkReference =>
+      '§4 و §6 · العمل والمكافآت';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkTitle =>
+      'إثبات العمل والحوافز الاقتصادية';
+
+  @override
+  String get insightsWhitepaperTechnicalWorkText =>
+      'يبحث المعدّنون عن قيمة nonce تحقق تجزئة كتلتها هدف الصعوبة. ويتطلب تغيير كتلة تاريخية إعادة حساب إثبات عملها وإثبات الكتل اللاحقة، ثم تجاوز السلسلة الصادقة. وتشكّل العملات الصادرة حديثًا ورسوم المعاملات حافزًا للمشاركة؛ وتتوقع الورقة انتقالًا إلى مكافآت ممولة بالرسوم.';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeReference =>
+      '§7–9 · التخزين والمدفوعات';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeTitle =>
+      'إثباتات ميركل وبنية المعاملات';
+
+  @override
+  String get insightsWhitepaperTechnicalChangeText =>
+      'تسمح أشجار ميركل بإثباتات إدراج المعاملات وتقليم بيانات المعاملات القديمة. ويستخدم التحقق المبسّط للدفع رؤوس الكتل وفروع ميركل بدل التحقق الكامل، ما يوفر ضمانات أضعف ضد المهاجم. وتسمح المدخلات والمخرجات المتعددة بتجميع القيمة وإرجاع الباقي؛ والمدخلات تستهلك مخرجات معاملات غير منفقة سابقًا.';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyReference => '§10 · الخصوصية';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyTitle =>
+      'الاسم المستعار وقابلية الربط';
+
+  @override
+  String get insightsWhitepaperTechnicalPrivacyText =>
+      'تعتمد الخصوصية على فصل المفاتيح العامة عن الهويات الواقعية بدل إخفاء رسم المعاملات. تقلل أزواج المفاتيح الجديدة الربط المباشر، لكن المعاملات متعددة المدخلات والعلاقات الملحوظة الأخرى قد تكشف الملكية المشتركة. والنموذج المقترح لا يضمن إخفاء الهوية.';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityReference => '§11–12 · الأمان';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityTitle =>
+      'التسوية الاحتمالية والافتراضات';
+
+  @override
+  String get insightsWhitepaperTechnicalSecurityText =>
+      'تحلل دراسة المهاجم سباقًا بين سلاسل إثبات عمل صادقة وخصومية. وعندما تكون حصة قدرة التجزئة لدى المهاجم أقل من الحصة الصادقة، تقل احتمالية اللحاق مع عمق التأكيدات وفق افتراضات الورقة. وتوفر التأكيدات نهائية احتمالية لا مطلقة؛ ولا تثبت التحليلات القيمة السوقية أو عوائد الاستثمار.';
+
+  @override
+  String get insightsWhitepaperSimpleTakeaway =>
+      'يستبدل بيتكوين أمين حسابات موثوقًا واحدًا بسجل علني وقواعد يتحقق منها الجميع وعمل تعدين يجعل إعادة كتابة ذلك السجل صعبة.';
+
+  @override
+  String get insightsWhitepaperTechnicalTakeaway =>
+      'الإسهام هو الجمع بين الإذن القائم على التوقيع، والطوابع الزمنية بإثبات العمل، والتحقق المستقل، والحوافز لتحقيق إجماع احتمالي دون وسيط مركزي.';
+
+  @override
+  String get insightsWhitepaperKeyTakeaway => 'الخلاصة:';
+
+  @override
+  String get insightsWhitepaperReadOriginal => 'اقرأ الأصل';
+
+  @override
+  String get insightsWhitepaperDiagramSimple1 =>
+      'مفتاحك السري وحده يستطيع اعتماد دفعتك.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple2 =>
+      'كل صفحة جديدة مرتبطة بالصفحة التي قبلها.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple3 =>
+      'يجرّب المعدّنون تخمينات كثيرة للفوز بالكتلة التالية.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple4 =>
+      'ادفع لشخص وأعد الباقي إلى محفظتك.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple5 =>
+      'الأسماء مخفية، لكن المدفوعات قد تظل قابلة للربط.';
+
+  @override
+  String get insightsWhitepaperDiagramSimple6 =>
+      'المزيد من الكتل بعد الدفع يزيد الثقة.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical1 =>
+      'المفتاح الخاص يوقّع؛ والمفتاح العام يتحقق.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical2 =>
+      'كل كتلة تلتزم بتجزئة الكتلة السابقة.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical3 =>
+      'محاولات nonce كثيرة؛ تجزئة صالحة واحدة تحقق الهدف.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical4 =>
+      'المدخلات تمول مخرج دفع ومخرج باقٍ.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical5 =>
+      'المفاتيح العامة ظاهرة؛ وقد تظهر روابط هوية رغم ذلك.';
+
+  @override
+  String get insightsWhitepaperDiagramTechnical6 =>
+      'إثبات العمل اللاحق يجعل إعادة كتابة السجل أصعب.';
+
+  @override
+  String get insightsLightningEyebrow => 'ما وراء السلسلة الأساسية';
+
+  @override
+  String get insightsLightningTitle => 'شبكة لايتنينغ';
+
+  @override
+  String get insightsLightningSubtitle => 'بيتكوين نفسه. طريقة مختلفة للدفع.';
+
+  @override
+  String get insightsLightningSimpleSummary =>
+      'تتيح لك لايتنينغ إرسال بيتكوين حقيقي عبر قنوات الدفع بدل تسجيل كل دفعة على السلسلة الرئيسية لبيتكوين. تخيل حسابًا مشتركًا: تضع بيتكوين جانبًا، وتحدّث ملكية كل طرف أثناء الدفع، ثم تسوّي الرصيد النهائي على السلسلة عند إغلاق القناة. وهي ليست عملة جديدة.';
+
+  @override
+  String get insightsLightningTechnicalSummary =>
+      'لايتنينغ بروتوكول طبقة ثانية لبيتكوين مبني على قنوات دفع ثنائية الاتجاه. ويدعم مخرج تمويل على السلسلة تحديثات الالتزام خارج السلسلة. وتستخدم المدفوعات متعددة القفزات عادةً عقودًا مقيدة بالزمن والتجزئة (HTLC) وتوجيه البصل لربط إعادة الإرسال بسرّ دفع المستلم، دون نشر كل تحويل على السلسلة الأساسية.';
+
+  @override
+  String get insightsLightningSimpleStage1Title => 'افتح حسابًا مشتركًا';
+
+  @override
+  String get insightsLightningSimpleStage1Text =>
+      'تحجز القناة بيتكوين في معاملة على السلسلة. ومع محفظة لايتنينغ ذاتية الحفظ تتحكم بمفاتيحك؛ وبعض المحافظ تدير القنوات نيابة عنك.';
+
+  @override
+  String get insightsLightningSimpleStage2Title => 'أرسل الساتوشي عبر الشبكة';
+
+  @override
+  String get insightsLightningSimpleStage2Text =>
+      'تحدّث المدفوعات أرصدة القنوات. لا تحتاج إلى قناة مباشرة مع كل شخص: يمكن للدفعة أن تمر عبر قنوات متصلة، برسوم توجيه صغيرة.';
+
+  @override
+  String get insightsLightningSimpleStage3Title => 'سوِّ على بيتكوين';
+
+  @override
+  String get insightsLightningSimpleStage3Text =>
+      'إغلاق القناة يعيد الأرصدة النهائية إلى السلسلة. ويمكن أن تحدث مدفوعات كثيرة بين الفتح والإغلاق دون معاملة منفصلة على السلسلة في كل مرة.';
+
+  @override
+  String get insightsLightningTechnicalStage1Title => 'موّل قناة';
+
+  @override
+  String get insightsLightningTechnicalStage1Text =>
+      'تنشئ معاملة التمويل عادةً مخرجًا متعدد التوقيعات 2 من 2. وتمثل معاملات الالتزام أرصدة الطرفين؛ وتثني آليات الإلغاء عن نشر الحالات القديمة.';
+
+  @override
+  String get insightsLightningTechnicalStage2Title => 'حدّث ووجّه خارج السلسلة';
+
+  @override
+  String get insightsLightningTechnicalStage2Text =>
+      'يتبادل الطرفان تحديثات حالة موقعة. وتربط HTLC متعددة القفزات التحويلات المشروطة عبر القنوات؛ وتتيح صورة التجزئة المسبقة للمستلم التسوية على طول المسار. وتقيّد رسوم التوجيه والسيولة الاتجاهية المسارات.';
+
+  @override
+  String get insightsLightningTechnicalStage3Title => 'أغلق ونفّذ على السلسلة';
+
+  @override
+  String get insightsLightningTechnicalStage3Text =>
+      'يسوّي الإغلاق التعاوني الأرصدة المتفق عليها. أما الإغلاق الأحادي فينشر معاملة التزام وقد يتضمن أقفالًا زمنية ومعاملات إضافية، مع رسوم على السلسلة وتأخر في إمكانية الإنفاق.';
+
+  @override
+  String get insightsLightningSimpleRouting =>
+      'يمكن لأليس الدفع لمتجر عبر وسيط متصل. والوسيط يعيد إرسال الدفعة، ولا يتلقى مال المتجر كملك له.';
+
+  @override
+  String get insightsLightningTechnicalRouting =>
+      'تنقل الدفعة متعددة القفزات الأرصدة المحلية على كل قناة. وتنسّق شروط HTLC التسوية؛ ويحدّ توجيه البصل من رؤية كل عقدة إعادة إرسال، لكنه لا يضمن إخفاء الهوية.';
+
+  @override
+  String get insightsLightningTradeoffTitle => 'المقايضات';
+
+  @override
+  String get insightsLightningSimpleTradeoff =>
+      'السرعة لا تعني الضمان: يحتاج المسار إلى رصيد كافٍ قابل للإنفاق في الاتجاه الصحيح. وقد تفشل المدفوعات وتتفاوت الرسوم. وتحتاج القنوات ذاتية الحفظ إلى مراقبة (أو برج مراقبة)؛ وقد يؤخر الإغلاق القسري الوصول إلى الأموال. أما المحفظة الحضانوية فتضيف الثقة بمزوّدها.';
+
+  @override
+  String get insightsLightningTechnicalTradeoff =>
+      'يعتمد النجاح على سيولة القناة الاتجاهية والأقران القابلين للوصول وقيود المسار. ويتطلب الاستقبال سيولة واردة. وعلى المستخدمين غير الحضانويين مراقبة الالتزامات الملغاة أو تفويض المراقبة إلى برج مراقبة. والأرصدة الحضانوية مطالبات على مزوّد، لا أموال قناة يتحكم بها المستخدم.';
+
+  @override
+  String get insightsLightningResources => 'موارد لايتنينغ';
+
+  @override
+  String get insightsLightningSpeedTitle => 'السرعة';
+
+  @override
+  String get insightsLightningSpeedText =>
+      'تكتمل مدفوعات لايتنينغ غالبًا في ثوانٍ؛ أما التأكيد على السلسلة فيعتمد على إدراجها في كتلة.';
+
+  @override
+  String get insightsLightningFeesTitle => 'الرسوم';
+
+  @override
+  String get insightsLightningFeesText =>
+      'رسوم التوجيه غالبًا صغيرة، لكنها ليست صفرًا دائمًا. وفتح القنوات وإغلاقها يترتب عليه رسوم على السلسلة.';
+
+  @override
+  String get insightsLightningBestSuitedTitle => 'الأنسب لـ';
+
+  @override
+  String get insightsLightningBestSuitedText =>
+      'المدفوعات المتكررة والأصغر. وقد تقيّد التحويلات الكبيرة بسيولة المسار المتاحة.';
+
+  @override
+  String get insightsLightningAlice => 'أليس';
+
+  @override
+  String get insightsLightningRelay => 'وسيط';
+
+  @override
+  String get insightsLightningShop => 'متجر';
+
+  @override
+  String get insightsLightningSimpleAliceDetail => 'محفظتك';
+
+  @override
+  String get insightsLightningSimpleRelayDetail => 'محفظة متصلة';
+
+  @override
+  String get insightsLightningSimpleShopDetail => 'يستلم ساتوشي الخاص بك';
+
+  @override
+  String get insightsLightningTechnicalAliceDetail => 'المرسل';
+
+  @override
+  String get insightsLightningTechnicalRelayDetail => 'عقدة إعادة إرسال';
+
+  @override
+  String get insightsLightningTechnicalShopDetail => 'المستلم';
+
+  @override
+  String get insightsLightningSimpleChannel1 => 'القناة 1';
+
+  @override
+  String get insightsLightningSimpleChannel2 => 'القناة 2';
+
+  @override
+  String get insightsLightningTechnicalChannel1 => 'HTLC · القفزة 1';
+
+  @override
+  String get insightsLightningTechnicalChannel2 => 'HTLC · القفزة 2';
+
+  @override
+  String get insightsLightningSimpleDiagramNote =>
+      'لا حاجة إلى قناة مباشرة من أليس إلى المتجر';
+
+  @override
+  String get insightsLightningTechnicalDiagramNote =>
+      'تحديثات خارج السلسلة · تنفيذ على السلسلة';
+
+  @override
+  String get insightsLightningDiagramAria =>
+      'تدفع أليس لمتجر عبر وسيط باستخدام قناتي لايتنينغ متصلتين';
 }

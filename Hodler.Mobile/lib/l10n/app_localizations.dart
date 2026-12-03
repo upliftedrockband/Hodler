@@ -4459,6 +4459,690 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read the privacy policy'**
   String get landingPrivacyPolicyLink;
+
+  /// No description provided for @insightsWhitepaperEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin foundations'**
+  String get insightsWhitepaperEyebrow;
+
+  /// No description provided for @insightsWhitepaperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Bitcoin white paper'**
+  String get insightsWhitepaperTitle;
+
+  /// No description provided for @insightsWhitepaperSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Satoshi Nakamoto · 2008 · Bitcoin: A Peer-to-Peer Electronic Cash System'**
+  String get insightsWhitepaperSubtitle;
+
+  /// No description provided for @insightsLevelNonTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-Technical'**
+  String get insightsLevelNonTechnical;
+
+  /// No description provided for @insightsLevelTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical'**
+  String get insightsLevelTechnical;
+
+  /// No description provided for @insightsWhitepaperSimpleEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'The big idea · ELI5'**
+  String get insightsWhitepaperSimpleEyebrow;
+
+  /// No description provided for @insightsWhitepaperTechnicalEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Abstract · Technical summary'**
+  String get insightsWhitepaperTechnicalEyebrow;
+
+  /// No description provided for @insightsWhitepaperSimpleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Imagine a shared notebook for money that lots of people keep a copy of. You can send digital money directly to someone else, without a bank keeping the notebook for you. Bitcoin’s big idea is a way for those people to agree on which payments happened, so the same money cannot be spent twice.'**
+  String get insightsWhitepaperSimpleSummary;
+
+  /// No description provided for @insightsWhitepaperTechnicalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'The white paper proposes a peer-to-peer electronic cash system that prevents double-spending without a trusted financial intermediary. Digital signatures authorize transfers; a distributed timestamp server orders transactions into a hash-linked proof-of-work chain. Nodes converge on the valid chain representing the greatest cumulative proof of work, under an honest-majority hash-power assumption.'**
+  String get insightsWhitepaperTechnicalSummary;
+
+  /// No description provided for @insightsWhitepaperSimpleStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign a payment'**
+  String get insightsWhitepaperSimpleStep1;
+
+  /// No description provided for @insightsWhitepaperSimpleStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'The network checks it'**
+  String get insightsWhitepaperSimpleStep2;
+
+  /// No description provided for @insightsWhitepaperSimpleStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Miners group payments'**
+  String get insightsWhitepaperSimpleStep3;
+
+  /// No description provided for @insightsWhitepaperSimpleStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'A block joins the history'**
+  String get insightsWhitepaperSimpleStep4;
+
+  /// No description provided for @insightsWhitepaperTechnicalStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign transaction inputs'**
+  String get insightsWhitepaperTechnicalStep1;
+
+  /// No description provided for @insightsWhitepaperTechnicalStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast & validate'**
+  String get insightsWhitepaperTechnicalStep2;
+
+  /// No description provided for @insightsWhitepaperTechnicalStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Construct proof of work'**
+  String get insightsWhitepaperTechnicalStep3;
+
+  /// No description provided for @insightsWhitepaperTechnicalStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend the valid chain'**
+  String get insightsWhitepaperTechnicalStep4;
+
+  /// No description provided for @insightsWhitepaperSimpleKeyReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§2 · Transactions'**
+  String get insightsWhitepaperSimpleKeyReference;
+
+  /// No description provided for @insightsWhitepaperSimpleKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your key approves a payment'**
+  String get insightsWhitepaperSimpleKeyTitle;
+
+  /// No description provided for @insightsWhitepaperSimpleKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet uses a secret key to approve a payment, like a special signature only you can make. Everyone can check the signature without knowing your secret. It proves permission to spend, not your real-world identity.'**
+  String get insightsWhitepaperSimpleKeyText;
+
+  /// No description provided for @insightsWhitepaperSimpleNotebookReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§3–5 · Time & agreement'**
+  String get insightsWhitepaperSimpleNotebookReference;
+
+  /// No description provided for @insightsWhitepaperSimpleNotebookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone checks the same notebook'**
+  String get insightsWhitepaperSimpleNotebookTitle;
+
+  /// No description provided for @insightsWhitepaperSimpleNotebookText.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are grouped into pages called blocks. Each page points back to the one before it. People running Bitcoin check the rules themselves. If two versions appear, they follow the valid history with the most total mining work—not simply the most pages.'**
+  String get insightsWhitepaperSimpleNotebookText;
+
+  /// No description provided for @insightsWhitepaperSimpleWorkReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§4 & §6 · Work & rewards'**
+  String get insightsWhitepaperSimpleWorkReference;
+
+  /// No description provided for @insightsWhitepaperSimpleWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a page takes real work'**
+  String get insightsWhitepaperSimpleWorkTitle;
+
+  /// No description provided for @insightsWhitepaperSimpleWorkText.
+  ///
+  /// In en, this message translates to:
+  /// **'Miners make lots of guesses to solve a difficult number puzzle. The winner can add a block and collect new bitcoin plus payment fees. Rewriting old pages means doing that work again and catching up with everyone else, which makes cheating difficult.'**
+  String get insightsWhitepaperSimpleWorkText;
+
+  /// No description provided for @insightsWhitepaperSimpleChangeReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§7–9 · Storage & payments'**
+  String get insightsWhitepaperSimpleChangeReference;
+
+  /// No description provided for @insightsWhitepaperSimpleChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments can include change'**
+  String get insightsWhitepaperSimpleChangeTitle;
+
+  /// No description provided for @insightsWhitepaperSimpleChangeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Like paying with a larger note and getting change, a Bitcoin payment can spend earlier amounts, pay someone, and send the leftover back to you. The paper also explains ways to save storage and how a lightweight wallet can check a payment with less data, but with weaker guarantees than checking everything itself.'**
+  String get insightsWhitepaperSimpleChangeText;
+
+  /// No description provided for @insightsWhitepaperSimplePrivacyReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§10 · Privacy'**
+  String get insightsWhitepaperSimplePrivacyReference;
+
+  /// No description provided for @insightsWhitepaperSimplePrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public payments, not a private diary'**
+  String get insightsWhitepaperSimplePrivacyTitle;
+
+  /// No description provided for @insightsWhitepaperSimplePrivacyText.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment history is public, but it uses keys instead of names. That does not make Bitcoin anonymous: payments can be connected to one another, and sometimes to a person. The paper suggests using new keys to make linking payments harder.'**
+  String get insightsWhitepaperSimplePrivacyText;
+
+  /// No description provided for @insightsWhitepaperSimpleSecurityReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§11–12 · Security'**
+  String get insightsWhitepaperSimpleSecurityReference;
+
+  /// No description provided for @insightsWhitepaperSimpleSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More blocks mean more confidence'**
+  String get insightsWhitepaperSimpleSecurityTitle;
+
+  /// No description provided for @insightsWhitepaperSimpleSecurityText.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment becomes harder to undo as more blocks are added after it. This is not a promise that cheating is impossible. The paper’s security argument assumes honest miners control more computing power than an attacker. It is about secure payments—not predicting Bitcoin’s price.'**
+  String get insightsWhitepaperSimpleSecurityText;
+
+  /// No description provided for @insightsWhitepaperTechnicalKeyReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§2 · Transactions'**
+  String get insightsWhitepaperTechnicalKeyReference;
+
+  /// No description provided for @insightsWhitepaperTechnicalKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital signatures & ownership'**
+  String get insightsWhitepaperTechnicalKeyTitle;
+
+  /// No description provided for @insightsWhitepaperTechnicalKeyText.
+  ///
+  /// In en, this message translates to:
+  /// **'The paper models a coin as a chain of digital signatures. Each owner signs a hash of the preceding transaction and the next owner’s public key. Signatures establish authorization, but cannot independently establish that an input has not already been spent; transaction ordering requires network consensus.'**
+  String get insightsWhitepaperTechnicalKeyText;
+
+  /// No description provided for @insightsWhitepaperTechnicalNotebookReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§3–5 · Time & agreement'**
+  String get insightsWhitepaperTechnicalNotebookReference;
+
+  /// No description provided for @insightsWhitepaperTechnicalNotebookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamping & chain selection'**
+  String get insightsWhitepaperTechnicalNotebookTitle;
+
+  /// No description provided for @insightsWhitepaperTechnicalNotebookText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hash-linked blocks commit to transaction history. Nodes validate transactions and proof of work, then extend the valid chain with the greatest cumulative work. The paper’s “longest chain” terminology refers to accumulated proof of work, not an unconditional preference for block count. Competing branches may temporarily coexist before additional work resolves them.'**
+  String get insightsWhitepaperTechnicalNotebookText;
+
+  /// No description provided for @insightsWhitepaperTechnicalWorkReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§4 & §6 · Work & rewards'**
+  String get insightsWhitepaperTechnicalWorkReference;
+
+  /// No description provided for @insightsWhitepaperTechnicalWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof of work & economic incentives'**
+  String get insightsWhitepaperTechnicalWorkTitle;
+
+  /// No description provided for @insightsWhitepaperTechnicalWorkText.
+  ///
+  /// In en, this message translates to:
+  /// **'Miners search for a nonce whose block hash satisfies the difficulty target. Altering a historical block requires recomputing its proof of work and that of subsequent blocks, then overtaking the honest chain. Newly issued coins and transaction fees incentivize participation; the paper anticipates a transition toward fee-funded rewards.'**
+  String get insightsWhitepaperTechnicalWorkText;
+
+  /// No description provided for @insightsWhitepaperTechnicalChangeReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§7–9 · Storage & payments'**
+  String get insightsWhitepaperTechnicalChangeReference;
+
+  /// No description provided for @insightsWhitepaperTechnicalChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merkle proofs & transaction structure'**
+  String get insightsWhitepaperTechnicalChangeTitle;
+
+  /// No description provided for @insightsWhitepaperTechnicalChangeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Merkle trees permit transaction inclusion proofs and pruning of old transaction data. Simplified Payment Verification uses block headers and Merkle branches rather than full validation, providing weaker assurances against an attacker. Multiple inputs and outputs allow value aggregation and change; inputs consume previously unspent transaction outputs.'**
+  String get insightsWhitepaperTechnicalChangeText;
+
+  /// No description provided for @insightsWhitepaperTechnicalPrivacyReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§10 · Privacy'**
+  String get insightsWhitepaperTechnicalPrivacyReference;
+
+  /// No description provided for @insightsWhitepaperTechnicalPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pseudonymity & linkability'**
+  String get insightsWhitepaperTechnicalPrivacyTitle;
+
+  /// No description provided for @insightsWhitepaperTechnicalPrivacyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy relies on separating public keys from real-world identities rather than concealing the transaction graph. New key pairs reduce direct linkage, but multi-input transactions and other observable relationships can reveal common ownership. The proposed model does not guarantee anonymity.'**
+  String get insightsWhitepaperTechnicalPrivacyText;
+
+  /// No description provided for @insightsWhitepaperTechnicalSecurityReference.
+  ///
+  /// In en, this message translates to:
+  /// **'§11–12 · Security'**
+  String get insightsWhitepaperTechnicalSecurityReference;
+
+  /// No description provided for @insightsWhitepaperTechnicalSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Probabilistic settlement & assumptions'**
+  String get insightsWhitepaperTechnicalSecurityTitle;
+
+  /// No description provided for @insightsWhitepaperTechnicalSecurityText.
+  ///
+  /// In en, this message translates to:
+  /// **'The attacker analysis models a race between honest and adversarial proof-of-work chains. When the attacker’s hash-power share is below the honest share, the probability of catching up decreases with confirmation depth under the paper’s assumptions. Confirmations provide probabilistic, not absolute, finality; the analysis does not establish market value or investment returns.'**
+  String get insightsWhitepaperTechnicalSecurityText;
+
+  /// No description provided for @insightsWhitepaperSimpleTakeaway.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin replaces a single trusted bookkeeper with a public history, independently checked rules, and mining work that makes rewriting that history difficult.'**
+  String get insightsWhitepaperSimpleTakeaway;
+
+  /// No description provided for @insightsWhitepaperTechnicalTakeaway.
+  ///
+  /// In en, this message translates to:
+  /// **'The contribution is the combination of signature-based authorization, proof-of-work timestamping, independent validation, and incentives to achieve probabilistic consensus without a central intermediary.'**
+  String get insightsWhitepaperTechnicalTakeaway;
+
+  /// No description provided for @insightsWhitepaperKeyTakeaway.
+  ///
+  /// In en, this message translates to:
+  /// **'Key takeaway:'**
+  String get insightsWhitepaperKeyTakeaway;
+
+  /// No description provided for @insightsWhitepaperReadOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the original'**
+  String get insightsWhitepaperReadOriginal;
+
+  /// No description provided for @insightsWhitepaperDiagramSimple1.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your secret key can approve your payment.'**
+  String get insightsWhitepaperDiagramSimple1;
+
+  /// No description provided for @insightsWhitepaperDiagramSimple2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each new page is linked to the page before it.'**
+  String get insightsWhitepaperDiagramSimple2;
+
+  /// No description provided for @insightsWhitepaperDiagramSimple3.
+  ///
+  /// In en, this message translates to:
+  /// **'Miners try many guesses to earn the next block.'**
+  String get insightsWhitepaperDiagramSimple3;
+
+  /// No description provided for @insightsWhitepaperDiagramSimple4.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay someone and return the leftover to your wallet.'**
+  String get insightsWhitepaperDiagramSimple4;
+
+  /// No description provided for @insightsWhitepaperDiagramSimple5.
+  ///
+  /// In en, this message translates to:
+  /// **'Names are hidden, but payments can still be linked.'**
+  String get insightsWhitepaperDiagramSimple5;
+
+  /// No description provided for @insightsWhitepaperDiagramSimple6.
+  ///
+  /// In en, this message translates to:
+  /// **'More blocks after a payment build more confidence.'**
+  String get insightsWhitepaperDiagramSimple6;
+
+  /// No description provided for @insightsWhitepaperDiagramTechnical1.
+  ///
+  /// In en, this message translates to:
+  /// **'A private key signs; the public key verifies.'**
+  String get insightsWhitepaperDiagramTechnical1;
+
+  /// No description provided for @insightsWhitepaperDiagramTechnical2.
+  ///
+  /// In en, this message translates to:
+  /// **'Each block commits to the preceding block’s hash.'**
+  String get insightsWhitepaperDiagramTechnical2;
+
+  /// No description provided for @insightsWhitepaperDiagramTechnical3.
+  ///
+  /// In en, this message translates to:
+  /// **'Many nonce attempts; only a valid hash meets the target.'**
+  String get insightsWhitepaperDiagramTechnical3;
+
+  /// No description provided for @insightsWhitepaperDiagramTechnical4.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs fund a payment output and a change output.'**
+  String get insightsWhitepaperDiagramTechnical4;
+
+  /// No description provided for @insightsWhitepaperDiagramTechnical5.
+  ///
+  /// In en, this message translates to:
+  /// **'Public keys are visible; identity links may still emerge.'**
+  String get insightsWhitepaperDiagramTechnical5;
+
+  /// No description provided for @insightsWhitepaperDiagramTechnical6.
+  ///
+  /// In en, this message translates to:
+  /// **'Later proof of work makes rewriting history harder.'**
+  String get insightsWhitepaperDiagramTechnical6;
+
+  /// No description provided for @insightsLightningEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Beyond the base chain'**
+  String get insightsLightningEyebrow;
+
+  /// No description provided for @insightsLightningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lightning Network'**
+  String get insightsLightningTitle;
+
+  /// No description provided for @insightsLightningSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Same bitcoin. A different way to pay.'**
+  String get insightsLightningSubtitle;
+
+  /// No description provided for @insightsLightningSimpleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning lets you send real bitcoin through payment channels instead of recording every payment on Bitcoin’s main chain. Think of a shared tab: you set aside bitcoin, update who owns what as you pay, and settle the final balance on-chain when the channel closes. It is not a new coin.'**
+  String get insightsLightningSimpleSummary;
+
+  /// No description provided for @insightsLightningTechnicalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning is a Bitcoin layer-2 protocol built from bidirectional payment channels. An on-chain funding output backs off-chain commitment updates. Multi-hop payments commonly use hash time-locked contracts (HTLCs) and onion routing to condition forwarding on a recipient’s payment secret, without publishing each transfer to the base chain.'**
+  String get insightsLightningTechnicalSummary;
+
+  /// No description provided for @insightsLightningSimpleStage1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a shared tab'**
+  String get insightsLightningSimpleStage1Title;
+
+  /// No description provided for @insightsLightningSimpleStage1Text.
+  ///
+  /// In en, this message translates to:
+  /// **'A channel locks bitcoin in an on-chain transaction. With a self-custodial Lightning wallet, you control your keys; some wallets manage channels for you.'**
+  String get insightsLightningSimpleStage1Text;
+
+  /// No description provided for @insightsLightningSimpleStage2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Send sats through the network'**
+  String get insightsLightningSimpleStage2Title;
+
+  /// No description provided for @insightsLightningSimpleStage2Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments update channel balances. You do not need a direct channel to every person: a payment can travel through connected channels, with small routing fees.'**
+  String get insightsLightningSimpleStage2Text;
+
+  /// No description provided for @insightsLightningSimpleStage3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle on Bitcoin'**
+  String get insightsLightningSimpleStage3Title;
+
+  /// No description provided for @insightsLightningSimpleStage3Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the channel returns the final balances on-chain. Many payments can happen between opening and closing, without a separate on-chain transaction each time.'**
+  String get insightsLightningSimpleStage3Text;
+
+  /// No description provided for @insightsLightningTechnicalStage1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund a channel'**
+  String get insightsLightningTechnicalStage1Title;
+
+  /// No description provided for @insightsLightningTechnicalStage1Text.
+  ///
+  /// In en, this message translates to:
+  /// **'A funding transaction typically creates a 2-of-2 multisignature output. Commitment transactions represent the peers’ balances; revocation mechanisms deter publication of obsolete states.'**
+  String get insightsLightningTechnicalStage1Text;
+
+  /// No description provided for @insightsLightningTechnicalStage2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Update & route off-chain'**
+  String get insightsLightningTechnicalStage2Title;
+
+  /// No description provided for @insightsLightningTechnicalStage2Text.
+  ///
+  /// In en, this message translates to:
+  /// **'Peers exchange signed state updates. Multi-hop HTLCs link conditional transfers across channels; the recipient’s preimage enables settlement along the route. Routing fees and directional liquidity constrain paths.'**
+  String get insightsLightningTechnicalStage2Text;
+
+  /// No description provided for @insightsLightningTechnicalStage3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Close & enforce on-chain'**
+  String get insightsLightningTechnicalStage3Title;
+
+  /// No description provided for @insightsLightningTechnicalStage3Text.
+  ///
+  /// In en, this message translates to:
+  /// **'A cooperative close settles agreed balances. A unilateral close publishes a commitment transaction and may involve timelocks and additional transactions, with on-chain fees and delayed spendability.'**
+  String get insightsLightningTechnicalStage3Text;
+
+  /// No description provided for @insightsLightningSimpleRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Alice can pay a shop through a connected relay. The relay forwards the payment—it does not receive the shop’s money as its own.'**
+  String get insightsLightningSimpleRouting;
+
+  /// No description provided for @insightsLightningTechnicalRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'A multi-hop payment shifts local balances on each channel. HTLC conditions coordinate settlement; onion routing limits each forwarding node’s view, but does not guarantee anonymity.'**
+  String get insightsLightningTechnicalRouting;
+
+  /// No description provided for @insightsLightningTradeoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The trade-offs'**
+  String get insightsLightningTradeoffTitle;
+
+  /// No description provided for @insightsLightningSimpleTradeoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast does not mean guaranteed: a route needs enough spendable balance in the right direction. Payments can fail, and fees vary. Self-custodial channels need monitoring (or a watchtower); a forced close can delay access to funds. A custodial wallet adds trust in its provider.'**
+  String get insightsLightningSimpleTradeoff;
+
+  /// No description provided for @insightsLightningTechnicalTradeoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Success depends on directional channel liquidity, reachable peers, and route constraints. Receiving requires inbound liquidity. Non-custodial users must monitor for revoked commitments or delegate monitoring to a watchtower. Custodial balances are claims on a provider, not independently controlled channel funds.'**
+  String get insightsLightningTechnicalTradeoff;
+
+  /// No description provided for @insightsLightningResources.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning resources'**
+  String get insightsLightningResources;
+
+  /// No description provided for @insightsLightningSpeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get insightsLightningSpeedTitle;
+
+  /// No description provided for @insightsLightningSpeedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning payments often complete in seconds; on-chain confirmation depends on block inclusion.'**
+  String get insightsLightningSpeedText;
+
+  /// No description provided for @insightsLightningFeesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get insightsLightningFeesTitle;
+
+  /// No description provided for @insightsLightningFeesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing fees are often small, not always zero. Opening and closing channels incurs on-chain fees.'**
+  String get insightsLightningFeesText;
+
+  /// No description provided for @insightsLightningBestSuitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Best suited to'**
+  String get insightsLightningBestSuitedTitle;
+
+  /// No description provided for @insightsLightningBestSuitedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequent, smaller payments. Large transfers may be constrained by available route liquidity.'**
+  String get insightsLightningBestSuitedText;
+
+  /// No description provided for @insightsLightningAlice.
+  ///
+  /// In en, this message translates to:
+  /// **'Alice'**
+  String get insightsLightningAlice;
+
+  /// No description provided for @insightsLightningRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get insightsLightningRelay;
+
+  /// No description provided for @insightsLightningShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get insightsLightningShop;
+
+  /// No description provided for @insightsLightningSimpleAliceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet'**
+  String get insightsLightningSimpleAliceDetail;
+
+  /// No description provided for @insightsLightningSimpleRelayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected wallet'**
+  String get insightsLightningSimpleRelayDetail;
+
+  /// No description provided for @insightsLightningSimpleShopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets your sats'**
+  String get insightsLightningSimpleShopDetail;
+
+  /// No description provided for @insightsLightningTechnicalAliceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender'**
+  String get insightsLightningTechnicalAliceDetail;
+
+  /// No description provided for @insightsLightningTechnicalRelayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarding node'**
+  String get insightsLightningTechnicalRelayDetail;
+
+  /// No description provided for @insightsLightningTechnicalShopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient'**
+  String get insightsLightningTechnicalShopDetail;
+
+  /// No description provided for @insightsLightningSimpleChannel1.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel 1'**
+  String get insightsLightningSimpleChannel1;
+
+  /// No description provided for @insightsLightningSimpleChannel2.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel 2'**
+  String get insightsLightningSimpleChannel2;
+
+  /// No description provided for @insightsLightningTechnicalChannel1.
+  ///
+  /// In en, this message translates to:
+  /// **'HTLC · hop 1'**
+  String get insightsLightningTechnicalChannel1;
+
+  /// No description provided for @insightsLightningTechnicalChannel2.
+  ///
+  /// In en, this message translates to:
+  /// **'HTLC · hop 2'**
+  String get insightsLightningTechnicalChannel2;
+
+  /// No description provided for @insightsLightningSimpleDiagramNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No direct Alice-to-shop channel needed'**
+  String get insightsLightningSimpleDiagramNote;
+
+  /// No description provided for @insightsLightningTechnicalDiagramNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Off-chain updates · on-chain enforcement'**
+  String get insightsLightningTechnicalDiagramNote;
+
+  /// No description provided for @insightsLightningDiagramAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Alice pays a shop through a relay using two connected Lightning channels'**
+  String get insightsLightningDiagramAria;
 }
 
 class _AppLocalizationsDelegate

@@ -16,11 +16,13 @@ import 'package:hodler/features/insights/domain/bitcoin_price_point.dart';
 import 'package:hodler/features/insights/domain/market_context.dart';
 import 'package:hodler/features/insights/domain/market_sentiment.dart';
 import 'package:hodler/features/insights/presentation/widgets/bitcoin_news_card.dart';
+import 'package:hodler/features/insights/presentation/widgets/bitcoin_whitepaper_section.dart';
 import 'package:hodler/features/insights/presentation/widgets/concepts_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/fear_greed_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/halving_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/holdings_scenario_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/insights_card.dart';
+import 'package:hodler/features/insights/presentation/widgets/lightning_network_section.dart';
 import 'package:hodler/features/insights/presentation/widgets/market_context_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/sats_converter_card.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -173,7 +175,11 @@ class _InsightsPageState extends State<InsightsPage> {
                           const ConceptsCard(),
                         ],
                       ),
-                      SizedBox(height: context.spacing.xl),
+                      const SizedBox(height: 40),
+                      const BitcoinWhitepaperSection(),
+                      const SizedBox(height: 32),
+                      const LightningNetworkSection(),
+                      const SizedBox(height: 32),
                       Text(
                         l10n.insightsDisclaimer,
                         style: theme.textTheme.bodySmall?.copyWith(
