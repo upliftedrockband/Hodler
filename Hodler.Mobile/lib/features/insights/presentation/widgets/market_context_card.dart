@@ -157,6 +157,15 @@ class _MarketContextCardState extends State<MarketContextCard> {
             letterSpacing: -0.8,
           ),
         ),
+        SizedBox(height: context.spacing.sm),
+        // The move the selected chart window describes, set under the price so
+        // the headline figure and its change stay one statement while the pills
+        // below switch windows.
+        _PeriodChange(
+          period: _range.label,
+          change: _windowChange,
+          loading: _isLoading,
+        ),
       ],
     );
 
@@ -326,12 +335,29 @@ class _MarketContextCardState extends State<MarketContextCard> {
     if (closes.isEmpty || price == null) return closes;
 
     final now = DateTime.now();
-    final from = _range.start(now);
+    // Compare whole days: the stored closes sit at midnight, so a window must
+    // include its own start date rather than beginning with the next close.
+    final from = DateUtils.dateOnly(_range.start(now));
     return [
       for (final point in closes)
-        if (point.date.isAfter(from)) point,
+        if (!point.date.isBefore(from)) point,
       BitcoinPricePoint(date: now, price: price),
     ];
+  }
+
+  /// The move across the selected window, measured from its first stored close
+  /// to the live price that ends the line — the same pair the line takes its
+  /// gain or loss colour from. Unknown until the window has been read, or when
+  /// the card has no live price to compare against.
+  double? get _windowChange {
+    if (widget.currentPrice == null) return null;
+
+    final points = _chartPoints;
+    if (points.length < 2) return null;
+
+    final start = points.first.price;
+    if (start <= 0) return null;
+    return (points.last.price - start) / start * 100;
   }
 }
 
@@ -426,6 +452,92 @@ class _PriceChart extends StatelessWidget {
           textDirection: TextDirection.ltr,
           child: SizedBox(height: height, child: chart),
         ),
+      ),
+    );
+  }
+}
+
+/// The selected chart window's move, set directly under the price.
+///
+/// It compares the same two closes the line does — the first close inside the
+/// window and the live price that ends it — so the figure and the line's gain
+/// or loss colour never disagree. A window still being read keeps a skeleton in
+/// the figure's place, and a window with no stored closes reads as an en dash
+/// instead of a zero.
+class _PeriodChange extends StatelessWidget {
+  /// The selected window's label (`1W`, `1Y`, `Max`), shown beside the move so
+  /// the number under the price is never mistaken for another window.
+  final String period;
+
+  final double? change;
+  final bool loading;
+
+  const _PeriodChange({
+    required this.period,
+    required this.change,
+    required this.loading,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final cs = theme.colorScheme;
+
+    if (loading) {
+      return const SizedBox(
+        height: 22,
+        width: 124,
+        child: ShimmerLoading(height: 22, borderRadius: 6),
+      );
+    }
+
+    final value = change;
+    final color = value == null
+        ? cs.onSurfaceVariant
+        : value >= 0
+        ? AppThemes.positiveColor(context)
+        : AppThemes.negativeColor(context);
+
+    return Directionality(
+      // A figure and its trend arrow stay left-to-right inside RTL cards, in
+      // the same direction as the price above them.
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value != null) ...[
+            Icon(
+              value >= 0
+                  ? Icons.trending_up_rounded
+                  : Icons.trending_down_rounded,
+              size: 16,
+              color: color,
+            ),
+            const SizedBox(width: 4),
+          ],
+          // The move and its window share one run, so the window label never
+          // competes with the period pills below for the same text.
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: InsightsFormat.percentOrUnknown(value),
+                  style: AppThemes.mono(15, color, fontWeight: FontWeight.w600),
+                ),
+                TextSpan(
+                  text: '  $period',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            key: const ValueKey('insightsPriceWindowChange'),
+          ),
+        ],
       ),
     );
   }

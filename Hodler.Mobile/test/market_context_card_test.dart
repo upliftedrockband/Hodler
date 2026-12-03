@@ -86,6 +86,13 @@ Widget _card({
   );
 }
 
+/// The move under the price for the selected window, or null while it loads.
+String? _windowChange(WidgetTester tester) {
+  final finder = find.byKey(const ValueKey('insightsPriceWindowChange'));
+  if (finder.evaluate().isEmpty) return null;
+  return tester.widget<Text>(finder).textSpan!.toPlainText();
+}
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -98,6 +105,26 @@ void main() {
     expect(find.text('7 DAYS'), findsOneWidget);
     expect(find.text('30 DAYS'), findsOneWidget);
     expect(find.text('1 YEAR'), findsOneWidget);
+  });
+
+  testWidgets('shows the selected window move under the price', (tester) async {
+    await tester.pumpWidget(_card(history: _longHistory()));
+    await tester.pumpAndSettle();
+
+    double moveOf(String text) =>
+        double.parse(text.split('%').first.replaceAll('+', ''));
+
+    final year = _windowChange(tester)!;
+    expect(year, endsWith('1Y'));
+    expect(moveOf(year), closeTo(46.8, 0.2));
+
+    await tester.tap(find.text('1W'));
+    await tester.pumpAndSettle();
+
+    final week = _windowChange(tester)!;
+    expect(week, endsWith('1W'));
+    expect(moveOf(week), closeTo(23.2, 0.2));
+    expect(week, isNot(year));
   });
 
   testWidgets('picks the chart window with the period pills', (tester) async {
@@ -184,11 +211,13 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LineChart), findsNothing);
+    expect(_windowChange(tester), isNull);
 
     load.complete(_longHistory());
     await tester.pumpAndSettle();
 
     expect(find.byType(LineChart), findsOneWidget);
+    expect(_windowChange(tester), isNotNull);
   });
 
   testWidgets('fits every period pill on a phone without overflowing', (
@@ -230,6 +259,7 @@ void main() {
 
     expect(find.byType(LineChart), findsNothing);
     expect(find.text('Price history unavailable'), findsOneWidget);
+    expect(_windowChange(tester), startsWith('\u2014'));
   });
 
   testWidgets('does not show the old provenance footnote', (tester) async {
