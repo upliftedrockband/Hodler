@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/application/locale_bloc.dart';
 import 'package:hodler/core/application/locale_event.dart';
@@ -10,6 +11,7 @@ import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
+import 'package:hodler/core/widgets/promo_card.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
@@ -121,9 +123,8 @@ class _DashboardPageState extends State<DashboardPage>
       MaterialPageRoute(
         builder: (routeContext) => LandingPage(
           onOpenApp: () => Navigator.of(routeContext).pop(),
-          onLocaleSelected: (languageCode) => localeBloc.add(
-            ChangeLocale(languageCode: languageCode),
-          ),
+          onLocaleSelected: (languageCode) =>
+              localeBloc.add(ChangeLocale(languageCode: languageCode)),
         ),
       ),
     );
@@ -138,9 +139,7 @@ class _DashboardPageState extends State<DashboardPage>
         // The brand's own padding is bought back here so the mark keeps the
         // same optical left edge on web, where the lockup is tappable.
         titleSpacing: kIsWeb ? 12 : null,
-        title: DashboardBrand(
-          onOpenLanding: kIsWeb ? _openLanding : null,
-        ),
+        title: DashboardBrand(onOpenLanding: kIsWeb ? _openLanding : null),
         actions: [
           const PrivacyToggleButton(),
           IconButton(
@@ -224,7 +223,13 @@ class _DashboardPageState extends State<DashboardPage>
     );
 
     final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
-    final insightsCard = InsightsPromoCard(onTap: _openInsights);
+    // The column beside the chart gets the compact tile; the full-width stack
+    // below the medium breakpoint gets the wide band it was drawn for.
+    final insightsTile = InsightsPromoCard(
+      onTap: _openInsights,
+      layout: PromoCardLayout.plated,
+    );
+    final insightsBand = InsightsPromoCard(onTap: _openInsights);
 
     final isInitial = spots.every((spot) => spot.portfolioValue.amount <= 0);
 
@@ -232,67 +237,50 @@ class _DashboardPageState extends State<DashboardPage>
       builder: (context, constraints) {
         final width = constraints.maxWidth;
 
-        // One column on phones: the chart, then the two entries in the order
-        // they rank.
-        if (width < MediaQueryService.breakpointCompact) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isInitial) yearlyChart,
-              if (!isInitial) const SizedBox(height: 16),
-              transactionCard,
-              Gaps.gap16,
-              insightsCard,
-            ],
-          );
-        }
-
-        final promoPair = IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: transactionCard),
-              Gaps.gapW16,
-              Expanded(child: insightsCard),
-            ],
-          ),
-        );
-
-        // Below the medium breakpoint the column beside the chart cannot hold
-        // both cards' copy, so the pair moves under the chart and the page
-        // stays two-up. The empty portfolio has no chart to sit beside at all.
-        if (isInitial || width < MediaQueryService.breakpointMedium) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isInitial) yearlyChart,
-              if (!isInitial) const SizedBox(height: 16),
-              promoPair,
-            ],
-          );
-        }
-
-        // The chart sets the row's height; the promos split what is left of the
-        // column instead of one tall tile leaving a hole under the other. Each
-        // card pins its action to its base, so the pair closes on one line.
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 2, child: yearlyChart),
-              Gaps.gapW16,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: transactionCard),
-                    Gaps.gap16,
-                    Expanded(child: insightsCard),
-                  ],
+        // The two entries stack in the column beside the chart once the row can
+        // hold both: the ledger on top, Learn & Insights directly under it. The
+        // chart sets the row's height and the tiles split what is left of the
+        // column, each pinning its action to its base, so the pair closes on one
+        // line instead of leaving a hole under the shorter card. The chart
+        // reports a few pixels less than it lays out (see
+        // [_IntrinsicHeightSlack]), so it gets that room back here.
+        if (!isInitial && width >= MediaQueryService.breakpointMedium) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: _IntrinsicHeightSlack(slack: 8, child: yearlyChart),
                 ),
-              ),
-            ],
-          ),
+                Gaps.gapW16,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: transactionCard),
+                      Gaps.gap16,
+                      Expanded(child: insightsTile),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // Below the medium breakpoint the chart cannot share a row, so the
+        // entries stack under it in the order they rank. The empty portfolio
+        // has no chart to sit above at all.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!isInitial) yearlyChart,
+            if (!isInitial) const SizedBox(height: 16),
+            transactionCard,
+            Gaps.gap16,
+            insightsBand,
+          ],
         );
       },
     );
@@ -575,4 +563,53 @@ class _DashboardPageState extends State<DashboardPage>
       ),
     );
   }
+}
+
+/// Adds a safety margin to the height a child reports to [IntrinsicHeight].
+///
+/// [IntrinsicHeight] rounds each line of text down when it asks a card for its
+/// intrinsic height, while the real layout rounds up; the Arabic and Farsi
+/// fallback fonts widen that gap. A row that stretches a sibling to this card's
+/// intrinsic height would then clip the card's last line by a pixel or two.
+/// The wrapper reserves that room without changing the card's content, so the
+/// chart's year labels always have their full line height.
+class _IntrinsicHeightSlack extends SingleChildRenderObjectWidget {
+  final double slack;
+
+  const _IntrinsicHeightSlack({
+    required this.slack,
+    required Widget super.child,
+  });
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderIntrinsicHeightSlack(slack);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderIntrinsicHeightSlack renderObject,
+  ) {
+    renderObject.slack = slack;
+  }
+}
+
+class _RenderIntrinsicHeightSlack extends RenderProxyBox {
+  _RenderIntrinsicHeightSlack(this._slack);
+
+  double _slack;
+
+  set slack(double value) {
+    if (_slack == value) return;
+    _slack = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      super.computeMinIntrinsicHeight(width) + _slack;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      super.computeMaxIntrinsicHeight(width) + _slack;
 }

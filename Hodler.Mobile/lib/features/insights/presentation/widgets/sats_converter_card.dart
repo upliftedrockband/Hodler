@@ -28,6 +28,11 @@ class SatsConverterCard extends StatefulWidget {
 class _SatsConverterCardState extends State<SatsConverterCard> {
   static const _quickAmounts = ['0.001', '0.01', '0.1', '1'];
 
+  /// Below this much content width the two result plates stack: side by side
+  /// they would each be narrower than a long figure, and money is never
+  /// truncated.
+  static const _plateRowMinWidth = 380.0;
+
   final _controller = TextEditingController(text: '0.01');
 
   @override
@@ -49,6 +54,14 @@ class _SatsConverterCardState extends State<SatsConverterCard> {
         ? null
         : InsightsFormat.fiat(bitcoin * price, widget.currency);
 
+    // "EUR value" when the instance reports a currency, plain "Value" before
+    // the summary arrives and the code is still unknown.
+    final fiatLabel = widget.currency == FiatCurrency.none
+        ? l10n.insightsSatsFiatLabel
+        : l10n.insightsSatsFiatLabelCurrency(widget.currency.code);
+
+    final padding = InsightsCard.paddingFor(context);
+
     return InsightsCard(
       icon: Icons.swap_horiz_rounded,
       title: l10n.insightsSatsTitle,
@@ -56,82 +69,196 @@ class _SatsConverterCardState extends State<SatsConverterCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextField(
-            controller: _controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-            ],
-            style: AppThemes.mono(16, cs.onSurface, fontWeight: FontWeight.w500),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.insightsSatsBitcoinLabel,
-              prefixText: '\u20BF ',
-              prefixStyle: AppThemes.mono(
-                16,
-                AppThemes.primaryTextColor(context),
-                fontWeight: FontWeight.w600,
-              ),
-              suffixText: 'BTC',
-            ),
-          ),
-          SizedBox(height: context.spacing.lg),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: InsightsStat(
-                    label: l10n.insightsSatsLabel,
-                    value: sats ?? '\u2014',
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: context.spacing.sm),
+              _ConverterLabel(l10n.insightsSatsBitcoinLabel),
+              SizedBox(height: context.spacing.sm),
+              Semantics(
+                label: l10n.insightsSatsBitcoinLabel,
+                child: TextField(
+                  controller: _controller,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  style: AppThemes.mono(
+                    20,
+                    cs.onSurface,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    fillColor: _wellColor(context),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    prefixText: '\u20BF ',
+                    prefixStyle: AppThemes.mono(
+                      18,
+                      AppThemes.primaryTextColor(context),
+                      fontWeight: FontWeight.w600,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(context.radii.md),
+                      borderSide: BorderSide(color: cs.outline),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(context.radii.md),
+                      borderSide: const BorderSide(
+                        color: AppThemes.primary,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                 ),
-                Container(
-                  width: 1,
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  color: cs.outline,
-                ),
-                Expanded(
-                  child: InsightsStat(
-                    label: l10n.insightsSatsFiatLabel,
+              ),
+              SizedBox(height: context.spacing.lg),
+              InsightsCardContent(
+                padding: padding,
+                builder: (context, width) {
+                  final satsPlate = _ConverterPlate(
+                    label: l10n.insightsSatsLabel,
+                    value: sats ?? '\u2014',
+                    valueColor: sats == null ? cs.onSurfaceVariant : null,
+                  );
+                  final fiatPlate = _ConverterPlate(
+                    label: fiatLabel,
                     value: worth ?? '\u2014',
                     valueColor: worth == null
                         ? cs.onSurfaceVariant
-                        : AppThemes.primaryTextColor(context),
-                  ),
-                ),
-              ],
+                        : AppThemes.positiveColor(context),
+                  );
+
+                  if (width < _plateRowMinWidth) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        satsPlate,
+                        SizedBox(height: context.spacing.sm),
+                        fiatPlate,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: satsPlate),
+                      SizedBox(width: context.spacing.lg),
+                      Expanded(child: fiatPlate),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: context.spacing.lg),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              label: l10n.insightsSatsQuick,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final amount in _quickAmounts)
+                    _QuickAmountChip(
+                      amount: amount,
+                      selected: _controller.text == amount,
+                      onTap: () => setState(() {
+                        _controller.text = amount;
+                      }),
+                    ),
+                ],
+              ),
             ),
           ),
-          SizedBox(height: context.spacing.lg),
-          Semantics(
-            container: true,
-            explicitChildNodes: true,
-            label: l10n.insightsSatsQuick,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final amount in _quickAmounts)
-                  _QuickAmountChip(
-                    amount: amount,
-                    selected: _controller.text == amount,
-                    onTap: () => setState(() {
-                      _controller.text = amount;
-                    }),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.insightsSatsAtPrice(
-              InsightsFormat.priceOrUnknown(price, widget.currency),
-            ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: 11,
-              color: cs.onSurfaceVariant,
+        ],
+      ),
+    );
+  }
+
+}
+
+/// The recessed surface shared by the input and the two result plates. It
+/// reads as a well cut into the glass card rather than a second card.
+Color _wellColor(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return Colors.black.withValues(alpha: isDark ? 0.24 : 0.03);
+}
+
+/// The small uppercase label that sits above the input and inside each plate.
+class _ConverterLabel extends StatelessWidget {
+  final String text;
+
+  const _ConverterLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+
+    return Text(
+      text.toUpperCase(),
+      style: theme.textTheme.labelSmall?.copyWith(
+        fontSize: 10,
+        letterSpacing: 1.1,
+        fontWeight: FontWeight.w600,
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// One result well: a caption over the figure it names.
+class _ConverterPlate extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  const _ConverterPlate({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.theme.colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      decoration: BoxDecoration(
+        color: _wellColor(context),
+        borderRadius: BorderRadius.circular(context.radii.md),
+        border: Border.all(color: cs.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ConverterLabel(label),
+          SizedBox(height: context.spacing.sm),
+          // Long fiat figures (HUF, RON) still fit a narrow plate by scaling
+          // down instead of ellipsizing a number.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+              softWrap: false,
+              style: AppThemes.mono(
+                20,
+                valueColor ?? cs.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

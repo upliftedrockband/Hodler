@@ -3830,16 +3830,16 @@ abstract class AppLocalizations {
   /// **'Plain-language context for the number on your dashboard: where the price stands, how the market feels, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.'**
   String get insightsIntro;
 
-  /// Title of the dashboard card that opens the insights page
+  /// Title of the dashboard band that opens the insights page
   ///
   /// In en, this message translates to:
-  /// **'Bitcoin insights'**
+  /// **'Learn & Insights'**
   String get insightsPromoTitle;
 
-  /// Subtitle of the dashboard card that opens the insights page
+  /// Subtitle of the dashboard band that opens the insights page
   ///
   /// In en, this message translates to:
-  /// **'Market sentiment, sats and the halving cycle, explained plainly.'**
+  /// **'Understand Bitcoin with clear guides, market context, and answers to your questions.'**
   String get insightsPromoBody;
 
   /// Action label on the insights promo card
@@ -3878,13 +3878,7 @@ abstract class AppLocalizations {
   /// **'1 year'**
   String get insightsChange1y;
 
-  /// Caption naming the window the price chart covers
-  ///
-  /// In en, this message translates to:
-  /// **'Last 12 months'**
-  String get insightsPriceChartWindow;
-
-  /// Accessibility label for the chart of the year of stored daily closes
+  /// Accessibility label for the chart of the stored daily closes in the selected window
   ///
   /// In en, this message translates to:
   /// **'Bitcoin price chart'**
@@ -4055,13 +4049,13 @@ abstract class AppLocalizations {
   /// Title of the bitcoin to satoshi converter card
   ///
   /// In en, this message translates to:
-  /// **'BTC ↔ sats'**
+  /// **'BTC ↔ Sats Converter'**
   String get insightsSatsTitle;
 
   /// Explanation of the bitcoin to satoshi ratio
   ///
   /// In en, this message translates to:
-  /// **'1 bitcoin = 100,000,000 sats. A sat is the smallest unit you can own.'**
+  /// **'1 BTC = 100,000,000 sats. Think of sats as the cents of Bitcoin.'**
   String get insightsSatsIntro;
 
   /// Field label for the bitcoin amount in the sats converter
@@ -4073,20 +4067,20 @@ abstract class AppLocalizations {
   /// Result label for the satoshi amount in the sats converter
   ///
   /// In en, this message translates to:
-  /// **'Sats'**
+  /// **'Satoshis'**
   String get insightsSatsLabel;
 
-  /// Result label for the fiat value in the sats converter
+  /// Result label for the fiat value in the sats converter when the currency is not known yet
   ///
   /// In en, this message translates to:
-  /// **'Worth'**
+  /// **'Value'**
   String get insightsSatsFiatLabel;
 
-  /// Note under the sats converter showing the price it used
+  /// Result label for the fiat value in the sats converter, named after the selected currency
   ///
   /// In en, this message translates to:
-  /// **'At {price} per BTC'**
-  String insightsSatsAtPrice(String price);
+  /// **'{currency} value'**
+  String insightsSatsFiatLabelCurrency(String currency);
 
   /// Title of the halving schedule card
   ///

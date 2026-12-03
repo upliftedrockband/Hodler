@@ -62,7 +62,13 @@ class YearlyPerformanceChart extends StatelessWidget {
                       child: Text(
                         l10n.yearlyPerformance,
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                            ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              // Explicit line height so the card's intrinsic
+                              // height matches its laid-out height when the
+                              // Arabic/Farsi fallback font is in use.
+                              height: 1.25,
+                            ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -95,6 +101,7 @@ class YearlyPerformanceChart extends StatelessWidget {
             l10n.netGainsLossesPerYear,
             style: TextStyle(
               fontSize: 12,
+              height: 1.4,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -211,11 +218,11 @@ class YearlyPerformanceChart extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '${y.year}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontFamily: 'monospace',
+                    style: AppThemes.mono(
+                      11,
+                      Theme.of(context).colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w500,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      height: 1.4,
                     ),
                   ),
                 ),

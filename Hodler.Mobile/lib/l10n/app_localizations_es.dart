@@ -2073,11 +2073,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Contexto en lenguaje sencillo para la cifra de tu panel: dónde está el precio, cómo se siente el mercado, qué es un sat, por qué la oferta se reduce cada cuatro años y qué significa todo eso para tus fondos.';
 
   @override
-  String get insightsPromoTitle => 'Perspectivas de Bitcoin';
+  String get insightsPromoTitle => 'Aprender y entender';
 
   @override
   String get insightsPromoBody =>
-      'Sentimiento de mercado, sats y el ciclo de halving, explicado de forma sencilla.';
+      'Entiende Bitcoin con guías claras, contexto de mercado y respuestas a tus preguntas.';
 
   @override
   String get insightsPromoAction => 'Abrir perspectivas';
@@ -2096,9 +2096,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsChange1y => '1 año';
-
-  @override
-  String get insightsPriceChartWindow => 'Últimos 12 meses';
 
   @override
   String get insightsPriceChartLabel => 'Gráfico del precio de Bitcoin';
@@ -2202,24 +2199,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una hipótesis, no un pronóstico ni un consejo. Bitcoin puede bajar tanto como subir.';
 
   @override
-  String get insightsSatsTitle => 'BTC ↔ sats';
+  String get insightsSatsTitle => 'Conversor BTC ↔ sats';
 
   @override
   String get insightsSatsIntro =>
-      '1 bitcoin = 100.000.000 sats. Un sat es la unidad más pequeña que puedes tener.';
+      '1 BTC = 100.000.000 sats. Piensa en los sats como los céntimos de Bitcoin.';
 
   @override
   String get insightsSatsBitcoinLabel => 'Bitcoin';
 
   @override
-  String get insightsSatsLabel => 'Sats';
+  String get insightsSatsLabel => 'Satoshis';
 
   @override
   String get insightsSatsFiatLabel => 'Valor';
 
   @override
-  String insightsSatsAtPrice(String price) {
-    return 'A $price por BTC';
+  String insightsSatsFiatLabelCurrency(String currency) {
+    return 'Valor en $currency';
   }
 
   @override

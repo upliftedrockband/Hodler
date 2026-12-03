@@ -8,6 +8,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/global_constants.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/period_pills.dart';
 import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/chart_spot_dto.dart';
@@ -337,65 +338,21 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
   }
 
   Widget _buildPeriodSelector() {
-    // Seven periods do not fit a phone-width card: let the pill row scroll
-    // instead of overflowing, while keeping it centred when it does fit.
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: context.theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final key in _timeIntervals.keys)
-                    Semantics(
-                      button: true,
-                      selected: selectedTimeInterval == _timeIntervals[key],
-                      label: key,
-                      excludeSemantics: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() {
-                          selectedTimeInterval = _timeIntervals[key]!;
-                          _recalculateSpots();
-                          widget.onPeriodChanged?.call(selectedTimeInterval);
-                        }),
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 40),
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: selectedTimeInterval == _timeIntervals[key]
-                                ? AppThemes.primary
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                          child: Text(
-                            key,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: selectedTimeInterval == _timeIntervals[key]
-                                  ? AppThemes.onAccent
-                                  : context.theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    final labels = _timeIntervals.keys.toList(growable: false);
+    final selected = _timeIntervals.values.toList(growable: false);
+
+    // Seven periods do not fit a phone-width card: the shared wrapper scrolls
+    // the row when it must and keeps the active pill in view.
+    return ScrollablePeriodPills(
+      labels: labels,
+      selectedIndex: selected.indexOf(selectedTimeInterval),
+      onSelected: (index) {
+        setState(() {
+          selectedTimeInterval = selected[index];
+          _recalculateSpots();
+          widget.onPeriodChanged?.call(selectedTimeInterval);
+        });
+      },
     );
   }
 

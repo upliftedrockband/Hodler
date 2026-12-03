@@ -2034,11 +2034,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'شرح مبسّط للرقم الذي تراه في لوحتك: أين يقف السعر، وكيف تكون مشاعر السوق، وما هي الساتوشي، ولماذا ينخفض المعروض كل أربع سنوات، وما يعنيه ذلك لممتلكاتك.';
 
   @override
-  String get insightsPromoTitle => 'رؤى حول البيتكوين';
+  String get insightsPromoTitle => 'التعلّم والرؤى';
 
   @override
   String get insightsPromoBody =>
-      'مشاعر السوق والساتوشي ودورة الهالفينغ بشرح مبسط.';
+      'افهم بيتكوين من خلال أدلة واضحة وسياق السوق وإجابات على أسئلتك.';
 
   @override
   String get insightsPromoAction => 'استكشف الرؤى';
@@ -2057,9 +2057,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insightsChange1y => 'سنة واحدة';
-
-  @override
-  String get insightsPriceChartWindow => 'آخر ١٢ شهرًا';
 
   @override
   String get insightsPriceChartLabel => 'مخطط سعر البيتكوين';
@@ -2162,11 +2159,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتراض وليس تنبؤًا أو نصيحة. قد ينخفض البيتكوين كما يرتفع.';
 
   @override
-  String get insightsSatsTitle => 'بيتكوين ↔ ساتوشي';
+  String get insightsSatsTitle => 'محوّل BTC ↔ ساتوشي';
 
   @override
   String get insightsSatsIntro =>
-      '١ بيتكوين = ١٠٠٬٠٠٠٬٠٠٠ ساتوشي. الساتوشي أصغر وحدة يمكنك امتلاكها.';
+      '1 BTC = 100,000,000 ساتوشي. اعتبر الساتوشي بمثابة سنتات البيتكوين.';
 
   @override
   String get insightsSatsBitcoinLabel => 'بيتكوين';
@@ -2178,8 +2175,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsSatsFiatLabel => 'القيمة';
 
   @override
-  String insightsSatsAtPrice(String price) {
-    return 'بسعر $price للبيتكوين';
+  String insightsSatsFiatLabelCurrency(String currency) {
+    return 'القيمة بـ$currency';
   }
 
   @override

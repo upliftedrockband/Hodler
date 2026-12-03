@@ -133,6 +133,7 @@ class _InsightsPageState extends State<InsightsPage> {
                             currency: _currency,
                             market: _market,
                             history: _priceHistory,
+                            loadHistory: _loadPriceHistory,
                             loading: _loadingHistory,
                           ),
                           FearGreedCard(
@@ -194,6 +195,14 @@ class _InsightsPageState extends State<InsightsPage> {
 
   FiatCurrency get _currency =>
       _summary?.currentBitcoinPrice.fiatCurrency ?? FiatCurrency.none;
+
+  /// The closes behind a window the price card's pills select. The service
+  /// splits windows wider than one API request, so 2Y, 3Y and Max are one call
+  /// from the card's point of view.
+  Future<List<BitcoinPricePoint>> _loadPriceHistory(
+    DateTime from,
+    DateTime to,
+  ) => _service.priceHistory(from: from, to: to, currency: _currency);
 
   /// Re-reads the stored closes, e.g. when the user pulls to refresh. A price
   /// tick alone does not: the closes it compares against have not changed.

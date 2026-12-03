@@ -2037,11 +2037,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'توضیحی ساده برای عددی که در داشبورد می‌بینید: قیمت کجاست، حال‌وهوای بازار چگونه است، ساتوشی چیست، چرا عرضه هر چهار سال کم می‌شود و این‌ها برای دارایی شما چه معنایی دارد.';
 
   @override
-  String get insightsPromoTitle => 'بینش‌های بیت‌کوین';
+  String get insightsPromoTitle => 'آموزش و بینش‌ها';
 
   @override
   String get insightsPromoBody =>
-      'احساسات بازار، ساتوشی و چرخه هاوینگ، به زبان ساده.';
+      'بیت‌کوین را با راهنماهای روشن، زمینه بازار و پاسخ به پرسش‌هایتان بشناسید.';
 
   @override
   String get insightsPromoAction => 'مشاهده بینش‌ها';
@@ -2060,9 +2060,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get insightsChange1y => '۱ سال';
-
-  @override
-  String get insightsPriceChartWindow => '۱۲ ماه گذشته';
 
   @override
   String get insightsPriceChartLabel => 'نمودار قیمت بیت‌کوین';
@@ -2165,11 +2162,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'فقط یک فرض؛ نه پیش‌بینی و نه توصیه. بیت‌کوین همان‌قدر که بالا می‌رود می‌تواند پایین بیاید.';
 
   @override
-  String get insightsSatsTitle => 'بیت‌کوین ↔ ساتوشی';
+  String get insightsSatsTitle => 'مبدل BTC ↔ ساتوشی';
 
   @override
   String get insightsSatsIntro =>
-      '۱ بیت‌کوین = ۱۰۰٬۰۰۰٬۰۰۰ ساتوشی. ساتوشی کوچک‌ترین واحدی است که می‌توانید داشته باشید.';
+      '۱ BTC = ۱۰۰٬۰۰۰٬۰۰۰ ساتوشی. ساتوشی را مانند سنت‌های بیت‌کوین در نظر بگیرید.';
 
   @override
   String get insightsSatsBitcoinLabel => 'بیت‌کوین';
@@ -2181,8 +2178,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsSatsFiatLabel => 'ارزش';
 
   @override
-  String insightsSatsAtPrice(String price) {
-    return 'با $price برای هر بیت‌کوین';
+  String insightsSatsFiatLabelCurrency(String currency) {
+    return 'ارزش به $currency';
   }
 
   @override

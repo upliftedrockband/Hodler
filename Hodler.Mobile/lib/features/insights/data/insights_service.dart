@@ -124,35 +124,88 @@ class InsightsService {
 
   /// The stored daily closes between two days, oldest first.
   ///
-  /// The price card charts a year of closes in one request instead of asking
-  /// for every day separately. A failed request comes back empty, so the card
-  /// says the history is unavailable instead of drawing a line from nothing.
+  /// The API accepts at most [maxDaysPerRequest] days per call, so a longer
+  /// window (2Y, 3Y, Max) is read as adjacent chunks in parallel and merged
+  /// here. The chart still asks for one window and draws one series. A failed
+  /// chunk empties the whole series rather than leaving a silent hole in the
+  /// line, so the card says the history is unavailable instead of drawing a
+  /// gap as if the price had not moved.
   Future<List<BitcoinPricePoint>> priceHistory({
     required DateTime from,
     required DateTime to,
     required FiatCurrency currency,
   }) async {
-    try {
-      final response = await _dio.get(
-        '/api/Portfolio/bitcoinPriceHistory',
-        queryParameters: {
-          'from': _isoDate(from),
-          'to': _isoDate(to),
-          'currency': currency.value,
-        },
-      );
-      if (response.statusCode != 200 || response.data is! List) return const [];
+    if (to.isBefore(from)) return const [];
 
-      final points = <BitcoinPricePoint>[];
-      for (final item in (response.data as List).whereType<Map>()) {
-        final point = _pricePoint(item);
-        if (point != null) points.add(point);
+    try {
+      final pages = await Future.wait([
+        for (final window in _windows(from, to))
+          _priceHistoryPage(from: window.$1, to: window.$2, currency: currency),
+      ]);
+
+      final byDate = <DateTime, BitcoinPricePoint>{};
+      for (final page in pages) {
+        for (final point in page) {
+          byDate[point.date] = point;
+        }
       }
-      points.sort((a, b) => a.date.compareTo(b.date));
+      final points = byDate.values.toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
       return points;
     } on Exception {
       return const [];
     }
+  }
+
+  /// The API rejects a window whose ends are [maxDaysPerRequest] or more days
+  /// apart; the chunks stop one day short and the next starts the following
+  /// day, so the merged series has neither a hole nor an overlapping point.
+  static const int maxDaysPerRequest = 399;
+
+  /// The contiguous day windows covering `from`..`to`, oldest first.
+  ///
+  /// Days are normalised to midnight UTC so a daylight-saving shift cannot make
+  /// a chunk one hour longer than the request limit.
+  List<(DateTime, DateTime)> _windows(DateTime from, DateTime to) {
+    final end = DateTime.utc(to.year, to.month, to.day);
+    var start = DateTime.utc(from.year, from.month, from.day);
+    final windows = <(DateTime, DateTime)>[];
+    while (!start.isAfter(end)) {
+      final candidate = start.add(const Duration(days: maxDaysPerRequest));
+      final windowEnd = candidate.isAfter(end) ? end : candidate;
+      windows.add((start, windowEnd));
+      start = windowEnd.add(const Duration(days: 1));
+    }
+    return windows;
+  }
+
+  /// One request's worth of closes; the caller merges the pages.
+  Future<List<BitcoinPricePoint>> _priceHistoryPage({
+    required DateTime from,
+    required DateTime to,
+    required FiatCurrency currency,
+  }) async {
+    final response = await _dio.get(
+      '/api/Portfolio/bitcoinPriceHistory',
+      queryParameters: {
+        'from': _isoDate(from),
+        'to': _isoDate(to),
+        'currency': currency.value,
+      },
+    );
+    if (response.statusCode != 200 || response.data is! List) {
+      // Bubble up so the caller can report the whole series as unavailable
+      // instead of drawing a line that silently skips this stretch.
+      throw const FormatException('Price history is unavailable.');
+    }
+
+    final points = <BitcoinPricePoint>[];
+    for (final item in (response.data as List).whereType<Map>()) {
+      final point = _pricePoint(item);
+      if (point != null) points.add(point);
+    }
+    points.sort((a, b) => a.date.compareTo(b.date));
+    return points;
   }
 
   /// The closes around every completed halving, in schedule order.

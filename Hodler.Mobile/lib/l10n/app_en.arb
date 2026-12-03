@@ -1901,13 +1901,13 @@
   "@insightsIntro":   {
     "description": "Supporting paragraph under the insights headline"
   },
-  "insightsPromoTitle": "Bitcoin insights",
+  "insightsPromoTitle": "Learn & Insights",
   "@insightsPromoTitle":   {
-    "description": "Title of the dashboard card that opens the insights page"
+    "description": "Title of the dashboard band that opens the insights page"
   },
-  "insightsPromoBody": "Market sentiment, sats and the halving cycle, explained plainly.",
+  "insightsPromoBody": "Understand Bitcoin with clear guides, market context, and answers to your questions.",
   "@insightsPromoBody":   {
-    "description": "Subtitle of the dashboard card that opens the insights page"
+    "description": "Subtitle of the dashboard band that opens the insights page"
   },
   "insightsPromoAction": "Explore insights",
   "@insightsPromoAction":   {
@@ -1933,13 +1933,9 @@
   "@insightsChange1y":   {
     "description": "Price change over the last year"
   },
-  "insightsPriceChartWindow": "Last 12 months",
-  "@insightsPriceChartWindow":   {
-    "description": "Caption naming the window the price chart covers"
-  },
   "insightsPriceChartLabel": "Bitcoin price chart",
   "@insightsPriceChartLabel":   {
-    "description": "Accessibility label for the chart of the year of stored daily closes"
+    "description": "Accessibility label for the chart of the stored daily closes in the selected window"
   },
   "insightsPriceHistoryUnavailable": "Price history unavailable",
   "@insightsPriceHistoryUnavailable":   {
@@ -2061,11 +2057,11 @@
   "@insightsHypotheticalNote":   {
     "description": "Disclaimer under the hypothetical portfolio value"
   },
-  "insightsSatsTitle": "BTC ↔ sats",
+  "insightsSatsTitle": "BTC ↔ Sats Converter",
   "@insightsSatsTitle":   {
     "description": "Title of the bitcoin to satoshi converter card"
   },
-  "insightsSatsIntro": "1 bitcoin = 100,000,000 sats. A sat is the smallest unit you can own.",
+  "insightsSatsIntro": "1 BTC = 100,000,000 sats. Think of sats as the cents of Bitcoin.",
   "@insightsSatsIntro":   {
     "description": "Explanation of the bitcoin to satoshi ratio"
   },
@@ -2073,21 +2069,21 @@
   "@insightsSatsBitcoinLabel":   {
     "description": "Field label for the bitcoin amount in the sats converter"
   },
-  "insightsSatsLabel": "Sats",
+  "insightsSatsLabel": "Satoshis",
   "@insightsSatsLabel":   {
     "description": "Result label for the satoshi amount in the sats converter"
   },
-  "insightsSatsFiatLabel": "Worth",
+  "insightsSatsFiatLabel": "Value",
   "@insightsSatsFiatLabel":   {
-    "description": "Result label for the fiat value in the sats converter"
+    "description": "Result label for the fiat value in the sats converter when the currency is not known yet"
   },
-  "insightsSatsAtPrice": "At {price} per BTC",
-  "@insightsSatsAtPrice":   {
-    "description": "Note under the sats converter showing the price it used",
+  "insightsSatsFiatLabelCurrency": "{currency} value",
+  "@insightsSatsFiatLabelCurrency":   {
+    "description": "Result label for the fiat value in the sats converter, named after the selected currency",
     "placeholders": {
-      "price": {
+      "currency": {
         "type": "String",
-        "example": "€90,000.00"
+        "example": "EUR"
       }
     }
   },

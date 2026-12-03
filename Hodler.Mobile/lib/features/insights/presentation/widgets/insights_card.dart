@@ -37,6 +37,12 @@ class InsightsCard extends StatelessWidget {
     final theme = context.theme;
     final cs = theme.colorScheme;
 
+    // A card that shares its row is stretched to the taller card's height; its
+    // content then gets the remaining space so it can divide it instead of
+    // leaving a hole at the card's base. A stacked card keeps its natural
+    // height, because there is no height to fill.
+    final stretched = InsightsCardSlot.isStretchedOf(context);
+
     return GlassCard(
       padding: paddingFor(context),
       child: Column(
@@ -69,7 +75,7 @@ class InsightsCard extends StatelessWidget {
             ),
           ],
           SizedBox(height: context.spacing.lg),
-          child,
+          if (stretched) Expanded(child: child) else child,
         ],
       ),
     );
@@ -160,6 +166,7 @@ class InsightsCardRow extends StatelessWidget {
                 if (i > 0) SizedBox(height: gap),
                 InsightsCardSlot(
                   width: constraints.maxWidth,
+                  stretched: false,
                   child: children[i],
                 ),
               ],
@@ -180,7 +187,11 @@ class InsightsCardRow extends StatelessWidget {
               for (var i = 0; i < children.length; i++) ...[
                 if (i > 0) SizedBox(width: gap),
                 Expanded(
-                  child: InsightsCardSlot(width: slotWidth, child: children[i]),
+                  child: InsightsCardSlot(
+                    width: slotWidth,
+                    stretched: true,
+                    child: children[i],
+                  ),
                 ),
               ],
             ],
@@ -198,18 +209,30 @@ class InsightsCardRow extends StatelessWidget {
 class InsightsCardSlot extends InheritedWidget {
   final double width;
 
+  /// True when the cards share one row height. The card then has a bounded
+  /// height to fill, which lets its content divide that height instead of
+  /// piling its figures at the top and leaving the rest of the glass empty.
+  final bool stretched;
+
   const InsightsCardSlot({
     super.key,
     required this.width,
+    required this.stretched,
     required super.child,
   });
 
   static double? widthOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<InsightsCardSlot>()?.width;
 
+  static bool isStretchedOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<InsightsCardSlot>()
+          ?.stretched ??
+      false;
+
   @override
   bool updateShouldNotify(InsightsCardSlot oldWidget) =>
-      oldWidget.width != width;
+      oldWidget.width != width || oldWidget.stretched != stretched;
 }
 
 /// Builds a card's content with the width it actually has to fill.

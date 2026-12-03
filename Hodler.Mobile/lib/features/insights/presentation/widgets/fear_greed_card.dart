@@ -58,10 +58,15 @@ class FearGreedCard extends StatelessWidget {
               padding: padding,
               builder: (context, width) {
                 final horizontal = width >= _horizontalMinWidth;
+                final stretched = InsightsCardSlot.isStretchedOf(context);
+                // The dial takes most of the card's measure: a small gauge
+                // swimming in the free height of a stretched row reads as an
+                // unfinished card.
+                final gaugeWidth = horizontal ? 340.0 : 300.0;
                 final gauge = _SentimentGauge(
                   value: value,
-                  height: horizontal ? 176 : 132,
-                  maxWidth: horizontal ? 300 : 240,
+                  height: horizontal ? 200 : 176,
+                  maxWidth: gaugeWidth,
                 );
 
                 // What the score means, in the reader's language: the band the
@@ -85,7 +90,7 @@ class FearGreedCard extends StatelessWidget {
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          SizedBox(width: 300, child: gauge),
+                          SizedBox(width: gaugeWidth, child: gauge),
                           SizedBox(width: context.spacing.xl),
                           Expanded(
                             child: ConstrainedBox(
@@ -96,6 +101,7 @@ class FearGreedCard extends StatelessWidget {
                         ],
                       )
                     : Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           gauge,
@@ -107,7 +113,18 @@ class FearGreedCard extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    reading,
+                    // In a paired row the card is as tall as its neighbour;
+                    // the reading takes that extra height, centred, while the
+                    // provenance stays on the card's base.
+                    if (stretched)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: reading,
+                        ),
+                      )
+                    else
+                      reading,
                     SizedBox(height: context.spacing.lg),
                     Container(height: 1, color: cs.outline),
                     const SizedBox(height: 10),
