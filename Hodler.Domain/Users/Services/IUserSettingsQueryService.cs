@@ -15,4 +15,9 @@ public interface IUserSettingsQueryService
         UserId userId,
         CancellationToken cancellationToken = default
     );
+
+    Task<IUser> GetUserAsync(
+        UserId userId,
+        CancellationToken cancellationToken = default
+    );
 }

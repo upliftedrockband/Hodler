@@ -1,41 +1,80 @@
-/.idea/*
-/Hodler.ApiService/bin/*
-/Hodler.ApiService/obj/*
-
-/Hodler.AppHost/bin/*
-/Hodler.AppHost/obj/*
-
-/Hodler.Application/bin/*
-/Hodler.Application/obj/*
-
-/Hodler.Domain/bin/*
-/Hodler.Domain/obj/*
-
-/Hodler.Integration.ExternalApis/bin/*
-/Hodler.Integration.ExternalApis/obj/*
-
-/Hodler.Integration.DbMigration/bin/*
-/Hodler.Integration.DbMigration/obj/*
-
-/Hodler.Integration.Repositories/bin/*
-/Hodler.Integration.Repositories/obj/*
-
-/Hodler.ServiceDefaults/bin/*
-/Hodler.ServiceDefaults/obj/*
-
-/Hodler.Web/bin/*
-/Hodler.Web/obj/*
-
-/Hodler.Contracts/bin/*
-/Hodler.Contracts/obj/*
-
-/Hodler.Domain.Tests/bin/*
-/Hodler.Domain.Tests/obj/*
-
-/Hodler.ApiService.Tests/bin/*
-/Hodler.ApiService.Tests/obj/*
-
-obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets
-
-# JetBrains Rider user-specific settings
+# ============================================================================
+# .NET backend
+# ============================================================================
+[Bb]in/
+[Oo]bj/
 *.DotSettings.user
+.vs/
+
+# Entity Framework Core generated targets
+Hodler.Integration.Repositories/obj/Hodler.Integration.Repositories.csproj.EntityFrameworkCore.targets
+
+# Raw responses cached by the price history import tool
+.price-cache/
+
+# ============================================================================
+# Flutter client (Hodler.Mobile/)
+# ============================================================================
+Hodler.Mobile/.dart_tool/
+Hodler.Mobile/.flutter-plugins
+Hodler.Mobile/.flutter-plugins-dependencies
+Hodler.Mobile/.pub-cache/
+Hodler.Mobile/.pub/
+Hodler.Mobile/build/
+Hodler.Mobile/devtools_options.yaml
+Hodler.Mobile/doc/api/
+Hodler.Mobile/**/doc/api/
+Hodler.Mobile/**/ios/Flutter/.last_build_id
+Hodler.Mobile/app.*.symbols
+Hodler.Mobile/app.*.map.json
+
+# Flutter's Android build output
+Hodler.Mobile/android/.gradle/
+Hodler.Mobile/android/captures/
+Hodler.Mobile/android/gradlew
+Hodler.Mobile/android/gradlew.bat
+Hodler.Mobile/android/local.properties
+Hodler.Mobile/android/**/GeneratedPluginRegistrant.java
+Hodler.Mobile/android/**/gradle-wrapper.jar
+Hodler.Mobile/android/app/.cxx/
+Hodler.Mobile/android/app/debug/
+Hodler.Mobile/android/app/profile/
+Hodler.Mobile/android/app/release/
+Hodler.Mobile/**/*.keystore
+Hodler.Mobile/**/*.jks
+Hodler.Mobile/android/key.properties
+
+# pubspec.lock is intentionally tracked: Hodler is an application, not a package.
+
+# ============================================================================
+# IDE and local tooling
+# ============================================================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.agentbridge/
+.opencode/
+.impeccable/
+.github/prompts/
+
+# ============================================================================
+# OS and miscellaneous
+# ============================================================================
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history/
+.svn/
+migrate_working_dir/
+
+# ============================================================================
+# Secrets / environment
+# ============================================================================
+.env
+.env.*
+!.env.example

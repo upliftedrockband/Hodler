@@ -26,8 +26,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
     public PortfolioRepository(
         PortfolioDbContext context,
         IDomainEventDispatcher domainEventDispatcher,
+        IQueuedDomainEventStore queuedDomainEventStore,
         ILogger<PortfolioRepository> logger
-    ) : base(domainEventDispatcher)
+    ) : base(domainEventDispatcher, queuedDomainEventStore)
     {
         _context = context;
         _logger = logger;
@@ -60,17 +61,6 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
         return portfolio?.Adapt<IPortfolio>();
     }
 
-
-    public async Task<IPortfolio?> FindByAsync(
-        BitcoinWalletId walletId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var portfolio = await IncludeAggregate()
-            .FirstOrDefaultAsync(x => x.BitcoinWallets.Any(w => w.BitcoinWalletId == walletId.Value), cancellationToken);
-
-        return portfolio?.Adapt<IPortfolio>();
-    }
 
     protected override async Task SaveChangesAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)
     {
@@ -127,9 +117,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
     {
         var entityChanger = Guid.Parse(entity.UserId);
         var changeTimeStamp = DateTimeOffset.UtcNow;
-        var existingEntities = _context.BitcoinWallets
+        var existingEntities = await _context.BitcoinWallets
             .Where(x => x.PortfolioId == entity.PortfolioId)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         var newEntities = aggregateRoot.BitcoinWallets
             .Select(x => x.Adapt<IBitcoinWallet, BitcoinWallet>())
@@ -168,9 +158,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
     {
         var entityChanger = Guid.Parse(entity.UserId);
         var changeTimeStamp = DateTimeOffset.UtcNow;
-        var existingEntities = _context.Transactions
+        var existingEntities = await _context.Transactions
             .Where(x => x.PortfolioId == entity.PortfolioId)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         var newEntities = aggregateRoot.ManualTransactions
             .Select(x => x.Adapt<Transaction, ManualTransaction>())
@@ -214,9 +204,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
         CancellationToken cancellationToken
     )
     {
-        var existingEntities = _context.BlockchainTransactions
+        var existingEntities = await _context.BlockchainTransactions
             .Where(x => x.BitcoinWalletId == existingWallet.BitcoinWalletId)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         var newEntities = currentWallet.BlockchainTransactions;
 
@@ -251,9 +241,9 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
         var entityChanger = Guid.Parse(entity.UserId);
         var changeTimeStamp = DateTimeOffset.UtcNow;
 
-        var existingEntities = _context.ConnectedExchanges
+        var existingEntities = await _context.ConnectedExchanges
             .Where(x => x.PortfolioId == entity.PortfolioId)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         var newEntities = aggregateRoot.ConnectedExchanges
             .Select(x => x.Adapt<IConnectedExchange, ConnectedExchange>())

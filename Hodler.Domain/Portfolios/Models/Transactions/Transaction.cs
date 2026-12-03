@@ -15,6 +15,7 @@ public record Transaction(
     ITransactionSource TransactionSource,
     FiatAmount FiatAmountInDisplayCurrency,
     BitcoinAmount? TransactionFee = null,
+    string? Note = null,
     bool IsRemoved = false
 )
 {
@@ -27,7 +28,8 @@ public record Transaction(
         ITransactionSource transactionSource,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         FiatCurrency displayCurrency,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     )
     {
         var fiatAmountInDisplayCurrency = fiatAmount;
@@ -64,7 +66,8 @@ public record Transaction(
             timestamp,
             marketPriceOnTransactionDateInUsd.Price,
             transactionSource,
-            fiatAmountInDisplayCurrency
+            fiatAmountInDisplayCurrency,
+            Note: note
         );
     }
 
@@ -84,7 +87,38 @@ public record Transaction(
             transactionInfo.TransactionSource,
             historicalBitcoinPriceProvider,
             displayCurrency,
-            cancellationToken
+            cancellationToken,
+            note: transactionInfo.Notes
+        );
+    }
+
+    /// <summary>
+    /// Restores a transaction from a backup, preserving the original Id and market price
+    /// without fetching data from an external price provider.
+    /// </summary>
+    public static Transaction Restore(
+        PortfolioId portfolioId,
+        TransactionId id,
+        TransactionType type,
+        FiatAmount fiatAmountInUsd,
+        BitcoinAmount btcAmount,
+        DateTimeOffset timestamp,
+        FiatAmount marketPriceInUsd,
+        ITransactionSource transactionSource,
+        string? note = null
+    )
+    {
+        return new Transaction(
+            portfolioId,
+            id,
+            type,
+            fiatAmountInUsd,
+            btcAmount,
+            timestamp,
+            marketPriceInUsd,
+            transactionSource,
+            fiatAmountInUsd, // backup values are USD-denominated; display currency defaults to USD
+            Note: note
         );
     }
 }

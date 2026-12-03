@@ -1,3 +1,4 @@
+using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
@@ -41,6 +42,36 @@ internal class PortfolioQueryService : IPortfolioQueryService
         return summary;
     }
 
+    public async Task<PortfolioSummaryInfo?> GetPortfolioSummaryAsync(PortfolioId portfolioId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var portfolio = await _portfolioRepository.FindByAsync(portfolioId, cancellationToken);
+
+        if (portfolio is null)
+            return null;
+
+        return await portfolio.GetSummaryReportAsync(_currentBitcoinPriceProvider, cancellationToken);
+    }
+
+    public async Task<PortfolioSummaryInfo?> GetPortfolioSummaryAsync(
+        PortfolioId portfolioId,
+        IFiatAmountCatalog priceCatalog,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+        ArgumentNullException.ThrowIfNull(priceCatalog);
+
+        var portfolio = await _portfolioRepository.FindByAsync(portfolioId, cancellationToken);
+
+        if (portfolio is null)
+            return null;
+
+        var currentBitcoinPrice = priceCatalog.GetPrice(portfolio.DisplayCurrency);
+        return portfolio.GetSummaryReport(currentBitcoinPrice);
+    }
+
     public async Task<PortfolioValueChartInfo> CalculatePortfolioValueChartAsync(
         UserId userId,
         CancellationToken cancellationToken = default
@@ -71,7 +102,8 @@ internal class PortfolioQueryService : IPortfolioQueryService
         var chartInfo = new PortfolioValueChartInfo(
             chart,
             portfolioSummaryInfo.PortfolioValue,
-            portfolioSummaryInfo.FiatReturnOnInvestmentPercentage
+            portfolioSummaryInfo.FiatReturnOnInvestmentPercentage,
+            portfolio.CalculateYearlyPerformance(chart)
         );
 
         return chartInfo;

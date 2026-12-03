@@ -5,7 +5,7 @@ namespace Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.C
 public class CoinDeskCandle
 {
     [JsonPropertyName("UNIT")]
-    public string Unit { get; set; }
+    public string Unit { get; set; } = null!;
 
     [JsonPropertyName("TIMESTAMP")]
     public long Timestamp { get; set; }
@@ -15,10 +15,10 @@ public class CoinDeskCandle
     public long Type { get; set; }
 
     [JsonPropertyName("MARKET")]
-    public string Market { get; set; }
+    public string Market { get; set; } = null!;
 
     [JsonPropertyName("INSTRUMENT")]
-    public string Instrument { get; set; }
+    public string Instrument { get; set; } = null!;
 
     [JsonPropertyName("OPEN")]
     public double Open { get; set; }

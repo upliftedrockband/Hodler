@@ -6,6 +6,7 @@ namespace Hodler.Domain.Users.Models;
 public sealed record AuthUserData(
     string Id,
     string Email,
+    string? DisplayName,
     string? RefreshTokenHash,
     DateTimeOffset? RefreshTokenExpiry
 );

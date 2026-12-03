@@ -7,7 +7,8 @@ public class AddTransactionRequestContract
 {
     public DateTimeOffset Timestamp { get; set; }
     public decimal BitcoinAmount { get; set; }
-    public FiatAmountDto FiatAmount { get; set; }
+    public FiatAmountDto FiatAmount { get; set; } = null!;
     public TransactionType Type { get; set; }
     public TransactionSourceDto? TransactionSource { get; set; }
+    public string? Note { get; set; }
 }

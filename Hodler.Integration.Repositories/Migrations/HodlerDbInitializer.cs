@@ -3,8 +3,11 @@ using System.Reflection;
 using Corz.Extensions.DateTime;
 using Hodler.Domain.BitcoinPrices.Services;
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
+using Hodler.Integration.Repositories.BitcoinPrices.Seed;
 using Hodler.Integration.Repositories.Portfolios.Context;
+using Hodler.Integration.Repositories.Users.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -23,6 +26,7 @@ internal class HodlerDbInitializer(
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         await InitializeHodlerDatabaseAsync(cancellationToken);
+        await EncryptLegacyApiKeysAsync(cancellationToken);
         await InitializeBitcoinPricesAsync(cancellationToken);
     }
 
@@ -61,6 +65,49 @@ internal class HodlerDbInitializer(
         logger.LogInformation("Hodler Database initialization completed after ({ElapsedMilliseconds}ms)", sw.ElapsedMilliseconds);
     }
 
+    /// <summary>
+    /// One-time upgrade of credentials written before encryption at rest existed.
+    /// Idempotent: already encrypted rows are skipped.
+    /// </summary>
+    private async Task EncryptLegacyApiKeysAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = serviceProvider.CreateScope();
+
+            var userDbContext = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+            var apiKeyEncryptionService = scope.ServiceProvider.GetRequiredService<IApiKeyEncryptionService>();
+
+            var apiKeys = await userDbContext.ApiKeys.ToListAsync(cancellationToken);
+            var changed = false;
+
+            foreach (var apiKey in apiKeys)
+            {
+                if (!apiKeyEncryptionService.IsEncrypted(apiKey.Value))
+                {
+                    apiKey.Value = apiKeyEncryptionService.Encrypt(apiKey.Value);
+                    changed = true;
+                }
+
+                if (!string.IsNullOrWhiteSpace(apiKey.Secret) && !apiKeyEncryptionService.IsEncrypted(apiKey.Secret))
+                {
+                    apiKey.Secret = apiKeyEncryptionService.Encrypt(apiKey.Secret);
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                await userDbContext.SaveChangesAsync(cancellationToken);
+                logger.LogInformation("Encrypted {Count} legacy exchange API credential(s) at rest.", apiKeys.Count);
+            }
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error occurred while encrypting legacy exchange API credentials");
+        }
+    }
+
     private async Task InitializeBitcoinPricesAsync(CancellationToken cancellationToken)
     {
         try
@@ -74,26 +121,43 @@ internal class HodlerDbInitializer(
 
             var sw = Stopwatch.StartNew();
 
+            await SeedBitcoinPricesAsync(scope.ServiceProvider, cancellationToken);
+
             var latestPrice = await bitcoinPriceDbContext
                 .BitcoinPrices
+                .Where(x => x.Currency == FiatCurrency.UsDollar.Id)
                 .OrderByDescending(x => x.Date)
                 .FirstOrDefaultAsync(cancellationToken);
 
             const int syncPeriodInYears = 10;
+            var today = DateTime.UtcNow.ToDate();
+
             if (latestPrice == null)
                 logger.LogInformation("No historical bitcoin price data available. Syncing prices of last {Years} years.", syncPeriodInYears);
 
-            var fromDate = latestPrice?.Date ?? DateTime.UtcNow.AddYears(-syncPeriodInYears).ToDate();
-            var toDate = DateTime.UtcNow.ToDate();
+            // Today's row is written from the current spot price on demand, so the first missing
+            // day is the day after the newest stored one. Without the increment every restart
+            // would download the last stored day again.
+            var fromDate = latestPrice?.Date.AddDays(1) ?? today.AddYears(-syncPeriodInYears);
 
-            if (fromDate == toDate)
+            if (fromDate > today)
             {
                 logger.LogInformation("Bitcoin prices are already up to date.");
                 return;
             }
 
             var bitcoinPrices = await bitcoinPriceSyncService
-                .SyncMissingPricesAsync(FiatCurrency.UsDollar, fromDate, toDate, cancellationToken);
+                .SyncMissingPricesAsync(FiatCurrency.UsDollar, fromDate, today, cancellationToken);
+
+            if (bitcoinPrices.Count == 0)
+            {
+                logger.LogWarning(
+                    "No bitcoin prices were synchronized between ({From}) and ({To}); the price source may be rate limited",
+                    fromDate,
+                    today
+                );
+                return;
+            }
 
             logger.LogInformation(
                 "Stored prices from ({From}) to ({To}) in USD.",
@@ -106,6 +170,28 @@ internal class HodlerDbInitializer(
         catch (Exception e)
         {
             logger.LogError(e, "Error occurred while syncing bitcoin prices to database");
+        }
+    }
+
+    /// <summary>
+    /// Loads the embedded daily prices before the tail sync, so a fresh install starts with the
+    /// full 2010+ history of every display currency. A failing seed must never block startup:
+    /// the tail sync and CoinDesk fallback still work.
+    /// </summary>
+    private async Task SeedBitcoinPricesAsync(
+        IServiceProvider scopeServiceProvider,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            var seedImporter = scopeServiceProvider.GetRequiredService<BitcoinPriceSeedImporter>();
+
+            await seedImporter.ImportAsync(cancellationToken);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            logger.LogError(e, "Error occurred while seeding historical bitcoin prices");
         }
     }
 }

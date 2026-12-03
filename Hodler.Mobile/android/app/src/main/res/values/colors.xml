@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand orange of the Hodler mark (assets/logo/hodler-mark.svg). -->
+    <color name="ic_launcher_background">#FFFC9D2B</color>
+    <!-- Same dark canvas as the app's launch/auth gradient and the web
+         manifest's background_color. -->
+    <color name="splash_background">#FF0A0A0C</color>
+</resources>

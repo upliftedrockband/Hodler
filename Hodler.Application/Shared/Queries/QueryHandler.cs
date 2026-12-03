@@ -26,6 +26,14 @@ public abstract class QueryHandler<TRequest, TResponse>(ILogger logger)
             {
                 return await HandleQueryAsync(request, cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (AuthenticationException)
+            {
+                throw;
+            }
             catch (Exception ex) when (ShouldRetry(ex))
             {
                 lastException = ex;
@@ -56,10 +64,10 @@ public abstract class QueryHandler<TRequest, TResponse>(ILogger logger)
     protected abstract Task<TResponse> HandleQueryAsync(TRequest request, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Returns true when the exception is considered transient and the query should be retried.
+    /// Domain failures are deterministic and must never be retried. Caller cancellation and
+    /// authentication failures are rejected before this filter is evaluated.
     /// Override to add retry logic for specific exception types.
     /// </summary>
-    protected virtual bool ShouldRetry(Exception ex) => ex is not DomainException
-                                                        && ex is not AuthenticationException
-                                                        && ex is not OperationCanceledException;
+    protected virtual bool ShouldRetry(Exception ex) =>
+        ex is not DomainException and not AggregateDomainException;
 }

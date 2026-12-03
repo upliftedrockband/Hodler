@@ -12,6 +12,8 @@ public class FiatCurrency : TypeSafeEnum<FiatCurrency>
     public static readonly FiatCurrency PolishZloty = new(6, "PLN", "zł");
     public static readonly FiatCurrency HungarianForint = new(7, "HUF", "Ft");
     public static readonly FiatCurrency CzechKoruna = new(8, "CZK", "Kč");
+    public static readonly FiatCurrency NorwegianKrone = new(9, "NOK", "kr");
+    public static readonly FiatCurrency RomanianLeu = new(10, "RON", "lei");
     public static readonly FiatCurrency SwedishKrona = new(15, "SEK", "kr");
     public static readonly FiatCurrency DanishKrone = new(17, "DKK", "kr");
     public string Ticker { get; }
@@ -36,6 +38,8 @@ public class FiatCurrency : TypeSafeEnum<FiatCurrency>
             "PLN" => PolishZloty,
             "HUF" => HungarianForint,
             "CZK" => CzechKoruna,
+            "NOK" => NorwegianKrone,
+            "RON" => RomanianLeu,
             "SEK" => SwedishKrona,
             "DKK" => DanishKrone,
             _ => throw new ArgumentOutOfRangeException(nameof(ticker), ticker, null)
@@ -54,6 +58,8 @@ public class FiatCurrency : TypeSafeEnum<FiatCurrency>
             6 => PolishZloty,
             7 => HungarianForint,
             8 => CzechKoruna,
+            9 => NorwegianKrone,
+            10 => RomanianLeu,
             15 => SwedishKrona,
             17 => DanishKrone,
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)

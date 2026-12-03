@@ -35,10 +35,31 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Builds the per-year performance series for the given chart points, using the investment
+    /// transactions to tell real gains apart from money added to or withdrawn from the portfolio.
+    /// </summary>
+    IReadOnlyCollection<YearlyPerformance> CalculateYearlyPerformance(
+        IReadOnlyCollection<ChartSpot> spots
+    );
+
     Task<PortfolioSummaryInfo> GetSummaryReportAsync(
         ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     );
+
+    PortfolioSummaryInfo GetSummaryReport(FiatAmount currentBitcoinPrice);
+
+    /// <summary>
+    /// Builds the client-facing ledger: manual plus on-chain wallet transactions, with net metrics
+    /// calculated from investment transactions only.
+    /// </summary>
+    PortfolioInfo GetPortfolioInfo();
+
+    /// <summary>
+    /// Updates the note of a manual or on-chain wallet transaction.
+    /// </summary>
+    IResult UpdateTransactionNote(TransactionId transactionId, string? note);
 
     Task<IResult> AddTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -47,10 +68,15 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         FiatAmount fiatAmount,
         BitcoinAmount bitcoinAmount,
         ITransactionSource transactionSource,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     );
 
     IResult RemoveTransaction(TransactionId transactionId);
+
+    IResult RestoreTransaction(Transaction transaction);
+
+    IResult RestoreTransactions(IEnumerable<Transaction> transactions);
 
     Task<IResult> ModifyTransactionAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
@@ -60,27 +86,49 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         FiatAmount newAmount,
         BitcoinAmount newBitcoinAmount,
         ITransactionSource? source,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        string? note = null
     );
 
-    Task<IResult> ConnectBitcoinWallet(
-        BitcoinAddress address,
+    IResult ConnectBitcoinWallet(
+        BitcoinAddresses addresses,
         WalletName walletName,
-        IBitcoinBlockchainService blockchainService,
         WalletAvatar? avatar = null,
-        CancellationToken cancellationToken = default
+        bool treatTransactionsAsInvestments = false,
+        WatchOnlyDescriptor? descriptor = null,
+        WalletIcon? brand = null
     );
 
     IResult DisconnectBitcoinWallet(BitcoinWalletId walletId);
 
-    Task<SyncResult<IPortfolio>> SyncBitcoinWalletAsync(
+    /// <summary>
+    /// Renames a connected wallet and replaces its avatar without touching its history.
+    /// </summary>
+    IResult UpdateBitcoinWallet(
+        BitcoinWalletId walletId,
+        WalletName walletName,
+        WalletAvatar avatar
+    );
+
+    Task<IResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         CancellationToken cancellationToken = default
     );
 
     bool IsExchangeConnected(CryptoExchangeName exchangeName);
+    
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);
+    
     IResult DisconnectExchange(CryptoExchangeName exchangeName, bool removeTransactions = false);
+    
     bool ChangeDisplayCurrency(FiatCurrency newDisplayCurrency);
+
+    Task<IResult> RecalculateDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        CancellationToken cancellationToken = default
+    );
+
+    IResult ChangeTaxExemptionMinimumHoldingPeriod(int newHoldingPeriodInYears);
 }

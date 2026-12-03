@@ -1,9 +1,12 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Hodler.ApiService.Filters;
+using Hodler.ApiService.Users.Services;
 using Hodler.Application.Auth;
 using Hodler.Application.Users.Services;
 using Hodler.Domain.Users.Models;
+using Hodler.Domain.Users.Ports;
 using Hodler.Integration.Repositories;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.Outbox.Context;
@@ -38,7 +41,11 @@ public static class WebApplicationBuilderExtensions
                 "JWT secret key is too short. The secret must be at least 32 bytes long for HMAC-SHA256 signing.");
 
         builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+        builder.Services.Configure<TwoFactorSettings>(
+            builder.Configuration.GetSection("TwoFactor")
+        );
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
+        builder.Services.AddScoped<ITwoFactorChallengeStore, RedisTwoFactorChallengeStore>();
 
         var key = new SymmetricSecurityKey(secretKeyBytes);
 
@@ -161,6 +168,16 @@ public static class WebApplicationBuilderExtensions
         AddSharedDbContext<BitcoinPriceDbContext>(builder);
         AddSharedDbContext<UserDbContext>(builder);
 
+        // Exchange API credentials are encrypted at rest with AES-256-GCM. A
+        // dedicated secret is preferred; falling back to the JWT secret keeps
+        // existing deployments working because HKDF derives a separate key.
+        var apiKeyEncryptionSecret = builder.Configuration["ApiKeyEncryption:Key"];
+        if (string.IsNullOrWhiteSpace(apiKeyEncryptionSecret))
+            apiKeyEncryptionSecret = builder.Configuration["Jwt:SecretKey"];
+
+        builder.Services.AddSingleton<IApiKeyEncryptionService>(
+            new ApiKeyEncryptionService(apiKeyEncryptionSecret ?? string.Empty));
+
         builder.Services.AddRepositories();
 
         return builder;
@@ -209,6 +226,8 @@ public static class WebApplicationBuilderExtensions
                         []
                     }
                 });
+
+                options.OperationFilter<FileUploadOperationFilter>();
             });
 
         return builder;

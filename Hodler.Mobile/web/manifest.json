@@ -1,0 +1,46 @@
+{
+  "name": "Hodler — Bitcoin Portfolio Tracker",
+  "short_name": "Hodler",
+  "description": "Privacy-focused, self-hostable Bitcoin portfolio tracker. Track BTC across wallets and exchanges, with tax-exemption tracking and no vendor account.",
+  "start_url": "./?app=1",
+  "scope": "/",
+  "id": "/",
+  "lang": "en",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "categories": [
+    "finance",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

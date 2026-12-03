@@ -37,6 +37,7 @@ public class AuthController(IMediator mediator) : ApiController
 
             return Ok(new AuthResult
             {
+                Status = "authenticated",
                 AccessToken = tokens.AccessToken,
                 RefreshToken = tokens.RefreshToken
             });
@@ -48,7 +49,8 @@ public class AuthController(IMediator mediator) : ApiController
     }
 
     /// <summary>
-    /// Authenticates a user and issues JWT access and refresh tokens.
+    /// Authenticates a user and issues JWT access and refresh tokens, or a
+    /// short-lived second-factor challenge when 2FA is enabled.
     /// </summary>
     [HttpPost("login")]
     [AllowAnonymous]
@@ -61,15 +63,18 @@ public class AuthController(IMediator mediator) : ApiController
     {
         try
         {
-            var tokens = await mediator.Send(
+            var result = await mediator.Send(
                 new LoginCommand(new MailAddress(request.Email), new UserPassword(request.Password)),
                 cancellationToken
             );
 
             return Ok(new AuthResult
             {
-                AccessToken = tokens.AccessToken,
-                RefreshToken = tokens.RefreshToken
+                Status = result.RequiresTwoFactor ? "twoFactorRequired" : "authenticated",
+                AccessToken = result.Tokens?.AccessToken,
+                RefreshToken = result.Tokens?.RefreshToken,
+                TwoFactorToken = result.TwoFactorChallengeToken,
+                TwoFactorMethods = result.RequiresTwoFactor ? result.Methods.ToArray() : null
             });
         }
         catch (Exception e)
@@ -106,6 +111,7 @@ public class AuthController(IMediator mediator) : ApiController
 
             return Ok(new AuthResult
             {
+                Status = "authenticated",
                 AccessToken = tokens.AccessToken,
                 RefreshToken = tokens.RefreshToken
             });

@@ -18,7 +18,19 @@ public interface IManualTransactions : IReadOnlyCollection<Transaction>
         CancellationToken cancellationToken = default
     );
 
+    PortfolioSummaryInfo GetSummaryReport(
+        FiatAmount currentBtcPriceInDisplayCurrency,
+        FiatCurrency displayCurrency,
+        int taxExemptionMinimumHoldingPeriod
+    );
+
     SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions);
+
+    Task<IManualTransactions> ChangeDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        FiatCurrency newDisplayCurrency,
+        CancellationToken cancellationToken = default
+    );
 
     IManualTransactions MarkAsRemoved(TransactionId transactionId);
 

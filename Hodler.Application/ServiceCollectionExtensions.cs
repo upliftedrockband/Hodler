@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Hodler.Application.BitcoinPrices.Services;
 using Hodler.Application.Portfolios.Services;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPortfolioCommandService, PortfolioCommandService>();
         services.AddScoped<IBitcoinBlockchainService, BitcoinBlockchainService>();
         services.AddScoped<IAuthTokenIssuer, AuthTokenIssuer>();
+        services.AddScoped<IPortfolioBackupEncryptionService, PortfolioBackupEncryptionService>();
 
         services.AddScoped<IHistoricalBitcoinPriceProvider, HistoricalBitcoinPriceProvider>();
 

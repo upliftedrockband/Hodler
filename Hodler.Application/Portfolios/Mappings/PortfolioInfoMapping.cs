@@ -9,13 +9,11 @@ public class PortfolioInfoMapping : IRegister
 {
     public void Register(TypeAdapterConfig config)
     {
+        // The aggregate owns the ledger projection so the API never has to decide which
+        // transactions count toward the metrics.
         config
             .NewConfig<IPortfolio, PortfolioInfo>()
-            .MapWith(src => new PortfolioInfo(
-                src.Id,
-                src.ManualTransactions.NonRemovedTransactions
-                    .Select(x => x.Adapt<TransactionInfo>()).ToList()
-            ));
+            .MapWith(src => src.GetPortfolioInfo());
 
         config
             .NewConfig<Transaction, TransactionInfo>()
@@ -26,7 +24,8 @@ public class PortfolioInfoMapping : IRegister
                 src.BtcAmount,
                 src.MarketPriceInUsd,
                 src.Timestamp,
-                src.TransactionSource
+                src.TransactionSource,
+                src.Note
             ));
 
         config

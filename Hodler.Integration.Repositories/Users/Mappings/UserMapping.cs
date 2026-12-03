@@ -15,14 +15,20 @@ public class UserMapping : IRegister
             .ForType<UserSettings, Entities.UserSettings>()
             .Map(dest => dest.UserSettingsId, src => src.UserSettingsId)
             .Map(dest => dest.UserId, src => src.UserId)
-            .Map(dest => dest.Theme, src => src.Theme);
+            .Map(dest => dest.Theme, src => src.Theme)
+            .Map(dest => dest.AvatarBlob, src => src.AvatarBlob)
+            .Map(dest => dest.AvatarContentType, src => src.AvatarContentType)
+            .Map(dest => dest.Language, src => src.Language);
 
         config
             .ForType<Entities.UserSettings, UserSettings>()
             .MapWith(x => new UserSettings(
                 x.UserSettingsId,
                 new UserId(Guid.Parse(x.UserId)),
-                x.Theme.ToEnum<AppTheme>()
+                x.Theme.ToEnum<AppTheme>(),
+                x.AvatarBlob,
+                x.AvatarContentType,
+                x.Language
             ));
 
         config
@@ -30,17 +36,25 @@ public class UserMapping : IRegister
             .MapWith(x =>
                 new Domain.Users.Models.User(
                     new UserId(Guid.Parse(x.Id)),
+                    !string.IsNullOrWhiteSpace(x.Email) ? new Email(x.Email) : new Email(x.UserName!),
                     x.UserSettings == null
                         ? null
                         : new UserSettings(
                             x.UserSettings.UserSettingsId,
                             new UserId(Guid.Parse(x.UserSettings.UserId)),
-                            x.UserSettings.Theme.ToEnum<AppTheme>()
+                            x.UserSettings.Theme.ToEnum<AppTheme>(),
+                            x.UserSettings.AvatarBlob,
+                            x.UserSettings.AvatarContentType,
+                            x.UserSettings.Language
                         )
                     ,
                     x.ApiKeys
                         .Select(y => y.Adapt<ApiKey>())
                         .ToList()
+                    ,
+                    !string.IsNullOrWhiteSpace(x.DisplayName)
+                        ? new DisplayName(x.DisplayName)
+                        : null
                 )
             );
 

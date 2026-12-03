@@ -23,10 +23,10 @@ public abstract class PrimitiveWrapper<TValue, TDerivedClass>(TValue value)
     public static implicit operator TValue?(PrimitiveWrapper<TValue, TDerivedClass> primitiveWrapper) => primitiveWrapper?.Value;
     public static implicit operator TValue(PrimitiveWrapper<TValue, TDerivedClass> primitiveWrapper) => primitiveWrapper.Value;
 
-    public static bool operator ==(PrimitiveWrapper<TValue, TDerivedClass> left, PrimitiveWrapper<TValue, TDerivedClass> right) =>
+    public static bool operator ==(PrimitiveWrapper<TValue, TDerivedClass>? left, PrimitiveWrapper<TValue, TDerivedClass>? right) =>
         EqualityComparer<PrimitiveWrapper<TValue, TDerivedClass>>.Default.Equals(left, right);
 
-    public static bool operator !=(PrimitiveWrapper<TValue, TDerivedClass> left, PrimitiveWrapper<TValue, TDerivedClass> right) => !(left == right);
+    public static bool operator !=(PrimitiveWrapper<TValue, TDerivedClass>? left, PrimitiveWrapper<TValue, TDerivedClass>? right) => !(left == right);
 
     public override bool Equals(object? obj) => Equals(obj as TDerivedClass);
 

@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-11-29T19:01:36.1982697+00:00",
+  "from": "2010-07-17",
+  "to": "2026-11-28",
+  "floor": "2010-07-17",
+  "usdSource": "Bitstamp BTC/USD closes (2011-08-18..2026-11-28), blockchain.info daily average before that",
+  "eurSource": "Bitstamp BTC/EUR (2016-04-16..2026-11-28), derived from BTC-USD x ECB EUR/USD before that",
+  "otherCurrencies": "BTC/EUR x ECB reference rate, forward filled over weekends and TARGET holidays",
+  "recentFallback": "CoinGecko was not needed",
+  "rows": 71364,
+  "currencyRows": {
+    "CHF": 5947,
+    "CZK": 5947,
+    "DKK": 5947,
+    "EUR": 5947,
+    "GBP": 5947,
+    "HUF": 5947,
+    "NOK": 5947,
+    "PLN": 5947,
+    "RON": 5947,
+    "SEK": 5947,
+    "TRY": 5947,
+    "USD": 5947
+  }
+}

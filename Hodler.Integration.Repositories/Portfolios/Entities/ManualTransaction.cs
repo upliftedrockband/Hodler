@@ -14,8 +14,9 @@ public class ManualTransaction : Entity
     public int? SourceType { get; set; }
     public string? SourceIdentifier { get; set; }
     public string? SourceName { get; set; }
+    public string? Note { get; set; }
     public bool IsRemoved { get; set; }
 
 
-    public virtual Portfolio Portfolio { get; init; }
+    public virtual Portfolio Portfolio { get; init; } = null!;
 }

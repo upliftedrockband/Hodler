@@ -16,8 +16,13 @@ public class BitcoinWalletConfiguration : IEntityTypeConfiguration<BitcoinWallet
             .HasDefaultValueSql(SqlFunctions.NewGuid);
 
         builder
-            .HasIndex(x => x.Address)
-            .IsUnique();
+            .Property(x => x.Addresses)
+            .HasColumnType("text[]")
+            .IsRequired();
+
+        builder
+            .Property(x => x.Descriptor)
+            .HasColumnType("text");
 
         builder
             .HasOne(x => x.Portfolio)

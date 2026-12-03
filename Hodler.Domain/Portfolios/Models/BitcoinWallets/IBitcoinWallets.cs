@@ -1,22 +1,21 @@
-﻿using Hodler.Domain.Portfolios.Services;
+﻿using Hodler.Domain.BitcoinPrices.Ports;
+using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Results;
 
 namespace Hodler.Domain.Portfolios.Models.BitcoinWallets;
 
 public interface IBitcoinWallets : IReadOnlyCollection<IBitcoinWallet>
 {
-    Task<IBitcoinWallets> ConnectWalletAsync(
-        PortfolioId id,
-        BitcoinAddress address,
-        WalletName walletName,
+    Task<IResult<IBitcoinWallets>> SyncWalletAsync(
+        BitcoinWalletId walletId,
         IBitcoinBlockchainService blockchainService,
-        WalletAvatar? avatar = null,
         CancellationToken cancellationToken = default
     );
 
-    Task<SyncResult<IBitcoinWallets>> SyncWalletAsync(
-        BitcoinWalletId walletId,
-        IBitcoinBlockchainService blockchainService,
+    Task<IBitcoinWallets> ChangeDisplayCurrencyAsync(
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        FiatCurrency newDisplayCurrency,
         CancellationToken cancellationToken = default
     );
 

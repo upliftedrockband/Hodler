@@ -1,20 +1,28 @@
 using System.Text.Json;
 using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Shared.Exceptions;
 using Hodler.Integration.Repositories.Outbox.Context;
-using Hodler.Integration.Repositories.Outbox.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Hodler.Integration.Repositories.Outbox;
 
+/// <summary>
+/// Processes queued domain events from the transactional outbox.
+/// </summary>
+/// <remarks>
+/// A message is claimed in a short transaction (incrementing its retry counter inside
+/// <c>FOR UPDATE SKIP LOCKED</c>), then handled in a separate scope. Nothing holds a database
+/// transaction open while a handler talks to external services, which matters for imports that can
+/// take minutes for addresses with tens of thousands of transactions.
+/// </remarks>
 public class OutboxMessageProcessor : BackgroundService
 {
     private const int MaxRetryCount = 3;
-    private const int BatchSize = 1;
-    private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(2);
+
     private readonly ILogger<OutboxMessageProcessor> _logger;
     private readonly IServiceProvider _serviceProvider;
 
@@ -35,145 +43,241 @@ public class OutboxMessageProcessor : BackgroundService
         {
             try
             {
-                await ProcessPendingMessagesAsync(stoppingToken);
+                // Drain everything that is ready before sleeping again.
+                while (await ProcessNextMessageAsync(stoppingToken))
+                {
+                }
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing outbox messages");
             }
 
-            await Task.Delay(PollingInterval, stoppingToken);
+            try
+            {
+                await Task.Delay(PollingInterval, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
         }
     }
 
-    private async Task ProcessPendingMessagesAsync(CancellationToken cancellationToken)
+    private async Task<bool> ProcessNextMessageAsync(CancellationToken cancellationToken)
+    {
+        var claim = await ClaimNextMessageAsync(cancellationToken);
+
+        if (claim is null)
+            return false;
+
+        await ProcessMessageAsync(claim, cancellationToken);
+
+        return true;
+    }
+
+    private async Task<ClaimedOutboxMessage?> ClaimNextMessageAsync(CancellationToken cancellationToken)
     {
         await using var scope = _serviceProvider.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
 
-        // Use a transaction with row-level locking to prevent double-processing across instances
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        // Enlist all other DbContexts (Portfolio, BitcoinPrice, User, etc.) in the same
-        // transaction. All contexts share the same NpgsqlConnection, and event handlers
-        // resolved from this scope may use any of them. Without enlisting, SaveChangesAsync
-        // on an un-enlisted context would try to begin a nested transaction and fail.
-        var dbTransaction = transaction.GetDbTransaction();
-        foreach (var ctx in scope.ServiceProvider.GetServices<DbContext>())
+        // A crash between claim and completion consumes an attempt. Retire rows that have no
+        // attempts left so they stop being selected without ever being resolved.
+        await dbContext.Database.ExecuteSqlRawAsync(
+            """
+            UPDATE "OutboxMessages"
+            SET "ProcessedOn" = now(), "Error" = COALESCE("Error", 'Retry limit reached')
+            WHERE "ProcessedOn" IS NULL AND "RetryCount" >= {0}
+            """,
+            [MaxRetryCount],
+            cancellationToken
+        );
+
+        // SELECT ... FOR UPDATE SKIP LOCKED locks the row so other instances skip it, while the
+        // retry counter increment makes the claim durable once this short transaction commits.
+        var message = await dbContext
+            .OutboxMessages.FromSqlRaw(
+                """
+                SELECT * FROM "OutboxMessages"
+                WHERE "ProcessedOn" IS NULL AND "RetryCount" < {0}
+                ORDER BY "OccurredOn"
+                LIMIT {1}
+                FOR UPDATE SKIP LOCKED
+                """,
+                MaxRetryCount,
+                1
+            )
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (message is null)
         {
-            if (!ReferenceEquals(ctx, dbContext))
-                await ctx.Database.UseTransactionAsync(dbTransaction, cancellationToken);
-        }
-
-        try
-        {
-            // SELECT ... FOR UPDATE SKIP LOCKED: locks the rows so other instances skip them
-            var messages = await dbContext.OutboxMessages
-                .FromSqlRaw(
-                    """
-                    SELECT * FROM "OutboxMessages"
-                    WHERE "ProcessedOn" IS NULL AND "RetryCount" < {0}
-                    ORDER BY "OccurredOn"
-                    LIMIT {1}
-                    FOR UPDATE SKIP LOCKED
-                    """,
-                    MaxRetryCount,
-                    BatchSize
-                )
-                .ToListAsync(cancellationToken);
-
-            if (messages.Count == 0)
-            {
-                await transaction.CommitAsync(cancellationToken);
-                return;
-            }
-
-            _logger.LogInformation("Processing {Count} outbox messages", messages.Count);
-
-            foreach (var message in messages)
-            {
-                await ProcessMessageAsync(message, scope.ServiceProvider, cancellationToken);
-            }
-
-            // Delete successfully processed messages instead of leaving them in the table
-            var successfulMessages = messages.Where(m => m.ProcessedOn != null && m.Error == null).ToList();
-            if (successfulMessages.Count > 0)
-                dbContext.OutboxMessages.RemoveRange(successfulMessages);
-
-            await dbContext.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error during outbox batch processing, rolling back");
             await transaction.RollbackAsync(cancellationToken);
+            return null;
         }
+
+        if (string.IsNullOrWhiteSpace(message.Payload))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return null;
+        }
+
+        message.RetryCount++;
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return new ClaimedOutboxMessage(
+            message.Id,
+            message.EventType,
+            message.Payload,
+            message.RetryCount
+        );
     }
 
     private async Task ProcessMessageAsync(
-        OutboxMessage message,
-        IServiceProvider scopedServiceProvider,
+        ClaimedOutboxMessage claim,
         CancellationToken cancellationToken
     )
     {
+        _logger.LogInformation(
+            "Processing outbox message {Id} of type {Type} (attempt {Attempt}/{MaxAttempt})",
+            claim.Id,
+            claim.EventType,
+            claim.RetryCount,
+            MaxRetryCount
+        );
+
+        await using var scope = _serviceProvider.CreateAsyncScope();
+
         try
         {
-            var eventType = Type.GetType(message.EventType);
-
-            if (eventType is null)
-            {
-                _logger.LogWarning("Cannot resolve event type {EventType} for outbox message {Id}",
-                    message.EventType, message.Id);
-                message.Error = $"Cannot resolve type: {message.EventType}";
-                message.RetryCount = MaxRetryCount;
-                message.ProcessedOn = DateTimeOffset.UtcNow;
-                return;
-            }
-
-            var domainEvent = JsonSerializer.Deserialize(message.Payload, eventType) as IDomainEvent;
+            var domainEvent = Deserialize(claim, out var deserializationError);
 
             if (domainEvent is null)
             {
-                _logger.LogWarning("Cannot deserialize outbox message {Id}", message.Id);
-                message.Error = "Deserialization returned null";
-                message.RetryCount = MaxRetryCount;
-                message.ProcessedOn = DateTimeOffset.UtcNow;
+                await MarkFailedAsync(claim.Id, deserializationError!, canRetry: false, cancellationToken);
                 return;
             }
 
-            // Resolve handlers directly — don't go through the dispatcher to avoid re-persisting to outbox
-            var domainEventType = domainEvent.GetType();
-            var handlerType = typeof(IDomainEventHandler<>).MakeGenericType(domainEventType);
-            var handlers = scopedServiceProvider.GetServices(handlerType);
+            var dispatcher = scope.ServiceProvider.GetRequiredService<IDomainEventDispatcher>();
+            await dispatcher.PublishAsync(domainEvent, cancellationToken);
 
-            foreach (var handler in handlers)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
+            await DeleteAsync(claim.Id, cancellationToken);
 
-                if (handler is null) continue;
-
-                var method = handlerType.GetMethod("HandleAsync");
-                if (method?.Invoke(handler, [domainEvent, cancellationToken]) is Task task)
-                    await task;
-            }
-
-            message.ProcessedOn = DateTimeOffset.UtcNow;
-            message.Error = null;
-
-            _logger.LogInformation("Successfully processed outbox message {Id} of type {Type}",
-                message.Id, message.EventType);
+            _logger.LogInformation(
+                "Successfully processed outbox message {Id} of type {Type}",
+                claim.Id,
+                claim.EventType
+            );
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            message.RetryCount++;
-            message.Error = ex.Message;
+            throw;
+        }
+        catch (AggregateDomainException exception)
+        {
+            // Deterministic failures never change on retry.
+            _logger.LogError(exception, "Outbox message {Id} failed with a domain error", claim.Id);
+            await MarkFailedAsync(claim.Id, exception.Message, canRetry: false, cancellationToken);
+        }
+        catch (DomainException exception)
+        {
+            _logger.LogError(exception, "Outbox message {Id} failed with a domain error", claim.Id);
+            await MarkFailedAsync(claim.Id, exception.Message, canRetry: false, cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            var canRetry = claim.RetryCount < MaxRetryCount;
 
-            if (message.RetryCount >= MaxRetryCount)
-                message.ProcessedOn = DateTimeOffset.UtcNow;
-
-            _logger.LogError(ex,
+            _logger.LogError(
+                exception,
                 "Failed to process outbox message {Id} (retry {RetryCount}/{MaxRetry})",
-                message.Id, message.RetryCount, MaxRetryCount);
+                claim.Id,
+                claim.RetryCount,
+                MaxRetryCount
+            );
+
+            await MarkFailedAsync(claim.Id, exception.Message, canRetry, cancellationToken);
         }
     }
+
+    private static IDomainEvent? Deserialize(
+        ClaimedOutboxMessage claim,
+        out string? error
+    )
+    {
+        var eventType = Type.GetType(claim.EventType);
+
+        if (eventType is null)
+        {
+            error = $"Cannot resolve type: {claim.EventType}";
+            return null;
+        }
+
+        try
+        {
+            error = null;
+
+            if (JsonSerializer.Deserialize(claim.Payload, eventType) is IDomainEvent domainEvent)
+                return domainEvent;
+
+            error = "Deserialization returned null";
+            return null;
+        }
+        catch (JsonException exception)
+        {
+            error = $"Cannot deserialize payload: {exception.Message}";
+            return null;
+        }
+    }
+
+    private async Task DeleteAsync(Guid messageId, CancellationToken cancellationToken)
+    {
+        await using var scope = _serviceProvider.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+
+        var message = await dbContext.OutboxMessages.FindAsync([messageId], cancellationToken);
+
+        if (message is null)
+            return;
+
+        dbContext.OutboxMessages.Remove(message);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task MarkFailedAsync(
+        Guid messageId,
+        string error,
+        bool canRetry,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var scope = _serviceProvider.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+
+        var message = await dbContext.OutboxMessages.FindAsync([messageId], cancellationToken);
+
+        if (message is null)
+            return;
+
+        message.Error = error;
+
+        if (!canRetry)
+            message.ProcessedOn = DateTimeOffset.UtcNow;
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private sealed record ClaimedOutboxMessage(
+        Guid Id,
+        string EventType,
+        string Payload,
+        int RetryCount
+    );
 }

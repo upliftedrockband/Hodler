@@ -1,9 +1,10 @@
-﻿using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Models;
 
 namespace Hodler.Domain.Portfolios.Models;
 
 public sealed class PortfolioSummaryInfo
 {
+    public PortfolioId? PortfolioId { get; }
     public FiatAmount FiatNetInvested { get; }
     public BitcoinAmount TotalBitcoin { get; }
     public FiatAmount CurrentBitcoinPrice { get; }
@@ -11,8 +12,8 @@ public sealed class PortfolioSummaryInfo
     public FiatAmount FiatReturnOnInvestment { get; }
     public double FiatReturnOnInvestmentPercentage { get; }
     public FiatAmount AverageBitcoinPriceInUsd { get; }
-    public FiatAmount TaxFreeFiatReturnOnInvestment { get; }
-    public double TaxFreeFiatReturnOnInvestmentPercentage { get; }
+    public FiatAmount TaxFreeFiatAmount { get; }
+    public double TaxFreeFiatAmountPercentage { get; }
 
     public static PortfolioSummaryInfo Empty =>
         new(
@@ -35,8 +36,9 @@ public sealed class PortfolioSummaryInfo
         FiatAmount fiatReturnOnInvestment,
         double fiatReturnOnInvestmentPercentage,
         FiatAmount averageBitcoinPriceInUsd,
-        FiatAmount taxFreeFiatReturnOnInvestment,
-        double taxFreeFiatReturnOnInvestmentPercentage
+        FiatAmount taxFreeFiatAmount,
+        double taxFreeFiatAmountPercentage,
+        PortfolioId? portfolioId = null
     )
     {
         FiatNetInvested = fiatNetInvested;
@@ -46,8 +48,9 @@ public sealed class PortfolioSummaryInfo
         FiatReturnOnInvestment = fiatReturnOnInvestment;
         FiatReturnOnInvestmentPercentage = fiatReturnOnInvestmentPercentage;
         AverageBitcoinPriceInUsd = averageBitcoinPriceInUsd;
-        TaxFreeFiatReturnOnInvestment = taxFreeFiatReturnOnInvestment;
-        TaxFreeFiatReturnOnInvestmentPercentage = taxFreeFiatReturnOnInvestmentPercentage;
+        TaxFreeFiatAmount = taxFreeFiatAmount;
+        TaxFreeFiatAmountPercentage = taxFreeFiatAmountPercentage;
+        PortfolioId = portfolioId;
     }
 
     public static PortfolioSummaryInfo CreateEmpty(FiatCurrency currency)

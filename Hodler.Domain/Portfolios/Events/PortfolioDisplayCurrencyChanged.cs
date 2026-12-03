@@ -5,7 +5,7 @@ using Hodler.Domain.Shared.Models;
 
 namespace Hodler.Domain.Portfolios.Events;
 
-public class PortfolioDisplayCurrencyChanged : DomainEventBase
+public class PortfolioDisplayCurrencyChanged : DomainEventBase, IQueuedDomainEvent
 {
     public Guid PortfolioIdValue { get; }
     public int NewDisplayCurrencyId { get; }

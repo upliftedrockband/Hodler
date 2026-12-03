@@ -1,0 +1,45 @@
+name: Flutter
+
+on:
+  push:
+    branches: [ "main", "dev" ]
+    paths:
+      - "Hodler.Mobile/**"
+      - ".github/workflows/flutter.yml"
+  pull_request:
+    branches: [ "main", "dev" ]
+    paths:
+      - "Hodler.Mobile/**"
+      - ".github/workflows/flutter.yml"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: Hodler.Mobile
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.7"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Release builds have no network permission unless the main manifest
+      # declares it; debug runs hide the gap. Fail fast instead.
+      - name: Assert release manifest declares INTERNET
+        run: |
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml \
+            || { echo "::error::android/app/src/main/AndroidManifest.xml is missing android.permission.INTERNET"; exit 1; }
+
+      - name: Run tests
+        run: flutter test

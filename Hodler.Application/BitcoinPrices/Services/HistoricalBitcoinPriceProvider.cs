@@ -1,7 +1,9 @@
 using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.BitcoinPrices.Services;
+using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.BitcoinPrices.Services;
 
@@ -9,14 +11,17 @@ public class HistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
 {
     private readonly IBitcoinPriceRepository _bitcoinPriceRepository;
     private readonly IBitcoinPriceSyncService _bitcoinPriceSyncService;
+    private readonly ILogger<HistoricalBitcoinPriceProvider> _logger;
 
     public HistoricalBitcoinPriceProvider(
         IBitcoinPriceRepository bitcoinPriceRepository,
-        IBitcoinPriceSyncService bitcoinPriceSyncService
+        IBitcoinPriceSyncService bitcoinPriceSyncService,
+        ILogger<HistoricalBitcoinPriceProvider> logger
     )
     {
         _bitcoinPriceRepository = bitcoinPriceRepository;
         _bitcoinPriceSyncService = bitcoinPriceSyncService;
+        _logger = logger;
     }
 
     public async Task<Dictionary<DateOnly, IBitcoinPrice>> GetHistoricalPriceOfDateIntervalAsync(
@@ -46,7 +51,7 @@ public class HistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
             missingDates.Add(date);
         }
 
-        var missingPrices = await _bitcoinPriceSyncService.SyncMissingPricesAsync(
+        var missingPrices = await SyncMissingPricesAsync(
             fiatCurrency,
             missingDates.Min(),
             missingDates.Max(),
@@ -54,9 +59,7 @@ public class HistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
         );
 
         foreach (var price in missingPrices)
-        {
-            result.Add(price.Date, price);
-        }
+            result[price.Date] = price;
 
         return result;
     }
@@ -74,5 +77,54 @@ public class HistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
         }
 
         throw new KeyNotFoundException($"The historical price for the date {date} could not be found.");
+    }
+
+    /// <summary>
+    /// The upstream API is rate limited, so a failed sync must not turn a portfolio read into an
+    /// error. Whatever is already stored stays usable and the next request tries again once the
+    /// client's quota gate reopens.
+    /// </summary>
+    private async Task<IReadOnlyCollection<IBitcoinPrice>> SyncMissingPricesAsync(
+        FiatCurrency fiatCurrency,
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return await _bitcoinPriceSyncService.SyncMissingPricesAsync(
+                fiatCurrency,
+                startDate,
+                endDate,
+                cancellationToken
+            );
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (DomainException exception)
+        {
+            _logger.LogError(
+                exception,
+                "Could not synchronize bitcoin prices in {Currency} between {StartDate} and {EndDate}",
+                fiatCurrency.Ticker,
+                startDate,
+                endDate
+            );
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                exception,
+                "Could not synchronize bitcoin prices in {Currency} between {StartDate} and {EndDate}",
+                fiatCurrency.Ticker,
+                startDate,
+                endDate
+            );
+        }
+
+        return [];
     }
 }

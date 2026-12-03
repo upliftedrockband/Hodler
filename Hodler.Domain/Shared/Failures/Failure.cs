@@ -40,7 +40,7 @@ public abstract class Failure
             )
         );
 
-    public IDictionary<string, object> Properties => GetPropertiesAsDictionary(x => x.GetValue(this));
+    public IDictionary<string, object?> Properties => GetPropertiesAsDictionary(x => x.GetValue(this));
 
     public void EnsureMessageIsDefined()
     {
@@ -55,9 +55,9 @@ public abstract class Failure
 
         var manager = new ResourceManager(failuresResource, assembly);
 
-        message = manager.GetString(GetType().Name, EnglishCulture);
+        message = manager.GetString(GetType().Name, EnglishCulture)!;
 
-        return string.IsNullOrWhiteSpace(message);
+        return !string.IsNullOrWhiteSpace(message);
     }
 
     public override string ToString() => Message;
@@ -86,13 +86,13 @@ public abstract class Failure
 
 public class DisplayValue
 {
-    public object Value { get; }
-    public string Format { get; }
+    public object? Value { get; }
+    public string? Format { get; }
 
-    public DisplayValue(object value, string format)
+    public DisplayValue(object? value, string? format)
     {
         Value = value;
-        Format = format;
+        Format = format ?? string.Empty;
     }
 
     public string ToString(IFormatProvider formatProvider)
@@ -100,9 +100,8 @@ public class DisplayValue
         if (Value is null)
             return "null";
 
-        if (Value is IEnumerable)
+        if (Value is IEnumerable enumerable)
         {
-            var enumerable = Value as IEnumerable;
             var itemList = new List<string>();
             foreach (var item in enumerable)
                 itemList.Add(FormatValue(item, formatProvider));

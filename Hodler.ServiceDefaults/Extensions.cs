@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using System.Net;
 
 namespace Hodler.ServiceDefaults;
 
@@ -26,7 +28,20 @@ public static class Extensions
         builder.Services.ConfigureHttpClientDefaults(http =>
         {
             // Turn on resilience by default
-            http.AddStandardResilienceHandler();
+            http.AddStandardResilienceHandler(options =>
+            {
+                // HTTP 429 is a quota window, not a transient fault. Retrying it spends the quota
+                // that is already exhausted and multiplies every rate limit into four requests
+                // (and four log entries). The clients that talk to rate limited APIs record the
+                // server reported reset themselves and stop calling upstream in the meantime;
+                // the ones that can recover from a 429 (Blockstream/Esplora) retry with their own
+                // backoff and honour Retry-After.
+                options.Retry.ShouldHandle = arguments =>
+                    ValueTask.FromResult(
+                        arguments.Outcome.Result?.StatusCode != HttpStatusCode.TooManyRequests
+                        && HttpClientResiliencePredicates.IsTransient(arguments.Outcome)
+                    );
+            });
 
             // Turn on service discovery by default
             http.AddServiceDiscovery();

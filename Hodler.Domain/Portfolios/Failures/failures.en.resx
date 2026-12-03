@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 
 <root>
     <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata"
@@ -39,10 +39,25 @@
     <data name="BitcoinWalletSyncFailure" xml:space="preserve">
         <value>Failed to sync wallet with ID: ({WalletId}).</value>
     </data>
-    <data name="BitcoinWalletIsNotConnectedFailure.cs" xml:space="preserve">
+    <data name="BitcoinWalletIsNotConnectedFailure" xml:space="preserve">
         <value>The wallet with ID: ({WalletId}) is not connected.</value>
     </data>
     <data name="ExchangeIsNotConnectedFailure" xml:space="preserve">
         <value>The exchange ({ExchangeName}) is not connected.</value>
+    </data>
+    <data name="InvalidBackupFormatFailure" xml:space="preserve">
+        <value>The backup file format is invalid or corrupted.</value>
+    </data>
+    <data name="InvalidEncryptionKeyFailure" xml:space="preserve">
+        <value>The provided encryption key is invalid or the backup data is corrupted.</value>
+    </data>
+    <data name="InvalidTaxExemptionPeriodFailure" xml:space="preserve">
+        <value>The tax exemption minimum holding period ({TaxExemptionMinimumHoldingPeriod}) must be -1 (always taxable) or between 0 and 10 years.</value>
+    </data>
+    <data name="NoTransactionsToRecalculateFailure" xml:space="preserve">
+        <value>Portfolio ({PortfolioId}) has no transaction to re-value in the display currency.</value>
+    </data>
+    <data name="BitcoinWalletHistoryMismatchFailure" xml:space="preserve">
+        <value>The synced history for wallet ({WalletId}) does not add up to its balance. Balance: ({Balance}) BTC, transaction flows: ({Flows}) BTC.</value>
     </data>
 </root>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Hodler.Application.Auth;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Exceptions;
 using Hodler.Domain.Users.Models;
@@ -8,6 +9,7 @@ using Mapster;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using User = Hodler.Integration.Repositories.Users.Entities.User;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
@@ -17,17 +19,24 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
     private readonly UserDbContext _dbContext;
     private readonly ILogger<UserRepository> _logger;
     private readonly UserManager<User> _userManager;
+    private readonly IApiKeyEncryptionService _apiKeyEncryptionService;
+    private readonly TwoFactorSettings _twoFactorSettings;
 
     public UserRepository(
         UserDbContext dbContext,
         IDomainEventDispatcher domainEventDispatcher,
+        IQueuedDomainEventStore queuedDomainEventStore,
         ILogger<UserRepository> logger,
-        UserManager<User> userManager
-    ) : base(domainEventDispatcher)
+        UserManager<User> userManager,
+        IApiKeyEncryptionService apiKeyEncryptionService,
+        IOptions<TwoFactorSettings> twoFactorSettings
+    ) : base(domainEventDispatcher, queuedDomainEventStore)
     {
         _dbContext = dbContext;
         _logger = logger;
         _userManager = userManager;
+        _apiKeyEncryptionService = apiKeyEncryptionService;
+        _twoFactorSettings = twoFactorSettings.Value;
     }
 
     public async Task<AuthUserData> RegisterAsync(
@@ -46,7 +55,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         if (!result.Succeeded)
             throw new RegistrationException(result.Errors.Select(e => e.Description));
 
-        return new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
+        return new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry);
     }
 
     public async Task<AuthUserData?> ValidateCredentialsAsync(
@@ -60,7 +69,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             return null;
 
         return await _userManager.CheckPasswordAsync(user, password)
-            ? new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry)
+            ? new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry)
             : null;
     }
 
@@ -72,7 +81,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         var user = await _userManager.FindByIdAsync(userId);
         return user is null
             ? null
-            : new AuthUserData(user.Id, user.Email!, user.RefreshTokenHash, user.RefreshTokenExpiry);
+            : new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry);
     }
 
     public async Task<IReadOnlyCollection<string>> GetRolesAsync(
@@ -110,6 +119,206 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         }
     }
 
+    public async Task ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new AuthenticationException("User not found.");
+
+        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (!result.Succeeded)
+            throw new AuthenticationException(
+                string.Join(", ", result.Errors.Select(e => e.Description)));
+    }
+
+    public async Task<TwoFactorState> GetTwoFactorStateAsync(
+        string userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+        var enabled = await _userManager.GetTwoFactorEnabledAsync(user);
+        var remaining = await _userManager.CountRecoveryCodesAsync(user);
+        return new TwoFactorState(enabled, remaining);
+    }
+
+    public async Task<TotpSetup> BeginTotpSetupAsync(
+        string userId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+
+        if (await _userManager.GetTwoFactorEnabledAsync(user))
+            throw new AuthenticationException("Two-factor authentication is already enabled.");
+
+        var key = await _userManager.GetAuthenticatorKeyAsync(user);
+        if (string.IsNullOrEmpty(key))
+        {
+            var reset = await _userManager.ResetAuthenticatorKeyAsync(user);
+            if (!reset.Succeeded)
+                throw new AuthenticationException("Unable to create an authenticator key.");
+
+            key = await _userManager.GetAuthenticatorKeyAsync(user);
+        }
+
+        if (string.IsNullOrEmpty(key))
+            throw new AuthenticationException("Unable to create an authenticator key.");
+
+        var issuer = _twoFactorSettings.Issuer;
+        var account = user.Email ?? user.UserName ?? "user";
+        var uri =
+            $"otpauth://totp/{Uri.EscapeDataString(issuer)}:{Uri.EscapeDataString(account)}" +
+            $"?secret={key}&issuer={Uri.EscapeDataString(issuer)}&algorithm=SHA1&digits=6&period=30";
+
+        return new TotpSetup(key, uri);
+    }
+
+    public async Task<IReadOnlyCollection<string>> EnableTotpAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+
+        if (await _userManager.GetTwoFactorEnabledAsync(user))
+            throw new AuthenticationException("Two-factor authentication is already enabled.");
+
+        if (!await VerifyTotpCoreAsync(user, code))
+            throw new AuthenticationException("Invalid verification code.");
+
+        var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(
+            user,
+            _twoFactorSettings.RecoveryCodeCount
+        );
+
+        if (recoveryCodes is null)
+            throw new AuthenticationException("Unable to generate recovery codes.");
+
+        var enabled = await _userManager.SetTwoFactorEnabledAsync(user, true);
+        if (!enabled.Succeeded)
+            throw new AuthenticationException("Unable to enable two-factor authentication.");
+
+        await UpdateRefreshTokenAsync(userId, null, null, cancellationToken);
+        return recoveryCodes.ToList();
+    }
+
+    public async Task DisableTwoFactorAsync(
+        string userId,
+        string password,
+        string code,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+
+        if (!await _userManager.CheckPasswordAsync(user, password))
+            throw new AuthenticationException("Invalid password.");
+
+        if (!await VerifyAnyCodeAsync(user, code))
+            throw new AuthenticationException("Invalid verification code.");
+
+        var disabled = await _userManager.SetTwoFactorEnabledAsync(user, false);
+        if (!disabled.Succeeded)
+            throw new AuthenticationException("Unable to disable two-factor authentication.");
+
+        var reset = await _userManager.ResetAuthenticatorKeyAsync(user);
+        if (!reset.Succeeded)
+            throw new AuthenticationException("Unable to reset the authenticator key.");
+
+        await UpdateRefreshTokenAsync(userId, null, null, cancellationToken);
+    }
+
+    public async Task<IReadOnlyCollection<string>> RegenerateRecoveryCodesAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+
+        if (!await VerifyAnyCodeAsync(user, code))
+            throw new AuthenticationException("Invalid verification code.");
+
+        var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(
+            user,
+            _twoFactorSettings.RecoveryCodeCount
+        );
+
+        if (recoveryCodes is null)
+            throw new AuthenticationException("Unable to generate recovery codes.");
+
+        await UpdateRefreshTokenAsync(userId, null, null, cancellationToken);
+        return recoveryCodes.ToList();
+    }
+
+    public async Task<bool> VerifyTotpAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+        return await VerifyTotpCoreAsync(user, code);
+    }
+
+    public async Task<bool> RedeemRecoveryCodeAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+        var result = await _userManager.RedeemTwoFactorRecoveryCodeAsync(user, NormalizeCode(code));
+        return result.Succeeded;
+    }
+
+    private async Task<User> GetUserOrThrowAsync(string userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            throw new AuthenticationException("User not found.");
+
+        return user;
+    }
+
+    private async Task<bool> VerifyTotpCoreAsync(User user, string code) =>
+        await _userManager.VerifyTwoFactorTokenAsync(
+            user,
+            TokenOptions.DefaultAuthenticatorProvider,
+            NormalizeCode(code)
+        );
+
+    private async Task<bool> VerifyAnyCodeAsync(User user, string code)
+    {
+        if (await VerifyTotpCoreAsync(user, code))
+            return true;
+
+        var recovery = await _userManager.RedeemTwoFactorRecoveryCodeAsync(
+            user,
+            NormalizeCode(code)
+        );
+        return recovery.Succeeded;
+    }
+
+    private static string NormalizeCode(string code) =>
+        code.Trim().Replace(" ", string.Empty, StringComparison.Ordinal);
+
     public async Task<IUser?> FindByAsync(
         UserId userId,
         CancellationToken cancellationToken
@@ -121,7 +330,20 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             .Where(x => x.Id == userId.Value.ToString())
             .FirstOrDefaultAsync(cancellationToken);
 
-        return entity?.Adapt<User, IUser>();
+        if (entity is null)
+            return null;
+
+        // IncludeAggregate is AsNoTracking, so decrypting in place cannot leak
+        // plaintext back to the database. Legacy plaintext rows pass through.
+        foreach (var apiKey in entity.ApiKeys)
+        {
+            apiKey.Value = _apiKeyEncryptionService.Decrypt(apiKey.Value);
+
+            if (!string.IsNullOrWhiteSpace(apiKey.Secret))
+                apiKey.Secret = _apiKeyEncryptionService.Decrypt(apiKey.Secret);
+        }
+
+        return entity.Adapt<User, IUser>();
     }
 
     protected override async Task SaveChangesAsync(IUser aggregateRoot, CancellationToken cancellationToken)
@@ -150,9 +372,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             }
             else
             {
-                // TODO: Adjust mapping to avoid setting all values, including user login data..
-                // _dbContext.Entry(existingEntity).CurrentValues.SetValues(newEntity);
-                _dbContext.Entry(existingEntity).State = EntityState.Modified;
+                existingEntity.DisplayName = aggregateRoot.DisplayName;
+                _dbContext.Entry(existingEntity).Property(x => x.DisplayName).IsModified = true;
             }
 
             await ChangeUserSettings(aggregateRoot, newEntity, cancellationToken);
@@ -164,20 +385,26 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         {
             _logger.LogError(e,
                 $"Error while storing user ({aggregateRoot.Id}). Stack Trace: {new StackTrace()}.");
+            throw;
         }
     }
 
     private async Task ChangeUserApiKeys(IUser aggregateRoot, User entity, CancellationToken cancellationToken)
     {
-        var existingEntities = _dbContext.ApiKeys
+        var existingEntities = await _dbContext.ApiKeys
             .Where(x => x.UserId == entity.Id)
-            .ToList();
+            .ToListAsync(cancellationToken);
 
         var newEntities = aggregateRoot.ApiKeys
             .Select(x => x.Adapt<ApiKey, Entities.ApiKey>());
 
         foreach (var newEntity in newEntities)
         {
+            newEntity.Value = _apiKeyEncryptionService.Encrypt(newEntity.Value);
+
+            if (!string.IsNullOrWhiteSpace(newEntity.Secret))
+                newEntity.Secret = _apiKeyEncryptionService.Encrypt(newEntity.Secret);
+
             var existingEntity = existingEntities
                 .FirstOrDefault(x => x.ApiKeyId == newEntity.ApiKeyId);
 
@@ -200,8 +427,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         CancellationToken cancellationToken
     )
     {
-        var existingEntity = _dbContext.UserSettings
-            .FirstOrDefault(x => x.UserId == entity.Id);
+        var existingEntity = await _dbContext.UserSettings
+            .FirstOrDefaultAsync(x => x.UserId == entity.Id, cancellationToken);
 
         var userSettings = aggregateRoot.UserSettings.Adapt<UserSettings, Entities.UserSettings>();
 
