@@ -8,6 +8,7 @@ import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/account_key.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/landing_entry.dart';
+import 'package:hodler/core/utils/landing_start.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/features/auth/domain/auth_error_mapper.dart';
 import 'package:hodler/features/landing/presentation/landing_page.dart';
@@ -37,10 +38,16 @@ class _AppWrapperState extends State<AppWrapper> {
   Set<String> _enrolledAccountKeys = <String>{};
   bool _unlocked = false;
 
-  /// On a standalone web build the public landing page is the first screen.
-  /// Opening the app dismisses it and updates the address bar; the server
-  /// screen offers a way back. `?app=1` (the PWA entry) skips it entirely.
-  late bool _showLanding = !shouldOpenAppFromUrl();
+  /// On web the public landing page is the front door for visitors without a
+  /// session. `/home` always opens it; the bare app entry opens it unless the
+  /// address asks for the app (`?app=1`, used by the PWA). An authenticated
+  /// session on the app entry goes straight to the dashboard.
+  late final bool _explicitLanding = kIsWeb && isLandingRoute();
+  late bool _showLanding = shouldStartOnLanding(
+    isWeb: kIsWeb,
+    onLandingRoute: _explicitLanding,
+    appRequested: shouldOpenAppFromUrl(),
+  );
 
   @override
   void initState() {
@@ -106,12 +113,38 @@ class _AppWrapperState extends State<AppWrapper> {
     }
   }
 
-  /// The landing page belongs to the standalone web build only. The Android
-  /// app opens setup directly, and a web build served by the Hodler API is
-  /// already inside its own instance.
-  bool _shouldShowLanding(BuildContext context) {
-    if (!kIsWeb) return false;
-    return !context.read<ServerBloc>().isEmbedded;
+  /// The landing page belongs to web. The Android app opens setup directly.
+  bool get _landingAvailable => kIsWeb;
+
+  void _openApp() {
+    markAppEntryInUrl();
+    setState(() => _showLanding = false);
+  }
+
+  void _returnToLanding() {
+    markLandingEntryInUrl();
+    setState(() => _showLanding = true);
+  }
+
+  /// Keeps the address bar on `/home` while the landing page is displayed.
+  /// Scheduled after the frame because it mutates browser history.
+  void _syncLandingUrl() {
+    if (!kIsWeb || isLandingRoute()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _showLanding) markLandingEntryInUrl();
+    });
+  }
+
+  Widget _buildLanding() {
+    _syncLandingUrl();
+    return LandingPage(
+      onOpenApp: _openApp,
+      onLocaleSelected: (languageCode) {
+        context.read<LocaleBloc>().add(
+          ChangeLocale(languageCode: languageCode),
+        );
+      },
+    );
   }
 
   @override
@@ -124,26 +157,11 @@ class _AppWrapperState extends State<AppWrapper> {
           );
         }
         if (serverState is ServerUnconfigured || serverState is ServerError) {
-          if (serverState is ServerUnconfigured && _shouldShowLanding(context)) {
+          if (serverState is ServerUnconfigured && _landingAvailable) {
             if (_showLanding) {
-              return LandingPage(
-                onOpenApp: () {
-                  markAppEntryInUrl();
-                  setState(() => _showLanding = false);
-                },
-                onLocaleSelected: (languageCode) {
-                  context.read<LocaleBloc>().add(
-                        ChangeLocale(languageCode: languageCode),
-                      );
-                },
-              );
+              return _buildLanding();
             }
-            return ServerSelectionPage(
-              onBack: () {
-                markLandingEntryInUrl();
-                setState(() => _showLanding = true);
-              },
-            );
+            return ServerSelectionPage(onBack: _returnToLanding);
           }
           return ServerSelectionPage();
         }
@@ -161,6 +179,11 @@ class _AppWrapperState extends State<AppWrapper> {
                 return const TwoFactorChallengePage();
               }
               if (state is AuthAuthenticated) {
+                // An explicit `/home` visit keeps the public page, even with a
+                // restored session; opening the app from there shows it.
+                if (_explicitLanding && _showLanding) {
+                  return _buildLanding();
+                }
                 if (_shouldLock(state)) {
                   return BiometricLockPage(
                     onUnlocked: () => setState(() => _unlocked = true),
@@ -180,6 +203,9 @@ class _AppWrapperState extends State<AppWrapper> {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   });
+                  if (_landingAvailable && _showLanding) {
+                    return _buildLanding();
+                  }
                 }
                 return LoginPage();
               }

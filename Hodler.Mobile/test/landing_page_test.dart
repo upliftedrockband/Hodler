@@ -306,7 +306,7 @@ void main() {
     expect(find.widgetWithIcon(IconButton, Icons.chevron_left), findsOneWidget);
   });
 
-  testWidgets('the footer closes with the lockup and three quiet links', (
+  testWidgets('the footer closes with the lockup and four quiet links', (
     tester,
   ) async {
     await pumpLanding(tester);
@@ -329,7 +329,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    for (final label in const ['Privacy', 'Impressum', 'Source']) {
+    for (final label in const [
+      'Privacy',
+      'Impressum',
+      'Terms of Use',
+      'Source',
+    ]) {
       expect(
         find.descendant(of: footer, matching: find.text(label)),
         findsOneWidget,
@@ -340,7 +345,7 @@ void main() {
     // groups and the legal stamp are gone, so the row holds only its links.
     expect(
       find.descendant(of: footer, matching: find.byType(TextButton)),
-      findsNWidgets(3),
+      findsNWidgets(4),
     );
     expect(
       find.descendant(of: footer, matching: find.textContaining('no bullshit')),
@@ -381,6 +386,75 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Your Bitcoin.'), findsOneWidget);
+  });
+
+  testWidgets('the footer opens the terms of use and returns to the landing', (
+    tester,
+  ) async {
+    await pumpLanding(tester);
+
+    final termsLink = find.descendant(
+      of: find.byType(FooterSection),
+      matching: find.text('Terms of Use'),
+    );
+    await tester.ensureVisible(termsLink);
+    await tester.pumpAndSettle();
+    await tester.tap(termsLink);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Terms of Use and Disclaimer'), findsOneWidget);
+    expect(find.text('Last updated: December 2026'), findsOneWidget);
+    expect(
+      find.textContaining('These terms of use are incomplete'),
+      findsOneWidget,
+    );
+    expect(find.text('Scope and provider'), findsWidgets);
+    expect(find.text('Limitation of liability'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Your Bitcoin.'), findsOneWidget);
+  });
+
+  testWidgets('the terms of use jump to a section and read in German', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    try {
+      await pumpLanding(tester, locale: const Locale('de'));
+      final termsLink = find.descendant(
+        of: find.byType(FooterSection),
+        matching: find.text('Haftungsausschluss'),
+      );
+      await tester.ensureVisible(termsLink);
+      await tester.pumpAndSettle();
+      await tester.tap(termsLink);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Nutzungsbedingungen und Haftungsausschluss'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Anwendbares Recht und Salvatorische Klausel'),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+
+      final contentsEntry = find
+          .text('Anwendbares Recht und Salvatorische Klausel')
+          .first;
+      await tester.ensureVisible(contentsEntry);
+      await tester.tap(contentsEntry);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    }
   });
 
   testWidgets(

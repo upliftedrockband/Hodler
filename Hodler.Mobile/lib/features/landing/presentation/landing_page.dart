@@ -12,10 +12,10 @@ import 'package:hodler/l10n/app_localizations.dart';
 
 /// Public landing page for Hodler.
 ///
-/// Shown by [AppWrapper] on a standalone web build before a server is
-/// configured. It is a Persuade surface: its job is to make the offer legible,
-/// show the product at work, and lead into the app. The visual world is the
-/// app's own dark glass system, not a separate marketing theme.
+/// Served at `/home` on web and shown by [AppWrapper] as the start screen for
+/// visitors without a session. It is a Persuade surface: its job is to make the
+/// offer legible, show the product at work, and lead into the app. The visual
+/// world is the app's own dark glass system, not a separate marketing theme.
 class LandingPage extends StatefulWidget {
   const LandingPage({
     super.key,
