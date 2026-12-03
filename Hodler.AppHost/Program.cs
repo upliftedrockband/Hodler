@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Projects;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -34,5 +35,45 @@ var apiService = builder
     .WaitFor(hodlerDb);
 #pragma warning restore CS0618
 
+// Run mode only: published Compose artifacts use the combined API image, which already
+// embeds the Flutter web build. Locally, Aspire runs the Flutter dev server so the UI
+// gets hot reload and shows up next to the API in the dashboard.
+// Set Hodler__WebDevServer=false (or Hodler:WebDevServer=false) when Flutter is not installed.
+if (
+    builder.ExecutionContext.IsRunMode
+    && builder.Configuration.GetValue("Hodler:WebDevServer", true)
+)
+{
+    var webRoot = Path.GetFullPath(
+        Path.Combine(builder.AppHostDirectory, "..", "Hodler.Mobile")
+    );
+
+    var web = builder
+        .AddExecutable(
+            "web",
+            "flutter",
+            webRoot,
+            "run",
+            "-d",
+            "web-server",
+            "--web-hostname",
+            "0.0.0.0"
+        )
+        .WithHttpEndpoint();
+
+    // Aspire allocates the endpoint port; pass it to the dev server. HODLER_API_URL
+    // lets the client bind to the API without the `hodler-embedded` meta tag that the
+    // production image injects into index.html.
+    web.WithArgs(context =>
+    {
+        context.Args.Add("--web-port");
+        context.Args.Add(web.GetEndpoint("http").Property(EndpointProperty.TargetPort));
+        context.Args.Add(
+            ReferenceExpression.Create(
+                $"--dart-define=HODLER_API_URL={apiService.GetEndpoint("http")}"
+            )
+        );
+    });
+}
 
 builder.Build().Run();

@@ -8,6 +8,9 @@ services:
       ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
       ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
       ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
+      # JWT signing key. Outside Development the API refuses to start without
+      # a secret of at least 32 characters.
+      Jwt__SecretKey: "${JWT_SECRET_KEY}"
       # AES-256-GCM key for exchange API credentials. Set a random 32+ character
       # value. When empty, a separate key is derived from Jwt__SecretKey so the
       # existing deployment keeps decrypting its data.

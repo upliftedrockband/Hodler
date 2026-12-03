@@ -104,7 +104,7 @@ public sealed class ExternalApiQuotaGate(
             await cache.SetStringAsync(
                 key,
                 value,
-                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = expiration },
+                CacheEntryOptions.ExpiresIn(expiration),
                 cancellationToken
             );
         }

@@ -1,11 +1,13 @@
 using Hodler.ApiService;
 using Hodler.ApiService.Hubs;
+using Hodler.ApiService.Market;
 using Hodler.Application;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Integration.ExternalApis;
+using Hodler.Integration.ExternalApis.BitcoinNews;
 using Hodler.ServiceDefaults;
 using Mapster;
 using Microsoft.AspNetCore.RateLimiting;
@@ -99,6 +101,15 @@ builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
 builder.AddAuthentication();
 builder.AddRepositories();
 builder.AddSwagger();
+
+// Bitcoin headlines are read from RSS feeds and cached; the refresh service owns
+// the polling, so a page view never waits on a publisher.
+builder.Services
+    .AddOptions<BitcoinNewsOptions>()
+    .BindConfiguration(BitcoinNewsOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddHostedService<BitcoinNewsRefreshService>();
 
 // SignalR
 builder.Services.AddSignalR();

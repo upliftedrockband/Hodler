@@ -44,16 +44,29 @@ public static class DistributedApiCache
         var created = await factory(cancellationToken);
 
         if (created is not null)
-            await TrySetAsync(cache, key, created, expiration ?? DefaultExpiration, logger, cancellationToken);
+            await SetAsync(
+                cache,
+                key,
+                created,
+                CacheEntryOptions.ExpiresIn(expiration ?? DefaultExpiration),
+                logger,
+                cancellationToken
+            );
 
         return created;
     }
 
-    private static async Task<T?> TryGetAsync<T>(
-        IDistributedCache cache,
+    /// <summary>
+    /// Returns the cached value for <paramref name="key"/>, or <c>null</c> when it is absent,
+    /// unreadable or the cache is unreachable. Callers that need a lifetime shorter or longer
+    /// than <see cref="DefaultExpiration"/> read through this method and write with
+    /// <see cref="SetAsync"/>, so one cache entry can carry a provider-supplied expiry.
+    /// </summary>
+    public static async Task<T?> TryGetAsync<T>(
+        this IDistributedCache cache,
         string key,
         ILogger? logger,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     )
     {
         try
@@ -71,21 +84,30 @@ public static class DistributedApiCache
         }
     }
 
-    private static async Task TrySetAsync<T>(
-        IDistributedCache cache,
+    /// <summary>
+    /// Writes <paramref name="value"/> under <paramref name="key"/> using the supplied entry
+    /// options. A failing cache is logged and swallowed: cache availability must never decide
+    /// whether an API response is returned.
+    /// </summary>
+    public static async Task SetAsync<T>(
+        this IDistributedCache cache,
         string key,
         T value,
-        TimeSpan expiration,
+        DistributedCacheEntryOptions options,
         ILogger? logger,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(cache);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentNullException.ThrowIfNull(options);
+
         try
         {
             await cache.SetStringAsync(
                 key,
                 JsonSerializer.Serialize(value, SerializerOptions),
-                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = expiration },
+                options,
                 cancellationToken
             );
         }

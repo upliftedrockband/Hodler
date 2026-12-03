@@ -11,6 +11,13 @@ public sealed class WalletIcon
 
     public string Value { get; }
 
+    /// <summary>
+    /// Whether this icon names a wallet brand (for example <c>brand:coldcard</c>) rather than a
+    /// generic glyph. A brand mark stays the wallet's identity even when the user picks a custom
+    /// avatar, so it is remembered separately from <see cref="Value"/>.
+    /// </summary>
+    public bool IsBrand => Value.StartsWith(BrandPrefix, StringComparison.Ordinal);
+
     public WalletIcon(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -49,8 +56,7 @@ public sealed class WalletIcon
         value.Length <= MaxIndexLength && value.All(char.IsAsciiDigit);
 
     private static bool IsBrandCode(string value)
-    {
-        if (!value.StartsWith(BrandPrefix, StringComparison.Ordinal))
+    {        if (!value.StartsWith(BrandPrefix, StringComparison.Ordinal))
             return false;
 
         var slug = value.AsSpan(BrandPrefix.Length);

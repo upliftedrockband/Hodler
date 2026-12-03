@@ -229,11 +229,20 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     /// </remarks>
     public PortfolioInfo GetPortfolioInfo()
     {
+        // Wallet rows carry the name their import recorded. A rename must reach the ledger
+        // too, so the source is rebuilt from the wallet's current name while projecting.
         var transactions = ManualTransactions
             .NonRemovedTransactions
-            .Concat(BitcoinWallets.SelectMany(wallet => wallet.Transactions))
+            .Select(transaction => ToTransactionInfo(transaction))
+            .Concat(BitcoinWallets.SelectMany(wallet =>
+                wallet.Transactions.Select(transaction =>
+                    ToTransactionInfo(
+                        transaction,
+                        TransactionSource.FromWallet(wallet.Id, wallet.WalletName.Value)
+                    )
+                )
+            ))
             .OrderByDescending(transaction => transaction.Timestamp)
-            .Select(ToTransactionInfo)
             .ToList();
 
         var investmentTransactions = GetInvestmentTransactions()
@@ -324,7 +333,10 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new FailureResult(new TransactionDoesNotExistFailure(transactionId));
     }
 
-    private static TransactionInfo ToTransactionInfo(Transaction transaction) =>
+    private static TransactionInfo ToTransactionInfo(
+        Transaction transaction,
+        ITransactionSource? source = null
+    ) =>
         new(
             transaction.Id,
             transaction.Type,
@@ -332,7 +344,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             transaction.BtcAmount,
             transaction.MarketPriceInUsd,
             transaction.Timestamp,
-            transaction.TransactionSource,
+            source ?? transaction.TransactionSource,
             transaction.Note
         );
 
@@ -530,7 +542,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         WalletName walletName,
         WalletAvatar? avatar = null,
         bool treatTransactionsAsInvestments = false,
-        WatchOnlyDescriptor? descriptor = null
+        WatchOnlyDescriptor? descriptor = null,
+        WalletIcon? brand = null
     )
     {
         ArgumentNullException.ThrowIfNull(addresses);
@@ -553,7 +566,8 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             walletName,
             avatar,
             treatTransactionsAsInvestments,
-            descriptor
+            descriptor,
+            brand
         );
 
         BitcoinWallets = new BitcoinWalletsCollection(
@@ -574,6 +588,33 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             return new FailureResult(new BitcoinWalletIsNotConnectedFailure(walletId));
 
         BitcoinWallets = BitcoinWallets.Disconnect(walletId);
+
+        return new SuccessResult();
+    }
+
+    /// <summary>
+    /// Renames a connected wallet and replaces its avatar. The addresses, imported history and
+    /// investment flag are untouched; the ledger projection reads the wallet's current name.
+    /// </summary>
+    public IResult UpdateBitcoinWallet(
+        BitcoinWalletId walletId,
+        WalletName walletName,
+        WalletAvatar avatar
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+        ArgumentNullException.ThrowIfNull(walletName);
+        ArgumentNullException.ThrowIfNull(avatar);
+
+        if (!BitcoinWallets.AlreadyConnected(walletId))
+            return new FailureResult(new BitcoinWalletIsNotConnectedFailure(walletId));
+
+        BitcoinWallets = new BitcoinWalletsCollection(
+            BitcoinWallets
+                .AsValueEnumerable()
+                .Select(wallet => wallet.Id == walletId ? wallet.WithIdentity(walletName, avatar) : wallet)
+                .ToList()
+        );
 
         return new SuccessResult();
     }

@@ -11,6 +11,7 @@ using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
+using Hodler.Integration.ExternalApis.Caching;
 using Kraken.Net.Enums;
 using Kraken.Net.Interfaces.Clients;
 using Kraken.Net.Objects.Models;
@@ -168,8 +169,7 @@ public class KrakenApiClient : IKrakenApiClient
         CancellationToken cancellationToken
     )
     {
-        var cachingLifeDuration = TimeSpan.FromMinutes(60);
-        var cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = cachingLifeDuration, };
+        var cacheOptions = CacheEntryOptions.Sliding(TimeSpan.FromMinutes(60));
         var transactionInfoBytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(transactionInfos));
 
         await _cache.SetAsync(CacheKey(userId), transactionInfoBytes, cacheOptions, cancellationToken);

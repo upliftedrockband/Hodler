@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The API host is chosen by the user at runtime (self-hosted installs usually
+  live on a LAN address), so it cannot be declared here at build time. Cleartext
+  is therefore permitted; the server-selection screen tells users to prefer
+  https:// for public addresses.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

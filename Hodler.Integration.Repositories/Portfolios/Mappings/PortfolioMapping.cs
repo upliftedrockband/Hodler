@@ -121,6 +121,7 @@ public class PortfolioMapping : IRegister
             .Map(dest => dest.Balance, src => src.Balance.Amount)
             .Map(dest => dest.AvatarIcon, src => src.Avatar.Icon.Value)
             .Map(dest => dest.AvatarColor, src => src.Avatar.Color.Value)
+            .Map(dest => dest.Brand, src => src.Brand == null ? null : src.Brand.Value)
             .Map(dest => dest.TreatTransactionsAsInvestments, src => src.TreatTransactionsAsInvestments);
 
         config
@@ -201,7 +202,8 @@ public class PortfolioMapping : IRegister
             wallet.TreatTransactionsAsInvestments,
             string.IsNullOrWhiteSpace(wallet.Descriptor)
                 ? null
-                : WatchOnlyDescriptor.Parse(wallet.Descriptor)
+                : WatchOnlyDescriptor.Parse(wallet.Descriptor),
+            string.IsNullOrWhiteSpace(wallet.Brand) ? null : new WalletIcon(wallet.Brand)
         );
     }
 

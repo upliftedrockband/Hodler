@@ -21,6 +21,12 @@ public interface IBitcoinWallet
 
     WalletName WalletName { get; }
     WalletAvatar Avatar { get; }
+
+    /// <summary>
+    /// The wallet brand's mark, kept even after the user replaces the avatar, so the original logo
+    /// can be restored. Null for wallets without a brand mark (manual address entry).
+    /// </summary>
+    WalletIcon? Brand { get; }
     BlockchainNetwork Network { get; }
     DateTimeOffset ConnectedDate { get; }
     DateTimeOffset? LastSynced { get; }
@@ -47,6 +53,12 @@ public interface IBitcoinWallet
     );
 
     IBitcoinWallet WithTransactions(IReadOnlyCollection<BlockchainTransaction> transactions);
+
+    /// <summary>
+    /// Returns a copy of this wallet carrying a new user-facing name and avatar, keeping the
+    /// addresses, balance, history and investment flag intact.
+    /// </summary>
+    IBitcoinWallet WithIdentity(WalletName walletName, WalletAvatar avatar);
 
     IBitcoinWallet ChangeDisplayCurrency(
         FiatCurrency newDisplayCurrency,

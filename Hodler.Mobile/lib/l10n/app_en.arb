@@ -1,0 +1,2372 @@
+{
+  "@@locale": "en",
+  "appTitle": "Hodler",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "login": "Login",
+  "@login": {
+    "description": "Login button text"
+  },
+  "email": "Email",
+  "@email": {
+    "description": "Email field label"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "Password field label"
+  },
+  "emailHint": "example@mail.com",
+  "@emailHint": {
+    "description": "Email field hint text"
+  },
+  "passwordHint": "********",
+  "@passwordHint": {
+    "description": "Password field hint text"
+  },
+  "createNewAccount": "Create New Account",
+  "@createNewAccount": {
+    "description": "Create account button text"
+  },
+  "validationErrorInvalid": "Ups, am afraid this is not enough..",
+  "@validationErrorInvalid": {
+    "description": "Form validation error message"
+  },
+  "passwordValidation": "Password must be at least 6 characters long",
+  "@passwordValidation": {
+    "description": "Password validation message"
+  },
+  "emailValidation": "Please enter a valid email",
+  "@emailValidation": {
+    "description": "Email validation message"
+  },
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Loading message"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings page title"
+  },
+  "personalInformation": "Personal Information",
+  "@personalInformation": {
+    "description": "Personal information section header"
+  },
+  "profileDetails": "Profile Details",
+  "@profileDetails": {
+    "description": "Profile details menu item"
+  },
+  "security": "Security",
+  "@security": {
+    "description": "Security section header"
+  },
+  "changePassword": "Change Password",
+  "@changePassword": {
+    "description": "Change password menu item"
+  },
+  "twoFactorAuth": "Two-Factor Authentication",
+  "@twoFactorAuth": {
+    "description": "Two-factor authentication menu item"
+  },
+  "biometricLogin": "Biometric Login",
+  "@biometricLogin": {
+    "description": "Biometric login switch item"
+  },
+  "biometricLoginDescription": "Unlock the app with your fingerprint or face.",
+  "@biometricLoginDescription": {
+    "description": "Subtitle for the biometric login switch"
+  },
+  "biometricLoginUnavailable": "Biometric login isn't available on this device.",
+  "@biometricLoginUnavailable": {
+    "description": "Shown when the device has no usable biometric authenticator"
+  },
+  "biometricLoginEnableReason": "Confirm your identity to enable biometric login",
+  "@biometricLoginEnableReason": {
+    "description": "System prompt reason while turning biometric login on"
+  },
+  "biometricLoginEnabled": "Biometric login enabled",
+  "@biometricLoginEnabled": {
+    "description": "Confirmation that biometric login was enabled"
+  },
+  "biometricLoginDisabled": "Biometric login disabled",
+  "@biometricLoginDisabled": {
+    "description": "Confirmation that biometric login was disabled"
+  },
+  "biometricLoginFailed": "Biometric authentication failed. Please try again.",
+  "@biometricLoginFailed": {
+    "description": "Shown when biometric authentication does not succeed"
+  },
+  "biometricUnlockTitle": "Unlock Hodler",
+  "@biometricUnlockTitle": {
+    "description": "Title of the biometric lock screen"
+  },
+  "biometricUnlockReason": "Verify your identity to access your portfolio",
+  "@biometricUnlockReason": {
+    "description": "System prompt reason shown while unlocking the app"
+  },
+  "biometricUnlockButton": "Unlock with biometrics",
+  "@biometricUnlockButton": {
+    "description": "Button that starts the biometric unlock"
+  },
+  "appPreferences": "App Preferences",
+  "@appPreferences": {
+    "description": "App preferences section header"
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "Appearance menu item"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Language menu item"
+  },
+  "displayCurrency": "Display Currency",
+  "@displayCurrency": {
+    "description": "Display currency menu item"
+  },
+  "supportAndLegal": "Support & Legal",
+  "@supportAndLegal": {
+    "description": "Support and legal section header"
+  },
+  "helpCenter": "Help Center",
+  "@helpCenter": {
+    "description": "Help center menu item"
+  },
+  "privacyPolicy": "Privacy Policy",
+  "@privacyPolicy": {
+    "description": "Privacy policy menu item"
+  },
+  "appVersion": "App Version",
+  "@appVersion": {
+    "description": "App version label"
+  },
+  "openLandingPage": "Open landing page",
+  "@openLandingPage": {
+    "description": "Tooltip on the dashboard logo that opens the public landing page"
+  },
+  "logout": "Logout",
+  "@logout": {
+    "description": "Logout button text"
+  },
+  "searchLanguages": "Search languages",
+  "@searchLanguages": {
+    "description": "Search languages hint"
+  },
+  "noLanguagesFound": "No languages found",
+  "@noLanguagesFound": {
+    "description": "No languages found message"
+  },
+  "noCurrenciesFound": "No currencies found",
+  "@noCurrenciesFound": {
+    "description": "No currencies found message"
+  },
+  "languageUpdated": "Language updated successfully",
+  "@languageUpdated": {
+    "description": "Language update success message"
+  },
+  "currencyUpdated": "Currency updated successfully",
+  "@currencyUpdated": {
+    "description": "Currency update success message"
+  },
+  "failedToChangeDisplayCurrency": "Failed to change display currency",
+  "@failedToChangeDisplayCurrency": {
+    "description": "Error message shown when changing the display currency fails"
+  },
+  "themeUpdated": "Theme updated successfully",
+  "@themeUpdated": {
+    "description": "Theme update success message"
+  },
+  "profileUpdated": "Profile updated successfully",
+  "@profileUpdated": {
+    "description": "Profile update success message"
+  },
+  "passwordChanged": "Password changed successfully",
+  "@passwordChanged": {
+    "description": "Password change success message"
+  },
+  "error": "Error: {message}",
+  "@error": {
+    "description": "Error message",
+    "placeholders": {
+      "message": {
+        "type": "String",
+        "example": "Something went wrong"
+      }
+    }
+  },
+  "settingsServiceNotAvailable": "Settings service not available",
+  "@settingsServiceNotAvailable": {
+    "description": "Error message when settings service is not initialized"
+  },
+  "portfolioValue": "Portfolio Value",
+  "@portfolioValue": {
+    "description": "Portfolio value label"
+  },
+  "portfolioOverview": "Portfolio Overview",
+  "@portfolioOverview": {
+    "description": "Portfolio overview section title"
+  },
+  "lastUpdated": "Last updated",
+  "@lastUpdated": {
+    "description": "Last updated label"
+  },
+  "today": "Today",
+  "@today": {
+    "description": "Today label for dates"
+  },
+  "transactions": "Transactions",
+  "@transactions": {
+    "description": "Transactions tab label"
+  },
+  "noTransactions": "No transactions",
+  "@noTransactions": {
+    "description": "No transactions message"
+  },
+  "addTransaction": "Add Transaction",
+  "@addTransaction": {
+    "description": "Add transaction title"
+  },
+  "updateTransaction": "Update Transaction",
+  "@updateTransaction": {
+    "description": "Update transaction button"
+  },
+  "deleteTransaction": "Delete Transaction",
+  "@deleteTransaction": {
+    "description": "Delete transaction button"
+  },
+  "confirmDeletion": "Confirm Deletion",
+  "@confirmDeletion": {
+    "description": "Confirm deletion dialog title"
+  },
+  "deleteTransactionConfirm": "Are you sure you want to delete this transaction?",
+  "@deleteTransactionConfirm": {
+    "description": "Delete transaction confirmation message"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete button"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Save button"
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "Edit button text"
+  },
+  "editNote": "Edit note",
+  "@editNote": {
+    "description": "Button that opens the note editor for an on-chain transaction"
+  },
+  "editWallet": "Edit wallet",
+  "@editWallet": {
+    "description": "Title of the sheet that renames a connected wallet and changes its avatar"
+  },
+  "notes": "Notes",
+  "@notes": {
+    "description": "Notes section label"
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Next button"
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Back button"
+  },
+  "connect": "Connect",
+  "@connect": {
+    "description": "Connect button text on server selection"
+  },
+  "disconnect": "Disconnect",
+  "@disconnect": {
+    "description": "Disconnect button"
+  },
+  "transactionDetails": "Transaction Details",
+  "@transactionDetails": {
+    "description": "Transaction details title"
+  },
+  "fiatPrice": "Fiat Price",
+  "@fiatPrice": {
+    "description": "Fiat price label"
+  },
+  "confirmDeleteTransaction": "Are you sure you want to delete this transaction?",
+  "@confirmDeleteTransaction": {
+    "description": "Confirm delete transaction message"
+  },
+  "connectBitcoinWallet": "Connect Bitcoin Wallet",
+  "@connectBitcoinWallet": {
+    "description": "Connect Bitcoin wallet title"
+  },
+  "syncFromBitcoinWallet": "Sync From Bitcoin Wallet",
+  "@syncFromBitcoinWallet": {
+    "description": "Sync from Bitcoin wallet button"
+  },
+  "importFromExchange": "Import From Exchange",
+  "@importFromExchange": {
+    "description": "Import from exchange button"
+  },
+  "selectExchangeHint": "Select the exchange you want to connect",
+  "noWalletsConnected": "No wallets connected yet.",
+  "@noWalletsConnected": {
+    "description": "No wallets connected message"
+  },
+  "connectFirstWallet": "Connect your first wallet to get started!",
+  "@connectFirstWallet": {
+    "description": "Connect first wallet prompt"
+  },
+  "noExchangesConnected": "No exchanges connected yet.",
+  "@noExchangesConnected": {
+    "description": "No exchanges connected message"
+  },
+  "disconnectWallet": "Disconnect Wallet",
+  "@disconnectWallet": {
+    "description": "Disconnect wallet title"
+  },
+  "disconnectExchange": "Disconnect Exchange",
+  "@disconnectExchange": {
+    "description": "Disconnect exchange title"
+  },
+  "copied": "Copied!",
+  "@copied": {
+    "description": "Copied to clipboard message"
+  },
+  "addressCopied": "Address copied!",
+  "@addressCopied": {
+    "description": "Address copied notification"
+  },
+  "labelCopied": "{label} copied!",
+  "@labelCopied": {
+    "description": "Label copied to clipboard message",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "Bitcoin Address"
+      }
+    }
+  },
+  "pleaseEnterAddressAndName": "Please enter both address and name",
+  "@pleaseEnterAddressAndName": {
+    "description": "Validation message for wallet form"
+  },
+  "tapToChooseAvatar": "Tap to choose a wallet avatar",
+  "@tapToChooseAvatar": {
+    "description": "Instruction to choose avatar"
+  },
+  "saveAvatar": "Save Avatar",
+  "@saveAvatar": {
+    "description": "Save avatar button"
+  },
+  "bitcoinPriceCatalog": "Bitcoin Price Catalog",
+  "@bitcoinPriceCatalog": {
+    "description": "Bitcoin price catalog title"
+  },
+  "waitingForPriceUpdates": "Waiting for price updates...",
+  "@waitingForPriceUpdates": {
+    "description": "Waiting for price updates message"
+  },
+  "sort": "Sort",
+  "@sort": {
+    "description": "Sort button/label"
+  },
+  "remove": "Remove",
+  "@remove": {
+    "description": "Remove button text"
+  },
+  "removeAllTransactions": "Remove all transactions from this source",
+  "@removeAllTransactions": {
+    "description": "Warning about removing transactions"
+  },
+  "helpCenterComingSoon": "Help Center Page - Coming Soon",
+  "@helpCenterComingSoon": {
+    "description": "Help center coming soon message"
+  },
+  "privacyPolicyComingSoon": "Privacy Policy Page - Coming Soon",
+  "@privacyPolicyComingSoon": {
+    "description": "Privacy policy coming soon message"
+  },
+  "twoFactorAuthComingSoon": "Two-Factor Authentication Page - Coming Soon",
+  "@twoFactorAuthComingSoon": {
+    "description": "Two-factor authentication coming soon message"
+  },
+  "dark": "Dark",
+  "@dark": {
+    "description": "Dark theme option"
+  },
+  "light": "Light",
+  "@light": {
+    "description": "Light theme option"
+  },
+  "system": "System",
+  "@system": {
+    "description": "System theme option"
+  },
+  "noTransactionsTitle": "No Transactions",
+  "@noTransactionsTitle": {
+    "description": "Empty transactions title"
+  },
+  "noTransactionsDescription": "You still didn't add any transactions, start by adding them manually via plus button below or import them automatically from a crypto wallet or an exchange!",
+  "@noTransactionsDescription": {
+    "description": "Empty transactions description"
+  },
+  "connectedWallets": "Connected Wallets",
+  "@connectedWallets": {
+    "description": "Connected wallets section title"
+  },
+  "connectedExchanges": "Connected Exchanges",
+  "@connectedExchanges": {
+    "description": "Connected exchanges section title"
+  },
+  "connectedExchange": "Connected Exchange",
+  "active": "Active",
+  "connectExchangeToSync": "Connect an exchange to automatically sync your transactions!",
+  "@connectExchangeToSync": {
+    "description": "Message to connect exchange for auto sync"
+  },
+  "exchangeConnectedSuccess": "Exchange connected successfully!",
+  "@exchangeConnectedSuccess": {
+    "description": "Exchange connected success message"
+  },
+  "dashboard": "Dashboard",
+  "@dashboard": {
+    "description": "Dashboard navigation label"
+  },
+  "account": "Account",
+  "@account": {
+    "description": "Account/Settings navigation label"
+  },
+  "name": "Name",
+  "@name": {
+    "description": "Name label"
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "Balance label"
+  },
+  "pleaseEnterBothAddressAndName": "Please enter both address and name",
+  "@pleaseEnterBothAddressAndName": {
+    "description": "Validation message for wallet form"
+  },
+  "areYouSureDisconnectWallet": "Are you sure you want to disconnect this wallet?",
+  "@areYouSureDisconnectWallet": {
+    "description": "Confirm wallet disconnection"
+  },
+  "connectedSince": "Connected since {date}",
+  "@connectedSince": {
+    "description": "Connected since date label",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "filter": "Filter",
+  "@filter": {
+    "description": "Filter button/label"
+  },
+  "sortBy": "Sort By",
+  "@sortBy": {
+    "description": "Sort by label"
+  },
+  "date": "Date",
+  "@date": {
+    "description": "Date label"
+  },
+  "amount": "Amount",
+  "@amount": {
+    "description": "Amount label"
+  },
+  "type": "Type",
+  "@type": {
+    "description": "Type label"
+  },
+  "ascending": "Ascending",
+  "@ascending": {
+    "description": "Ascending sort order"
+  },
+  "descending": "Descending",
+  "@descending": {
+    "description": "Descending sort order"
+  },
+  "apply": "Apply",
+  "@apply": {
+    "description": "Apply button"
+  },
+  "reset": "Reset",
+  "@reset": {
+    "description": "Reset button"
+  },
+  "filterTransactions": "Filter Transactions",
+  "@filterTransactions": {
+    "description": "Filter transactions title"
+  },
+  "transactionType": "Transaction Type",
+  "@transactionType": {
+    "description": "Transaction type label"
+  },
+  "buy": "Buy",
+  "@buy": {
+    "description": "Buy transaction type"
+  },
+  "sell": "Sell",
+  "@sell": {
+    "description": "Sell transaction type"
+  },
+  "sent": "Sent",
+  "@sent": {
+    "description": "Sent transaction type"
+  },
+  "received": "Received",
+  "@received": {
+    "description": "Received transaction type"
+  },
+  "all": "All",
+  "@all": {
+    "description": "All filter option"
+  },
+  "dateRange": "Date Range",
+  "@dateRange": {
+    "description": "Date range label"
+  },
+  "from": "From",
+  "@from": {
+    "description": "From label"
+  },
+  "to": "To",
+  "@to": {
+    "description": "To label"
+  },
+  "source": "Source",
+  "@source": {
+    "description": "Source label"
+  },
+  "wallet": "Wallet",
+  "@wallet": {
+    "description": "Wallet label"
+  },
+  "exchange": "Exchange",
+  "@exchange": {
+    "description": "Exchange label"
+  },
+  "manual": "Manual",
+  "@manual": {
+    "description": "Manual entry label"
+  },
+  "editTransaction": "Edit Transaction",
+  "@editTransaction": {
+    "description": "Edit transaction title"
+  },
+  "bitcoinAmount": "Bitcoin Amount",
+  "@bitcoinAmount": {
+    "description": "Bitcoin amount label"
+  },
+  "fiatAmount": "Fiat Amount",
+  "@fiatAmount": {
+    "description": "Fiat amount label"
+  },
+  "fiatCurrency": "Fiat Currency",
+  "@fiatCurrency": {
+    "description": "Fiat currency label"
+  },
+  "sourceType": "Source Type",
+  "@sourceType": {
+    "description": "Source type label"
+  },
+  "walletName": "Wallet Name",
+  "@walletName": {
+    "description": "Wallet name label"
+  },
+  "walletAddress": "Wallet Address",
+  "@walletAddress": {
+    "description": "Wallet address label"
+  },
+  "exchangeName": "Exchange Name",
+  "@exchangeName": {
+    "description": "Exchange name label"
+  },
+  "transactionAdded": "Transaction added successfully",
+  "@transactionAdded": {
+    "description": "Transaction added notification"
+  },
+  "savingTransaction": "Saving…",
+  "@savingTransaction": {
+    "description": "Submit button label while the save request is in flight"
+  },
+  "optionalNotesHint": "Optional notes…",
+  "@optionalNotesHint": {
+    "description": "Hint for the free-text notes field"
+  },
+  "transactionSaveSlow": "The server is taking longer than usual. Hold on.",
+  "@transactionSaveSlow": {
+    "description": "Shown under the submit button when the save takes more than a few seconds"
+  },
+  "transactionSaveTimedOut": "The server did not confirm in time. The transaction may not have been saved — check the ledger before adding it again.",
+  "@transactionSaveTimedOut": {
+    "description": "Shown in the add/edit transaction form when the save request times out"
+  },
+  "transactionSaveFailed": "The transaction could not be saved. Your entries are still here — try again.",
+  "@transactionSaveFailed": {
+    "description": "Shown in the add/edit transaction form when the server rejects the save"
+  },
+  "transactionUpdated": "Transaction updated successfully",
+  "@transactionUpdated": {
+    "description": "Transaction updated notification"
+  },
+  "transactionDeleted": "Transaction deleted successfully",
+  "@transactionDeleted": {
+    "description": "Transaction deleted notification"
+  },
+  "pleaseSelectTransactionType": "Please select a transaction type",
+  "@pleaseSelectTransactionType": {
+    "description": "Validation for transaction type"
+  },
+  "pleaseEnterBitcoinAmount": "Please enter Bitcoin amount",
+  "@pleaseEnterBitcoinAmount": {
+    "description": "Validation for Bitcoin amount"
+  },
+  "pleaseEnterFiatAmount": "Please enter fiat amount",
+  "@pleaseEnterFiatAmount": {
+    "description": "Validation for fiat amount"
+  },
+  "pleaseSelectSourceType": "Please select source type",
+  "@pleaseSelectSourceType": {
+    "description": "Validation for source type"
+  },
+  "total": "Total",
+  "@total": {
+    "description": "Total label"
+  },
+  "details": "Details",
+  "@details": {
+    "description": "Details label"
+  },
+  "timestamp": "Timestamp",
+  "@timestamp": {
+    "description": "Timestamp label"
+  },
+  "confirmDelete": "Confirm Delete",
+  "@confirmDelete": {
+    "description": "Confirm delete title"
+  },
+  "areYouSureDeleteTransaction": "Are you sure you want to delete this transaction?",
+  "@areYouSureDeleteTransaction": {
+    "description": "Confirm transaction deletion"
+  },
+  "metrics": "Metrics",
+  "@metrics": {
+    "description": "Metrics label"
+  },
+  "overview": "Overview",
+  "@overview": {
+    "description": "Overview label"
+  },
+  "totalValue": "Total Value",
+  "@totalValue": {
+    "description": "Total value label"
+  },
+  "returnLabel": "Return",
+  "@returnLabel": {
+    "description": "Return label"
+  },
+  "roi": "ROI",
+  "@roi": {
+    "description": "Return on investment label"
+  },
+  "connectExchange": "Connect Exchange",
+  "@connectExchange": {
+    "description": "Connect exchange button"
+  },
+  "connectWallet": "Connect Wallet",
+  "@connectWallet": {
+    "description": "Connect wallet button"
+  },
+  "enterWalletAddress": "Enter wallet address",
+  "@enterWalletAddress": {
+    "description": "Enter wallet address hint"
+  },
+  "enterWalletName": "Enter wallet name",
+  "@enterWalletName": {
+    "description": "Enter wallet name hint"
+  },
+  "finish": "Finish",
+  "@finish": {
+    "description": "Finish button"
+  },
+  "step": "Step {current} of {total}",
+  "@step": {
+    "description": "Step indicator",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "selectExchange": "Select Exchange",
+  "@selectExchange": {
+    "description": "Select exchange label"
+  },
+  "enterApiKey": "Enter API Key",
+  "@enterApiKey": {
+    "description": "Enter API key label"
+  },
+  "enterApiKeyHint": "You can find your API keys in your exchange account settings",
+  "apiKeyRequired": "API Key is required",
+  "enterApiSecret": "Enter API Secret",
+  "@enterApiSecret": {
+    "description": "Enter API secret label"
+  },
+  "apiSecretRequired": "API Secret is required",
+  "apiKey": "API Key",
+  "@apiKey": {
+    "description": "API key label"
+  },
+  "apiSecret": "API Secret",
+  "@apiSecret": {
+    "description": "API secret label"
+  },
+  "verifying": "Verifying...",
+  "@verifying": {
+    "description": "Verifying status"
+  },
+  "verified": "Verified",
+  "@verified": {
+    "description": "Verified status"
+  },
+  "connectionFailed": "Connection failed",
+  "@connectionFailed": {
+    "description": "Connection failed message"
+  },
+  "weekly": "weekly",
+  "yearly": "yearly",
+  "monthly": "monthly",
+  "january": "January",
+  "february": "February",
+  "march": "march",
+  "april": "april",
+  "may" :"may",
+  "june": "june",
+  "july" :"july",
+  "august": "august",
+  "september": "september",
+  "october" :"october",
+  "november": "november",
+  "december": "December",
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button"
+  },
+  "noData": "No data available",
+  "@noData": {
+    "description": "No data message"
+  },
+  "refresh": "Refresh",
+  "@refresh": {
+    "description": "Refresh button"
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Search label"
+  },
+  "searchCurrencies": "Search currencies...",
+  "searchCurrenciesHint": "Start typing for the currency",
+  "optional": "Optional",
+  "fiatAmountRange": "Fiat Amount Range",
+  "@fiatAmountRange": {
+    "description": "Fiat amount range filter label"
+  },
+  "bitcoinAmountRange": "Bitcoin Amount Range",
+  "@bitcoinAmountRange": {
+    "description": "Bitcoin amount range filter label"
+  },
+  "filterWithCount": "Filter ({count})",
+  "@filterWithCount": {
+    "description": "Filter button with active filter count",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "netFiatSpent": "Net Fiat Spent",
+  "@netFiatSpent": {
+    "description": "Net fiat spent label"
+  },
+  "noTransactionsMatchFilters": "No transactions match your filters",
+  "@noTransactionsMatchFilters": {
+    "description": "No transactions match filters message"
+  },
+  "tryAdjustingFilters": "Try adjusting your filter criteria",
+  "@tryAdjustingFilters": {
+    "description": "Try adjusting filters suggestion"
+  },
+  "transactionSource": "Transaction Source",
+  "@transactionSource": {
+    "description": "Transaction source label"
+  },
+  "dateTime": "Date & Time",
+  "@dateTime": {
+    "description": "Date and time label"
+  },
+  "whenDidYouBuySell": "When did you buy/sell?",
+  "@whenDidYouBuySell": {
+    "description": "Date validation message"
+  },
+  "howMuchBitcoin": "How much bitcoin?",
+  "@howMuchBitcoin": {
+    "description": "Bitcoin amount validation"
+  },
+  "howMuchFiat": "How much fiat?",
+  "@howMuchFiat": {
+    "description": "Fiat amount validation"
+  },
+  "walletNameOptional": "Wallet Name (Optional)",
+  "@walletNameOptional": {
+    "description": "Wallet name optional field"
+  },
+  "connectedWalletOptional": "Connected Wallet (Optional)",
+  "@connectedWalletOptional": {
+    "description": "Connected wallet optional field"
+  },
+  "sortTransactions": "Sort Transactions",
+  "@sortTransactions": {
+    "description": "Sort transactions title"
+  },
+  "pleaseEnterValidNumber": "Please enter a valid number",
+  "@pleaseEnterValidNumber": {
+    "description": "Number validation message"
+  },
+  "connected": "Connected",
+  "@connected": {
+    "description": "Connected status label"
+  },
+  "notSyncedYet": "Not synced yet",
+  "@notSyncedYet": {
+    "description": "Not synced yet status"
+  },
+  "confirmDisconnectWallet": "Are you sure you want to disconnect this wallet?",
+  "@confirmDisconnectWallet": {
+    "description": "Confirm wallet disconnect dialog message"
+  },
+  "confirmDisconnectExchange": "Are you sure you want to disconnect this exchange?",
+  "@confirmDisconnectExchange": {
+    "description": "Confirm exchange disconnect dialog message"
+  },
+  "removeAllTransactionsFromSource": "Remove all transactions from this source",
+  "@removeAllTransactionsFromSource": {
+    "description": "Remove transactions from source checkbox label"
+  },
+  "lastSynced": "Last Synced",
+  "@lastSynced": {
+    "description": "Last synced label"
+  },
+  "chooseExchange": "Choose Exchange",
+  "@chooseExchange": {
+    "description": "Choose exchange title"
+  },
+  "enterApiKeys": "Enter API Keys",
+  "@enterApiKeys": {
+    "description": "Enter API keys label"
+  },
+  "choose": "Choose",
+  "@choose": {
+    "description": "Short choose label"
+  },
+  "configure": "Configure",
+  "@configure": {
+    "description": "Configure label"
+  },
+  "enterAddressAndName": "Enter address and name",
+  "@enterAddressAndName": {
+    "description": "Enter wallet address and name"
+  },
+  "treatTransactionsAsInvestments": "Treat transactions as investments",
+  "@treatTransactionsAsInvestments": {
+    "description": "Checkbox label to treat wallet transactions as investments"
+  },
+  "treatTransactionsAsInvestmentsInfo": "Incoming transactions count as buys and outgoing transactions as sells, so this wallet's activity is included in your portfolio value and returns.",
+  "@treatTransactionsAsInvestmentsInfo": {
+    "description": "Explanation of the treat transactions as investments option"
+  },
+  "walletDetails": "Wallet Details",
+  "@walletDetails": {
+    "description": "Wallet details title"
+  },
+  "recentTransactions": "Recent Transactions",
+  "@recentTransactions": {
+    "description": "Recent transactions label"
+  },
+  "address": "Address",
+  "@address": {
+    "description": "Address label"
+  },
+  "copy": "Copy",
+  "explore": "Explore",
+  "copyAddress": "Copy Address",
+  "@copyAddress": {
+    "description": "Copy address action"
+  },
+  "timePeriod": "Time Period",
+  "@timePeriod": {
+    "description": "Time period label"
+  },
+  "selectDateRange": "Select Date Range",
+  "@selectDateRange": {
+    "description": "Select date range label"
+  },
+  "resetFilters": "Reset Filters",
+  "@resetFilters": {
+    "description": "Reset filters button"
+  },
+  "chain": "Chain",
+  "@chain": {
+    "description": "Blockchain chain label"
+  },
+  "status": "Status",
+  "@status": {
+    "description": "Status label"
+  },
+  "transactionHash": "Transaction Hash",
+  "@transactionHash": {
+    "description": "Transaction hash label"
+  },
+  "pricePerCoin": "Price per Coin",
+  "@pricePerCoin": {
+    "description": "Price per coin label"
+  },
+  "fee": "Fee",
+  "@fee": {
+    "description": "Fee label"
+  },
+  "noFee": "No fee",
+  "@noFee": {
+    "description": "No fee label"
+  },
+  "marketPrice": "Market Price",
+  "@marketPrice": {
+    "description": "Market price label"
+  },
+  "currency": "Currency",
+  "@currency": {
+    "description": "Currency label"
+  },
+  "transactionId": "Transaction ID",
+  "@transactionId": {
+    "description": "Transaction id label"
+  },
+  "selectServer": "Select Server",
+  "@selectServer": {
+    "description": "Server selection screen title"
+  },
+  "selectServerSubtitle": "Enter your Hodler server address to connect.",
+  "@selectServerSubtitle": {
+    "description": "Server selection screen subtitle"
+  },
+  "serverAddress": "Server Address",
+  "@serverAddress": {
+    "description": "Server address field label"
+  },
+  "serverAddressHint": "https://your-server.com",
+  "@serverAddressHint": {
+    "description": "Server address field hint"
+  },
+  "changeServer": "Change Server",
+  "@changeServer": {
+    "description": "Change server link on login page"
+  },
+  "serverUrlValidationRequired": "Server address is required.",
+  "@serverUrlValidationRequired": {
+    "description": "Validation error when server address is empty"
+  },
+  "serverUrlValidationInvalid": "Enter a valid URL starting with http:// or https://.",
+  "@serverUrlValidationInvalid": {
+    "description": "Validation error when server address is invalid"
+  },
+  "dataManagement": "Data Management",
+  "@dataManagement": {
+    "description": "Data management section header"
+  },
+  "taxExemptionPeriod": "Tax Exemption Period",
+  "@taxExemptionPeriod": {
+    "description": "Tax exemption period label"
+  },
+  "taxExemptionAlwaysTaxable": "Always taxable",
+  "@taxExemptionAlwaysTaxable": {
+    "description": "Option meaning gains are never tax-exempt"
+  },
+  "taxExemptionPeriodDescription": "Choose how long you must hold Bitcoin before a sale is tax-exempt. Select \u201cAlways taxable\u201d if gains in your country are never exempt, 0 for no minimum holding period, or a number of years.",
+  "@taxExemptionPeriodDescription": {
+    "description": "Explanation shown above the tax exemption period picker"
+  },
+  "taxExemptionPeriodYears": "{count, plural, =0{No minimum} =1{1 year} other{{count} years}}",
+  "@taxExemptionPeriodYears": {
+    "description": "Selected tax exemption holding period, e.g. '1 year' or '5 years'. Zero means no minimum holding period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taxExemptionPeriodUpdated": "Tax exemption period updated",
+  "@taxExemptionPeriodUpdated": {
+    "description": "Confirmation shown after the tax exemption period was saved"
+  },
+  "failedToChangeTaxExemptionPeriod": "Failed to change the tax exemption period. Please try again.",
+  "@failedToChangeTaxExemptionPeriod": {
+    "description": "Error shown when saving the tax exemption period fails"
+  },
+  "backupPortfolio": "Backup Portfolio",
+  "@backupPortfolio": {
+    "description": "Backup portfolio menu item"
+  },
+  "backupPortfolioInfo": "Save a copy of your portfolio data as a JSON file",
+  "@backupPortfolioInfo": {
+    "description": "Backup portfolio info text"
+  },
+  "restorePortfolio": "Restore Portfolio",
+  "@restorePortfolio": {
+    "description": "Restore portfolio menu item"
+  },
+  "restorePortfolioInfo": "Restore your portfolio from a previously saved backup file",
+  "@restorePortfolioInfo": {
+    "description": "Restore portfolio info text"
+  },
+  "restoreFromBackup": "Restore from a backup",
+  "@restoreFromBackup": {
+    "description": "Restore from a backup button label"
+  },
+  "portfolioBackupSuccess": "Portfolio backup saved successfully",
+  "@portfolioBackupSuccess": {
+    "description": "Portfolio backup success message"
+  },
+  "portfolioRestoreSuccess": "Portfolio restored successfully",
+  "@portfolioRestoreSuccess": {
+    "description": "Portfolio restore success message"
+  },
+  "portfolioBackupError": "Failed to backup portfolio",
+  "@portfolioBackupError": {
+    "description": "Portfolio backup error message"
+  },
+  "portfolioRestoreError": "Failed to restore portfolio",
+  "@portfolioRestoreError": {
+    "description": "Portfolio restore error message"
+  },
+  "encryptionKey": "Encryption Key",
+  "@encryptionKey": {
+    "description": "Encryption key label"
+  },
+  "encryptionKeyHint": "Optional - use if your backup is encrypted",
+  "@encryptionKeyHint": {
+    "description": "Encryption key hint"
+  },
+  "selectBackupFile": "Select Backup File",
+  "@selectBackupFile": {
+    "description": "Select backup file picker title"
+  },
+  "backupFileName": "portfolio-backup.json",
+  "@backupFileName": {
+    "description": "Default backup file name"
+  },
+  "failedToLoadProfile": "Failed to load profile",
+  "@failedToLoadProfile": {
+    "description": "Error when loading profile fails"
+  },
+  "failedToUpdateProfile": "Failed to update profile",
+  "@failedToUpdateProfile": {
+    "description": "Error when updating profile fails"
+  },
+  "failedToChangePassword": "Failed to change password",
+  "@failedToChangePassword": {
+    "description": "Error when changing password fails"
+  },
+  "failedToUploadAvatar": "Failed to upload avatar",
+  "@failedToUploadAvatar": {
+    "description": "Error when uploading avatar fails"
+  },
+  "currentPassword": "Current Password",
+  "@currentPassword": {
+    "description": "Current password field label"
+  },
+  "newPassword": "New Password",
+  "@newPassword": {
+    "description": "New password field label"
+  },
+  "confirmNewPassword": "Confirm New Password",
+  "@confirmNewPassword": {
+    "description": "Confirm new password field label"
+  },
+  "displayName": "Display Name",
+  "@displayName": {
+    "description": "Display name field label"
+  },
+  "changeAvatar": "Change Avatar",
+  "@changeAvatar": {
+    "description": "Change avatar button label"
+  },
+  "connectWalletOrExchange": "Connect a wallet or exchange to start tracking your portfolio",
+  "@connectWalletOrExchange": {
+    "description": "Prompt to connect wallet or exchange on empty dashboard"
+  },
+  "helpAboutTitle": "About Hodler",
+  "@helpAboutTitle": {
+    "description": "Help center about section title"
+  },
+  "helpAboutBody": "Hodler is a privacy-focused Bitcoin portfolio tracker that helps you monitor your investments across wallets and exchanges. Track your BTC holdings, calculate gains and losses, and stay on top of your portfolio.",
+  "@helpAboutBody": {
+    "description": "Help center about section body"
+  },
+  "helpCenterIntro": "Answers to the most common questions about Hodler, wallets, exchanges and your portfolio. If you cannot find what you need, open an issue on GitHub.",
+  "@helpCenterIntro": {
+    "description": "Short introduction shown at the top of the help center"
+  },
+  "helpWalletsTitle": "Connecting Wallets",
+  "@helpWalletsTitle": {
+    "description": "Help center wallets section title"
+  },
+  "helpWalletsBody": "To connect a Bitcoin wallet:\n1. Tap the + button on the dashboard\n2. Select Wallet\n3. Choose a hardware or software wallet and follow the prompts, or paste your Bitcoin address manually\n4. Give your wallet a name and choose an avatar\nYour wallet balance and transactions will sync automatically.",
+  "@helpWalletsBody": {
+    "description": "Help center wallets section body"
+  },
+  "helpExchangesTitle": "Connecting Exchanges",
+  "@helpExchangesTitle": {
+    "description": "Help center exchanges section title"
+  },
+  "helpExchangesBody": "To connect a crypto exchange:\n1. Tap the + button on the dashboard\n2. Select Exchange\n3. Choose your exchange from the list\n4. Enter your API key and secret\nYour exchange transactions will sync automatically.",
+  "@helpExchangesBody": {
+    "description": "Help center exchanges section body"
+  },
+  "helpDashboardTitle": "Understanding the Dashboard",
+  "@helpDashboardTitle": {
+    "description": "Help center dashboard section title"
+  },
+  "helpDashboardBody": "The dashboard gives you a complete overview of your Bitcoin portfolio:\nPortfolio Value - total value of your BTC holdings\nP/L - profit or loss for the selected time period\nChart - visualizes portfolio value over time\nMetrics - key stats like total BTC, average price, net invested\nYearly Performance - annual gains and losses chart",
+  "@helpDashboardBody": {
+    "description": "Help center dashboard section body"
+  },
+  "helpTransactionsTitle": "Transactions",
+  "@helpTransactionsTitle": {
+    "description": "Help center transactions section title"
+  },
+  "helpTransactionsBody": "View all your Bitcoin transactions in the Transactions page. You can filter by type, date range, amount, and source. Sort by date or amount. Add manual transactions. Swipe to delete or edit transactions.",
+  "@helpTransactionsBody": {
+    "description": "Help center transactions section body"
+  },
+  "helpPrivacyTitle": "Privacy & Security",
+  "@helpPrivacyTitle": {
+    "description": "Help center privacy section title"
+  },
+  "helpPrivacyBody": "Hodler takes your privacy seriously:\nYour API keys are stored securely and encrypted\nAll data is transmitted over HTTPS\nWe do not track or share your portfolio data\nYou maintain full control of your funds - Hodler is read-only",
+  "@helpPrivacyBody": {
+    "description": "Help center privacy section body"
+  },
+  "helpSupportTitle": "Need More Help?",
+  "@helpSupportTitle": {
+    "description": "Help center support section title"
+  },
+  "helpSupportBody": "For additional support, reach out to us on GitHub.",
+  "@helpSupportBody": {
+    "description": "Help center support section body"
+  },
+  "privacyLastUpdated": "Last updated: November 2026",
+  "@privacyLastUpdated": {
+    "description": "Privacy policy last updated date"
+  },
+  "privacyIntro": "Hodler is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your information.",
+  "@privacyIntro": {
+    "description": "Privacy policy intro"
+  },
+  "privacyCollectTitle": "Information We Collect",
+  "@privacyCollectTitle": {
+    "description": "Privacy policy collect section title"
+  },
+  "privacyCollectBody": "We collect only the minimum information necessary:\nAccount Information: Email and password for authentication\nPortfolio Data: Bitcoin addresses, transaction history, exchange API keys\nPreferences: Display currency, theme preference, language selection\nWe do NOT collect personal identification information, location data, device identifiers, or usage analytics.",
+  "@privacyCollectBody": {
+    "description": "Privacy policy collect section body"
+  },
+  "privacyUseTitle": "How We Use Your Information",
+  "@privacyUseTitle": {
+    "description": "Privacy policy use section title"
+  },
+  "privacyUseBody": "Your information is used solely for providing portfolio tracking and visualization, syncing transaction data from connected exchanges, and personalizing your app experience. We never sell, trade, or share your personal information with third parties.",
+  "@privacyUseBody": {
+    "description": "Privacy policy use section body"
+  },
+  "privacySecurityTitle": "Data Storage & Security",
+  "@privacySecurityTitle": {
+    "description": "Privacy policy security section title"
+  },
+  "privacySecurityBody": "We implement industry-standard security measures including end-to-end encryption for sensitive data in transit, encrypted storage for API keys and secrets, secure authentication using JWT tokens, and regular security audits.",
+  "@privacySecurityBody": {
+    "description": "Privacy policy security section body"
+  },
+  "privacyThirdPartyTitle": "Third-Party Services",
+  "@privacyThirdPartyTitle": {
+    "description": "Privacy policy third party section title"
+  },
+  "privacyThirdPartyBody": "Hodler integrates with third-party cryptocurrency exchanges solely at your request. Each integration requires explicit authorization via API keys. We only have read-only access to your transaction data.",
+  "@privacyThirdPartyBody": {
+    "description": "Privacy policy third party section body"
+  },
+  "privacyExternalTitle": "External Links & Support",
+  "@privacyExternalTitle": {
+    "description": "Privacy policy external links section title"
+  },
+  "privacyExternalBody": "Hodler contains links to external websites, including the project's GitHub repository and the Buy Me a Coffee platform. When you open such a link, you leave Hodler and the respective provider's privacy policy applies. Hodler does not transmit personal data to these providers; your browser or device connects to them directly. We have no control over the content or data processing of these third-party sites.",
+  "@privacyExternalBody": {
+    "description": "Privacy policy external links section body"
+  },
+  "privacyRightsTitle": "Your Rights",
+  "@privacyRightsTitle": {
+    "description": "Privacy policy rights section title"
+  },
+  "privacyRightsBody": "Under GDPR and applicable privacy laws, you have the right to access, correct, or delete your personal data, export your data, and object to data processing. To exercise these rights, contact us through our GitHub repository.",
+  "@privacyRightsBody": {
+    "description": "Privacy policy rights section body"
+  },
+  "privacyChangesTitle": "Changes to This Policy",
+  "@privacyChangesTitle": {
+    "description": "Privacy policy changes section title"
+  },
+  "privacyChangesBody": "We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy in the app. Continued use of Hodler after changes constitutes acceptance.",
+  "@privacyChangesBody": {
+    "description": "Privacy policy changes section body"
+  },
+  "privacyContactTitle": "Contact",
+  "@privacyContactTitle": {
+    "description": "Privacy policy contact section title"
+  },
+  "privacyContactBody": "For questions about this Privacy Policy, please open an issue in our GitHub repository.",
+  "@privacyContactBody": {
+    "description": "Privacy policy contact section body"
+  },
+  "currentPasswordHint": "Enter current password",
+  "@currentPasswordHint": {
+    "description": "Current password field hint text"
+  },
+  "newPasswordHint": "Enter new password",
+  "@newPasswordHint": {
+    "description": "New password field hint text"
+  },
+  "confirmNewPasswordHint": "Confirm new password",
+  "@confirmNewPasswordHint": {
+    "description": "Confirm new password field hint text"
+  },
+  "pleaseEnterCurrentPassword": "Please enter your current password",
+  "@pleaseEnterCurrentPassword": {
+    "description": "Validation error: empty current password"
+  },
+  "pleaseEnterNewPassword": "Please enter a new password",
+  "@pleaseEnterNewPassword": {
+    "description": "Validation error: empty new password"
+  },
+  "passwordAtLeast8Characters": "Password must be at least 8 characters",
+  "@passwordAtLeast8Characters": {
+    "description": "Validation error: password too short"
+  },
+  "pleaseConfirmNewPassword": "Please confirm your new password",
+  "@pleaseConfirmNewPassword": {
+    "description": "Validation error: empty confirm password"
+  },
+  "passwordsDoNotMatch": "Passwords do not match",
+  "@passwordsDoNotMatch": {
+    "description": "Validation error: passwords mismatch"
+  },
+  "enterDisplayName": "Enter your display name",
+  "@enterDisplayName": {
+    "description": "Display name field hint text"
+  },
+  "pleaseEnterDisplayName": "Please enter a display name",
+  "@pleaseEnterDisplayName": {
+    "description": "Validation error: empty display name"
+  },
+  "avatarUploadComingSoon": "Avatar upload coming soon",
+  "@avatarUploadComingSoon": {
+    "description": "Avatar upload placeholder message"
+  },
+  "yearlyPerformance": "Yearly Performance",
+  "@yearlyPerformance": {
+    "description": "Yearly performance bar chart title"
+  },
+  "netGainsLossesPerYear": "Net gains/losses per year",
+  "@netGainsLossesPerYear": {
+    "description": "Tooltip for yearly performance chart info icon"
+  },
+  "portfolioTitle": "Portfolio",
+  "@portfolioTitle": {
+    "description": "Short portfolio section title in dashboard header"
+  },
+  "online": "online",
+  "offline": "Offline",
+  "live": "Live",
+  "@live": {
+    "description": "Live status badge text shown next to portfolio value"
+  },
+  "totalBitcoin": "Total BTC acquired",
+  "@totalBitcoin": {
+    "description": "Metric label for total bitcoin amount held"
+  },
+  "totalPL": "Total P/L",
+  "@totalPL": {
+    "description": "Metric label for total profit and loss amount"
+  },
+  "btcPrice": "BTC Price",
+  "@btcPrice": {
+    "description": "Metric label for current Bitcoin market price"
+  },
+  "avgBtcPrice": "Avg BTC Price",
+  "@avgBtcPrice": {
+    "description": "Metric label for average Bitcoin purchase price"
+  },
+  "netInvested": "Net Invested",
+  "@netInvested": {
+    "description": "Metric label for net fiat amount invested"
+  },
+  "taxFreeAmount": "Tax-Free Amount",
+  "totalBitcoinTooltip": "The BTC you acquired through buys, minus BTC sold. Wallet transactions count only when that wallet is marked as an investment.",
+  "totalPlTooltip": "Current portfolio value minus your net invested amount. The percentage is the return relative to net invested.",
+  "btcPriceTooltip": "The current market price of 1 BTC in your display currency.",
+  "avgBtcPriceTooltip": "The average price you paid across your BTC transactions.",
+  "netInvestedTooltip": "Fiat spent on buys minus fiat received from sells.",
+  "taxFreeAmountTooltip": "The fiat amount you could cash out tax-free today by selling the BTC you have held longer than your tax exemption period.",
+  "netBtcTooltip": "Net BTC acquired through buys and sells. Wallet transfers count only when that wallet is marked as an investment.",
+  "netFiatTooltip": "Net fiat invested: buys minus sells.",
+  "portfolioValueTooltip": "The market value of your BTC at the current price.",
+  "@taxFreeAmount": {
+    "description": "Metric label for the fiat amount that can be cashed out tax-free"
+  },
+  "gain": "Gain",
+  "@gain": {
+    "description": "Legend label for positive yearly performance bars"
+  },
+  "loss": "Loss",
+  "@loss": {
+    "description": "Legend label for negative yearly performance bars"
+  },
+  "viewLedger": "View ledger",
+  "@viewLedger": {
+    "description": "CTA label to open full transactions ledger"
+  },
+  "browseLedgerDescription": "Browse the full ledger of buys, sells, and transfers across all sources.",
+  "@browseLedgerDescription": {
+    "description": "Supporting text under transactions promo card title"
+  },
+  "yearPerformanceTitle": "Year {year} Performance",
+  "@yearPerformanceTitle": {
+    "description": "Year detail page title",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "netGain": "Net gain",
+  "@netGain": { "description": "netGain" },
+  "netLoss": "Net loss",
+  "@netLoss": { "description": "netLoss" },
+  "fiscalYear": "Fiscal year",
+  "@fiscalYear": { "description": "fiscalYear" },
+  "portfolioValueMonthly": "Portfolio value · monthly",
+  "@portfolioValueMonthly": { "description": "portfolioValueMonthly" },
+  "chartMonthlySubtitle": "12-month closing-price equivalent in ",
+  "@chartMonthlySubtitle": { "description": "chartMonthlySubtitle" },
+  "transactionsInYear": "Transactions in {year}",
+  "@transactionsInYear": { "description": "transactionsInYear" },
+  "transactionsInYearSubtitle": "All buys, sells, and transfers booked to this fiscal year.",
+  "@transactionsInYearSubtitle": { "description": "transactionsInYearSubtitle" },
+  "fiatPriceLabel": "Fiat price:",
+  "@fiatPriceLabel": { "description": "fiatPriceLabel" },
+  "synced": "Synced",
+  "@synced": { "description": "Synced status badge label" },
+  "watchOnly": "Watch-only",
+  "@watchOnly": { "description": "Watch-only status badge label" },
+  "publicAddress": "Public address",
+  "@publicAddress": { "description": "Public address label" },
+  "publicAddresses": "Public addresses",
+  "@publicAddresses": {
+    "description": "Section label listing every address a wallet knows about"
+  },
+  "addressesCount": "{count, plural, =1{1 address} other{{count} addresses}}",
+  "@addressesCount": {
+    "description": "Number of addresses known for a wallet",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "showAllAddresses": "Show all addresses",
+  "@showAllAddresses": {
+    "description": "Opens the full wallet address list"
+  },
+  "primaryAddress": "Primary",
+  "@primaryAddress": {
+    "description": "Tag marking the wallet's primary receive address"
+  },
+  "noAddresses": "No address on file",
+  "@noAddresses": {
+    "description": "Empty state when a wallet has no known addresses"
+  },
+  "showQrCode": "Show QR code",
+  "@showQrCode": { "description": "Action label for the wallet address QR plate" },
+  "network_label": "Network",
+  "@network_label": { "description": "Network label" },
+  "derivation": "Derivation",
+  "@derivation": { "description": "Derivation path label" },
+  "recentActivity": "Recent Activity",
+  "@recentActivity": { "description": "Recent activity section title" },
+  "ledger": "Ledger",
+  "@ledger": { "description": "Ledger section header" },
+  "transactionLedgerDescription": "A consolidated record of every buy, sell, and on-chain movement across your connected sources.",
+  "@transactionLedgerDescription": { "description": "Description text under the transactions page title" },
+  "netBtc": "Net BTC",
+  "@netBtc": { "description": "Net BTC metric label" },
+  "netFiat": "Net Fiat",
+  "@netFiat": { "description": "Net fiat metric label" },
+  "searchTransactionsHint": "Search ID, source, hash...",
+  "@searchTransactionsHint": { "description": "Search bar hint text on transactions page" },
+  "transactionColumn": "Transaction",
+  "@transactionColumn": { "description": "Column header for transaction" },
+  "valueColumn": "Value",
+  "@valueColumn": { "description": "Column header for value" },
+  "showingTransactionsCount": "Showing {count} of {total} transactions",
+  "@showingTransactionsCount": {
+    "description": "Footer showing how many filtered transactions out of total",
+    "placeholders": {
+      "count": { "type": "int", "example": "5" },
+      "total": { "type": "int", "example": "12" }
+    }
+  },
+  "statusOK": "OK",
+  "@statusOK": { "description": "Status badge for confirmed transaction" },
+  "totalProceeds": "Total proceeds",
+  "@totalProceeds": { "description": "Total proceeds label for sell/sent transactions" },
+  "totalCost": "Total cost",
+  "@totalCost": { "description": "Total cost label for buy/receive transactions" },
+  "netMoved": "Net moved",
+  "@netMoved": { "description": "Net moved label for unknown transaction types" },
+  "unitPrice": "Unit price",
+  "@unitPrice": { "description": "Unit price detail row label" },
+  "onChain": "On-chain",
+  "@onChain": { "description": "On-chain section header in transaction details" },
+  "txHash": "Tx hash",
+  "@txHash": { "description": "Transaction hash label (abbreviated)" },
+  "copiedToClipboard": "Copied to clipboard",
+  "@copiedToClipboard": { "description": "Snackbar message after copy" },
+  "viewOnExplorer": "View on explorer",
+  "@viewOnExplorer": { "description": "Link text to view transaction on blockchain explorer" },
+  "verifiedAgainstSourceLedger": "Verified against source ledger",
+  "@verifiedAgainstSourceLedger": { "description": "Verification badge text in transaction details" },
+  "closeAction": "Close",
+  "@closeAction": { "description": "Close button label" },
+  "newest": "Newest",
+  "@newest": { "description": "Sort direction: newest first" },
+  "oldest": "Oldest",
+  "@oldest": { "description": "Sort direction: oldest first" },
+  "highAmount": "High",
+  "@highAmount": { "description": "Sort direction: highest amount first" },
+  "lowAmount": "Low",
+  "@lowAmount": { "description": "Sort direction: lowest amount first" },
+  "amountSection": "Amount",
+  "@amountSection": { "description": "Amount section label in transaction details" },
+  "openIssueOnGithub": "Open an issue on GitHub",
+  "@openIssueOnGithub": {
+    "description": "Button label for opening the project's GitHub issues page"
+  },
+  "communityAndSupport": "Community & Support",
+  "@communityAndSupport": {
+    "description": "Settings section header for community and donation actions"
+  },
+  "githubStarTitle": "Star Hodler on GitHub",
+  "@githubStarTitle": {
+    "description": "Title of the GitHub star call to action"
+  },
+  "githubStarSubtitle": "Hodler is free and open source. A star helps others discover the project and motivates further development.",
+  "@githubStarSubtitle": {
+    "description": "Description of the GitHub star call to action"
+  },
+  "githubStarButton": "Star on GitHub",
+  "@githubStarButton": {
+    "description": "Button that opens the GitHub repository"
+  },
+  "donateTitle": "Support Hodler",
+  "@donateTitle": {
+    "description": "Title of the voluntary donation call to action"
+  },
+  "donateSubtitle": "If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.",
+  "@donateSubtitle": {
+    "description": "Description of the voluntary donation call to action"
+  },
+  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider's privacy policy and terms apply.",
+  "@donationLegalNote": {
+    "description": "Legal disclosure shown under the donation action"
+  },
+  "externalLinkOpenFailed": "Could not open the link. Please try again.",
+  "@externalLinkOpenFailed": {
+    "description": "Error shown when an external link cannot be opened"
+  },
+  "genericErrorMessage": "Something went wrong. Please try again.",
+  "@genericErrorMessage": {
+    "description": "Fallback message when an error has no specific text"
+  },
+  "serverUrlHint": "Self-hosted servers can use http:// on your local network. Public addresses should use https://.",
+  "@serverUrlHint": {
+    "description": "Guidance under the server URL field about http vs https"
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Accessible label for close buttons"
+  },
+  "showPassword": "Show password",
+  "@showPassword": {
+    "description": "Accessible label for revealing a password field"
+  },
+  "hidePassword": "Hide password",
+  "@hidePassword": {
+    "description": "Accessible label for hiding a password field"
+  },
+  "syncTransactions": "Sync transactions",
+  "@syncTransactions": {
+    "description": "Accessible label for the exchange sync button"
+  },
+  "selectDate": "Select date",
+  "@selectDate": {
+    "description": "Accessible label for the date picker button"
+  },
+  "pasteAddress": "Paste address",
+  "@pasteAddress": {
+    "description": "Accessible label for pasting a wallet address"
+  },
+  "avatarColorOption": "Avatar color",
+  "@avatarColorOption": {
+    "description": "Accessible label prefix for avatar color swatches"
+  },
+  "avatarIconOption": "Avatar icon",
+  "@avatarIconOption": {
+    "description": "Accessible label prefix for avatar icon swatches"
+  },
+  "useWalletLogo": "Use wallet logo",
+  "@useWalletLogo": {
+    "description": "Avatar option that restores the connected wallet's brand mark"
+  },
+  "discardChangesTitle": "Discard changes?",
+  "@discardChangesTitle": {
+    "description": "Dialog title when leaving a form with unsaved input"
+  },
+  "discard": "Discard",
+  "@discard": {
+    "description": "Button that throws away unsaved input"
+  },
+  "selectWalletHint": "Choose how you want to connect your Bitcoin wallet.",
+  "@selectWalletHint": {
+    "description": "Instruction above the wallet type grid"
+  },
+  "walletTypeBitbox": "BitBox",
+  "@walletTypeBitbox": {
+    "description": "BitBox wallet option"
+  },
+  "walletTypeLedger": "Ledger",
+  "@walletTypeLedger": {
+    "description": "Ledger wallet option"
+  },
+  "walletTypeTrezor": "Trezor",
+  "@walletTypeTrezor": {
+    "description": "Trezor wallet option"
+  },
+  "walletTypeColdcard": "Coldcard",
+  "@walletTypeColdcard": {
+    "description": "Coldcard wallet option"
+  },
+  "walletTypeKeystone": "Keystone",
+  "@walletTypeKeystone": {
+    "description": "Keystone wallet option"
+  },
+  "walletTypeLiana": "Liana",
+  "@walletTypeLiana": {
+    "description": "Liana wallet option"
+  },
+  "walletTypeCake": "Cake",
+  "@walletTypeCake": {
+    "description": "Cake wallet option"
+  },
+  "walletTypeTrust": "Trust",
+  "@walletTypeTrust": {
+    "description": "Trust wallet option"
+  },
+  "walletMethodBitbox": "Descriptor from the BitBox app",
+  "@walletMethodBitbox": {
+    "description": "How a BitBox hands over its key"
+  },
+  "walletMethodColdcard": "Descriptor straight from the device",
+  "@walletMethodColdcard": {
+    "description": "How a Coldcard hands over its key"
+  },
+  "walletMethodCoordinator": "xpub through a coordinator",
+  "@walletMethodCoordinator": {
+    "description": "How a wallet that only exposes an xpub connects"
+  },
+  "walletMethodKeystone": "xpub by QR or microSD",
+  "@walletMethodKeystone": {
+    "description": "How a Keystone hands over its key"
+  },
+  "walletMethodLiana": "Miniscript descriptor file",
+  "@walletMethodLiana": {
+    "description": "How a Liana wallet hands over its key"
+  },
+  "walletMethodManual": "Paste a receive address",
+  "@walletMethodManual": {
+    "description": "What manual entry expects"
+  },
+  "walletTypeManual": "Manual Entry",
+  "@walletTypeManual": {
+    "description": "Manual address entry option"
+  },
+  "enterAddressManually": "Enter the wallet address manually",
+  "@enterAddressManually": {
+    "description": "Label for the manual address mode"
+  },
+  "walletManualHint": "Copy the receive address from the wallet app and paste it below.",
+  "@walletManualHint": {
+    "description": "Instructions for copying an address from a wallet app"
+  },
+  "bitboxDefaultWalletName": "BitBox Wallet",
+  "@bitboxDefaultWalletName": {
+    "description": "Default wallet name for a BitBox watch-only import"
+  },
+  "walletDescriptorLabel": "Descriptor (wpkh) or xpub",
+  "@walletDescriptorLabel": {
+    "description": "Label for the watch-only descriptor or xpub field"
+  },
+  "walletDescriptorHint": "Paste this wallet's descriptor or xpub",
+  "@walletDescriptorHint": {
+    "description": "Placeholder for pasting a descriptor or xpub"
+  },
+  "walletDescriptorHelper": "Use the Native SegWit descriptor (starts with wpkh) or the extended public key. Watch-only: Hodler can read balances but cannot spend.",
+  "@walletDescriptorHelper": {
+    "description": "Hint explaining which key to use for a watch-only import"
+  },
+  "walletInstructionsTitle": "Where to find it",
+  "@walletInstructionsTitle": {
+    "description": "Heading above a hardware wallet import guide"
+  },
+  "bitboxInstructions": "In the BitBox app, select your Bitcoin account, open Account info → View account details, then copy the Descriptor (wpkh) or Extended public key. This watch-only key lets Hodler read balances and addresses without the device; it cannot spend your funds.",
+  "@bitboxInstructions": {
+    "description": "Instructions for finding the BitBox descriptor or xpub"
+  },
+  "coldcardInstructions": "On the device, open Advanced/Tools → Export Wallet → Descriptor, pick your account, choose Segwit P2WPKH, then export to SD card, virtual disk, or QR. Paste the full wpkh() string, checksum included.",
+  "@coldcardInstructions": {
+    "description": "Instructions for exporting a Coldcard descriptor"
+  },
+  "ledgerInstructions": "Ledger exports the account xpub only. Connect it to a coordinator such as Sparrow, Specter, or Entropy Lab, export the xpub at m/84'/0'/0', and approve it on the device. Paste the descriptor the coordinator builds, or the xpub itself.",
+  "@ledgerInstructions": {
+    "description": "Instructions for exporting a Ledger xpub through a coordinator"
+  },
+  "trezorInstructions": "Connect the Trezor to a coordinator such as Sparrow or Specter to export the xpub at m/84'/0'/0', or run trezorctl btc get-descriptor -t wpkh -n 0. Paste the descriptor or xpub, then approve the export on the device.",
+  "@trezorInstructions": {
+    "description": "Instructions for exporting a Trezor descriptor or xpub"
+  },
+  "keystoneInstructions": "On the Keystone, open Receive BTC → […] → Export xPub to show the account xpub as a QR code, or export it to microSD. Paste the xpub, or the wpkh() descriptor a coordinator such as Sparrow, Specter, or Nunchuk builds from it.",
+  "@keystoneInstructions": {
+    "description": "Instructions for exporting a Keystone xpub"
+  },
+  "lianaInstructions": "In Liana, open Settings → Wallet → Export descriptor and save the descriptor file. Paste its contents. Liana wallets with a recovery path export Miniscript; import the wpkh() descriptor of a single-key wallet.",
+  "@lianaInstructions": {
+    "description": "Instructions for exporting a Liana descriptor"
+  },
+  "changeWallet": "Change wallet",
+  "@changeWallet": {
+    "description": "Button that returns to wallet selection"
+  },
+  "netOfBuysAndTransfers": "Net of buys & transfers",
+  "@netOfBuysAndTransfers": {
+    "description": "Caption under the total BTC metric on the exchange details page"
+  },
+  "aes256Encrypted": "AES-256 encrypted",
+  "@aes256Encrypted": {
+    "description": "Caption under the API key metric on the exchange details page"
+  },
+  "backToLogin": "Back to login",
+  "twoFactorRequiredTitle": "Two-factor authentication",
+  "twoFactorRequiredDescription": "Enter the 6-digit code from your authenticator app to finish signing in.",
+  "twoFactorEnterCode": "Authentication code",
+  "twoFactorRecoveryCode": "Recovery code",
+  "twoFactorVerify": "Verify",
+  "twoFactorUseRecoveryCode": "Use a recovery code",
+  "twoFactorUseTotpCode": "Use an authenticator code",
+  "twoFactorInvalidCode": "That code is not valid. Please try again.",
+  "twoFactorChallengeExpired": "The verification session has expired. Please sign in again.",
+  "twoFactorTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+  "twoFactorDisabled": "Two-factor authentication is off",
+  "twoFactorNotEnabledDescription": "Protect your account with an authenticator app. You will also receive single-use recovery codes.",
+  "twoFactorSetUp": "Set up authenticator app",
+  "twoFactorSetupTitle": "Set up your authenticator app",
+  "twoFactorSetupDescription": "Scan the QR code with your authenticator app, then enter the 6-digit code it shows.",
+  "twoFactorScanQr": "Scan this QR code with your authenticator app.",
+  "twoFactorManualKey": "Can't scan? Enter this key manually:",
+  "twoFactorCopyKey": "Copy key",
+  "twoFactorConfirmCode": "6-digit code",
+  "twoFactorEnable": "Enable two-factor authentication",
+  "twoFactorRecoveryCodesTitle": "Save your recovery codes",
+  "twoFactorRegenerateRecoveryCodes": "Regenerate recovery codes",
+  "twoFactorRecoveryCodesWarning": "These codes can be used once each to sign in if you lose access to your authenticator app.",
+  "twoFactorCopyAll": "Copy all codes",
+  "twoFactorRecoveryCodesShownOnce": "These codes are shown only once. Store them somewhere safe.",
+  "twoFactorDone": "Done",
+  "twoFactorEnabled": "Two-factor authentication is on",
+  "twoFactorEnabledDescription": "You will be asked for a code from your authenticator app when signing in.",
+  "twoFactorRecoveryCodesRemaining": "Recovery codes remaining",
+  "twoFactorDisableTitle": "Disable two-factor authentication",
+  "twoFactorDisableConfirm": "Disable",
+  "twoFactorDisableDialogDescription": "You will sign in with just your password after this. Confirm your password and the current 6-digit code from your authenticator app.",
+  "twoFactorPasswordToDisable": "Password",
+  "twoFactorCodeToDisable": "Authentication code",
+  "twoFactorRegenerateDialogDescription": "Enter a current authenticator or recovery code to replace your recovery codes.",
+  "twoFactorCurrentCode": "Current code",
+  "twoFactorSetupFailed": "Could not start two-factor setup. Please try again.",
+  "twoFactorEnableFailed": "Could not enable two-factor authentication. Please try again.",
+  "twoFactorDisableFailed": "Could not disable two-factor authentication. Please try again.",
+  "twoFactorRecoveryCodesFailed": "Could not update recovery codes. Please try again.",
+  "twoFactorInvalidPassword": "That password is not correct.",
+  "authInvalidCredentials": "Invalid email or password.",
+  "authLoginFailed": "Login failed. Please check your credentials and try again.",
+  "authRegistrationFailed": "Registration failed. Please try again.",
+  "authTwoFactorStartFailed": "Two-factor authentication could not be started. Please try again.",
+  "authUnexpectedError": "An unexpected error occurred. Please try again.",
+  "authRequestTimeout": "Request timeout. Please check your internet connection and try again.",
+  "authServerUnreachable": "Cannot reach the server. Check your internet connection or the server address and try again.",
+  "authServerUnavailable": "The server is temporarily unavailable. Please try again later.",
+  "authResourceNotFound": "Resource not found. Please try again later.",
+  "authRequestCancelled": "Request was cancelled. Please try again.",
+  "authTooManyAttempts": "Too many attempts. Please wait a moment and try again.",
+  "authUserCreated": "User registered successfully!",
+  "hideValues": "Hide values",
+  "@hideValues": {
+    "description": "Tooltip and accessibility label for the dashboard privacy toggle while values are visible"
+  },
+  "showValues": "Show values",
+  "@showValues": {
+    "description": "Tooltip and accessibility label for the dashboard privacy toggle while values are hidden"
+  },
+  "valuesHidden": "Values hidden",
+  "@valuesHidden": {
+    "description": "Shown and announced in place of masked portfolio figures"
+  },
+  "landingNavProduct": "Product",
+  "landingNavPrivacy": "Privacy",
+  "landingNavIntegrations": "Integrations",
+  "landingNavFaq": "FAQ",
+  "landingOpenApp": "Open Hodler",
+  "landingOpenAppShort": "Open app",
+  "landingViewGithub": "View on GitHub",
+  "landingHeroTitleLead": "Your Bitcoin.",
+  "landingHeroTitleAccent": "In perspective.",
+  "landingHeroBody": "Track every wallet and exchange in one private portfolio. See what you own, what it cost, and what you could sell tax-free — without handing your numbers to a vendor.",
+  "landingTrustSelfHosted": "Self-hostable",
+  "landingTrustWatchOnly": "Watch-only",
+  "landingTrustOpenSource": "Open source",
+  "landingIllustrative": "Illustrative data — your server supplies the real numbers.",
+  "landingYtd": "YTD",
+  "landingAvgCost": "Avg. cost",
+  "landingTaxFree": "Tax-free",
+  "landingWallets": "Wallets",
+  "landingIntegrationsTitle": "Bring your own wallets and exchanges.",
+  "landingIntegrationsBody": "Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.",
+  "landingIntegrationsPrev": "Previous integrations",
+  "landingIntegrationsNext": "Next integrations",
+  "landingAnyAddress": "Any Bitcoin address",
+  "landingHowConnectionsWork": "How connections work",
+  "landingFeaturesTitle": "More clarity at every step.",
+  "landingFeature1Title": "Every sat. One clear picture.",
+  "landingFeature1Body": "Balance, average cost, profit and loss, net investment and yearly performance, all in one card that follows the live price.",
+  "landingFeature1Point1": "Portfolio value and P/L, with the percentage beside the amount",
+  "landingFeature1Point2": "Average cost and net investment for the whole portfolio",
+  "landingFeature1Point3": "Yearly gain and loss, year by year",
+  "landingFeature2Title": "The whole ledger, from every source.",
+  "landingFeature2Body": "Manual entries, exchange trades and on-chain wallet activity in one filterable ledger. Open a row for details, a note, or the block explorer.",
+  "landingFeature2Point1": "Filter by year, type or exchange",
+  "landingFeature2Point2": "On-chain rows stay read-only while the wallet is connected",
+  "landingFeature2Point3": "Wallet notes are editable without turning a chain row into a manual trade",
+  "landingFeature3Title": "Know what you could sell tax-free.",
+  "landingFeature3Body": "Set the holding period your jurisdiction uses. Hodler applies it to your ledger and shows the fiat amount you could cash out tax-free today.",
+  "landingFeature3Point1": "One year, five years, no minimum, or always taxable",
+  "landingFeature3Point2": "The tax-free amount follows the live BTC price",
+  "landingFeature3Point3": "One tap hides every portfolio figure across the app",
+  "landingEverywhereTitleLead": "One portfolio.",
+  "landingEverywhereTitleAccent": "Every screen.",
+  "landingEverywhereBody": "At your desk or on the move. Every screen reads the same server, so the ledger, the chart and the tax figure never diverge.",
+  "landingEverywhereWeb": "Web app (PWA)",
+  "landingEverywhereAndroid": "Android (APK)",
+  "landingEverywhereAlt": "The same portfolio shown on a desktop, a tablet and a phone.",
+  "landingTaxFreeAmount": "Tax-free amount",
+  "landingHoldingPeriod": "Holding period",
+  "landingHoldingNone": "No minimum",
+  "landingHoldingOneYear": "1 year",
+  "landingHoldingFiveYears": "5 years",
+  "landingOfPortfolio": "of portfolio",
+  "landingPrivacyToggle": "Toggle privacy mode",
+  "landingPrivacyDemo": "Try it — privacy mode is one tap in the app.",
+  "landingPrivacyTitle": "Your server. Your keys. Your numbers.",
+  "landingPrivacyBody": "Hodler has no account with us, no ads and no paywall. It asks for the address of a Hodler API, then talks to that server and nothing else. Run your own instance, or point it at one you trust.",
+  "landingPrivacyPoint1Title": "Watch-only by design",
+  "landingPrivacyPoint1Body": "Public descriptors, xpubs and addresses only. No signing, no seed phrases.",
+  "landingPrivacyPoint2Title": "Self-hosted when you want",
+  "landingPrivacyPoint2Body": "The web build ships as a Docker image. The Android app takes any server URL.",
+  "landingPrivacyPoint3Title": "Private by default",
+  "landingPrivacyPoint3Body": "Privacy mode masks your portfolio figures, charts and gain/loss chips across the app.",
+  "landingReadSource": "Read the source",
+  "landingLanguagesTitle": "Ten currencies. Five languages. One Bitcoin.",
+  "landingLanguagesBody": "Read every figure in the fiat currency you think in. The interface ships in English, German, Spanish, Persian and Arabic, with complete right-to-left layouts.",
+  "landingCurrencies": "Currencies",
+  "landingLanguages": "Languages",
+  "landingLanguageNote": "The whole app follows the language you pick here.",
+  "landingFaqTitle": "A few things worth knowing.",
+  "landingFaqConnectionsQ": "How do connections work?",
+  "landingFaqConnectionsA": "Choose a wallet or exchange, then paste what it gives you: a wallet's descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.",
+  "landingFaq1Q": "Do I have to run my own server?",
+  "landingFaq1A": "Hodler needs a Hodler API. You point the app at an instance you operate or trust; there is no account with us, and nothing is sent anywhere else.",
+  "landingFaq2Q": "Does Hodler ever see my keys?",
+  "landingFaq2A": "No. Wallet connections are watch-only: a descriptor, an extended public key or a single address. Hodler never asks for a seed phrase, a private key or a signature.",
+  "landingFaq3Q": "What does it cost?",
+  "landingFaq3A": "Nothing. Hodler is free and open source. If you self-host, you pay only for the machine it runs on.",
+  "landingFaq4Q": "Is the tax figure tax advice?",
+  "landingFaq4A": "No. Hodler tracks holding periods and shows the fiat amount you could sell tax-free under the period you set. Check your local rules with a qualified adviser.",
+  "landingFaq5Q": "Which coins are supported?",
+  "landingFaq5A": "Bitcoin. Only Bitcoin. No altcoins, no tokens, no “crypto” dashboard.",
+  "landingGithubTitle": "Open source, end to end.",
+  "landingGithubBody": "Read every line before you trust it with a number. Hodler is developed in the open; issues and pull requests are welcome.",
+  "landingStarGithub": "Star on GitHub",
+  "landingReportIssue": "Report an issue",
+  "landingSupportTitle": "Support the project",
+  "landingSupportBody": "Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.",
+  "supportCoffeeButton": "Buy me a coffee",
+  "landingSupportKofi": "Ko-fi",
+  "supportKofiButton": "Support me on Ko-fi",
+  "@supportKofiButton": {
+    "description": "Button that opens the Ko-fi page"
+  },
+  "landingFinalTitle": "See Bitcoin more clearly.",
+  "landingFinalBody": "Open Hodler, point it at your server, and get your numbers back.",
+  "landingFinalCta": "Open Hodler",
+  "landingFooterSource": "Source",
+  "landingFooterBitcoinOnly": "Bitcoin only.",
+  "landingFooterImpressum": "Impressum",
+  "@landingFooterImpressum": {
+    "description": "Footer link that opens the legal notice"
+  },
+  "impressumTitle": "Impressum",
+  "@impressumTitle": {
+    "description": "Title of the public legal notice page"
+  },
+  "impressumIntro": "Operator information has not yet been provided. This legal notice is incomplete.",
+  "@impressumIntro": {
+    "description": "Honest notice that the operator details are still missing"
+  },
+  "impressumOperatorLabel": "Operator",
+  "@impressumOperatorLabel": {
+    "description": "Legal notice row label for the person or company operating Hodler"
+  },
+  "impressumOperatorPlaceholder": "[Legal name required]",
+  "@impressumOperatorPlaceholder": {
+    "description": "Placeholder shown until the operator's legal name is supplied"
+  },
+  "impressumAddressLabel": "Address",
+  "@impressumAddressLabel": {
+    "description": "Legal notice row label for the operator's postal address"
+  },
+  "impressumAddressPlaceholder": "[Postal address required]",
+  "@impressumAddressPlaceholder": {
+    "description": "Placeholder shown until the operator's postal address is supplied"
+  },
+  "impressumContactLabel": "Contact",
+  "@impressumContactLabel": {
+    "description": "Legal notice row label for the operator's contact route"
+  },
+  "impressumContactPlaceholder": "[Contact email required]",
+  "@impressumContactPlaceholder": {
+    "description": "Placeholder shown until the operator's contact email is supplied"
+  },
+  "insights": "Insights",
+  "@insights":   {
+    "description": "Title of the insights page that explains Bitcoin market context"
+  },
+  "insightsHeadline": "Understand what moves Bitcoin",
+  "@insightsHeadline":   {
+    "description": "Headline of the insights page"
+  },
+  "insightsIntro": "Plain-language context for the number on your dashboard: where the price stands, how the market feels, what a sat is, why the supply shrinks every four years — and what any of it means for your holdings.",
+  "@insightsIntro":   {
+    "description": "Supporting paragraph under the insights headline"
+  },
+  "insightsPromoTitle": "Learn & Insights",
+  "@insightsPromoTitle":   {
+    "description": "Title of the dashboard band that opens the insights page"
+  },
+  "insightsPromoBody": "Understand Bitcoin with clear guides, market context, and answers to your questions.",
+  "@insightsPromoBody":   {
+    "description": "Subtitle of the dashboard band that opens the insights page"
+  },
+  "insightsPromoAction": "Explore insights",
+  "@insightsPromoAction":   {
+    "description": "Action label on the insights promo card"
+  },
+  "seeAll": "See all",
+  "@seeAll":   {
+    "description": "Action in a section header that opens the full list of connected wallets or exchanges"
+  },
+  "insightsPriceNow": "Bitcoin price now",
+  "@insightsPriceNow":   {
+    "description": "Label above the current Bitcoin price"
+  },
+  "insightsChange7d": "7 days",
+  "@insightsChange7d":   {
+    "description": "Price change over the last seven days"
+  },
+  "insightsChange30d": "30 days",
+  "@insightsChange30d":   {
+    "description": "Price change over the last thirty days"
+  },
+  "insightsChange1y": "1 year",
+  "@insightsChange1y":   {
+    "description": "Price change over the last year"
+  },
+  "insightsPriceChartLabel": "Bitcoin price chart",
+  "@insightsPriceChartLabel":   {
+    "description": "Accessibility label for the chart of the stored daily closes in the selected window"
+  },
+  "insightsPriceHistoryUnavailable": "Price history unavailable",
+  "@insightsPriceHistoryUnavailable":   {
+    "description": "Shown when the instance has no stored historical price for a period"
+  },
+  "insightsSentimentTitle": "Fear & Greed",
+  "@insightsSentimentTitle":   {
+    "description": "Title of the fear and greed card on the insights page"
+  },
+  "insightsSentimentIntro": "Where the bitcoin crowd sits today, between fear and greed.",
+  "@insightsSentimentIntro":   {
+    "description": "One-line explanation under the fear and greed card title"
+  },
+  "insightsSentimentNote": "Source: alternative.me",
+  "@insightsSentimentNote":   {
+    "description": "Provenance line under the fear and greed gauge"
+  },
+  "insightsSentimentUnavailable": "No reading right now. It comes back with the next daily update.",
+  "@insightsSentimentUnavailable":   {
+    "description": "Shown when the fear and greed index could not be fetched"
+  },
+  "insightsSentimentMeasured": "Updated",
+  "@insightsSentimentMeasured":   {
+    "description": "Label before the time the fear and greed reading was measured"
+  },
+  "insightsSentimentContrarian": "It describes the crowd, not the price. It is not a signal to trade on.",
+  "@insightsSentimentContrarian":   {
+    "description": "Footnote warning that sentiment is not a trading signal"
+  },
+  "insightsSentimentExtremeFear": "Extreme fear",
+  "@insightsSentimentExtremeFear":   {
+    "description": "Lowest band of the fear and greed scale (0-24)"
+  },
+  "insightsSentimentFear": "Fear",
+  "@insightsSentimentFear":   {
+    "description": "Second band of the fear and greed scale (25-44)"
+  },
+  "insightsSentimentNeutral": "Neutral",
+  "@insightsSentimentNeutral":   {
+    "description": "Middle band of the fear and greed scale (45-55)"
+  },
+  "insightsSentimentGreed": "Greed",
+  "@insightsSentimentGreed":   {
+    "description": "Fourth band of the fear and greed scale (56-75)"
+  },
+  "insightsSentimentExtremeGreed": "Extreme greed",
+  "@insightsSentimentExtremeGreed":   {
+    "description": "Highest band of the fear and greed scale (76-100)"
+  },
+  "insightsSentimentExtremeFearMeaning": "Investors are scared and selling. Fear runs highest when prices are falling.",
+  "@insightsSentimentExtremeFearMeaning":   {
+    "description": "Plain-language meaning of a reading in the extreme fear band"
+  },
+  "insightsSentimentFearMeaning": "Investors are cautious and buying less. Trust in the market is thin.",
+  "@insightsSentimentFearMeaning":   {
+    "description": "Plain-language meaning of a reading in the fear band"
+  },
+  "insightsSentimentNeutralMeaning": "Investors are unsure, so the mood pulls neither way.",
+  "@insightsSentimentNeutralMeaning":   {
+    "description": "Plain-language meaning of a reading in the neutral band"
+  },
+  "insightsSentimentGreedMeaning": "Investors are confident and buying. Greed runs highest when prices are climbing.",
+  "@insightsSentimentGreedMeaning":   {
+    "description": "Plain-language meaning of a reading in the greed band"
+  },
+  "insightsSentimentExtremeGreedMeaning": "Investors are euphoric and piling in after a long run-up.",
+  "@insightsSentimentExtremeGreedMeaning":   {
+    "description": "Plain-language meaning of a reading in the extreme greed band"
+  },
+  "insightsNewsTitle": "Bitcoin news",
+  "@insightsNewsTitle":   {
+    "description": "Title of the news card on the insights page"
+  },
+  "insightsNewsIntro": "Headlines from the Bitcoin feeds this instance follows, merged and refreshed here.",
+  "@insightsNewsIntro":   {
+    "description": "One-line explanation under the news card title"
+  },
+  "insightsNewsEmpty": "No headlines right now. This card fills in as soon as a feed can be reached.",
+  "@insightsNewsEmpty":   {
+    "description": "Shown when no Bitcoin feed could be read"
+  },
+  "insightsYourHoldings": "Your holdings",
+  "@insightsYourHoldings":   {
+    "description": "Label above the amount of bitcoin the user holds"
+  },
+  "insightsAverageCost": "Average cost",
+  "@insightsAverageCost":   {
+    "description": "Label for the average price the user paid per bitcoin"
+  },
+  "insightsHoldingsAtPriceTitle": "Your holdings at any price",
+  "@insightsHoldingsAtPriceTitle":   {
+    "description": "Title of the card with the hypothetical price slider"
+  },
+  "insightsHoldingsAtPriceIntro": "Drag to see what your bitcoin is worth at another price.",
+  "@insightsHoldingsAtPriceIntro":   {
+    "description": "Helper text under the price scenario card title"
+  },
+  "insightsAtPrice": "BTC at {price}",
+  "@insightsAtPrice":   {
+    "description": "Header of the price scenario slider, with a formatted fiat price",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "€90,000.00"
+      }
+    }
+  },
+  "insightsNetInvestedNote": "You put in {amount}.",
+  "@insightsNetInvestedNote":   {
+    "description": "Line under the scenario value comparing it with the fiat amount invested",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "€25,000.00"
+      }
+    }
+  },
+  "insightsHypotheticalNote": "A hypothetical, not a forecast or advice. Bitcoin can fall as well as rise.",
+  "@insightsHypotheticalNote":   {
+    "description": "Disclaimer under the hypothetical portfolio value"
+  },
+  "insightsSatsTitle": "BTC ↔ Sats Converter",
+  "@insightsSatsTitle":   {
+    "description": "Title of the bitcoin to satoshi converter card"
+  },
+  "insightsSatsIntro": "1 BTC = 100,000,000 sats. Think of sats as the cents of Bitcoin.",
+  "@insightsSatsIntro":   {
+    "description": "Explanation of the bitcoin to satoshi ratio"
+  },
+  "insightsSatsBitcoinLabel": "Bitcoin",
+  "@insightsSatsBitcoinLabel":   {
+    "description": "Field label for the bitcoin amount in the sats converter"
+  },
+  "insightsSatsLabel": "Satoshis",
+  "@insightsSatsLabel":   {
+    "description": "Result label for the satoshi amount in the sats converter"
+  },
+  "insightsSatsFiatLabel": "Value",
+  "@insightsSatsFiatLabel":   {
+    "description": "Result label for the fiat value in the sats converter when the currency is not known yet"
+  },
+  "insightsSatsFiatLabelCurrency": "{currency} value",
+  "@insightsSatsFiatLabelCurrency":   {
+    "description": "Result label for the fiat value in the sats converter, named after the selected currency",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "EUR"
+      }
+    }
+  },
+  "insightsHalvingTitle": "The halving cycle",
+  "@insightsHalvingTitle":   {
+    "description": "Title of the halving schedule card"
+  },
+  "insightsHalvingIntro": "Every 210,000 blocks — roughly four years — the bitcoin paid to miners halves. New supply shrinks on a schedule nobody can edit.",
+  "@insightsHalvingIntro":   {
+    "description": "Explanation of the halving schedule"
+  },
+  "insightsHalvingReward": "Reward",
+  "@insightsHalvingReward":   {
+    "description": "Column header for the block reward after a halving"
+  },
+  "insightsHalvingPriceThen": "Price then",
+  "@insightsHalvingPriceThen":   {
+    "description": "Column header for the bitcoin price on the halving day"
+  },
+  "insightsHalvingPriceAfter": "12 months later",
+  "@insightsHalvingPriceAfter":   {
+    "description": "Column header for the bitcoin price twelve months after a halving"
+  },
+  "insightsNextHalving": "Next halving",
+  "@insightsNextHalving":   {
+    "description": "Footer label for the estimated next halving"
+  },
+  "insightsNextHalvingValue": "≈ 2028 · block 1,050,000",
+  "@insightsNextHalvingValue":   {
+    "description": "Estimated date and block height of the next halving"
+  },
+  "insightsConceptsTitle": "The short version",
+  "@insightsConceptsTitle":   {
+    "description": "Title of the glossary card at the bottom of the insights page"
+  },
+  "insightsConceptPriceTitle": "Why the price moves",
+  "@insightsConceptPriceTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptPriceBody": "Bitcoin has no earnings and no management. Its price comes from supply (capped at 21 million coins), demand (ETFs, exchanges, miners, holders), liquidity (interest rates and the dollar) and attention (news, regulation, sentiment). Most sharp moves are demand and leverage, not the supply schedule.",
+  "@insightsConceptPriceBody":   {
+    "description": "Glossary entry about price drivers"
+  },
+  "insightsConceptSatoshiTitle": "What is a satoshi?",
+  "@insightsConceptSatoshiTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptSatoshiBody": "The smallest unit of bitcoin: 0.00000001 BTC. It is named after Satoshi Nakamoto. Prices are quoted per whole coin, but you can own, send and stack fractions — most people never own a full bitcoin.",
+  "@insightsConceptSatoshiBody":   {
+    "description": "Glossary entry about satoshis"
+  },
+  "insightsConceptHalvingTitle": "What is the halving?",
+  "@insightsConceptHalvingTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptHalvingBody": "Every 210,000 blocks the reward miners get for producing a block is cut in half, so new bitcoin enters circulation more slowly each cycle. It is code, not policy: no government or company can change the schedule.",
+  "@insightsConceptHalvingBody":   {
+    "description": "Glossary entry about the halving"
+  },
+  "insightsConceptSupplyTitle": "Why 21 million?",
+  "@insightsConceptSupplyTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptSupplyBody": "The cap is written into the protocol and enforced by every node. Scarcity is fixed in a way no central bank can match — but scarce does not mean stable, and few other markets are priced by so few sellers.",
+  "@insightsConceptSupplyBody":   {
+    "description": "Glossary entry about the supply cap"
+  },
+  "insightsConceptSentimentTitle": "What is the Fear & Greed score?",
+  "@insightsConceptSentimentTitle":   {
+    "description": "Glossary entry title for the fear and greed score"
+  },
+  "insightsConceptSentimentBody": "A score from 0 to 100 for the bitcoin crowd's mood. Low means people are scared and selling; high means they are confident and buying. It says how the crowd feels, not where the price goes next.",
+  "@insightsConceptSentimentBody":   {
+    "description": "Glossary entry explaining what the fear and greed score means"
+  },
+  "insightsConceptDashboardTitle": "How to read your dashboard",
+  "@insightsConceptDashboardTitle":   {
+    "description": "Glossary entry title"
+  },
+  "insightsConceptDashboardBody": "Portfolio value is what your bitcoin is worth at the current price. Net invested is what you paid, fees included. Yearly performance compares value between years, so buying or selling moves it too. Tax-free amount is the part you could sell without tax after your holding period.",
+  "@insightsConceptDashboardBody":   {
+    "description": "Glossary entry explaining the dashboard metrics"
+  },
+  "insightsDisclaimer": "Educational content only. Hodler is not an investment adviser and does not predict prices.",
+  "@insightsDisclaimer":   {
+    "description": "Footer disclaimer of the insights page"
+  },
+  "insightsAllWalletsHint": "Everything connected to this portfolio. Swipe a wallet to edit or disconnect it.",
+  "@insightsAllWalletsHint":   {
+    "description": "Description at the top of the all-wallets page"
+  },
+  "insightsAllExchangesHint": "Everything connected to this portfolio. Swipe an exchange to disconnect it.",
+  "@insightsAllExchangesHint":   {
+    "description": "Description at the top of the all-exchanges page"
+  },
+  "insightsBreakEven": "Break-even at {price}",
+  "@insightsBreakEven":   {
+    "description": "Line under the hypothetical portfolio value naming the price at which the holdings match the amount invested",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "€45,000.00"
+      }
+    }
+  },
+  "insightsSatsQuick": "Try a few amounts",
+  "@insightsSatsQuick":   {
+    "description": "Accessibility label for the quick amount chips in the sats converter"
+  },
+  "privacyDocTitle": "Privacy Policy",
+  "@privacyDocTitle": {
+    "description": "Title of the public GDPR privacy policy page"
+  },
+  "privacyDocLastUpdated": "Last updated: December 2026",
+  "@privacyDocLastUpdated": {
+    "description": "Version date shown on the privacy policy page"
+  },
+  "privacyDocIntro": "Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).",
+  "@privacyDocIntro": {
+    "description": "Introductory paragraph of the privacy policy"
+  },
+  "privacyDocIncompleteNote": "Operator details have not yet been provided. This privacy policy is incomplete until they are.",
+  "@privacyDocIncompleteNote": {
+    "description": "Honest notice that the operator details are still missing"
+  },
+  "privacyDocContents": "Contents",
+  "@privacyDocContents": {
+    "description": "Label of the privacy policy table of contents"
+  },
+  "privacyDocScopeTitle": "Who is responsible",
+  "privacyDocScopeBody": "Personal data is processed by the operator of the Hodler instance you are using. That operator decides on the purposes and means of processing and is the controller within the meaning of Art. 4(7) GDPR.\n\nThe project's public landing page and the open-source repository are maintained by the project maintainer. If you run your own Hodler instance, you are the controller for the data stored in it.",
+  "privacyDocWebsiteTitle": "When you visit this website",
+  "privacyDocWebsiteBody": "The web server that delivers Hodler automatically processes the data your browser sends so the page can be served: IP address, date and time of the request, requested file or endpoint, referrer, browser and operating system. The API also records request metadata to detect abuse.\n\nWe use this data to deliver the page, keep the service secure and diagnose faults. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure, reliable operation). No profiles are built from it.\n\nServer logs are deleted after 7 days unless a longer period is needed to investigate an attack.",
+  "privacyDocStorageTitle": "Cookies and local storage",
+  "privacyDocStorageBody": "Hodler sets no advertising, analytics or tracking cookies and uses no third-party analytics.\n\nThe web app stores strictly necessary information in your browser: the address of the API you chose, your session token, and your language and theme preference. These entries are required for the app to work (Art. 6(1)(b) GDPR and § 25(2) TDDDG) and are removed when you sign out or clear site data.\n\nBecause no non-essential cookies are used, no consent banner is shown.",
+  "privacyDocAccountTitle": "Account and authentication",
+  "privacyDocAccountBody": "To use a Hodler instance you create an account. We process your email address, a hash of your password and — if you enable it — a TOTP secret for two-factor authentication. Sessions are authorised with a JSON Web Token.\n\nThe legal basis is Art. 6(1)(b) GDPR (performance of the service you requested). Account data is kept until you delete your account; security-relevant logs follow the periods above.\n\nPasswords are stored only as a hash and cannot be read by the operator.",
+  "privacyDocPortfolioTitle": "Portfolio and connection data",
+  "privacyDocPortfolioBody": "Hodler stores what you add or connect so it can calculate your portfolio: manual transactions (amounts, dates, notes), exchange API keys, wallet addresses, extended public keys or watch-only descriptors, and imported on-chain transactions.\n\nExchange API keys are requested read-only. Wallet connections use public addresses, xpubs and descriptors only; Hodler never asks for a seed phrase or a signing device.\n\nThe legal basis is Art. 6(1)(b) GDPR. Imported transaction data is deleted with the connected wallet or exchange and with your account.",
+  "privacyDocRecipientsTitle": "Recipients and processors",
+  "privacyDocRecipientsBody": "Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator's behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.",
+  "privacyDocTransfersTitle": "Transfers outside the EU/EEA",
+  "privacyDocTransfersBody": "Some recipients are based in the United States (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.",
+  "privacyDocRetentionTitle": "How long data is kept",
+  "privacyDocRetentionBody": "The operator of the instance configures retention. Unless configured otherwise:\n\n- Account, portfolio and connection data: until you delete them or your account.\n- Session tokens: until they expire or you sign out.\n- Server logs: 7 days.\n- Backups: up to 30 days.\n- Cached prices and market data: minutes to hours; they contain no personal data.\n\nDeleted data may remain in backups until those backups expire.",
+  "privacyDocSecurityTitle": "Security",
+  "privacyDocSecurityBody": "Hodler transmits data over HTTPS, stores exchange API keys encrypted, keeps passwords only as a hash, and protects sessions with signed tokens and optional two-factor authentication. Access to the server is limited to the operator.\n\nNo system is completely secure. If you self-host, the security of the data also depends on how you run and update the instance.",
+  "privacyDocRightsTitle": "Your rights",
+  "privacyDocRightsBody": "Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].",
+  "privacyDocObjectTitle": "Right to object",
+  "privacyDocObjectBody": "Where processing is based on Art. 6(1)(f) GDPR, you have the right to object at any time on grounds relating to your particular situation. The operator must then stop processing unless it can demonstrate compelling legitimate grounds that outweigh your interests, or the processing serves to assert, exercise or defend legal claims. Objecting to processing that is strictly necessary to run the service may mean the service can no longer be provided.",
+  "privacyDocAutomatedTitle": "No automated decisions",
+  "privacyDocAutomatedBody": "Hodler does not use automated decision-making, including profiling, that produces legal effects or similarly significantly affects you (Art. 22 GDPR). Market sentiment and portfolio figures are informational calculations; they do not decide anything about you.",
+  "privacyDocProvisionTitle": "Providing data and children",
+  "privacyDocProvisionBody": "You provide data voluntarily. Account and connection data is required for portfolio tracking; without it the app cannot work. There is no legal or contractual obligation to provide it.\n\nHodler is not directed at children. The operator does not knowingly process data of children below the age of consent set by the GDPR (16 in Germany, lower where member states provide otherwise).",
+  "privacyDocChangesTitle": "Changes to this policy",
+  "privacyDocChangesBody": "This policy is updated when the processing changes or the law requires it. The date at the top shows the current version. Material changes are announced on this page; if you have an account, the operator should also inform you in the app.",
+  "privacyDocContactTitle": "Contact",
+  "privacyDocContactBody": "Questions about this policy and requests concerning your data go to the operator named above. Technical questions about the open-source project can be raised in the GitHub repository.",
+  "privacyDocBackToTop": "Back to top",
+  "@privacyDocBackToTop": {
+    "description": "Link at the end of the long privacy policy that scrolls back up"
+  },
+  "landingFooterPrivacy": "Privacy",
+  "@landingFooterPrivacy": {
+    "description": "Footer link that opens the privacy policy"
+  },
+  "landingPrivacyPolicyLink": "Read the privacy policy",
+  "@landingPrivacyPolicyLink": {
+    "description": "Button in the privacy section that opens the full privacy policy"
+  },
+  "insightsWhitepaperEyebrow": "Bitcoin foundations",
+  "insightsWhitepaperTitle": "The Bitcoin white paper",
+  "insightsWhitepaperSubtitle": "Satoshi Nakamoto · 2008 · Bitcoin: A Peer-to-Peer Electronic Cash System",
+  "insightsLevelNonTechnical": "Non-Technical",
+  "insightsLevelTechnical": "Technical",
+  "insightsWhitepaperSimpleEyebrow": "The big idea · ELI5",
+  "insightsWhitepaperTechnicalEyebrow": "Abstract · Technical summary",
+  "insightsWhitepaperSimpleSummary": "Imagine a shared notebook for money that lots of people keep a copy of. You can send digital money directly to someone else, without a bank keeping the notebook for you. Bitcoin’s big idea is a way for those people to agree on which payments happened, so the same money cannot be spent twice.",
+  "insightsWhitepaperTechnicalSummary": "The white paper proposes a peer-to-peer electronic cash system that prevents double-spending without a trusted financial intermediary. Digital signatures authorize transfers; a distributed timestamp server orders transactions into a hash-linked proof-of-work chain. Nodes converge on the valid chain representing the greatest cumulative proof of work, under an honest-majority hash-power assumption.",
+  "insightsWhitepaperSimpleStep1": "You sign a payment",
+  "insightsWhitepaperSimpleStep2": "The network checks it",
+  "insightsWhitepaperSimpleStep3": "Miners group payments",
+  "insightsWhitepaperSimpleStep4": "A block joins the history",
+  "insightsWhitepaperTechnicalStep1": "Sign transaction inputs",
+  "insightsWhitepaperTechnicalStep2": "Broadcast & validate",
+  "insightsWhitepaperTechnicalStep3": "Construct proof of work",
+  "insightsWhitepaperTechnicalStep4": "Extend the valid chain",
+  "insightsWhitepaperSimpleKeyReference": "§2 · Transactions",
+  "insightsWhitepaperSimpleKeyTitle": "Your key approves a payment",
+  "insightsWhitepaperSimpleKeyText": "Your wallet uses a secret key to approve a payment, like a special signature only you can make. Everyone can check the signature without knowing your secret. It proves permission to spend, not your real-world identity.",
+  "insightsWhitepaperSimpleNotebookReference": "§3–5 · Time & agreement",
+  "insightsWhitepaperSimpleNotebookTitle": "Everyone checks the same notebook",
+  "insightsWhitepaperSimpleNotebookText": "Payments are grouped into pages called blocks. Each page points back to the one before it. People running Bitcoin check the rules themselves. If two versions appear, they follow the valid history with the most total mining work—not simply the most pages.",
+  "insightsWhitepaperSimpleWorkReference": "§4 & §6 · Work & rewards",
+  "insightsWhitepaperSimpleWorkTitle": "Adding a page takes real work",
+  "insightsWhitepaperSimpleWorkText": "Miners make lots of guesses to solve a difficult number puzzle. The winner can add a block and collect new bitcoin plus payment fees. Rewriting old pages means doing that work again and catching up with everyone else, which makes cheating difficult.",
+  "insightsWhitepaperSimpleChangeReference": "§7–9 · Storage & payments",
+  "insightsWhitepaperSimpleChangeTitle": "Payments can include change",
+  "insightsWhitepaperSimpleChangeText": "Like paying with a larger note and getting change, a Bitcoin payment can spend earlier amounts, pay someone, and send the leftover back to you. The paper also explains ways to save storage and how a lightweight wallet can check a payment with less data, but with weaker guarantees than checking everything itself.",
+  "insightsWhitepaperSimplePrivacyReference": "§10 · Privacy",
+  "insightsWhitepaperSimplePrivacyTitle": "Public payments, not a private diary",
+  "insightsWhitepaperSimplePrivacyText": "The payment history is public, but it uses keys instead of names. That does not make Bitcoin anonymous: payments can be connected to one another, and sometimes to a person. The paper suggests using new keys to make linking payments harder.",
+  "insightsWhitepaperSimpleSecurityReference": "§11–12 · Security",
+  "insightsWhitepaperSimpleSecurityTitle": "More blocks mean more confidence",
+  "insightsWhitepaperSimpleSecurityText": "A payment becomes harder to undo as more blocks are added after it. This is not a promise that cheating is impossible. The paper’s security argument assumes honest miners control more computing power than an attacker. It is about secure payments—not predicting Bitcoin’s price.",
+  "insightsWhitepaperTechnicalKeyReference": "§2 · Transactions",
+  "insightsWhitepaperTechnicalKeyTitle": "Digital signatures & ownership",
+  "insightsWhitepaperTechnicalKeyText": "The paper models a coin as a chain of digital signatures. Each owner signs a hash of the preceding transaction and the next owner’s public key. Signatures establish authorization, but cannot independently establish that an input has not already been spent; transaction ordering requires network consensus.",
+  "insightsWhitepaperTechnicalNotebookReference": "§3–5 · Time & agreement",
+  "insightsWhitepaperTechnicalNotebookTitle": "Timestamping & chain selection",
+  "insightsWhitepaperTechnicalNotebookText": "Hash-linked blocks commit to transaction history. Nodes validate transactions and proof of work, then extend the valid chain with the greatest cumulative work. The paper’s “longest chain” terminology refers to accumulated proof of work, not an unconditional preference for block count. Competing branches may temporarily coexist before additional work resolves them.",
+  "insightsWhitepaperTechnicalWorkReference": "§4 & §6 · Work & rewards",
+  "insightsWhitepaperTechnicalWorkTitle": "Proof of work & economic incentives",
+  "insightsWhitepaperTechnicalWorkText": "Miners search for a nonce whose block hash satisfies the difficulty target. Altering a historical block requires recomputing its proof of work and that of subsequent blocks, then overtaking the honest chain. Newly issued coins and transaction fees incentivize participation; the paper anticipates a transition toward fee-funded rewards.",
+  "insightsWhitepaperTechnicalChangeReference": "§7–9 · Storage & payments",
+  "insightsWhitepaperTechnicalChangeTitle": "Merkle proofs & transaction structure",
+  "insightsWhitepaperTechnicalChangeText": "Merkle trees permit transaction inclusion proofs and pruning of old transaction data. Simplified Payment Verification uses block headers and Merkle branches rather than full validation, providing weaker assurances against an attacker. Multiple inputs and outputs allow value aggregation and change; inputs consume previously unspent transaction outputs.",
+  "insightsWhitepaperTechnicalPrivacyReference": "§10 · Privacy",
+  "insightsWhitepaperTechnicalPrivacyTitle": "Pseudonymity & linkability",
+  "insightsWhitepaperTechnicalPrivacyText": "Privacy relies on separating public keys from real-world identities rather than concealing the transaction graph. New key pairs reduce direct linkage, but multi-input transactions and other observable relationships can reveal common ownership. The proposed model does not guarantee anonymity.",
+  "insightsWhitepaperTechnicalSecurityReference": "§11–12 · Security",
+  "insightsWhitepaperTechnicalSecurityTitle": "Probabilistic settlement & assumptions",
+  "insightsWhitepaperTechnicalSecurityText": "The attacker analysis models a race between honest and adversarial proof-of-work chains. When the attacker’s hash-power share is below the honest share, the probability of catching up decreases with confirmation depth under the paper’s assumptions. Confirmations provide probabilistic, not absolute, finality; the analysis does not establish market value or investment returns.",
+  "insightsWhitepaperSimpleTakeaway": "Bitcoin replaces a single trusted bookkeeper with a public history, independently checked rules, and mining work that makes rewriting that history difficult.",
+  "insightsWhitepaperTechnicalTakeaway": "The contribution is the combination of signature-based authorization, proof-of-work timestamping, independent validation, and incentives to achieve probabilistic consensus without a central intermediary.",
+  "insightsWhitepaperKeyTakeaway": "Key takeaway:",
+  "insightsWhitepaperReadOriginal": "Read the original",
+  "insightsWhitepaperDiagramSimple1": "Only your secret key can approve your payment.",
+  "insightsWhitepaperDiagramSimple2": "Each new page is linked to the page before it.",
+  "insightsWhitepaperDiagramSimple3": "Miners try many guesses to earn the next block.",
+  "insightsWhitepaperDiagramSimple4": "Pay someone and return the leftover to your wallet.",
+  "insightsWhitepaperDiagramSimple5": "Names are hidden, but payments can still be linked.",
+  "insightsWhitepaperDiagramSimple6": "More blocks after a payment build more confidence.",
+  "insightsWhitepaperDiagramTechnical1": "A private key signs; the public key verifies.",
+  "insightsWhitepaperDiagramTechnical2": "Each block commits to the preceding block’s hash.",
+  "insightsWhitepaperDiagramTechnical3": "Many nonce attempts; only a valid hash meets the target.",
+  "insightsWhitepaperDiagramTechnical4": "Inputs fund a payment output and a change output.",
+  "insightsWhitepaperDiagramTechnical5": "Public keys are visible; identity links may still emerge.",
+  "insightsWhitepaperDiagramTechnical6": "Later proof of work makes rewriting history harder.",
+  "insightsLightningEyebrow": "Beyond the base chain",
+  "insightsLightningTitle": "The Lightning Network",
+  "insightsLightningSubtitle": "Same bitcoin. A different way to pay.",
+  "insightsLightningSimpleSummary": "Lightning lets you send real bitcoin through payment channels instead of recording every payment on Bitcoin’s main chain. Think of a shared tab: you set aside bitcoin, update who owns what as you pay, and settle the final balance on-chain when the channel closes. It is not a new coin.",
+  "insightsLightningTechnicalSummary": "Lightning is a Bitcoin layer-2 protocol built from bidirectional payment channels. An on-chain funding output backs off-chain commitment updates. Multi-hop payments commonly use hash time-locked contracts (HTLCs) and onion routing to condition forwarding on a recipient’s payment secret, without publishing each transfer to the base chain.",
+  "insightsLightningSimpleStage1Title": "Open a shared tab",
+  "insightsLightningSimpleStage1Text": "A channel locks bitcoin in an on-chain transaction. With a self-custodial Lightning wallet, you control your keys; some wallets manage channels for you.",
+  "insightsLightningSimpleStage2Title": "Send sats through the network",
+  "insightsLightningSimpleStage2Text": "Payments update channel balances. You do not need a direct channel to every person: a payment can travel through connected channels, with small routing fees.",
+  "insightsLightningSimpleStage3Title": "Settle on Bitcoin",
+  "insightsLightningSimpleStage3Text": "Closing the channel returns the final balances on-chain. Many payments can happen between opening and closing, without a separate on-chain transaction each time.",
+  "insightsLightningTechnicalStage1Title": "Fund a channel",
+  "insightsLightningTechnicalStage1Text": "A funding transaction typically creates a 2-of-2 multisignature output. Commitment transactions represent the peers’ balances; revocation mechanisms deter publication of obsolete states.",
+  "insightsLightningTechnicalStage2Title": "Update & route off-chain",
+  "insightsLightningTechnicalStage2Text": "Peers exchange signed state updates. Multi-hop HTLCs link conditional transfers across channels; the recipient’s preimage enables settlement along the route. Routing fees and directional liquidity constrain paths.",
+  "insightsLightningTechnicalStage3Title": "Close & enforce on-chain",
+  "insightsLightningTechnicalStage3Text": "A cooperative close settles agreed balances. A unilateral close publishes a commitment transaction and may involve timelocks and additional transactions, with on-chain fees and delayed spendability.",
+  "insightsLightningSimpleRouting": "Alice can pay a shop through a connected relay. The relay forwards the payment—it does not receive the shop’s money as its own.",
+  "insightsLightningTechnicalRouting": "A multi-hop payment shifts local balances on each channel. HTLC conditions coordinate settlement; onion routing limits each forwarding node’s view, but does not guarantee anonymity.",
+  "insightsLightningTradeoffTitle": "The trade-offs",
+  "insightsLightningSimpleTradeoff": "Fast does not mean guaranteed: a route needs enough spendable balance in the right direction. Payments can fail, and fees vary. Self-custodial channels need monitoring (or a watchtower); a forced close can delay access to funds. A custodial wallet adds trust in its provider.",
+  "insightsLightningTechnicalTradeoff": "Success depends on directional channel liquidity, reachable peers, and route constraints. Receiving requires inbound liquidity. Non-custodial users must monitor for revoked commitments or delegate monitoring to a watchtower. Custodial balances are claims on a provider, not independently controlled channel funds.",
+  "insightsLightningResources": "Lightning resources",
+  "insightsLightningSpeedTitle": "Speed",
+  "insightsLightningSpeedText": "Lightning payments often complete in seconds; on-chain confirmation depends on block inclusion.",
+  "insightsLightningFeesTitle": "Fees",
+  "insightsLightningFeesText": "Routing fees are often small, not always zero. Opening and closing channels incurs on-chain fees.",
+  "insightsLightningBestSuitedTitle": "Best suited to",
+  "insightsLightningBestSuitedText": "Frequent, smaller payments. Large transfers may be constrained by available route liquidity.",
+  "insightsLightningAlice": "Alice",
+  "insightsLightningRelay": "Relay",
+  "insightsLightningShop": "Shop",
+  "insightsLightningSimpleAliceDetail": "Your wallet",
+  "insightsLightningSimpleRelayDetail": "Connected wallet",
+  "insightsLightningSimpleShopDetail": "Gets your sats",
+  "insightsLightningTechnicalAliceDetail": "Sender",
+  "insightsLightningTechnicalRelayDetail": "Forwarding node",
+  "insightsLightningTechnicalShopDetail": "Recipient",
+  "insightsLightningSimpleChannel1": "Channel 1",
+  "insightsLightningSimpleChannel2": "Channel 2",
+  "insightsLightningTechnicalChannel1": "HTLC · hop 1",
+  "insightsLightningTechnicalChannel2": "HTLC · hop 2",
+  "insightsLightningSimpleDiagramNote": "No direct Alice-to-shop channel needed",
+  "insightsLightningTechnicalDiagramNote": "Off-chain updates · on-chain enforcement",
+  "insightsLightningDiagramAria": "Alice pays a shop through a relay using two connected Lightning channels"
+}

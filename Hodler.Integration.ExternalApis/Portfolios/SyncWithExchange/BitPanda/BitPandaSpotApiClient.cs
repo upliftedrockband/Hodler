@@ -10,6 +10,7 @@ using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
+using Hodler.Integration.ExternalApis.Caching;
 using Mapster;
 using Microsoft.Extensions.Caching.Distributed;
 
@@ -85,15 +86,10 @@ public class BitPandaSpotApiClient : IBitPandaSpotApiClient
 
     private async Task CacheTradesAsync(TradesResult tradeResult, UserId userId, CancellationToken cancellationToken)
     {
-        var cachingLifeDuration = TimeSpan.FromMinutes(60);
-
         await _cache.SetAsync(
             CacheKey(userId),
             Encoding.UTF8.GetBytes(JsonSerializer.Serialize(tradeResult)),
-            new DistributedCacheEntryOptions
-            {
-                SlidingExpiration = cachingLifeDuration,
-            },
+            CacheEntryOptions.Sliding(TimeSpan.FromMinutes(60)),
             cancellationToken);
     }
 }

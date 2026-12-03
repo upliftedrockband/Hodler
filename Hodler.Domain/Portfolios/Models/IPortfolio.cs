@@ -95,10 +95,20 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         WalletName walletName,
         WalletAvatar? avatar = null,
         bool treatTransactionsAsInvestments = false,
-        WatchOnlyDescriptor? descriptor = null
+        WatchOnlyDescriptor? descriptor = null,
+        WalletIcon? brand = null
     );
 
     IResult DisconnectBitcoinWallet(BitcoinWalletId walletId);
+
+    /// <summary>
+    /// Renames a connected wallet and replaces its avatar without touching its history.
+    /// </summary>
+    IResult UpdateBitcoinWallet(
+        BitcoinWalletId walletId,
+        WalletName walletName,
+        WalletAvatar avatar
+    );
 
     Task<IResult<IPortfolio>> SyncBitcoinWalletAsync(
         BitcoinWalletId walletId,

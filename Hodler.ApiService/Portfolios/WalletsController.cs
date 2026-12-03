@@ -1,5 +1,6 @@
 using Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 using Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
+using Hodler.Application.Portfolios.Commands.UpdateBitcoinWallet;
 using Hodler.Application.Portfolios.Queries.ConnectedWallets;
 using Hodler.Contracts.Portfolios.Wallets;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
@@ -65,19 +66,65 @@ public class WalletsController(IMediator mediator) : ApiController
                 ? BitcoinAddresses.From(requestedAddresses)
                 : BitcoinAddresses.From([descriptor.PrimaryAddress]);
 
+            // The client sends the wallet brand separately from the avatar, so a wallet
+            // connected with a custom avatar can still offer its logo later.
+            WalletIcon? brand = null;
+            if (!string.IsNullOrWhiteSpace(dto.Brand))
+            {
+                brand = new WalletIcon(dto.Brand);
+
+                if (!brand.IsBrand)
+                {
+                    return BadRequest(
+                        "The wallet brand must be a brand code such as \"brand:ledger\"."
+                    );
+                }
+            }
+
             var command = new ConnectBitcoinWalletCommand(
                 UserId,
                 addresses,
                 new WalletName(dto.Name),
                 new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color)),
                 dto.TreatTransactionsAsInvestments,
-                descriptor
+                descriptor,
+                brand
             );
 
             var result = await mediator.Send(command, cancellationToken);
 
             return result.IsSuccess
                 ? Ok()
+                : BadRequest(result.Failures);
+        }
+        catch (Exception exception)
+        {
+            return HandleException(exception);
+        }
+    }
+
+    [HttpPut("{walletId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UpdateWalletAsync(
+        [FromRoute] Guid walletId,
+        [FromBody] UpdateBitcoinWalletRequest dto,
+        CancellationToken cancellationToken = default
+    )
+    {
+        try
+        {
+            var command = new UpdateBitcoinWalletCommand(
+                UserId,
+                new BitcoinWalletId(walletId),
+                new WalletName(dto.Name),
+                new WalletAvatar(new WalletIcon(dto.Icon), new WalletColor(dto.Color))
+            );
+
+            var result = await mediator.Send(command, cancellationToken);
+
+            return result.IsSuccess
+                ? NoContent()
                 : BadRequest(result.Failures);
         }
         catch (Exception exception)
