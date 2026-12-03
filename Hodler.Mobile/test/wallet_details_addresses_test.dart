@@ -62,6 +62,7 @@ void main() {
     expect(find.text('Show all addresses'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Show all addresses'));
+    await tester.pump();
     await tester.tap(find.text('Show all addresses'));
     await tester.pumpAndSettle();
 

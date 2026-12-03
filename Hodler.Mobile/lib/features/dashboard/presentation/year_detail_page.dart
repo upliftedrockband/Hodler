@@ -92,36 +92,51 @@ class _YearDetailPageState extends State<YearDetailPage> {
         title: '${l10n.fiscalYear} \u00B7 ${widget.year}',
         actions: const [PrivacyToggleButton()],
       ),
-      body: SingleChildScrollView(
-        padding: glassAppBarInset(
-          context,
-        ).add(const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHero(
-              l10n,
-              theme,
-              isPositive,
-              percent,
-              deltaFormatted,
-              valuesHidden,
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: glassAppBarInset(
+              context,
+            ).add(const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHero(
+                        l10n,
+                        theme,
+                        isPositive,
+                        percent,
+                        deltaFormatted,
+                        valuesHidden,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildChartCard(
+                        theme,
+                        yearSpots,
+                        performance,
+                        valuesHidden,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildBreakdown(
+                        theme,
+                        yearSpots,
+                        symbol,
+                        performance,
+                        valuesHidden,
+                      ),
+                      const SizedBox(height: 32),
+                    ],
+                  ),
+                ),
+                _buildTransactions(valuesHidden),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              ],
             ),
-            const SizedBox(height: 16),
-            _buildChartCard(theme, yearSpots, performance, valuesHidden),
-            const SizedBox(height: 16),
-            _buildBreakdown(
-              theme,
-              yearSpots,
-              symbol,
-              performance,
-              valuesHidden,
-            ),
-            const SizedBox(height: 32),
-            _buildTransactions(valuesHidden),
-            const SizedBox(height: 32),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -521,13 +536,14 @@ class _YearDetailPageState extends State<YearDetailPage> {
           _allYearTransactions = yearTransactions;
         }
 
-        return TransactionsSection(
+        return TransactionsSectionSliver(
           transactions: yearTransactions,
           allTransactions: _allYearTransactions.isEmpty
               ? yearTransactions
               : _allYearTransactions,
           filter: filter,
           valuesHidden: valuesHidden,
+          pageHorizontalInset: 48,
           sortOption: state is TransactionsLoaded
               ? state.sortOption
               : state is TransactionsFiltered

@@ -15,6 +15,14 @@ class TransactionRow extends StatelessWidget {
   final TransactionInfoDto transaction;
   final bool isLast;
 
+  // Built once: constructing a DateFormat parses locale date patterns, and a
+  // ledger row rebuilds on every scroll tick. Allocating one per row per build
+  // made long lists crawl.
+  static final DateFormat _wideDateFormat = DateFormat('dd MMM yyyy, HH:mm');
+  static final DateFormat _compactDateFormat = DateFormat(
+    'MMM d, yyyy, hh:mm a',
+  );
+
   /// Masks the amount columns for screens that inherit the dashboard privacy
   /// mode.
   final bool valuesHidden;
@@ -159,9 +167,7 @@ class TransactionRow extends StatelessWidget {
     ColorScheme cs,
     AppLocalizations l10n,
   ) {
-    final dateStr = DateFormat(
-      'dd MMM yyyy, HH:mm',
-    ).format(transaction.timestamp);
+    final dateStr = _wideDateFormat.format(transaction.timestamp);
     final fiatStr = transaction.fiatAmount.toString();
 
     return Row(
@@ -254,9 +260,7 @@ class TransactionRow extends StatelessWidget {
     ColorScheme cs,
     AppLocalizations l10n,
   ) {
-    final dateStr = DateFormat(
-      'MMM d, yyyy, hh:mm a',
-    ).format(transaction.timestamp);
+    final dateStr = _compactDateFormat.format(transaction.timestamp);
     final fiatStr = transaction.fiatAmount.toString();
 
     return Row(

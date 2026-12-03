@@ -178,24 +178,22 @@ class _TransactionsPageState extends State<TransactionsPage> {
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverToBoxAdapter(
-            child: TransactionsSection(
-              key: ValueKey(_sectionKey),
-              transactions: _transactions,
-              allTransactions: _allTransactions,
-              filter: _currentFilter,
-              sortOption: _sortOption,
-              sortOrder: _sortOrder,
-              onFilterChanged: (filter) => context.read<TransactionBloc>().add(
-                FilterTransactions(filter),
-              ),
-              onSortChanged: (option, order) => context
-                  .read<TransactionBloc>()
-                  .add(SortTransactions(option, order)),
-              showEmptyMessage: _hasActiveFilter,
-              valuesHidden: valuesHidden,
-              connectedWalletIds: widget.connectedWalletIds,
-            ),
+          sliver: TransactionsSectionSliver(
+            key: ValueKey(_sectionKey),
+            transactions: _transactions,
+            allTransactions: _allTransactions,
+            filter: _currentFilter,
+            sortOption: _sortOption,
+            sortOrder: _sortOrder,
+            onFilterChanged: (filter) =>
+                context.read<TransactionBloc>().add(FilterTransactions(filter)),
+            onSortChanged: (option, order) => context
+                .read<TransactionBloc>()
+                .add(SortTransactions(option, order)),
+            showEmptyMessage: _hasActiveFilter,
+            valuesHidden: valuesHidden,
+            connectedWalletIds: widget.connectedWalletIds,
+            pageHorizontalInset: 32,
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),

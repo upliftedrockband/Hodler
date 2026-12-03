@@ -15,10 +15,15 @@ import 'package:hodler/features/transactions/presentation/transactions_filter_bo
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
-/// Shared transactions list used by the transactions, yearly performance and
-/// exchange details pages so they all render exactly the same controls,
-/// filters and rows.
-class TransactionsSection extends StatefulWidget {
+/// Shared transactions sliver used by the transactions, yearly performance,
+/// exchange details and wallet details pages so they all render exactly the
+/// same controls, filters and rows.
+///
+/// The rows are rendered by a [SliverList] so a ledger with thousands of
+/// on-chain wallet transactions only builds the handful of rows that are on
+/// screen. The eager `Column` this replaced built every row at once and froze
+/// the UI for seconds after connecting a busy wallet.
+class TransactionsSectionSliver extends StatefulWidget {
   final List<TransactionInfoDto> transactions;
   final List<TransactionInfoDto> allTransactions;
   final TransactionFilter filter;
@@ -34,7 +39,13 @@ class TransactionsSection extends StatefulWidget {
   /// disconnected wallets stay deletable.
   final Set<String>? connectedWalletIds;
 
-  const TransactionsSection({
+  /// Maximum width of the section. The host page's horizontal padding is passed
+  /// through [pageHorizontalInset] so the section stays centered on wide
+  /// screens.
+  final double maxWidth;
+  final double pageHorizontalInset;
+
+  const TransactionsSectionSliver({
     super.key,
     required this.transactions,
     required this.allTransactions,
@@ -47,13 +58,16 @@ class TransactionsSection extends StatefulWidget {
     this.showEmptyMessage = true,
     this.valuesHidden = false,
     this.connectedWalletIds,
+    this.maxWidth = 1440,
+    this.pageHorizontalInset = 0,
   });
 
   @override
-  State<TransactionsSection> createState() => _TransactionsSectionState();
+  State<TransactionsSectionSliver> createState() =>
+      _TransactionsSectionSliverState();
 }
 
-class _TransactionsSectionState extends State<TransactionsSection> {
+class _TransactionsSectionSliverState extends State<TransactionsSectionSliver> {
   late final TextEditingController _searchController;
   Timer? _searchDebounce;
 
@@ -258,70 +272,73 @@ class _TransactionsSectionState extends State<TransactionsSection> {
     final l10n = context.l10n;
     final theme = context.theme;
     final spacing = context.spacing;
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final availableWidth = viewportWidth - widget.pageHorizontalInset;
+    final sidePadding = availableWidth > widget.maxWidth
+        ? (availableWidth - widget.maxWidth) / 2
+        : 0.0;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1440),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TransactionLedger(
-                transactions: widget.transactions,
-                allTransactions: widget.allTransactions,
-                filterCounts: _filterCounts,
-                quickFilterType: _quickFilterType,
-                activeFilterCount: _activeFilterCount,
-                activeFilterChips: _activeFilterChips,
-                hasActiveFilter: !widget.filter.isEmpty,
-                searchController: _searchController,
-                onSearchChanged: (_) {},
-                onQuickFilterTap: _onQuickFilterTap,
-                onFilterTap: _showFilterSheet,
-                onSortTap: _showSortSheet,
-              ),
-              if (widget.transactions.isNotEmpty) ...[
-                spacing.gapSm,
-                _TransactionsTable(
-                  transactions: widget.transactions,
-                  valuesHidden: widget.valuesHidden,
-                  connectedWalletIds: widget.connectedWalletIds,
-                ),
-              ] else if (widget.showEmptyMessage) ...[
-                spacing.gapXl,
-                Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: spacing.xl,
-                      horizontal: spacing.lg,
-                    ),
-                    child: Text(
-                      widget.filter.isEmpty
-                          ? l10n.noTransactions
-                          : l10n.noTransactionsMatchFilters,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: sidePadding),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: TransactionLedger(
+              transactions: widget.transactions,
+              allTransactions: widget.allTransactions,
+              filterCounts: _filterCounts,
+              quickFilterType: _quickFilterType,
+              activeFilterCount: _activeFilterCount,
+              activeFilterChips: _activeFilterChips,
+              hasActiveFilter: !widget.filter.isEmpty,
+              searchController: _searchController,
+              onSearchChanged: (_) {},
+              onQuickFilterTap: _onQuickFilterTap,
+              onFilterTap: _showFilterSheet,
+              onSortTap: _showSortSheet,
+            ),
+          ),
+          if (widget.transactions.isNotEmpty) ...[
+            SliverToBoxAdapter(child: spacing.gapSm),
+            _TransactionsTableSliver(
+              transactions: widget.transactions,
+              valuesHidden: widget.valuesHidden,
+              connectedWalletIds: widget.connectedWalletIds,
+            ),
+          ] else if (widget.showEmptyMessage) ...[
+            SliverToBoxAdapter(child: spacing.gapXl),
+            SliverToBoxAdapter(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: spacing.xl,
+                    horizontal: spacing.lg,
+                  ),
+                  child: Text(
+                    widget.filter.isEmpty
+                        ? l10n.noTransactions
+                        : l10n.noTransactionsMatchFilters,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-class _TransactionsTable extends StatelessWidget {
+class _TransactionsTableSliver extends StatelessWidget {
   final List<TransactionInfoDto> transactions;
   final bool valuesHidden;
   final Set<String>? connectedWalletIds;
 
-  const _TransactionsTable({
+  const _TransactionsTableSliver({
     required this.transactions,
     this.valuesHidden = false,
     this.connectedWalletIds,
@@ -336,27 +353,27 @@ class _TransactionsTable extends StatelessWidget {
         ? AppThemes.surfaceDark
         : AppThemes.surfaceLight;
 
-    return Container(
+    return DecoratedSliver(
       decoration: BoxDecoration(
         color: surfaceColor,
         borderRadius: BorderRadius.circular(context.radii.md),
         border: Border.all(color: cs.outline),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= 600) {
-                return _buildDesktopColumnHeaders(context, l10n, cs);
-              }
-              return const SizedBox.shrink();
-            },
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 600) {
+                  return _buildDesktopColumnHeaders(context, l10n, cs);
+                }
+                return const SizedBox.shrink();
+              },
+            ),
           ),
-          ...List.generate(
-            transactions.length,
-            (i) => TransactionRow(
+          SliverList.builder(
+            itemCount: transactions.length,
+            itemBuilder: (context, i) => TransactionRow(
               transactions[i],
               isLast: i == transactions.length - 1,
               valuesHidden: valuesHidden,

@@ -109,22 +109,32 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                   }
                   final spacing = context.spacing;
 
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: spacing.xl,
-                      vertical: spacing.lg,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildIdentity(),
-                        spacing.gapLg,
-                        _buildMetrics(ex, valuesHidden),
-                        spacing.gapXl,
-                        _buildTransactions(state, ex, filter, valuesHidden),
-                        spacing.gapXl,
-                      ],
-                    ),
+                  return CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: spacing.xl,
+                          vertical: spacing.lg,
+                        ),
+                        sliver: SliverMainAxisGroup(
+                          slivers: [
+                            SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildIdentity(),
+                                  spacing.gapLg,
+                                  _buildMetrics(ex, valuesHidden),
+                                  spacing.gapXl,
+                                ],
+                              ),
+                            ),
+                            _buildTransactions(state, ex, filter, valuesHidden),
+                            SliverToBoxAdapter(child: spacing.gapXl),
+                          ],
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -332,13 +342,14 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     TransactionFilter filter,
     bool valuesHidden,
   ) {
-    return TransactionsSection(
+    return TransactionsSectionSliver(
       transactions: transactions,
       allTransactions: _allExchangeTransactions.isEmpty
           ? transactions
           : _allExchangeTransactions,
       valuesHidden: valuesHidden,
       filter: filter,
+      pageHorizontalInset: context.spacing.xl * 2,
       sortOption: state is TransactionsLoaded
           ? state.sortOption
           : state is TransactionsFiltered

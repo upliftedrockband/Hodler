@@ -73,25 +73,35 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         title: '${l10n.wallet} \u00B7 ${wallet.walletName}',
         actions: const [PrivacyToggleButton()],
       ),
-      body: SingleChildScrollView(
-        padding: glassAppBarInset(
-          context,
-        ).add(const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _identity(l10n),
-            const SizedBox(height: 16),
-            _balance(l10n, valuesHidden),
-            const SizedBox(height: 16),
-            _meta(context, l10n, ntw),
-            const SizedBox(height: 16),
-            _addressesSection(context, l10n),
-            const SizedBox(height: 24),
-            _txSection(allTransactions, transactions, valuesHidden),
-            const SizedBox(height: 32),
-          ],
-        ),
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: glassAppBarInset(
+              context,
+            ).add(const EdgeInsets.symmetric(horizontal: 24, vertical: 16)),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _identity(l10n),
+                      const SizedBox(height: 16),
+                      _balance(l10n, valuesHidden),
+                      const SizedBox(height: 16),
+                      _meta(context, l10n, ntw),
+                      const SizedBox(height: 16),
+                      _addressesSection(context, l10n),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+                _txSection(allTransactions, transactions, valuesHidden),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -502,11 +512,12 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     List<TransactionInfoDto> transactions,
     bool valuesHidden,
   ) {
-    return TransactionsSection(
+    return TransactionsSectionSliver(
       transactions: transactions,
       allTransactions: allTransactions,
       valuesHidden: valuesHidden,
       filter: _filter,
+      pageHorizontalInset: 48,
       sortOption: _sortOption,
       sortOrder: _sortOrder,
       onFilterChanged: (next) => setState(() => _filter = next),
