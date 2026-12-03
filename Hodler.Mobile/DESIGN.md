@@ -192,7 +192,7 @@ The configuration step opens with the selected wallet's avatar, not a generic wa
 
 - Material app bars with leading back, left-aligned title (`HodlerAppBar` for detail screens).
 - The dashboard is the hub: settings from the app bar, add-wallet/add-exchange from the expanding FAB, the ledger and Learn & Insights tiles stacked in the column beside the yearly chart (the chart, ledger and band stack in that order below 1024px). On web the brand lockup in the app bar is also a link to the public landing page (it is the only app bar control that leaves the app), and the settings footer reports the version of the instance serving the page, so the client and the API never disagree about which build is running.
-- The connected-sources area shows at most three wallets and three exchanges. When a section hides rows, its header carries a "See all" action (`SectionLink`, 48 dp target, chevron mirrored in RTL) that opens the full list, which reuses the same cards without a second section header.
+- The connected-sources area shows at most three wallets and three exchanges. When a section hides rows, its header carries a "See all" action (`SectionLink`) that opens the full list, which reuses the same cards without a second section header. The action is plain accent text with a chevron mirrored in RTL — no fill, border or minimum height — so a header with the action stays exactly as tall as one without it, even when two sections share a row. Hover underlines the label rather than painting a background.
 
 ### Insights page
 
