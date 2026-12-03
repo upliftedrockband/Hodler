@@ -13,6 +13,7 @@ import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/support_service_button.dart';
 import 'package:hodler/features/landing/presentation/impressum_page.dart';
 import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
+import 'package:hodler/features/landing/presentation/terms_of_use_page.dart';
 import 'package:hodler/features/landing/presentation/landing_devices.dart';
 import 'package:hodler/features/landing/presentation/landing_previews.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
@@ -1018,28 +1019,7 @@ class _CurrencyChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (currency == FiatCurrency.euro)
-            Container(
-              width: 18,
-              height: 18,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: LandingPalette.hairlineStrong),
-              ),
-              child: const Text(
-                '€',
-                style: TextStyle(
-                  fontFamily: AppThemes.fontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  height: 1,
-                  color: LandingPalette.text,
-                ),
-              ),
-            )
-          else
-            FlagIcon(countryCode: currency.flag, size: 18),
+          FlagIcon(countryCode: currency.flag, size: 18),
           const SizedBox(width: 9),
           Text(
             currency.code,
@@ -1478,10 +1458,10 @@ class FinalCtaSection extends StatelessWidget {
 
 /// The page's closing line: the lockup returns to the left edge, and the few
 /// destinations a visitor may still want after reading (privacy, legal notice,
-/// source) close the row on the right. The tagline, the project/support groups
-/// and the legal stamp that used to stack above it repeated the chapters and
-/// the source band earlier on the page, so the footer now ends the page instead
-/// of summarising it a second time.
+/// terms, source) close the row on the right. The tagline, the project/support
+/// groups and the legal stamp that used to stack above it repeated the chapters
+/// and the source band earlier on the page, so the footer now ends the page
+/// instead of summarising it a second time.
 class FooterSection extends StatelessWidget {
   const FooterSection({super.key});
 
@@ -1498,8 +1478,13 @@ class FooterSection extends StatelessWidget {
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const ImpressumPage()));
 
-    // The three links plus the lockup still fit on one line on a phone, but
-    // stacking below 480px keeps them from wrapping into a ragged last line.
+    void openTerms() => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const LandingTermsPage()));
+
+    // The links plus the lockup still fit on one line on a wide phone, and the
+    // wrap in the stacked layout keeps them from becoming a ragged last line
+    // when the German label is longer than the English one.
     final stacked = layout.width < 480;
 
     // The row's ends are the lockup and the last link's glyph. Drop the
@@ -1514,6 +1499,11 @@ class FooterSection extends StatelessWidget {
       _FooterLink(
         label: l10n.landingFooterImpressum,
         onPressed: openImpressum,
+        padding: const EdgeInsetsDirectional.only(start: 10, end: 10),
+      ),
+      _FooterLink(
+        label: l10n.landingFooterTerms,
+        onPressed: openTerms,
         padding: const EdgeInsetsDirectional.only(start: 10, end: 10),
       ),
       _FooterLink(

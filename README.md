@@ -5,30 +5,81 @@
   </picture>
 </h1>
 
-<p align="center"><strong>A seamless, secure, no bullshit Bitcoin portfolio tracker for everyone.</strong></p>
-
 <p align="center">
-  <a href="https://github.com/assemnabill/Hodler/releases/latest"><img src="https://img.shields.io/github/v/release/assemnabill/Hodler?style=flat&logo=github" alt="GitHub Release"></a>
-  <a href="https://github.com/assemnabill/Hodler/actions/workflows/dotnet.yml"><img src="https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/dotnet.yml?branch=main&label=.NET&logo=dotnet" alt=".NET"></a>
-  <a href="https://github.com/assemnabill/Hodler/actions/workflows/flutter.yml"><img src="https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/flutter.yml?branch=main&label=build&logo=flutter" alt="Flutter"></a>
-  <a href="https://github.com/assemnabill/Hodler/actions/workflows/release-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/release-apk.yml?label=release&logo=android" alt="Release APK"></a>
-  <a href="https://github.com/assemnabill/Hodler/actions/workflows/docker-publish.yml"><img src="https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/docker-publish.yml?label=docker&logo=docker" alt="Docker Publish"></a>
+  <strong>Your Bitcoin. In perspective.</strong><br>
+  A self-hosted, Bitcoin-only portfolio tracker. One ledger for every wallet, exchange and
+  manual trade — with live values, profit and loss, yearly performance and the tax-free amount,
+  calculated on a server you control.
 </p>
 
 <p align="center">
-  <a href="https://github.com/assemnabill/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="80"></a>
-  <a href="https://f-droid.org/packages/app.assemnabill.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fassemnabill%2FHodler%22%2C%22author%22%3A%22assemnabill%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+  <a href="https://github.com/assemnabill/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
+  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=111111&logo=dotnet&logoColor=white" alt=".NET 10"></a>
+  <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-3.44.7-02569B?style=flat-square&labelColor=111111&logo=flutter&logoColor=white" alt="Flutter 3.44.7"></a>
+  <a href="docker-compose.yaml"><img src="https://img.shields.io/badge/Docker-ghcr.io%2Fassemnabill%2Fhodler-2496ED?style=flat-square&labelColor=111111&logo=docker&logoColor=white" alt="Docker image"></a>
+  <a href="#client"><img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Web%20%C2%B7%20PWA-F7931A?style=flat-square&labelColor=111111" alt="Android, Web and PWA"></a>
 </p>
 
-Hodler is a Bitcoin-only portfolio tracker you can self-host. An ASP.NET Core 10 backend
-does the accounting, stores everything in PostgreSQL, and serves a Flutter client for
-Android and the web. It tracks manual transactions, connected exchange accounts and
-watch-only Bitcoin wallets, and turns them into one ledger with live fiat values, profit
-and loss, yearly performance and tax-exemption figures.
+<!--
+  The header badges are static on purpose: shields.io cannot read private repositories, so the
+  dynamic github/v/release and github/actions/workflow/status endpoints answer "repo not found"
+  while this repository is private. Once it is public, the release badge can become
+  https://img.shields.io/github/v/release/assemnabill/Hodler and the CI badges:
+  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/dotnet.yml?branch=main
+  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/flutter.yml?branch=main
+  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/release-apk.yml
+  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/docker-publish.yml
+-->
 
-No account with a third party, no ads, no telemetry, no paywall. Point the client at your
-own server and keep your holdings on infrastructure you control.
+<p align="center">
+  <img src="docs/images/hero-devices.png" alt="The same Hodler portfolio on a laptop, a tablet and a phone" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/assemnabill/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
+  <a href="https://f-droid.org/packages/app.assemnabill.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48"></a>&nbsp;&nbsp;
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fassemnabill%2FHodler%22%2C%22author%22%3A%22assemnabill%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
+</p>
+
+<p align="center"><sub>Android APK for phones and tablets · the same app as a web/PWA build · your server behind both</sub></p>
+
+Hodler pairs an ASP.NET Core 10 backend, which does the accounting and stores everything in
+PostgreSQL, with a Flutter client for Android and the web. Point the client at your server and
+it reads a single ledger built from manual transactions, connected exchange accounts and
+watch-only Bitcoin wallets, reconciled against the chain.
+
+> **No account with a third party.** No ads, no telemetry, no paywall. Point the client at your
+> own server and keep your holdings on infrastructure you control.
+>
+> **Watch-only, always.** Hodler reads public chain data and exchange history. It never asks for
+> a seed phrase, a private key or a signature.
+>
+> **The server does the math.** Net invested, ROI, yearly performance and the tax-free amount are
+> calculated once, in the backend, so the phone, the tablet and the browser never disagree.
+
+## One-click deploy
+
+Every option below runs the same self-hosted instance with its own database — nothing is shared
+with anyone else. Pick the host you already use. To run the bundled `docker-compose.yaml`
+yourself, use [TryDirect](https://try.direct/deploy).
+
+<p align="center">
+  <a href="https://railway.com/new/template?template=https://github.com/assemnabill/Hodler"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="48"></a>&nbsp;&nbsp;
+  <a href="https://render.com/deploy?repo=https://github.com/assemnabill/Hodler"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="48"></a>&nbsp;&nbsp;
+  <a href="https://www.pikapods.com/apps"><img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="48"></a>
+</p>
+
+<p align="center">
+  <a href="https://zenith.hosting/apps"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith" height="48"></a>&nbsp;&nbsp;
+  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/assemnabill/Hodler/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="48"></a>
+</p>
+
+Whichever host you choose, Hodler needs three things: the `ghcr.io/assemnabill/hodler` image
+(or the checkout's `Dockerfile`), a PostgreSQL database and a Redis instance. On a platform
+that takes connection strings directly, set `ConnectionStrings__hodler-db` and
+`ConnectionStrings__cache` next to `JWT_SECRET_KEY` and `COIN_DESK_API_KEY`. The catalog-based
+hosts run the published image and need the app added to their catalog first.
 
 ## Features
 
@@ -38,60 +89,37 @@ own server and keep your holdings on infrastructure you control.
   notes and explorer links.
 - **Exchange sync** — connect Bitpanda or Kraken accounts and import their trade and ledger
   history.
-- **Watch-only wallets** — connect a hardware-wallet descriptor, an extended public key or
-  a single Bitcoin address. Hodler imports the on-chain history and reconciles it against
-  the address balance.
-- **One ledger** — manual transactions and every connected wallet's on-chain transactions
-  are returned together by the backend.
+- **Watch-only wallets** — connect a hardware-wallet descriptor, an extended public key or a
+  single Bitcoin address. Hodler imports the on-chain history and reconciles it against the
+  address balance.
+- **One ledger** — manual transactions and every connected wallet's on-chain transactions are
+  returned together by the backend.
 - **Live valuation** — BTC prices over REST and SignalR (`priceCatalogHub`), a value chart,
   holdings, net invested, profit/loss and ROI.
 - **Yearly performance** — backend-calculated year-end value, signed fiat delta, percentage
   change and net invested for every year.
-- **Tax awareness** — configurable exemption period and a tax-free amount calculated with
-  FIFO.
+- **Tax awareness** — configurable exemption period and a tax-free amount calculated with FIFO.
 - **Multi-currency** — USD, EUR, CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK.
 - **Backup and restore** — export and restore a portfolio without a vendor account.
 
 ### Client
 
 - Android app and responsive web/PWA build from the same Flutter codebase.
-- Light and dark themes, Bitcoin-orange glassmorphism, privacy mode that masks every
-  portfolio figure.
+- Light and dark themes, Bitcoin-orange glassmorphism, privacy mode that masks every portfolio
+  figure.
 - JWT authentication, TOTP two-factor authentication and biometric unlock on Android.
 - English, German, Spanish, Farsi and Arabic, including right-to-left layouts.
-- Server selection at runtime: the app stores the API URL in secure storage, so one build
-  can talk to any Hodler server. A web build served by the Hodler API image binds to its
-  own origin automatically.
+- Server selection at runtime: the app stores the API URL in secure storage, so one build can
+  talk to any Hodler server. A web build served by the Hodler API image binds to its own origin
+  automatically.
 
 ### Self-hosting
 
 - One Docker image contains the API and the compiled web client.
 - PostgreSQL and Redis run alongside it in the provided Compose file.
-- Background work (wallet imports, display-currency revaluation) goes through a
-  transactional outbox, so requests return immediately.
-- Exchange API credentials are encrypted at rest with AES-256-GCM and only ever returned
-  masked.
-
-## Repository layout
-
-This is a monorepo: the backend and the Flutter client live together and are versioned,
-tested and released as one project.
-
-| Path | Contents |
-| --- | --- |
-| `Hodler.Domain/` | Models, aggregates, ports and domain failures. No infrastructure. |
-| `Hodler.Application/` | MediatR commands/queries, services and mappings. |
-| `Hodler.Contracts/` | API request/response DTOs. |
-| `Hodler.Integration.ExternalApis/` | CoinDesk, Bitpanda, Kraken and Blockstream clients. |
-| `Hodler.Integration.Repositories/` | EF Core/PostgreSQL, migrations and the embedded price seed. |
-| `Hodler.ApiService/` | ASP.NET Core API, controllers, SignalR, authentication and DI. |
-| `Hodler.AppHost/` | Aspire orchestration: PostgreSQL, Redis, pgweb, the API and the Flutter web dev server. |
-| `Hodler.ServiceDefaults/` | Shared Aspire service defaults. |
-| `Hodler.Domain.Tests/`, `Hodler.ApiService.Tests/` | xUnit test projects. |
-| `Hodler.Mobile/` | Flutter Android + web client. See `Hodler.Mobile/AGENTS.md`. |
-| `tools/Hodler.PriceHistoryImport/` | One-off tool that builds and imports the historical price seed. |
-| `Dockerfile` | Combined API + Flutter web image. |
-| `docker-compose.yaml` | Self-hosting stack: Hodler, PostgreSQL and Redis. |
+- Background work (wallet imports, display-currency revaluation) goes through a transactional
+  outbox, so requests return immediately.
+- Exchange API credentials are encrypted at rest with AES-256-GCM and only ever returned masked.
 
 ## Quick start (self-hosting)
 
@@ -112,8 +140,8 @@ The CI pipeline publishes one image:
 | --- | --- |
 | `ghcr.io/assemnabill/hodler` | API + embedded Flutter web client. This is the complete self-hosted instance. |
 
-It is published as `:dev` from the `dev` branch, `:latest` from `main`, and one semver tag
-for every `v*.*.*` release tag.
+It is published as `:dev` from the `dev` branch, `:latest` from `main`, and one semver tag for
+every `v*.*.*` release tag.
 
 ### Configuration
 
@@ -131,10 +159,10 @@ for every `v*.*.*` release tag.
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 
-Historical prices come from the [CoinDesk Data API](https://data-api.coindesk.com/)
-(powered by CryptoCompare) and need an API key. The free plan is heavily rate limited
-(roughly 1 request per second, 10 per minute, 100 per hour and 100 per day at the time of
-writing), so check your plan before importing a long history.
+Historical prices come from the [CoinDesk Data API](https://data-api.coindesk.com/) (powered by
+CryptoCompare) and need an API key. The free plan is heavily rate limited (roughly 1 request per
+second, 10 per minute, 100 per hour and 100 per day at the time of writing), so check your plan
+before importing a long history.
 
 ```json
 {
@@ -149,30 +177,121 @@ writing), so check your plan before importing a long history.
 }
 ```
 
-- `PageRequestIntervalMilliseconds` is the pause between paginated history requests. The
-  default respects the free plan's one-request-per-second limit.
+- `PageRequestIntervalMilliseconds` is the pause between paginated history requests. The default
+  respects the free plan's one-request-per-second limit.
 - `FailureCooldownMinutes` pauses the client after a generic failure.
 - `RateLimitFallbackMinutes` is used only when a `429` response carries no reset information;
   otherwise the reset reported by CoinDesk is honoured.
 
 When CoinDesk answers `429 Too Many Requests`, Hodler records the reset instant in Redis and
 stops requesting prices on every instance until it expires. Requests that need a price keep
-working with the values already stored in the database. Today's candle is never requested
-from the historical endpoint because it is still open; the current spot price is stored
-instead. Closed ranges are downloaded in pages of at most 2000 days, and only for dates
-that are missing from the database.
+working with the values already stored in the database. Today's candle is never requested from
+the historical endpoint because it is still open; the current spot price is stored instead.
+Closed ranges are downloaded in pages of at most 2000 days, and only for dates that are missing
+from the database.
 
-Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random secret of at
-least 32 characters to keep that encryption key independent from the JWT signing key:
+Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random secret of at least
+32 characters to keep that encryption key independent from the JWT signing key:
 
 ```bash
 export ApiKeyEncryption__Key="<random 32+ character secret>"
 ```
 
-If `ApiKeyEncryption__Key` is not set, a separate AES-256 key is derived from
-`Jwt__SecretKey` with HKDF, so existing deployments keep working. Existing plaintext rows are
-transparently re-encrypted the next time the user is saved. API responses only ever expose a
-masked form such as `kr........51d`, never the full credential.
+If `ApiKeyEncryption__Key` is not set, a separate AES-256 key is derived from `Jwt__SecretKey`
+with HKDF, so existing deployments keep working. Existing plaintext rows are transparently
+re-encrypted the next time the user is saved. API responses only ever expose a masked form such
+as `kr........51d`, never the full credential.
+
+## Wallets and exchanges
+
+Hodler reads public Bitcoin wallet data; it never asks a wallet to sign anything. The connect
+flow imports a watch-only descriptor or xpub from a hardware wallet, or takes a single receive
+address, and works identically on web and mobile. No USB, WebHID or device transport is
+involved: the brand only decides which export steps Hodler shows.
+
+| Wallet | Where the descriptor or xpub comes from |
+| --- | --- |
+| **BitBox02** | In the BitBoxApp, open the Bitcoin account, choose **Account info → View account details**, and copy the **Descriptor (wpkh)** or **Extended public key**. |
+| **Coldcard** | On the device, open **Advanced/Tools → Export Wallet → Descriptor**, pick the account, choose **Segwit P2WPKH**, and export to SD card, virtual disk, NFC or QR. Paste the full `wpkh(...)` string with its checksum. |
+| **Ledger** | Ledger exposes the account xpub only. Export it at `m/84'/0'/0'` through a BIP-388 coordinator (Sparrow, Specter, Entropy Lab) and approve it on the device, then paste the descriptor it builds or the xpub itself. |
+| **Trezor** | The same coordinator route (Sparrow, Specter), or `trezorctl btc get-descriptor -t wpkh -n 0`, then paste the descriptor or xpub. |
+| **Keystone** | **Receive BTC → […] → Export xPub** shows the xpub as a QR code; export to microSD or paste the xpub that a coordinator (Sparrow, Specter, Nunchuk) wraps into a `wpkh(...)` descriptor. |
+| **Liana** | **Settings → Wallet → Export descriptor** saves a descriptor file. Wallets with a recovery path export Miniscript; import the `wpkh()` descriptor of a single-key wallet. |
+| **Any address** | Manual entry works with any Bitcoin wallet: copy the receive address from the wallet app and paste it in. |
+
+`WalletType` keeps Cake and Trust reserved for future integrations. Every connect sends a
+single-element `addresses` list to the backend, which persists it and syncs its history. The
+selected server must be reachable before connecting; the address import is performed by the
+backend outbox.
+
+### How the import works
+
+Wallet connections persist every address the client sends. `POST /api/Portfolio/Wallets/connect`
+accepts an `addresses` array (the first entry becomes the wallet's primary address); the API and
+the Flutter models expose `addresses` only. The legacy `Address` column is backfilled into
+`Addresses` and then dropped by the `RemoveBitcoinWalletAddress` migration.
+
+A single watch-only descriptor or extended public key in `addresses` is auto-detected with
+NBitcoin: `wpkh`, `sh(wpkh)`, `pkh` and key-path `tr` descriptors are supported, as are bare
+`xpub`, `zpub` and `ypub` keys (the SLIP-132 prefix selects native or wrapped SegWit).
+Whitespace, Markdown escaping and the descriptor checksum are ignored. The derived primary
+address is stored together with the descriptor in the `Descriptor` column added by the
+`AddBitcoinWalletDescriptor` migration. The background import scans the receive and change
+chains up to the BIP44 gap limit (20 consecutive unused addresses, capped at 100) and persists
+the discovered range, so addresses used after the initial import are picked up on the next sync.
+
+The connect endpoint only persists addresses and enqueues a `BitcoinWalletConnected` domain
+event. The transactional outbox processor runs the Blockstream import after the request commits,
+so connecting returns immediately even for wallets with long histories. Display-currency
+revaluation uses the same queued-event path and also runs off the request thread.
+
+Synchronization walks Blockstream's paginated `txs/chain` endpoint for every address until the
+address' own reported transaction count is reached, includes the mempool page, merges
+transactions shared by multiple addresses, and uses the current time for unconfirmed
+transactions instead of the zero `block_time` value. `BitcoinWallet.SyncAsync` re-imports the
+complete history on every sync and verifies that the net of all received/sent flows equals the
+wallet balance. A mismatch is recorded as a domain failure instead of fabricating an opening
+position; this also repairs wallets truncated by the legacy 25-transaction import.
+
+The public Blockstream API starts throttling after roughly 600 page requests, so extremely busy
+addresses (the genesis address has 67,504 transactions, i.e. ~2,700 pages) cannot be imported
+transaction by transaction. The importer therefore fetches the newest
+`Bitcoin__MaxTransactionsPerAddress` transactions (2,000 by default) and the portfolio aggregates
+the *older* net from the on-chain statistics, so holdings still match the chain exactly. Only a
+complete history is reconciled field by field: if a complete import does not add up to the
+balance the sync fails with `BitcoinWalletHistoryMismatchFailure` instead of storing inconsistent
+data. Point `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance to remove the public rate
+limit and raise the import depth.
+
+`GET /api/Portfolio/Wallets` always returns the 250 most recent transactions plus
+`totalTransactionCount`, so importing a huge address cannot produce multi-megabyte responses.
+Wallet-connect imports are rate-limited per user, and the public configuration endpoint is
+rate-limited per IP.
+
+On-chain transactions are not editable ledger entries. Their only editable field is the note:
+`POST /api/Portfolio/transactions/{transactionId}/note` updates a manual **or** blockchain
+transaction.
+
+## How the numbers are calculated
+
+The backend is the single source of truth for portfolio logic. The client renders what the API
+returns and must not merge, re-aggregate or re-derive financial data.
+
+- `GET /api/Portfolio/transactions` returns the complete ledger: manual/exchange transactions
+  **and** the on-chain transactions of every connected wallet. `netBtc` and `netFiatAmount` from
+  that response are authoritative.
+- Manual `Received`/`Sent` transfer rows are display-only. Wallet on-chain rows affect metrics
+  only when the wallet has `treatTransactionsAsInvestments` enabled; otherwise they are
+  display-only. This prevents double counting when an exchange purchase is also held in a
+  connected wallet.
+- Yearly performance comes from `GET /api/Portfolio/valueChart`. Its `yearlyPerformance` list
+  contains the signed fiat delta, percentage change, year-end value and net invested for each
+  calendar year. The formula is `delta = last spot − first spot of the year`,
+  `percentage = delta / first spot` and `net invested = first spot`; it is deliberately not
+  adjusted for contributions or cost basis.
+- The tax-free amount counts only buys older than the configured exemption period, subtracts
+  every sell with FIFO, and caps the result at current holdings. `TaxFreeFiatAmount` is the fiat
+  value the user could cash out tax-free today, not a gain.
 
 ## Development
 
@@ -182,8 +301,8 @@ masked form such as `kr........51d`, never the full credential.
   `global.json`).
 - The .NET Aspire workload: `dotnet workload install aspire`.
 - [Flutter](https://docs.flutter.dev/get-started/install) **3.44.7** for client work.
-- JDK 21 for Android builds. Flutter otherwise picks up Android Studio's bundled JBR, which
-  the pinned Gradle/AGP versions reject.
+- JDK 21 for Android builds. Flutter otherwise picks up Android Studio's bundled JBR, which the
+  pinned Gradle/AGP versions reject.
 - Docker for the self-hosted stack (optional for backend development).
 
 ### Backend
@@ -198,18 +317,18 @@ dotnet test --no-build
 dotnet run --project Hodler.AppHost
 ```
 
-The AppHost runs `flutter run -d web-server` from `Hodler.Mobile` and wires it to the API
-through `--dart-define=HODLER_API_URL=...`, so the dev build skips the server-selection
-screen. Open the `web` endpoint in the Aspire dashboard to use the app. Flutter must be on
-`PATH`; set `Hodler__WebDevServer=false` (or `Hodler:WebDevServer=false`) to start the
-backend stack without the UI.
+The AppHost runs `flutter run -d web-server` from `Hodler.Mobile` and wires it to the API through
+`--dart-define=HODLER_API_URL=...`, so the dev build skips the server-selection screen. Open the
+`web` endpoint in the Aspire dashboard to use the app. Flutter must be on `PATH`; set
+`Hodler__WebDevServer=false` (or `Hodler:WebDevServer=false`) to start the backend stack without
+the UI.
 
 `dotnet run` from the repository root does not work because there is no project file there.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
 `ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
 
-Outside Development, startup throws unless `Jwt__SecretKey` is set and at least 32 bytes.
-The CoinDesk key is read from `ExternalApis__CoinDesk__ApiKey`.
+Outside Development, startup throws unless `Jwt__SecretKey` is set and at least 32 bytes. The
+CoinDesk key is read from `ExternalApis__CoinDesk__ApiKey`.
 
 Publish Compose artifacts with `aspire publish -o docker-compose-artifacts` (see
 `Hodler.AppHost/docker-compose-cmd`).
@@ -230,13 +349,13 @@ flutter build apk --release
 flutter build web --release --base-href "/" --pwa-strategy offline-first
 ```
 
-Flutter **3.44.7** is used by CI, the root `Dockerfile` and the release workflow. Keep all
-three in sync with your local SDK; API signatures differ between Flutter versions. The app
-has no backend fixtures: standalone builds ask for the API URL, and most screens need a live
-server. A web build served by the combined Hodler image contains
+Flutter **3.44.7** is used by CI, the root `Dockerfile` and the release workflow. Keep all three
+in sync with your local SDK; API signatures differ between Flutter versions. The app has no
+backend fixtures: standalone builds ask for the API URL, and most screens need a live server. A
+web build served by the combined Hodler image contains
 `<meta name="hodler-embedded" content="true">` in `index.html`, while the AppHost dev server
-passes `--dart-define=HODLER_API_URL=...`; in both cases the client binds to the known API
-and skips server selection.
+passes `--dart-define=HODLER_API_URL=...`; in both cases the client binds to the known API and
+skips server selection.
 
 ### Tests
 
@@ -249,22 +368,43 @@ dotnet test Hodler.Domain.Tests --filter FullyQualifiedName~PortfolioSyncTransac
 cd Hodler.Mobile && flutter test --concurrency=2
 ```
 
-Backend tests are pure xUnit and need no database or containers. Client tests use
-`flutter_test` with hand-written fakes and no mockito/mocktail; keep the suite pinned to
-`--concurrency=2`, because bare `flutter test` starts one engine per core and can freeze
-mid-run on a memory-tight machine (see `Hodler.Mobile/AGENTS.md`). Live proof-of-concept
-wallet tests are opt-in:
+Backend tests are pure xUnit and need no database or containers. Client tests use `flutter_test`
+with hand-written fakes and no mockito/mocktail; keep the suite pinned to `--concurrency=2`,
+because bare `flutter test` starts one engine per core and can freeze mid-run on a
+memory-tight machine (see `Hodler.Mobile/AGENTS.md`). Live proof-of-concept wallet tests are
+opt-in:
 
 ```bash
 HODLER_RUN_LIVE_TESTS=1 dotnet test --filter Category=Integration
 ```
 
+## Repository layout
+
+This is a monorepo: the backend and the Flutter client live together and are versioned, tested
+and released as one project.
+
+| Path | Contents |
+| --- | --- |
+| `Hodler.Domain/` | Models, aggregates, ports and domain failures. No infrastructure. |
+| `Hodler.Application/` | MediatR commands/queries, services and mappings. |
+| `Hodler.Contracts/` | API request/response DTOs. |
+| `Hodler.Integration.ExternalApis/` | CoinDesk, Bitpanda, Kraken and Blockstream clients. |
+| `Hodler.Integration.Repositories/` | EF Core/PostgreSQL, migrations and the embedded price seed. |
+| `Hodler.ApiService/` | ASP.NET Core API, controllers, SignalR, authentication and DI. |
+| `Hodler.AppHost/` | Aspire orchestration: PostgreSQL, Redis, pgweb, the API and the Flutter web dev server. |
+| `Hodler.ServiceDefaults/` | Shared Aspire service defaults. |
+| `Hodler.Domain.Tests/`, `Hodler.ApiService.Tests/` | xUnit test projects. |
+| `Hodler.Mobile/` | Flutter Android + web client. See `Hodler.Mobile/AGENTS.md`. |
+| `tools/Hodler.PriceHistoryImport/` | One-off tool that builds and imports the historical price seed. |
+| `Dockerfile` | Combined API + Flutter web image. |
+| `docker-compose.yaml` | Self-hosting stack: Hodler, PostgreSQL and Redis. |
+
 ## Database and migrations
 
-`HodlerDbInitializer` migrates every DbContext on startup, imports the embedded historical
-price seed and then syncs recent prices. Migration commands live in
-`Hodler.Integration.Repositories/AddMigration`; use per-context output directories and the API
-as the startup project:
+`HodlerDbInitializer` migrates every DbContext on startup, imports the embedded historical price
+seed and then syncs recent prices. Migration commands live in
+`Hodler.Integration.Repositories/AddMigration`; use per-context output directories and the API as
+the startup project:
 
 ```bash
 dotnet ef migrations add <Name> \
@@ -275,37 +415,36 @@ dotnet ef migrations add <Name> \
 ```
 
 The contexts are Portfolio, User, BitcoinPrices and Outbox (`Migrations/Portfolio`,
-`Migrations/User`, `Migrations/BitcoinPrices`, `Migrations/Outbox`). Design-time factories
-read `HODLER_DB_CONNECTION`. `dotnet-ef` is not pinned in a local tool manifest.
+`Migrations/User`, `Migrations/BitcoinPrices`, `Migrations/Outbox`). Design-time factories read
+`HODLER_DB_CONNECTION`. `dotnet-ef` is not pinned in a local tool manifest.
 
 All API contexts share one scoped `NpgsqlConnection`, so a command can transact across them.
 Register new contexts through `WebApplicationBuilderExtensions.AddSharedDbContext`.
 
 ## Historical price seed
 
-Hodler ships a gzip CSV of daily Bitcoin closes embedded in
-`Hodler.Integration.Repositories` (`BitcoinPrices/Seed/bitcoin-prices.csv.gz`). On startup
-`HodlerDbInitializer` imports the missing rows before the CoinDesk tail sync, so a fresh
-installation has the full history of every display currency without spending API quota.
-Rows that already exist are never overwritten.
+Hodler ships a gzip CSV of daily Bitcoin closes embedded in `Hodler.Integration.Repositories`
+(`BitcoinPrices/Seed/bitcoin-prices.csv.gz`). On startup `HodlerDbInitializer` imports the missing
+rows before the CoinDesk tail sync, so a fresh installation has the full history of every display
+currency without spending API quota. Rows that already exist are never overwritten.
 
 - Range: 2010-08-18 to the day before the seed was generated. Bitcoin did not trade before
-  2010-07-17, and none of the free sources have a price for its first month of trading, so
-  the file starts at 2010-08-18 (nothing is invented for 2008–2010).
+  2010-07-17, and none of the free sources have a price for its first month of trading, so the
+  file starts at 2010-08-18 (nothing is invented for 2008–2010).
 - USD: Bitstamp daily closes (2011-08 and later), blockchain.info daily averages before that.
-- EUR: Bitstamp BTC/EUR closes (2016-04 and later), otherwise derived from BTC/USD and the
-  ECB EUR/USD reference rate.
+- EUR: Bitstamp BTC/EUR closes (2016-04 and later), otherwise derived from BTC/USD and the ECB
+  EUR/USD reference rate.
 - CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK: BTC-EUR × the ECB reference rate of the
-  day. Rates are forward filled over weekends and TARGET holidays, so every BTC day has a
-  value.
-- `bitcoin-prices.seed.json` next to the CSV records the generated date, sources and row count
-  per currency.
+  day. Rates are forward filled over weekends and TARGET holidays, so every BTC day has a value.
+- `bitcoin-prices.seed.json` next to the CSV records the generated date, sources and row count per
+  currency.
 
 Set `Bitcoin__PricesSeed__Enabled=false` to skip the import (for example when the table is
-already populated and you want a faster startup). After the seed, CoinDesk is only used for
-days newer than the file, and today's price comes from the current ticker.
+already populated and you want a faster startup). After the seed, CoinDesk is only used for days
+newer than the file, and today's price comes from the current ticker.
 
-### Refreshing the seed
+<details>
+<summary><strong>Refreshing the seed</strong></summary>
 
 The one-off tool lives in `tools/Hodler.PriceHistoryImport` and is not part of the runtime:
 
@@ -328,112 +467,12 @@ dotnet run --project tools/Hodler.PriceHistoryImport -- seed \
 ```
 
 `build` caches every raw response under `.price-cache/`, so re-runs do not hit the APIs again.
-CoinGecko is the fallback for missing days within the last 365 days (the free plan window),
-and `--eur-from-usd` derives BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's
-pair. Scheduled releases can run `build` before tagging, which keeps the newest gap at a few
-weeks at most; the runtime CoinDesk sync fills the rest.
+CoinGecko is the fallback for missing days within the last 365 days (the free plan window), and
+`--eur-from-usd` derives BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's pair.
+Scheduled releases can run `build` before tagging, which keeps the newest gap at a few weeks at
+most; the runtime CoinDesk sync fills the rest.
 
-## Wallet connections
-
-Hodler reads public Bitcoin wallet data; it never asks a wallet to sign anything. The connect
-flow imports a watch-only descriptor or xpub from a hardware wallet, or takes a single
-receive address, and works identically on web and mobile. No USB, WebHID or device transport
-is involved: the brand only decides which export steps Hodler shows.
-
-- **BitBox (BitBox02)** — in the BitBoxApp, open the Bitcoin account, choose
-  **Account info → View account details**, and copy the **Descriptor (wpkh)** or
-  **Extended public key**.
-- **Coldcard** — on the device, open **Advanced/Tools → Export Wallet → Descriptor**, pick
-  the account, choose **Segwit P2WPKH**, and export to SD card, virtual disk, NFC or QR.
-  Paste the full `wpkh(...)` string with its checksum.
-- **Ledger** — Ledger exposes the account xpub only. Export it at `m/84'/0'/0'` through a
-  BIP-388 coordinator (Sparrow, Specter, Entropy Lab) and approve it on the device, then paste
-  the descriptor it builds or the xpub itself.
-- **Trezor** — the same coordinator route (Sparrow, Specter), or
-  `trezorctl btc get-descriptor -t wpkh -n 0`, then paste the descriptor or xpub.
-- **Keystone** — **Receive BTC → […] → Export xPub** shows the xpub as a QR code; export to
-  microSD or paste the xpub that a coordinator (Sparrow, Specter, Nunchuk) wraps into a
-  `wpkh(...)` descriptor.
-- **Liana** — **Settings → Wallet → Export descriptor** saves a descriptor file. Wallets with a
-  recovery path export Miniscript; import the `wpkh()` descriptor of a single-key wallet.
-- **Manual entry** — works with any Bitcoin wallet: copy the receive address from the wallet
-  app and paste it in.
-
-`WalletType` keeps Cake and Trust reserved for future integrations. Every connect sends a
-single-element `addresses` list to the backend, which persists it and syncs its history. The
-selected server must be reachable before connecting; the address import is performed by the
-backend outbox.
-
-### How the import works
-
-Wallet connections persist every address the client sends. `POST /api/Portfolio/Wallets/connect`
-accepts an `addresses` array (the first entry becomes the wallet's primary address); the API
-and the Flutter models expose `addresses` only. The legacy `Address` column is backfilled into
-`Addresses` and then dropped by the `RemoveBitcoinWalletAddress` migration.
-
-A single watch-only descriptor or extended public key in `addresses` is auto-detected with
-NBitcoin: `wpkh`, `sh(wpkh)`, `pkh` and key-path `tr` descriptors are supported, as are bare
-`xpub`, `zpub` and `ypub` keys (the SLIP-132 prefix selects native or wrapped SegWit).
-Whitespace, Markdown escaping and the descriptor checksum are ignored. The derived primary
-address is stored together with the descriptor in the `Descriptor` column added by the
-`AddBitcoinWalletDescriptor` migration. The background import scans the receive and change
-chains up to the BIP44 gap limit (20 consecutive unused addresses, capped at 100) and
-persists the discovered range, so addresses used after the initial import are picked up on
-the next sync.
-
-The connect endpoint only persists addresses and enqueues a `BitcoinWalletConnected` domain
-event. The transactional outbox processor runs the Blockstream import after the request
-commits, so connecting returns immediately even for wallets with long histories.
-Display-currency revaluation uses the same queued-event path and also runs off the request
-thread.
-
-Synchronization walks Blockstream's paginated `txs/chain` endpoint for every address until
-the address' own reported transaction count is reached, includes the mempool page, merges
-transactions shared by multiple addresses, and uses the current time for unconfirmed
-transactions instead of the zero `block_time` value. `BitcoinWallet.SyncAsync` re-imports the
-complete history on every sync and verifies that the net of all received/sent flows equals
-the wallet balance. A mismatch is recorded as a domain failure instead of fabricating an
-opening position; this also repairs wallets truncated by the legacy 25-transaction import.
-
-The public Blockstream API starts throttling after roughly 600 page requests, so extremely
-busy addresses (the genesis address has 67,504 transactions, i.e. ~2,700 pages) cannot be
-imported transaction by transaction. The importer therefore fetches the newest
-`Bitcoin__MaxTransactionsPerAddress` transactions (2,000 by default) and the portfolio
-aggregates the *older* net from the on-chain statistics, so holdings still match the chain
-exactly. Only a complete history is reconciled field by field: if a complete import does not
-add up to the balance the sync fails with `BitcoinWalletHistoryMismatchFailure` instead of
-storing inconsistent data. Point `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance
-to remove the public rate limit and raise the import depth.
-
-`GET /api/Portfolio/Wallets` always returns the 250 most recent transactions plus
-`totalTransactionCount`, so importing a huge address cannot produce multi-megabyte responses.
-Wallet-connect imports are rate-limited per user, and the public configuration endpoint is
-rate-limited per IP.
-
-On-chain transactions are not editable ledger entries. Their only editable field is the note:
-`POST /api/Portfolio/transactions/{transactionId}/note` updates a manual **or** blockchain
-transaction.
-
-## How the numbers are calculated
-
-The backend is the single source of truth for portfolio logic. The client renders what the API
-returns and must not merge, re-aggregate or re-derive financial data.
-
-- `GET /api/Portfolio/transactions` returns the complete ledger: manual/exchange transactions
-  **and** the on-chain transactions of every connected wallet. `netBtc` and `netFiatAmount`
-  from that response are authoritative.
-- Manual `Received`/`Sent` transfer rows are display-only. Wallet on-chain rows affect metrics
-  only when the wallet has `treatTransactionsAsInvestments` enabled; otherwise they are
-  display-only. This prevents double counting when an exchange purchase is also held in a
-  connected wallet.
-- Yearly performance comes from `GET /api/Portfolio/valueChart`. Its `yearlyPerformance` list
-  contains the signed fiat delta, percentage change, year-end value and net invested for each
-  calendar year. The formula is `delta = last spot − first spot of the year`,
-  `percentage = delta / first spot` and `net invested = first spot`; it is deliberately not
-  adjusted for contributions or cost basis.
-- The tax-free amount counts only buys older than the configured exemption period, subtracts
-  every sell with FIFO, and caps the result at current holdings. `TaxFreeFiatAmount` is the
-  fiat value the user could cash out tax-free today, not a gain.
+</details>
 
 ## CI/CD and releases
 
@@ -445,19 +484,18 @@ returns and must not merge, re-aggregate or re-derive financial data.
 | `docker-publish.yml` | Builds and pushes the combined `hodler` image (API + embedded web client) on `main`/`dev` and `v*.*.*` tags. |
 
 Release tags are finalised only after a successful APK build. `main` publishes the next stable
-version, `dev` publishes a `v<version>-dev.<run_number>` prerelease, and existing tags are
-reused on workflow re-runs. The tag and release are created with `GITHUB_TOKEN`, so the run
-does not re-trigger itself.
+version, `dev` publishes a `v<version>-dev.<run_number>` prerelease, and existing tags are reused
+on workflow re-runs. The tag and release are created with `GITHUB_TOKEN`, so the run does not
+re-trigger itself.
 
 Docker publishing pushes exactly one tag per event — `:dev` from `dev`, `:latest` from `main`,
 and a single semver tag on release tags. The release server image is signed keyless with cosign.
 Because GHCR has no OCI 1.1 Referrers API, the `.sig`/`.pem` bundle is attached to the GitHub
-Release instead of being pushed into the image package, so GHCR only receives the image
-itself.
+Release instead of being pushed into the image package, so GHCR only receives the image itself.
 
 There is no iOS platform directory in `Hodler.Mobile`; distribution is Android APK plus the
-web/PWA build. The previous placeholder iOS and Google Play workflows were removed because
-they could not run against this codebase.
+web/PWA build. The previous placeholder iOS and Google Play workflows were removed because they
+could not run against this codebase.
 
 ## Contributing
 
@@ -471,24 +509,45 @@ Contributions are welcome.
 3. Make the change, add or update tests, and run the relevant suite.
 4. Commit, push to your fork and open a Pull Request describing the change.
 
-Keep portfolio and accounting logic in the backend, render API results in the client, and
-follow the architecture rules in `AGENTS.md` (backend) and `Hodler.Mobile/AGENTS.md` (client).
+Keep portfolio and accounting logic in the backend, render API results in the client, and follow
+the architecture rules in `AGENTS.md` (backend) and `Hodler.Mobile/AGENTS.md` (client).
 
 ## Support
 
-Hodler is free and open source, with no ads, no account and no paywall. If it saves you time,
-a one-off tip is welcome. It stays voluntary and unlocks nothing in the app.
+Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a
+one-off tip is welcome. It stays voluntary and unlocks nothing in the app.
 
-- [GitHub Sponsors](https://github.com/sponsors/assemnabill)
-- [Buy me a coffee](https://buymeacoffee.com/upliftedrockband)
-- [Ko-fi](https://ko-fi.com/upliftedrockband)
+<!--
+  GitHub strips <script> from READMEs, so the interactive Buy Me a Coffee and Ko-fi widgets
+  cannot run here. The buttons below are the providers' official static artwork, linked to the
+  same destinations as the supplied widgets:
+
+    Buy Me a Coffee: data-slug="upliftedrockband", data-color="#FFDD00"
+    Ko-fi: page "O5O71E0KGT" (ko-fi.com/upliftedrockband), colour #72A4F2
+
+  The repo's .github/FUNDING.yml already exposes the same links through GitHub's Sponsor button.
+
+  Original widgets, kept here for a page that allows scripts:
+
+  <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="upliftedrockband" data-color="#FFDD00" data-emoji="" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff"></script>
+
+  <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
+  <script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'O5O71E0KGT');kofiwidget2.draw();</script>
+-->
+
+<p align="center">
+  <a href="https://github.com/sponsors/assemnabill"><img src="https://img.shields.io/badge/GitHub_Sponsors-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="48"></a>
+  <a href="https://www.buymeacoffee.com/upliftedrockband"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>
+  <a href="https://ko-fi.com/upliftedrockband"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="48"></a>
+</p>
 
 ## License
 
-No `LICENSE` file is currently included in this repository. The source is published so people
-can inspect it, self-host it and contribute; until a license is added, copyright remains with
-the author and no license is granted beyond GitHub's terms of service. If you want to reuse
-the code in another project, open an issue to clarify licensing first.
+Hodler is and will remain free and open for everyone. It's licensed under **AGPL-3.0**: if you
+modify, redistribute or deploy it (including as a web service), you must release your source code
+under the same license and credit the original authors.
+
+The full terms are in [LICENSE](LICENSE).
 
 ## Acknowledgments
 

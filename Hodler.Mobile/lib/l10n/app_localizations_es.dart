@@ -2038,6 +2038,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get landingFooterImpressum => 'Aviso legal';
 
   @override
+  String get landingFooterTerms => 'Términos de uso';
+
+  @override
   String get impressumTitle => 'Aviso legal';
 
   @override
@@ -2431,6 +2434,111 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocBackToTop => 'Volver arriba';
+
+  @override
+  String get termsDocTitle => 'Términos de uso y descargo de responsabilidad';
+
+  @override
+  String get termsDocLastUpdated => 'Última actualización: diciembre de 2026';
+
+  @override
+  String get termsDocIntro =>
+      'Estos términos regulan el uso de esta instancia de Hodler. Describen qué es el servicio, qué no garantiza y las reglas que se aplican mientras lo utilizas.';
+
+  @override
+  String get termsDocIncompleteNote =>
+      'Todavía no se han facilitado los datos del operador. Hasta entonces, estos términos de uso están incompletos.';
+
+  @override
+  String get termsDocContents => 'Contenido';
+
+  @override
+  String get termsDocScopeTitle => 'Ámbito y proveedor';
+
+  @override
+  String get termsDocScopeBody =>
+      'Este servicio lo opera [Nombre legal requerido] (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.';
+
+  @override
+  String get termsDocFreeTitle => 'Prestación gratuita y donaciones';
+
+  @override
+  String get termsDocFreeBody =>
+      'El uso del Servicio es gratuito. No existe obligación de pago. Las donaciones voluntarias sirven exclusivamente para cubrir los costes de funcionamiento (servidor, mantenimiento) y no otorgan derecho a funciones concretas, soporte ni un nivel de disponibilidad determinado.';
+
+  @override
+  String get termsDocAdviceTitle =>
+      'Sin asesoramiento financiero, de inversión ni fiscal';
+
+  @override
+  String get termsDocAdviceBody =>
+      'El Servicio no constituye en ningún caso asesoramiento de inversión, asesoramiento financiero, asesoramiento fiscal ni ninguna otra forma de asesoramiento profesional. Toda la información, los datos de precios y los cálculos mostrados en el Servicio tienen únicamente fines informativos y de entretenimiento. No son aptos como base para decisiones financieras.\n\nNo asumimos responsabilidad alguna por pérdidas financieras, lucro cesante u otros perjuicios derivados del uso de los datos mostrados o de las decisiones tomadas a partir de ellos. No se garantiza la exactitud, integridad ni actualidad de los datos de precios mostrados. Para cuestiones financieras y fiscales, consulta a un asesor profesional cualificado.';
+
+  @override
+  String get termsDocAsIsTitle => 'Prestación «tal cual»';
+
+  @override
+  String get termsDocAsIsBody =>
+      'El Servicio se presta «tal cual» y «según disponibilidad». No ofrecemos garantía expresa ni implícita sobre la disponibilidad, ausencia de errores, seguridad o idoneidad del Servicio para un fin concreto.\n\nNos reservamos el derecho de modificar, restringir, suspender o interrumpir definitivamente el Servicio en cualquier momento y sin previo aviso. No existe derecho a una duración de disponibilidad determinada.';
+
+  @override
+  String get termsDocLiabilityTitle => 'Limitación de responsabilidad';
+
+  @override
+  String get termsDocLiabilityBody =>
+      'Respondemos sin limitación por dolo y negligencia grave, así como por lesiones a la vida, el cuerpo o la salud.\n\nPor los daños causados por negligencia leve, solo respondemos en caso de incumplimiento de una obligación contractual esencial (una obligación cuyo cumplimiento hace posible la ejecución correcta del contrato y en cuyo cumplimiento el usuario puede confiar habitualmente). En tal caso, la responsabilidad se limita al daño previsible y típico del contrato.\n\nDado que el Servicio se presta de forma gratuita, la responsabilidad por negligencia leve se limita —en la medida permitida por la ley— al importe de las donaciones que nos hayas hecho en los últimos doce meses. Para los usuarios que no hayan hecho donaciones, esta responsabilidad queda excluida en la medida permitida por la ley.\n\nEn particular, no respondemos de:\n\n- La pérdida de datos causada por fallos técnicos, fuerza mayor o uso indebido;\n- Las caídas o fallos de servicios de terceros (p. ej., interfaces API para datos de precios);\n- Los daños derivados de confiar en la exactitud de los datos mostrados.\n\nEsta limitación de responsabilidad también se aplica en favor de nuestros auxiliares ejecutivos.';
+
+  @override
+  String get termsDocUseTitle => 'Obligaciones del usuario y uso permitido';
+
+  @override
+  String get termsDocUseBody =>
+      'Te comprometes a no hacer un uso abusivo del Servicio. En particular, queda prohibido:\n\n- Realizar escaneos automatizados, pruebas de penetración o ataques contra la infraestructura;\n- Eludir o desactivar mecanismos de seguridad;\n- Utilizar el Servicio de forma que perjudique su disponibilidad para otros usuarios (p. ej., carga excesiva mediante scripts);\n- Subir o transmitir contenidos ilegales, dañinos o que vulneren derechos de terceros.\n\nEn caso de infracción, nos reservamos el derecho de bloquear el acceso al Servicio sin previo aviso.';
+
+  @override
+  String get termsDocLicenseTitle =>
+      'Licencia de código abierto y descargo de la licencia';
+
+  @override
+  String get termsDocLicenseBody =>
+      'El código fuente de este Servicio está bajo la GNU Affero General Public License v3.0 (AGPL-3.0). La AGPL-3.0 contiene su propio descargo de garantía y limitación de responsabilidad (secciones 15 y 16 de la licencia), que se aplican de forma independiente y adicional a estos Términos de uso. La versión jurídicamente vinculante es el texto original en inglés de la AGPL-3.0.\n\nEn la medida en que terceros reutilicen el código fuente, se aplican las condiciones de la AGPL-3.0. Estos Términos de uso regulan exclusivamente el uso de la aplicación web que operamos (el Servicio) y no los derechos sobre el propio software.';
+
+  @override
+  String get termsDocPrivacyTitle => 'Protección de datos';
+
+  @override
+  String get termsDocPrivacyBody =>
+      'El tratamiento de datos personales (p. ej., la dirección de correo electrónico al registrarte, la dirección IP) se realiza conforme a nuestra Política de privacidad, disponible como documento independiente en el sitio web. Allí también encontrarás información sobre tus derechos conforme al RGPD.';
+
+  @override
+  String get termsDocChangesTitle => 'Cambios en estos términos de uso';
+
+  @override
+  String get termsDocChangesBody =>
+      'Nos reservamos el derecho de modificar estos Términos de uso con efecto futuro, en la medida en que sea necesario por motivos legales o técnicos. Los usuarios registrados serán informados de los cambios sustanciales por correo electrónico o mediante un aviso en el sitio web. El uso continuado del Servicio tras la entrada en vigor de los cambios constituye su aceptación.';
+
+  @override
+  String get termsDocLawTitle => 'Derecho aplicable y cláusula de salvaguarda';
+
+  @override
+  String get termsDocLawBody =>
+      'Se aplica el derecho alemán, con exclusión de la Convención de las Naciones Unidas sobre los Contratos de Compraventa Internacional de Mercaderías (CISG).\n\nSi alguna disposición de estos Términos de uso fuera o llegara a ser inválida, la validez de las demás disposiciones no se verá afectada. La disposición legal sustituirá a la disposición inválida.';
+
+  @override
+  String get termsDocContactTitle => 'Contacto';
+
+  @override
+  String get termsDocContactBody =>
+      'Las preguntas sobre estos Términos de uso y las solicitudes legales deben dirigirse al operador indicado arriba. Las preguntas técnicas sobre el proyecto de código abierto pueden plantearse en el repositorio de GitHub.';
+
+  @override
+  String get termsDocOpenLicense => 'Leer la AGPL-3.0';
+
+  @override
+  String get termsDocOpenPrivacy => 'Abrir la política de privacidad';
+
+  @override
+  String get termsDocBackToTop => 'Volver arriba';
 
   @override
   String get landingFooterPrivacy => 'Privacidad';

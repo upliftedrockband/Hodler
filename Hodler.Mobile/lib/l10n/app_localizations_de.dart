@@ -2036,6 +2036,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get landingFooterImpressum => 'Impressum';
 
   @override
+  String get landingFooterTerms => 'Haftungsausschluss';
+
+  @override
   String get impressumTitle => 'Impressum';
 
   @override
@@ -2429,6 +2432,111 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocBackToTop => 'Nach oben';
+
+  @override
+  String get termsDocTitle => 'Nutzungsbedingungen und Haftungsausschluss';
+
+  @override
+  String get termsDocLastUpdated => 'Stand: Dezember 2026';
+
+  @override
+  String get termsDocIntro =>
+      'Diese Nutzungsbedingungen regeln die Nutzung dieser Hodler-Instanz. Sie beschreiben, was der Dienst ist, was er nicht zusichert und welche Regeln bei der Nutzung gelten.';
+
+  @override
+  String get termsDocIncompleteNote =>
+      'Betreiberangaben wurden noch nicht hinterlegt. Diese Nutzungsbedingungen sind bis dahin unvollständig.';
+
+  @override
+  String get termsDocContents => 'Inhalt';
+
+  @override
+  String get termsDocScopeTitle => 'Geltungsbereich und Anbieter';
+
+  @override
+  String get termsDocScopeBody =>
+      'Dieser Dienst wird von [Rechtlicher Name erforderlich] (nachfolgend „wir“) als reines Open-Source-Projekt betrieben. Die Nutzung der unter der Adresse dieser Instanz bereitgestellten Webanwendung (nachfolgend „der Dienst“) erfolgt ausschließlich auf Grundlage dieser Nutzungsbedingungen.\n\nDer Dienst ist ein Bitcoin-Portfolio-Tracker, der es Nutzern ermöglicht, ihre Krypto-Bestände zu erfassen und deren Wertentwicklung zu verfolgen.';
+
+  @override
+  String get termsDocFreeTitle => 'Kostenlose Bereitstellung und Spenden';
+
+  @override
+  String get termsDocFreeBody =>
+      'Die Nutzung des Dienstes ist kostenlos. Es besteht keine Pflicht zur Zahlung. Freiwillige Spenden dienen ausschließlich der Deckung der Betriebskosten (Server, Wartung) und begründen keinen Anspruch auf bestimmte Funktionen, Support oder eine bestimmte Verfügbarkeit des Dienstes.';
+
+  @override
+  String get termsDocAdviceTitle =>
+      'Keine Anlage-, Finanz- oder Steuerberatung';
+
+  @override
+  String get termsDocAdviceBody =>
+      'Der Dienst stellt ausdrücklich keine Anlageberatung, Finanzberatung, Steuerberatung oder sonstige professionelle Beratung dar. Alle im Dienst angezeigten Informationen, Kursdaten und Berechnungen dienen ausschließlich der allgemeinen Information und Unterhaltung. Sie sind nicht als Grundlage für finanzielle Entscheidungen geeignet.\n\nWir übernehmen keine Haftung für finanzielle Verluste, entgangene Gewinne oder sonstige Nachteile, die aus der Nutzung der angezeigten Daten oder der daraus abgeleiteten Entscheidungen entstehen. Für die Richtigkeit, Vollständigkeit und Aktualität der angezeigten Kursdaten wird keine Gewähr übernommen. Konsultiere für finanzielle und steuerliche Fragen bitte einen qualifizierten Fachberater.';
+
+  @override
+  String get termsDocAsIsTitle => 'Bereitstellung „wie besehen“ („As is“)';
+
+  @override
+  String get termsDocAsIsBody =>
+      'Der Dienst wird „wie besehen“ und „wie verfügbar“ bereitgestellt. Wir übernehmen keine ausdrückliche oder stillschweigende Gewährleistung für die Verfügbarkeit, Fehlerfreiheit, Sicherheit oder Eignung des Dienstes für einen bestimmten Zweck.\n\nWir behalten uns das Recht vor, den Dienst jederzeit und ohne vorherige Ankündigung zu ändern, einzuschränken, auszusetzen oder dauerhaft einzustellen. Ein Anspruch auf eine bestimmte Verfügbarkeitsdauer besteht nicht.';
+
+  @override
+  String get termsDocLiabilityTitle => 'Haftungsbeschränkung';
+
+  @override
+  String get termsDocLiabilityBody =>
+      'Wir haften unbeschränkt für Vorsatz und grobe Fahrlässigkeit sowie bei der Verletzung von Leben, Körper oder Gesundheit.\n\nFür Schäden, die auf leichte Fahrlässigkeit zurückzuführen sind, haften wir nur bei Verletzung einer wesentlichen Vertragspflicht (einer Pflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung der Nutzer regelmäßig vertrauen darf). In diesem Fall ist die Haftung auf den vorhersehbaren, vertragstypischen Schaden begrenzt.\n\nDa der Dienst unentgeltlich bereitgestellt wird, ist die Haftung für leichte Fahrlässigkeit – soweit gesetzlich zulässig – auf die Höhe der von dir in den letzten zwölf Monaten an uns geleisteten Spenden begrenzt. Bei Nutzern, die keine Spenden geleistet haben, entfällt diese Haftung, soweit gesetzlich zulässig.\n\nWir haften insbesondere nicht für:\n\n- Datenverlust, der durch technische Störungen, höhere Gewalt oder unsachgemäße Nutzung entsteht;\n- Ausfälle oder Fehlfunktionen von Drittanbieter-Diensten (z. B. API-Schnittstellen für Kursdaten);\n- Schäden, die daraus entstehen, dass du dich auf die Richtigkeit der angezeigten Daten verlässt.\n\nDiese Haftungsbeschränkung gilt auch zugunsten unserer Erfüllungsgehilfen.';
+
+  @override
+  String get termsDocUseTitle => 'Nutzungspflichten und zulässige Nutzung';
+
+  @override
+  String get termsDocUseBody =>
+      'Du verpflichtest dich, den Dienst nicht missbräuchlich zu nutzen. Insbesondere ist es untersagt:\n\n- Automated Scanning, Penetrationstests oder Angriffe auf die Infrastruktur durchzuführen;\n- Sicherheitsmechanismen zu umgehen oder zu deaktivieren;\n- Den Dienst in einer Weise zu nutzen, die die Verfügbarkeit für andere Nutzer beeinträchtigt (z. B. übermäßige Last durch Skripte);\n- Inhalte hochzuladen oder zu übertragen, die illegal, schädlich oder Rechte Dritter verletzen.\n\nBei Verstößen behalten wir uns das Recht vor, den Zugang zum Dienst ohne vorherige Ankündigung zu sperren.';
+
+  @override
+  String get termsDocLicenseTitle =>
+      'Open-Source-Lizenz und Haftungsausschluss der Lizenz';
+
+  @override
+  String get termsDocLicenseBody =>
+      'Der Quellcode dieses Dienstes steht unter der GNU Affero General Public License v3.0 (AGPL-3.0). Die AGPL-3.0 enthält einen eigenen Haftungsausschluss (Abschnitte 15 und 16 der Lizenz), der unabhängig und ergänzend zu diesen Nutzungsbedingungen gilt. Rechtlich verbindlich ist der englische Originaltext der AGPL-3.0.\n\nSoweit der Quellcode von Dritten weiterverwendet wird, gelten die Bedingungen der AGPL-3.0. Diese Nutzungsbedingungen regeln ausschließlich die Nutzung der von uns betriebenen Webanwendung (des Dienstes) und nicht die Rechte an der Software selbst.';
+
+  @override
+  String get termsDocPrivacyTitle => 'Datenschutz';
+
+  @override
+  String get termsDocPrivacyBody =>
+      'Die Verarbeitung personenbezogener Daten (z. B. E-Mail-Adresse bei Registrierung, IP-Adresse) erfolgt gemäß unserer Datenschutzerklärung, die als separates Dokument auf der Website abrufbar ist. Dort findest du auch Informationen zu deinen Rechten nach der DSGVO.';
+
+  @override
+  String get termsDocChangesTitle => 'Änderungen dieser Nutzungsbedingungen';
+
+  @override
+  String get termsDocChangesBody =>
+      'Wir behalten uns vor, diese Nutzungsbedingungen mit Wirkung für die Zukunft zu ändern, sofern dies aus rechtlichen oder technischen Gründen erforderlich ist. Über wesentliche Änderungen werden registrierte Nutzer per E-Mail oder durch einen Hinweis auf der Website informiert. Die weitere Nutzung des Dienstes nach Inkrafttreten der Änderungen gilt als Zustimmung.';
+
+  @override
+  String get termsDocLawTitle => 'Anwendbares Recht und Salvatorische Klausel';
+
+  @override
+  String get termsDocLawBody =>
+      'Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts.\n\nSollten einzelne Bestimmungen dieser Nutzungsbedingungen unwirksam sein oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen davon unberührt. An die Stelle der unwirksamen Bestimmung tritt die gesetzliche Regelung.';
+
+  @override
+  String get termsDocContactTitle => 'Kontakt';
+
+  @override
+  String get termsDocContactBody =>
+      'Fragen zu diesen Nutzungsbedingungen und rechtliche Anfragen richtest du an den oben genannten Betreiber. Technische Fragen zum Open-Source-Projekt kannst du im GitHub-Repository stellen.';
+
+  @override
+  String get termsDocOpenLicense => 'AGPL-3.0 lesen';
+
+  @override
+  String get termsDocOpenPrivacy => 'Zur Datenschutzerklärung';
+
+  @override
+  String get termsDocBackToTop => 'Nach oben';
 
   @override
   String get landingFooterPrivacy => 'Datenschutz';

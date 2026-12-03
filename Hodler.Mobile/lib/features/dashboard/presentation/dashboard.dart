@@ -4,12 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hodler/core/application/locale_bloc.dart';
-import 'package:hodler/core/application/locale_event.dart';
 import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
+import 'package:hodler/core/utils/app_routes.dart';
+import 'package:hodler/core/utils/landing_entry.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/promo_card.dart';
@@ -25,7 +25,6 @@ import 'package:hodler/features/exchange/presentation/connected_exchanges.dart';
 import 'package:hodler/features/exchange/presentation/exchange_connection_wizard.dart';
 import 'package:hodler/features/insights/presentation/insights_page.dart';
 import 'package:hodler/features/insights/presentation/widgets/insights_promo_card.dart';
-import 'package:hodler/features/landing/presentation/landing_page.dart';
 import 'package:hodler/features/wallets/presentation/all_wallets_page.dart';
 import 'package:hodler/features/wallets/presentation/connected_wallets.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
@@ -116,19 +115,13 @@ class _DashboardPageState extends State<DashboardPage>
   }
 
   /// The web build's landing page is the product's front door. The app bar
-  /// brand returns to it, and its own "Open app" action pops back here, so the
-  /// dashboard is never more than one tap away.
+  /// brand opens its own `/home` route and restores the app entry on the way
+  /// back, so the dashboard is never more than one tap away.
   void _openLanding() {
-    final localeBloc = context.read<LocaleBloc>();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (routeContext) => LandingPage(
-          onOpenApp: () => Navigator.of(routeContext).pop(),
-          onLocaleSelected: (languageCode) =>
-              localeBloc.add(ChangeLocale(languageCode: languageCode)),
-        ),
-      ),
-    );
+    markLandingEntryInUrl();
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.landing).whenComplete(markAppEntryInUrl);
   }
 
   Widget _buildPage(bool valuesHidden) {
@@ -176,9 +169,9 @@ class _DashboardPageState extends State<DashboardPage>
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               // Start below the bar, then let the cards slide under it.
-              padding: glassAppBarInset(context).add(
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              ),
+              padding: glassAppBarInset(
+                context,
+              ).add(const EdgeInsets.symmetric(horizontal: 16, vertical: 16)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
