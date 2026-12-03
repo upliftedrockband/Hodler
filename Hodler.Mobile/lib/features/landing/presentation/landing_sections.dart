@@ -1018,28 +1018,7 @@ class _CurrencyChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (currency == FiatCurrency.euro)
-            Container(
-              width: 18,
-              height: 18,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: LandingPalette.hairlineStrong),
-              ),
-              child: const Text(
-                '€',
-                style: TextStyle(
-                  fontFamily: AppThemes.fontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  height: 1,
-                  color: LandingPalette.text,
-                ),
-              ),
-            )
-          else
-            FlagIcon(countryCode: currency.flag, size: 18),
+          FlagIcon(countryCode: currency.flag, size: 18),
           const SizedBox(width: 9),
           Text(
             currency.code,

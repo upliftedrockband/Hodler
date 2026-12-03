@@ -14,16 +14,20 @@ import 'core/application/locale_bloc.dart';
 import 'core/application/locale_event.dart';
 import 'core/application/locale_state.dart';
 import 'core/models/supported_locale.dart';
+import 'core/utils/app_routes.dart';
 import 'core/utils/dependency_injection.dart';
 import 'core/utils/theme.dart';
+import 'core/utils/url_strategy.dart';
 import 'core/widgets/app_wrapper.dart';
 import 'features/auth/application/auth_bloc.dart';
 import 'features/auth/application/auth_event.dart';
 import 'features/auth/application/auth_state.dart';
 import 'features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'features/landing/presentation/landing_route_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureUrlStrategy();
   await registerServices();
   runApp(const HodlerApp());
 }
@@ -89,7 +93,48 @@ class HodlerApp extends StatelessWidget {
                     _ => ThemeMode.dark,
                   };
                   return MaterialApp(
-                    home: const AppWrapper(),
+                    // The initial route comes from the browser path
+                    // (`/home` opens the landing page, `/` the app).
+                    routes: {
+                      AppRoutes.root: (_) => const AppWrapper(),
+                      AppRoutes.landing: (_) => const LandingRoutePage(),
+                      AppRoutes.entry: (_) => const AppWrapper(),
+                    },
+                    // Flutter's default initial-route handling always pushes
+                    // `/` below the requested route. That would mount the app
+                    // behind `/home`, so build exactly one start route.
+                    onGenerateInitialRoutes: (initialRouteName) {
+                      final path = Uri.tryParse(initialRouteName)?.path;
+                      final onLanding =
+                          path != null && AppRoutes.matchesLandingPath(path);
+                      return <Route<dynamic>>[
+                        MaterialPageRoute<void>(
+                          builder: (_) => onLanding
+                              ? const LandingRoutePage()
+                              : const AppWrapper(),
+                          settings: RouteSettings(name: initialRouteName),
+                        ),
+                      ];
+                    },
+                    // The path strategy feeds the whole location (query
+                    // included) as the route name, so match the landing path
+                    // instead of the exact string.
+                    onGenerateRoute: (settings) {
+                      final path = Uri.tryParse(settings.name ?? '')?.path;
+                      if (path != null && AppRoutes.matchesLandingPath(path)) {
+                        return MaterialPageRoute<void>(
+                          builder: (_) => const LandingRoutePage(),
+                          settings: settings,
+                        );
+                      }
+                      return null;
+                    },
+                    onUnknownRoute: (settings) => MaterialPageRoute<void>(
+                      builder: (_) => const AppWrapper(),
+                      // Keep the original name: the PWA's `?app=1` entry and
+                      // other deep links must survive the initial announcement.
+                      settings: settings,
+                    ),
                     debugShowCheckedModeBanner: false,
                     title: 'Hodler',
                     theme: AppThemes.lightTheme,
