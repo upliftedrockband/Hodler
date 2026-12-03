@@ -7,6 +7,8 @@ class AppLinks {
       'https://github.com/assemnabill/Hodler';
   static const String githubIssues =
       'https://github.com/assemnabill/Hodler/issues';
+  static const String agplLicense =
+      'https://www.gnu.org/licenses/agpl-3.0.html';
   static const String buyMeACoffee =
       'https://buymeacoffee.com/upliftedrockband';
   static const String koFi = 'https://ko-fi.com/upliftedrockband';

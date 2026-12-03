@@ -517,10 +517,28 @@ the architecture rules in `AGENTS.md` (backend) and `Hodler.Mobile/AGENTS.md` (c
 Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a
 one-off tip is welcome. It stays voluntary and unlocks nothing in the app.
 
+<!--
+  GitHub strips <script> from READMEs, so the interactive Buy Me a Coffee and Ko-fi widgets
+  cannot run here. The buttons below are the providers' official static artwork, linked to the
+  same destinations as the supplied widgets:
+
+    Buy Me a Coffee: data-slug="upliftedrockband", data-color="#FFDD00"
+    Ko-fi: page "O5O71E0KGT" (ko-fi.com/upliftedrockband), colour #72A4F2
+
+  The repo's .github/FUNDING.yml already exposes the same links through GitHub's Sponsor button.
+
+  Original widgets, kept here for a page that allows scripts:
+
+  <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="upliftedrockband" data-color="#FFDD00" data-emoji="" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff"></script>
+
+  <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
+  <script type='text/javascript'>kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'O5O71E0KGT');kofiwidget2.draw();</script>
+-->
 
 <p align="center">
- <a href="https://ko-fi.com/upliftedrockband"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="48"></a>
+  <a href="https://github.com/sponsors/assemnabill"><img src="https://img.shields.io/badge/GitHub_Sponsors-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="48"></a>
   <a href="https://www.buymeacoffee.com/upliftedrockband"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>
+  <a href="https://ko-fi.com/upliftedrockband"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="48"></a>
 </p>
 
 ## License

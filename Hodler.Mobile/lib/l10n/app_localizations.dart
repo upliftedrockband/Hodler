@@ -3764,6 +3764,12 @@ abstract class AppLocalizations {
   /// **'Impressum'**
   String get landingFooterImpressum;
 
+  /// No description provided for @landingFooterTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get landingFooterTerms;
+
   /// Title of the public legal notice page
   ///
   /// In en, this message translates to:
@@ -4447,6 +4453,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to top'**
   String get privacyDocBackToTop;
+
+  /// Title of the public terms of use page
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use and Disclaimer'**
+  String get termsDocTitle;
+
+  /// Version date shown under the terms of use title
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: December 2026'**
+  String get termsDocLastUpdated;
+
+  /// Opening summary of the terms of use
+  ///
+  /// In en, this message translates to:
+  /// **'These terms govern the use of this Hodler instance. They describe what the service is, what it does not promise, and the rules that apply while you use it.'**
+  String get termsDocIntro;
+
+  /// Honest notice that the operator details are still missing
+  ///
+  /// In en, this message translates to:
+  /// **'Operator details have not yet been provided. These terms of use are incomplete until they are.'**
+  String get termsDocIncompleteNote;
+
+  /// Label above the contents rail of the terms of use
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get termsDocContents;
+
+  /// No description provided for @termsDocScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope and provider'**
+  String get termsDocScopeTitle;
+
+  /// No description provided for @termsDocScopeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.'**
+  String get termsDocScopeBody;
+
+  /// No description provided for @termsDocFreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free provision and donations'**
+  String get termsDocFreeTitle;
+
+  /// No description provided for @termsDocFreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use of the Service is free of charge. There is no obligation to pay. Voluntary donations serve exclusively to cover operating costs (server, maintenance) and do not establish any claim to specific features, support, or a specific level of availability of the Service.'**
+  String get termsDocFreeBody;
+
+  /// No description provided for @termsDocAdviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No investment, financial, or tax advice'**
+  String get termsDocAdviceTitle;
+
+  /// No description provided for @termsDocAdviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Service expressly does not constitute investment advice, financial advice, tax advice, or any other form of professional advice. All information, price data, and calculations displayed in the Service are for general information and entertainment purposes only. They are not suitable as a basis for financial decisions.\n\nWe accept no liability for financial losses, lost profits, or other disadvantages arising from the use of the displayed data or decisions derived from it. No guarantee is given for the accuracy, completeness, or timeliness of the displayed price data. For financial and tax questions, please consult a qualified professional advisor.'**
+  String get termsDocAdviceBody;
+
+  /// No description provided for @termsDocAsIsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provision “as is”'**
+  String get termsDocAsIsTitle;
+
+  /// No description provided for @termsDocAsIsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Service is provided “as is” and “as available.” We make no express or implied warranty regarding the availability, freedom from errors, security, or fitness of the Service for a particular purpose.\n\nWe reserve the right to change, restrict, suspend, or permanently discontinue the Service at any time and without prior notice. There is no claim to a specific duration of availability.'**
+  String get termsDocAsIsBody;
+
+  /// No description provided for @termsDocLiabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limitation of liability'**
+  String get termsDocLiabilityTitle;
+
+  /// No description provided for @termsDocLiabilityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are liable without limitation for intent and gross negligence, as well as for injury to life, body, or health.\n\nFor damages caused by slight negligence, we are liable only in the event of a breach of a material contractual obligation (an obligation whose fulfillment is essential to the proper performance of the contract and on whose compliance the user may regularly rely). In such a case, liability is limited to the foreseeable damage typical for the contract.\n\nSince the Service is provided free of charge, liability for slight negligence is limited—to the extent permitted by law—to the amount of donations you have made to us in the last twelve months. For users who have not made any donations, this liability shall be excluded to the extent permitted by law.\n\nWe are in particular not liable for:\n\n- Data loss caused by technical failures, force majeure, or improper use;\n- Failures or malfunctions of third-party services (e.g., API interfaces for price data);\n- Damages arising from your reliance on the accuracy of the displayed data.\n\nThis limitation of liability also applies in favor of our vicarious agents.'**
+  String get termsDocLiabilityBody;
+
+  /// No description provided for @termsDocUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'User obligations and permitted use'**
+  String get termsDocUseTitle;
+
+  /// No description provided for @termsDocUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You undertake not to misuse the Service. In particular, it is prohibited to:\n\n- Carry out automated scanning, penetration testing, or attacks on the infrastructure;\n- Circumvent or disable security mechanisms;\n- Use the Service in a manner that impairs availability for other users (e.g., excessive load through scripts);\n- Upload or transmit content that is illegal, harmful, or infringes the rights of third parties.\n\nIn the event of violations, we reserve the right to block access to the Service without prior notice.'**
+  String get termsDocUseBody;
+
+  /// No description provided for @termsDocLicenseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source license and license disclaimer'**
+  String get termsDocLicenseTitle;
+
+  /// No description provided for @termsDocLicenseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The source code of this Service is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). The AGPL-3.0 contains its own disclaimer of warranty and limitation of liability (Sections 15 and 16 of the license), which apply independently of and in addition to these Terms of Use. The legally binding version is the original English text of the AGPL-3.0.\n\nTo the extent the source code is reused by third parties, the terms of the AGPL-3.0 apply. These Terms of Use govern exclusively the use of the web application operated by us (the Service) and not the rights to the software itself.'**
+  String get termsDocLicenseBody;
+
+  /// No description provided for @termsDocPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data protection'**
+  String get termsDocPrivacyTitle;
+
+  /// No description provided for @termsDocPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The processing of personal data (e.g., email address upon registration, IP address) is carried out in accordance with our Privacy Policy, which is available as a separate document on the website. There you will also find information about your rights under the GDPR.'**
+  String get termsDocPrivacyBody;
+
+  /// No description provided for @termsDocChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to these Terms of Use'**
+  String get termsDocChangesTitle;
+
+  /// No description provided for @termsDocChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We reserve the right to change these Terms of Use with effect for the future, insofar as this is necessary for legal or technical reasons. Registered users will be informed of material changes by email or by a notice on the website. Continued use of the Service after the changes take effect constitutes acceptance.'**
+  String get termsDocChangesBody;
+
+  /// No description provided for @termsDocLawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applicable law and severability clause'**
+  String get termsDocLawTitle;
+
+  /// No description provided for @termsDocLawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'German law applies, excluding the UN Convention on Contracts for the International Sale of Goods (CISG).\n\nShould individual provisions of these Terms of Use be or become invalid, the validity of the remaining provisions shall remain unaffected. The statutory provision shall take the place of the invalid provision.'**
+  String get termsDocLawBody;
+
+  /// No description provided for @termsDocContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get termsDocContactTitle;
+
+  /// No description provided for @termsDocContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions about these Terms of Use and legal requests go to the operator named above. Technical questions about the open-source project can be raised in the GitHub repository.'**
+  String get termsDocContactBody;
+
+  /// Link that opens the AGPL-3.0 license text
+  ///
+  /// In en, this message translates to:
+  /// **'Read the AGPL-3.0'**
+  String get termsDocOpenLicense;
+
+  /// Link that opens the privacy policy from the terms of use
+  ///
+  /// In en, this message translates to:
+  /// **'Open the privacy policy'**
+  String get termsDocOpenPrivacy;
+
+  /// Link at the end of the terms of use that scrolls back up
+  ///
+  /// In en, this message translates to:
+  /// **'Back to top'**
+  String get termsDocBackToTop;
 
   /// Footer link that opens the privacy policy
   ///
