@@ -1,0 +1,42 @@
+# Render Blueprint: one web service, one Postgres database and one Key Value
+# cache. The API derives its JWT signing key from the database connection when
+# no secret is provided, so the only inputs are the deployment itself.
+#
+# The repository must be connected to Render and the Blueprint synced from the
+# default branch. See docs/deploy/render.md for the exact steps.
+services:
+  - type: keyvalue
+    name: hodler-cache
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+    persistenceMode: off
+
+  - type: web
+    name: hodler
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__hodler-db
+        fromDatabase:
+          name: hodler-db
+          property: connectionString
+      - key: ConnectionStrings__cache
+        fromService:
+          type: keyvalue
+          name: hodler-cache
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+
+databases:
+  - name: hodler-db
+    plan: free
+    databaseName: hodler
+    user: hodler

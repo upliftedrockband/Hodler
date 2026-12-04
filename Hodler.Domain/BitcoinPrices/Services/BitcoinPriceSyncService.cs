@@ -8,7 +8,7 @@ using ZLinq;
 namespace Hodler.Domain.BitcoinPrices.Services;
 
 public class BitcoinPriceSyncService(
-    ICoinDeskApiClient coinDeskApiClient,
+    IHistoricalBitcoinPriceApiClient historicalBitcoinPriceApiClient,
     ICurrentBitcoinPriceProvider currentBitcoinPriceProvider,
     IBitcoinPriceRepository bitcoinPriceRepository,
     ISystemClock systemClock,
@@ -40,7 +40,7 @@ public class BitcoinPriceSyncService(
 
         if (startDate <= historicalEndDate)
         {
-            var historicalPrices = await coinDeskApiClient.GetHistoricalDailyBitcoinPricesAsync(
+            var historicalPrices = await historicalBitcoinPriceApiClient.GetHistoricalDailyBitcoinPricesAsync(
                 fiatCurrency,
                 startDate,
                 historicalEndDate,

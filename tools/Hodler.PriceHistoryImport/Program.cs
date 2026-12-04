@@ -14,6 +14,7 @@ try
     return options.Command switch
     {
         "build" => await BuildAsync(options),
+        "refresh" => await RefreshCommand.RunAsync(options, CancellationToken.None),
         "import" => await ImportAsync(options),
         "export" => await DatabaseCommands.ExportAsync(options, CancellationToken.None),
         "verify" => await DatabaseCommands.VerifyAsync(options, CancellationToken.None),
@@ -95,6 +96,7 @@ static void PrintUsage()
 
         Commands:
           build   Fetch the sources and write a gzip CSV seed (no database required).
+          refresh Extend an existing seed through a new date (used by the release workflow).
           import  Fetch the sources and insert the missing rows into a database.
           export  Read the database and write a gzip CSV seed.
           verify  Report coverage and gaps for the stored prices.
@@ -112,6 +114,9 @@ static void PrintUsage()
 
         Examples:
           dotnet run --project tools/Hodler.PriceHistoryImport -- build \
+            --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
+
+          dotnet run --project tools/Hodler.PriceHistoryImport -- refresh \
             --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
 
           dotnet run --project tools/Hodler.PriceHistoryImport -- import \

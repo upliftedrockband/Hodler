@@ -1,0 +1,51 @@
+# DigitalOcean App Platform spec for Hodler.
+#
+# Deploy with:
+#   doctl apps create --spec .do/app.yaml
+# or import the repository in the App Platform UI. The database and cache
+# bindables are injected as DATABASE_URL / REDIS_URL, which the API normalizes
+# before it starts. No JWT secret is required: it is derived from the database
+# credential, so a single deployment secret is enough.
+name: hodler
+region: fra
+
+databases:
+  # App Platform only offers dev databases for PostgreSQL and Valkey. Both are
+  # inexpensive and sufficient to try Hodler; upgrade to production clusters
+  # before storing real portfolio data.
+  - name: hodler-db
+    engine: PG
+    version: "16"
+    production: false
+  - name: hodler-cache
+    engine: VALKEY
+    version: "7"
+    production: false
+
+services:
+  - name: hodler
+    dockerfile_path: Dockerfile
+    source_dir: /
+    github:
+      repo: assemnabill/Hodler
+      branch: main
+      deploy_on_push: true
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 30
+      period_seconds: 10
+      timeout_seconds: 5
+      failure_threshold: 9
+    envs:
+      - key: ASPNETCORE_ENVIRONMENT
+        scope: RUN_TIME
+        value: Production
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${hodler-db.DATABASE_URL}
+      - key: REDIS_URL
+        scope: RUN_TIME
+        value: ${hodler-cache.DATABASE_URL}

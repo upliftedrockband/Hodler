@@ -1,4 +1,5 @@
 using Hodler.ApiService;
+using Hodler.ApiService.Deployment;
 using Hodler.ApiService.Hubs;
 using Hodler.ApiService.Market;
 using Hodler.Application;
@@ -13,6 +14,10 @@ using Mapster;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using System.Threading.RateLimiting;
+
+// Normalize the connection strings, port and signing secret that managed platforms inject
+// before configuration is read, so every provider sees the same values as a self-hosted setup.
+DeploymentEnvironment.Apply();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);

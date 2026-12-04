@@ -72,8 +72,7 @@ COPY entrypoint.sh .
 RUN chmod +x /app/entrypoint.sh
 
 ENV ASPNETCORE_ENVIRONMENT=${ENVIRONMENT} \
-    DOTNET_ENVIRONMENT=${ENVIRONMENT} \
-    ASPNETCORE_URLS="http://+:5469"
+    DOTNET_ENVIRONMENT=${ENVIRONMENT}
 
 # Create a non-root user and group
 RUN useradd --no-log-init --system --user-group --home-dir /app appuser

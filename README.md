@@ -76,10 +76,17 @@ yourself, use [TryDirect](https://try.direct/deploy).
 </p>
 
 Whichever host you choose, Hodler needs three things: the `ghcr.io/assemnabill/hodler` image
-(or the checkout's `Dockerfile`), a PostgreSQL database and a Redis instance. On a platform
-that takes connection strings directly, set `ConnectionStrings__hodler-db` and
-`ConnectionStrings__cache` next to `JWT_SECRET_KEY` and `COIN_DESK_API_KEY`. The catalog-based
-hosts run the published image and need the app added to their catalog first.
+(or the checkout's `Dockerfile`), a PostgreSQL database and a Redis instance. The repository
+already contains `render.yaml`, `.do/app.yaml`, `.railway/railway.ts`, `zenith-compose.yml` and
+`stacker.yml`; the per-platform steps are in [`docs/deploy`](docs/deploy/README.md).
+
+Connection strings, Redis URLs, `PORT` and the signing secret are normalized at startup, so a
+platform can inject `DATABASE_URL` / `REDIS_URL`, `POSTGRES_*` / `CACHE_*`, or full
+`ConnectionStrings__*` values. `COIN_DESK_API_KEY` is optional: without it, recent daily closes
+come from CoinGecko's public API and older history from the embedded price seed. When
+`JWT_SECRET_KEY` is missing, the API derives a stable key from the database credential with HKDF,
+so a managed deployment starts with no extra secret. The catalog-based hosts run the published
+image and need the app added to their catalog first.
 
 ## Features
 
@@ -127,7 +134,7 @@ hosts run the published image and need the app added to their catalog first.
 git clone https://github.com/assemnabill/Hodler.git
 cd Hodler
 cp .env.example .env
-# edit .env: set the two passwords, JWT_SECRET_KEY and COIN_DESK_API_KEY
+# edit .env: set the two passwords. JWT_SECRET_KEY and COIN_DESK_API_KEY are optional.
 docker compose up -d
 ```
 
@@ -151,37 +158,49 @@ every `v*.*.*` release tag.
 | --- | --- |
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
-| `JWT_SECRET_KEY` | JWT signing key. Must be at least 32 characters outside Development. |
-| `COIN_DESK_API_KEY` | CoinDesk Data API key for historical BTC prices. |
+| `JWT_SECRET_KEY` | Optional JWT signing key. When empty, a stable key is derived from the database connection. |
+| `COIN_DESK_API_KEY` | Optional CoinDesk Data API key. Empty uses the keyless CoinGecko fallback for recent prices. |
 | `API_KEY_ENCRYPTION_KEY` | Optional AES-256-GCM key for exchange credentials. When empty, a separate key is derived from the JWT secret with HKDF. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 
-Historical prices come from the [CoinDesk Data API](https://data-api.coindesk.com/) (powered by
-CryptoCompare) and need an API key. The free plan is heavily rate limited (roughly 1 request per
-second, 10 per minute, 100 per hour and 100 per day at the time of writing), so check your plan
-before importing a long history.
+Historical prices have a keyless default. With an `ExternalApis:CoinDesk:ApiKey` the
+[CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) is the primary
+source; without one, the recent window comes from [CoinGecko](https://www.coingecko.com/en/api)
+and the embedded seed supplies the older history. CoinDesk falls back to CoinGecko when it is
+rate limited or returns no candles, so `COIN_DESK_API_KEY` is optional in every deployment.
 
 ```json
 {
    "ExternalApis": {
+      "HistoricalBitcoinPrices": {
+         "Provider": "Auto"
+      },
       "CoinDesk": {
-         "ApiKey": "your_api_key_here",
+         "ApiKey": "",
          "PageRequestIntervalMilliseconds": 1100,
          "FailureCooldownMinutes": 5,
          "RateLimitFallbackMinutes": 60
+      },
+      "CoinGecko": {
+         "BaseUrl": "https://api.coingecko.com/api/v3",
+         "MaxDays": 365
       }
    }
 }
 ```
 
-- `PageRequestIntervalMilliseconds` is the pause between paginated history requests. The default
+- `Provider` is `Auto` (CoinDesk when a key exists, otherwise CoinGecko), `CoinDesk` or
+  `CoinGecko`.
+- `PageRequestIntervalMilliseconds` is the pause between paginated CoinDesk requests. The default
   respects the free plan's one-request-per-second limit.
-- `FailureCooldownMinutes` pauses the client after a generic failure.
+- `FailureCooldownMinutes` pauses the CoinDesk client after a generic failure.
 - `RateLimitFallbackMinutes` is used only when a `429` response carries no reset information;
   otherwise the reset reported by CoinDesk is honoured.
+- `CoinGecko:MaxDays` is the free-plan window (365 days). The API clamps requests to it; older
+  days are expected to come from the seed.
 
 When CoinDesk answers `429 Too Many Requests`, Hodler records the reset instant in Redis and
 stops requesting prices on every instance until it expires. Requests that need a price keep
@@ -327,8 +346,10 @@ the UI.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
 `ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
 
-Outside Development, startup throws unless `Jwt__SecretKey` is set and at least 32 bytes. The
-CoinDesk key is read from `ExternalApis__CoinDesk__ApiKey`.
+Outside Development, startup needs a JWT signing key. `JWT_SECRET_KEY` is used when set;
+otherwise a stable key is derived from the database connection with HKDF. The CoinDesk key is
+optional and read from `ExternalApis__CoinDesk__ApiKey` (or `COIN_DESK_API_KEY`); without it,
+recent prices come from CoinGecko.
 
 Publish Compose artifacts with `aspire publish -o docker-compose-artifacts` (see
 `Hodler.AppHost/docker-compose-cmd`).
@@ -425,8 +446,8 @@ Register new contexts through `WebApplicationBuilderExtensions.AddSharedDbContex
 
 Hodler ships a gzip CSV of daily Bitcoin closes embedded in `Hodler.Integration.Repositories`
 (`BitcoinPrices/Seed/bitcoin-prices.csv.gz`). On startup `HodlerDbInitializer` imports the missing
-rows before the CoinDesk tail sync, so a fresh installation has the full history of every display
-currency without spending API quota. Rows that already exist are never overwritten.
+rows before the price-provider tail sync, so a fresh installation has the full history of every
+display currency without spending API quota. Rows that already exist are never overwritten.
 
 - Range: 2010-08-18 to the day before the seed was generated. Bitcoin did not trade before
   2010-07-17, and none of the free sources have a price for its first month of trading, so the
@@ -440,8 +461,13 @@ currency without spending API quota. Rows that already exist are never overwritt
   currency.
 
 Set `Bitcoin__PricesSeed__Enabled=false` to skip the import (for example when the table is
-already populated and you want a faster startup). After the seed, CoinDesk is only used for days
-newer than the file, and today's price comes from the current ticker.
+already populated and you want a faster startup). After the seed, the configured provider is only
+asked for days newer than the file, and today's price comes from the current ticker.
+
+Every release refreshes the seed before the image is built. The `docker-publish.yml` workflow
+runs `refresh` for `main` and semver tags, so `:latest` and tagged images always contain history
+through the day before the release. The generated file is not committed; it is produced inside
+the build job.
 
 <details>
 <summary><strong>Refreshing the seed</strong></summary>
@@ -449,7 +475,11 @@ newer than the file, and today's price comes from the current ticker.
 The one-off tool lives in `tools/Hodler.PriceHistoryImport` and is not part of the runtime:
 
 ```bash
-# write a fresh seed from the free sources (no database needed)
+# extend the existing seed through yesterday (what releases run)
+dotnet run --project tools/Hodler.PriceHistoryImport -- refresh \
+  --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
+
+# rebuild the whole seed from the free sources (no database needed)
 dotnet run --project tools/Hodler.PriceHistoryImport -- build \
   --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
 
@@ -466,11 +496,12 @@ dotnet run --project tools/Hodler.PriceHistoryImport -- seed \
   --connection "Host=localhost;Port=5432;Username=postgres;Password=...;Database=hodler-db"
 ```
 
-`build` caches every raw response under `.price-cache/`, so re-runs do not hit the APIs again.
-CoinGecko is the fallback for missing days within the last 365 days (the free plan window), and
-`--eur-from-usd` derives BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's pair.
-Scheduled releases can run `build` before tagging, which keeps the newest gap at a few weeks at
-most; the runtime CoinDesk sync fills the rest.
+`refresh` reads the current seed, rebuilds only the days after its newest row and writes the merged
+file plus metadata. It uses the same Bitstamp/ECB sources as `build`, with CoinGecko only filling
+days those sources miss, so it does not depend on CoinGecko's one-year window. `build` caches every
+raw response under `.price-cache/`, so re-runs do not hit the APIs again. `--eur-from-usd` derives
+BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's pair. If a release is skipped for more
+than a year, run `build` to regenerate that span from the primary sources.
 
 </details>
 
@@ -558,8 +589,8 @@ this repository are chosen to stay inside them.
 ### Free and public data sources
 
 - [CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) — historical
-  daily Bitcoin candles for days newer than the embedded seed. Requires an API key; free plans
-  have small call quotas.
+  daily Bitcoin candles for days newer than the embedded seed when an API key is configured.
+  Free plans have small call quotas; keyless deployments skip it.
 - [Bitstamp public market data](https://www.bitstamp.net/api/) — daily BTC/USD and BTC/EUR
   candles used to build the embedded price seed.
 - [blockchain.info charts](https://www.blockchain.com/explorer/charts/market-price) — daily
@@ -568,8 +599,8 @@ this repository are chosen to stay inside them.
 - [European Central Bank reference rates](https://data.ecb.europa.eu/) — daily EUR exchange
   rates used to derive the CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK history, and to
   fill BTC/EUR before Bitstamp's EUR pair starts.
-- [CoinGecko API](https://www.coingecko.com/en/api) — fallback for the most recent 365 days
-  when the seed is refreshed.
+- [CoinGecko API](https://www.coingecko.com/en/api) — keyless historical source for the most
+  recent 365 days, used by the runtime fallback and when the seed is refreshed.
 - [Bitpanda API](https://developers.bitpanda.com/) — current Bitcoin ticker used for real-time
   portfolio values, and the spot trade history imported when a Bitpanda account is connected.
 - [Blockstream Esplora API](https://github.com/Blockstream/esplora/blob/master/API.md) —
