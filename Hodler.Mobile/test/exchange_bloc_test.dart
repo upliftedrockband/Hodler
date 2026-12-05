@@ -20,18 +20,52 @@ class _RecordingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    final isDelete = options.method == 'DELETE';
-    return ResponseBody.fromString(
-      isDelete ? '' : jsonEncode(const []),
-      isDelete ? 204 : 200,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+
+    if (options.method == 'DELETE') {
+      return ResponseBody.fromString('', 204, headers: _jsonHeaders());
+    }
+
+    if (options.path.contains('/valueChart')) {
+      return _json({
+        'spots': const [],
+        'portfolioValueInFiat': _fiatAmount,
+        'fiatReturnOnInvestmentPercentage': 0,
+        'yearlyPerformance': const [],
+      });
+    }
+
+    if (options.path.contains('/summary')) {
+      return _json({
+        'fiatNetInvested': _fiatAmount,
+        'totalBitcoin': 0,
+        'currentBitcoinPrice': _fiatAmount,
+        'portfolioValue': _fiatAmount,
+        'fiatReturnOnInvestment': _fiatAmount,
+        'fiatReturnOnInvestmentPercentage': 0,
+        'averageBitcoinPrice': _fiatAmount,
+        'taxFreeFiatAmount': _fiatAmount,
+        'taxFreeFiatAmountPercentage': 0,
+      });
+    }
+
+    if (options.path.contains('/connectedExchanges')) {
+      return _json(const []);
+    }
+
+    return _json(const {});
   }
 
   @override
   void close({bool force = false}) {}
+
+  static const _fiatAmount = {'amount': 0, 'fiatCurrency': 1};
+
+  static Map<String, List<String>> _jsonHeaders() => {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  };
+
+  static ResponseBody _json(Object data) =>
+      ResponseBody.fromString(jsonEncode(data), 200, headers: _jsonHeaders());
 }
 
 void main() {
@@ -53,5 +87,33 @@ void main() {
     );
     expect(disconnect.path, '/api/Portfolio/exchange/2');
     expect(disconnect.queryParameters['removeTransactions'], isTrue);
+  });
+
+  test('syncing an exchange uses the extended exchange timeout', () async {
+    final adapter = _RecordingAdapter();
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: 'https://example.test',
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+    )..httpClientAdapter = adapter;
+    final portfolioBloc = PortfolioBloc(PortfolioService(dio));
+    final bloc = ExchangeBloc(dio, portfolioBloc);
+    addTearDown(bloc.close);
+    addTearDown(portfolioBloc.close);
+
+    final reloaded = bloc.stream.firstWhere(
+      (state) => state is ExchangesLoaded,
+    );
+    bloc.add(const SyncExchange(CryptoExchangeId.kraken));
+    await reloaded;
+
+    final sync = adapter.requests.firstWhere(
+      (request) => request.path == '/api/Portfolio/sync/2',
+    );
+    expect(sync.method, 'POST');
+    expect(sync.connectTimeout, ExchangeBloc.exchangeOperationTimeout);
+    expect(sync.receiveTimeout, ExchangeBloc.exchangeOperationTimeout);
   });
 }

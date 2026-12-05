@@ -335,12 +335,31 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
         // IncludeAggregate is AsNoTracking, so decrypting in place cannot leak
         // plaintext back to the database. Legacy plaintext rows pass through.
-        foreach (var apiKey in entity.ApiKeys)
+        // A credential written with a previous encryption secret cannot be
+        // authenticated any more; drop just that credential so unrelated
+        // requests (account settings, theme, language) keep working. The
+        // exchange then reports a missing key and the user can reconnect it.
+        foreach (var apiKey in entity.ApiKeys.ToList())
         {
-            apiKey.Value = _apiKeyEncryptionService.Decrypt(apiKey.Value);
+            var readable = _apiKeyEncryptionService.TryDecrypt(apiKey.Value, out var value);
+            string? secret = null;
 
-            if (!string.IsNullOrWhiteSpace(apiKey.Secret))
-                apiKey.Secret = _apiKeyEncryptionService.Decrypt(apiKey.Secret);
+            if (readable && !string.IsNullOrWhiteSpace(apiKey.Secret))
+                readable = _apiKeyEncryptionService.TryDecrypt(apiKey.Secret, out secret);
+
+            if (!readable)
+            {
+                _logger.LogWarning(
+                    "Stored API key {ApiKeyName} for user {UserId} could not be decrypted and will be ignored. "
+                    + "Set a stable Jwt__SecretKey (or ApiKeyEncryption__Key) and reconnect the exchange.",
+                    apiKey.ApiKeyName,
+                    userId.Value);
+                entity.ApiKeys.Remove(apiKey);
+                continue;
+            }
+
+            apiKey.Value = value;
+            apiKey.Secret = secret;
         }
 
         return entity.Adapt<User, IUser>();

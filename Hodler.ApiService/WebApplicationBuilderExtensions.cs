@@ -1,6 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Hodler.ApiService.Deployment;
 using Hodler.ApiService.Filters;
 using Hodler.ApiService.Users.Services;
 using Hodler.Application.Auth;
@@ -24,12 +25,39 @@ namespace Hodler.ApiService;
 
 public static class WebApplicationBuilderExtensions
 {
+    // Set by AddAuthentication when no explicit JWT secret was configured and the
+    // signing key had to be derived from the database connection. AddRepositories
+    // reads it so the derived (unstable) key is never preferred over an explicit
+    // dedicated encryption key.
+    private const string JwtSecretDerivedKey = "Hodler:JwtSecretDerived";
+
     public static WebApplicationBuilder AddAuthentication(
         this WebApplicationBuilder builder
     )
     {
         var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
                           ?? throw new InvalidOperationException("JWT settings ('Jwt' section) are missing from configuration.");
+
+        if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
+        {
+            // Only derive when no secret is configured anywhere. Deriving over an
+            // explicit appsettings/environment value silently replaced the key and
+            // made exchange credentials unreadable when the database password changed.
+            var derivedSecret = DeploymentEnvironment.DeriveJwtSecret(
+                builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName));
+
+            if (!string.IsNullOrWhiteSpace(derivedSecret))
+            {
+                jwtSettings.SecretKey = derivedSecret;
+                builder.Configuration["Jwt:SecretKey"] = derivedSecret;
+                builder.Configuration[JwtSecretDerivedKey] = "true";
+                Console.Error.WriteLine(
+                    "JWT_SECRET_KEY is not set; deriving the JWT signing key and the exchange-credential key "
+                    + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY to keep them "
+                    + "stable when the database credential changes."
+                );
+            }
+        }
 
         if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
             throw new InvalidOperationException(
@@ -168,15 +196,38 @@ public static class WebApplicationBuilderExtensions
         AddSharedDbContext<BitcoinPriceDbContext>(builder);
         AddSharedDbContext<UserDbContext>(builder);
 
-        // Exchange API credentials are encrypted at rest with AES-256-GCM. A
-        // dedicated secret is preferred; falling back to the JWT secret keeps
-        // existing deployments working because HKDF derives a separate key.
-        var apiKeyEncryptionSecret = builder.Configuration["ApiKeyEncryption:Key"];
-        if (string.IsNullOrWhiteSpace(apiKeyEncryptionSecret))
-            apiKeyEncryptionSecret = builder.Configuration["Jwt:SecretKey"];
+        // Exchange API credentials are encrypted at rest with AES-256-GCM. The JWT
+        // secret is the primary key for backward compatibility: credentials written
+        // before the dedicated key existed were encrypted with it. When the JWT key
+        // is only the database-derived fallback, an explicit ApiKeyEncryption:Key is
+        // preferred instead so rotating the database password cannot orphan values.
+        // Every candidate is tried when decrypting; only the first one encrypts.
+        var jwtSecret = builder.Configuration["Jwt:SecretKey"];
+        var dedicatedSecret = builder.Configuration["ApiKeyEncryption:Key"];
+        var derivedSecret = DeploymentEnvironment.DeriveJwtSecret(
+            builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName));
+        var jwtSecretIsDerived = builder.Configuration[JwtSecretDerivedKey] == "true";
+
+        var apiKeyEncryptionSecrets = new List<string?>();
+
+        if (jwtSecretIsDerived)
+        {
+            apiKeyEncryptionSecrets.Add(dedicatedSecret);
+            apiKeyEncryptionSecrets.Add(jwtSecret);
+        }
+        else
+        {
+            apiKeyEncryptionSecrets.Add(jwtSecret);
+            apiKeyEncryptionSecrets.Add(dedicatedSecret);
+        }
+
+        apiKeyEncryptionSecrets.Add(derivedSecret);
 
         builder.Services.AddSingleton<IApiKeyEncryptionService>(
-            new ApiKeyEncryptionService(apiKeyEncryptionSecret ?? string.Empty));
+            new ApiKeyEncryptionService(
+                apiKeyEncryptionSecrets
+                    .Where(secret => !string.IsNullOrWhiteSpace(secret))
+                    .Select(secret => secret!)));
 
         builder.Services.AddRepositories();
 

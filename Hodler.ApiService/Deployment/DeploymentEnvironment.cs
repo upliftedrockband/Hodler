@@ -14,7 +14,6 @@ public static class DeploymentEnvironment
 {
     private const string DatabaseKey = "ConnectionStrings__hodler-db";
     private const string CacheKey = "ConnectionStrings__cache";
-    private const string JwtSecretKey = "Jwt__SecretKey";
 
     private const string JwtSecretInfo = "Hodler.Jwt.SecretKey";
     private const int JwtSecretLength = 32;
@@ -26,6 +25,8 @@ public static class DeploymentEnvironment
     /// </summary>
     private static readonly (string Alias, string ConfigurationKey)[] OptionalAliases =
     [
+        ("JWT_SECRET_KEY", "Jwt__SecretKey"),
+        ("JWT__SECRET_KEY", "Jwt__SecretKey"),
         ("COIN_DESK_API_KEY", "ExternalApis__CoinDesk__ApiKey"),
         ("API_KEY_ENCRYPTION_KEY", "ApiKeyEncryption__Key"),
         ("BITCOIN_PRICES_SEED_ENABLED", "Bitcoin__PricesSeed__Enabled"),
@@ -46,31 +47,6 @@ public static class DeploymentEnvironment
 
         ApplyPort();
         ApplyOptionalAliases();
-
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(JwtSecretKey)))
-        {
-            var explicitSecret = FirstNonEmpty(
-                Environment.GetEnvironmentVariable("JWT_SECRET_KEY"),
-                Environment.GetEnvironmentVariable("JWT__SECRET_KEY")
-            );
-
-            // A managed platform that cannot generate a secret still needs a stable signing key.
-            // Deriving one from the database credential keeps sessions valid across restarts while
-            // never shipping a default secret in the image. Rotating the database password
-            // invalidates existing sessions, which is the expected trade-off for a zero-config
-            // deployment.
-            var secret = explicitSecret ?? DeriveJwtSecret(database);
-
-            if (explicitSecret is null && !string.IsNullOrWhiteSpace(secret))
-                Console.Error.WriteLine(
-                    "JWT_SECRET_KEY is not set; deriving the JWT signing key and the exchange-credential key "
-                    + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY to keep them "
-                    + "stable when the database credential changes."
-                );
-
-            if (!string.IsNullOrWhiteSpace(secret))
-                Environment.SetEnvironmentVariable(JwtSecretKey, secret);
-        }
 
         if (!string.IsNullOrWhiteSpace(database))
             Environment.SetEnvironmentVariable(DatabaseKey, database);

@@ -23,7 +23,7 @@ any of these shapes, in this order:
 | HTTP port | `PORT` (platform) or `ASPNETCORE_HTTP_PORTS`; an explicit `ASPNETCORE_URLS` wins |
 | JWT secret | `JWT_SECRET_KEY`, `Jwt__SecretKey`, or derived from the database credential |
 | CoinDesk key | `COIN_DESK_API_KEY` or `ExternalApis__CoinDesk__ApiKey` |
-| Exchange key | `API_KEY_ENCRYPTION_KEY` or `ApiKeyEncryption__Key` |
+| Exchange key | `JWT_SECRET_KEY` (primary) or `API_KEY_ENCRYPTION_KEY` (fallback) |
 
 `PORT` takes precedence over the image's default `ASPNETCORE_HTTP_PORTS=8080`, so
 platforms that inject a routing port work without extra configuration. Compose
@@ -41,12 +41,20 @@ enables TLS for Redis.
 - `JWT_SECRET_KEY` is optional on managed platforms. When it is missing the API
   derives a stable signing key from the database connection string with HKDF and
   logs a warning. Rotating the database password invalidates existing sessions.
-  Because the exchange-credential key falls back to the same secret, set
-  `API_KEY_ENCRYPTION_KEY` (or `JWT_SECRET_KEY`) before rotating the database
-  credential if you have connected exchanges and want to keep their keys
-  decryptable.
-- Set `API_KEY_ENCRYPTION_KEY` only when you want to separate exchange credential
-  encryption from the JWT key.
+  An explicit `JWT_SECRET_KEY`/`Jwt__SecretKey` (including an appsettings value)
+  is never overwritten by that derivation. The same secret is the primary
+  exchange-credential key, so setting `JWT_SECRET_KEY` (or
+  `API_KEY_ENCRYPTION_KEY`) before rotating the database credential keeps
+  connected exchange keys decryptable. Existing credentials are decrypted with
+  the configured secrets plus the database-derived key, and values that only a
+  fallback key can read are re-encrypted with the primary key at startup, so
+  changing which one is primary does not lose data.
+- `API_KEY_ENCRYPTION_KEY` is optional. When set it is tried as a fallback while
+  reading stored credentials; new credentials use the JWT key. If the JWT key is
+  derived from the database connection (no explicit `JWT_SECRET_KEY`), an
+  explicit `API_KEY_ENCRYPTION_KEY` becomes the primary key instead, so rotating
+  the database password does not orphan stored credentials. Set it only when you
+  want to separate credential encryption from the JWT key.
 
 ## Health
 

@@ -33,9 +33,15 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
 
     public SyncResult<IManualTransactions> Sync(List<Transaction> newTransactions)
     {
+        // Resyncing an already imported exchange used to scan every stored
+        // transaction for every incoming one (O(n²)), which made a no-op resync of
+        // a large ledger slower than the first import. Match on the same fields as
+        // AlreadyExists, but hash the stored transactions once.
+        var knownTransactions = Items.ToHashSet(TransactionIdentityComparer.Instance);
+
         newTransactions = newTransactions
             .AsValueEnumerable()
-            .Where(transaction => !AlreadyExists(transaction))
+            .Where(knownTransactions.Add)
             .ToList();
 
         if (newTransactions.Count == 0)
@@ -299,5 +305,37 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
         {
             throw new ArgumentException("Duplicate transactions found");
         }
+    }
+
+    /// <summary>
+    /// Value equality over the fields <see cref="AlreadyExists"/> compares. Used to
+    /// turn the repeated linear scans in <see cref="Sync"/> into a set lookup.
+    /// </summary>
+    private sealed class TransactionIdentityComparer : IEqualityComparer<Transaction>
+    {
+        public static readonly TransactionIdentityComparer Instance = new();
+
+        public bool Equals(Transaction? x, Transaction? y) =>
+            ReferenceEquals(x, y)
+            || (
+                x is not null
+                && y is not null
+                && x.Timestamp == y.Timestamp
+                && x.FiatAmountInUsd.Equals(y.FiatAmountInUsd)
+                && x.BtcAmount.Amount == y.BtcAmount.Amount
+                && x.Type == y.Type
+                && x.TransactionSource.Equals(y.TransactionSource)
+                && x.Note == y.Note
+            );
+
+        public int GetHashCode(Transaction transaction) =>
+            HashCode.Combine(
+                transaction.Timestamp,
+                transaction.FiatAmountInUsd,
+                transaction.BtcAmount.Amount,
+                transaction.Type,
+                transaction.TransactionSource,
+                transaction.Note
+            );
     }
 }

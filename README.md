@@ -158,9 +158,9 @@ every `v*.*.*` release tag.
 | --- | --- |
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
-| `JWT_SECRET_KEY` | Optional JWT signing key. When empty, a stable key is derived from the database connection. |
+| `JWT_SECRET_KEY` | Optional JWT signing key and primary exchange-credential key. When empty, a stable key is derived from the database connection. |
 | `COIN_DESK_API_KEY` | Optional CoinDesk Data API key. Empty uses the keyless CoinGecko fallback for recent prices. |
-| `API_KEY_ENCRYPTION_KEY` | Optional AES-256-GCM key for exchange credentials. When empty, a separate key is derived from the JWT secret with HKDF. |
+| `API_KEY_ENCRYPTION_KEY` | Optional separate AES-256-GCM key for exchange credentials. Tried as a fallback when reading; new values use the JWT key. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
@@ -209,17 +209,29 @@ the historical endpoint because it is still open; the current spot price is stor
 Closed ranges are downloaded in pages of at most 2000 days, and only for dates that are missing
 from the database.
 
-Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random secret of at least
-32 characters to keep that encryption key independent from the JWT signing key:
+Exchange API credentials are encrypted at rest with AES-256-GCM. The key is the `Jwt__SecretKey`
+(hashed with HKDF first), so credentials written by earlier versions keep decrypting; a dedicated
+`ApiKeyEncryption__Key` is still accepted and is tried as a fallback. Set a random secret of at
+least 32 characters for the JWT key to keep it independent from the database password:
 
 ```bash
-export ApiKeyEncryption__Key="<random 32+ character secret>"
+export JWT_SECRET_KEY="<random 32+ character secret>"
 ```
 
-If `ApiKeyEncryption__Key` is not set, a separate AES-256 key is derived from `Jwt__SecretKey`
-with HKDF, so existing deployments keep working. Existing plaintext rows are transparently
-re-encrypted the next time the user is saved. API responses only ever expose a masked form such
-as `kr........51d`, never the full credential.
+`ApiKeyEncryption__Key` is only needed when you want to separate credential encryption from the
+JWT signing key. Both configured secrets and the database-derived key are tried when decrypting,
+so changing which one is primary does not lose existing credentials, and values that only a
+fallback key can read are re-encrypted with the primary key at startup. If the JWT key is itself
+derived from the database connection, an explicit `ApiKeyEncryption__Key` takes precedence so a
+database password rotation cannot orphan credentials. Existing plaintext rows are transparently
+re-encrypted the next time the user is saved. API responses only ever expose a masked form such as
+`kr........51d`, never the full credential.
+
+An explicit `JWT_SECRET_KEY` (or `Jwt:SecretKey` in appsettings) is never overwritten by the
+database-derived key. If neither secret is set explicitly, the JWT key itself is derived from the
+database connection, so rotating the database password still invalidates sessions and makes
+credentials written under the previous derived key unreadable. Set `JWT_SECRET_KEY` or
+`API_KEY_ENCRYPTION_KEY` before rotating it.
 
 ## Wallets and exchanges
 

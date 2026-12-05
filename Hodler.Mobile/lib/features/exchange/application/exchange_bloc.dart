@@ -12,12 +12,19 @@ import 'exchange_event.dart';
 import 'exchange_state.dart';
 
 class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
+  /// Connecting or syncing an exchange imports its complete trade history and
+  /// can legitimately take minutes (Kraken pages its ledger and the backend
+  /// then re-values every trade). The app-wide 30 s timeout aborts the request
+  /// before the server can answer, which Dio reports as a connection timeout.
+  /// This longer timeout is scoped to the exchange endpoints only.
+  static const Duration exchangeOperationTimeout = Duration(minutes: 5);
+
   final Dio _dio;
   final PortfolioBloc _portfolioBloc;
   final PortfolioCacheService? _cacheService;
 
   ExchangeBloc(this._dio, this._portfolioBloc, [this._cacheService])
-      : super(const ExchangeInitial()) {
+    : super(const ExchangeInitial()) {
     on<RestoreCachedExchanges>(_onRestoreCachedExchanges);
     on<LoadExchanges>(_onLoadExchanges);
     on<ConnectExchange>(_onConnectExchange);
@@ -40,9 +47,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   ) async {
     emit(ExchangesLoading());
     try {
-      final response = await _dio.get(
-        '/api/Portfolio/connectedExchanges',
-      );
+      final response = await _dio.get('/api/Portfolio/connectedExchanges');
       final exchanges = (response.data as List)
           .map((json) => ExchangeDto.fromJson(json))
           .toList();
@@ -67,9 +72,11 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
           'apiKeyValue': event.apiKey,
           'secret': event.secret,
         },
+        options: _exchangeOperationOptions(),
       );
       await _dio.post(
         '/api/Portfolio/sync/${event.cryptoExchangeId.index}',
+        options: _exchangeOperationOptions(),
       );
       emit(ExchangeConnected());
       reloadPortfolio();
@@ -84,8 +91,11 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   ) async {
     emit(ExchangesLoading());
     try {
-      await _dio.delete('/api/Portfolio/exchange/${event.exchangeId.index}',
-          queryParameters: {'removeTransactions': event.removeTransactions});
+      await _dio.delete(
+        '/api/Portfolio/exchange/${event.exchangeId.index}',
+        queryParameters: {'removeTransactions': event.removeTransactions},
+        options: _exchangeOperationOptions(),
+      );
 
       reloadPortfolio();
     } catch (e) {
@@ -102,6 +112,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     try {
       await _dio.post(
         '/api/Portfolio/sync/${event.exchangeId.index}',
+        options: _exchangeOperationOptions(),
       );
       reloadPortfolio();
     } catch (e) {
@@ -117,4 +128,9 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
     _portfolioBloc.add(const LoadPortfolioChart());
     _portfolioBloc.add(const LoadPortfolioSummary());
   }
+
+  Options _exchangeOperationOptions() => Options(
+    connectTimeout: exchangeOperationTimeout,
+    receiveTimeout: exchangeOperationTimeout,
+  );
 }

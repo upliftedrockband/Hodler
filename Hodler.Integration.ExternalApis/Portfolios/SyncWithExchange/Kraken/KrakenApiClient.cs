@@ -1,6 +1,4 @@
-﻿using System.Text;
-using System.Text.Json;
-using Corz.Extensions.DateTime;
+﻿using Corz.Extensions.DateTime;
 using Corz.Extensions.Enumeration;
 using CryptoExchange.Net.Authentication;
 using Hodler.Domain.BitcoinPrices.Failures;
@@ -11,31 +9,41 @@ using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
-using Hodler.Integration.ExternalApis.Caching;
 using Kraken.Net.Enums;
 using Kraken.Net.Interfaces.Clients;
 using Kraken.Net.Objects.Models;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Kraken;
 
 public class KrakenApiClient : IKrakenApiClient
 {
-    private readonly IDistributedCache _cache;
+    /// <summary>Kraken returns at most 50 ledger entries per request.</summary>
+    internal const int LedgerPageSize = 50;
+
+    /// <summary>
+    /// Offset pagination has no reliable total, so a misbehaving response could keep
+    /// the loop alive forever. 10,000 pages is 500,000 ledger entries, far above any
+    /// realistic account, and failing loudly beats hanging the whole sync.
+    /// </summary>
+    internal const int MaxLedgerPages = 10_000;
+
     private readonly IKrakenRestClient _krakenRestClient;
     private readonly IUserSettingsQueryService _userSettingsQueryService;
 
     public KrakenApiClient(
-        IDistributedCache cache,
         IUserSettingsQueryService userSettingsQueryService,
         IKrakenRestClient krakenRestClient
     )
     {
         _userSettingsQueryService = userSettingsQueryService;
         _krakenRestClient = krakenRestClient;
-        _cache = cache;
     }
 
+    /// <summary>
+    /// A sync is always explicitly requested by the user (connect or the sync button),
+    /// so it must go to Kraken every time. The old 60-minute read-through cache turned a
+    /// resync into a no-op that returned stale trades and survived credential changes.
+    /// </summary>
     public async Task<IReadOnlyCollection<TransactionInfo>> GetTransactionsAsync(
         UserId userId,
         CancellationToken cancellationToken
@@ -43,50 +51,51 @@ public class KrakenApiClient : IKrakenApiClient
     {
         ArgumentNullException.ThrowIfNull(userId);
 
-        var cachedTrades = await _cache.GetAsync(CacheKey(userId), cancellationToken);
-
-        if (cachedTrades is not null)
-        {
-            var tradesFromCache = JsonSerializer.Deserialize<List<TransactionInfo>>(cachedTrades);
-            return tradesFromCache!;
-        }
-
         await InitKrakenApiCredentialsAsync(userId, cancellationToken);
         var ledgerEntries = await LoadKrakenLedgerEntriesAsync(cancellationToken);
-        var transactionInfos = ProcessLedgerInfoEntries(ledgerEntries);
 
-        await CacheTradesAsync(transactionInfos, userId, cancellationToken);
-
-        return transactionInfos;
+        return ProcessLedgerInfoEntries(ledgerEntries);
     }
 
     private async Task<List<KrakenLedgerEntry>> LoadKrakenLedgerEntriesAsync(CancellationToken cancellationToken)
     {
-        const int pageSize = 50;
-        var ledgerInfo = new List<KrakenLedgerEntry>();
-        var pages = 1;
+        var ledgerEntries = new Dictionary<string, KrakenLedgerEntry>(StringComparer.Ordinal);
+        var offset = 0;
 
-        for (var page = 0; page < pages; page++)
+        for (var pageNumber = 0; ; pageNumber++)
         {
+            if (pageNumber >= MaxLedgerPages)
+            {
+                throw new ApplicationException(
+                    $"The Kraken ledger has more than {MaxLedgerPages * LedgerPageSize} entries and cannot be imported in one sync."
+                );
+            }
+
             var ledgerInfoPage = await _krakenRestClient.SpotApi.Account
-                .GetLedgerInfoAsync(resultOffset: page * pageSize, ct: cancellationToken);
+                .GetLedgerInfoAsync(resultOffset: offset, ct: cancellationToken);
 
             if (!ledgerInfoPage.Success)
                 throw new ApplicationException(ledgerInfoPage.Error?.Message ?? "Unknown error");
 
-            if (page == 0)
-                pages = Convert.ToInt32(Math.Ceiling(ledgerInfoPage.Data.Count / (double)pageSize));
+            var entries = ledgerInfoPage.Data?.Ledger;
 
-            var ledgerEntries = ledgerInfoPage.Data.Ledger
-                .Select(x => x.Value);
+            if (entries is null || entries.Count == 0)
+                break;
 
-            ledgerInfo.AddRange(ledgerEntries);
+            // Offset paging can repeat an entry when a new ledger row arrives between
+            // two requests; the ledger id is the stable key.
+            foreach (var entry in entries)
+                ledgerEntries[entry.Key] = entry.Value;
+
+            if (entries.Count < LedgerPageSize)
+                break;
+
+            offset += LedgerPageSize;
         }
 
-        return ledgerInfo;
+        return ledgerEntries.Values.ToList();
     }
 
-    // TODO: TEST if it is still working after refactoring
     private async Task InitKrakenApiCredentialsAsync(UserId userId, CancellationToken cancellationToken)
     {
         var apiKey = await _userSettingsQueryService.GetApiKeyAsync(userId, ApiKeyName.Kraken, cancellationToken);
@@ -99,7 +108,7 @@ public class KrakenApiClient : IKrakenApiClient
         _krakenRestClient.SetApiCredentials(apiCredentials);
     }
 
-    private List<TransactionInfo> ProcessLedgerInfoEntries(List<KrakenLedgerEntry> ledgerEntries)
+    internal static List<TransactionInfo> ProcessLedgerInfoEntries(List<KrakenLedgerEntry> ledgerEntries)
     {
         var transactions = ledgerEntries
             .Where(x => x.Type is LedgerEntryType.Spend or LedgerEntryType.Receive)
@@ -116,24 +125,23 @@ public class KrakenApiClient : IKrakenApiClient
                     ? TransactionType.Buy
                     : TransactionType.Sell;
 
-                FiatAmount marketPrice;
-                FiatAmount fiatAmount;
-                BitcoinAmount bitcoinAmount;
+                // The fiat side is the spend entry for a buy and the receive entry for a
+                // sell. Crypto-to-crypto pairs have no fiat side and cannot be valued.
+                var fiatEntry = transactionType == TransactionType.Buy ? spendingEntry! : receivingEntry;
+                if (!TryGetFiatCurrency(fiatEntry, out var fiatCurrency))
+                    return null;
 
-                if (transactionType == TransactionType.Buy)
-                {
-                    marketPrice = new FiatAmount(Math.Abs(spendingEntry!.Quantity / receivingEntry.Quantity),
-                        GetFiatCurrencyByTicker(spendingEntry));
-                    fiatAmount = new FiatAmount(spendingEntry.Quantity, GetFiatCurrencyByTicker(spendingEntry));
-                    bitcoinAmount = new BitcoinAmount(receivingEntry.Quantity);
-                }
-                else
-                {
-                    marketPrice = new FiatAmount(Math.Abs(receivingEntry.Quantity / spendingEntry!.Quantity),
-                        GetFiatCurrencyByTicker(receivingEntry));
-                    fiatAmount = new FiatAmount(receivingEntry.Quantity, GetFiatCurrencyByTicker(receivingEntry));
-                    bitcoinAmount = new BitcoinAmount(spendingEntry.Quantity);
-                }
+                var bitcoinEntry = transactionType == TransactionType.Buy ? receivingEntry : spendingEntry!;
+
+                // Kraken reports spend quantities as negative. FiatAmount keeps the sign,
+                // so a buy in the user's display currency would otherwise be stored as a
+                // negative investment and corrupt net invested / ROI.
+                var fiatAmount = new FiatAmount(Math.Abs(fiatEntry.Quantity), fiatCurrency);
+                var bitcoinAmount = new BitcoinAmount(bitcoinEntry.Quantity);
+                var marketPrice = new FiatAmount(
+                    fiatAmount.Amount / bitcoinAmount.Amount,
+                    fiatCurrency
+                );
 
                 return new TransactionInfo(
                     new TransactionId(Guid.NewGuid()),
@@ -141,7 +149,7 @@ public class KrakenApiClient : IKrakenApiClient
                     fiatAmount,
                     bitcoinAmount,
                     marketPrice,
-                    spendingEntry.Timestamp.ToDateTimeOffset().ToUniversalTime(),
+                    spendingEntry!.Timestamp.ToDateTimeOffset().ToUniversalTime(),
                     TransactionSource.FromExchange(CryptoExchangeName.Kraken)
                 );
             });
@@ -151,27 +159,30 @@ public class KrakenApiClient : IKrakenApiClient
             .ToList()!;
     }
 
-    private static FiatCurrency GetFiatCurrencyByTicker(KrakenLedgerEntry receivingEntry)
+    private static bool TryGetFiatCurrency(KrakenLedgerEntry fiatEntry, out FiatCurrency fiatCurrency)
     {
-        return FiatCurrency.GetByTicker(receivingEntry.Asset.Substring(0, 3));
+        // Kraken's legacy asset names prefix fiat with Z (ZEUR, ZUSD, ZGBP), and a
+        // balance sub-account can add a suffix (EUR.HOLD). Stripping a fixed three
+        // characters used to turn ZEUR into the unknown ticker "ZEU".
+        var asset = fiatEntry.Asset.Split('.')[0].ToUpperInvariant();
+
+        if (asset.Length == 4 && asset[0] == 'Z')
+            asset = asset[1..];
+
+        try
+        {
+            fiatCurrency = FiatCurrency.GetByTicker(asset);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            fiatCurrency = FiatCurrency.UsDollar;
+            return false;
+        }
     }
 
     private static bool IsInvalidBitcoinTransaction(KrakenLedgerEntry? spendingEntry, KrakenLedgerEntry? receivingEntry) =>
         spendingEntry is null
         || receivingEntry is null
         || (!spendingEntry.Asset.Contains("XBT") && !receivingEntry.Asset.Contains("XBT"));
-
-    private static string CacheKey(UserId userId) => $"{userId}-Trades-{CryptoExchangeName.Kraken.GetDescription()}";
-
-    private async Task CacheTradesAsync(
-        List<TransactionInfo> transactionInfos,
-        UserId userId,
-        CancellationToken cancellationToken
-    )
-    {
-        var cacheOptions = CacheEntryOptions.Sliding(TimeSpan.FromMinutes(60));
-        var transactionInfoBytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(transactionInfos));
-
-        await _cache.SetAsync(CacheKey(userId), transactionInfoBytes, cacheOptions, cancellationToken);
-    }
 }
