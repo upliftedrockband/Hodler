@@ -15,7 +15,7 @@ doctl apps create --spec .do/app.yaml
 
 1. Merge the change to `main`.
 2. Open **App Platform > Create App > GitHub** and select
-   `assemnabill/Hodler`, branch `main`.
+   `upliftedrockband/Hodler`, branch `main`.
 3. DigitalOcean detects `Dockerfile` and `.do/app.yaml`.
 4. Set the HTTP port to `8080` and the health check to `/health` if the UI does
    not import them from the spec.

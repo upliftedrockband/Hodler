@@ -11,15 +11,19 @@ import 'package:hodler/l10n/app_localizations.dart';
 /// full row and would otherwise push that pair taller than the chart.
 ///
 /// The band takes the tinted surface because it is the row's only entry; the
-/// tile keeps glass, since the ledger above it already owns the tint.
+/// tile keeps glass, since the ledger above it already owns the tint. A caller
+/// can override [tone] — the dashboard's full-width stack does, so its insights
+/// tile keeps the accent surface while matching the ledger tile's dimensions.
 class InsightsPromoCard extends StatelessWidget {
   final VoidCallback onTap;
   final PromoCardLayout layout;
+  final PromoCardTone? tone;
 
   const InsightsPromoCard({
     super.key,
     required this.onTap,
     this.layout = PromoCardLayout.band,
+    this.tone,
   });
 
   @override
@@ -33,7 +37,7 @@ class InsightsPromoCard extends StatelessWidget {
       body: l10n.insightsPromoBody,
       actionLabel: l10n.insightsPromoAction,
       onTap: onTap,
-      tone: isBand ? PromoCardTone.tinted : PromoCardTone.glass,
+      tone: tone ?? (isBand ? PromoCardTone.tinted : PromoCardTone.glass),
       layout: layout,
     );
   }

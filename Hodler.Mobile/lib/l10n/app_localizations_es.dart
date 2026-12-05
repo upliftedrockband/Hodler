@@ -2563,6 +2563,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insightsLevelTechnical => 'Técnico';
 
   @override
+  String get insightsSectionExpand => 'Mostrar sección';
+
+  @override
+  String get insightsSectionCollapse => 'Ocultar sección';
+
+  @override
   String get insightsWhitepaperSimpleEyebrow =>
       'La gran idea · Explicado fácil';
 

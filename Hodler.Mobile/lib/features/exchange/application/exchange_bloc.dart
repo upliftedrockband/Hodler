@@ -84,7 +84,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
   ) async {
     emit(ExchangesLoading());
     try {
-      await _dio.delete('/api/Portfolio/application/${event.exchangeId.index}',
+      await _dio.delete('/api/Portfolio/exchange/${event.exchangeId.index}',
           queryParameters: {'removeTransactions': event.removeTransactions});
 
       reloadPortfolio();

@@ -15,7 +15,7 @@ project:
 
 app:
   type: custom
-  image: ghcr.io/assemnabill/hodler:latest
+  image: ghcr.io/upliftedrockband/hodler:latest
   ports:
     - "8080:8080"
   environment:

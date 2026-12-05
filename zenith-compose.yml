@@ -12,13 +12,13 @@ x-zenith:
     name: Hodler
     description: Self-hosted Bitcoin portfolio tracker with a server-side ledger.
     authors:
-      - assemnabill
+      - upliftedrockband
     tags:
       - bitcoin
       - finance
       - portfolio-tracker
       - self-hosted
-    source: https://github.com/assemnabill/Hodler
+    source: https://github.com/upliftedrockband/Hodler
     license: AGPL-3.0
   expose:
     - service: hodler
@@ -43,7 +43,7 @@ x-zenith:
 
 services:
   hodler:
-    image: ghcr.io/assemnabill/hodler:latest
+    image: ghcr.io/upliftedrockband/hodler:latest
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production

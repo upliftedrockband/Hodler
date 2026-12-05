@@ -2523,6 +2523,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insightsLevelTechnical => 'تقني';
 
   @override
+  String get insightsSectionExpand => 'إظهار القسم';
+
+  @override
+  String get insightsSectionCollapse => 'إخفاء القسم';
+
+  @override
   String get insightsWhitepaperSimpleEyebrow => 'الفكرة الكبرى · ببساطة';
 
   @override

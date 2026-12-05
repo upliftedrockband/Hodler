@@ -2525,6 +2525,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get insightsLevelTechnical => 'فنی';
 
   @override
+  String get insightsSectionExpand => 'نمایش بخش';
+
+  @override
+  String get insightsSectionCollapse => 'پنهان کردن بخش';
+
+  @override
   String get insightsWhitepaperSimpleEyebrow => 'ایده بزرگ · بسیار ساده';
 
   @override

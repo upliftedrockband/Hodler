@@ -15,7 +15,7 @@ export default defineRailway(() => {
   const cache = redis("hodler-cache");
 
   const app = service("hodler", {
-    source: github("assemnabill/Hodler", { branch: "main" }),
+    source: github("upliftedrockband/Hodler", { branch: "main" }),
     healthcheck: "/health",
     env: {
       ASPNETCORE_ENVIRONMENT: "Production",

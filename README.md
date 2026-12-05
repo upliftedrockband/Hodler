@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/assemnabill/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
+  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=111111&logo=dotnet&logoColor=white" alt=".NET 10"></a>
   <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-3.44.7-02569B?style=flat-square&labelColor=111111&logo=flutter&logoColor=white" alt="Flutter 3.44.7"></a>
-  <a href="docker-compose.yaml"><img src="https://img.shields.io/badge/Docker-ghcr.io%2Fassemnabill%2Fhodler-2496ED?style=flat-square&labelColor=111111&logo=docker&logoColor=white" alt="Docker image"></a>
+  <a href="docker-compose.yaml"><img src="https://img.shields.io/badge/Docker-ghcr.io%2Fupliftedrockband%2Fhodler-2496ED?style=flat-square&labelColor=111111&logo=docker&logoColor=white" alt="Docker image"></a>
   <a href="#client"><img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Web%20%C2%B7%20PWA-F7931A?style=flat-square&labelColor=111111" alt="Android, Web and PWA"></a>
 </p>
 
@@ -25,11 +25,11 @@
   The header badges are static on purpose: shields.io cannot read private repositories, so the
   dynamic github/v/release and github/actions/workflow/status endpoints answer "repo not found"
   while this repository is private. Once it is public, the release badge can become
-  https://img.shields.io/github/v/release/assemnabill/Hodler and the CI badges:
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/dotnet.yml?branch=main
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/flutter.yml?branch=main
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/release-apk.yml
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/docker-publish.yml
+  https://img.shields.io/github/v/release/upliftedrockband/Hodler and the CI badges:
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/dotnet.yml?branch=main
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/flutter.yml?branch=main
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/release-apk.yml
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/docker-publish.yml
 -->
 
 <p align="center">
@@ -37,9 +37,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/assemnabill/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
+  <a href="https://github.com/upliftedrockband/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
   <a href="https://f-droid.org/packages/app.assemnabill.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48"></a>&nbsp;&nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fassemnabill%2FHodler%22%2C%22author%22%3A%22assemnabill%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
 </p>
 
 <p align="center"><sub>Android APK for phones and tablets · the same app as a web/PWA build · your server behind both</sub></p>
@@ -65,17 +65,17 @@ with anyone else. Pick the host you already use. To run the bundled `docker-comp
 yourself, use [TryDirect](https://try.direct/deploy).
 
 <p align="center">
-  <a href="https://railway.com/new/template?template=https://github.com/assemnabill/Hodler"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="48"></a>&nbsp;&nbsp;
-  <a href="https://render.com/deploy?repo=https://github.com/assemnabill/Hodler"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="48"></a>&nbsp;&nbsp;
+  <a href="https://railway.com/new/template?template=https://github.com/upliftedrockband/Hodler"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="48"></a>&nbsp;&nbsp;
+  <a href="https://render.com/deploy?repo=https://github.com/upliftedrockband/Hodler"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="48"></a>&nbsp;&nbsp;
   <a href="https://www.pikapods.com/apps"><img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="48"></a>
 </p>
 
 <p align="center">
   <a href="https://zenith.hosting/apps"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith" height="48"></a>&nbsp;&nbsp;
-  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/assemnabill/Hodler/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="48"></a>
+  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/upliftedrockband/Hodler/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="48"></a>
 </p>
 
-Whichever host you choose, Hodler needs three things: the `ghcr.io/assemnabill/hodler` image
+Whichever host you choose, Hodler needs three things: the `ghcr.io/upliftedrockband/hodler` image
 (or the checkout's `Dockerfile`), a PostgreSQL database and a Redis instance. The repository
 already contains `render.yaml`, `.do/app.yaml`, `.railway/railway.ts`, `zenith-compose.yml` and
 `stacker.yml`; the per-platform steps are in [`docs/deploy`](docs/deploy/README.md).
@@ -131,7 +131,7 @@ image and need the app added to their catalog first.
 ## Quick start (self-hosting)
 
 ```bash
-git clone https://github.com/assemnabill/Hodler.git
+git clone https://github.com/upliftedrockband/Hodler.git
 cd Hodler
 cp .env.example .env
 # edit .env: set the two passwords. JWT_SECRET_KEY and COIN_DESK_API_KEY are optional.
@@ -145,7 +145,7 @@ The CI pipeline publishes one image:
 
 | Image | Purpose |
 | --- | --- |
-| `ghcr.io/assemnabill/hodler` | API + embedded Flutter web client. This is the complete self-hosted instance. |
+| `ghcr.io/upliftedrockband/hodler` | API + embedded Flutter web client. This is the complete self-hosted instance. |
 
 It is published as `:dev` from the `dev` branch, `:latest` from `main`, and one semver tag for
 every `v*.*.*` release tag.
@@ -633,6 +633,6 @@ this repository are chosen to stay inside them.
 
 ## Contact
 
-- Bug reports and feature requests: [GitHub Issues](https://github.com/assemnabill/Hodler/issues)
-- Releases and APKs: [GitHub Releases](https://github.com/assemnabill/Hodler/releases)
+- Bug reports and feature requests: [GitHub Issues](https://github.com/upliftedrockband/Hodler/issues)
+- Releases and APKs: [GitHub Releases](https://github.com/upliftedrockband/Hodler/releases)
 - Everything else: open an issue or start a discussion in the repository.

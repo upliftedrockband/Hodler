@@ -14,7 +14,7 @@ railway config plan   # review the service graph
 railway config apply
 ```
 
-The service builds from `assemnabill/Hodler@main` with the root `Dockerfile`.
+The service builds from `upliftedrockband/Hodler@main` with the root `Dockerfile`.
 Railway injects `PORT`; the API binds to it. Health checks use `/health`.
 
 ## Publish a one-click template

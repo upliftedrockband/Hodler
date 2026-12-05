@@ -900,6 +900,8 @@
   "insightsWhitepaperSubtitle": "Satoshi Nakamoto · 2008 · Bitcoin: A Peer-to-Peer Electronic Cash System",
   "insightsLevelNonTechnical": "Ohne Fachjargon",
   "insightsLevelTechnical": "Technisch",
+  "insightsSectionExpand": "Abschnitt anzeigen",
+  "insightsSectionCollapse": "Abschnitt ausblenden",
   "insightsWhitepaperSimpleEyebrow": "Die große Idee · Einfach erklärt",
   "insightsWhitepaperTechnicalEyebrow": "Abstract · Technische Zusammenfassung",
   "insightsWhitepaperSimpleSummary": "Stell dir ein gemeinsames Notizbuch für Geld vor, von dem viele Menschen eine Kopie besitzen. Du kannst digitales Geld direkt an jemand anderen senden, ohne dass eine Bank das Notizbuch für dich führt. Bitcoins große Idee ist ein Weg für diese Menschen, sich darauf zu einigen, welche Zahlungen stattgefunden haben, damit dasselbe Geld nicht zweimal ausgegeben werden kann.",

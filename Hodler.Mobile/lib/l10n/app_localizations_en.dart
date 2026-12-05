@@ -2526,6 +2526,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insightsLevelTechnical => 'Technical';
 
   @override
+  String get insightsSectionExpand => 'Show section';
+
+  @override
+  String get insightsSectionCollapse => 'Hide section';
+
+  @override
   String get insightsWhitepaperSimpleEyebrow => 'The big idea · ELI5';
 
   @override

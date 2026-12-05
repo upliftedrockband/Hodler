@@ -35,6 +35,11 @@ class ConnectedWallets extends StatelessWidget {
   /// section.
   final bool showHeader;
 
+  /// Horizontal inset around the header and rows. The dashboard already pads
+  /// its scroll view, so it passes zero to line this section's cards up with
+  /// the cards above; the dedicated list page keeps the default gutter.
+  final double horizontalPadding;
+
   const ConnectedWallets({
     super.key,
     required this.wallets,
@@ -45,6 +50,7 @@ class ConnectedWallets extends StatelessWidget {
     this.maxVisible,
     this.onSeeAll,
     this.showHeader = true,
+    this.horizontalPadding = 16,
   });
 
   @override
@@ -63,7 +69,7 @@ class ConnectedWallets extends StatelessWidget {
       children: [
         if (showHeader) ...[
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: SectionHeader(
               title: l10n.connectedWallets,
               icon: Icons.wallet,
@@ -75,7 +81,7 @@ class ConnectedWallets extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           child: LayoutBuilder(
             builder: (context, constraints) {
               const gap = 10.0;

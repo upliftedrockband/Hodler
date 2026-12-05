@@ -4676,6 +4676,18 @@ abstract class AppLocalizations {
   /// **'Technical'**
   String get insightsLevelTechnical;
 
+  /// No description provided for @insightsSectionExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show section'**
+  String get insightsSectionExpand;
+
+  /// No description provided for @insightsSectionCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide section'**
+  String get insightsSectionCollapse;
+
   /// No description provided for @insightsWhitepaperSimpleEyebrow.
   ///
   /// In en, this message translates to:

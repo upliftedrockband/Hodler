@@ -31,10 +31,57 @@ Widget _app(
   );
 }
 
+Future<void> _expand(WidgetTester tester, String title) async {
+  await tester.tap(find.text(title));
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('keeps both learning sections folded until their header is tapped', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(const BitcoinWhitepaperSection()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Bitcoin white paper'), findsOneWidget);
+    expect(find.text('Bitcoin foundations'), findsOneWidget);
+    expect(find.byType(ExplanationTabs), findsNothing);
+    expect(
+      find.textContaining('Imagine a shared notebook for money'),
+      findsNothing,
+    );
+
+    await _expand(tester, 'The Bitcoin white paper');
+    expect(find.byType(ExplanationTabs), findsOneWidget);
+    expect(
+      find.textContaining('Imagine a shared notebook for money'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('The Bitcoin white paper'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExplanationTabs), findsNothing);
+    expect(
+      find.textContaining('Imagine a shared notebook for money'),
+      findsNothing,
+    );
+
+    await tester.pumpWidget(_app(const LightningNetworkSection()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('The Lightning Network'), findsOneWidget);
+    expect(find.byType(ExplanationTabs), findsNothing);
+    expect(find.byType(LightningRoutingDiagram), findsNothing);
+
+    await _expand(tester, 'The Lightning Network');
+    expect(find.byType(ExplanationTabs), findsOneWidget);
+    expect(find.byType(LightningRoutingDiagram), findsOneWidget);
+  });
+
   testWidgets('the level switch fills its 48dp tap targets', (tester) async {
     await tester.pumpWidget(_app(const BitcoinWhitepaperSection()));
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Bitcoin white paper');
 
     final tabs = find.byType(ExplanationTabs);
     expect(tester.getSize(tabs).height, 58);
@@ -56,6 +103,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(const BitcoinWhitepaperSection()));
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Bitcoin white paper');
 
     expect(
       find.textContaining('Imagine a shared notebook for money'),
@@ -75,6 +123,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(const LightningNetworkSection()));
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Lightning Network');
 
     expect(find.text('Open a shared tab'), findsOneWidget);
 
@@ -89,10 +138,12 @@ void main() {
   ) async {
     await tester.pumpWidget(_app(const BitcoinWhitepaperSection(), width: 360));
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Bitcoin white paper');
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(_app(const LightningNetworkSection(), width: 360));
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Lightning Network');
     expect(tester.takeException(), isNull);
     expect(find.byType(LightningRoutingDiagram), findsOneWidget);
   });
@@ -106,6 +157,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Bitcoin white paper');
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(
@@ -116,6 +168,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _expand(tester, 'The Lightning Network');
     expect(tester.takeException(), isNull);
   });
 }

@@ -4,9 +4,9 @@
 /// be updated once.
 class AppLinks {
   static const String githubRepository =
-      'https://github.com/assemnabill/Hodler';
+      'https://github.com/upliftedrockband/Hodler';
   static const String githubIssues =
-      'https://github.com/assemnabill/Hodler/issues';
+      'https://github.com/upliftedrockband/Hodler/issues';
   static const String agplLicense =
       'https://www.gnu.org/licenses/agpl-3.0.html';
   static const String buyMeACoffee =

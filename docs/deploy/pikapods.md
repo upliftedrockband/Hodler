@@ -7,7 +7,7 @@ catalog or imported as a custom app.
 ## Custom app
 
 1. Open the PikaPods dashboard and choose **Add app > Custom**.
-2. Use image `ghcr.io/assemnabill/hodler:latest`.
+2. Use image `ghcr.io/upliftedrockband/hodler:latest`.
 3. Expose container port `8080` and set the health check to `/health`.
 4. Add the PostgreSQL and Redis addons.
 5. Map the addon credentials:

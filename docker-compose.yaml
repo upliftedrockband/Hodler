@@ -1,6 +1,6 @@
 services:
   hodler:
-    image: "ghcr.io/assemnabill/hodler:dev"
+    image: "ghcr.io/upliftedrockband/hodler:dev"
     container_name: "hodler"
     environment:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"

@@ -30,7 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IHistoricalBitcoinPriceApiClient, ConfiguredHistoricalBitcoinPriceApiClient>();
         services.AddHttpClient(CoinGeckoApiClient.HttpClientName, client =>
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "Hodler/1.0 (+https://github.com/assemnabill/hodler)"
+                "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
             )
         );
         services.AddTransient<IMarketSentimentProvider, AlternativeMeMarketSentimentProvider>();
@@ -41,7 +41,7 @@ public static class ServiceCollectionExtensions
         // the background refresh and request handlers must share one instance.
         services.AddHttpClient(BitcoinNewsProvider.HttpClientName, client =>
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "Hodler/1.0 (+https://github.com/assemnabill/hodler)"
+                "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
             )
         );
         services.AddSingleton<BitcoinNewsProvider>();

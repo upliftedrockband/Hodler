@@ -1,6 +1,6 @@
 # Deployment guide
 
-Hodler is one container (`ghcr.io/assemnabill/hodler`) plus PostgreSQL and
+Hodler is one container (`ghcr.io/upliftedrockband/hodler`) plus PostgreSQL and
 Redis. The API normalizes the connection strings that each platform injects, so
 the same image runs everywhere:
 

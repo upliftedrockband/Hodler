@@ -7,7 +7,7 @@ database and a free Key Value cache.
 
 1. Merge the change to the default branch (`main`).
 2. In the Render dashboard choose **New > Blueprint**.
-3. Connect `assemnabill/Hodler` and select the default branch.
+3. Connect `upliftedrockband/Hodler` and select the default branch.
 4. Apply the Blueprint. Render builds the root `Dockerfile`, which embeds the
    Flutter web client, and waits for `/health`.
 5. If you have a CoinDesk key, set `COIN_DESK_API_KEY` on the web service.
