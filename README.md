@@ -58,36 +58,6 @@ watch-only Bitcoin wallets, reconciled against the chain.
 > **The server does the math.** Net invested, ROI, yearly performance and the tax-free amount are
 > calculated once, in the backend, so the phone, the tablet and the browser never disagree.
 
-## One-click deploy
-
-Every option below runs the same self-hosted instance with its own database — nothing is shared
-with anyone else. Pick the host you already use. To run the bundled `docker-compose.yaml`
-yourself, use [TryDirect](https://try.direct/deploy).
-
-<p align="center">
-  <a href="https://railway.com/new/template?template=https://github.com/upliftedrockband/Hodler"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="48"></a>&nbsp;&nbsp;
-  <a href="https://render.com/deploy?repo=https://github.com/upliftedrockband/Hodler"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="48"></a>&nbsp;&nbsp;
-  <a href="https://www.pikapods.com/apps"><img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="48"></a>
-</p>
-
-<p align="center">
-  <a href="https://zenith.hosting/apps"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith" height="48"></a>&nbsp;&nbsp;
-  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/upliftedrockband/Hodler/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="48"></a>
-</p>
-
-Whichever host you choose, Hodler needs three things: the `ghcr.io/upliftedrockband/hodler` image
-(or the checkout's `Dockerfile`), a PostgreSQL database and a Redis instance. The repository
-already contains `render.yaml`, `.do/app.yaml`, `.railway/railway.ts`, `zenith-compose.yml` and
-`stacker.yml`; the per-platform steps are in [`docs/deploy`](docs/deploy/README.md).
-
-Connection strings, Redis URLs, `PORT` and the signing secret are normalized at startup, so a
-platform can inject `DATABASE_URL` / `REDIS_URL`, `POSTGRES_*` / `CACHE_*`, or full
-`ConnectionStrings__*` values. `COIN_DESK_API_KEY` is optional: without it, recent daily closes
-come from CoinGecko's public API and older history from the embedded price seed. When
-`JWT_SECRET_KEY` is missing, the API derives a stable key from the database credential with HKDF,
-so a managed deployment starts with no extra secret. The catalog-based hosts run the published
-image and need the app added to their catalog first.
-
 ## Features
 
 ### Portfolio and accounting
