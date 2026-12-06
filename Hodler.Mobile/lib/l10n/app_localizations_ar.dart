@@ -2005,26 +2005,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get impressumTitle => 'بيانات قانونية';
 
   @override
-  String get impressumIntro =>
-      'لم تُقدَّم بيانات المشغّل بعد. هذا الإشعار القانوني غير مكتمل.';
+  String get impressumIntro => 'بيانات المشغّل لهذه النسخة من Hodler.';
 
   @override
   String get impressumOperatorLabel => 'المشغّل';
 
   @override
-  String get impressumOperatorPlaceholder => '[الاسم القانوني مطلوب]';
-
-  @override
   String get impressumAddressLabel => 'العنوان';
 
   @override
-  String get impressumAddressPlaceholder => '[العنوان البريدي مطلوب]';
-
-  @override
   String get impressumContactLabel => 'التواصل';
-
-  @override
-  String get impressumContactPlaceholder => '[البريد الإلكتروني للتواصل مطلوب]';
 
   @override
   String get insights => 'رؤى';
@@ -2281,7 +2271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDocIncompleteNote =>
-      'لم تُقدَّم بيانات المشغّل بعد. وإلى أن تُقدَّم، فإن سياسة الخصوصية هذه غير مكتملة.';
+      'لا يزال بندان ناقصين في هذه السياسة: مزوّد الاستضافة والجهة الإشرافية المختصة، وكلاهما موسوم بأنه مطلوب.';
 
   @override
   String get privacyDocContents => 'المحتوى';
@@ -2406,10 +2396,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تنظّم هذه الشروط استخدام نسخة Hodler هذه. وهي توضّح ماهية الخدمة، وما لا تضمنه، والقواعد التي تسري أثناء استخدامك لها.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'لم تُقدَّم بيانات المشغّل بعد. وإلى أن تُقدَّم، فإن شروط الاستخدام هذه غير مكتملة.';
-
-  @override
   String get termsDocContents => 'المحتوى';
 
   @override
@@ -2417,7 +2403,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'تُدار هذه الخدمة بواسطة [الاسم القانوني مطلوب] (ويُشار إليه فيما بعد بـ«نحن») كمشروع مفتوح المصدر بالكامل. يخضع استخدام تطبيق الويب المتاح على عنوان هذه النسخة (ويُشار إليه فيما بعد بـ«الخدمة») حصريًا لشروط الاستخدام هذه.\n\nالخدمة هي متتبّع لمحافظ بيتكوين يتيح للمستخدمين تسجيل حيازاتهم من العملات الرقمية وتتبّع تطور قيمتها.';
+      'تُدار هذه الخدمة بواسطة Assem Hussein (ويُشار إليه فيما بعد بـ«نحن») كمشروع مفتوح المصدر بالكامل. يخضع استخدام تطبيق الويب المتاح على عنوان هذه النسخة (ويُشار إليه فيما بعد بـ«الخدمة») حصريًا لشروط الاستخدام هذه.\n\nالخدمة هي متتبّع لمحافظ بيتكوين يتيح للمستخدمين تسجيل حيازاتهم من العملات الرقمية وتتبّع تطور قيمتها.';
 
   @override
   String get termsDocFreeTitle => 'التوفير المجاني والتبرعات';

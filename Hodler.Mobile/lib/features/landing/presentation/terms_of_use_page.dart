@@ -131,42 +131,17 @@ class _LandingTermsPageState extends State<LandingTermsPage> {
       children: [
         LegalFactRow(
           label: l10n.impressumOperatorLabel,
-          value: l10n.impressumOperatorPlaceholder,
+          value: ImpressumPage.operator,
         ),
         LegalFactRow(
           label: l10n.impressumAddressLabel,
-          value: l10n.impressumAddressPlaceholder,
+          value: ImpressumPage.address,
         ),
         LegalFactRow(
           label: l10n.impressumContactLabel,
-          value: l10n.impressumContactPlaceholder,
+          value: ImpressumPage.contact,
         ),
         const SizedBox(height: 22),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Icon(
-                Icons.info_outline,
-                size: 17,
-                color: LandingPalette.accent,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                l10n.termsDocIncompleteNote,
-                style: LandingText.small.copyWith(
-                  fontSize: 13,
-                  height: 1.55,
-                  color: LandingPalette.text.withValues(alpha: 0.7),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LegalDocLink(

@@ -120,15 +120,15 @@ class _LandingPrivacyPolicyPageState extends State<LandingPrivacyPolicyPage> {
       children: [
         LegalFactRow(
           label: l10n.impressumOperatorLabel,
-          value: l10n.impressumOperatorPlaceholder,
+          value: ImpressumPage.operator,
         ),
         LegalFactRow(
           label: l10n.impressumAddressLabel,
-          value: l10n.impressumAddressPlaceholder,
+          value: ImpressumPage.address,
         ),
         LegalFactRow(
           label: l10n.impressumContactLabel,
-          value: l10n.impressumContactPlaceholder,
+          value: ImpressumPage.contact,
         ),
         const SizedBox(height: 22),
         Row(

@@ -726,13 +726,10 @@
   "landingFooterImpressum": "Impressum",
   "landingFooterTerms": "Haftungsausschluss",
   "impressumTitle": "Impressum",
-  "impressumIntro": "Betreiberangaben wurden noch nicht hinterlegt. Diese rechtliche Angabe ist unvollständig.",
+  "impressumIntro": "Betreiberangaben für diese Hodler-Instanz.",
   "impressumOperatorLabel": "Betreiber",
-  "impressumOperatorPlaceholder": "[Rechtlicher Name erforderlich]",
   "impressumAddressLabel": "Anschrift",
-  "impressumAddressPlaceholder": "[Postanschrift erforderlich]",
   "impressumContactLabel": "Kontakt",
-  "impressumContactPlaceholder": "[Kontakt-E-Mail erforderlich]",
   "insights": "Einblicke",
   "insightsHeadline": "Verstehen, was Bitcoin bewegt",
   "insightsIntro": "Klartext zum Wert auf deinem Dashboard: wo der Kurs steht, wie der Markt gestimmt ist, was ein Sat ist, warum das Angebot alle vier Jahre schrumpft – und was das für deine Bestände bedeutet.",
@@ -815,9 +812,9 @@
   "@privacyDocIntro": {
     "description": "Introductory paragraph of the privacy policy"
   },
-  "privacyDocIncompleteNote": "Betreiberangaben wurden noch nicht hinterlegt. Diese Datenschutzerklärung ist bis dahin unvollständig.",
+  "privacyDocIncompleteNote": "An zwei Stellen ist diese Erklärung noch unvollständig: Hosting-Anbieter und zuständige Aufsichtsbehörde sind weiterhin als erforderlich markiert.",
   "@privacyDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
+    "description": "Honest notice that some operator details are still missing"
   },
   "privacyDocContents": "Inhalt",
   "@privacyDocContents": {
@@ -860,10 +857,9 @@
   "termsDocTitle": "Nutzungsbedingungen und Haftungsausschluss",
   "termsDocLastUpdated": "Stand: Dezember 2026",
   "termsDocIntro": "Diese Nutzungsbedingungen regeln die Nutzung dieser Hodler-Instanz. Sie beschreiben, was der Dienst ist, was er nicht zusichert und welche Regeln bei der Nutzung gelten.",
-  "termsDocIncompleteNote": "Betreiberangaben wurden noch nicht hinterlegt. Diese Nutzungsbedingungen sind bis dahin unvollständig.",
   "termsDocContents": "Inhalt",
   "termsDocScopeTitle": "Geltungsbereich und Anbieter",
-  "termsDocScopeBody": "Dieser Dienst wird von [Rechtlicher Name erforderlich] (nachfolgend „wir“) als reines Open-Source-Projekt betrieben. Die Nutzung der unter der Adresse dieser Instanz bereitgestellten Webanwendung (nachfolgend „der Dienst“) erfolgt ausschließlich auf Grundlage dieser Nutzungsbedingungen.\n\nDer Dienst ist ein Bitcoin-Portfolio-Tracker, der es Nutzern ermöglicht, ihre Krypto-Bestände zu erfassen und deren Wertentwicklung zu verfolgen.",
+  "termsDocScopeBody": "Dieser Dienst wird von Assem Hussein (nachfolgend „wir“) als reines Open-Source-Projekt betrieben. Die Nutzung der unter der Adresse dieser Instanz bereitgestellten Webanwendung (nachfolgend „der Dienst“) erfolgt ausschließlich auf Grundlage dieser Nutzungsbedingungen.\n\nDer Dienst ist ein Bitcoin-Portfolio-Tracker, der es Nutzern ermöglicht, ihre Krypto-Bestände zu erfassen und deren Wertentwicklung zu verfolgen.",
   "termsDocFreeTitle": "Kostenlose Bereitstellung und Spenden",
   "termsDocFreeBody": "Die Nutzung des Dienstes ist kostenlos. Es besteht keine Pflicht zur Zahlung. Freiwillige Spenden dienen ausschließlich der Deckung der Betriebskosten (Server, Wartung) und begründen keinen Anspruch auf bestimmte Funktionen, Support oder eine bestimmte Verfügbarkeit des Dienstes.",
   "termsDocAdviceTitle": "Keine Anlage-, Finanz- oder Steuerberatung",

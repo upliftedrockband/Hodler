@@ -2008,26 +2008,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get impressumTitle => 'اطلاعات حقوقی';
 
   @override
-  String get impressumIntro =>
-      'اطلاعات اپراتور هنوز ارائه نشده است. این اطلاعیه حقوقی ناقص است.';
+  String get impressumIntro => 'اطلاعات اپراتور این نمونهٔ Hodler.';
 
   @override
   String get impressumOperatorLabel => 'اپراتور';
 
   @override
-  String get impressumOperatorPlaceholder => '[نام حقوقی الزامی است]';
-
-  @override
   String get impressumAddressLabel => 'نشانی';
 
   @override
-  String get impressumAddressPlaceholder => '[نشانی پستی الزامی است]';
-
-  @override
   String get impressumContactLabel => 'تماس';
-
-  @override
-  String get impressumContactPlaceholder => '[ایمیل تماس الزامی است]';
 
   @override
   String get insights => 'بینش‌ها';
@@ -2284,7 +2274,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get privacyDocIncompleteNote =>
-      'اطلاعات اپراتور هنوز ارائه نشده است. تا آن زمان این سیاست حفظ حریم خصوصی ناقص است.';
+      'دو مورد در این سیاست هنوز تکمیل نشده است: ارائه‌دهندهٔ میزبانی و مرجع نظارتی صلاحیت‌دار همچنان به‌عنوان الزامی علامت‌گذاری شده‌اند.';
 
   @override
   String get privacyDocContents => 'محتوا';
@@ -2409,10 +2399,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'این شرایط استفاده از این نسخه از Hodler را تنظیم می‌کند. توضیح می‌دهد که این سرویس چیست، چه چیزی را تضمین نمی‌کند و در هنگام استفاده چه قواعدی اعمال می‌شود.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'اطلاعات اپراتور هنوز ارائه نشده است. تا آن زمان این شرایط استفاده ناقص است.';
-
-  @override
   String get termsDocContents => 'محتوا';
 
   @override
@@ -2420,7 +2406,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'این سرویس توسط [نام حقوقی الزامی است] (که از این پس «ما» نامیده می‌شود) به‌عنوان یک پروژه کاملاً متن‌باز اداره می‌شود. استفاده از برنامه وب ارائه‌شده در نشانی این نسخه (که از این پس «سرویس» نامیده می‌شود) صرفاً تابع این شرایط استفاده است.\n\nاین سرویس یک ردیاب نمونه‌کار بیت‌کوین است که به کاربران امکان می‌دهد دارایی‌های رمزارزی خود را ثبت کنند و روند ارزش آن را دنبال کنند.';
+      'این سرویس توسط Assem Hussein (که از این پس «ما» نامیده می‌شود) به‌عنوان یک پروژه کاملاً متن‌باز اداره می‌شود. استفاده از برنامه وب ارائه‌شده در نشانی این نسخه (که از این پس «سرویس» نامیده می‌شود) صرفاً تابع این شرایط استفاده است.\n\nاین سرویس یک ردیاب نمونه‌کار بیت‌کوین است که به کاربران امکان می‌دهد دارایی‌های رمزارزی خود را ثبت کنند و روند ارزش آن را دنبال کنند.';
 
   @override
   String get termsDocFreeTitle => 'ارائه رایگان و کمک‌ها';

@@ -5,10 +5,16 @@ import 'package:hodler/l10n/app_localizations.dart';
 /// Public legal notice for the landing page.
 ///
 /// The page is deliberately a quiet document rather than a marketing surface:
-/// one reading column, and it states plainly which operator details are still
-/// missing instead of inventing them.
+/// one reading column. The operator details are facts rather than prose, so
+/// they live here as constants instead of in the localization files.
 class ImpressumPage extends StatelessWidget {
   const ImpressumPage({super.key});
+
+  static const operator = 'Hodler — Assem Hussein';
+  static const address = 'c/o Online-Impressum 13788\n'
+      'Europaring 90\n'
+      '53757 Sankt Augustin';
+  static const contact = 'uplifted-rockband@proton.me';
 
   @override
   Widget build(BuildContext context) {
@@ -21,15 +27,15 @@ class ImpressumPage extends StatelessWidget {
       children: [
         LegalFactRow(
           label: l10n.impressumOperatorLabel,
-          value: l10n.impressumOperatorPlaceholder,
+          value: operator,
         ),
         LegalFactRow(
           label: l10n.impressumAddressLabel,
-          value: l10n.impressumAddressPlaceholder,
+          value: address,
         ),
         LegalFactRow(
           label: l10n.impressumContactLabel,
-          value: l10n.impressumContactPlaceholder,
+          value: contact,
         ),
       ],
     );

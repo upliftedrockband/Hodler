@@ -2045,25 +2045,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get impressumIntro =>
-      'Todavía no se han facilitado los datos del operador. Este aviso legal está incompleto.';
+      'Datos del operador de esta instancia de Hodler.';
 
   @override
   String get impressumOperatorLabel => 'Operador';
 
   @override
-  String get impressumOperatorPlaceholder => '[Se requiere nombre legal]';
-
-  @override
   String get impressumAddressLabel => 'Dirección';
 
   @override
-  String get impressumAddressPlaceholder => '[Se requiere dirección postal]';
-
-  @override
   String get impressumContactLabel => 'Contacto';
-
-  @override
-  String get impressumContactPlaceholder => '[Se requiere correo de contacto]';
 
   @override
   String get insights => 'Perspectivas';
@@ -2322,7 +2313,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocIncompleteNote =>
-      'Todavía no se han facilitado los datos del operador. Hasta entonces, esta política de privacidad está incompleta.';
+      'Quedan dos datos pendientes en esta política: el proveedor de alojamiento y la autoridad de control competente siguen marcados como obligatorios.';
 
   @override
   String get privacyDocContents => 'Contenido';
@@ -2446,10 +2437,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Estos términos regulan el uso de esta instancia de Hodler. Describen qué es el servicio, qué no garantiza y las reglas que se aplican mientras lo utilizas.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'Todavía no se han facilitado los datos del operador. Hasta entonces, estos términos de uso están incompletos.';
-
-  @override
   String get termsDocContents => 'Contenido';
 
   @override
@@ -2457,7 +2444,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'Este servicio lo opera [Nombre legal requerido] (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.';
+      'Este servicio lo opera Assem Hussein (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.';
 
   @override
   String get termsDocFreeTitle => 'Prestación gratuita y donaciones';

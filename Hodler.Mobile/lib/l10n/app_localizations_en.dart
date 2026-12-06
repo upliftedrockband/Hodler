@@ -2010,26 +2010,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get impressumTitle => 'Impressum';
 
   @override
-  String get impressumIntro =>
-      'Operator information has not yet been provided. This legal notice is incomplete.';
+  String get impressumIntro => 'Operator information for this Hodler instance.';
 
   @override
   String get impressumOperatorLabel => 'Operator';
 
   @override
-  String get impressumOperatorPlaceholder => '[Legal name required]';
-
-  @override
   String get impressumAddressLabel => 'Address';
 
   @override
-  String get impressumAddressPlaceholder => '[Postal address required]';
-
-  @override
   String get impressumContactLabel => 'Contact';
-
-  @override
-  String get impressumContactPlaceholder => '[Contact email required]';
 
   @override
   String get insights => 'Insights';
@@ -2286,7 +2276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDocIncompleteNote =>
-      'Operator details have not yet been provided. This privacy policy is incomplete until they are.';
+      'Two placeholders remain in this policy: the hosting provider and the competent supervisory authority. They stay marked as required until they are confirmed.';
 
   @override
   String get privacyDocContents => 'Contents';
@@ -2410,10 +2400,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'These terms govern the use of this Hodler instance. They describe what the service is, what it does not promise, and the rules that apply while you use it.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'Operator details have not yet been provided. These terms of use are incomplete until they are.';
-
-  @override
   String get termsDocContents => 'Contents';
 
   @override
@@ -2421,7 +2407,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.';
+      'This service is operated by Assem Hussein (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.';
 
   @override
   String get termsDocFreeTitle => 'Free provision and donations';

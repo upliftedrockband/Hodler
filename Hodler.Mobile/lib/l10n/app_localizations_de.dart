@@ -2042,26 +2042,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get impressumTitle => 'Impressum';
 
   @override
-  String get impressumIntro =>
-      'Betreiberangaben wurden noch nicht hinterlegt. Diese rechtliche Angabe ist unvollständig.';
+  String get impressumIntro => 'Betreiberangaben für diese Hodler-Instanz.';
 
   @override
   String get impressumOperatorLabel => 'Betreiber';
 
   @override
-  String get impressumOperatorPlaceholder => '[Rechtlicher Name erforderlich]';
-
-  @override
   String get impressumAddressLabel => 'Anschrift';
 
   @override
-  String get impressumAddressPlaceholder => '[Postanschrift erforderlich]';
-
-  @override
   String get impressumContactLabel => 'Kontakt';
-
-  @override
-  String get impressumContactPlaceholder => '[Kontakt-E-Mail erforderlich]';
 
   @override
   String get insights => 'Einblicke';
@@ -2319,7 +2309,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocIncompleteNote =>
-      'Betreiberangaben wurden noch nicht hinterlegt. Diese Datenschutzerklärung ist bis dahin unvollständig.';
+      'An zwei Stellen ist diese Erklärung noch unvollständig: Hosting-Anbieter und zuständige Aufsichtsbehörde sind weiterhin als erforderlich markiert.';
 
   @override
   String get privacyDocContents => 'Inhalt';
@@ -2444,10 +2434,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Nutzungsbedingungen regeln die Nutzung dieser Hodler-Instanz. Sie beschreiben, was der Dienst ist, was er nicht zusichert und welche Regeln bei der Nutzung gelten.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'Betreiberangaben wurden noch nicht hinterlegt. Diese Nutzungsbedingungen sind bis dahin unvollständig.';
-
-  @override
   String get termsDocContents => 'Inhalt';
 
   @override
@@ -2455,7 +2441,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'Dieser Dienst wird von [Rechtlicher Name erforderlich] (nachfolgend „wir“) als reines Open-Source-Projekt betrieben. Die Nutzung der unter der Adresse dieser Instanz bereitgestellten Webanwendung (nachfolgend „der Dienst“) erfolgt ausschließlich auf Grundlage dieser Nutzungsbedingungen.\n\nDer Dienst ist ein Bitcoin-Portfolio-Tracker, der es Nutzern ermöglicht, ihre Krypto-Bestände zu erfassen und deren Wertentwicklung zu verfolgen.';
+      'Dieser Dienst wird von Assem Hussein (nachfolgend „wir“) als reines Open-Source-Projekt betrieben. Die Nutzung der unter der Adresse dieser Instanz bereitgestellten Webanwendung (nachfolgend „der Dienst“) erfolgt ausschließlich auf Grundlage dieser Nutzungsbedingungen.\n\nDer Dienst ist ein Bitcoin-Portfolio-Tracker, der es Nutzern ermöglicht, ihre Krypto-Bestände zu erfassen und deren Wertentwicklung zu verfolgen.';
 
   @override
   String get termsDocFreeTitle => 'Kostenlose Bereitstellung und Spenden';

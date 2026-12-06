@@ -369,18 +369,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(
-        'Operator information has not yet been provided. '
-        'This legal notice is incomplete.',
-      ),
+      find.text('Operator information for this Hodler instance.'),
       findsOneWidget,
     );
     expect(find.text('Operator'), findsOneWidget);
-    expect(find.text('[Legal name required]'), findsOneWidget);
+    expect(find.text('Hodler — Assem Hussein'), findsOneWidget);
     expect(find.text('Address'), findsOneWidget);
-    expect(find.text('[Postal address required]'), findsOneWidget);
+    expect(
+      find.text(
+        'c/o Online-Impressum 13788\n'
+        'Europaring 90\n'
+        '53757 Sankt Augustin',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Contact'), findsOneWidget);
-    expect(find.text('[Contact email required]'), findsOneWidget);
+    expect(find.text('uplifted-rockband@proton.me'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
@@ -405,7 +409,7 @@ void main() {
     expect(find.text('Terms of Use and Disclaimer'), findsOneWidget);
     expect(find.text('Last updated: December 2026'), findsOneWidget);
     expect(
-      find.textContaining('These terms of use are incomplete'),
+      find.textContaining('operated by Assem Hussein'),
       findsOneWidget,
     );
     expect(find.text('Scope and provider'), findsWidgets);
@@ -474,7 +478,7 @@ void main() {
       expect(find.text('Privacy Policy'), findsOneWidget);
       expect(find.text('Last updated: December 2026'), findsOneWidget);
       expect(
-        find.textContaining('Operator details have not yet been provided.'),
+        find.textContaining('Two placeholders remain in this policy'),
         findsOneWidget,
       );
       expect(find.text('Who is responsible'), findsWidgets);

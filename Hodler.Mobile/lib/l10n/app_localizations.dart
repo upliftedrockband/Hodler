@@ -3776,10 +3776,10 @@ abstract class AppLocalizations {
   /// **'Impressum'**
   String get impressumTitle;
 
-  /// Honest notice that the operator details are still missing
+  /// Short lead-in above the operator details
   ///
   /// In en, this message translates to:
-  /// **'Operator information has not yet been provided. This legal notice is incomplete.'**
+  /// **'Operator information for this Hodler instance.'**
   String get impressumIntro;
 
   /// Legal notice row label for the person or company operating Hodler
@@ -3788,35 +3788,17 @@ abstract class AppLocalizations {
   /// **'Operator'**
   String get impressumOperatorLabel;
 
-  /// Placeholder shown until the operator's legal name is supplied
-  ///
-  /// In en, this message translates to:
-  /// **'[Legal name required]'**
-  String get impressumOperatorPlaceholder;
-
   /// Legal notice row label for the operator's postal address
   ///
   /// In en, this message translates to:
   /// **'Address'**
   String get impressumAddressLabel;
 
-  /// Placeholder shown until the operator's postal address is supplied
-  ///
-  /// In en, this message translates to:
-  /// **'[Postal address required]'**
-  String get impressumAddressPlaceholder;
-
   /// Legal notice row label for the operator's contact route
   ///
   /// In en, this message translates to:
   /// **'Contact'**
   String get impressumContactLabel;
-
-  /// Placeholder shown until the operator's contact email is supplied
-  ///
-  /// In en, this message translates to:
-  /// **'[Contact email required]'**
-  String get impressumContactPlaceholder;
 
   /// Title of the insights page that explains Bitcoin market context
   ///
@@ -4256,10 +4238,10 @@ abstract class AppLocalizations {
   /// **'Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).'**
   String get privacyDocIntro;
 
-  /// Honest notice that the operator details are still missing
+  /// Honest notice that some operator details are still missing
   ///
   /// In en, this message translates to:
-  /// **'Operator details have not yet been provided. This privacy policy is incomplete until they are.'**
+  /// **'Two placeholders remain in this policy: the hosting provider and the competent supervisory authority. They stay marked as required until they are confirmed.'**
   String get privacyDocIncompleteNote;
 
   /// Label of the privacy policy table of contents
@@ -4472,12 +4454,6 @@ abstract class AppLocalizations {
   /// **'These terms govern the use of this Hodler instance. They describe what the service is, what it does not promise, and the rules that apply while you use it.'**
   String get termsDocIntro;
 
-  /// Honest notice that the operator details are still missing
-  ///
-  /// In en, this message translates to:
-  /// **'Operator details have not yet been provided. These terms of use are incomplete until they are.'**
-  String get termsDocIncompleteNote;
-
   /// Label above the contents rail of the terms of use
   ///
   /// In en, this message translates to:
@@ -4493,7 +4469,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsDocScopeBody.
   ///
   /// In en, this message translates to:
-  /// **'This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.'**
+  /// **'This service is operated by Assem Hussein (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.'**
   String get termsDocScopeBody;
 
   /// No description provided for @termsDocFreeTitle.

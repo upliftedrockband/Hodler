@@ -724,13 +724,10 @@
   "landingFooterImpressum": "بيانات قانونية",
   "landingFooterTerms": "شروط الاستخدام",
   "impressumTitle": "بيانات قانونية",
-  "impressumIntro": "لم تُقدَّم بيانات المشغّل بعد. هذا الإشعار القانوني غير مكتمل.",
+  "impressumIntro": "بيانات المشغّل لهذه النسخة من Hodler.",
   "impressumOperatorLabel": "المشغّل",
-  "impressumOperatorPlaceholder": "[الاسم القانوني مطلوب]",
   "impressumAddressLabel": "العنوان",
-  "impressumAddressPlaceholder": "[العنوان البريدي مطلوب]",
   "impressumContactLabel": "التواصل",
-  "impressumContactPlaceholder": "[البريد الإلكتروني للتواصل مطلوب]",
   "insights": "رؤى",
   "insightsHeadline": "افهم ما يحرّك البيتكوين",
   "insightsIntro": "شرح مبسّط للرقم الذي تراه في لوحتك: أين يقف السعر، وكيف تكون مشاعر السوق، وما هي الساتوشي، ولماذا ينخفض المعروض كل أربع سنوات، وما يعنيه ذلك لممتلكاتك.",
@@ -813,9 +810,9 @@
   "@privacyDocIntro": {
     "description": "Introductory paragraph of the privacy policy"
   },
-  "privacyDocIncompleteNote": "لم تُقدَّم بيانات المشغّل بعد. وإلى أن تُقدَّم، فإن سياسة الخصوصية هذه غير مكتملة.",
+  "privacyDocIncompleteNote": "لا يزال بندان ناقصين في هذه السياسة: مزوّد الاستضافة والجهة الإشرافية المختصة، وكلاهما موسوم بأنه مطلوب.",
   "@privacyDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
+    "description": "Honest notice that some operator details are still missing"
   },
   "privacyDocContents": "المحتوى",
   "@privacyDocContents": {
@@ -858,10 +855,9 @@
   "termsDocTitle": "شروط الاستخدام وإخلاء المسؤولية",
   "termsDocLastUpdated": "آخر تحديث: ديسمبر 2026",
   "termsDocIntro": "تنظّم هذه الشروط استخدام نسخة Hodler هذه. وهي توضّح ماهية الخدمة، وما لا تضمنه، والقواعد التي تسري أثناء استخدامك لها.",
-  "termsDocIncompleteNote": "لم تُقدَّم بيانات المشغّل بعد. وإلى أن تُقدَّم، فإن شروط الاستخدام هذه غير مكتملة.",
   "termsDocContents": "المحتوى",
   "termsDocScopeTitle": "النطاق ومقدّم الخدمة",
-  "termsDocScopeBody": "تُدار هذه الخدمة بواسطة [الاسم القانوني مطلوب] (ويُشار إليه فيما بعد بـ«نحن») كمشروع مفتوح المصدر بالكامل. يخضع استخدام تطبيق الويب المتاح على عنوان هذه النسخة (ويُشار إليه فيما بعد بـ«الخدمة») حصريًا لشروط الاستخدام هذه.\n\nالخدمة هي متتبّع لمحافظ بيتكوين يتيح للمستخدمين تسجيل حيازاتهم من العملات الرقمية وتتبّع تطور قيمتها.",
+  "termsDocScopeBody": "تُدار هذه الخدمة بواسطة Assem Hussein (ويُشار إليه فيما بعد بـ«نحن») كمشروع مفتوح المصدر بالكامل. يخضع استخدام تطبيق الويب المتاح على عنوان هذه النسخة (ويُشار إليه فيما بعد بـ«الخدمة») حصريًا لشروط الاستخدام هذه.\n\nالخدمة هي متتبّع لمحافظ بيتكوين يتيح للمستخدمين تسجيل حيازاتهم من العملات الرقمية وتتبّع تطور قيمتها.",
   "termsDocFreeTitle": "التوفير المجاني والتبرعات",
   "termsDocFreeBody": "استخدام الخدمة مجاني. ولا يوجد أي التزام بالدفع. التبرعات الطوعية تُستخدم حصريًا لتغطية تكاليف التشغيل (الخادم والصيانة) ولا تُنشئ أي حق في ميزات محددة أو دعم أو مستوى توافر معيّن للخدمة.",
   "termsDocAdviceTitle": "لا نقدّم مشورة استثمارية أو مالية أو ضريبية",

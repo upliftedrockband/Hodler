@@ -727,13 +727,10 @@
   "landingFooterImpressum": "Aviso legal",
   "landingFooterTerms": "Términos de uso",
   "impressumTitle": "Aviso legal",
-  "impressumIntro": "Todavía no se han facilitado los datos del operador. Este aviso legal está incompleto.",
+  "impressumIntro": "Datos del operador de esta instancia de Hodler.",
   "impressumOperatorLabel": "Operador",
-  "impressumOperatorPlaceholder": "[Se requiere nombre legal]",
   "impressumAddressLabel": "Dirección",
-  "impressumAddressPlaceholder": "[Se requiere dirección postal]",
   "impressumContactLabel": "Contacto",
-  "impressumContactPlaceholder": "[Se requiere correo de contacto]",
   "insights": "Perspectivas",
   "insightsHeadline": "Entiende qué mueve a Bitcoin",
   "insightsIntro": "Contexto en lenguaje sencillo para la cifra de tu panel: dónde está el precio, cómo se siente el mercado, qué es un sat, por qué la oferta se reduce cada cuatro años y qué significa todo eso para tus fondos.",
@@ -816,9 +813,9 @@
   "@privacyDocIntro": {
     "description": "Introductory paragraph of the privacy policy"
   },
-  "privacyDocIncompleteNote": "Todavía no se han facilitado los datos del operador. Hasta entonces, esta política de privacidad está incompleta.",
+  "privacyDocIncompleteNote": "Quedan dos datos pendientes en esta política: el proveedor de alojamiento y la autoridad de control competente siguen marcados como obligatorios.",
   "@privacyDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
+    "description": "Honest notice that some operator details are still missing"
   },
   "privacyDocContents": "Contenido",
   "@privacyDocContents": {
@@ -861,10 +858,9 @@
   "termsDocTitle": "Términos de uso y descargo de responsabilidad",
   "termsDocLastUpdated": "Última actualización: diciembre de 2026",
   "termsDocIntro": "Estos términos regulan el uso de esta instancia de Hodler. Describen qué es el servicio, qué no garantiza y las reglas que se aplican mientras lo utilizas.",
-  "termsDocIncompleteNote": "Todavía no se han facilitado los datos del operador. Hasta entonces, estos términos de uso están incompletos.",
   "termsDocContents": "Contenido",
   "termsDocScopeTitle": "Ámbito y proveedor",
-  "termsDocScopeBody": "Este servicio lo opera [Nombre legal requerido] (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.",
+  "termsDocScopeBody": "Este servicio lo opera Assem Hussein (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.",
   "termsDocFreeTitle": "Prestación gratuita y donaciones",
   "termsDocFreeBody": "El uso del Servicio es gratuito. No existe obligación de pago. Las donaciones voluntarias sirven exclusivamente para cubrir los costes de funcionamiento (servidor, mantenimiento) y no otorgan derecho a funciones concretas, soporte ni un nivel de disponibilidad determinado.",
   "termsDocAdviceTitle": "Sin asesoramiento financiero, de inversión ni fiscal",

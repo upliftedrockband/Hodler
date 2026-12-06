@@ -1862,33 +1862,21 @@
   "@impressumTitle": {
     "description": "Title of the public legal notice page"
   },
-  "impressumIntro": "Operator information has not yet been provided. This legal notice is incomplete.",
+  "impressumIntro": "Operator information for this Hodler instance.",
   "@impressumIntro": {
-    "description": "Honest notice that the operator details are still missing"
+    "description": "Short lead-in above the operator details"
   },
   "impressumOperatorLabel": "Operator",
   "@impressumOperatorLabel": {
     "description": "Legal notice row label for the person or company operating Hodler"
   },
-  "impressumOperatorPlaceholder": "[Legal name required]",
-  "@impressumOperatorPlaceholder": {
-    "description": "Placeholder shown until the operator's legal name is supplied"
-  },
   "impressumAddressLabel": "Address",
   "@impressumAddressLabel": {
     "description": "Legal notice row label for the operator's postal address"
   },
-  "impressumAddressPlaceholder": "[Postal address required]",
-  "@impressumAddressPlaceholder": {
-    "description": "Placeholder shown until the operator's postal address is supplied"
-  },
   "impressumContactLabel": "Contact",
   "@impressumContactLabel": {
     "description": "Legal notice row label for the operator's contact route"
-  },
-  "impressumContactPlaceholder": "[Contact email required]",
-  "@impressumContactPlaceholder": {
-    "description": "Placeholder shown until the operator's contact email is supplied"
   },
   "insights": "Insights",
   "@insights":   {
@@ -2206,9 +2194,9 @@
   "@privacyDocIntro": {
     "description": "Introductory paragraph of the privacy policy"
   },
-  "privacyDocIncompleteNote": "Operator details have not yet been provided. This privacy policy is incomplete until they are.",
+  "privacyDocIncompleteNote": "Two placeholders remain in this policy: the hosting provider and the competent supervisory authority. They stay marked as required until they are confirmed.",
   "@privacyDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
+    "description": "Honest notice that some operator details are still missing"
   },
   "privacyDocContents": "Contents",
   "@privacyDocContents": {
@@ -2260,16 +2248,12 @@
   "@termsDocIntro": {
     "description": "Opening summary of the terms of use"
   },
-  "termsDocIncompleteNote": "Operator details have not yet been provided. These terms of use are incomplete until they are.",
-  "@termsDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
-  },
   "termsDocContents": "Contents",
   "@termsDocContents": {
     "description": "Label above the contents rail of the terms of use"
   },
   "termsDocScopeTitle": "Scope and provider",
-  "termsDocScopeBody": "This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance's address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.",
+  "termsDocScopeBody": "This service is operated by Assem Hussein (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance's address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.",
   "termsDocFreeTitle": "Free provision and donations",
   "termsDocFreeBody": "Use of the Service is free of charge. There is no obligation to pay. Voluntary donations serve exclusively to cover operating costs (server, maintenance) and do not establish any claim to specific features, support, or a specific level of availability of the Service.",
   "termsDocAdviceTitle": "No investment, financial, or tax advice",
