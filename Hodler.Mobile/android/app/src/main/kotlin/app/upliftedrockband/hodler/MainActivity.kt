@@ -1,4 +1,4 @@
-package app.assemnabill.hodler
+package app.upliftedrockband.hodler
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

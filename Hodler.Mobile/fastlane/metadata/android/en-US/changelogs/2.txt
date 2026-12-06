@@ -1,0 +1,1 @@
+First F-Droid release under the new app ID. Unified manual, exchange and watch-only wallet ledger, yearly performance and tax-free estimates, fear and greed insights, privacy mode, and five languages.
