@@ -16,7 +16,7 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenOnlyTodayIsMissing_UsesTheCurrentPriceInsteadOfTheHistoricalApi()
     {
         // Arrange
-        var coinDesk = CreateCoinDeskClient();
+        var coinDesk = CreateHistoricalPriceClient();
         var currentPrice = CreateCurrentPriceProvider(65_000m);
         var repository = CreateRepository(out var stored);
         var sut = CreateSut(coinDesk, currentPrice, repository);
@@ -46,7 +46,7 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenTheRangeEndsToday_RequestsClosedDaysAndValuesTodayFromTheSpotPrice()
     {
         // Arrange
-        var coinDesk = CreateCoinDeskClient();
+        var coinDesk = CreateHistoricalPriceClient();
         coinDesk
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
@@ -91,7 +91,7 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenTheRangeIsInThePast_DoesNotAskForTheCurrentPrice()
     {
         // Arrange
-        var coinDesk = CreateCoinDeskClient();
+        var coinDesk = CreateHistoricalPriceClient();
         coinDesk
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
@@ -124,7 +124,7 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenTheCurrentPriceIsUnavailable_StillStoresTheHistoricalPrices()
     {
         // Arrange
-        var coinDesk = CreateCoinDeskClient();
+        var coinDesk = CreateHistoricalPriceClient();
         coinDesk
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
@@ -159,7 +159,7 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WithAnInvertedRange_DoesNothing()
     {
         // Arrange
-        var coinDesk = CreateCoinDeskClient();
+        var coinDesk = CreateHistoricalPriceClient();
         var currentPrice = CreateCurrentPriceProvider(65_000m);
         var repository = CreateRepository(out var stored);
         var sut = CreateSut(coinDesk, currentPrice, repository);
@@ -175,7 +175,7 @@ public class BitcoinPriceSyncServiceTests
     }
 
     private static BitcoinPriceSyncService CreateSut(
-        Mock<ICoinDeskApiClient> coinDesk,
+        Mock<IHistoricalBitcoinPriceApiClient> coinDesk,
         Mock<ICurrentBitcoinPriceProvider> currentPrice,
         Mock<IBitcoinPriceRepository> repository
     )
@@ -192,9 +192,9 @@ public class BitcoinPriceSyncServiceTests
         );
     }
 
-    private static Mock<ICoinDeskApiClient> CreateCoinDeskClient()
+    private static Mock<IHistoricalBitcoinPriceApiClient> CreateHistoricalPriceClient()
     {
-        var coinDesk = new Mock<ICoinDeskApiClient>();
+        var coinDesk = new Mock<IHistoricalBitcoinPriceApiClient>();
         coinDesk
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),

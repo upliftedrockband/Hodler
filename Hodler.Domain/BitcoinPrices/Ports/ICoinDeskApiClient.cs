@@ -1,14 +1,7 @@
-using Hodler.Domain.BitcoinPrices.Models;
-using Hodler.Domain.Shared.Models;
-
 namespace Hodler.Domain.BitcoinPrices.Ports;
 
-public interface ICoinDeskApiClient
-{
-    Task<IReadOnlyCollection<IBitcoinPrice>> GetHistoricalDailyBitcoinPricesAsync(
-        FiatCurrency fiatCurrency,
-        DateOnly startDate,
-        DateOnly endDate,
-        CancellationToken cancellationToken = default
-    );
-}
+/// <summary>
+/// CoinDesk's historical candle API. Kept as its own interface so the configured selector can
+/// distinguish the primary provider from a keyless fallback.
+/// </summary>
+public interface ICoinDeskApiClient : IHistoricalBitcoinPriceApiClient;

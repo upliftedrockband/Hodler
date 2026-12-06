@@ -66,8 +66,9 @@ internal class HodlerDbInitializer(
     }
 
     /// <summary>
-    /// One-time upgrade of credentials written before encryption at rest existed.
-    /// Idempotent: already encrypted rows are skipped.
+    /// One-time upgrade of credentials written before encryption at rest existed
+    /// and of values that still use a legacy encryption key. Idempotent: values
+    /// already encrypted with the primary key are skipped.
     /// </summary>
     private async Task EncryptLegacyApiKeysAsync(CancellationToken cancellationToken)
     {
@@ -79,33 +80,65 @@ internal class HodlerDbInitializer(
             var apiKeyEncryptionService = scope.ServiceProvider.GetRequiredService<IApiKeyEncryptionService>();
 
             var apiKeys = await userDbContext.ApiKeys.ToListAsync(cancellationToken);
-            var changed = false;
+            var changed = 0;
 
             foreach (var apiKey in apiKeys)
             {
-                if (!apiKeyEncryptionService.IsEncrypted(apiKey.Value))
+                if (UpgradeCredential(apiKeyEncryptionService, apiKey.Value, out var value))
                 {
-                    apiKey.Value = apiKeyEncryptionService.Encrypt(apiKey.Value);
-                    changed = true;
+                    apiKey.Value = value;
+                    changed++;
                 }
 
-                if (!string.IsNullOrWhiteSpace(apiKey.Secret) && !apiKeyEncryptionService.IsEncrypted(apiKey.Secret))
+                if (!string.IsNullOrWhiteSpace(apiKey.Secret)
+                    && UpgradeCredential(apiKeyEncryptionService, apiKey.Secret, out var secret))
                 {
-                    apiKey.Secret = apiKeyEncryptionService.Encrypt(apiKey.Secret);
-                    changed = true;
+                    apiKey.Secret = secret;
+                    changed++;
                 }
             }
 
-            if (changed)
+            if (changed > 0)
             {
                 await userDbContext.SaveChangesAsync(cancellationToken);
-                logger.LogInformation("Encrypted {Count} legacy exchange API credential(s) at rest.", apiKeys.Count);
+                logger.LogInformation(
+                    "Encrypted or upgraded {Count} exchange API credential(s) at rest.", changed);
             }
         }
         catch (Exception e)
         {
             logger.LogError(e, "Error occurred while encrypting legacy exchange API credentials");
         }
+    }
+
+    private static bool UpgradeCredential(
+        IApiKeyEncryptionService apiKeyEncryptionService,
+        string current,
+        out string upgraded
+    )
+    {
+        upgraded = current;
+
+        if (!apiKeyEncryptionService.IsEncrypted(current))
+        {
+            upgraded = apiKeyEncryptionService.Encrypt(current);
+            return true;
+        }
+
+        // Already written with the primary key: nothing to do.
+        if (apiKeyEncryptionService.TryDecryptWithPrimaryKey(current, out _))
+            return false;
+
+        // Written with a legacy fallback that is still configured. Re-encrypt with
+        // the primary key so a future database password rotation cannot orphan it.
+        if (apiKeyEncryptionService.TryDecrypt(current, out var plainText))
+        {
+            upgraded = apiKeyEncryptionService.Encrypt(plainText);
+            return true;
+        }
+
+        // No configured key can read it; leave the row untouched for manual repair.
+        return false;
     }
 
     private async Task InitializeBitcoinPricesAsync(CancellationToken cancellationToken)

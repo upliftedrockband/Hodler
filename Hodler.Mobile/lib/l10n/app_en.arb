@@ -1862,33 +1862,21 @@
   "@impressumTitle": {
     "description": "Title of the public legal notice page"
   },
-  "impressumIntro": "Operator information has not yet been provided. This legal notice is incomplete.",
+  "impressumIntro": "Operator information for this Hodler instance.",
   "@impressumIntro": {
-    "description": "Honest notice that the operator details are still missing"
+    "description": "Short lead-in above the operator details"
   },
   "impressumOperatorLabel": "Operator",
   "@impressumOperatorLabel": {
     "description": "Legal notice row label for the person or company operating Hodler"
   },
-  "impressumOperatorPlaceholder": "[Legal name required]",
-  "@impressumOperatorPlaceholder": {
-    "description": "Placeholder shown until the operator's legal name is supplied"
-  },
   "impressumAddressLabel": "Address",
   "@impressumAddressLabel": {
     "description": "Legal notice row label for the operator's postal address"
   },
-  "impressumAddressPlaceholder": "[Postal address required]",
-  "@impressumAddressPlaceholder": {
-    "description": "Placeholder shown until the operator's postal address is supplied"
-  },
   "impressumContactLabel": "Contact",
   "@impressumContactLabel": {
     "description": "Legal notice row label for the operator's contact route"
-  },
-  "impressumContactPlaceholder": "[Contact email required]",
-  "@impressumContactPlaceholder": {
-    "description": "Placeholder shown until the operator's contact email is supplied"
   },
   "insights": "Insights",
   "@insights":   {
@@ -2206,10 +2194,6 @@
   "@privacyDocIntro": {
     "description": "Introductory paragraph of the privacy policy"
   },
-  "privacyDocIncompleteNote": "Operator details have not yet been provided. This privacy policy is incomplete until they are.",
-  "@privacyDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
-  },
   "privacyDocContents": "Contents",
   "@privacyDocContents": {
     "description": "Label of the privacy policy table of contents"
@@ -2225,7 +2209,7 @@
   "privacyDocPortfolioTitle": "Portfolio and connection data",
   "privacyDocPortfolioBody": "Hodler stores what you add or connect so it can calculate your portfolio: manual transactions (amounts, dates, notes), exchange API keys, wallet addresses, extended public keys or watch-only descriptors, and imported on-chain transactions.\n\nExchange API keys are requested read-only. Wallet connections use public addresses, xpubs and descriptors only; Hodler never asks for a seed phrase or a signing device.\n\nThe legal basis is Art. 6(1)(b) GDPR. Imported transaction data is deleted with the connected wallet or exchange and with your account.",
   "privacyDocRecipientsTitle": "Recipients and processors",
-  "privacyDocRecipientsBody": "Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator's behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.",
+  "privacyDocRecipientsBody": "Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator's behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.",
   "privacyDocTransfersTitle": "Transfers outside the EU/EEA",
   "privacyDocTransfersBody": "Some recipients are based in the United States (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.",
   "privacyDocRetentionTitle": "How long data is kept",
@@ -2233,7 +2217,7 @@
   "privacyDocSecurityTitle": "Security",
   "privacyDocSecurityBody": "Hodler transmits data over HTTPS, stores exchange API keys encrypted, keeps passwords only as a hash, and protects sessions with signed tokens and optional two-factor authentication. Access to the server is limited to the operator.\n\nNo system is completely secure. If you self-host, the security of the data also depends on how you run and update the instance.",
   "privacyDocRightsTitle": "Your rights",
-  "privacyDocRightsBody": "Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].",
+  "privacyDocRightsBody": "Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement.",
   "privacyDocObjectTitle": "Right to object",
   "privacyDocObjectBody": "Where processing is based on Art. 6(1)(f) GDPR, you have the right to object at any time on grounds relating to your particular situation. The operator must then stop processing unless it can demonstrate compelling legitimate grounds that outweigh your interests, or the processing serves to assert, exercise or defend legal claims. Objecting to processing that is strictly necessary to run the service may mean the service can no longer be provided.",
   "privacyDocAutomatedTitle": "No automated decisions",
@@ -2260,16 +2244,12 @@
   "@termsDocIntro": {
     "description": "Opening summary of the terms of use"
   },
-  "termsDocIncompleteNote": "Operator details have not yet been provided. These terms of use are incomplete until they are.",
-  "@termsDocIncompleteNote": {
-    "description": "Honest notice that the operator details are still missing"
-  },
   "termsDocContents": "Contents",
   "@termsDocContents": {
     "description": "Label above the contents rail of the terms of use"
   },
   "termsDocScopeTitle": "Scope and provider",
-  "termsDocScopeBody": "This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance's address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.",
+  "termsDocScopeBody": "This service is operated by Assem Hussein (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance's address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.",
   "termsDocFreeTitle": "Free provision and donations",
   "termsDocFreeBody": "Use of the Service is free of charge. There is no obligation to pay. Voluntary donations serve exclusively to cover operating costs (server, maintenance) and do not establish any claim to specific features, support, or a specific level of availability of the Service.",
   "termsDocAdviceTitle": "No investment, financial, or tax advice",
@@ -2315,6 +2295,8 @@
   "insightsWhitepaperSubtitle": "Satoshi Nakamoto · 2008 · Bitcoin: A Peer-to-Peer Electronic Cash System",
   "insightsLevelNonTechnical": "Non-Technical",
   "insightsLevelTechnical": "Technical",
+  "insightsSectionExpand": "Show section",
+  "insightsSectionCollapse": "Hide section",
   "insightsWhitepaperSimpleEyebrow": "The big idea · ELI5",
   "insightsWhitepaperTechnicalEyebrow": "Abstract · Technical summary",
   "insightsWhitepaperSimpleSummary": "Imagine a shared notebook for money that lots of people keep a copy of. You can send digital money directly to someone else, without a bank keeping the notebook for you. Bitcoin’s big idea is a way for those people to agree on which payments happened, so the same money cannot be spent twice.",

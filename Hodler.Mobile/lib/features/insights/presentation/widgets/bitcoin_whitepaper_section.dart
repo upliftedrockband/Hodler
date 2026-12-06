@@ -22,6 +22,7 @@ class BitcoinWhitepaperSection extends StatefulWidget {
 
 class _BitcoinWhitepaperSectionState extends State<BitcoinWhitepaperSection> {
   bool _technical = false;
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -51,90 +52,104 @@ class _BitcoinWhitepaperSectionState extends State<BitcoinWhitepaperSection> {
                 setState(() => _technical = technical),
             nonTechnicalLabel: l10n.insightsLevelNonTechnical,
             technicalLabel: l10n.insightsLevelTechnical,
+            expanded: _expanded,
+            onToggle: () => setState(() => _expanded = !_expanded),
+            expandLabel: l10n.insightsSectionExpand,
+            collapseLabel: l10n.insightsSectionCollapse,
           ),
-          SizedBox(height: context.spacing.xl),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 768),
+          LearnSectionBody(
+            expanded: _expanded,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  content.eyebrow,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppThemes.primaryTextColor(context),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 768),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        content.eyebrow,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppThemes.primaryTextColor(context),
+                        ),
+                      ),
+                      SizedBox(height: context.spacing.sm),
+                      Text(
+                        content.summary,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          height: 1.7,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: context.spacing.sm),
-                Text(
-                  content.summary,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 15,
-                    height: 1.7,
-                    color: cs.onSurface,
+                SizedBox(height: context.spacing.xl),
+                _Steps(steps: content.steps),
+                SizedBox(height: context.spacing.xl),
+                _ConceptGrid(
+                  technical: _technical,
+                  concepts: content.concepts,
+                ),
+                SizedBox(height: 28),
+                Container(
+                  padding: const EdgeInsets.only(top: 20),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: AppThemes.hairline(context)),
+                    ),
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide = constraints.maxWidth >= 640;
+                      final takeaway = _Takeaway(
+                        label: l10n.insightsWhitepaperKeyTakeaway,
+                        text: content.takeaway,
+                      );
+                      final action = OutlinedButton(
+                        onPressed: () => openExternalLink(
+                          context,
+                          'https://bitcoin.org/bitcoin.pdf',
+                        ),
+                        style: _outlineButtonStyle(context),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.menu_book_outlined, size: 16),
+                            const SizedBox(width: 8),
+                            Text(l10n.insightsWhitepaperReadOriginal),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.open_in_new, size: 14),
+                          ],
+                        ),
+                      );
+
+                      if (!wide) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            takeaway,
+                            SizedBox(height: context.spacing.lg),
+                            action,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: takeaway),
+                          SizedBox(width: context.spacing.xl),
+                          action,
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
-            ),
-          ),
-          SizedBox(height: context.spacing.xl),
-          _Steps(steps: content.steps),
-          SizedBox(height: context.spacing.xl),
-          _ConceptGrid(technical: _technical, concepts: content.concepts),
-          SizedBox(height: 28),
-          Container(
-            padding: const EdgeInsets.only(top: 20),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: AppThemes.hairline(context)),
-              ),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 640;
-                final takeaway = _Takeaway(
-                  label: l10n.insightsWhitepaperKeyTakeaway,
-                  text: content.takeaway,
-                );
-                final action = OutlinedButton(
-                  onPressed: () => openExternalLink(
-                    context,
-                    'https://bitcoin.org/bitcoin.pdf',
-                  ),
-                  style: _outlineButtonStyle(context),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.menu_book_outlined, size: 16),
-                      const SizedBox(width: 8),
-                      Text(l10n.insightsWhitepaperReadOriginal),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.open_in_new, size: 14),
-                    ],
-                  ),
-                );
-
-                if (!wide) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      takeaway,
-                      SizedBox(height: context.spacing.lg),
-                      action,
-                    ],
-                  );
-                }
-
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: takeaway),
-                    SizedBox(width: context.spacing.xl),
-                    action,
-                  ],
-                );
-              },
             ),
           ),
         ],

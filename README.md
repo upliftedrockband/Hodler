@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/assemnabill/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
+  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=111111&logo=dotnet&logoColor=white" alt=".NET 10"></a>
   <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-3.44.7-02569B?style=flat-square&labelColor=111111&logo=flutter&logoColor=white" alt="Flutter 3.44.7"></a>
-  <a href="docker-compose.yaml"><img src="https://img.shields.io/badge/Docker-ghcr.io%2Fassemnabill%2Fhodler-2496ED?style=flat-square&labelColor=111111&logo=docker&logoColor=white" alt="Docker image"></a>
+  <a href="docker-compose.yaml"><img src="https://img.shields.io/badge/Docker-ghcr.io%2Fupliftedrockband%2Fhodler-2496ED?style=flat-square&labelColor=111111&logo=docker&logoColor=white" alt="Docker image"></a>
   <a href="#client"><img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Web%20%C2%B7%20PWA-F7931A?style=flat-square&labelColor=111111" alt="Android, Web and PWA"></a>
 </p>
 
@@ -25,11 +25,11 @@
   The header badges are static on purpose: shields.io cannot read private repositories, so the
   dynamic github/v/release and github/actions/workflow/status endpoints answer "repo not found"
   while this repository is private. Once it is public, the release badge can become
-  https://img.shields.io/github/v/release/assemnabill/Hodler and the CI badges:
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/dotnet.yml?branch=main
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/flutter.yml?branch=main
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/release-apk.yml
-  https://img.shields.io/github/actions/workflow/status/assemnabill/Hodler/docker-publish.yml
+  https://img.shields.io/github/v/release/upliftedrockband/Hodler and the CI badges:
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/dotnet.yml?branch=main
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/flutter.yml?branch=main
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/release-apk.yml
+  https://img.shields.io/github/actions/workflow/status/upliftedrockband/Hodler/docker-publish.yml
 -->
 
 <p align="center">
@@ -37,9 +37,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/assemnabill/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
+  <a href="https://github.com/upliftedrockband/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
   <a href="https://f-droid.org/packages/app.assemnabill.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48"></a>&nbsp;&nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fassemnabill%2FHodler%22%2C%22author%22%3A%22assemnabill%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
 </p>
 
 <p align="center"><sub>Android APK for phones and tablets · the same app as a web/PWA build · your server behind both</sub></p>
@@ -57,29 +57,6 @@ watch-only Bitcoin wallets, reconciled against the chain.
 >
 > **The server does the math.** Net invested, ROI, yearly performance and the tax-free amount are
 > calculated once, in the backend, so the phone, the tablet and the browser never disagree.
-
-## One-click deploy
-
-Every option below runs the same self-hosted instance with its own database — nothing is shared
-with anyone else. Pick the host you already use. To run the bundled `docker-compose.yaml`
-yourself, use [TryDirect](https://try.direct/deploy).
-
-<p align="center">
-  <a href="https://railway.com/new/template?template=https://github.com/assemnabill/Hodler"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="48"></a>&nbsp;&nbsp;
-  <a href="https://render.com/deploy?repo=https://github.com/assemnabill/Hodler"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="48"></a>&nbsp;&nbsp;
-  <a href="https://www.pikapods.com/apps"><img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="48"></a>
-</p>
-
-<p align="center">
-  <a href="https://zenith.hosting/apps"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith" height="48"></a>&nbsp;&nbsp;
-  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/assemnabill/Hodler/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="48"></a>
-</p>
-
-Whichever host you choose, Hodler needs three things: the `ghcr.io/assemnabill/hodler` image
-(or the checkout's `Dockerfile`), a PostgreSQL database and a Redis instance. On a platform
-that takes connection strings directly, set `ConnectionStrings__hodler-db` and
-`ConnectionStrings__cache` next to `JWT_SECRET_KEY` and `COIN_DESK_API_KEY`. The catalog-based
-hosts run the published image and need the app added to their catalog first.
 
 ## Features
 
@@ -124,10 +101,10 @@ hosts run the published image and need the app added to their catalog first.
 ## Quick start (self-hosting)
 
 ```bash
-git clone https://github.com/assemnabill/Hodler.git
+git clone https://github.com/upliftedrockband/Hodler.git
 cd Hodler
 cp .env.example .env
-# edit .env: set the two passwords, JWT_SECRET_KEY and COIN_DESK_API_KEY
+# edit .env: set the two passwords. JWT_SECRET_KEY and COIN_DESK_API_KEY are optional.
 docker compose up -d
 ```
 
@@ -138,7 +115,7 @@ The CI pipeline publishes one image:
 
 | Image | Purpose |
 | --- | --- |
-| `ghcr.io/assemnabill/hodler` | API + embedded Flutter web client. This is the complete self-hosted instance. |
+| `ghcr.io/upliftedrockband/hodler` | API + embedded Flutter web client. This is the complete self-hosted instance. |
 
 It is published as `:dev` from the `dev` branch, `:latest` from `main`, and one semver tag for
 every `v*.*.*` release tag.
@@ -151,37 +128,49 @@ every `v*.*.*` release tag.
 | --- | --- |
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
-| `JWT_SECRET_KEY` | JWT signing key. Must be at least 32 characters outside Development. |
-| `COIN_DESK_API_KEY` | CoinDesk Data API key for historical BTC prices. |
-| `API_KEY_ENCRYPTION_KEY` | Optional AES-256-GCM key for exchange credentials. When empty, a separate key is derived from the JWT secret with HKDF. |
+| `JWT_SECRET_KEY` | Optional JWT signing key and primary exchange-credential key. When empty, a stable key is derived from the database connection. |
+| `COIN_DESK_API_KEY` | Optional CoinDesk Data API key. Empty uses the keyless CoinGecko fallback for recent prices. |
+| `API_KEY_ENCRYPTION_KEY` | Optional separate AES-256-GCM key for exchange credentials. Tried as a fallback when reading; new values use the JWT key. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 
-Historical prices come from the [CoinDesk Data API](https://data-api.coindesk.com/) (powered by
-CryptoCompare) and need an API key. The free plan is heavily rate limited (roughly 1 request per
-second, 10 per minute, 100 per hour and 100 per day at the time of writing), so check your plan
-before importing a long history.
+Historical prices have a keyless default. With an `ExternalApis:CoinDesk:ApiKey` the
+[CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) is the primary
+source; without one, the recent window comes from [CoinGecko](https://www.coingecko.com/en/api)
+and the embedded seed supplies the older history. CoinDesk falls back to CoinGecko when it is
+rate limited or returns no candles, so `COIN_DESK_API_KEY` is optional in every deployment.
 
 ```json
 {
    "ExternalApis": {
+      "HistoricalBitcoinPrices": {
+         "Provider": "Auto"
+      },
       "CoinDesk": {
-         "ApiKey": "your_api_key_here",
+         "ApiKey": "",
          "PageRequestIntervalMilliseconds": 1100,
          "FailureCooldownMinutes": 5,
          "RateLimitFallbackMinutes": 60
+      },
+      "CoinGecko": {
+         "BaseUrl": "https://api.coingecko.com/api/v3",
+         "MaxDays": 365
       }
    }
 }
 ```
 
-- `PageRequestIntervalMilliseconds` is the pause between paginated history requests. The default
+- `Provider` is `Auto` (CoinDesk when a key exists, otherwise CoinGecko), `CoinDesk` or
+  `CoinGecko`.
+- `PageRequestIntervalMilliseconds` is the pause between paginated CoinDesk requests. The default
   respects the free plan's one-request-per-second limit.
-- `FailureCooldownMinutes` pauses the client after a generic failure.
+- `FailureCooldownMinutes` pauses the CoinDesk client after a generic failure.
 - `RateLimitFallbackMinutes` is used only when a `429` response carries no reset information;
   otherwise the reset reported by CoinDesk is honoured.
+- `CoinGecko:MaxDays` is the free-plan window (365 days). The API clamps requests to it; older
+  days are expected to come from the seed.
 
 When CoinDesk answers `429 Too Many Requests`, Hodler records the reset instant in Redis and
 stops requesting prices on every instance until it expires. Requests that need a price keep
@@ -190,17 +179,29 @@ the historical endpoint because it is still open; the current spot price is stor
 Closed ranges are downloaded in pages of at most 2000 days, and only for dates that are missing
 from the database.
 
-Exchange API credentials are encrypted at rest with AES-256-GCM. Set a random secret of at least
-32 characters to keep that encryption key independent from the JWT signing key:
+Exchange API credentials are encrypted at rest with AES-256-GCM. The key is the `Jwt__SecretKey`
+(hashed with HKDF first), so credentials written by earlier versions keep decrypting; a dedicated
+`ApiKeyEncryption__Key` is still accepted and is tried as a fallback. Set a random secret of at
+least 32 characters for the JWT key to keep it independent from the database password:
 
 ```bash
-export ApiKeyEncryption__Key="<random 32+ character secret>"
+export JWT_SECRET_KEY="<random 32+ character secret>"
 ```
 
-If `ApiKeyEncryption__Key` is not set, a separate AES-256 key is derived from `Jwt__SecretKey`
-with HKDF, so existing deployments keep working. Existing plaintext rows are transparently
-re-encrypted the next time the user is saved. API responses only ever expose a masked form such
-as `kr........51d`, never the full credential.
+`ApiKeyEncryption__Key` is only needed when you want to separate credential encryption from the
+JWT signing key. Both configured secrets and the database-derived key are tried when decrypting,
+so changing which one is primary does not lose existing credentials, and values that only a
+fallback key can read are re-encrypted with the primary key at startup. If the JWT key is itself
+derived from the database connection, an explicit `ApiKeyEncryption__Key` takes precedence so a
+database password rotation cannot orphan credentials. Existing plaintext rows are transparently
+re-encrypted the next time the user is saved. API responses only ever expose a masked form such as
+`kr........51d`, never the full credential.
+
+An explicit `JWT_SECRET_KEY` (or `Jwt:SecretKey` in appsettings) is never overwritten by the
+database-derived key. If neither secret is set explicitly, the JWT key itself is derived from the
+database connection, so rotating the database password still invalidates sessions and makes
+credentials written under the previous derived key unreadable. Set `JWT_SECRET_KEY` or
+`API_KEY_ENCRYPTION_KEY` before rotating it.
 
 ## Wallets and exchanges
 
@@ -327,8 +328,10 @@ the UI.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
 `ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
 
-Outside Development, startup throws unless `Jwt__SecretKey` is set and at least 32 bytes. The
-CoinDesk key is read from `ExternalApis__CoinDesk__ApiKey`.
+Outside Development, startup needs a JWT signing key. `JWT_SECRET_KEY` is used when set;
+otherwise a stable key is derived from the database connection with HKDF. The CoinDesk key is
+optional and read from `ExternalApis__CoinDesk__ApiKey` (or `COIN_DESK_API_KEY`); without it,
+recent prices come from CoinGecko.
 
 Publish Compose artifacts with `aspire publish -o docker-compose-artifacts` (see
 `Hodler.AppHost/docker-compose-cmd`).
@@ -425,8 +428,8 @@ Register new contexts through `WebApplicationBuilderExtensions.AddSharedDbContex
 
 Hodler ships a gzip CSV of daily Bitcoin closes embedded in `Hodler.Integration.Repositories`
 (`BitcoinPrices/Seed/bitcoin-prices.csv.gz`). On startup `HodlerDbInitializer` imports the missing
-rows before the CoinDesk tail sync, so a fresh installation has the full history of every display
-currency without spending API quota. Rows that already exist are never overwritten.
+rows before the price-provider tail sync, so a fresh installation has the full history of every
+display currency without spending API quota. Rows that already exist are never overwritten.
 
 - Range: 2010-08-18 to the day before the seed was generated. Bitcoin did not trade before
   2010-07-17, and none of the free sources have a price for its first month of trading, so the
@@ -440,8 +443,13 @@ currency without spending API quota. Rows that already exist are never overwritt
   currency.
 
 Set `Bitcoin__PricesSeed__Enabled=false` to skip the import (for example when the table is
-already populated and you want a faster startup). After the seed, CoinDesk is only used for days
-newer than the file, and today's price comes from the current ticker.
+already populated and you want a faster startup). After the seed, the configured provider is only
+asked for days newer than the file, and today's price comes from the current ticker.
+
+Every release refreshes the seed before the image is built. The `docker-publish.yml` workflow
+runs `refresh` for `main` and semver tags, so `:latest` and tagged images always contain history
+through the day before the release. The generated file is not committed; it is produced inside
+the build job.
 
 <details>
 <summary><strong>Refreshing the seed</strong></summary>
@@ -449,7 +457,11 @@ newer than the file, and today's price comes from the current ticker.
 The one-off tool lives in `tools/Hodler.PriceHistoryImport` and is not part of the runtime:
 
 ```bash
-# write a fresh seed from the free sources (no database needed)
+# extend the existing seed through yesterday (what releases run)
+dotnet run --project tools/Hodler.PriceHistoryImport -- refresh \
+  --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
+
+# rebuild the whole seed from the free sources (no database needed)
 dotnet run --project tools/Hodler.PriceHistoryImport -- build \
   --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
 
@@ -466,11 +478,12 @@ dotnet run --project tools/Hodler.PriceHistoryImport -- seed \
   --connection "Host=localhost;Port=5432;Username=postgres;Password=...;Database=hodler-db"
 ```
 
-`build` caches every raw response under `.price-cache/`, so re-runs do not hit the APIs again.
-CoinGecko is the fallback for missing days within the last 365 days (the free plan window), and
-`--eur-from-usd` derives BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's pair.
-Scheduled releases can run `build` before tagging, which keeps the newest gap at a few weeks at
-most; the runtime CoinDesk sync fills the rest.
+`refresh` reads the current seed, rebuilds only the days after its newest row and writes the merged
+file plus metadata. It uses the same Bitstamp/ECB sources as `build`, with CoinGecko only filling
+days those sources miss, so it does not depend on CoinGecko's one-year window. `build` caches every
+raw response under `.price-cache/`, so re-runs do not hit the APIs again. `--eur-from-usd` derives
+BTC/EUR from BTC/USD and the ECB instead of using Bitstamp's pair. If a release is skipped for more
+than a year, run `build` to regenerate that span from the primary sources.
 
 </details>
 
@@ -558,8 +571,8 @@ this repository are chosen to stay inside them.
 ### Free and public data sources
 
 - [CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) — historical
-  daily Bitcoin candles for days newer than the embedded seed. Requires an API key; free plans
-  have small call quotas.
+  daily Bitcoin candles for days newer than the embedded seed when an API key is configured.
+  Free plans have small call quotas; keyless deployments skip it.
 - [Bitstamp public market data](https://www.bitstamp.net/api/) — daily BTC/USD and BTC/EUR
   candles used to build the embedded price seed.
 - [blockchain.info charts](https://www.blockchain.com/explorer/charts/market-price) — daily
@@ -568,8 +581,8 @@ this repository are chosen to stay inside them.
 - [European Central Bank reference rates](https://data.ecb.europa.eu/) — daily EUR exchange
   rates used to derive the CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK history, and to
   fill BTC/EUR before Bitstamp's EUR pair starts.
-- [CoinGecko API](https://www.coingecko.com/en/api) — fallback for the most recent 365 days
-  when the seed is refreshed.
+- [CoinGecko API](https://www.coingecko.com/en/api) — keyless historical source for the most
+  recent 365 days, used by the runtime fallback and when the seed is refreshed.
 - [Bitpanda API](https://developers.bitpanda.com/) — current Bitcoin ticker used for real-time
   portfolio values, and the spot trade history imported when a Bitpanda account is connected.
 - [Blockstream Esplora API](https://github.com/Blockstream/esplora/blob/master/API.md) —
@@ -602,6 +615,6 @@ this repository are chosen to stay inside them.
 
 ## Contact
 
-- Bug reports and feature requests: [GitHub Issues](https://github.com/assemnabill/Hodler/issues)
-- Releases and APKs: [GitHub Releases](https://github.com/assemnabill/Hodler/releases)
+- Bug reports and feature requests: [GitHub Issues](https://github.com/upliftedrockband/Hodler/issues)
+- Releases and APKs: [GitHub Releases](https://github.com/upliftedrockband/Hodler/releases)
 - Everything else: open an issue or start a discussion in the repository.

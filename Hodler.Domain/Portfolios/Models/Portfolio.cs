@@ -95,14 +95,27 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
 
         var transactions = new List<Transaction>();
 
+        var transactionDates = exchangeTransactions
+            .AsValueEnumerable()
+            .Select(x => x.Timestamp.ToDate())
+            .ToList();
+
+        // One provider round trip per currency for the whole import instead of two
+        // per transaction; a Kraken ledger can contain thousands of trades.
+        var historicalPrices = await HistoricalBitcoinPrices.LoadAsync(
+            historicalBitcoinPriceProvider,
+            DisplayCurrency,
+            transactionDates,
+            cancellationToken
+        );
+
         foreach (var exchangeTransaction in exchangeTransactions)
         {
-            var transaction = await Transaction.CreateAsync(
+            var transaction = Transaction.Create(
                 Id,
                 exchangeTransaction,
-                historicalBitcoinPriceProvider,
-                DisplayCurrency,
-                cancellationToken
+                historicalPrices,
+                DisplayCurrency
             );
 
             transactions.Add(transaction);

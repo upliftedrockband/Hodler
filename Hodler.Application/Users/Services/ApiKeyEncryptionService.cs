@@ -10,8 +10,11 @@ namespace Hodler.Application.Users.Services;
 /// <remarks>
 /// The 256-bit key is derived from the deployment secret with HKDF-SHA256, which
 /// keeps it independent from the JWT signing key even when the same configured
-/// secret is reused. Ciphertext is prefixed with a version marker so plaintext
-/// rows written by older versions can be detected and upgraded on the next save.
+/// secret is reused. New values are encrypted with the first configured secret
+/// (the JWT secret, for backward compatibility), while every configured secret is
+/// tried when decrypting so credentials written before the priority changed keep
+/// working. Ciphertext is prefixed with a version marker so plaintext rows written
+/// by older versions can be detected and upgraded on the next save.
 /// </remarks>
 public class ApiKeyEncryptionService : IApiKeyEncryptionService
 {
@@ -24,28 +27,44 @@ public class ApiKeyEncryptionService : IApiKeyEncryptionService
     private static readonly byte[] AssociatedData = Encoding.UTF8.GetBytes("hodler:api-key:v1");
     private static readonly byte[] HkdfInfo = Encoding.UTF8.GetBytes("hodler:api-key-encryption:v1");
 
-    private readonly byte[] _key;
+    // Primary first. Encryption always uses [0]; decryption tries them in order.
+    private readonly byte[][] _keys;
 
-    public ApiKeyEncryptionService(string secret)
+    public ApiKeyEncryptionService(string secret) : this(new[] { secret })
     {
-        if (string.IsNullOrWhiteSpace(secret))
+    }
+
+    public ApiKeyEncryptionService(IEnumerable<string> secrets)
+    {
+        var configured = secrets
+            .Where(secret => !string.IsNullOrWhiteSpace(secret))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (configured.Count == 0)
             throw new InvalidOperationException(
-                "API key encryption secret is missing. Set 'ApiKeyEncryption__Key' to a random secret of at least 32 characters."
+                "API key encryption secret is missing. Set 'Jwt__SecretKey' or 'ApiKeyEncryption__Key' to a random secret of at least 32 characters."
             );
 
-        if (secret.Length < 32)
-            throw new InvalidOperationException(
-                "API key encryption secret is too short. Use at least 32 characters so the derived AES-256 key is not brute-forceable."
-            );
+        foreach (var secret in configured)
+        {
+            if (secret.Length < 32)
+                throw new InvalidOperationException(
+                    "API key encryption secret is too short. Use at least 32 characters so the derived AES-256 key is not brute-forceable."
+                );
+        }
 
-        _key = HKDF.DeriveKey(
+        _keys = configured.Select(DeriveKey).ToArray();
+    }
+
+    private static byte[] DeriveKey(string secret) =>
+        HKDF.DeriveKey(
             HashAlgorithmName.SHA256,
             Encoding.UTF8.GetBytes(secret),
             KeySize,
             salt: null,
             info: HkdfInfo
         );
-    }
 
     public bool IsEncrypted(string value)
     {
@@ -74,7 +93,7 @@ public class ApiKeyEncryptionService : IApiKeyEncryptionService
         var cipherBytes = new byte[plainBytes.Length];
         var tag = new byte[TagSize];
 
-        using var aes = new AesGcm(_key, TagSize);
+        using var aes = new AesGcm(_keys[0], TagSize);
         aes.Encrypt(nonce, plainBytes, cipherBytes, tag, AssociatedData);
 
         var payload = new byte[NonceSize + TagSize + cipherBytes.Length];
@@ -97,18 +116,88 @@ public class ApiKeyEncryptionService : IApiKeyEncryptionService
         if (!IsEncrypted(value))
             throw new CryptographicException("The encrypted API key is malformed.");
 
-        var payload = Convert.FromBase64String(value[CiphertextPrefix.Length..]);
-        if (payload.Length < MinCiphertextLength)
-            throw new CryptographicException("The encrypted API key is malformed.");
+        // Try every configured secret. Data written before the JWT secret became
+        // the primary key (or while a dedicated key was configured) must stay
+        // readable instead of failing the request.
+        foreach (var key in _keys)
+        {
+            if (TryDecryptWithKey(key, value, out var plainText))
+                return plainText;
+        }
 
-        var nonce = payload.AsSpan(0, NonceSize);
-        var tag = payload.AsSpan(NonceSize, TagSize);
-        var cipherBytes = payload.AsSpan(NonceSize + TagSize);
-        var plainBytes = new byte[cipherBytes.Length];
+        throw new CryptographicException(
+            "The encrypted API key could not be decrypted with any configured secret."
+        );
+    }
 
-        using var aes = new AesGcm(_key, TagSize);
-        aes.Decrypt(nonce, cipherBytes, tag, plainBytes, AssociatedData);
+    public bool TryDecryptWithPrimaryKey(string value, out string plainText)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            plainText = string.Empty;
+            return false;
+        }
 
-        return Encoding.UTF8.GetString(plainBytes);
+        return TryDecryptWithKey(_keys[0], value, out plainText);
+    }
+
+    private bool TryDecryptWithKey(byte[] key, string value, out string plainText)
+    {
+        plainText = string.Empty;
+
+        if (!value.StartsWith(CiphertextPrefix, StringComparison.Ordinal))
+            return false;
+
+        try
+        {
+            if (!IsEncrypted(value))
+                return false;
+
+            var payload = Convert.FromBase64String(value[CiphertextPrefix.Length..]);
+            if (payload.Length < MinCiphertextLength)
+                return false;
+
+            var nonce = payload.AsSpan(0, NonceSize);
+            var tag = payload.AsSpan(NonceSize, TagSize);
+            var cipherBytes = payload.AsSpan(NonceSize + TagSize);
+            var plainBytes = new byte[cipherBytes.Length];
+
+            using var aes = new AesGcm(key, TagSize);
+            aes.Decrypt(nonce, cipherBytes, tag, plainBytes, AssociatedData);
+
+            plainText = Encoding.UTF8.GetString(plainBytes);
+            return true;
+        }
+        catch (CryptographicException)
+        {
+            return false;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
+    public bool TryDecrypt(string value, out string plainText)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            plainText = string.Empty;
+            return false;
+        }
+
+        try
+        {
+            plainText = Decrypt(value);
+            return true;
+        }
+        catch (CryptographicException)
+        {
+            // Wrong key, corrupted payload or a failed authentication tag. The
+            // caller decides how to degrade; settings must not fail because an
+            // unrelated stored credential can no longer be read.
+            plainText = string.Empty;
+            return false;
+        }
     }
 }

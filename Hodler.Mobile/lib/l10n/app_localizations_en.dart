@@ -2010,26 +2010,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get impressumTitle => 'Impressum';
 
   @override
-  String get impressumIntro =>
-      'Operator information has not yet been provided. This legal notice is incomplete.';
+  String get impressumIntro => 'Operator information for this Hodler instance.';
 
   @override
   String get impressumOperatorLabel => 'Operator';
 
   @override
-  String get impressumOperatorPlaceholder => '[Legal name required]';
-
-  @override
   String get impressumAddressLabel => 'Address';
 
   @override
-  String get impressumAddressPlaceholder => '[Postal address required]';
-
-  @override
   String get impressumContactLabel => 'Contact';
-
-  @override
-  String get impressumContactPlaceholder => '[Contact email required]';
 
   @override
   String get insights => 'Insights';
@@ -2285,10 +2275,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).';
 
   @override
-  String get privacyDocIncompleteNote =>
-      'Operator details have not yet been provided. This privacy policy is incomplete until they are.';
-
-  @override
   String get privacyDocContents => 'Contents';
 
   @override
@@ -2331,7 +2317,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.';
+      'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.';
 
   @override
   String get privacyDocTransfersTitle => 'Transfers outside the EU/EEA';
@@ -2359,7 +2345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDocRightsBody =>
-      'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].';
+      'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement.';
 
   @override
   String get privacyDocObjectTitle => 'Right to object';
@@ -2410,10 +2396,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'These terms govern the use of this Hodler instance. They describe what the service is, what it does not promise, and the rules that apply while you use it.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'Operator details have not yet been provided. These terms of use are incomplete until they are.';
-
-  @override
   String get termsDocContents => 'Contents';
 
   @override
@@ -2421,7 +2403,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.';
+      'This service is operated by Assem Hussein (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.';
 
   @override
   String get termsDocFreeTitle => 'Free provision and donations';
@@ -2524,6 +2506,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insightsLevelTechnical => 'Technical';
+
+  @override
+  String get insightsSectionExpand => 'Show section';
+
+  @override
+  String get insightsSectionCollapse => 'Hide section';
 
   @override
   String get insightsWhitepaperSimpleEyebrow => 'The big idea · ELI5';
