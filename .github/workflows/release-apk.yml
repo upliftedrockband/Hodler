@@ -4,9 +4,18 @@ name: Release APK
 # Builds an APK for every client change merged into main or dev, and for
 # manually pushed v*.*.* tags.
 #
-# Branch builds are versioned and tagged automatically:
-#   main -> v<next stable version>           (regular release)
-#   dev  -> v<next version>-dev.<run number> (prerelease)
+# Branch builds are versioned from Hodler.Mobile/pubspec.yaml:
+#   main -> v<version>                    (stable; +N is the Android version code)
+#   dev  -> v<version>-dev.<run number>   (prerelease)
+#
+# A stable build fails when its version is already tagged at another commit, so
+# every release needs its pubspec version bumped first. F-Droid builds the same
+# stable tags and reads the same pubspec, so both stores agree on versionName
+# and versionCode.
+#
+# Release APKs are signed with the permanent key in the ANDROID_KEYSTORE_*
+# secrets. The workflow refuses to publish a debug-signed build. F-Droid builds
+# without those secrets; fdroidserver re-signs its own APK.
 #
 # The tag/release is created with GITHUB_TOKEN, and events triggered by
 # GITHUB_TOKEN do not start new workflow runs, so this does not loop. The
@@ -50,58 +59,51 @@ jobs:
         run: |
           set -euo pipefail
 
+          # pubspec.yaml is the single source of truth for the stable version.
+          # The +N suffix is the Android version code; F-Droid reads the same
+          # values through UpdateCheckData.
+          PUBSPEC=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\)+\([0-9][0-9]*\)$/\1 \2/p' pubspec.yaml | head -n 1)
+          if [ -z "$PUBSPEC" ]; then
+            echo "::error::Hodler.Mobile/pubspec.yaml must contain version: X.Y.Z+N."
+            exit 1
+          fi
+          read -r PUBSPEC_VERSION PUBSPEC_CODE <<< "$PUBSPEC"
+
           if [ "$REF_TYPE" = "tag" ]; then
             TAG="$REF_NAME"
+            case "$TAG" in
+              "v$PUBSPEC_VERSION"|"v$PUBSPEC_VERSION-dev."*) ;;
+              *)
+                echo "::error::Tag $TAG does not match pubspec version $PUBSPEC_VERSION."
+                exit 1
+                ;;
+            esac
+          elif [ "$REF_NAME" = "main" ]; then
+            TAG="v$PUBSPEC_VERSION"
+            # Reuse a tag only when it already points at this commit; otherwise
+            # the release would rebuild a version that has already shipped.
+            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null \
+               && [ "$(git rev-list -n1 "$TAG")" != "$(git rev-parse HEAD)" ]; then
+              echo "::error::Tag $TAG already points at another commit; bump version in Hodler.Mobile/pubspec.yaml."
+              exit 1
+            fi
           else
-            # Reuse the tag if this commit was already released (workflow
-            # re-run), instead of bumping the version a second time. Only
-            # reuse a tag for the same channel, so a stable push never
-            # publishes a dev tag (and vice versa).
-            if [ "$REF_NAME" = "main" ]; then
-              TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+$'
-            else
-              TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$'
-            fi
-            EXISTING=$(git tag --points-at HEAD \
-              | grep -E "$TAG_PATTERN" \
-              | sort -V | tail -n 1 || true)
-
-            if [ -n "$EXISTING" ]; then
-              TAG="$EXISTING"
-            else
-              # Highest of the pubspec version and the latest stable tag.
-              PUBSPEC_VERSION=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -n 1)
-              LATEST_STABLE=$(git tag -l 'v*' \
-                | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
-                | sed 's/^v//' | sort -V | tail -n 1 || true)
-
-              BASE=$(printf '%s\n%s\n' "${PUBSPEC_VERSION:-0.0.0}" "${LATEST_STABLE:-0.0.0}" \
-                | sort -V | tail -n 1)
-
-              # If that exact version is already tagged, release the next patch.
-              if git rev-parse -q --verify "refs/tags/v$BASE" >/dev/null; then
-                IFS=. read -r MAJOR MINOR PATCH <<< "$BASE"
-                BASE="$MAJOR.$MINOR.$((PATCH + 1))"
-              fi
-
-              if [ "$REF_NAME" = "main" ]; then
-                TAG="v$BASE"
-              else
-                TAG="v$BASE-dev.$RUN_NUMBER"
-              fi
-            fi
+            TAG="v$PUBSPEC_VERSION-dev.$RUN_NUMBER"
           fi
 
           VERSION="${TAG#v}"
           case "$VERSION" in
-            *-*) PRERELEASE=true ;;
-            *)   PRERELEASE=false ;;
+            *-*) PRERELEASE=true; BUILD_NUMBER="$RUN_NUMBER" ;;
+            *)   PRERELEASE=false; BUILD_NUMBER="$PUBSPEC_CODE" ;;
           esac
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "pubspec_version=$PUBSPEC_VERSION" >> "$GITHUB_OUTPUT"
+          echo "pubspec_code=$PUBSPEC_CODE" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
-          echo "Building $TAG"
+          echo "Building $TAG ($PUBSPEC_VERSION+$PUBSPEC_CODE)"
 
       # Gradle 8.11.1 cannot parse class files from Java 25 (major version
       # 69), which is what the runner otherwise picks up. Pin a JDK that the
@@ -122,6 +124,27 @@ jobs:
       - name: Point Flutter at JDK 21
         run: flutter config --jdk-dir "$JAVA_HOME"
 
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not configured; refusing to publish a debug-signed APK."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=$PWD/android/app/release.jks
+          EOF
+          chmod 600 android/key.properties android/app/release.jks
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -129,7 +152,19 @@ jobs:
         run: |
           flutter build apk --release \
             --build-name="${{ steps.version.outputs.version }}" \
-            --build-number="${{ github.run_number }}"
+            --build-number="${{ steps.version.outputs.build_number }}"
+
+      - name: Verify release APK version
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          BADGING=$("$AAPT2" dump badging "$APK" | head -n 1)
+          echo "$BADGING"
+          grep -q "versionCode='${{ steps.version.outputs.build_number }}'" <<< "$BADGING" \
+            || { echo "::error::APK versionCode does not match the build number."; exit 1; }
+          grep -q "versionName='${{ steps.version.outputs.version }}'" <<< "$BADGING" \
+            || { echo "::error::APK versionName does not match the release tag."; exit 1; }
 
       - name: Verify release APK permissions
         run: |

@@ -1,0 +1,93 @@
+# Template for the fdroiddata merge request.
+#
+# 1. Copy this file to metadata/app.upliftedrockband.hodler.yml in a fork of
+#    https://gitlab.com/fdroid/fdroiddata.
+# 2. Replace commit: with the full SHA of the tagged release commit. That
+#    commit must contain Hodler.Mobile/fastlane and pubspec version 1.1.0+2.
+# 3. Run: fdroid readmeta && fdroid rewritemeta && fdroid lint
+#    then fdroid build --server app.upliftedrockband.hodler.
+#
+# See docs/deploy/f-droid.md for the full release and submission process.
+
+Categories:
+  - Finance Manager
+
+License: AGPL-3.0-only
+
+AuthorName: upliftedrockband
+AuthorWebSite: https://github.com/upliftedrockband
+
+SourceCode: https://github.com/upliftedrockband/Hodler
+IssueTracker: https://github.com/upliftedrockband/Hodler/issues
+Changelog: https://github.com/upliftedrockband/Hodler/releases
+Donate:
+  - https://github.com/sponsors/assemnabill
+
+RepoType: git
+Repo: https://github.com/upliftedrockband/Hodler.git
+
+Builds:
+  - versionName: 1.1.0
+    versionCode: 2
+    commit: REPLACE_WITH_RELEASE_COMMIT_SHA
+    subdir: Hodler.Mobile
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@3.44.7
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java
+    rm:
+      - .do
+      - .github
+      - .railway
+      - Hodler.ApiService
+      - Hodler.ApiService.Tests
+      - Hodler.AppHost
+      - Hodler.Application
+      - Hodler.Contracts
+      - Hodler.Domain
+      - Hodler.Domain.Tests
+      - Hodler.Integration.ExternalApis
+      - Hodler.Integration.Repositories
+      - Hodler.ServiceDefaults
+      - docs
+      - tools
+      - aspire.config.json
+      - docker-compose.yaml
+      - render.yaml
+      - stacker.yml
+      - zenith-compose.yml
+    build:
+      - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter config --jdk-dir /usr/lib/jvm/java-21-openjdk-amd64
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - $$flutter$$/bin/flutter build apk --release
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: Hodler.Mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: '1.1.0'
+CurrentVersionCode: 2
+
+MaintainerNotes: |
+  Monorepo: only Hodler.Mobile is built; the .NET backend and deployment files
+  are removed before the scanner runs. The app is a client for a user-supplied,
+  self-hostable Hodler server and has no default backend.
+
+  Toolchain: Flutter 3.44.7 via srclibs, JDK 21 (Gradle 8.11.1/AGP 8.9.1 reject
+  JDK 25), Gradle wrapper 8.11.1.
+
+  Versioning: Hodler.Mobile/pubspec.yaml contains version X.Y.Z+N, where N is
+  the Android versionCode. UpdateCheckData reads it. Stable tags are vX.Y.Z;
+  -dev.N tags are prereleases and excluded by the tag regex.
+
+  Signing: F-Droid-signed. GitHub Releases use a separate release key, so the
+  two channels cannot update each other.
+
+  Assets: the landing hero photo is by Norman Wozny on Unsplash under the
+  Unsplash License (not CC0). Source and attribution are in
+  Hodler.Mobile/assets/ATTRIBUTION.md; fonts are OFL-1.1 and their license
+  texts ship in assets/fonts.
