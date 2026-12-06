@@ -2308,10 +2308,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hodler ist ein selbst hostbarer Open-Source-Bitcoin-Portfolio-Tracker. Diese Erklärung beschreibt, welche personenbezogenen Daten die Hodler-Web-App und die API verarbeiten, zu welchem Zweck und welche Rechte Ihnen nach der Datenschutz-Grundverordnung (DSGVO) zustehen.';
 
   @override
-  String get privacyDocIncompleteNote =>
-      'An zwei Stellen ist diese Erklärung noch unvollständig: Hosting-Anbieter und zuständige Aufsichtsbehörde sind weiterhin als erforderlich markiert.';
-
-  @override
   String get privacyDocContents => 'Inhalt';
 
   @override
@@ -2354,7 +2350,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'Der Betrieb einer Hodler-Instanz kann folgende Empfänger einbeziehen:\n\n- Hosting-Anbieter: [Hosting-Anbieter erforderlich] – hostet diese Instanz und verarbeitet Daten im Auftrag des Betreibers nach Art. 28 DSGVO.\n- CoinDesk: ruft Bitcoin-Marktpreise ab. Die Anfragen enthalten keine Konto- oder Portfoliodaten, der Anbieter sieht jedoch die IP-Adresse des Servers oder Ihres Geräts.\n- Blockstream (Esplora): schlägt On-Chain-Transaktionen nach. Die von Ihnen verbundenen Adressen werden an diesen Dienst übermittelt; dadurch wird sichtbar, dass diese Instanz sie beobachtet.\n- Verbundene Börsen: nur wenn Sie eine verbinden. Der API-Schlüssel wird genutzt, um Guthaben und Trades zu lesen.\n\nEs werden keine Daten verkauft. Es gibt keine Werbung, keine Analyse und kein Tracking.';
+      'Der Betrieb einer Hodler-Instanz kann folgende Empfänger einbeziehen:\n\n- Hosting-Anbieter: hostet diese Instanz und verarbeitet Daten im Auftrag des Betreibers nach Art. 28 DSGVO.\n- CoinDesk: ruft Bitcoin-Marktpreise ab. Die Anfragen enthalten keine Konto- oder Portfoliodaten, der Anbieter sieht jedoch die IP-Adresse des Servers oder Ihres Geräts.\n- Blockstream (Esplora): schlägt On-Chain-Transaktionen nach. Die von Ihnen verbundenen Adressen werden an diesen Dienst übermittelt; dadurch wird sichtbar, dass diese Instanz sie beobachtet.\n- Verbundene Börsen: nur wenn Sie eine verbinden. Der API-Schlüssel wird genutzt, um Guthaben und Trades zu lesen.\n\nEs werden keine Daten verkauft. Es gibt keine Werbung, keine Analyse und kein Tracking.';
 
   @override
   String get privacyDocTransfersTitle =>
@@ -2383,7 +2379,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocRightsBody =>
-      'Nach der DSGVO haben Sie das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Sie können der Verarbeitung auf Grundlage berechtigter Interessen widersprechen (Art. 21) und eine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3).\n\nWenden Sie sich zur Ausübung dieser Rechte an den oben genannten Betreiber. Halten Sie die Verarbeitung für rechtswidrig, können Sie sich bei einer Aufsichtsbehörde beschweren (Art. 77), insbesondere im Mitgliedstaat Ihres gewöhnlichen Aufenthalts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes. Zuständig für diese Instanz ist: [Aufsichtsbehörde erforderlich].';
+      'Nach der DSGVO haben Sie das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Sie können der Verarbeitung auf Grundlage berechtigter Interessen widersprechen (Art. 21) und eine Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3).\n\nWenden Sie sich zur Ausübung dieser Rechte an den oben genannten Betreiber. Halten Sie die Verarbeitung für rechtswidrig, können Sie sich bei einer Aufsichtsbehörde beschweren (Art. 77), insbesondere im Mitgliedstaat Ihres gewöhnlichen Aufenthalts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes.';
 
   @override
   String get privacyDocObjectTitle => 'Widerspruchsrecht';

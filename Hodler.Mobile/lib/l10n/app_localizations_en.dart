@@ -2275,10 +2275,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).';
 
   @override
-  String get privacyDocIncompleteNote =>
-      'Two placeholders remain in this policy: the hosting provider and the competent supervisory authority. They stay marked as required until they are confirmed.';
-
-  @override
   String get privacyDocContents => 'Contents';
 
   @override
@@ -2321,7 +2317,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.';
+      'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.';
 
   @override
   String get privacyDocTransfersTitle => 'Transfers outside the EU/EEA';
@@ -2349,7 +2345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDocRightsBody =>
-      'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].';
+      'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement.';
 
   @override
   String get privacyDocObjectTitle => 'Right to object';

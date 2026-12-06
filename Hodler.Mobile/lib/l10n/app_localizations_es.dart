@@ -2312,10 +2312,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hodler es un rastreador de carteras de Bitcoin de código abierto que puedes alojar tú mismo. Esta política explica qué datos personales procesan la aplicación web y la API de Hodler, con qué finalidad y qué derechos te corresponden según el Reglamento General de Protección de Datos (RGPD) de la UE.';
 
   @override
-  String get privacyDocIncompleteNote =>
-      'Quedan dos datos pendientes en esta política: el proveedor de alojamiento y la autoridad de control competente siguen marcados como obligatorios.';
-
-  @override
   String get privacyDocContents => 'Contenido';
 
   @override
@@ -2358,7 +2354,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: [proveedor de alojamiento requerido] — aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinDesk: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
+      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinDesk: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
 
   @override
   String get privacyDocTransfersTitle => 'Transferencias fuera de la UE/EEE';
@@ -2386,7 +2382,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocRightsBody =>
-      'Según el RGPD, tienes derecho a acceder a tus datos (art. 15), rectificarlos (art. 16), suprimirlos (art. 17), limitar el tratamiento (art. 18) y a la portabilidad (art. 20). Puedes oponerte al tratamiento basado en intereses legítimos (art. 21) y retirar tu consentimiento en cualquier momento con efectos futuros (art. 7.3).\n\nPara ejercerlos, contacta con el operador indicado arriba. Si crees que tus datos se tratan ilegalmente, puedes reclamar ante una autoridad de control (art. 77), en particular en el Estado miembro de tu residencia habitual, tu lugar de trabajo o el lugar de la presunta infracción. La autoridad competente para esta instancia es: [autoridad de control requerida].';
+      'Según el RGPD, tienes derecho a acceder a tus datos (art. 15), rectificarlos (art. 16), suprimirlos (art. 17), limitar el tratamiento (art. 18) y a la portabilidad (art. 20). Puedes oponerte al tratamiento basado en intereses legítimos (art. 21) y retirar tu consentimiento en cualquier momento con efectos futuros (art. 7.3).\n\nPara ejercerlos, contacta con el operador indicado arriba. Si crees que tus datos se tratan ilegalmente, puedes reclamar ante una autoridad de control (art. 77), en particular en el Estado miembro de tu residencia habitual, tu lugar de trabajo o el lugar de la presunta infracción.';
 
   @override
   String get privacyDocObjectTitle => 'Derecho de oposición';

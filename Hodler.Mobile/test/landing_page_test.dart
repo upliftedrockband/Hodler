@@ -477,10 +477,8 @@ void main() {
 
       expect(find.text('Privacy Policy'), findsOneWidget);
       expect(find.text('Last updated: December 2026'), findsOneWidget);
-      expect(
-        find.textContaining('Two placeholders remain in this policy'),
-        findsOneWidget,
-      );
+      expect(find.text('Hodler — Assem Hussein'), findsOneWidget);
+      expect(find.text('uplifted-rockband@proton.me'), findsOneWidget);
       expect(find.text('Who is responsible'), findsWidgets);
       expect(find.text('Your rights'), findsWidgets);
 
