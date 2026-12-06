@@ -29,7 +29,7 @@ Repo: https://github.com/upliftedrockband/Hodler.git
 Builds:
   - versionName: 1.1.0
     versionCode: 2
-    commit: a9eec13c027c8391dac6cd54c207473e6d8b1a6d
+    commit: 73603ba209d4aefbb262d96c54171fa7fdfe7cb8
     subdir: Hodler.Mobile
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
