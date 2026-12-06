@@ -41,7 +41,7 @@ Dio _dioWith(_VersionAdapter adapter) {
 void _mockBuildVersion() {
   PackageInfo.setMockInitialValues(
     appName: 'Hodler',
-    packageName: 'app.assemnabill.hodler',
+    packageName: 'app.upliftedrockband.hodler',
     version: '1.0.0',
     buildNumber: '42',
     buildSignature: '',
@@ -53,7 +53,7 @@ void main() {
     test('includes the build number in parentheses', () async {
       PackageInfo.setMockInitialValues(
         appName: 'Hodler',
-        packageName: 'app.assemnabill.hodler',
+        packageName: 'app.upliftedrockband.hodler',
         version: '1.0.0',
         buildNumber: '42',
         buildSignature: '',
@@ -65,7 +65,7 @@ void main() {
     test('omits an unset build number', () async {
       PackageInfo.setMockInitialValues(
         appName: 'Hodler',
-        packageName: 'app.assemnabill.hodler',
+        packageName: 'app.upliftedrockband.hodler',
         version: '1.0.0',
         buildNumber: '0',
         buildSignature: '',
@@ -77,7 +77,7 @@ void main() {
     test('returns null when the platform reports no version', () async {
       PackageInfo.setMockInitialValues(
         appName: 'Hodler',
-        packageName: 'app.assemnabill.hodler',
+        packageName: 'app.upliftedrockband.hodler',
         version: '',
         buildNumber: '',
         buildSignature: '',

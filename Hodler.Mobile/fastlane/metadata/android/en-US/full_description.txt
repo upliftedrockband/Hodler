@@ -1,0 +1,33 @@
+Hodler is a self-hosted Bitcoin portfolio tracker. The Android app is a client: point it at your own Hodler server (or an instance you have access to) and your holdings, transactions and notes stay on infrastructure you control.
+
+Hodler never asks for a seed phrase, a private key or a transaction signature.
+
+PORTFOLIO AND ACCOUNTING
+- Manual ledger for buys, sells and transfers, with per-transaction notes and explorer links.
+- Watch-only wallets: connect a hardware-wallet descriptor, an extended public key or a single Bitcoin address. Hodler imports the on-chain history and reconciles it against the address balance.
+- Exchange sync for Bitpanda and Kraken accounts, importing their trade and ledger history.
+- One unified ledger: manual transactions and every connected wallet's on-chain transactions.
+- Live valuation, value chart, holdings, net invested, profit/loss and ROI.
+- Yearly performance calculated by the backend: year-end value, signed fiat delta, percentage change and net invested.
+- Tax-free amount using a configurable exemption period and FIFO, with a clear disclaimer that it is not tax advice.
+- Multi-currency display: USD, EUR, CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK.
+- Backup and restore without a vendor account.
+
+CLIENT
+- Android app and responsive web/PWA build from the same Flutter codebase.
+- Light and dark themes, Bitcoin-orange glassmorphism and a privacy mode that masks every portfolio figure.
+- JWT authentication, TOTP two-factor authentication and biometric unlock on Android.
+- English, German, Spanish, Farsi and Arabic, including right-to-left layouts.
+- Server selection at runtime: the API URL is stored in secure storage, so one build can talk to any Hodler server.
+
+PRIVACY
+No ads, no telemetry and no third-party account. The app talks to the server you choose. There is no default or vendor-operated backend.
+
+SELF-HOSTING
+The server is open source and ships as a Docker image with PostgreSQL, Redis and the compiled web client. Setup instructions, configuration and deployment guides are in the repository:
+https://github.com/upliftedrockband/Hodler
+
+SOURCE AND LICENSE
+Hodler is licensed under the GNU Affero General Public License v3.0 only. Source code, issues and releases:
+https://github.com/upliftedrockband/Hodler
+https://github.com/upliftedrockband/Hodler/issues
