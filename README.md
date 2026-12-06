@@ -38,8 +38,8 @@
 
 <p align="center">
   <a href="https://github.com/upliftedrockband/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
-  <a href="https://f-droid.org/packages/app.assemnabill.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48"></a>&nbsp;&nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.assemnabill.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
+  <a href="https://f-droid.org/packages/app.upliftedrockband.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48"></a>&nbsp;&nbsp;
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.upliftedrockband.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
 </p>
 
 <p align="center"><sub>Android APK for phones and tablets · the same app as a web/PWA build · your server behind both</sub></p>

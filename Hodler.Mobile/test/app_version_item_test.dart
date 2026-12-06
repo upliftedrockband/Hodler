@@ -31,7 +31,7 @@ void main() {
   ) async {
     PackageInfo.setMockInitialValues(
       appName: 'Hodler',
-      packageName: 'app.assemnabill.hodler',
+      packageName: 'app.upliftedrockband.hodler',
       version: '1.0.0',
       buildNumber: '42',
       buildSignature: '',
@@ -49,7 +49,7 @@ void main() {
   ) async {
     PackageInfo.setMockInitialValues(
       appName: 'Hodler',
-      packageName: 'app.assemnabill.hodler',
+      packageName: 'app.upliftedrockband.hodler',
       version: '',
       buildNumber: '',
       buildSignature: '',
