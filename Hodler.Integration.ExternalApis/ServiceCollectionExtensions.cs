@@ -3,7 +3,9 @@ using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
 using Hodler.Integration.ExternalApis.BitcoinPrices.CurrentBitcoinPrice;
+using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice;
 using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.CoinDesk;
+using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.CoinGecko;
 using Hodler.Integration.ExternalApis.BitcoinPrices.MarketSentiment;
 using Hodler.Integration.ExternalApis.Caching;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.BitPanda;
@@ -24,6 +26,13 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IBitPandaSpotApiClient, BitPandaSpotApiClient>();
         services.AddTransient<IKrakenApiClient, KrakenApiClient>();
         services.AddTransient<ICoinDeskApiClient, CoinDeskApiClient>();
+        services.AddTransient<ICoinGeckoApiClient, CoinGeckoApiClient>();
+        services.AddTransient<IHistoricalBitcoinPriceApiClient, ConfiguredHistoricalBitcoinPriceApiClient>();
+        services.AddHttpClient(CoinGeckoApiClient.HttpClientName, client =>
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
+            )
+        );
         services.AddTransient<IMarketSentimentProvider, AlternativeMeMarketSentimentProvider>();
         services.AddTransient<ExternalApiQuotaGate>();
         services.AddCryptoClients();
@@ -32,7 +41,7 @@ public static class ServiceCollectionExtensions
         // the background refresh and request handlers must share one instance.
         services.AddHttpClient(BitcoinNewsProvider.HttpClientName, client =>
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
-                "Hodler/1.0 (+https://github.com/assemnabill/hodler)"
+                "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
             )
         );
         services.AddSingleton<BitcoinNewsProvider>();

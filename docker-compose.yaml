@@ -1,19 +1,20 @@
 services:
   hodler:
-    image: "ghcr.io/assemnabill/hodler:dev"
+    image: "ghcr.io/upliftedrockband/hodler:dev"
     container_name: "hodler"
     environment:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       CACHE_PASSWORD: "${CACHE_PASSWORD}"
+      ASPNETCORE_HTTP_PORTS: "5469"
       ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
       ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
-      ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY}"
-      # JWT signing key. Outside Development the API refuses to start without
-      # a secret of at least 32 characters.
+      # Optional. With no key the API uses the keyless CoinGecko fallback for recent days.
+      ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY:-}"
+      # JWT signing key and primary exchange-credential key. Optional in compose:
+      # when empty, the API derives a stable key from the database connection.
       Jwt__SecretKey: "${JWT_SECRET_KEY}"
-      # AES-256-GCM key for exchange API credentials. Set a random 32+ character
-      # value. When empty, a separate key is derived from Jwt__SecretKey so the
-      # existing deployment keeps decrypting its data.
+      # Optional separate AES-256-GCM key for exchange API credentials. It is
+      # tried as a fallback when reading; new values use Jwt__SecretKey.
       ApiKeyEncryption__Key: "${API_KEY_ENCRYPTION_KEY:-}"
       # Bitcoin history import. Point BlockstreamUrl at your own Esplora to import
       # deep histories: the public API rate-limits after roughly 600 page requests.

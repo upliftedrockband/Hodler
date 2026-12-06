@@ -1,0 +1,84 @@
+# Zenith Compose manifest. Deploy with the Zenith CLI:
+#
+#   zenith up
+#   zenith publish --commit <full-40-character-sha>
+#
+# Zenith generates the database and cache passwords once per deployment and
+# injects them into every service. The app normalizes POSTGRES_* / CACHE_* into
+# the connection strings it reads, so no hand-written connection string is
+# required.
+x-zenith:
+  catalog:
+    name: Hodler
+    description: Self-hosted Bitcoin portfolio tracker with a server-side ledger.
+    authors:
+      - upliftedrockband
+    tags:
+      - bitcoin
+      - finance
+      - portfolio-tracker
+      - self-hosted
+    source: https://github.com/upliftedrockband/Hodler
+    license: AGPL-3.0
+  expose:
+    - service: hodler
+      port: 8080
+      web: true
+  env:
+    POSTGRES_PASSWORD:
+      generate: '[A-Za-z0-9]{32}'
+      input:
+        label: Postgres password
+        secret: true
+    CACHE_PASSWORD:
+      generate: '[A-Za-z0-9]{32}'
+      input:
+        label: Redis password
+        secret: true
+  storage:
+    database:
+      volume: hodler-db-vol
+      label: PostgreSQL data
+      description: Hodler's portfolio, user and price history database.
+
+services:
+  hodler:
+    image: ghcr.io/upliftedrockband/hodler:latest
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_DB: hodler-db
+      CACHE_HOST: cache
+      CACHE_PORT: "6379"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080"
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --requirepass \"$CACHE_PASSWORD\""]
+    expose:
+      - "6379"
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: hodler-db
+    volumes:
+      - hodler-db-vol:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hodler-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hodler-db-vol:

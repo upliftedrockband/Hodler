@@ -18,6 +18,7 @@ class LightningNetworkSection extends StatefulWidget {
 
 class _LightningNetworkSectionState extends State<LightningNetworkSection> {
   bool _technical = false;
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -46,160 +47,177 @@ class _LightningNetworkSectionState extends State<LightningNetworkSection> {
                 setState(() => _technical = technical),
             nonTechnicalLabel: l10n.insightsLevelNonTechnical,
             technicalLabel: l10n.insightsLevelTechnical,
+            expanded: _expanded,
+            onToggle: () => setState(() => _expanded = !_expanded),
+            expandLabel: l10n.insightsSectionExpand,
+            collapseLabel: l10n.insightsSectionCollapse,
           ),
-          SizedBox(height: context.spacing.xl),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 768),
-            child: Text(
-              content.summary,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 15,
-                height: 1.7,
-                color: cs.onSurface,
-              ),
-            ),
-          ),
-          SizedBox(height: context.spacing.xl),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= 1024;
-              final diagram = LightningRoutingDiagram(
-                alice: l10n.insightsLightningAlice,
-                relay: l10n.insightsLightningRelay,
-                shop: l10n.insightsLightningShop,
-                aliceDetail: _technical
-                    ? l10n.insightsLightningTechnicalAliceDetail
-                    : l10n.insightsLightningSimpleAliceDetail,
-                relayDetail: _technical
-                    ? l10n.insightsLightningTechnicalRelayDetail
-                    : l10n.insightsLightningSimpleRelayDetail,
-                shopDetail: _technical
-                    ? l10n.insightsLightningTechnicalShopDetail
-                    : l10n.insightsLightningSimpleShopDetail,
-                firstHop: _technical
-                    ? l10n.insightsLightningTechnicalChannel1
-                    : l10n.insightsLightningSimpleChannel1,
-                secondHop: _technical
-                    ? l10n.insightsLightningTechnicalChannel2
-                    : l10n.insightsLightningSimpleChannel2,
-                note: _technical
-                    ? l10n.insightsLightningTechnicalDiagramNote
-                    : l10n.insightsLightningSimpleDiagramNote,
-                caption: _technical
-                    ? l10n.insightsLightningTechnicalRouting
-                    : l10n.insightsLightningSimpleRouting,
-                semanticLabel: l10n.insightsLightningDiagramAria,
-              );
-              final stages = _Stages(stages: content.stages);
+          LearnSectionBody(
+            expanded: _expanded,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 768),
+                  child: Text(
+                    content.summary,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 1.7,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+                SizedBox(height: context.spacing.xl),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 1024;
+                    final diagram = LightningRoutingDiagram(
+                      alice: l10n.insightsLightningAlice,
+                      relay: l10n.insightsLightningRelay,
+                      shop: l10n.insightsLightningShop,
+                      aliceDetail: _technical
+                          ? l10n.insightsLightningTechnicalAliceDetail
+                          : l10n.insightsLightningSimpleAliceDetail,
+                      relayDetail: _technical
+                          ? l10n.insightsLightningTechnicalRelayDetail
+                          : l10n.insightsLightningSimpleRelayDetail,
+                      shopDetail: _technical
+                          ? l10n.insightsLightningTechnicalShopDetail
+                          : l10n.insightsLightningSimpleShopDetail,
+                      firstHop: _technical
+                          ? l10n.insightsLightningTechnicalChannel1
+                          : l10n.insightsLightningSimpleChannel1,
+                      secondHop: _technical
+                          ? l10n.insightsLightningTechnicalChannel2
+                          : l10n.insightsLightningSimpleChannel2,
+                      note: _technical
+                          ? l10n.insightsLightningTechnicalDiagramNote
+                          : l10n.insightsLightningSimpleDiagramNote,
+                      caption: _technical
+                          ? l10n.insightsLightningTechnicalRouting
+                          : l10n.insightsLightningSimpleRouting,
+                      semanticLabel: l10n.insightsLightningDiagramAria,
+                    );
+                    final stages = _Stages(stages: content.stages);
 
-              if (!wide) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    diagram,
-                    SizedBox(height: context.spacing.xl),
-                    stages,
-                  ],
-                );
-              }
+                    if (!wide) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          diagram,
+                          SizedBox(height: context.spacing.xl),
+                          stages,
+                        ],
+                      );
+                    }
 
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: diagram),
-                  SizedBox(width: context.spacing.xl),
-                  Expanded(child: stages),
-                ],
-              );
-            },
-          ),
-          SizedBox(height: context.spacing.xl),
-          _Facts(facts: content.facts),
-          const SizedBox(height: 20),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final wide = constraints.maxWidth >= 640;
-              final tradeoff = ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 768),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.verified_user_outlined,
-                          size: 16,
-                          color: AppThemes.primaryTextColor(context),
+                        Expanded(child: diagram),
+                        SizedBox(width: context.spacing.xl),
+                        Expanded(child: stages),
+                      ],
+                    );
+                  },
+                ),
+                SizedBox(height: context.spacing.xl),
+                _Facts(facts: content.facts),
+                const SizedBox(height: 20),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 640;
+                    final tradeoff = ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 768),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: 16,
+                                color: AppThemes.primaryTextColor(context),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                l10n.insightsLightningTradeoffTitle,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: context.spacing.sm),
+                          Text(
+                            content.tradeoff,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 13,
+                              height: 1.7,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    final action = OutlinedButton(
+                      onPressed: () => openExternalLink(
+                        context,
+                        'https://lightning.network/',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: cs.onSurface,
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        textStyle: const TextStyle(
+                          fontFamily: AppThemes.fontFamily,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.insightsLightningTradeoffTitle,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            context.radii.md,
                           ),
                         ),
-                      ],
-                    ),
-                    SizedBox(height: context.spacing.sm),
-                    Text(
-                      content.tradeoff,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 13,
-                        height: 1.7,
-                        color: cs.onSurfaceVariant,
+                        side: BorderSide(
+                          color: AppThemes.hairline(context, 1.2),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-              final action = OutlinedButton(
-                onPressed: () =>
-                    openExternalLink(context, 'https://lightning.network/'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: cs.onSurface,
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  textStyle: const TextStyle(
-                    fontFamily: AppThemes.fontFamily,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.radii.md),
-                  ),
-                  side: BorderSide(color: AppThemes.hairline(context, 1.2)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.insightsLightningResources),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.open_in_new, size: 14),
-                  ],
-                ),
-              );
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(l10n.insightsLightningResources),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.open_in_new, size: 14),
+                        ],
+                      ),
+                    );
 
-              if (!wide) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    tradeoff,
-                    SizedBox(height: context.spacing.lg),
-                    action,
-                  ],
-                );
-              }
+                    if (!wide) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          tradeoff,
+                          SizedBox(height: context.spacing.lg),
+                          action,
+                        ],
+                      );
+                    }
 
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: tradeoff),
-                  SizedBox(width: context.spacing.lg),
-                  action,
-                ],
-              );
-            },
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: tradeoff),
+                        SizedBox(width: context.spacing.lg),
+                        action,
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),

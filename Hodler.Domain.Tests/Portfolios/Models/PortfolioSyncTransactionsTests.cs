@@ -296,12 +296,127 @@ public class PortfolioSyncTransactionsTests
         Assert.Equal(3, result2.CurrentState.ManualTransactions.Count);
     }
 
-    private Portfolio CreatePortfolio()
+    [Fact]
+    public async Task SyncTransactionsFromExchangeAsync_LoadsHistoricalPricesOnceForTheWholeRange()
+    {
+        // Arrange
+        var portfolio = CreatePortfolio(FiatCurrency.Euro);
+        var provider = new RecordingHistoricalBitcoinPriceProvider();
+        var firstDate = new DateTimeOffset(2025, 1, 10, 12, 0, 0, TimeSpan.Zero);
+        var secondDate = new DateTimeOffset(2025, 3, 20, 12, 0, 0, TimeSpan.Zero);
+        var first = CreateTransactionInfo(1000m, 0.5m, firstDate);
+        var second = CreateTransactionInfo(2000m, 1.0m, secondDate);
+
+        // Act
+        var result = await portfolio.SyncTransactionsFromExchangeAsync(
+            [first, second],
+            provider,
+            CryptoExchangeName.Kraken
+        );
+
+        // Assert
+        Assert.Equal(0, provider.SingleDateRequests);
+        Assert.Equal(2, provider.IntervalRequests);
+        Assert.Contains(
+            provider.IntervalRanges,
+            range => range.Currency.Id == FiatCurrency.Euro.Id
+                && range.Start == DateOnly.FromDateTime(firstDate.UtcDateTime)
+                && range.End == DateOnly.FromDateTime(secondDate.UtcDateTime)
+        );
+        Assert.Contains(
+            provider.IntervalRanges,
+            range => range.Currency.IsUsDollar()
+                && range.Start == DateOnly.FromDateTime(firstDate.UtcDateTime)
+                && range.End == DateOnly.FromDateTime(secondDate.UtcDateTime)
+        );
+
+        var transactions = result.CurrentState.ManualTransactions
+            .OrderBy(x => x.Timestamp)
+            .ToList();
+
+        Assert.Equal(
+            0.5m * RecordingHistoricalBitcoinPriceProvider.PriceAmount(
+                FiatCurrency.Euro,
+                DateOnly.FromDateTime(firstDate.UtcDateTime)),
+            transactions[0].FiatAmountInDisplayCurrency.Amount
+        );
+        Assert.Equal(
+            1.0m * RecordingHistoricalBitcoinPriceProvider.PriceAmount(
+                FiatCurrency.Euro,
+                DateOnly.FromDateTime(secondDate.UtcDateTime)),
+            transactions[1].FiatAmountInDisplayCurrency.Amount
+        );
+        Assert.Equal(1000m, transactions[0].FiatAmountInUsd.Amount);
+        Assert.Equal(2000m, transactions[1].FiatAmountInUsd.Amount);
+    }
+
+    [Fact]
+    public async Task SyncTransactionsFromExchangeAsync_WhenDisplayCurrencyIsUsd_LoadsOnlyOnePriceSeries()
+    {
+        // Arrange
+        var portfolio = CreatePortfolio(FiatCurrency.UsDollar);
+        var provider = new RecordingHistoricalBitcoinPriceProvider();
+        var timestamp = new DateTimeOffset(2025, 2, 15, 12, 0, 0, TimeSpan.Zero);
+        var info = CreateTransactionInfo(1000m, 0.5m, timestamp, currency: FiatCurrency.Euro);
+
+        // Act
+        var result = await portfolio.SyncTransactionsFromExchangeAsync(
+            [info],
+            provider,
+            CryptoExchangeName.Kraken
+        );
+
+        // Assert
+        Assert.Equal(0, provider.SingleDateRequests);
+        Assert.Equal(1, provider.IntervalRequests);
+
+        var transaction = Assert.Single(result.CurrentState.ManualTransactions);
+        var expectedUsdAmount = 0.5m * RecordingHistoricalBitcoinPriceProvider.PriceAmount(
+            FiatCurrency.UsDollar,
+            DateOnly.FromDateTime(timestamp.UtcDateTime));
+        Assert.Equal(expectedUsdAmount, transaction.FiatAmountInDisplayCurrency.Amount);
+        Assert.Equal(expectedUsdAmount, transaction.FiatAmountInUsd.Amount);
+    }
+
+    [Fact]
+    public async Task SyncTransactionsFromExchangeAsync_BatchedPricesMatchPerTransactionLookup()
+    {
+        // Arrange
+        var timestamp = new DateTimeOffset(2025, 4, 3, 12, 0, 0, TimeSpan.Zero);
+        var info = CreateTransactionInfo(1000m, 0.5m, timestamp);
+        var portfolio = CreatePortfolio(FiatCurrency.Euro);
+
+        // Act
+        var result = await portfolio.SyncTransactionsFromExchangeAsync(
+            [info],
+            new RecordingHistoricalBitcoinPriceProvider(),
+            CryptoExchangeName.Kraken
+        );
+
+        // The single-transaction path is the reference implementation.
+        var expected = await Transaction.CreateAsync(
+            _portfolioId,
+            info,
+            new RecordingHistoricalBitcoinPriceProvider(),
+            FiatCurrency.Euro
+        );
+
+        // Assert
+        var actual = Assert.Single(result.CurrentState.ManualTransactions);
+        Assert.Equal(expected.FiatAmountInDisplayCurrency, actual.FiatAmountInDisplayCurrency);
+        Assert.Equal(expected.FiatAmountInUsd, actual.FiatAmountInUsd);
+        Assert.Equal(expected.MarketPriceInUsd, actual.MarketPriceInUsd);
+        Assert.Equal(expected.BtcAmount, actual.BtcAmount);
+        Assert.Equal(expected.Timestamp, actual.Timestamp);
+    }
+
+    private Portfolio CreatePortfolio(FiatCurrency? displayCurrency = null)
     {
         return new Portfolio(
             _portfolioId,
             new ManualTransactions([]),
-            _userId
+            _userId,
+            displayCurrency
         );
     }
 
@@ -361,6 +476,73 @@ public class PortfolioSyncTransactionsTests
         }
 
         private record StubBitcoinPrice(DateOnly Date, FiatCurrency Currency, decimal PriceAmount) : IBitcoinPrice
+        {
+            public FiatAmount Price => new(PriceAmount, Currency);
+            public FiatAmount? Open => null;
+            public FiatAmount? High => null;
+            public FiatAmount? Low => null;
+            public FiatAmount Close => Price;
+            public FiatAmount? Volume => null;
+            public bool Equals(IBitcoinPrice? other) => other is not null && Date == other.Date && Equals(Currency, other.Currency);
+
+            public void OnBeforeStore()
+            {
+            }
+
+            public void OnAfterStore()
+            {
+            }
+
+            public DomainEventQueue DomainEventQueue { get; } = new();
+        }
+    }
+
+    /// <summary>
+    /// Provider that returns a date-dependent price and records how the batch price
+    /// lookup is requested, so tests prove the sync no longer looks up each date.
+    /// </summary>
+    private sealed class RecordingHistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
+    {
+        private const decimal EuroBasePrice = 60_000m;
+        private const decimal UsdBasePrice = 50_000m;
+
+        public int IntervalRequests { get; private set; }
+        public int SingleDateRequests { get; private set; }
+        public List<(FiatCurrency Currency, DateOnly Start, DateOnly End)> IntervalRanges { get; } = [];
+
+        public static decimal PriceAmount(FiatCurrency currency, DateOnly date) =>
+            (currency.IsUsDollar() ? UsdBasePrice : EuroBasePrice) + date.Day;
+
+        public Task<IBitcoinPrice> GetHistoricalPriceOnDateAsync(
+            FiatCurrency fiatCurrency,
+            DateOnly date,
+            CancellationToken cancellationToken = default
+        )
+        {
+            SingleDateRequests++;
+            return Task.FromResult<IBitcoinPrice>(new RecordingBitcoinPrice(date, fiatCurrency, PriceAmount(fiatCurrency, date)));
+        }
+
+        public Task<Dictionary<DateOnly, IBitcoinPrice>> GetHistoricalPriceOfDateIntervalAsync(
+            FiatCurrency fiatCurrency,
+            DateOnly startDate,
+            DateOnly endDate,
+            CancellationToken cancellationToken = default
+        )
+        {
+            IntervalRequests++;
+            IntervalRanges.Add((fiatCurrency, startDate, endDate));
+
+            var result = new Dictionary<DateOnly, IBitcoinPrice>();
+            for (var date = startDate; date <= endDate; date = date.AddDays(1))
+            {
+                result[date] = new RecordingBitcoinPrice(date, fiatCurrency, PriceAmount(fiatCurrency, date));
+            }
+
+            return Task.FromResult(result);
+        }
+
+        private record RecordingBitcoinPrice(DateOnly Date, FiatCurrency Currency, decimal PriceAmount) : IBitcoinPrice
         {
             public FiatAmount Price => new(PriceAmount, Currency);
             public FiatAmount? Open => null;

@@ -229,13 +229,18 @@ class _DashboardPageState extends State<DashboardPage>
     );
 
     final transactionCard = TransactionsPromoCard(onTap: _openTransactions);
-    // The column beside the chart gets the compact tile; the full-width stack
-    // below the medium breakpoint gets the wide band it was drawn for.
+    // Both entries keep the compact plated tile at every width, so the two
+    // cards match in size whether they share the chart's column or stack under
+    // it. The full-width stack keeps the tinted accent surface.
     final insightsTile = InsightsPromoCard(
       onTap: _openInsights,
       layout: PromoCardLayout.plated,
     );
-    final insightsBand = InsightsPromoCard(onTap: _openInsights);
+    final insightsStacked = InsightsPromoCard(
+      onTap: _openInsights,
+      layout: PromoCardLayout.plated,
+      tone: PromoCardTone.tinted,
+    );
 
     final isInitial = spots.every((spot) => spot.portfolioValue.amount <= 0);
 
@@ -285,7 +290,7 @@ class _DashboardPageState extends State<DashboardPage>
             if (!isInitial) const SizedBox(height: 16),
             transactionCard,
             Gaps.gap16,
-            insightsBand,
+            insightsStacked,
           ],
         );
       },
@@ -310,6 +315,7 @@ class _DashboardPageState extends State<DashboardPage>
           valuesHidden: valuesHidden,
           maxVisible: _maxVisibleSources,
           onSeeAll: _openAllWallets,
+          horizontalPadding: 0,
         ),
       if (exchanges.isNotEmpty)
         ConnectedExchanges(
@@ -318,6 +324,7 @@ class _DashboardPageState extends State<DashboardPage>
           onDisconnect: _disconnectExchange,
           maxVisible: _maxVisibleSources,
           onSeeAll: _openAllExchanges,
+          horizontalPadding: 0,
         ),
     ];
 

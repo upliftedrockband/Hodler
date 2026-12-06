@@ -28,7 +28,7 @@ internal sealed class CachedHttpClient : IDisposable
             Timeout = TimeSpan.FromSeconds(90)
         };
         _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "Hodler-PriceHistoryImport/1.0 (+https://github.com/assemnabill/Hodler)"
+            "Hodler-PriceHistoryImport/1.0 (+https://github.com/upliftedrockband/Hodler)"
         );
         _httpClient.DefaultRequestHeaders.Accept.ParseAdd("application/json, text/csv, */*");
     }

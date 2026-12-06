@@ -3776,10 +3776,10 @@ abstract class AppLocalizations {
   /// **'Impressum'**
   String get impressumTitle;
 
-  /// Honest notice that the operator details are still missing
+  /// Short lead-in above the operator details
   ///
   /// In en, this message translates to:
-  /// **'Operator information has not yet been provided. This legal notice is incomplete.'**
+  /// **'Operator information for this Hodler instance.'**
   String get impressumIntro;
 
   /// Legal notice row label for the person or company operating Hodler
@@ -3788,35 +3788,17 @@ abstract class AppLocalizations {
   /// **'Operator'**
   String get impressumOperatorLabel;
 
-  /// Placeholder shown until the operator's legal name is supplied
-  ///
-  /// In en, this message translates to:
-  /// **'[Legal name required]'**
-  String get impressumOperatorPlaceholder;
-
   /// Legal notice row label for the operator's postal address
   ///
   /// In en, this message translates to:
   /// **'Address'**
   String get impressumAddressLabel;
 
-  /// Placeholder shown until the operator's postal address is supplied
-  ///
-  /// In en, this message translates to:
-  /// **'[Postal address required]'**
-  String get impressumAddressPlaceholder;
-
   /// Legal notice row label for the operator's contact route
   ///
   /// In en, this message translates to:
   /// **'Contact'**
   String get impressumContactLabel;
-
-  /// Placeholder shown until the operator's contact email is supplied
-  ///
-  /// In en, this message translates to:
-  /// **'[Contact email required]'**
-  String get impressumContactPlaceholder;
 
   /// Title of the insights page that explains Bitcoin market context
   ///
@@ -4256,12 +4238,6 @@ abstract class AppLocalizations {
   /// **'Hodler is a self-hostable, open-source Bitcoin portfolio tracker. This policy explains which personal data the Hodler web app and API process, why, and what rights you have under the EU General Data Protection Regulation (GDPR).'**
   String get privacyDocIntro;
 
-  /// Honest notice that the operator details are still missing
-  ///
-  /// In en, this message translates to:
-  /// **'Operator details have not yet been provided. This privacy policy is incomplete until they are.'**
-  String get privacyDocIncompleteNote;
-
   /// Label of the privacy policy table of contents
   ///
   /// In en, this message translates to:
@@ -4337,7 +4313,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDocRecipientsBody.
   ///
   /// In en, this message translates to:
-  /// **'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: [hosting provider required] — hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.'**
+  /// **'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.'**
   String get privacyDocRecipientsBody;
 
   /// No description provided for @privacyDocTransfersTitle.
@@ -4385,7 +4361,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDocRightsBody.
   ///
   /// In en, this message translates to:
-  /// **'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement. The competent authority for this instance is: [supervisory authority required].'**
+  /// **'Under the GDPR you can request access to your data (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20). You can object to processing based on legitimate interests (Art. 21) and withdraw consent at any time with effect for the future (Art. 7(3)).\n\nTo exercise these rights, contact the operator using the address above. If you believe your data is processed unlawfully, you may complain to a supervisory authority (Art. 77), in particular in the EU member state of your habitual residence, your workplace or the place of the alleged infringement.'**
   String get privacyDocRightsBody;
 
   /// No description provided for @privacyDocObjectTitle.
@@ -4472,12 +4448,6 @@ abstract class AppLocalizations {
   /// **'These terms govern the use of this Hodler instance. They describe what the service is, what it does not promise, and the rules that apply while you use it.'**
   String get termsDocIntro;
 
-  /// Honest notice that the operator details are still missing
-  ///
-  /// In en, this message translates to:
-  /// **'Operator details have not yet been provided. These terms of use are incomplete until they are.'**
-  String get termsDocIncompleteNote;
-
   /// Label above the contents rail of the terms of use
   ///
   /// In en, this message translates to:
@@ -4493,7 +4463,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsDocScopeBody.
   ///
   /// In en, this message translates to:
-  /// **'This service is operated by [Legal name required] (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.'**
+  /// **'This service is operated by Assem Hussein (hereinafter “we” or “us”) as a purely open-source project. Use of the web application provided at this instance\'s address (hereinafter “the Service”) is subject exclusively to these Terms of Use.\n\nThe Service is a Bitcoin portfolio tracker that allows users to record their crypto holdings and track their value development.'**
   String get termsDocScopeBody;
 
   /// No description provided for @termsDocFreeTitle.
@@ -4675,6 +4645,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Technical'**
   String get insightsLevelTechnical;
+
+  /// No description provided for @insightsSectionExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show section'**
+  String get insightsSectionExpand;
+
+  /// No description provided for @insightsSectionCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide section'**
+  String get insightsSectionCollapse;
 
   /// No description provided for @insightsWhitepaperSimpleEyebrow.
   ///

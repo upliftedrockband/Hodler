@@ -2045,25 +2045,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get impressumIntro =>
-      'Todavía no se han facilitado los datos del operador. Este aviso legal está incompleto.';
+      'Datos del operador de esta instancia de Hodler.';
 
   @override
   String get impressumOperatorLabel => 'Operador';
 
   @override
-  String get impressumOperatorPlaceholder => '[Se requiere nombre legal]';
-
-  @override
   String get impressumAddressLabel => 'Dirección';
 
   @override
-  String get impressumAddressPlaceholder => '[Se requiere dirección postal]';
-
-  @override
   String get impressumContactLabel => 'Contacto';
-
-  @override
-  String get impressumContactPlaceholder => '[Se requiere correo de contacto]';
 
   @override
   String get insights => 'Perspectivas';
@@ -2321,10 +2312,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hodler es un rastreador de carteras de Bitcoin de código abierto que puedes alojar tú mismo. Esta política explica qué datos personales procesan la aplicación web y la API de Hodler, con qué finalidad y qué derechos te corresponden según el Reglamento General de Protección de Datos (RGPD) de la UE.';
 
   @override
-  String get privacyDocIncompleteNote =>
-      'Todavía no se han facilitado los datos del operador. Hasta entonces, esta política de privacidad está incompleta.';
-
-  @override
   String get privacyDocContents => 'Contenido';
 
   @override
@@ -2367,7 +2354,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: [proveedor de alojamiento requerido] — aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinDesk: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
+      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinDesk: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
 
   @override
   String get privacyDocTransfersTitle => 'Transferencias fuera de la UE/EEE';
@@ -2395,7 +2382,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocRightsBody =>
-      'Según el RGPD, tienes derecho a acceder a tus datos (art. 15), rectificarlos (art. 16), suprimirlos (art. 17), limitar el tratamiento (art. 18) y a la portabilidad (art. 20). Puedes oponerte al tratamiento basado en intereses legítimos (art. 21) y retirar tu consentimiento en cualquier momento con efectos futuros (art. 7.3).\n\nPara ejercerlos, contacta con el operador indicado arriba. Si crees que tus datos se tratan ilegalmente, puedes reclamar ante una autoridad de control (art. 77), en particular en el Estado miembro de tu residencia habitual, tu lugar de trabajo o el lugar de la presunta infracción. La autoridad competente para esta instancia es: [autoridad de control requerida].';
+      'Según el RGPD, tienes derecho a acceder a tus datos (art. 15), rectificarlos (art. 16), suprimirlos (art. 17), limitar el tratamiento (art. 18) y a la portabilidad (art. 20). Puedes oponerte al tratamiento basado en intereses legítimos (art. 21) y retirar tu consentimiento en cualquier momento con efectos futuros (art. 7.3).\n\nPara ejercerlos, contacta con el operador indicado arriba. Si crees que tus datos se tratan ilegalmente, puedes reclamar ante una autoridad de control (art. 77), en particular en el Estado miembro de tu residencia habitual, tu lugar de trabajo o el lugar de la presunta infracción.';
 
   @override
   String get privacyDocObjectTitle => 'Derecho de oposición';
@@ -2446,10 +2433,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Estos términos regulan el uso de esta instancia de Hodler. Describen qué es el servicio, qué no garantiza y las reglas que se aplican mientras lo utilizas.';
 
   @override
-  String get termsDocIncompleteNote =>
-      'Todavía no se han facilitado los datos del operador. Hasta entonces, estos términos de uso están incompletos.';
-
-  @override
   String get termsDocContents => 'Contenido';
 
   @override
@@ -2457,7 +2440,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get termsDocScopeBody =>
-      'Este servicio lo opera [Nombre legal requerido] (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.';
+      'Este servicio lo opera Assem Hussein (en adelante, «nosotros») como un proyecto puramente de código abierto. El uso de la aplicación web disponible en la dirección de esta instancia (en adelante, «el Servicio») se rige exclusivamente por estos Términos de uso.\n\nEl Servicio es un rastreador de carteras de Bitcoin que permite a los usuarios registrar sus tenencias de criptomonedas y seguir su evolución de valor.';
 
   @override
   String get termsDocFreeTitle => 'Prestación gratuita y donaciones';
@@ -2561,6 +2544,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insightsLevelTechnical => 'Técnico';
+
+  @override
+  String get insightsSectionExpand => 'Mostrar sección';
+
+  @override
+  String get insightsSectionCollapse => 'Ocultar sección';
 
   @override
   String get insightsWhitepaperSimpleEyebrow =>

@@ -5,6 +5,11 @@ import 'package:hodler/core/utils/theme.dart';
 /// The header both learning sections share: a brand eyebrow, the section
 /// title, a line of provenance, and the non-technical / technical switch.
 ///
+/// The title block is the section's disclosure control: tapping it folds the
+/// reading body away and the chevron turns to say which state is next. The
+/// switch only appears while the section is open, because a level the reader
+/// cannot see yet has nothing to switch.
+///
 /// The mockup sets the switch beside the title from 640px and stacks it full
 /// width below that, so the two labels never squeeze into one line.
 class LearnSectionHeader extends StatelessWidget {
@@ -16,6 +21,10 @@ class LearnSectionHeader extends StatelessWidget {
   final ValueChanged<bool> onTechnicalChanged;
   final String nonTechnicalLabel;
   final String technicalLabel;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final String expandLabel;
+  final String collapseLabel;
 
   const LearnSectionHeader({
     super.key,
@@ -27,6 +36,10 @@ class LearnSectionHeader extends StatelessWidget {
     required this.onTechnicalChanged,
     required this.nonTechnicalLabel,
     required this.technicalLabel,
+    required this.expanded,
+    required this.onToggle,
+    required this.expandLabel,
+    required this.collapseLabel,
   });
 
   static const double _sideBySideMinWidth = 640;
@@ -35,55 +48,85 @@ class LearnSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final cs = theme.colorScheme;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final toggleDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= _sideBySideMinWidth;
 
-        final titleBlock = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: AppThemes.primaryTextColor(context),
-                ),
-                SizedBox(width: context.spacing.sm),
-                Flexible(
-                  child: Text(
-                    eyebrow,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppThemes.primaryTextColor(context),
+        final titleBlock = Semantics(
+          button: true,
+          expanded: expanded,
+          hint: expanded ? collapseLabel : expandLabel,
+          child: Tooltip(
+            message: expanded ? collapseLabel : expandLabel,
+            child: InkWell(
+              onTap: onToggle,
+              borderRadius: BorderRadius.circular(context.radii.md),
+              splashColor: AppThemes.primary.withValues(alpha: 0.08),
+              highlightColor: AppThemes.primary.withValues(alpha: 0.04),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        icon,
+                        size: 16,
+                        color: AppThemes.primaryTextColor(context),
+                      ),
+                      SizedBox(width: context.spacing.sm),
+                      Expanded(
+                        child: Text(
+                          eyebrow,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppThemes.primaryTextColor(context),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: context.spacing.sm),
+                      AnimatedRotation(
+                        turns: expanded ? 0.5 : 0,
+                        duration: toggleDuration,
+                        curve: Curves.easeOutCubic,
+                        child: Icon(
+                          Icons.expand_more,
+                          size: 22,
+                          color: expanded
+                              ? AppThemes.primaryTextColor(context)
+                              : cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: context.spacing.sm),
+                  Text(
+                    title,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: wide ? 24 : 20,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      height: 1.25,
                     ),
                   ),
-                ),
-              ],
-            ),
-            SizedBox(height: context.spacing.sm),
-            Text(
-              title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontSize: wide ? 24 : 20,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.3,
-                height: 1.25,
+                  SizedBox(height: context.spacing.sm),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 13,
+                      height: 1.5,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: context.spacing.sm),
-            Text(
-              subtitle,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontSize: 13,
-                height: 1.5,
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-          ],
+          ),
         );
 
         final tabs = ExplanationTabs(
@@ -96,7 +139,10 @@ class LearnSectionHeader extends StatelessWidget {
         if (!wide) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [titleBlock, SizedBox(height: 20), tabs],
+            children: [
+              titleBlock,
+              if (expanded) ...[SizedBox(height: 20), tabs],
+            ],
           );
         }
 
@@ -104,11 +150,51 @@ class LearnSectionHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: titleBlock),
-            SizedBox(width: context.spacing.xl),
-            SizedBox(width: 292, child: tabs),
+            if (expanded) ...[
+              SizedBox(width: context.spacing.xl),
+              SizedBox(width: 292, child: tabs),
+            ],
           ],
         );
       },
+    );
+  }
+}
+
+/// The foldable body under a [LearnSectionHeader].
+///
+/// The body is only built while open, so a collapsed section does not keep its
+/// diagrams in the semantics tree or pay to lay them out. The size transition
+/// is dropped under reduce motion.
+class LearnSectionBody extends StatelessWidget {
+  final bool expanded;
+  final Widget child;
+
+  const LearnSectionBody({
+    super.key,
+    required this.expanded,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+
+    return ClipRect(
+      child: AnimatedSize(
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        alignment: AlignmentDirectional.topStart,
+        child: expanded
+            ? Padding(
+                padding: EdgeInsetsDirectional.only(top: context.spacing.xl),
+                child: child,
+              )
+            : const SizedBox(width: double.infinity, height: 0),
+      ),
     );
   }
 }

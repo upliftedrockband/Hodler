@@ -1,4 +1,5 @@
 using Corz.Extensions.DateTime;
+using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Shared.Models;
 
@@ -32,22 +33,100 @@ public record Transaction(
         string? note = null
     )
     {
+        var date = timestamp.ToDate();
+
+        IBitcoinPrice? marketPriceOnTransactionDateInDisplayCurrency = null;
+        if (!fiatAmount.IsInCurrency(displayCurrency))
+        {
+            marketPriceOnTransactionDateInDisplayCurrency = await historicalBitcoinPriceProvider
+                .GetHistoricalPriceOnDateAsync(displayCurrency, date, cancellationToken);
+        }
+
+        var marketPriceOnTransactionDateInUsd = await historicalBitcoinPriceProvider
+            .GetHistoricalPriceOnDateAsync(FiatCurrency.UsDollar, date, cancellationToken);
+
+        return Create(
+            portfolioId,
+            transactionType,
+            fiatAmount,
+            bitcoinAmount,
+            timestamp,
+            transactionSource,
+            displayCurrency,
+            marketPriceOnTransactionDateInDisplayCurrency,
+            marketPriceOnTransactionDateInUsd,
+            note
+        );
+    }
+
+    /// <summary>
+    /// Creates a transaction from prices that were loaded once for a whole batch,
+    /// so importing thousands of exchange trades does not issue one provider
+    /// lookup per transaction.
+    /// </summary>
+    public static Transaction Create(
+        PortfolioId portfolioId,
+        TransactionInfo transactionInfo,
+        HistoricalBitcoinPrices historicalBitcoinPrices,
+        FiatCurrency displayCurrency
+    )
+    {
+        ArgumentNullException.ThrowIfNull(transactionInfo);
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPrices);
+        ArgumentNullException.ThrowIfNull(displayCurrency);
+
+        var date = transactionInfo.Timestamp.ToDate();
+
+        var marketPriceOnTransactionDateInDisplayCurrency = transactionInfo.FiatAmount.IsInCurrency(displayCurrency)
+            ? null
+            : historicalBitcoinPrices.PriceOn(displayCurrency, date);
+
+        var marketPriceOnTransactionDateInUsd = historicalBitcoinPrices.PriceOn(FiatCurrency.UsDollar, date);
+
+        return Create(
+            portfolioId,
+            transactionInfo.Type,
+            transactionInfo.FiatAmount,
+            transactionInfo.BtcAmount,
+            transactionInfo.Timestamp,
+            transactionInfo.TransactionSource,
+            displayCurrency,
+            marketPriceOnTransactionDateInDisplayCurrency,
+            marketPriceOnTransactionDateInUsd,
+            transactionInfo.Notes
+        );
+    }
+
+    private static Transaction Create(
+        PortfolioId portfolioId,
+        TransactionType transactionType,
+        FiatAmount fiatAmount,
+        BitcoinAmount bitcoinAmount,
+        DateTimeOffset timestamp,
+        ITransactionSource transactionSource,
+        FiatCurrency displayCurrency,
+        IBitcoinPrice? marketPriceOnTransactionDateInDisplayCurrency,
+        IBitcoinPrice marketPriceOnTransactionDateInUsd,
+        string? note
+    )
+    {
         var fiatAmountInDisplayCurrency = fiatAmount;
         var fiatAmountInUsDollar = fiatAmount;
 
         if (!fiatAmountInDisplayCurrency.IsInCurrency(displayCurrency))
         {
-            var marketPriceOnTransactionDateInDisplayCurrency = await historicalBitcoinPriceProvider
-                .GetHistoricalPriceOnDateAsync(displayCurrency, timestamp.ToDate(), cancellationToken);
+            if (marketPriceOnTransactionDateInDisplayCurrency is null)
+            {
+                throw new InvalidOperationException(
+                    $"The historical {displayCurrency.Ticker} price was not loaded for this transaction."
+                );
+            }
 
             fiatAmountInDisplayCurrency = new FiatAmount(
                 bitcoinAmount * marketPriceOnTransactionDateInDisplayCurrency.Price,
                 displayCurrency
             );
         }
-
-        var marketPriceOnTransactionDateInUsd = await historicalBitcoinPriceProvider
-            .GetHistoricalPriceOnDateAsync(FiatCurrency.UsDollar, timestamp.ToDate(), cancellationToken);
 
         if (!fiatAmountInUsDollar.IsInCurrency(FiatCurrency.UsDollar))
         {
