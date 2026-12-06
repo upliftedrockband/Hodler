@@ -33,6 +33,14 @@ keytool -genkeypair -v \
   -keyalg RSA -keysize 4096 -validity 10000
 ```
 
+> **PKCS12 keeps one password.** Modern `keytool` defaults to `-storetype
+> PKCS12`, where the key password *must equal* the store password and a
+> different `-keypass` is silently ignored. Set `ANDROID_KEY_PASSWORD` to the
+> store password, or generate with `-storetype JKS -keypass <pw>`. A mismatch
+> shows up in CI as `Failed to read key ... Get Key failed: Given final block
+> not properly padded` on `:app:packageRelease`, after the keystore itself has
+> already opened successfully.
+
 Store it in the repository's GitHub Actions secrets:
 
 | Secret | Value |
@@ -125,7 +133,8 @@ The ready-to-edit metadata lives at
 SHA of the tagged release (the commit must contain the Fastlane metadata), then:
 
 1. Fork <https://gitlab.com/fdroid/fdroiddata> and clone it.
-2. Copy the YAML to `metadata/app.upliftedrockband.hodler.yml`.
+2. Copy `docs/fdroid/app.upliftedrockband.hodler.yml` to
+   `metadata/app.upliftedrockband.hodler.yml`.
 3. Run the F-Droid tools and fix anything they report:
 
    ```bash
@@ -136,15 +145,26 @@ SHA of the tagged release (the commit must contain the Fastlane metadata), then:
    fdroid build --server app.upliftedrockband.hodler
    ```
 
+   `checkupdates` normalizes the file (blank lines, key order, `AutoName`,
+   unquoted `CurrentVersion`); commit its output rather than reverting it.
+   `lint` and `checkupdates` were clean for `1.1.0` / `2` with fdroidserver
+   2.4.6, and `checkupdates` kept `CurrentVersion` at `1.1.0`.
+
 4. Commit as `New App: app.upliftedrockband.hodler` and open a merge request.
+   The first submission is
+   <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60942>; a fork
+   without project membership cannot attach the `New App` label through the
+   API, so a maintainer applies it.
 5. Answer reviewer questions about the self-hosted server, asset licenses and
    the Flutter build.
 6. After merge, watch <https://monitor.f-droid.org/> for the build. The listing
    normally appears 24–48 hours after a successful build.
 
-The recipe pins Flutter `3.44.7` through `srclibs` and installs JDK 21 because
-Gradle 8.11.1/AGP 8.9.1 reject JDK 25. It removes the .NET backend before the
-scanner runs; only `Hodler.Mobile` is built.
+The recipe pins Flutter `3.44.7` through `srclibs` and relies on the
+buildserver's default JDK 21 (Debian trixie). Gradle 8.11.1 / AGP 8.9.1 reject
+JDK 25, so never point it at the JDK shipped with Android Studio. `ndk: r28c`
+matches Flutter's default `ndkVersion` 28.2.13676358. The recipe removes the
+.NET backend before the scanner runs; only `Hodler.Mobile` is built.
 
 ## 5. Verify the first release
 
