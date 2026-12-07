@@ -77,7 +77,8 @@ watch-only Bitcoin wallets, reconciled against the chain.
   change and net invested for every year.
 - **Tax awareness** — configurable exemption period and a tax-free amount calculated with FIFO.
 - **Multi-currency** — USD, EUR, CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK.
-- **Backup and restore** — export and restore a portfolio without a vendor account.
+- **Backup and restore** — export and restore a portfolio without a vendor account. Backups are
+  encrypted by default; exporting plain text requires an explicit confirmation.
 
 ### Client
 
