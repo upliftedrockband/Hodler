@@ -25,12 +25,6 @@ namespace Hodler.ApiService;
 
 public static class WebApplicationBuilderExtensions
 {
-    // Set by AddAuthentication when no explicit JWT secret was configured and the
-    // signing key had to be derived from the database connection. AddRepositories
-    // reads it so the derived (unstable) key is never preferred over an explicit
-    // dedicated encryption key.
-    private const string JwtSecretDerivedKey = "Hodler:JwtSecretDerived";
-
     public static WebApplicationBuilder AddAuthentication(
         this WebApplicationBuilder builder
     )
@@ -58,7 +52,6 @@ public static class WebApplicationBuilderExtensions
             {
                 jwtSettings.SecretKey = derivedSecret;
                 builder.Configuration["Jwt:SecretKey"] = derivedSecret;
-                builder.Configuration[JwtSecretDerivedKey] = "true";
                 Console.Error.WriteLine(
                     "JWT_SECRET_KEY is not set; deriving a development-only JWT signing key and the exchange-credential key "
                     + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY outside Development."
@@ -245,21 +238,20 @@ public static class WebApplicationBuilderExtensions
         AddSharedDbContext<BitcoinPriceDbContext>(builder);
         AddSharedDbContext<UserDbContext>(builder);
 
-        // Exchange API credentials are encrypted at rest with AES-256-GCM. The JWT
-        // secret is the primary key for backward compatibility: credentials written
-        // before the dedicated key existed were encrypted with it. When the JWT key
-        // is only the database-derived fallback, an explicit ApiKeyEncryption:Key is
-        // preferred instead so rotating the database password cannot orphan values.
-        // Every candidate is tried when decrypting; only the first one encrypts.
+        // Exchange API credentials are encrypted at rest with AES-256-GCM. Every
+        // candidate secret is tried when decrypting, so credentials written under a
+        // previous secret keep working; only the first one encrypts. A dedicated key
+        // is always preferred as the primary: signing tokens and protecting stored
+        // exchange keys should not depend on the same root secret, even though HKDF
+        // separation keeps the derived bytes different.
         var jwtSecret = builder.Configuration["Jwt:SecretKey"];
         var dedicatedSecret = builder.Configuration["ApiKeyEncryption:Key"];
         var derivedSecret = DeploymentEnvironment.DeriveJwtSecret(
             builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName));
-        var jwtSecretIsDerived = builder.Configuration[JwtSecretDerivedKey] == "true";
 
         var apiKeyEncryptionSecrets = new List<string?>();
 
-        if (jwtSecretIsDerived)
+        if (!string.IsNullOrWhiteSpace(dedicatedSecret))
         {
             apiKeyEncryptionSecrets.Add(dedicatedSecret);
             apiKeyEncryptionSecrets.Add(jwtSecret);
@@ -267,7 +259,12 @@ public static class WebApplicationBuilderExtensions
         else
         {
             apiKeyEncryptionSecrets.Add(jwtSecret);
-            apiKeyEncryptionSecrets.Add(dedicatedSecret);
+
+            if (!builder.Environment.IsDevelopment())
+                Console.Error.WriteLine(
+                    "API_KEY_ENCRYPTION_KEY is not set; exchange credentials are encrypted with the JWT secret. "
+                    + "Set a dedicated API_KEY_ENCRYPTION_KEY so compromising token signing does not also expose stored exchange keys."
+                );
         }
 
         apiKeyEncryptionSecrets.Add(derivedSecret);

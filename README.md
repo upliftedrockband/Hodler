@@ -129,7 +129,7 @@ every `v*.*.*` release tag.
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
 | `JWT_SECRET_KEY` | **Required outside Development.** JWT signing key and primary exchange-credential key; startup fails when it is empty. Generate one with `openssl rand -hex 32`. |
-| `API_KEY_ENCRYPTION_KEY` | Optional separate AES-256-GCM key for exchange credentials. Tried as a fallback when reading; new values use the JWT key. |
+| `API_KEY_ENCRYPTION_KEY` | Optional dedicated AES-256-GCM key for exchange credentials. When set it is the primary key; the JWT key is kept only as a decryption fallback. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
@@ -169,13 +169,15 @@ Today's candle is never requested from the historical endpoint because it is sti
 current spot price is stored instead. Closed ranges are downloaded in one request per range and
 only for dates that are missing from the database.
 
-Exchange API credentials are encrypted at rest with AES-256-GCM. The key is the `Jwt__SecretKey`
-(hashed with HKDF first), so credentials written by earlier versions keep decrypting; a dedicated
-`ApiKeyEncryption__Key` is still accepted and is tried as a fallback. Set a random secret of at
-least 32 characters for the JWT key to keep it independent from the database password:
+Exchange API credentials are encrypted at rest with AES-256-GCM. When
+`ApiKeyEncryption__Key` is set it is the primary key, so compromising the JWT signing key does not
+also expose stored exchange credentials; without it the `Jwt__SecretKey` is used and the API logs a
+warning outside Development. Every configured secret is still tried when decrypting, so credentials
+written by earlier versions keep working. Set a random secret of at least 32 characters:
 
 ```bash
 export JWT_SECRET_KEY="<random 32+ character secret>"
+export API_KEY_ENCRYPTION_KEY="<another random 32+ character secret>"
 ```
 
 `ApiKeyEncryption__Key` is only needed when you want to separate credential encryption from the
