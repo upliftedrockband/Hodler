@@ -29,15 +29,24 @@ class YearlyPerformanceChart extends StatelessWidget {
     final yearlyData = years;
     if (yearlyData.isEmpty) return const SizedBox.shrink();
 
+    // Bar heights encode the year-over-year percentage the readout prints.
+    // Scaling by the fiat delta instead made the money moved decide the height,
+    // so a small percentage on a large portfolio (2026's -42.84%) outdrew a
+    // larger percentage on a smaller one (2025's +51.96%) and the bars
+    // disagreed with their own labels.
+    // A year whose portfolio started at zero has no percentage (the backend
+    // reports 0). Only when no year has one does the chart fall back to the
+    // fiat delta, so such a series still gets bars instead of disappearing.
+    final usesPercentage = yearlyData.any((y) => y.percentageChange != 0);
+    double magnitudeOf(YearlyPerformanceDto y) =>
+        usesPercentage ? y.percentageChange.abs() : y.fiatDelta.abs();
+
     final maxPos = yearlyData
         .where((y) => y.fiatDelta > 0)
-        .fold<double>(0, (m, y) => y.fiatDelta > m ? y.fiatDelta : m);
+        .fold<double>(0, (m, y) => magnitudeOf(y) > m ? magnitudeOf(y) : m);
     final maxNeg = yearlyData
         .where((y) => y.fiatDelta < 0)
-        .fold<double>(
-          0,
-          (m, y) => y.fiatDelta.abs() > m ? y.fiatDelta.abs() : m,
-        );
+        .fold<double>(0, (m, y) => magnitudeOf(y) > m ? magnitudeOf(y) : m);
 
     if (maxPos == 0 && maxNeg == 0) return const SizedBox.shrink();
 
@@ -132,7 +141,7 @@ class YearlyPerformanceChart extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: yearlyData.map((y) {
-                                final absVal = y.fiatDelta.abs();
+                                final absVal = magnitudeOf(y);
                                 final barH = maxPos > 0
                                     ? (absVal / maxPos * posSpace).clamp(
                                         barMinH,
@@ -174,7 +183,7 @@ class YearlyPerformanceChart extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: yearlyData.map((y) {
-                                final absVal = y.fiatDelta.abs();
+                                final absVal = magnitudeOf(y);
                                 final barH = maxNeg > 0
                                     ? (absVal / maxNeg * negSpace).clamp(
                                         barMinH,

@@ -77,6 +77,73 @@ void main() {
     expect(loss.bottom, greaterThan(baseline.top));
   });
 
+  testWidgets('bar heights follow the printed percentage, not the money moved', (
+    tester,
+  ) async {
+    // 2026 lost more money than 2025 gained, but it is the smaller performance.
+    // The readout prints percentages, so the bars have to agree with them.
+    await tester.pumpWidget(
+      _app(
+        YearlyPerformanceChart(
+          years: [
+            _year(year: 2025, delta: 1000, percent: 51.96, yearEnd: 2925),
+            _year(year: 2026, delta: -2200, percent: -42.84, yearEnd: 1670),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final gain = tester.getRect(
+      find.descendant(
+        of: find.byKey(const ValueKey('yearly-bar-2025')),
+        matching: find.byType(Container),
+      ),
+    );
+    final loss = tester.getRect(
+      find.descendant(
+        of: find.byKey(const ValueKey('yearly-bar-2026')),
+        matching: find.byType(Container),
+      ),
+    );
+
+    expect(gain.height, greaterThan(loss.height));
+    expect(gain.height / loss.height, closeTo(51.96 / 42.84, 0.05));
+  });
+
+  testWidgets('falls back to the fiat delta when no year has a percentage', (
+    tester,
+  ) async {
+    // Every year started at zero (the backend reports 0%), so the percentage
+    // cannot scale anything; the money moved keeps the chart drawn.
+    await tester.pumpWidget(
+      _app(
+        YearlyPerformanceChart(
+          years: [
+            _year(year: 2024, delta: 500, percent: 0, yearEnd: 500),
+            _year(year: 2025, delta: -300, percent: 0, yearEnd: 200),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final gain = tester.getRect(
+      find.descendant(
+        of: find.byKey(const ValueKey('yearly-bar-2024')),
+        matching: find.byType(Container),
+      ),
+    );
+    final loss = tester.getRect(
+      find.descendant(
+        of: find.byKey(const ValueKey('yearly-bar-2025')),
+        matching: find.byType(Container),
+      ),
+    );
+
+    expect(gain.height, greaterThan(loss.height));
+  });
+
   testWidgets('hovering a bar shows the year percentage', (tester) async {
     await tester.pumpWidget(
       _app(

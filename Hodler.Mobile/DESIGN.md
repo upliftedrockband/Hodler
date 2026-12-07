@@ -239,6 +239,10 @@ The public landing lives in `lib/features/landing/`. It is the web front door: `
 
 `ChartService.buildLineChart` — a 2.5px line in `positiveColor`/`negativeColor` with a faded area under it, a 160px-tall glass card wrapper, and a `PeriodPills` row below it (1W / 1M / 3M / 6M / 1Y / 2Y / Max). The selector is the control; the chart is never interactive without it. `PeriodPills` is shared: the insights price chart uses the same control above its line from 1W to Max, so both charts change window with one recognisable instrument. It renders to its labels, never stretched; `ScrollablePeriodPills` centres it while it fits, scrolls it when it does not, fades only the clipped edge, and brings the active pill into view so the selected window is never the one hidden past the edge. The price chart samples a multi-year series down to the points a compact line can show, while its gain or loss still comes from the first and last close of the whole window.
 
+### Yearly performance chart
+
+`yearly_chart.dart` draws one bar per year from the backend's `yearlyPerformance`. Bar heights encode the year-over-year **percentage** the readout prints, never the fiat delta: a +52% year must draw taller than a -43% year even when the loss moved more money, because the money moved depends on the portfolio's size while the chart compares performance. Gains sit above the shared baseline, losses below it, and both halves use one scale so their heights are comparable. The percentage is the only figure the chart prints, so if the encoding ever changes the tooltip has to change with it. A year whose portfolio started at zero has no percentage; only a series with no percentages at all falls back to the fiat delta so the bars still appear.
+
 ## Do's and Don'ts
 
 ### Do:
