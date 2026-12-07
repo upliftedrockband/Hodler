@@ -48,6 +48,9 @@
     <data name="InvalidBackupFormatFailure" xml:space="preserve">
         <value>The backup file format is invalid or corrupted.</value>
     </data>
+    <data name="BackupTooLargeFailure" xml:space="preserve">
+        <value>The backup contains more than {MaxTransactions} transactions and cannot be imported.</value>
+    </data>
     <data name="InvalidEncryptionKeyFailure" xml:space="preserve">
         <value>The provided encryption key is invalid or the backup data is corrupted.</value>
     </data>

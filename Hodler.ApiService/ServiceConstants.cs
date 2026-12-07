@@ -14,4 +14,6 @@ public static class ServiceConstants
     public const string RateLimitLogin = "login";
     public const string RateLimitRegister = "register";
     public const string RateLimitRefresh = "refresh";
+    public const string RateLimitPortfolioImport = "portfolio-import";
+    public const string RateLimitExchangeSync = "exchange-sync";
 }

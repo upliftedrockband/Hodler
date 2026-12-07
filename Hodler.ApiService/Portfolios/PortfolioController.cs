@@ -31,6 +31,7 @@ using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
 using ContractFiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
 using FiatAmountDto = Hodler.Contracts.Shared.FiatAmountDto;
 
@@ -353,6 +354,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     }
 
     [HttpPost("sync/{exchangeName}")]
+    [EnableRateLimiting(ServiceConstants.RateLimitExchangeSync)]
     [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SyncWithExchangeAsync(
         CryptoExchangeName exchangeName,
@@ -499,8 +501,12 @@ public class PortfolioController(IMediator mediator) : ApiController
     /// An <see cref="IActionResult"/> indicating success (200 OK) or failure (400 Bad Request).
     /// </returns>
     [HttpPost("import")]
+    [EnableRateLimiting(ServiceConstants.RateLimitPortfolioImport)]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 5 * 1024 * 1024)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
     public async Task<IActionResult> ImportPortfolioAsync(
         IFormFile portfolioBackup,
         [FromForm] string? encryptionKey,

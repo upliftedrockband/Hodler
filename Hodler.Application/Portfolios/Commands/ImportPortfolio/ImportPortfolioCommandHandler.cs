@@ -22,6 +22,12 @@ public class ImportPortfolioCommandHandler(
         PropertyNameCaseInsensitive = true
     };
 
+    /// <summary>
+    /// A backup only contains manual transactions, so anything above this is either
+    /// corrupt or abusive; parse and persist nothing beyond the cap.
+    /// </summary>
+    public const int MaxImportTransactions = 10_000;
+
     protected override async Task<IResult> HandleCommandAsync(
         ImportPortfolioCommand request,
         CancellationToken cancellationToken
@@ -71,6 +77,9 @@ public class ImportPortfolioCommandHandler(
 
         if (transactions is null)
             return new FailureResult(new InvalidBackupFormatFailure());
+
+        if (transactions.Count > MaxImportTransactions)
+            return new FailureResult(new BackupTooLargeFailure(MaxImportTransactions));
 
         return await portfolioCommandService.ImportTransactionsAsync(request.UserId, transactions, cancellationToken);
     }

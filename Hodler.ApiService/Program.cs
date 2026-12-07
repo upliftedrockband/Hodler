@@ -169,10 +169,44 @@ builder.Services.AddRateLimiter(options =>
                 }
             )
     );
+
+    // Import and sync are authenticated but expensive: one import parses and
+    // persists a whole file, and one sync can pull hundreds of thousands of
+    // exchange ledger rows. Budget them per user.
+    options.AddPolicy(
+        ServiceConstants.RateLimitPortfolioImport,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitExchangeSync,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 3,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
 });
 
 static string ClientAddress(HttpContext context) =>
     context.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
+
+static string AuthenticatedKey(HttpContext context) =>
+    context.User.Identity?.Name ?? ClientAddress(context);
 
 // Hodler Service Core
 builder.Services
