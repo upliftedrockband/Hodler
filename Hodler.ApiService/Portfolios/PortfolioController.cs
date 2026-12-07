@@ -469,12 +469,22 @@ public class PortfolioController(IMediator mediator) : ApiController
     /// A downloadable <c>portfolio-backup.json</c> file containing the portfolio transactions.
     /// </returns>
     [HttpPost("export")]
+    [EnableRateLimiting(ServiceConstants.RateLimitPortfolioExport)]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ExportPortfolioAsync(
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ExportPortfolioRequestContract? request,
         CancellationToken cancellationToken
     )
     {
+        if (string.IsNullOrWhiteSpace(request?.EncryptionKey)
+            && request?.AcknowledgePlaintext != true)
+        {
+            return BadRequest(
+                "An encryption key is required. Set acknowledgePlaintext to true to export an unencrypted backup."
+            );
+        }
+
         var format = string.Equals(request?.Format, "csv", StringComparison.OrdinalIgnoreCase)
             ? ExportFormat.Csv
             : ExportFormat.Json;

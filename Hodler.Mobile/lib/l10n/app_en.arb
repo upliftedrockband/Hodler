@@ -1054,6 +1054,18 @@
   "@portfolioBackupError": {
     "description": "Portfolio backup error message"
   },
+  "backupWithoutEncryptionTitle": "Export without encryption?",
+  "@backupWithoutEncryptionTitle": {
+    "description": "Confirmation title before exporting a plain-text backup"
+  },
+  "backupWithoutEncryptionBody": "The file will contain your full transaction history in plain text. Anyone who opens it can read it. Continue?",
+  "@backupWithoutEncryptionBody": {
+    "description": "Confirmation body before exporting a plain-text backup"
+  },
+  "backupWithoutEncryptionConfirm": "Export unencrypted",
+  "@backupWithoutEncryptionConfirm": {
+    "description": "Confirmation action for exporting a plain-text backup"
+  },
   "portfolioRestoreError": "Failed to restore portfolio",
   "@portfolioRestoreError": {
     "description": "Portfolio restore error message"

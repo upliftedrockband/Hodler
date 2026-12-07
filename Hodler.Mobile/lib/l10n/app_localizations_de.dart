@@ -894,6 +894,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get portfolioBackupError => 'Portfolio-Sicherung fehlgeschlagen';
 
   @override
+  String get backupWithoutEncryptionTitle =>
+      'Ohne Verschlüsselung exportieren?';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'Die Datei enthält deine gesamte Transaktionshistorie im Klartext. Jeder, der sie öffnet, kann sie lesen. Fortfahren?';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'Unverschlüsselt exportieren';
+
+  @override
   String get portfolioRestoreError =>
       'Portfolio-Wiederherstellung fehlgeschlagen';
 

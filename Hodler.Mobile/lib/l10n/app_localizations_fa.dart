@@ -876,6 +876,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get portfolioBackupError => 'پشتیبان‌گیری از پرتفوی ناموفق بود';
 
   @override
+  String get backupWithoutEncryptionTitle => 'بدون رمزگذاری صادر شود؟';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'فایل شامل تمام تاریخچه تراکنش‌های شما به صورت متن ساده خواهد بود. هر کسی که آن را باز کند می‌تواند آن را بخواند. ادامه می‌دهید؟';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'صدور بدون رمزگذاری';
+
+  @override
   String get portfolioRestoreError => 'بازیابی پرتفوی ناموفق بود';
 
   @override

@@ -881,6 +881,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioBackupError => 'Failed to backup portfolio';
 
   @override
+  String get backupWithoutEncryptionTitle => 'Export without encryption?';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'The file will contain your full transaction history in plain text. Anyone who opens it can read it. Continue?';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'Export unencrypted';
+
+  @override
   String get portfolioRestoreError => 'Failed to restore portfolio';
 
   @override

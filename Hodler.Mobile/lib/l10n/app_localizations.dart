@@ -1748,6 +1748,24 @@ abstract class AppLocalizations {
   /// **'Failed to backup portfolio'**
   String get portfolioBackupError;
 
+  /// Confirmation title before exporting a plain-text backup
+  ///
+  /// In en, this message translates to:
+  /// **'Export without encryption?'**
+  String get backupWithoutEncryptionTitle;
+
+  /// Confirmation body before exporting a plain-text backup
+  ///
+  /// In en, this message translates to:
+  /// **'The file will contain your full transaction history in plain text. Anyone who opens it can read it. Continue?'**
+  String get backupWithoutEncryptionBody;
+
+  /// Confirmation action for exporting a plain-text backup
+  ///
+  /// In en, this message translates to:
+  /// **'Export unencrypted'**
+  String get backupWithoutEncryptionConfirm;
+
   /// Portfolio restore error message
   ///
   /// In en, this message translates to:

@@ -877,6 +877,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get portfolioBackupError => 'فشل نسخ المحفظة احتياطيًا';
 
   @override
+  String get backupWithoutEncryptionTitle => 'هل تريد التصدير بدون تشفير؟';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'سيحتوي الملف على سجل معاملاتك الكامل بنص واضح. يمكن لأي شخص يفتحه قراءته. هل تريد المتابعة؟';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'تصدير بدون تشفير';
+
+  @override
   String get portfolioRestoreError => 'فشل استعادة المحفظة';
 
   @override

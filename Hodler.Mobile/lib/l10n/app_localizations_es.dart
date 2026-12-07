@@ -895,6 +895,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioBackupError => 'Error al respaldar el portafolio';
 
   @override
+  String get backupWithoutEncryptionTitle => '¿Exportar sin cifrar?';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'El archivo contendrá todo tu historial de transacciones en texto plano. Cualquiera que lo abra podrá leerlo. ¿Continuar?';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'Exportar sin cifrar';
+
+  @override
   String get portfolioRestoreError => 'Error al restaurar el portafolio';
 
   @override
