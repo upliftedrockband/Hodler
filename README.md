@@ -129,31 +129,19 @@ every `v*.*.*` release tag.
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
 | `JWT_SECRET_KEY` | Optional JWT signing key and primary exchange-credential key. When empty, a stable key is derived from the database connection. |
-| `COIN_DESK_API_KEY` | Optional CoinDesk Data API key. Empty uses the keyless CoinGecko fallback for recent prices. |
 | `API_KEY_ENCRYPTION_KEY` | Optional separate AES-256-GCM key for exchange credentials. Tried as a fallback when reading; new values use the JWT key. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 
-Historical prices have a keyless default. With an `ExternalApis:CoinDesk:ApiKey` the
-[CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) is the primary
-source; without one, the recent window comes from [CoinGecko](https://www.coingecko.com/en/api)
-and the embedded seed supplies the older history. CoinDesk falls back to CoinGecko when it is
-rate limited or returns no candles, so `COIN_DESK_API_KEY` is optional in every deployment.
+Historical prices come from the keyless [CoinGecko](https://www.coingecko.com/en/api) market-chart
+endpoint, and the embedded seed supplies the older history. CoinGecko's free plan serves roughly
+the last year, so a deployment never needs a provider API key.
 
 ```json
 {
    "ExternalApis": {
-      "HistoricalBitcoinPrices": {
-         "Provider": "Auto"
-      },
-      "CoinDesk": {
-         "ApiKey": "",
-         "PageRequestIntervalMilliseconds": 1100,
-         "FailureCooldownMinutes": 5,
-         "RateLimitFallbackMinutes": 60
-      },
       "CoinGecko": {
          "BaseUrl": "https://api.coingecko.com/api/v3",
          "MaxDays": 365
@@ -162,22 +150,12 @@ rate limited or returns no candles, so `COIN_DESK_API_KEY` is optional in every 
 }
 ```
 
-- `Provider` is `Auto` (CoinDesk when a key exists, otherwise CoinGecko), `CoinDesk` or
-  `CoinGecko`.
-- `PageRequestIntervalMilliseconds` is the pause between paginated CoinDesk requests. The default
-  respects the free plan's one-request-per-second limit.
-- `FailureCooldownMinutes` pauses the CoinDesk client after a generic failure.
-- `RateLimitFallbackMinutes` is used only when a `429` response carries no reset information;
-  otherwise the reset reported by CoinDesk is honoured.
 - `CoinGecko:MaxDays` is the free-plan window (365 days). The API clamps requests to it; older
   days are expected to come from the seed.
 
-When CoinDesk answers `429 Too Many Requests`, Hodler records the reset instant in Redis and
-stops requesting prices on every instance until it expires. Requests that need a price keep
-working with the values already stored in the database. Today's candle is never requested from
-the historical endpoint because it is still open; the current spot price is stored instead.
-Closed ranges are downloaded in pages of at most 2000 days, and only for dates that are missing
-from the database.
+Today's candle is never requested from the historical endpoint because it is still open; the
+current spot price is stored instead. Closed ranges are downloaded in one request per range and
+only for dates that are missing from the database.
 
 Exchange API credentials are encrypted at rest with AES-256-GCM. The key is the `Jwt__SecretKey`
 (hashed with HKDF first), so credentials written by earlier versions keep decrypting; a dedicated
@@ -329,9 +307,8 @@ Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
 `ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
 
 Outside Development, startup needs a JWT signing key. `JWT_SECRET_KEY` is used when set;
-otherwise a stable key is derived from the database connection with HKDF. The CoinDesk key is
-optional and read from `ExternalApis__CoinDesk__ApiKey` (or `COIN_DESK_API_KEY`); without it,
-recent prices come from CoinGecko.
+otherwise a stable key is derived from the database connection with HKDF. Recent historical
+prices come from the keyless CoinGecko API; no provider key is required.
 
 Publish Compose artifacts with `aspire publish -o docker-compose-artifacts` (see
 `Hodler.AppHost/docker-compose-cmd`).
@@ -391,7 +368,7 @@ and released as one project.
 | `Hodler.Domain/` | Models, aggregates, ports and domain failures. No infrastructure. |
 | `Hodler.Application/` | MediatR commands/queries, services and mappings. |
 | `Hodler.Contracts/` | API request/response DTOs. |
-| `Hodler.Integration.ExternalApis/` | CoinDesk, Bitpanda, Kraken and Blockstream clients. |
+| `Hodler.Integration.ExternalApis/` | CoinGecko, Bitpanda, Kraken and Blockstream clients. |
 | `Hodler.Integration.Repositories/` | EF Core/PostgreSQL, migrations and the embedded price seed. |
 | `Hodler.ApiService/` | ASP.NET Core API, controllers, SignalR, authentication and DI. |
 | `Hodler.AppHost/` | Aspire orchestration: PostgreSQL, Redis, pgweb, the API and the Flutter web dev server. |
@@ -570,9 +547,9 @@ this repository are chosen to stay inside them.
 
 ### Free and public data sources
 
-- [CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) — historical
-  daily Bitcoin candles for days newer than the embedded seed when an API key is configured.
-  Free plans have small call quotas; keyless deployments skip it.
+- [CoinGecko API](https://www.coingecko.com/en/api) — historical daily Bitcoin candles for the
+  days newer than the embedded seed, plus the market data used by the client. Keyless, with a
+  free-plan window of roughly one year.
 - [Bitstamp public market data](https://www.bitstamp.net/api/) — daily BTC/USD and BTC/EUR
   candles used to build the embedded price seed.
 - [blockchain.info charts](https://www.blockchain.com/explorer/charts/market-price) — daily

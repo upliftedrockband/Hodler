@@ -49,7 +49,7 @@ public class HistoricalBitcoinPriceProviderTests
                 It.IsAny<DateOnly>(),
                 It.IsAny<CancellationToken>()
             ))
-            .ThrowsAsync(new HttpRequestException("CoinDesk is rate limited"));
+            .ThrowsAsync(new HttpRequestException("CoinGecko is rate limited"));
 
         var sut = CreateSut(repository, syncService);
 
@@ -108,7 +108,7 @@ public class HistoricalBitcoinPriceProviderTests
                 It.IsAny<DateOnly>(),
                 It.IsAny<CancellationToken>()
             ))
-            .ThrowsAsync(DomainException.CreateFrom(new NoApiKeyProvidedFailure("CoinDesk API")));
+            .ThrowsAsync(DomainException.CreateFrom(new NoApiKeyProvidedFailure("Historical price API")));
 
         var sut = CreateSut(repository, syncService);
 

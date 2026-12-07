@@ -3,8 +3,6 @@ using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
 using Hodler.Integration.ExternalApis.BitcoinPrices.CurrentBitcoinPrice;
-using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice;
-using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.CoinDesk;
 using Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.CoinGecko;
 using Hodler.Integration.ExternalApis.BitcoinPrices.MarketSentiment;
 using Hodler.Integration.ExternalApis.Caching;
@@ -25,16 +23,13 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IBitPandaTickerApiClient, BitPandaSpotTickerApiClient>();
         services.AddTransient<IBitPandaSpotApiClient, BitPandaSpotApiClient>();
         services.AddTransient<IKrakenApiClient, KrakenApiClient>();
-        services.AddTransient<ICoinDeskApiClient, CoinDeskApiClient>();
-        services.AddTransient<ICoinGeckoApiClient, CoinGeckoApiClient>();
-        services.AddTransient<IHistoricalBitcoinPriceApiClient, ConfiguredHistoricalBitcoinPriceApiClient>();
+        services.AddTransient<IHistoricalBitcoinPriceApiClient, CoinGeckoApiClient>();
         services.AddHttpClient(CoinGeckoApiClient.HttpClientName, client =>
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
                 "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
             )
         );
         services.AddTransient<IMarketSentimentProvider, AlternativeMeMarketSentimentProvider>();
-        services.AddTransient<ExternalApiQuotaGate>();
         services.AddCryptoClients();
 
         // The news provider holds the refresh gate and the parsed-list cache, so
