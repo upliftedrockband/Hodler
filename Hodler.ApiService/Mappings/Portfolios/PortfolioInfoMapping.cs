@@ -40,17 +40,38 @@ public class PortfolioInfoMapping : IRegister
 
         config
             .NewConfig<TransactionSourceDto, ITransactionSource>()
-            .MapWith(src =>
-                src.Type == TransactionSourceType.Unknown
-                    ? TransactionSource.Unknown
-                    : src.Type == TransactionSourceType.Wallet
-                        ? TransactionSource.FromWallet(string.IsNullOrWhiteSpace(src.Identifier)
-                            ? null
-                            : new BitcoinWalletId(Guid.Parse(src.Identifier)), src.Name)
-                        : TransactionSource.FromExchange(string.IsNullOrWhiteSpace(src.Identifier)
-                            ? null
-                            : (CryptoExchangeName)int.Parse(src.Identifier), src.Name)
-            );
+            .MapWith(src => ToTransactionSource(src));
+    }
+
+    /// <summary>
+    /// Parses a client-supplied source defensively. Malformed or undefined
+    /// identifiers become <see cref="TransactionSource.Unknown"/> instead of
+    /// throwing during mapping; the controller rejects them before this point.
+    /// </summary>
+    private static ITransactionSource ToTransactionSource(TransactionSourceDto src)
+    {
+        if (src.Type == TransactionSourceType.Wallet)
+        {
+            if (string.IsNullOrWhiteSpace(src.Identifier))
+                return TransactionSource.FromWallet(null, src.Name);
+
+            return Guid.TryParse(src.Identifier, out var walletId) && walletId != Guid.Empty
+                ? TransactionSource.FromWallet(new BitcoinWalletId(walletId), src.Name)
+                : TransactionSource.Unknown;
+        }
+
+        if (src.Type == TransactionSourceType.CryptoExchange)
+        {
+            if (string.IsNullOrWhiteSpace(src.Identifier))
+                return TransactionSource.FromExchange(null, src.Name);
+
+            return int.TryParse(src.Identifier, out var exchangeId)
+                   && Enum.IsDefined(typeof(CryptoExchangeName), exchangeId)
+                ? TransactionSource.FromExchange((CryptoExchangeName)exchangeId, src.Name)
+                : TransactionSource.Unknown;
+        }
+
+        return TransactionSource.Unknown;
     }
 
     /// <summary>

@@ -216,6 +216,10 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
+        var sourceError = ValidateTransactionSource(request.TransactionSource);
+        if (sourceError is not null)
+            return BadRequest(sourceError);
+
         var command = new AddTransactionCommand(
             UserId,
             request.Timestamp,
@@ -257,6 +261,12 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
+        var sourceError = ValidateTransactionSource(
+            modifyTransactionRequestContract.TransactionSource
+        );
+        if (sourceError is not null)
+            return BadRequest(sourceError);
+
         var request = new ModifyTransactionCommand(
             new TransactionId(transactionId),
             UserId,
@@ -533,5 +543,47 @@ public class PortfolioController(IMediator mediator) : ApiController
         var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess ? Ok() : BadRequest(result.Failures);
+    }
+
+    private const int MaxTransactionSourceNameLength = 200;
+
+    /// <summary>
+    /// Rejects malformed client-supplied transaction sources. A wallet may be named
+    /// without an id (a manual label for an orphaned import), but an id that is
+    /// present has to be a real GUID, and an exchange id has to name a supported
+    /// exchange. Without this, arbitrary identifiers were stored and parsed later.
+    /// </summary>
+    private static string? ValidateTransactionSource(TransactionSourceDto? source)
+    {
+        if (source is null)
+            return null;
+
+        if (!Enum.IsDefined(source.Type))
+            return "Unknown transaction source type.";
+
+        if (source.Name is { Length: > MaxTransactionSourceNameLength })
+            return $"The transaction source name can be at most {MaxTransactionSourceNameLength} characters.";
+
+        switch (source.Type)
+        {
+            case TransactionSourceType.Unknown:
+                return null;
+
+            case TransactionSourceType.Wallet:
+                return string.IsNullOrWhiteSpace(source.Identifier)
+                    || Guid.TryParse(source.Identifier, out var walletId) && walletId != Guid.Empty
+                        ? null
+                        : "The wallet identifier is not a valid id.";
+
+            case TransactionSourceType.CryptoExchange:
+                return string.IsNullOrWhiteSpace(source.Identifier)
+                    || int.TryParse(source.Identifier, out var exchangeId)
+                    && Enum.IsDefined(typeof(CryptoExchangeName), exchangeId)
+                        ? null
+                        : "The exchange identifier is not a supported exchange.";
+
+            default:
+                return "Unknown transaction source type.";
+        }
     }
 }
