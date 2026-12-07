@@ -103,6 +103,22 @@ public static class WebApplicationBuilderExtensions
 
                 options.Events = new JwtBearerEvents
                 {
+                    // Browsers cannot attach an Authorization header to a WebSocket
+                    // handshake, so the SignalR client sends the token as access_token
+                    // in the query string. Only honour it for the hub endpoints; the
+                    // REST surface keeps using the header exclusively.
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken)
+                            && context.HttpContext.Request.Path.StartsWithSegments("/hub"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    },
                     OnAuthenticationFailed = context =>
                     {
                         var logger = context.HttpContext.RequestServices

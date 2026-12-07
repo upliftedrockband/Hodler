@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/services/token_storage_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_state.dart';
 import 'package:hodler/features/dashboard/data/portfolio_cache_service.dart';
@@ -193,6 +194,8 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
             options: HttpConnectionOptions(
               transport: HttpTransportType.WebSockets,
               skipNegotiation: true,
+              accessTokenFactory: () async =>
+                  await getIt<TokenStorageService>().getAccessToken() ?? '',
             ),
           )
           .build();

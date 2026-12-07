@@ -183,7 +183,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
-app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary");
+app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary").RequireAuthorization();
 
 // SPA fallback: serve index.html for non-API routes not matched by static files.
 app.MapFallbackToFile("index.html");
