@@ -104,7 +104,7 @@ watch-only Bitcoin wallets, reconciled against the chain.
 git clone https://github.com/upliftedrockband/Hodler.git
 cd Hodler
 cp .env.example .env
-# edit .env: set the two passwords. JWT_SECRET_KEY and COIN_DESK_API_KEY are optional.
+# edit .env: set the two passwords and a random JWT_SECRET_KEY (openssl rand -hex 32).
 docker compose up -d
 ```
 
@@ -128,7 +128,7 @@ every `v*.*.*` release tag.
 | --- | --- |
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
-| `JWT_SECRET_KEY` | Optional JWT signing key and primary exchange-credential key. When empty, a stable key is derived from the database connection. |
+| `JWT_SECRET_KEY` | **Required outside Development.** JWT signing key and primary exchange-credential key; startup fails when it is empty. Generate one with `openssl rand -hex 32`. |
 | `API_KEY_ENCRYPTION_KEY` | Optional separate AES-256-GCM key for exchange credentials. Tried as a fallback when reading; new values use the JWT key. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
@@ -175,11 +175,11 @@ database password rotation cannot orphan credentials. Existing plaintext rows ar
 re-encrypted the next time the user is saved. API responses only ever expose a masked form such as
 `kr........51d`, never the full credential.
 
-An explicit `JWT_SECRET_KEY` (or `Jwt:SecretKey` in appsettings) is never overwritten by the
-database-derived key. If neither secret is set explicitly, the JWT key itself is derived from the
-database connection, so rotating the database password still invalidates sessions and makes
-credentials written under the previous derived key unreadable. Set `JWT_SECRET_KEY` or
-`API_KEY_ENCRYPTION_KEY` before rotating it.
+An explicit `JWT_SECRET_KEY` (or `Jwt:SecretKey` in appsettings) is never overwritten. Outside
+Development the API refuses to start when it is empty; the database-derived key is only a
+convenience for local development, because anyone who can read the connection string could
+recompute it. Set `JWT_SECRET_KEY` or `API_KEY_ENCRYPTION_KEY` before rotating the database
+password.
 
 ## Wallets and exchanges
 
@@ -306,9 +306,10 @@ the UI.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
 `ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
 
-Outside Development, startup needs a JWT signing key. `JWT_SECRET_KEY` is used when set;
-otherwise a stable key is derived from the database connection with HKDF. Recent historical
-prices come from the keyless CoinGecko API; no provider key is required.
+Outside Development, startup refuses to run without a JWT signing key. Set `JWT_SECRET_KEY`
+to a random value of at least 32 characters; a database-derived key is only used while
+developing. Recent historical prices come from the keyless CoinGecko API; no provider key is
+required.
 
 Publish Compose artifacts with `aspire publish -o docker-compose-artifacts` (see
 `Hodler.AppHost/docker-compose-cmd`).

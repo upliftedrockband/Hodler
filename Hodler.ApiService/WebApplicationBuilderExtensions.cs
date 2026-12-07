@@ -40,6 +40,14 @@ public static class WebApplicationBuilderExtensions
 
         if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
         {
+            // A key derived from the database connection is recoverable from the
+            // connection string (and from the defaults in this repository), so it is
+            // only acceptable while developing. Every real deployment must provide a
+            // secret of its own; fail closed instead of silently using derived material.
+            if (!builder.Environment.IsDevelopment())
+                throw new InvalidOperationException(
+                    "JWT secret key is missing. Set JWT_SECRET_KEY (Jwt__SecretKey) to a random value of at least 32 characters before starting outside Development.");
+
             // Only derive when no secret is configured anywhere. Deriving over an
             // explicit appsettings/environment value silently replaced the key and
             // made exchange credentials unreadable when the database password changed.
@@ -52,9 +60,8 @@ public static class WebApplicationBuilderExtensions
                 builder.Configuration["Jwt:SecretKey"] = derivedSecret;
                 builder.Configuration[JwtSecretDerivedKey] = "true";
                 Console.Error.WriteLine(
-                    "JWT_SECRET_KEY is not set; deriving the JWT signing key and the exchange-credential key "
-                    + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY to keep them "
-                    + "stable when the database credential changes."
+                    "JWT_SECRET_KEY is not set; deriving a development-only JWT signing key and the exchange-credential key "
+                    + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY outside Development."
                 );
             }
         }
