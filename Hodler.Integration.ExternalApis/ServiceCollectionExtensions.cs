@@ -22,6 +22,13 @@ public static class ServiceCollectionExtensions
         services.AddTransient<ICurrentBitcoinPriceProvider, BitPandaCurrentBitcoinPriceProvider>();
         services.AddTransient<IBitPandaTickerApiClient, BitPandaSpotTickerApiClient>();
         services.AddTransient<IBitPandaSpotApiClient, BitPandaSpotApiClient>();
+        // Each BitPanda sync gets its own client so the user's API key can be set on
+        // that instance without mutating a shared HttpClient.
+        services.AddHttpClient(BitPandaSpotApiClient.HttpClientName, client =>
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
+            )
+        );
         services.AddTransient<IKrakenApiClient, KrakenApiClient>();
         services.AddTransient<IHistoricalBitcoinPriceApiClient, CoinGeckoApiClient>();
         services.AddHttpClient(CoinGeckoApiClient.HttpClientName, client =>
