@@ -1320,9 +1320,9 @@
   "@btcPrice": {
     "description": "Metric label for current Bitcoin market price"
   },
-  "avgBtcPrice": "Avg BTC Price",
-  "@avgBtcPrice": {
-    "description": "Metric label for average Bitcoin purchase price"
+  "avgCost": "Avg Cost",
+  "@avgCost": {
+    "description": "Metric label for the weighted average cost per BTC held"
   },
   "netInvested": "Net Invested",
   "@netInvested": {
@@ -1332,7 +1332,7 @@
   "totalBitcoinTooltip": "The BTC you acquired through buys, minus BTC sold. Wallet transactions count only when that wallet is marked as an investment.",
   "totalPlTooltip": "Current portfolio value minus your net invested amount. The percentage is the return relative to net invested.",
   "btcPriceTooltip": "The current market price of 1 BTC in your display currency.",
-  "avgBtcPriceTooltip": "The average price you paid across your BTC transactions.",
+  "avgCostTooltip": "Your weighted average cost: net invested divided by the BTC you still hold. This is your break-even price.",
   "netInvestedTooltip": "Fiat spent on buys minus fiat received from sells.",
   "taxFreeAmountTooltip": "The fiat amount you could cash out tax-free today by selling the BTC you have held longer than your tax exemption period.",
   "netBtcTooltip": "Net BTC acquired through buys and sells. Wallet transfers count only when that wallet is marked as an investment.",

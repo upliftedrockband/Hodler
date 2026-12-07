@@ -1101,7 +1101,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get btcPrice => 'قیمت BTC';
 
   @override
-  String get avgBtcPrice => 'میانگین قیمت BTC';
+  String get avgCost => 'میانگین هزینه';
 
   @override
   String get netInvested => 'خالص سرمایه‌گذاری';
@@ -1121,8 +1121,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get btcPriceTooltip => 'قیمت بازار فعلی ۱ بیت‌کوین به ارز نمایش شما.';
 
   @override
-  String get avgBtcPriceTooltip =>
-      'میانگین قیمتی که در تمام تراکنش‌های بیت‌کوین پرداخت کرده‌اید.';
+  String get avgCostTooltip =>
+      'هزینه میانگین وزنی شما: سرمایه‌گذاری خالص تقسیم بر بیت‌کوینی که هنوز دارید. این قیمت سربه‌سر شماست.';
 
   @override
   String get netInvestedTooltip =>
