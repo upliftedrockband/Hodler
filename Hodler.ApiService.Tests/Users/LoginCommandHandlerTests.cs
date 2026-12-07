@@ -14,6 +14,7 @@ public class LoginCommandHandlerTests
     private readonly Mock<IUserAuthRepository> _repo = new();
     private readonly Mock<IAuthTokenIssuer> _issuer = new();
     private readonly Mock<IJwtTokenService> _jwt = new();
+    private readonly Mock<ILoginAttemptLimiter> _limiter = new();
 
     private static readonly AuthUserData User = new(
         "user-1",
@@ -27,6 +28,7 @@ public class LoginCommandHandlerTests
         _repo.Object,
         _issuer.Object,
         _jwt.Object,
+        _limiter.Object,
         new FakeTransactionService(),
         NullLogger<LoginCommandHandler>.Instance
     );
@@ -66,6 +68,14 @@ public class LoginCommandHandlerTests
         Assert.False(result.RequiresTwoFactor);
         Assert.Same(tokens, result.Tokens);
         Assert.Null(result.TwoFactorChallengeToken);
+        _limiter.Verify(
+            x => x.ResetAsync("user@example.com", It.IsAny<CancellationToken>()),
+            Times.Once
+        );
+        _limiter.Verify(
+            x => x.RegisterFailureAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     [Fact]
@@ -100,7 +110,7 @@ public class LoginCommandHandlerTests
     }
 
     [Fact]
-    public async Task Login_WithInvalidCredentials_ThrowsAuthenticationException()
+    public async Task Login_WithInvalidCredentials_ThrowsAuthenticationExceptionAndRecordsTheFailure()
     {
         _repo
             .Setup(x => x.ValidateCredentialsAsync(
@@ -111,6 +121,40 @@ public class LoginCommandHandlerTests
 
         await Assert.ThrowsAsync<AuthenticationException>(
             () => CreateSut().Handle(Command(), CancellationToken.None)
+        );
+
+        _limiter.Verify(
+            x => x.RegisterFailureAsync("user@example.com", It.IsAny<CancellationToken>()),
+            Times.Once
+        );
+        _limiter.Verify(
+            x => x.ResetAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task Login_WhenTheAccountIsLockedOut_DoesNotCheckCredentialsAndFailsGenerically()
+    {
+        _limiter
+            .Setup(x => x.IsLockedOutAsync("user@example.com", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        var exception = await Assert.ThrowsAsync<AuthenticationException>(
+            () => CreateSut().Handle(Command(), CancellationToken.None)
+        );
+
+        Assert.Equal("Invalid email or password.", exception.Message);
+        _repo.Verify(
+            x => x.ValidateCredentialsAsync(
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never
+        );
+        _issuer.Verify(
+            x => x.IssueTokensAsync(It.IsAny<AuthUserData>(), It.IsAny<CancellationToken>()),
+            Times.Never
         );
     }
 

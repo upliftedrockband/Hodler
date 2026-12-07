@@ -72,8 +72,12 @@ public static class WebApplicationBuilderExtensions
         builder.Services.Configure<TwoFactorSettings>(
             builder.Configuration.GetSection("TwoFactor")
         );
+        builder.Services.Configure<LoginAttemptSettings>(
+            builder.Configuration.GetSection("LoginAttempts")
+        );
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
         builder.Services.AddScoped<ITwoFactorChallengeStore, RedisTwoFactorChallengeStore>();
+        builder.Services.AddScoped<ILoginAttemptLimiter, RedisLoginAttemptLimiter>();
 
         var key = new SymmetricSecurityKey(secretKeyBytes);
 
