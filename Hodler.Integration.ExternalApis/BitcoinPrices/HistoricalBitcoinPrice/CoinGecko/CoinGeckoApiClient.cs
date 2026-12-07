@@ -13,13 +13,13 @@ namespace Hodler.Integration.ExternalApis.BitcoinPrices.HistoricalBitcoinPrice.C
 /// <summary>
 /// Keyless historical price source backed by CoinGecko's public market-chart endpoint. The free
 /// plan only serves roughly the last year, so the embedded seed owns the older history and this
-/// client is used for the recent gap (or as the fallback when CoinDesk is not configured).
+/// client fills the recent gap.
 /// </summary>
 public sealed class CoinGeckoApiClient(
     IHttpClientFactory httpClientFactory,
     IConfiguration configuration,
     ILogger<CoinGeckoApiClient> logger
-) : ICoinGeckoApiClient
+) : IHistoricalBitcoinPriceApiClient
 {
     internal const string HttpClientName = nameof(CoinGeckoApiClient);
 
@@ -43,8 +43,8 @@ public sealed class CoinGeckoApiClient(
         if (startDate > endDate)
             return [];
 
-        // Only closed days are requested. Today's price comes from the spot provider, exactly
-        // like the CoinDesk path, so both providers return the same daily closes.
+        // Only closed days are requested. Today's price comes from the spot provider, so a
+        // request never depends on a partially formed candle.
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var lastClosedDay = today.AddDays(-1);
         var earliestDay = today.AddDays(-MaxDays);

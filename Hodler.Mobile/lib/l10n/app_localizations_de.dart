@@ -894,6 +894,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get portfolioBackupError => 'Portfolio-Sicherung fehlgeschlagen';
 
   @override
+  String get backupWithoutEncryptionTitle =>
+      'Ohne Verschlüsselung exportieren?';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'Die Datei enthält deine gesamte Transaktionshistorie im Klartext. Jeder, der sie öffnet, kann sie lesen. Fortfahren?';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'Unverschlüsselt exportieren';
+
+  @override
   String get portfolioRestoreError =>
       'Portfolio-Wiederherstellung fehlgeschlagen';
 
@@ -2350,7 +2361,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'Der Betrieb einer Hodler-Instanz kann folgende Empfänger einbeziehen:\n\n- Hosting-Anbieter: hostet diese Instanz und verarbeitet Daten im Auftrag des Betreibers nach Art. 28 DSGVO.\n- CoinDesk: ruft Bitcoin-Marktpreise ab. Die Anfragen enthalten keine Konto- oder Portfoliodaten, der Anbieter sieht jedoch die IP-Adresse des Servers oder Ihres Geräts.\n- Blockstream (Esplora): schlägt On-Chain-Transaktionen nach. Die von Ihnen verbundenen Adressen werden an diesen Dienst übermittelt; dadurch wird sichtbar, dass diese Instanz sie beobachtet.\n- Verbundene Börsen: nur wenn Sie eine verbinden. Der API-Schlüssel wird genutzt, um Guthaben und Trades zu lesen.\n\nEs werden keine Daten verkauft. Es gibt keine Werbung, keine Analyse und kein Tracking.';
+      'Der Betrieb einer Hodler-Instanz kann folgende Empfänger einbeziehen:\n\n- Hosting-Anbieter: hostet diese Instanz und verarbeitet Daten im Auftrag des Betreibers nach Art. 28 DSGVO.\n- CoinGecko: ruft Bitcoin-Marktpreise ab. Die Anfragen enthalten keine Konto- oder Portfoliodaten, der Anbieter sieht jedoch die IP-Adresse des Servers oder Ihres Geräts.\n- Blockstream (Esplora): schlägt On-Chain-Transaktionen nach. Die von Ihnen verbundenen Adressen werden an diesen Dienst übermittelt; dadurch wird sichtbar, dass diese Instanz sie beobachtet.\n- Verbundene Börsen: nur wenn Sie eine verbinden. Der API-Schlüssel wird genutzt, um Guthaben und Trades zu lesen.\n\nEs werden keine Daten verkauft. Es gibt keine Werbung, keine Analyse und kein Tracking.';
 
   @override
   String get privacyDocTransfersTitle =>
@@ -2358,7 +2369,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocTransfersBody =>
-      'Einige Empfänger sitzen in den Vereinigten Staaten (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Eine Übermittlung findet statt, wenn die Instanz diese Dienste aufruft oder Sie einen externen Link öffnen.\n\nSoweit erforderlich, beruht die Übermittlung auf einem Angemessenheitsbeschluss wie dem EU-US Data Privacy Framework oder auf Standardvertragsklauseln (Art. 46 DSGVO). Fehlt beides, stützt sie sich auf Art. 49 Abs. 1 lit. b DSGVO, weil sie zur Erbringung des von Ihnen gewünschten Dienstes erforderlich ist.\n\nSelbst-Hosting hält mehr davon in Ihrer eigenen Infrastruktur: Betreiben Sie die API und eine eigene Esplora-Instanz, verlassen die Adressen Ihren Server nicht mehr.';
+      'Einige Empfänger sitzen in den Vereinigten Staaten (CoinGecko, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Eine Übermittlung findet statt, wenn die Instanz diese Dienste aufruft oder Sie einen externen Link öffnen.\n\nSoweit erforderlich, beruht die Übermittlung auf einem Angemessenheitsbeschluss wie dem EU-US Data Privacy Framework oder auf Standardvertragsklauseln (Art. 46 DSGVO). Fehlt beides, stützt sie sich auf Art. 49 Abs. 1 lit. b DSGVO, weil sie zur Erbringung des von Ihnen gewünschten Dienstes erforderlich ist.\n\nSelbst-Hosting hält mehr davon in Ihrer eigenen Infrastruktur: Betreiben Sie die API und eine eigene Esplora-Instanz, verlassen die Adressen Ihren Server nicht mehr.';
 
   @override
   String get privacyDocRetentionTitle => 'Speicherdauer';

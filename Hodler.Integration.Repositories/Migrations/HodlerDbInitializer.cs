@@ -209,7 +209,7 @@ internal class HodlerDbInitializer(
     /// <summary>
     /// Loads the embedded daily prices before the tail sync, so a fresh install starts with the
     /// full 2010+ history of every display currency. A failing seed must never block startup:
-    /// the tail sync and CoinDesk fallback still work.
+    /// the tail sync still fills the recent days from the keyless provider.
     /// </summary>
     private async Task SeedBitcoinPricesAsync(
         IServiceProvider scopeServiceProvider,

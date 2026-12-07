@@ -77,7 +77,8 @@ watch-only Bitcoin wallets, reconciled against the chain.
   change and net invested for every year.
 - **Tax awareness** — configurable exemption period and a tax-free amount calculated with FIFO.
 - **Multi-currency** — USD, EUR, CHF, GBP, TRY, PLN, HUF, CZK, NOK, RON, SEK and DKK.
-- **Backup and restore** — export and restore a portfolio without a vendor account.
+- **Backup and restore** — export and restore a portfolio without a vendor account. Backups are
+  encrypted by default; exporting plain text requires an explicit confirmation.
 
 ### Client
 
@@ -104,7 +105,7 @@ watch-only Bitcoin wallets, reconciled against the chain.
 git clone https://github.com/upliftedrockband/Hodler.git
 cd Hodler
 cp .env.example .env
-# edit .env: set the two passwords. JWT_SECRET_KEY and COIN_DESK_API_KEY are optional.
+# edit .env: set the two passwords and a random JWT_SECRET_KEY (openssl rand -hex 32).
 docker compose up -d
 ```
 
@@ -128,32 +129,32 @@ every `v*.*.*` release tag.
 | --- | --- |
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. |
-| `JWT_SECRET_KEY` | Optional JWT signing key and primary exchange-credential key. When empty, a stable key is derived from the database connection. |
-| `COIN_DESK_API_KEY` | Optional CoinDesk Data API key. Empty uses the keyless CoinGecko fallback for recent prices. |
-| `API_KEY_ENCRYPTION_KEY` | Optional separate AES-256-GCM key for exchange credentials. Tried as a fallback when reading; new values use the JWT key. |
+| `JWT_SECRET_KEY` | **Required outside Development.** JWT signing key and primary exchange-credential key; startup fails when it is empty. Generate one with `openssl rand -hex 32`. |
+| `API_KEY_ENCRYPTION_KEY` | Optional dedicated AES-256-GCM key for exchange credentials. When set it is the primary key; the JWT key is kept only as a decryption fallback. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 
-Historical prices have a keyless default. With an `ExternalApis:CoinDesk:ApiKey` the
-[CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) is the primary
-source; without one, the recent window comes from [CoinGecko](https://www.coingecko.com/en/api)
-and the embedded seed supplies the older history. CoinDesk falls back to CoinGecko when it is
-rate limited or returns no candles, so `COIN_DESK_API_KEY` is optional in every deployment.
+Cross-origin browser clients are denied by default. The Flutter web client is served by the API
+itself, so same-origin requests need no CORS entry. To allow a separate web origin, list it under
+`Cors:AllowedOrigins` (for example JSON `{ "Cors": { "AllowedOrigins": ["https://app.example.com"] } }`,
+or the environment variable `Cors__AllowedOrigins__0`). Development keeps the permissive policy so
+the Aspire Flutter dev server on another port can call the API.
+
+Reverse proxies normally terminate TLS and forward plain HTTP. `ForwardedHeaders:Enabled` (default
+`true`) makes the API honour `X-Forwarded-For`/`X-Forwarded-Proto` so HSTS is emitted and rate
+limits use the real client address. Only the nearest hop is trusted; set
+`ForwardedHeaders:KnownProxies` to the proxy IPs, or `ForwardedHeaders:Enabled=false` when the API
+is reached directly.
+
+Historical prices come from the keyless [CoinGecko](https://www.coingecko.com/en/api) market-chart
+endpoint, and the embedded seed supplies the older history. CoinGecko's free plan serves roughly
+the last year, so a deployment never needs a provider API key.
 
 ```json
 {
    "ExternalApis": {
-      "HistoricalBitcoinPrices": {
-         "Provider": "Auto"
-      },
-      "CoinDesk": {
-         "ApiKey": "",
-         "PageRequestIntervalMilliseconds": 1100,
-         "FailureCooldownMinutes": 5,
-         "RateLimitFallbackMinutes": 60
-      },
       "CoinGecko": {
          "BaseUrl": "https://api.coingecko.com/api/v3",
          "MaxDays": 365
@@ -162,30 +163,22 @@ rate limited or returns no candles, so `COIN_DESK_API_KEY` is optional in every 
 }
 ```
 
-- `Provider` is `Auto` (CoinDesk when a key exists, otherwise CoinGecko), `CoinDesk` or
-  `CoinGecko`.
-- `PageRequestIntervalMilliseconds` is the pause between paginated CoinDesk requests. The default
-  respects the free plan's one-request-per-second limit.
-- `FailureCooldownMinutes` pauses the CoinDesk client after a generic failure.
-- `RateLimitFallbackMinutes` is used only when a `429` response carries no reset information;
-  otherwise the reset reported by CoinDesk is honoured.
 - `CoinGecko:MaxDays` is the free-plan window (365 days). The API clamps requests to it; older
   days are expected to come from the seed.
 
-When CoinDesk answers `429 Too Many Requests`, Hodler records the reset instant in Redis and
-stops requesting prices on every instance until it expires. Requests that need a price keep
-working with the values already stored in the database. Today's candle is never requested from
-the historical endpoint because it is still open; the current spot price is stored instead.
-Closed ranges are downloaded in pages of at most 2000 days, and only for dates that are missing
-from the database.
+Today's candle is never requested from the historical endpoint because it is still open; the
+current spot price is stored instead. Closed ranges are downloaded in one request per range and
+only for dates that are missing from the database.
 
-Exchange API credentials are encrypted at rest with AES-256-GCM. The key is the `Jwt__SecretKey`
-(hashed with HKDF first), so credentials written by earlier versions keep decrypting; a dedicated
-`ApiKeyEncryption__Key` is still accepted and is tried as a fallback. Set a random secret of at
-least 32 characters for the JWT key to keep it independent from the database password:
+Exchange API credentials are encrypted at rest with AES-256-GCM. When
+`ApiKeyEncryption__Key` is set it is the primary key, so compromising the JWT signing key does not
+also expose stored exchange credentials; without it the `Jwt__SecretKey` is used and the API logs a
+warning outside Development. Every configured secret is still tried when decrypting, so credentials
+written by earlier versions keep working. Set a random secret of at least 32 characters:
 
 ```bash
 export JWT_SECRET_KEY="<random 32+ character secret>"
+export API_KEY_ENCRYPTION_KEY="<another random 32+ character secret>"
 ```
 
 `ApiKeyEncryption__Key` is only needed when you want to separate credential encryption from the
@@ -197,11 +190,11 @@ database password rotation cannot orphan credentials. Existing plaintext rows ar
 re-encrypted the next time the user is saved. API responses only ever expose a masked form such as
 `kr........51d`, never the full credential.
 
-An explicit `JWT_SECRET_KEY` (or `Jwt:SecretKey` in appsettings) is never overwritten by the
-database-derived key. If neither secret is set explicitly, the JWT key itself is derived from the
-database connection, so rotating the database password still invalidates sessions and makes
-credentials written under the previous derived key unreadable. Set `JWT_SECRET_KEY` or
-`API_KEY_ENCRYPTION_KEY` before rotating it.
+An explicit `JWT_SECRET_KEY` (or `Jwt:SecretKey` in appsettings) is never overwritten. Outside
+Development the API refuses to start when it is empty; the database-derived key is only a
+convenience for local development, because anyone who can read the connection string could
+recompute it. Set `JWT_SECRET_KEY` or `API_KEY_ENCRYPTION_KEY` before rotating the database
+password.
 
 ## Wallets and exchanges
 
@@ -328,10 +321,10 @@ the UI.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
 `ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
 
-Outside Development, startup needs a JWT signing key. `JWT_SECRET_KEY` is used when set;
-otherwise a stable key is derived from the database connection with HKDF. The CoinDesk key is
-optional and read from `ExternalApis__CoinDesk__ApiKey` (or `COIN_DESK_API_KEY`); without it,
-recent prices come from CoinGecko.
+Outside Development, startup refuses to run without a JWT signing key. Set `JWT_SECRET_KEY`
+to a random value of at least 32 characters; a database-derived key is only used while
+developing. Recent historical prices come from the keyless CoinGecko API; no provider key is
+required.
 
 Publish Compose artifacts with `aspire publish -o docker-compose-artifacts` (see
 `Hodler.AppHost/docker-compose-cmd`).
@@ -391,7 +384,7 @@ and released as one project.
 | `Hodler.Domain/` | Models, aggregates, ports and domain failures. No infrastructure. |
 | `Hodler.Application/` | MediatR commands/queries, services and mappings. |
 | `Hodler.Contracts/` | API request/response DTOs. |
-| `Hodler.Integration.ExternalApis/` | CoinDesk, Bitpanda, Kraken and Blockstream clients. |
+| `Hodler.Integration.ExternalApis/` | CoinGecko, Bitpanda, Kraken and Blockstream clients. |
 | `Hodler.Integration.Repositories/` | EF Core/PostgreSQL, migrations and the embedded price seed. |
 | `Hodler.ApiService/` | ASP.NET Core API, controllers, SignalR, authentication and DI. |
 | `Hodler.AppHost/` | Aspire orchestration: PostgreSQL, Redis, pgweb, the API and the Flutter web dev server. |
@@ -570,9 +563,9 @@ this repository are chosen to stay inside them.
 
 ### Free and public data sources
 
-- [CoinDesk Data API](https://data-api.coindesk.com/) (powered by CryptoCompare) — historical
-  daily Bitcoin candles for days newer than the embedded seed when an API key is configured.
-  Free plans have small call quotas; keyless deployments skip it.
+- [CoinGecko API](https://www.coingecko.com/en/api) — historical daily Bitcoin candles for the
+  days newer than the embedded seed, plus the market data used by the client. Keyless, with a
+  free-plan window of roughly one year.
 - [Bitstamp public market data](https://www.bitstamp.net/api/) — daily BTC/USD and BTC/EUR
   candles used to build the embedded price seed.
 - [blockchain.info charts](https://www.blockchain.com/explorer/charts/market-price) — daily

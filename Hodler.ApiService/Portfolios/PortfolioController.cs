@@ -31,6 +31,7 @@ using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.RateLimiting;
 using ContractFiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
 using FiatAmountDto = Hodler.Contracts.Shared.FiatAmountDto;
 
@@ -215,6 +216,10 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
+        var sourceError = ValidateTransactionSource(request.TransactionSource);
+        if (sourceError is not null)
+            return BadRequest(sourceError);
+
         var command = new AddTransactionCommand(
             UserId,
             request.Timestamp,
@@ -256,6 +261,12 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
+        var sourceError = ValidateTransactionSource(
+            modifyTransactionRequestContract.TransactionSource
+        );
+        if (sourceError is not null)
+            return BadRequest(sourceError);
+
         var request = new ModifyTransactionCommand(
             new TransactionId(transactionId),
             UserId,
@@ -353,6 +364,7 @@ public class PortfolioController(IMediator mediator) : ApiController
     }
 
     [HttpPost("sync/{exchangeName}")]
+    [EnableRateLimiting(ServiceConstants.RateLimitExchangeSync)]
     [ProducesResponseType(typeof(PortfolioTransactionsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SyncWithExchangeAsync(
         CryptoExchangeName exchangeName,
@@ -467,12 +479,22 @@ public class PortfolioController(IMediator mediator) : ApiController
     /// A downloadable <c>portfolio-backup.json</c> file containing the portfolio transactions.
     /// </returns>
     [HttpPost("export")]
+    [EnableRateLimiting(ServiceConstants.RateLimitPortfolioExport)]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ExportPortfolioAsync(
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ExportPortfolioRequestContract? request,
         CancellationToken cancellationToken
     )
     {
+        if (string.IsNullOrWhiteSpace(request?.EncryptionKey)
+            && request?.AcknowledgePlaintext != true)
+        {
+            return BadRequest(
+                "An encryption key is required. Set acknowledgePlaintext to true to export an unencrypted backup."
+            );
+        }
+
         var format = string.Equals(request?.Format, "csv", StringComparison.OrdinalIgnoreCase)
             ? ExportFormat.Csv
             : ExportFormat.Json;
@@ -499,8 +521,12 @@ public class PortfolioController(IMediator mediator) : ApiController
     /// An <see cref="IActionResult"/> indicating success (200 OK) or failure (400 Bad Request).
     /// </returns>
     [HttpPost("import")]
+    [EnableRateLimiting(ServiceConstants.RateLimitPortfolioImport)]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 5 * 1024 * 1024)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
     public async Task<IActionResult> ImportPortfolioAsync(
         IFormFile portfolioBackup,
         [FromForm] string? encryptionKey,
@@ -517,5 +543,47 @@ public class PortfolioController(IMediator mediator) : ApiController
         var result = await mediator.Send(command, cancellationToken);
 
         return result.IsSuccess ? Ok() : BadRequest(result.Failures);
+    }
+
+    private const int MaxTransactionSourceNameLength = 200;
+
+    /// <summary>
+    /// Rejects malformed client-supplied transaction sources. A wallet may be named
+    /// without an id (a manual label for an orphaned import), but an id that is
+    /// present has to be a real GUID, and an exchange id has to name a supported
+    /// exchange. Without this, arbitrary identifiers were stored and parsed later.
+    /// </summary>
+    private static string? ValidateTransactionSource(TransactionSourceDto? source)
+    {
+        if (source is null)
+            return null;
+
+        if (!Enum.IsDefined(source.Type))
+            return "Unknown transaction source type.";
+
+        if (source.Name is { Length: > MaxTransactionSourceNameLength })
+            return $"The transaction source name can be at most {MaxTransactionSourceNameLength} characters.";
+
+        switch (source.Type)
+        {
+            case TransactionSourceType.Unknown:
+                return null;
+
+            case TransactionSourceType.Wallet:
+                return string.IsNullOrWhiteSpace(source.Identifier)
+                    || Guid.TryParse(source.Identifier, out var walletId) && walletId != Guid.Empty
+                        ? null
+                        : "The wallet identifier is not a valid id.";
+
+            case TransactionSourceType.CryptoExchange:
+                return string.IsNullOrWhiteSpace(source.Identifier)
+                    || int.TryParse(source.Identifier, out var exchangeId)
+                    && Enum.IsDefined(typeof(CryptoExchangeName), exchangeId)
+                        ? null
+                        : "The exchange identifier is not a supported exchange.";
+
+            default:
+                return "Unknown transaction source type.";
+        }
     }
 }

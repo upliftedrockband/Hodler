@@ -12,6 +12,7 @@ public class LoginCommandHandler(
     IUserAuthRepository userAuthRepository,
     IAuthTokenIssuer authTokenIssuer,
     IJwtTokenService jwtTokenService,
+    ILoginAttemptLimiter loginAttemptLimiter,
     ITransactionService transactionService,
     ILogger<LoginCommandHandler> logger
 ) : CommandHandler<LoginCommand, LoginResult>(transactionService, logger)
@@ -21,14 +22,29 @@ public class LoginCommandHandler(
         CancellationToken cancellationToken
     )
     {
+        var email = request.Email.Address;
+
+        // Answer a locked account exactly like a bad password so the response cannot be
+        // used to discover which addresses exist.
+        if (await loginAttemptLimiter.IsLockedOutAsync(email, cancellationToken))
+        {
+            logger.LogWarning("Rejected a sign-in for a temporarily locked account.");
+            throw new AuthenticationException("Invalid email or password.");
+        }
+
         var user = await userAuthRepository.ValidateCredentialsAsync(
-            request.Email.Address,
+            email,
             request.Password.Value,
             cancellationToken
         );
 
         if (user is null)
+        {
+            await loginAttemptLimiter.RegisterFailureAsync(email, cancellationToken);
             throw new AuthenticationException("Invalid email or password.");
+        }
+
+        await loginAttemptLimiter.ResetAsync(email, cancellationToken);
 
         var twoFactor = await userAuthRepository.GetTwoFactorStateAsync(
             user.Id,

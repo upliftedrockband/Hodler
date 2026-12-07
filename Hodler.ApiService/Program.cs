@@ -11,8 +11,10 @@ using Hodler.Integration.ExternalApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
 using Hodler.ServiceDefaults;
 using Mapster;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
+using System.Net;
 using System.Threading.RateLimiting;
 
 // Normalize the connection strings, port and signing secret that managed platforms inject
@@ -21,6 +23,36 @@ DeploymentEnvironment.Apply();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
+// Every documented deployment terminates TLS at a proxy (Render, DigitalOcean,
+// Railway, compose) and forwards plain HTTP. Without this the request looks like
+// HTTP, so HSTS is never sent and every client IP collapses to the proxy address,
+// which also merges the per-address rate-limit partitions. ForwardLimit=1 trusts
+// only the hop nearest to the app, so an attacker cannot prepend a fake address
+// that survives a single proxy. Set ForwardedHeaders:Enabled=false when the API
+// is reached directly, and list ForwardedHeaders:KnownProxies to pin the proxy.
+var forwardedHeadersEnabled = builder.Configuration.GetValue("ForwardedHeaders:Enabled", true);
+if (forwardedHeadersEnabled)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+
+        var configuredProxies = builder.Configuration
+            .GetSection("ForwardedHeaders:KnownProxies")
+            .Get<string[]>() ?? [];
+
+        options.KnownProxies.Clear();
+        options.KnownIPNetworks.Clear();
+
+        foreach (var value in configuredProxies)
+        {
+            if (IPAddress.TryParse(value, out var address))
+                options.KnownProxies.Add(address);
+        }
+    });
+}
 
 // Add service defaults & Aspire components.
 builder.AddServiceDefaults();
@@ -92,7 +124,103 @@ builder.Services.AddRateLimiter(options =>
                 }
             )
     );
+
+    // Anonymous endpoints cannot use the user name, so partition by client address.
+    // Each policy has its own budget; the account lockout in the login handler adds
+    // a second, per-account layer behind these limits.
+    options.AddPolicy(
+        ServiceConstants.RateLimitLogin,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitRegister,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromHours(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitRefresh,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 60,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    // Import and sync are authenticated but expensive: one import parses and
+    // persists a whole file, and one sync can pull hundreds of thousands of
+    // exchange ledger rows. Budget them per user.
+    options.AddPolicy(
+        ServiceConstants.RateLimitPortfolioImport,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitPortfolioExport,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitExchangeSync,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 3,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
 });
+
+static string ClientAddress(HttpContext context) =>
+    context.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
+
+static string AuthenticatedKey(HttpContext context) =>
+    context.User.Identity?.Name ?? ClientAddress(context);
 
 // Hodler Service Core
 builder.Services
@@ -131,6 +259,11 @@ builder.Services.AddHostedService(
 
 var app = builder.Build();
 
+// Must run before anything that reads the scheme or client address (HSTS,
+// rate limiting, logging).
+if (forwardedHeadersEnabled)
+    app.UseForwardedHeaders();
+
 // SignalR
 app.UseResponseCompression();
 // Configure the HTTP request pipeline.
@@ -147,13 +280,29 @@ app.Use(
             "camera=(), microphone=(), geolocation=()"
         );
 
-        if (context.Request.IsHttps)
-        {
-            context.Response.Headers.Append(
-                "Strict-Transport-Security",
-                "max-age=31536000; includeSubDomains"
-            );
-        }
+        // The API also serves the Flutter web shell. A CSP limits what an injected
+        // script could load or exfiltrate to, and blocks framing/plugins outright.
+        // Flutter's bootstrap and the optional CanvasKit CDN need inline/eval and
+        // gstatic; everything else stays same-origin.
+        context.Response.Headers.Append(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'self'; form-action 'self'; "
+                + "frame-ancestors 'none'; object-src 'none'; "
+                + "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.gstatic.com; "
+                + "style-src 'self' 'unsafe-inline'; "
+                + "img-src 'self' data: blob:; "
+                + "font-src 'self' data: https://www.gstatic.com; "
+                + "connect-src 'self' https://www.gstatic.com; "
+                + "worker-src 'self' blob:"
+        );
+
+        // Browsers only honour HSTS over HTTPS, so it is safe to send on plain
+        // HTTP as well; this also covers a proxy that does not forward the
+        // original scheme.
+        context.Response.Headers.Append(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains"
+        );
 
         if (context.Request.Path.StartsWithSegments("/api"))
             context.Response.Headers.Append("Cache-Control", "no-store");
@@ -166,16 +315,22 @@ app.Use(
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// Swagger publishes the full route/DTO surface, so it is not exposed by
+// default outside Development. A self-hoster can opt in explicitly with
+// Swagger:Enabled=true (for example while debugging a deployment).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))
 {
-    c.SwaggerEndpoint(
-        "/swagger/v1/swagger.json",
-        ServiceConstants.SwaggerDocumentName
-    );
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            ServiceConstants.SwaggerDocumentName
+        );
+    });
+}
 
-app.UseCors(ServiceConstants.CorsPolicyAllowAll);
+app.UseCors(ServiceConstants.CorsPolicy);
 
 
 app.MapDefaultEndpoints();
@@ -183,7 +338,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
-app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary");
+app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary").RequireAuthorization();
+
+// Unknown API routes must not fall through to the SPA shell: a 200 HTML response
+// hides typos, lets a scanner map nonexistent endpoints, and would make a
+// client-side router treat a bad call as success.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
 
 // SPA fallback: serve index.html for non-API routes not matched by static files.
 app.MapFallbackToFile("index.html");

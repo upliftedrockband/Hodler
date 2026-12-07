@@ -8,13 +8,11 @@ services:
       ASPNETCORE_HTTP_PORTS: "5469"
       ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
       ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
-      # Optional. With no key the API uses the keyless CoinGecko fallback for recent days.
-      ExternalApis__CoinDesk__ApiKey: "${COIN_DESK_API_KEY:-}"
-      # JWT signing key and primary exchange-credential key. Optional in compose:
-      # when empty, the API derives a stable key from the database connection.
+      # JWT signing key and primary exchange-credential key. Required outside
+      # Development; the API refuses to start when it is empty.
       Jwt__SecretKey: "${JWT_SECRET_KEY}"
-      # Optional separate AES-256-GCM key for exchange API credentials. It is
-      # tried as a fallback when reading; new values use Jwt__SecretKey.
+      # Optional dedicated AES-256-GCM key for exchange API credentials. When
+      # set it is the primary key; the JWT key is only a decryption fallback.
       ApiKeyEncryption__Key: "${API_KEY_ENCRYPTION_KEY:-}"
       # Bitcoin history import. Point BlockstreamUrl at your own Esplora to import
       # deep histories: the public API rate-limits after roughly 600 page requests.

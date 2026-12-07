@@ -16,16 +16,16 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenOnlyTodayIsMissing_UsesTheCurrentPriceInsteadOfTheHistoricalApi()
     {
         // Arrange
-        var coinDesk = CreateHistoricalPriceClient();
+        var historicalPriceClient = CreateHistoricalPriceClient();
         var currentPrice = CreateCurrentPriceProvider(65_000m);
         var repository = CreateRepository(out var stored);
-        var sut = CreateSut(coinDesk, currentPrice, repository);
+        var sut = CreateSut(historicalPriceClient, currentPrice, repository);
 
         // Act
         var prices = await sut.SyncMissingPricesAsync(FiatCurrency.UsDollar, Today, Today);
 
         // Assert
-        coinDesk.Verify(
+        historicalPriceClient.Verify(
             x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
                 It.IsAny<DateOnly>(),
@@ -46,8 +46,8 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenTheRangeEndsToday_RequestsClosedDaysAndValuesTodayFromTheSpotPrice()
     {
         // Arrange
-        var coinDesk = CreateHistoricalPriceClient();
-        coinDesk
+        var historicalPriceClient = CreateHistoricalPriceClient();
+        historicalPriceClient
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
                 It.IsAny<DateOnly>(),
@@ -62,7 +62,7 @@ public class BitcoinPriceSyncServiceTests
 
         var currentPrice = CreateCurrentPriceProvider(65_000m);
         var repository = CreateRepository(out var stored);
-        var sut = CreateSut(coinDesk, currentPrice, repository);
+        var sut = CreateSut(historicalPriceClient, currentPrice, repository);
 
         // Act
         var prices = await sut.SyncMissingPricesAsync(
@@ -72,7 +72,7 @@ public class BitcoinPriceSyncServiceTests
         );
 
         // Assert
-        coinDesk.Verify(
+        historicalPriceClient.Verify(
             x => x.GetHistoricalDailyBitcoinPricesAsync(
                 FiatCurrency.UsDollar,
                 Today.AddDays(-2),
@@ -91,8 +91,8 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenTheRangeIsInThePast_DoesNotAskForTheCurrentPrice()
     {
         // Arrange
-        var coinDesk = CreateHistoricalPriceClient();
-        coinDesk
+        var historicalPriceClient = CreateHistoricalPriceClient();
+        historicalPriceClient
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
                 It.IsAny<DateOnly>(),
@@ -103,7 +103,7 @@ public class BitcoinPriceSyncServiceTests
 
         var currentPrice = CreateCurrentPriceProvider(65_000m);
         var repository = CreateRepository(out _);
-        var sut = CreateSut(coinDesk, currentPrice, repository);
+        var sut = CreateSut(historicalPriceClient, currentPrice, repository);
 
         // Act
         var prices = await sut.SyncMissingPricesAsync(
@@ -124,8 +124,8 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WhenTheCurrentPriceIsUnavailable_StillStoresTheHistoricalPrices()
     {
         // Arrange
-        var coinDesk = CreateHistoricalPriceClient();
-        coinDesk
+        var historicalPriceClient = CreateHistoricalPriceClient();
+        historicalPriceClient
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
                 It.IsAny<DateOnly>(),
@@ -140,7 +140,7 @@ public class BitcoinPriceSyncServiceTests
             .ThrowsAsync(new HttpRequestException("Bitpanda is unavailable"));
 
         var repository = CreateRepository(out var stored);
-        var sut = CreateSut(coinDesk, currentPrice, repository);
+        var sut = CreateSut(historicalPriceClient, currentPrice, repository);
 
         // Act
         var prices = await sut.SyncMissingPricesAsync(
@@ -159,10 +159,10 @@ public class BitcoinPriceSyncServiceTests
     public async Task SyncMissingPricesAsync_WithAnInvertedRange_DoesNothing()
     {
         // Arrange
-        var coinDesk = CreateHistoricalPriceClient();
+        var historicalPriceClient = CreateHistoricalPriceClient();
         var currentPrice = CreateCurrentPriceProvider(65_000m);
         var repository = CreateRepository(out var stored);
-        var sut = CreateSut(coinDesk, currentPrice, repository);
+        var sut = CreateSut(historicalPriceClient, currentPrice, repository);
 
         // Act
         var prices = await sut.SyncMissingPricesAsync(FiatCurrency.UsDollar, Today, Today.AddDays(-1));
@@ -170,12 +170,12 @@ public class BitcoinPriceSyncServiceTests
         // Assert
         Assert.Empty(prices);
         Assert.Empty(stored);
-        coinDesk.VerifyNoOtherCalls();
+        historicalPriceClient.VerifyNoOtherCalls();
         currentPrice.VerifyNoOtherCalls();
     }
 
     private static BitcoinPriceSyncService CreateSut(
-        Mock<IHistoricalBitcoinPriceApiClient> coinDesk,
+        Mock<IHistoricalBitcoinPriceApiClient> historicalPriceClient,
         Mock<ICurrentBitcoinPriceProvider> currentPrice,
         Mock<IBitcoinPriceRepository> repository
     )
@@ -184,7 +184,7 @@ public class BitcoinPriceSyncServiceTests
         clock.SetupGet(x => x.UtcNow).Returns(Now);
 
         return new BitcoinPriceSyncService(
-            coinDesk.Object,
+            historicalPriceClient.Object,
             currentPrice.Object,
             repository.Object,
             clock.Object,
@@ -194,8 +194,8 @@ public class BitcoinPriceSyncServiceTests
 
     private static Mock<IHistoricalBitcoinPriceApiClient> CreateHistoricalPriceClient()
     {
-        var coinDesk = new Mock<IHistoricalBitcoinPriceApiClient>();
-        coinDesk
+        var historicalPriceClient = new Mock<IHistoricalBitcoinPriceApiClient>();
+        historicalPriceClient
             .Setup(x => x.GetHistoricalDailyBitcoinPricesAsync(
                 It.IsAny<FiatCurrency>(),
                 It.IsAny<DateOnly>(),
@@ -204,7 +204,7 @@ public class BitcoinPriceSyncServiceTests
             ))
             .ReturnsAsync([]);
 
-        return coinDesk;
+        return historicalPriceClient;
     }
 
     private static Mock<ICurrentBitcoinPriceProvider> CreateCurrentPriceProvider(decimal price)
