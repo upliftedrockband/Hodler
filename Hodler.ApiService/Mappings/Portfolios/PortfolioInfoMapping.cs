@@ -53,14 +53,27 @@ public class PortfolioInfoMapping : IRegister
             );
     }
 
-    private static PortfolioTransactionsDto MapPortfolioTransactions(PortfolioInfo src)
+    /// <summary>
+    /// A single response is bounded so an oversized ledger cannot exhaust server memory or
+    /// the client while serializing. Clients see <c>TotalTransactions</c>/<c>Truncated</c>.
+    /// </summary>
+    internal const int MaxTransactionsInResponse = 50_000;
+
+    internal static PortfolioTransactionsDto MapPortfolioTransactions(PortfolioInfo src)
     {
-        var txs = src.Transactions.Select(x => x.Adapt<TransactionInfoDto>()).ToList();
+        var total = src.Transactions.Count;
+        var page = total > MaxTransactionsInResponse
+            ? src.Transactions.Take(MaxTransactionsInResponse)
+            : src.Transactions;
+
+        var txs = page.Select(x => x.Adapt<TransactionInfoDto>()).ToList();
         return new PortfolioTransactionsDto(
             src.Id.Value,
             txs,
             src.NetBtc,
-            src.NetFiatAmount?.Adapt<FiatAmountDto>()
+            src.NetFiatAmount?.Adapt<FiatAmountDto>(),
+            total,
+            total > MaxTransactionsInResponse
         );
     }
 }
