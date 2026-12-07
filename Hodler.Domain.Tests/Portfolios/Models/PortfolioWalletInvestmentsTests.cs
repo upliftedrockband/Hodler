@@ -335,6 +335,12 @@ public class PortfolioWalletInvestmentsTests
         Assert.Equal(FiatCurrency.Euro.Id, summary.FiatNetInvested.FiatCurrency.Id);
         Assert.Equal(14_000m, summary.FiatNetInvested.Amount);
 
+        // 14,000 EUR net invested for the 0.3 BTC still held is a 46,666.67 EUR
+        // break-even price. It must agree with the display-currency P/L.
+        Assert.Equal(46_666.67m, summary.AverageCostInDisplayCurrency.Amount, 2);
+        Assert.Equal(FiatCurrency.Euro.Id, summary.AverageCostInDisplayCurrency.FiatCurrency.Id);
+        Assert.Equal(1_000m, summary.FiatReturnOnInvestment.Amount, 2);
+
         // The projection keeps the blockchain transaction's own source and id.
         var investmentTransactions = portfolio.ManualTransactions.NonRemovedTransactions.ToList();
         Assert.Empty(investmentTransactions);

@@ -1748,6 +1748,24 @@ abstract class AppLocalizations {
   /// **'Failed to backup portfolio'**
   String get portfolioBackupError;
 
+  /// Confirmation title before exporting a plain-text backup
+  ///
+  /// In en, this message translates to:
+  /// **'Export without encryption?'**
+  String get backupWithoutEncryptionTitle;
+
+  /// Confirmation body before exporting a plain-text backup
+  ///
+  /// In en, this message translates to:
+  /// **'The file will contain your full transaction history in plain text. Anyone who opens it can read it. Continue?'**
+  String get backupWithoutEncryptionBody;
+
+  /// Confirmation action for exporting a plain-text backup
+  ///
+  /// In en, this message translates to:
+  /// **'Export unencrypted'**
+  String get backupWithoutEncryptionConfirm;
+
   /// Portfolio restore error message
   ///
   /// In en, this message translates to:
@@ -2156,11 +2174,11 @@ abstract class AppLocalizations {
   /// **'BTC Price'**
   String get btcPrice;
 
-  /// Metric label for average Bitcoin purchase price
+  /// Metric label for the weighted average cost per BTC held
   ///
   /// In en, this message translates to:
-  /// **'Avg BTC Price'**
-  String get avgBtcPrice;
+  /// **'Avg Cost'**
+  String get avgCost;
 
   /// Metric label for net fiat amount invested
   ///
@@ -2192,11 +2210,11 @@ abstract class AppLocalizations {
   /// **'The current market price of 1 BTC in your display currency.'**
   String get btcPriceTooltip;
 
-  /// No description provided for @avgBtcPriceTooltip.
+  /// No description provided for @avgCostTooltip.
   ///
   /// In en, this message translates to:
-  /// **'The average price you paid across your BTC transactions.'**
-  String get avgBtcPriceTooltip;
+  /// **'Your weighted average cost: net invested divided by the BTC you still hold. This is your break-even price.'**
+  String get avgCostTooltip;
 
   /// No description provided for @netInvestedTooltip.
   ///
@@ -4313,7 +4331,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDocRecipientsBody.
   ///
   /// In en, this message translates to:
-  /// **'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinDesk: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.'**
+  /// **'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinGecko: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.'**
   String get privacyDocRecipientsBody;
 
   /// No description provided for @privacyDocTransfersTitle.
@@ -4325,7 +4343,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDocTransfersBody.
   ///
   /// In en, this message translates to:
-  /// **'Some recipients are based in the United States (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.'**
+  /// **'Some recipients are based in the United States (CoinGecko, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.'**
   String get privacyDocTransfersBody;
 
   /// No description provided for @privacyDocRetentionTitle.

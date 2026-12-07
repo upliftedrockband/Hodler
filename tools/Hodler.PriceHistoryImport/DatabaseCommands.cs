@@ -100,7 +100,7 @@ internal static class DatabaseCommands
                 from.ToString("yyyy-MM-dd"),
                 to.ToString("yyyy-MM-dd"),
                 PriceSeriesBuilder.Floor.ToString("yyyy-MM-dd"),
-                "Exported from the database, including values synchronized from CoinDesk",
+                "Exported from the database, including values synchronized from CoinGecko",
                 "n/a",
                 "n/a",
                 "n/a",

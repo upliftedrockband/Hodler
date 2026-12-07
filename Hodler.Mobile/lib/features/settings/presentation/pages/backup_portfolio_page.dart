@@ -223,12 +223,38 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
     }
   }
 
-  void _backup() {
-    final encryptionKey = _encryptionKeyController.text;
+  Future<void> _backup() async {
+    final encryptionKey = _encryptionKeyController.text.trim();
+    final hasKey = encryptionKey.isNotEmpty;
+
+    if (!hasKey) {
+      final l10n = AppLocalizations.of(context)!;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.backupWithoutEncryptionTitle),
+          content: Text(l10n.backupWithoutEncryptionBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.backupWithoutEncryptionConfirm),
+            ),
+          ],
+        ),
+      );
+
+      if (confirmed != true || !mounted) return;
+    }
+
     context.read<SettingsBloc>().add(
           BackupPortfolio(
-            encryptionKey: encryptionKey.isEmpty ? null : encryptionKey,
+            encryptionKey: hasKey ? encryptionKey : null,
             format: _selectedFormat,
+            acknowledgePlaintext: !hasKey,
           ),
         );
   }

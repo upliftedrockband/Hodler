@@ -1,10 +1,15 @@
+using System.Security.Claims;
 using Hodler.ApiService.Portfolios;
 using Hodler.Application.BitcoinPrices.Queries.BitcoinPriceAtDate;
 using Hodler.Application.BitcoinPrices.Queries.BitcoinPriceHistory;
+using Hodler.Application.Portfolios.Commands.AddTransaction;
+using Hodler.Contracts.Portfolios.AddTransaction;
 using Hodler.Contracts.Portfolios.BitcoinPriceHistory;
 using Hodler.Contracts.Shared;
 using Hodler.Domain.BitcoinPrices.Models;
+using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Shared.Models;
+using Hodler.Domain.Shared.Results;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using ContractFiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
@@ -228,5 +233,101 @@ public class PortfolioControllerTests
             x => x.Send(It.IsAny<BitcoinPriceHistoryQuery>(), It.IsAny<CancellationToken>()),
             Times.Never
         );
+    }
+
+    [Theory]
+    [InlineData("not-a-guid", (int)TransactionSourceType.Wallet)]
+    [InlineData("999", (int)TransactionSourceType.CryptoExchange)]
+    [InlineData("1", (int)TransactionSourceType.Unknown + 99)]
+    public async Task AddTransactionAsync_WithAnInvalidSource_ReturnsBadRequest(
+        string identifier,
+        int sourceType
+    )
+    {
+        var mediator = new Mock<IMediator>();
+        var controller = AuthenticatedController(mediator.Object);
+
+        var result = await controller.AddTransactionAsync(
+            AddRequest(
+                new TransactionSourceDto
+                {
+                    Type = (TransactionSourceType)sourceType,
+                    Identifier = identifier,
+                    Name = "source",
+                }
+            ),
+            CancellationToken.None
+        );
+
+        Assert.IsType<BadRequestObjectResult>(result);
+        mediator.Verify(
+            x => x.Send(It.IsAny<IRequest<IResult>>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task AddTransactionAsync_WithAValidSource_SendsTheCommand()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator
+            .Setup(x => x.Send(It.IsAny<IRequest<IResult>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SuccessResult());
+        var controller = AuthenticatedController(mediator.Object);
+
+        var result = await controller.AddTransactionAsync(
+            AddRequest(
+                new TransactionSourceDto
+                {
+                    Type = TransactionSourceType.CryptoExchange,
+                    Identifier = "1",
+                    Name = "BitPanda",
+                }
+            ),
+            CancellationToken.None
+        );
+
+        Assert.IsType<OkObjectResult>(result);
+        mediator.Verify(
+            x => x.Send(It.IsAny<AddTransactionCommand>(), It.IsAny<CancellationToken>()),
+            Times.Once
+        );
+    }
+
+    private static AddTransactionRequestContract AddRequest(TransactionSourceDto source) =>
+        new()
+        {
+            Timestamp = DateTimeOffset.UnixEpoch,
+            BitcoinAmount = 0.1m,
+            FiatAmount = new FiatAmountDto
+            {
+                Amount = 1_000m,
+                FiatCurrency = ContractFiatCurrency.UsDollar,
+            },
+            Type = TransactionType.Buy,
+            TransactionSource = source,
+        };
+
+    private static PortfolioController AuthenticatedController(IMediator mediator)
+    {
+        var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(
+                new ClaimsIdentity(
+                    [
+                        new Claim(
+                            System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub,
+                            Guid.NewGuid().ToString()
+                        ),
+                    ],
+                    "test"
+                )
+            ),
+        };
+
+        return new PortfolioController(mediator)
+        {
+            ControllerContext = new ControllerContext { HttpContext = httpContext },
+        };
     }
 }

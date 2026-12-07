@@ -10,9 +10,10 @@ namespace Hodler.Application.Users.Services;
 /// <remarks>
 /// The 256-bit key is derived from the deployment secret with HKDF-SHA256, which
 /// keeps it independent from the JWT signing key even when the same configured
-/// secret is reused. New values are encrypted with the first configured secret
-/// (the JWT secret, for backward compatibility), while every configured secret is
-/// tried when decrypting so credentials written before the priority changed keep
+/// secret is reused. The caller controls priority: a dedicated
+/// <c>ApiKeyEncryption:Key</c> is preferred as the primary so token signing and
+/// stored exchange keys do not share a root secret, while every configured secret
+/// is tried when decrypting so credentials written under an older key keep
 /// working. Ciphertext is prefixed with a version marker so plaintext rows written
 /// by older versions can be detected and upgraded on the next save.
 /// </remarks>

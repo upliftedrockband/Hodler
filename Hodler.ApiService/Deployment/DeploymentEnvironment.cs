@@ -27,7 +27,6 @@ public static class DeploymentEnvironment
     [
         ("JWT_SECRET_KEY", "Jwt__SecretKey"),
         ("JWT__SECRET_KEY", "Jwt__SecretKey"),
-        ("COIN_DESK_API_KEY", "ExternalApis__CoinDesk__ApiKey"),
         ("API_KEY_ENCRYPTION_KEY", "ApiKeyEncryption__Key"),
         ("BITCOIN_PRICES_SEED_ENABLED", "Bitcoin__PricesSeed__Enabled"),
         ("BITCOIN_BLOCKSTREAM_URL", "Bitcoin__BlockstreamUrl"),

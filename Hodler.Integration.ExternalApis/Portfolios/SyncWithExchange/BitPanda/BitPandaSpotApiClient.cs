@@ -1,6 +1,4 @@
-﻿using System.Text;
-using System.Text.Json;
-using Bitpanda.RestClient;
+﻿using Bitpanda.RestClient;
 using Corz.Extensions.Enumeration;
 using Hodler.Domain.BitcoinPrices.Failures;
 using Hodler.Domain.CryptoExchanges.Models;
@@ -10,29 +8,25 @@ using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Models;
 using Hodler.Domain.Users.Services;
-using Hodler.Integration.ExternalApis.Caching;
 using Mapster;
-using Microsoft.Extensions.Caching.Distributed;
 
 namespace Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.BitPanda;
 
 public class BitPandaSpotApiClient : IBitPandaSpotApiClient
 {
-    private const string ApiKeyHeaderName = "X-API-KEY";
-    private readonly IDistributedCache _cache;
+    internal const string ApiKeyHeaderName = "X-API-KEY";
+    internal const string HttpClientName = "bitpanda";
 
-    private readonly HttpClient _httpClient;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly IUserSettingsQueryService _userSettingsQueryService;
 
     public BitPandaSpotApiClient(
-        HttpClient httpClient,
-        IDistributedCache cache,
+        IHttpClientFactory httpClientFactory,
         IUserSettingsQueryService userSettingsQueryService
     )
     {
+        _httpClientFactory = httpClientFactory;
         _userSettingsQueryService = userSettingsQueryService;
-        _httpClient = httpClient;
-        _cache = cache;
     }
 
     public async Task<IReadOnlyCollection<TransactionInfo>> GetTransactionsAsync(
@@ -52,14 +46,6 @@ public class BitPandaSpotApiClient : IBitPandaSpotApiClient
 
     private async Task<List<TradeAttributes>> GetTradesAsync(UserId userId, CancellationToken cancellationToken)
     {
-        var cachedTrades = await _cache.GetAsync(CacheKey(userId), cancellationToken);
-
-        if (cachedTrades is not null)
-        {
-            var tradesFromCache = JsonSerializer.Deserialize<TradesResult?>(cachedTrades);
-            return RetrieveBitcoinTrades(tradesFromCache);
-        }
-
         var userApiKey = await _userSettingsQueryService
             .GetApiKeyAsync(userId, ApiKeyName.BitPanda, cancellationToken);
 
@@ -68,28 +54,32 @@ public class BitPandaSpotApiClient : IBitPandaSpotApiClient
                 new NoApiKeyProvidedFailure(CryptoExchangeName.BitPanda.GetDescription())
             );
 
-        _httpClient.DefaultRequestHeaders.Add(ApiKeyHeaderName, userApiKey.Value);
-        var tradesClient = new TradesClient(_httpClient);
+        // A sync is explicitly requested by the user, so it must reach BitPanda every
+        // time. The old read-through cache returned trades for up to an hour and kept
+        // serving the previous account's data after the API key changed.
+        var tradesClient = new TradesClient(CreateAuthorizedClient(userApiKey.Value));
         var tradeResult = await tradesClient.GetAsync(page_size: 100, cancellationToken: cancellationToken);
 
-        await CacheTradesAsync(tradeResult, userId, cancellationToken);
         return RetrieveBitcoinTrades(tradeResult);
     }
 
-    private List<TradeAttributes> RetrieveBitcoinTrades(TradesResult? tradesFromCache) =>
-        tradesFromCache?.Data
+    /// <summary>
+    /// Creates a client dedicated to this call. The user's key is written to that
+    /// instance's default headers, never to a shared or default client, so one user's
+    /// credential cannot leak into another user's request or race with it.
+    /// </summary>
+    internal HttpClient CreateAuthorizedClient(string apiKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
+
+        var client = _httpClientFactory.CreateClient(HttpClientName);
+        client.DefaultRequestHeaders.Add(ApiKeyHeaderName, apiKey);
+        return client;
+    }
+
+    private static List<TradeAttributes> RetrieveBitcoinTrades(TradesResult? tradeResult) =>
+        tradeResult?.Data
             .Select(x => x.Attributes)
             .Where(x => x.Cryptocoin_id == CryptoCurrency.Bitcoin.Id.ToString())
             .ToList() ?? [];
-
-    private static string CacheKey(UserId userId) => $"{userId}-Trades-{CryptoExchangeName.BitPanda.GetDescription()}";
-
-    private async Task CacheTradesAsync(TradesResult tradeResult, UserId userId, CancellationToken cancellationToken)
-    {
-        await _cache.SetAsync(
-            CacheKey(userId),
-            Encoding.UTF8.GetBytes(JsonSerializer.Serialize(tradeResult)),
-            CacheEntryOptions.Sliding(TimeSpan.FromMinutes(60)),
-            cancellationToken);
-    }
 }

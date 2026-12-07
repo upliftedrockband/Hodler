@@ -25,12 +25,6 @@ namespace Hodler.ApiService;
 
 public static class WebApplicationBuilderExtensions
 {
-    // Set by AddAuthentication when no explicit JWT secret was configured and the
-    // signing key had to be derived from the database connection. AddRepositories
-    // reads it so the derived (unstable) key is never preferred over an explicit
-    // dedicated encryption key.
-    private const string JwtSecretDerivedKey = "Hodler:JwtSecretDerived";
-
     public static WebApplicationBuilder AddAuthentication(
         this WebApplicationBuilder builder
     )
@@ -40,6 +34,14 @@ public static class WebApplicationBuilderExtensions
 
         if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey))
         {
+            // A key derived from the database connection is recoverable from the
+            // connection string (and from the defaults in this repository), so it is
+            // only acceptable while developing. Every real deployment must provide a
+            // secret of its own; fail closed instead of silently using derived material.
+            if (!builder.Environment.IsDevelopment())
+                throw new InvalidOperationException(
+                    "JWT secret key is missing. Set JWT_SECRET_KEY (Jwt__SecretKey) to a random value of at least 32 characters before starting outside Development.");
+
             // Only derive when no secret is configured anywhere. Deriving over an
             // explicit appsettings/environment value silently replaced the key and
             // made exchange credentials unreadable when the database password changed.
@@ -50,11 +52,9 @@ public static class WebApplicationBuilderExtensions
             {
                 jwtSettings.SecretKey = derivedSecret;
                 builder.Configuration["Jwt:SecretKey"] = derivedSecret;
-                builder.Configuration[JwtSecretDerivedKey] = "true";
                 Console.Error.WriteLine(
-                    "JWT_SECRET_KEY is not set; deriving the JWT signing key and the exchange-credential key "
-                    + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY to keep them "
-                    + "stable when the database credential changes."
+                    "JWT_SECRET_KEY is not set; deriving a development-only JWT signing key and the exchange-credential key "
+                    + "from the database connection. Set JWT_SECRET_KEY or API_KEY_ENCRYPTION_KEY outside Development."
                 );
             }
         }
@@ -72,8 +72,12 @@ public static class WebApplicationBuilderExtensions
         builder.Services.Configure<TwoFactorSettings>(
             builder.Configuration.GetSection("TwoFactor")
         );
+        builder.Services.Configure<LoginAttemptSettings>(
+            builder.Configuration.GetSection("LoginAttempts")
+        );
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
         builder.Services.AddScoped<ITwoFactorChallengeStore, RedisTwoFactorChallengeStore>();
+        builder.Services.AddScoped<ILoginAttemptLimiter, RedisLoginAttemptLimiter>();
 
         var key = new SymmetricSecurityKey(secretKeyBytes);
 
@@ -103,6 +107,22 @@ public static class WebApplicationBuilderExtensions
 
                 options.Events = new JwtBearerEvents
                 {
+                    // Browsers cannot attach an Authorization header to a WebSocket
+                    // handshake, so the SignalR client sends the token as access_token
+                    // in the query string. Only honour it for the hub endpoints; the
+                    // REST surface keeps using the header exclusively.
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken)
+                            && context.HttpContext.Request.Path.StartsWithSegments("/hub"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    },
                     OnAuthenticationFailed = context =>
                     {
                         var logger = context.HttpContext.RequestServices
@@ -145,14 +165,36 @@ public static class WebApplicationBuilderExtensions
 
         builder.Services.AddCors(options =>
         {
+            var allowedOrigins = builder.Configuration
+                .GetSection("Cors:AllowedOrigins")
+                .Get<string[]>() ?? [];
+
             options.AddPolicy(
-                ServiceConstants.CorsPolicyAllowAll,
+                ServiceConstants.CorsPolicy,
                 policy =>
                 {
-                    policy
-                        .AllowAnyMethod()
-                        .AllowAnyHeader()
-                        .AllowAnyOrigin();
+                    policy.AllowAnyMethod().AllowAnyHeader();
+
+                    if (allowedOrigins.Length > 0)
+                    {
+                        // An explicit allowlist is the supported production setup:
+                        // the SPA is normally served from the API origin, so only
+                        // extra origins (a separate web client, a preview URL) need
+                        // to be named here.
+                        policy.WithOrigins(allowedOrigins);
+                    }
+                    else if (builder.Environment.IsDevelopment())
+                    {
+                        // The Aspire Flutter dev server runs on another port, so
+                        // development keeps the previous permissive behaviour.
+                        policy.AllowAnyOrigin();
+                    }
+                    else
+                    {
+                        // No cross-origin client is configured; same-origin requests
+                        // work without CORS headers. This is intentionally closed.
+                        policy.WithOrigins([]);
+                    }
                 });
         });
 
@@ -196,21 +238,20 @@ public static class WebApplicationBuilderExtensions
         AddSharedDbContext<BitcoinPriceDbContext>(builder);
         AddSharedDbContext<UserDbContext>(builder);
 
-        // Exchange API credentials are encrypted at rest with AES-256-GCM. The JWT
-        // secret is the primary key for backward compatibility: credentials written
-        // before the dedicated key existed were encrypted with it. When the JWT key
-        // is only the database-derived fallback, an explicit ApiKeyEncryption:Key is
-        // preferred instead so rotating the database password cannot orphan values.
-        // Every candidate is tried when decrypting; only the first one encrypts.
+        // Exchange API credentials are encrypted at rest with AES-256-GCM. Every
+        // candidate secret is tried when decrypting, so credentials written under a
+        // previous secret keep working; only the first one encrypts. A dedicated key
+        // is always preferred as the primary: signing tokens and protecting stored
+        // exchange keys should not depend on the same root secret, even though HKDF
+        // separation keeps the derived bytes different.
         var jwtSecret = builder.Configuration["Jwt:SecretKey"];
         var dedicatedSecret = builder.Configuration["ApiKeyEncryption:Key"];
         var derivedSecret = DeploymentEnvironment.DeriveJwtSecret(
             builder.Configuration.GetConnectionString(ServiceConstants.DatabaseName));
-        var jwtSecretIsDerived = builder.Configuration[JwtSecretDerivedKey] == "true";
 
         var apiKeyEncryptionSecrets = new List<string?>();
 
-        if (jwtSecretIsDerived)
+        if (!string.IsNullOrWhiteSpace(dedicatedSecret))
         {
             apiKeyEncryptionSecrets.Add(dedicatedSecret);
             apiKeyEncryptionSecrets.Add(jwtSecret);
@@ -218,7 +259,12 @@ public static class WebApplicationBuilderExtensions
         else
         {
             apiKeyEncryptionSecrets.Add(jwtSecret);
-            apiKeyEncryptionSecrets.Add(dedicatedSecret);
+
+            if (!builder.Environment.IsDevelopment())
+                Console.Error.WriteLine(
+                    "API_KEY_ENCRYPTION_KEY is not set; exchange credentials are encrypted with the JWT secret. "
+                    + "Set a dedicated API_KEY_ENCRYPTION_KEY so compromising token signing does not also expose stored exchange keys."
+                );
         }
 
         apiKeyEncryptionSecrets.Add(derivedSecret);

@@ -9,7 +9,7 @@ namespace Hodler.Integration.Repositories.BitcoinPrices.Seed;
 
 /// <summary>
 /// Imports the daily closes that are embedded in this assembly. The seed makes a fresh install
-/// useful without spending the CoinDesk quota and fills the history of every supported display
+/// useful without waiting on an external provider and fills the history of every supported display
 /// currency in one shot. It is additive only: rows that already exist (synced by the running app)
 /// are never overwritten.
 /// </summary>

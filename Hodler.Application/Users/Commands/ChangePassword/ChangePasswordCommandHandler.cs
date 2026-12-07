@@ -22,6 +22,17 @@ public class ChangePasswordCommandHandler(
             request.NewPassword.Value,
             cancellationToken
         );
+
+        // End every existing session. Without this, a refresh token stolen before
+        // the password change keeps minting access tokens for its whole lifetime.
+        // Access tokens themselves expire within the configured short window.
+        await userAuthRepository.UpdateRefreshTokenAsync(
+            request.UserId.Value.ToString(),
+            tokenHash: null,
+            expiry: null,
+            cancellationToken
+        );
+
         return true;
     }
 }

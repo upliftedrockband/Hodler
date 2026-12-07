@@ -100,11 +100,16 @@ class ChangePassword extends SettingsEvent {
 class BackupPortfolio extends SettingsEvent {
   final String? encryptionKey;
   final String format;
+  final bool acknowledgePlaintext;
 
-  const BackupPortfolio({this.encryptionKey, this.format = 'json'});
+  const BackupPortfolio({
+    this.encryptionKey,
+    this.format = 'json',
+    this.acknowledgePlaintext = false,
+  });
 
   @override
-  List<Object?> get props => [encryptionKey, format];
+  List<Object?> get props => [encryptionKey, format, acknowledgePlaintext];
 }
 
 class RestorePortfolio extends SettingsEvent {

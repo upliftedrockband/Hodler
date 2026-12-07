@@ -389,6 +389,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       final result = await _settingsService.exportPortfolio(
         encryptionKey: event.encryptionKey,
         format: event.format,
+        acknowledgePlaintext: event.acknowledgePlaintext,
       );
 
       result.fold((bytes) {

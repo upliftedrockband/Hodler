@@ -53,7 +53,23 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         var result = await _userManager.CreateAsync(user, password);
 
         if (!result.Succeeded)
+        {
+            // Do not echo "email already taken" back to the caller: that turns
+            // registration into an account oracle. Keep the detailed Identity
+            // errors in the log for the operator instead.
+            var duplicate = result.Errors.Any(error =>
+                error.Code is "DuplicateEmail" or "DuplicateUserName");
+
+            if (duplicate)
+            {
+                _logger.LogInformation(
+                    message: "Registration rejected because the address is already in use.");
+                throw new RegistrationException(
+                    ["Unable to create an account with these details."]);
+            }
+
             throw new RegistrationException(result.Errors.Select(e => e.Description));
+        }
 
         return new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry);
     }
@@ -66,12 +82,29 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
     {
         var user = await _userManager.FindByEmailAsync(email);
         if (user is null)
+        {
+            // Spend the same password-hash work on an unknown address as on a
+            // known one, so response time does not reveal whether it exists.
+            _userManager.PasswordHasher.VerifyHashedPassword(
+                new User(),
+                DummyPasswordHash.Value,
+                password
+            );
             return null;
+        }
 
         return await _userManager.CheckPasswordAsync(user, password)
             ? new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry)
             : null;
     }
+
+    // Generated once per process with the same hasher/options Identity uses for
+    // real passwords, then only ever verified. Never corresponds to a real user.
+    private static readonly Lazy<string> DummyPasswordHash = new(() =>
+        new PasswordHasher<User>().HashPassword(
+            new User(),
+            "Hodler-Dummy-Password-For-Timing-1!"
+        ));
 
     public async Task<AuthUserData?> FindByIdAsync(
         string userId,

@@ -201,7 +201,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             summary.PortfolioValue,
             summary.FiatReturnOnInvestment,
             summary.FiatReturnOnInvestmentPercentage,
-            summary.AverageBitcoinPriceInUsd,
+            summary.AverageCostInDisplayCurrency,
             summary.TaxFreeFiatAmount,
             summary.TaxFreeFiatAmountPercentage,
             Id
@@ -220,7 +220,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
             summary.PortfolioValue,
             summary.FiatReturnOnInvestment,
             summary.FiatReturnOnInvestmentPercentage,
-            summary.AverageBitcoinPriceInUsd,
+            summary.AverageCostInDisplayCurrency,
             summary.TaxFreeFiatAmount,
             summary.TaxFreeFiatAmountPercentage,
             Id

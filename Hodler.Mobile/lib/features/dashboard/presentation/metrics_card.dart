@@ -93,9 +93,9 @@ class PortfolioMetricsCard extends StatelessWidget {
               color: onSurface,
             ),
             MetricEntry(
-              l10n.avgBtcPrice,
+              l10n.avgCost,
               value(avgPrice),
-              description: l10n.avgBtcPriceTooltip,
+              description: l10n.avgCostTooltip,
               icon: Icons.show_chart,
               color: tint(onSurface),
             ),

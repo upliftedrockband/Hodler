@@ -11,7 +11,7 @@ public sealed class PortfolioSummaryInfo
     public FiatAmount PortfolioValue { get; }
     public FiatAmount FiatReturnOnInvestment { get; }
     public double FiatReturnOnInvestmentPercentage { get; }
-    public FiatAmount AverageBitcoinPriceInUsd { get; }
+    public FiatAmount AverageCostInDisplayCurrency { get; }
     public FiatAmount TaxFreeFiatAmount { get; }
     public double TaxFreeFiatAmountPercentage { get; }
 
@@ -35,7 +35,7 @@ public sealed class PortfolioSummaryInfo
         FiatAmount portfolioValue,
         FiatAmount fiatReturnOnInvestment,
         double fiatReturnOnInvestmentPercentage,
-        FiatAmount averageBitcoinPriceInUsd,
+        FiatAmount averageCostInDisplayCurrency,
         FiatAmount taxFreeFiatAmount,
         double taxFreeFiatAmountPercentage,
         PortfolioId? portfolioId = null
@@ -47,7 +47,7 @@ public sealed class PortfolioSummaryInfo
         PortfolioValue = portfolioValue;
         FiatReturnOnInvestment = fiatReturnOnInvestment;
         FiatReturnOnInvestmentPercentage = fiatReturnOnInvestmentPercentage;
-        AverageBitcoinPriceInUsd = averageBitcoinPriceInUsd;
+        AverageCostInDisplayCurrency = averageCostInDisplayCurrency;
         TaxFreeFiatAmount = taxFreeFiatAmount;
         TaxFreeFiatAmountPercentage = taxFreeFiatAmountPercentage;
         PortfolioId = portfolioId;
@@ -66,7 +66,7 @@ public sealed class PortfolioSummaryInfo
                 fiatAmount,
                 fiatAmount,
                 0,
-                FiatAmount.ZeroUsDollars,
+                fiatAmount,
                 fiatAmount,
                 0
             );

@@ -1,5 +1,9 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Hodler.ApiService.Hubs;
 using Hodler.Domain.Portfolios.Models;
+using Hodler.Domain.Portfolios.Services;
+using Hodler.Domain.Users.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Connections.Features;
 using Microsoft.AspNetCore.Http.Features;
@@ -14,12 +18,46 @@ public class TrackPortfolioSummaryHubTests
         public HttpContext? HttpContext { get; set; }
     }
 
-    private static (TrackPortfolioSummaryHub hub, Mock<IConnectedPortfolioTracker> tracker, Mock<HubCallerContext> context) CreateHub(
+    private sealed record HubHarness(
+        TrackPortfolioSummaryHub Hub,
+        Mock<IConnectedPortfolioTracker> Tracker,
+        Mock<IPortfolioQueryService> PortfolioQueryService,
+        Mock<HubCallerContext> Context
+    );
+
+    private static HubHarness CreateHub(
         string connectionId,
-        string? portfolioIdQueryParam)
+        Guid? authenticatedUserId,
+        Guid? ownedPortfolioId,
+        string? portfolioIdQueryParam
+    )
     {
         var tracker = new Mock<IConnectedPortfolioTracker>();
-        var hub = new TrackPortfolioSummaryHub(tracker.Object);
+        var portfolioQueryService = new Mock<IPortfolioQueryService>();
+
+        if (ownedPortfolioId is not null)
+        {
+            var portfolio = new Mock<IPortfolio>();
+            portfolio.SetupGet(p => p.Id).Returns(new PortfolioId(ownedPortfolioId.Value));
+
+            portfolioQueryService
+                .Setup(q => q.FindPortfolioAsync(
+                    It.IsAny<UserId>(),
+                    It.IsAny<CancellationToken>()
+                ))
+                .ReturnsAsync(portfolio.Object);
+        }
+        else
+        {
+            portfolioQueryService
+                .Setup(q => q.FindPortfolioAsync(
+                    It.IsAny<UserId>(),
+                    It.IsAny<CancellationToken>()
+                ))
+                .ReturnsAsync((IPortfolio?)null);
+        }
+
+        var hub = new TrackPortfolioSummaryHub(tracker.Object, portfolioQueryService.Object);
 
         var httpContext = new DefaultHttpContext();
         if (portfolioIdQueryParam is not null)
@@ -33,82 +71,148 @@ public class TrackPortfolioSummaryHubTests
         var contextMock = new Mock<HubCallerContext>();
         contextMock.Setup(c => c.ConnectionId).Returns(connectionId);
         contextMock.Setup(c => c.Features).Returns(features);
+        contextMock.Setup(c => c.ConnectionAborted).Returns(CancellationToken.None);
+        contextMock.Setup(c => c.User).Returns(CreatePrincipal(authenticatedUserId));
 
         hub.Context = contextMock.Object;
         hub.Clients = new Mock<IHubCallerClients>().Object;
         hub.Groups = new Mock<IGroupManager>().Object;
 
-        return (hub, tracker, contextMock);
+        return new HubHarness(hub, tracker, portfolioQueryService, contextMock);
+    }
+
+    private static ClaimsPrincipal CreatePrincipal(Guid? userId)
+    {
+        if (userId is null)
+            return new ClaimsPrincipal(new ClaimsIdentity());
+
+        return new ClaimsPrincipal(
+            new ClaimsIdentity(
+                [new Claim(JwtRegisteredClaimNames.Sub, userId.Value.ToString())],
+                "Bearer"
+            )
+        );
     }
 
     [Fact]
-    public async Task OnConnectedAsync_WithValidPortfolioId_RegistersConnection()
+    public async Task OnConnectedAsync_WithMissingSubject_AbortsWithoutQueryingPortfolios()
     {
         // Arrange
-        var portfolioGuid = Guid.NewGuid();
-        var (hub, tracker, context) = CreateHub("conn-1", portfolioGuid.ToString());
+        var harness = CreateHub("conn-1", authenticatedUserId: null, ownedPortfolioId: Guid.NewGuid(), null);
 
         // Act
-        await hub.OnConnectedAsync();
+        await harness.Hub.OnConnectedAsync();
 
         // Assert
-        tracker.Verify(
-            t => t.Add("conn-1", It.Is<PortfolioId>(p => p.Value == portfolioGuid)),
-            Times.Once);
-        context.Verify(c => c.Abort(), Times.Never);
+        harness.Tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
+        harness.PortfolioQueryService.Verify(
+            q => q.FindPortfolioAsync(It.IsAny<UserId>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
+        harness.Context.Verify(c => c.Abort(), Times.Once);
     }
 
     [Fact]
-    public async Task OnConnectedAsync_WithInvalidPortfolioId_DoesNotRegisterConnectionAndAborts()
+    public async Task OnConnectedAsync_WhenTheUserHasNoPortfolio_AbortsWithoutRegistering()
     {
         // Arrange
-        var (hub, tracker, context) = CreateHub("conn-1", "not-a-guid");
+        var harness = CreateHub("conn-1", Guid.NewGuid(), ownedPortfolioId: null, null);
 
         // Act
-        await hub.OnConnectedAsync();
+        await harness.Hub.OnConnectedAsync();
 
         // Assert
-        tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
-        context.Verify(c => c.Abort(), Times.Once);
+        harness.Tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
+        harness.Context.Verify(c => c.Abort(), Times.Once);
     }
 
     [Fact]
-    public async Task OnConnectedAsync_WithMissingPortfolioId_DoesNotRegisterConnectionAndAborts()
+    public async Task OnConnectedAsync_SubscribesTheConnectionToTheAuthenticatedUsersPortfolio()
     {
         // Arrange
-        var (hub, tracker, context) = CreateHub("conn-1", null);
+        var portfolioId = Guid.NewGuid();
+        var harness = CreateHub("conn-1", Guid.NewGuid(), portfolioId, null);
 
         // Act
-        await hub.OnConnectedAsync();
+        await harness.Hub.OnConnectedAsync();
 
         // Assert
-        tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
-        context.Verify(c => c.Abort(), Times.Once);
+        harness.Tracker.Verify(
+            t => t.Add("conn-1", It.Is<PortfolioId>(p => p.Value == portfolioId)),
+            Times.Once
+        );
+        harness.Context.Verify(c => c.Abort(), Times.Never);
+    }
+
+    [Fact]
+    public async Task OnConnectedAsync_WithMatchingPortfolioIdQuery_RegistersConnection()
+    {
+        // Arrange
+        var portfolioId = Guid.NewGuid();
+        var harness = CreateHub("conn-1", Guid.NewGuid(), portfolioId, portfolioId.ToString());
+
+        // Act
+        await harness.Hub.OnConnectedAsync();
+
+        // Assert
+        harness.Tracker.Verify(
+            t => t.Add("conn-1", It.Is<PortfolioId>(p => p.Value == portfolioId)),
+            Times.Once
+        );
+        harness.Context.Verify(c => c.Abort(), Times.Never);
+    }
+
+    [Fact]
+    public async Task OnConnectedAsync_WithAnotherUsersPortfolioId_AbortsWithoutRegistering()
+    {
+        // Arrange
+        var harness = CreateHub("conn-1", Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid().ToString());
+
+        // Act
+        await harness.Hub.OnConnectedAsync();
+
+        // Assert
+        harness.Tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
+        harness.Context.Verify(c => c.Abort(), Times.Once);
+    }
+
+    [Fact]
+    public async Task OnConnectedAsync_WithMalformedPortfolioId_AbortsWithoutRegistering()
+    {
+        // Arrange
+        var harness = CreateHub("conn-1", Guid.NewGuid(), Guid.NewGuid(), "not-a-guid");
+
+        // Act
+        await harness.Hub.OnConnectedAsync();
+
+        // Assert
+        harness.Tracker.Verify(t => t.Add(It.IsAny<string>(), It.IsAny<PortfolioId>()), Times.Never);
+        harness.Context.Verify(c => c.Abort(), Times.Once);
     }
 
     [Fact]
     public async Task OnDisconnectedAsync_RemovesConnection()
     {
         // Arrange
-        var (hub, tracker, _) = CreateHub("conn-1", Guid.NewGuid().ToString());
+        var harness = CreateHub("conn-1", Guid.NewGuid(), Guid.NewGuid(), null);
 
         // Act
-        await hub.OnDisconnectedAsync(null);
+        await harness.Hub.OnDisconnectedAsync(null);
 
         // Assert
-        tracker.Verify(t => t.Remove("conn-1"), Times.Once);
+        harness.Tracker.Verify(t => t.Remove("conn-1"), Times.Once);
     }
 
     [Fact]
     public async Task OnDisconnectedAsync_WithException_StillRemovesConnection()
     {
         // Arrange
-        var (hub, tracker, _) = CreateHub("conn-1", Guid.NewGuid().ToString());
+        var harness = CreateHub("conn-1", Guid.NewGuid(), Guid.NewGuid(), null);
 
         // Act
-        await hub.OnDisconnectedAsync(new InvalidOperationException("transport error"));
+        await harness.Hub.OnDisconnectedAsync(new InvalidOperationException("transport error"));
 
         // Assert
-        tracker.Verify(t => t.Remove("conn-1"), Times.Once);
+        harness.Tracker.Verify(t => t.Remove("conn-1"), Times.Once);
     }
 }

@@ -895,6 +895,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioBackupError => 'Error al respaldar el portafolio';
 
   @override
+  String get backupWithoutEncryptionTitle => '¿Exportar sin cifrar?';
+
+  @override
+  String get backupWithoutEncryptionBody =>
+      'El archivo contendrá todo tu historial de transacciones en texto plano. Cualquiera que lo abra podrá leerlo. ¿Continuar?';
+
+  @override
+  String get backupWithoutEncryptionConfirm => 'Exportar sin cifrar';
+
+  @override
   String get portfolioRestoreError => 'Error al restaurar el portafolio';
 
   @override
@@ -1123,7 +1133,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get btcPrice => 'Precio de BTC';
 
   @override
-  String get avgBtcPrice => 'Precio promedio de BTC';
+  String get avgCost => 'Coste medio';
 
   @override
   String get netInvested => 'Inversión neta';
@@ -1144,8 +1154,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'El precio de mercado actual de 1 BTC en tu moneda de visualización.';
 
   @override
-  String get avgBtcPriceTooltip =>
-      'El precio medio que pagaste en todas tus transacciones de BTC.';
+  String get avgCostTooltip =>
+      'Tu coste medio ponderado: inversión neta dividida entre los BTC que aún tienes. Es tu precio de equilibrio.';
 
   @override
   String get netInvestedTooltip =>
@@ -2354,14 +2364,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinDesk: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
+      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinGecko: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
 
   @override
   String get privacyDocTransfersTitle => 'Transferencias fuera de la UE/EEE';
 
   @override
   String get privacyDocTransfersBody =>
-      'Algunos destinatarios están en Estados Unidos (CoinDesk, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Hay transferencia cuando la instancia contacta con estos servicios o cuando abres un enlace externo.\n\nCuando es necesario, la transferencia se basa en una decisión de adecuación como el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo (art. 46 del RGPD). Si no se aplica ninguna, se basa en el art. 49.1.b del RGPD, por ser necesaria para prestar el servicio que solicitas.\n\nEl autoalojamiento mantiene más datos en tu propia infraestructura: si ejecutas la API y una instancia propia de Esplora, las direcciones dejan de salir de tu servidor.';
+      'Algunos destinatarios están en Estados Unidos (CoinGecko, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Hay transferencia cuando la instancia contacta con estos servicios o cuando abres un enlace externo.\n\nCuando es necesario, la transferencia se basa en una decisión de adecuación como el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo (art. 46 del RGPD). Si no se aplica ninguna, se basa en el art. 49.1.b del RGPD, por ser necesaria para prestar el servicio que solicitas.\n\nEl autoalojamiento mantiene más datos en tu propia infraestructura: si ejecutas la API y una instancia propia de Esplora, las direcciones dejan de salir de tu servidor.';
 
   @override
   String get privacyDocRetentionTitle => 'Cuánto tiempo se conservan los datos';
