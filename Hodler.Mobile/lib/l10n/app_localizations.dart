@@ -2156,11 +2156,11 @@ abstract class AppLocalizations {
   /// **'BTC Price'**
   String get btcPrice;
 
-  /// Metric label for average Bitcoin purchase price
+  /// Metric label for the weighted average cost per BTC held
   ///
   /// In en, this message translates to:
-  /// **'Avg BTC Price'**
-  String get avgBtcPrice;
+  /// **'Avg Cost'**
+  String get avgCost;
 
   /// Metric label for net fiat amount invested
   ///
@@ -2192,11 +2192,11 @@ abstract class AppLocalizations {
   /// **'The current market price of 1 BTC in your display currency.'**
   String get btcPriceTooltip;
 
-  /// No description provided for @avgBtcPriceTooltip.
+  /// No description provided for @avgCostTooltip.
   ///
   /// In en, this message translates to:
-  /// **'The average price you paid across your BTC transactions.'**
-  String get avgBtcPriceTooltip;
+  /// **'Your weighted average cost: net invested divided by the BTC you still hold. This is your break-even price.'**
+  String get avgCostTooltip;
 
   /// No description provided for @netInvestedTooltip.
   ///

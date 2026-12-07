@@ -140,7 +140,22 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
             ? Convert.ToDouble(netProfitLossFiat.Amount / netInvestedFiat.Amount * 100)
             : 0.0;
 
-        var avgBtcPriceInUsd = new FiatAmount(activeTransactions.Average(x => x.MarketPriceInUsd), FiatCurrency.UsDollar);
+        // The average cost is the break-even price of the BTC still held: net invested
+        // divided by net BTC, in the display currency. It has to agree with the signed
+        // P/L, so sells (already netted out of NetInvested) affect it. A plain mean of
+        // the market price on each transaction date is not a cost basis: it ignores
+        // position size, includes sells, and uses the stored market price rather than
+        // the amount actually paid.
+        var signedNetBitcoin = activeTransactions.Sum(t => t.Type switch
+        {
+            TransactionType.Buy => t.BtcAmount.Amount,
+            TransactionType.Sell => -t.BtcAmount.Amount,
+            _ => 0m
+        });
+
+        var averageCost = signedNetBitcoin > 0
+            ? new FiatAmount(netInvestedFiat.Amount / signedNetBitcoin, displayCurrency)
+            : FiatAmount.Zero(displayCurrency);
 
         var taxFreeTransactions = taxExemptionMinimumHoldingPeriod == Portfolio.AlwaysTaxableHoldingPeriod
             ? []
@@ -176,7 +191,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
             currentValue,
             netProfitLossFiat,
             totalProfitLossPercentage,
-            avgBtcPriceInUsd,
+            averageCost,
             taxFreeFiatAmount,
             taxFreeFiatAmountPercentage
         );

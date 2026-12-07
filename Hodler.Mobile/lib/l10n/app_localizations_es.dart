@@ -1123,7 +1123,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get btcPrice => 'Precio de BTC';
 
   @override
-  String get avgBtcPrice => 'Precio promedio de BTC';
+  String get avgCost => 'Coste medio';
 
   @override
   String get netInvested => 'Inversión neta';
@@ -1144,8 +1144,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'El precio de mercado actual de 1 BTC en tu moneda de visualización.';
 
   @override
-  String get avgBtcPriceTooltip =>
-      'El precio medio que pagaste en todas tus transacciones de BTC.';
+  String get avgCostTooltip =>
+      'Tu coste medio ponderado: inversión neta dividida entre los BTC que aún tienes. Es tu precio de equilibrio.';
 
   @override
   String get netInvestedTooltip =>

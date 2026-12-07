@@ -1104,7 +1104,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get btcPrice => 'BTC Price';
 
   @override
-  String get avgBtcPrice => 'Avg BTC Price';
+  String get avgCost => 'Avg Cost';
 
   @override
   String get netInvested => 'Net Invested';
@@ -1125,8 +1125,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The current market price of 1 BTC in your display currency.';
 
   @override
-  String get avgBtcPriceTooltip =>
-      'The average price you paid across your BTC transactions.';
+  String get avgCostTooltip =>
+      'Your weighted average cost: net invested divided by the BTC you still hold. This is your break-even price.';
 
   @override
   String get netInvestedTooltip =>

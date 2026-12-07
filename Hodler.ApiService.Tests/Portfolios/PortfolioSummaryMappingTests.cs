@@ -37,6 +37,11 @@ public class PortfolioSummaryMappingTests
         Assert.Equal(74_448.80m, dto.PortfolioValue.Amount, 2);
         Assert.Equal(-17_794.07m, dto.FiatReturnOnInvestment.Amount, 2);
         Assert.Equal(-19.29d, dto.FiatReturnOnInvestmentPercentage, 2);
+        Assert.Equal(51_244.41m, dto.AverageBitcoinPrice.Amount, 2);
+        Assert.Equal(
+            Hodler.Contracts.Shared.FiatCurrency.UsDollar,
+            dto.AverageBitcoinPrice.FiatCurrency
+        );
         Assert.Equal(10_000m, dto.TaxFreeFiatAmount.Amount, 2);
         Assert.Equal(20d, dto.TaxFreeFiatAmountPercentage, 2);
     }

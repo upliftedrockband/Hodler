@@ -1100,7 +1100,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get btcPrice => 'سعر BTC';
 
   @override
-  String get avgBtcPrice => 'متوسط سعر BTC';
+  String get avgCost => 'متوسط التكلفة';
 
   @override
   String get netInvested => 'صافي الاستثمار';
@@ -1121,8 +1121,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'سعر السوق الحالي لبيتكوين واحد بعملة العرض الخاصة بك.';
 
   @override
-  String get avgBtcPriceTooltip =>
-      'متوسط السعر الذي دفعته عبر جميع معاملات البيتكوين.';
+  String get avgCostTooltip =>
+      'متوسط تكلفتك المرجّح: صافي الاستثمار مقسومًا على البيتكوين الذي لا تزال تملكه. هذا هو سعر التعادل الخاص بك.';
 
   @override
   String get netInvestedTooltip =>
