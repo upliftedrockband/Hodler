@@ -214,14 +214,20 @@ app.Use(
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// Swagger publishes the full route/DTO surface, so it is not exposed by
+// default outside Development. A self-hoster can opt in explicitly with
+// Swagger:Enabled=true (for example while debugging a deployment).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))
 {
-    c.SwaggerEndpoint(
-        "/swagger/v1/swagger.json",
-        ServiceConstants.SwaggerDocumentName
-    );
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            ServiceConstants.SwaggerDocumentName
+        );
+    });
+}
 
 app.UseCors(ServiceConstants.CorsPolicy);
 
