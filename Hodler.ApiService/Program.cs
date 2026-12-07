@@ -280,6 +280,22 @@ app.Use(
             "camera=(), microphone=(), geolocation=()"
         );
 
+        // The API also serves the Flutter web shell. A CSP limits what an injected
+        // script could load or exfiltrate to, and blocks framing/plugins outright.
+        // Flutter's bootstrap and the optional CanvasKit CDN need inline/eval and
+        // gstatic; everything else stays same-origin.
+        context.Response.Headers.Append(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'self'; form-action 'self'; "
+                + "frame-ancestors 'none'; object-src 'none'; "
+                + "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.gstatic.com; "
+                + "style-src 'self' 'unsafe-inline'; "
+                + "img-src 'self' data: blob:; "
+                + "font-src 'self' data: https://www.gstatic.com; "
+                + "connect-src 'self' https://www.gstatic.com; "
+                + "worker-src 'self' blob:"
+        );
+
         // Browsers only honour HSTS over HTTPS, so it is safe to send on plain
         // HTTP as well; this also covers a proxy that does not forward the
         // original scheme.
