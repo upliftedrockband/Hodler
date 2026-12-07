@@ -7,7 +7,7 @@ public static class ServiceConstants
     public const string ApiVersionShort = "v1";
     public const string RedisCache = "cache";
     public const string Title = "Hodler.Api";
-    public const string CorsPolicyAllowAll = "AllowAll";
+    public const string CorsPolicy = "HodlerCors";
     public const string DatabaseName = "hodler-db";
     public const string RateLimitWalletConnect = "wallet-connect";
     public const string RateLimitTwoFactor = "two-factor";

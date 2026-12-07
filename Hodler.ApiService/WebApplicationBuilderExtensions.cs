@@ -172,14 +172,36 @@ public static class WebApplicationBuilderExtensions
 
         builder.Services.AddCors(options =>
         {
+            var allowedOrigins = builder.Configuration
+                .GetSection("Cors:AllowedOrigins")
+                .Get<string[]>() ?? [];
+
             options.AddPolicy(
-                ServiceConstants.CorsPolicyAllowAll,
+                ServiceConstants.CorsPolicy,
                 policy =>
                 {
-                    policy
-                        .AllowAnyMethod()
-                        .AllowAnyHeader()
-                        .AllowAnyOrigin();
+                    policy.AllowAnyMethod().AllowAnyHeader();
+
+                    if (allowedOrigins.Length > 0)
+                    {
+                        // An explicit allowlist is the supported production setup:
+                        // the SPA is normally served from the API origin, so only
+                        // extra origins (a separate web client, a preview URL) need
+                        // to be named here.
+                        policy.WithOrigins(allowedOrigins);
+                    }
+                    else if (builder.Environment.IsDevelopment())
+                    {
+                        // The Aspire Flutter dev server runs on another port, so
+                        // development keeps the previous permissive behaviour.
+                        policy.AllowAnyOrigin();
+                    }
+                    else
+                    {
+                        // No cross-origin client is configured; same-origin requests
+                        // work without CORS headers. This is intentionally closed.
+                        policy.WithOrigins([]);
+                    }
                 });
         });
 

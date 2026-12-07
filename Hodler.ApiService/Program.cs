@@ -223,7 +223,7 @@ app.UseSwaggerUI(c =>
     );
 });
 
-app.UseCors(ServiceConstants.CorsPolicyAllowAll);
+app.UseCors(ServiceConstants.CorsPolicy);
 
 
 app.MapDefaultEndpoints();

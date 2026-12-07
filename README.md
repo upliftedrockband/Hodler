@@ -135,6 +135,12 @@ every `v*.*.*` release tag.
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 
+Cross-origin browser clients are denied by default. The Flutter web client is served by the API
+itself, so same-origin requests need no CORS entry. To allow a separate web origin, list it under
+`Cors:AllowedOrigins` (for example JSON `{ "Cors": { "AllowedOrigins": ["https://app.example.com"] } }`,
+or the environment variable `Cors__AllowedOrigins__0`). Development keeps the permissive policy so
+the Aspire Flutter dev server on another port can call the API.
+
 Historical prices come from the keyless [CoinGecko](https://www.coingecko.com/en/api) market-chart
 endpoint, and the embedded seed supplies the older history. CoinGecko's free plan serves roughly
 the last year, so a deployment never needs a provider API key.
