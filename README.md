@@ -141,6 +141,12 @@ itself, so same-origin requests need no CORS entry. To allow a separate web orig
 or the environment variable `Cors__AllowedOrigins__0`). Development keeps the permissive policy so
 the Aspire Flutter dev server on another port can call the API.
 
+Reverse proxies normally terminate TLS and forward plain HTTP. `ForwardedHeaders:Enabled` (default
+`true`) makes the API honour `X-Forwarded-For`/`X-Forwarded-Proto` so HSTS is emitted and rate
+limits use the real client address. Only the nearest hop is trusted; set
+`ForwardedHeaders:KnownProxies` to the proxy IPs, or `ForwardedHeaders:Enabled=false` when the API
+is reached directly.
+
 Historical prices come from the keyless [CoinGecko](https://www.coingecko.com/en/api) market-chart
 endpoint, and the embedded seed supplies the older history. CoinGecko's free plan serves roughly
 the last year, so a deployment never needs a provider API key.

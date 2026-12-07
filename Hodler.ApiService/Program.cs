@@ -11,8 +11,10 @@ using Hodler.Integration.ExternalApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
 using Hodler.ServiceDefaults;
 using Mapster;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
+using System.Net;
 using System.Threading.RateLimiting;
 
 // Normalize the connection strings, port and signing secret that managed platforms inject
@@ -21,6 +23,36 @@ DeploymentEnvironment.Apply();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
+// Every documented deployment terminates TLS at a proxy (Render, DigitalOcean,
+// Railway, compose) and forwards plain HTTP. Without this the request looks like
+// HTTP, so HSTS is never sent and every client IP collapses to the proxy address,
+// which also merges the per-address rate-limit partitions. ForwardLimit=1 trusts
+// only the hop nearest to the app, so an attacker cannot prepend a fake address
+// that survives a single proxy. Set ForwardedHeaders:Enabled=false when the API
+// is reached directly, and list ForwardedHeaders:KnownProxies to pin the proxy.
+var forwardedHeadersEnabled = builder.Configuration.GetValue("ForwardedHeaders:Enabled", true);
+if (forwardedHeadersEnabled)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+
+        var configuredProxies = builder.Configuration
+            .GetSection("ForwardedHeaders:KnownProxies")
+            .Get<string[]>() ?? [];
+
+        options.KnownProxies.Clear();
+        options.KnownIPNetworks.Clear();
+
+        foreach (var value in configuredProxies)
+        {
+            if (IPAddress.TryParse(value, out var address))
+                options.KnownProxies.Add(address);
+        }
+    });
+}
 
 // Add service defaults & Aspire components.
 builder.AddServiceDefaults();
@@ -179,6 +211,11 @@ builder.Services.AddHostedService(
 
 var app = builder.Build();
 
+// Must run before anything that reads the scheme or client address (HSTS,
+// rate limiting, logging).
+if (forwardedHeadersEnabled)
+    app.UseForwardedHeaders();
+
 // SignalR
 app.UseResponseCompression();
 // Configure the HTTP request pipeline.
@@ -195,13 +232,13 @@ app.Use(
             "camera=(), microphone=(), geolocation=()"
         );
 
-        if (context.Request.IsHttps)
-        {
-            context.Response.Headers.Append(
-                "Strict-Transport-Security",
-                "max-age=31536000; includeSubDomains"
-            );
-        }
+        // Browsers only honour HSTS over HTTPS, so it is safe to send on plain
+        // HTTP as well; this also covers a proxy that does not forward the
+        // original scheme.
+        context.Response.Headers.Append(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains"
+        );
 
         if (context.Request.Path.StartsWithSegments("/api"))
             context.Response.Headers.Append("Cache-Control", "no-store");
