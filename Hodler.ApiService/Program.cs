@@ -324,6 +324,11 @@ app.UseRateLimiter();
 app.MapControllers();
 app.MapHub<TrackPortfolioSummaryHub>("/hub/trackPortfolioSummary").RequireAuthorization();
 
+// Unknown API routes must not fall through to the SPA shell: a 200 HTML response
+// hides typos, lets a scanner map nonexistent endpoints, and would make a
+// client-side router treat a bad call as success.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+
 // SPA fallback: serve index.html for non-API routes not matched by static files.
 app.MapFallbackToFile("index.html");
 
