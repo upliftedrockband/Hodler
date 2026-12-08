@@ -3,7 +3,7 @@ namespace Hodler.ApiService;
 public static class ServiceConstants
 {
     public const string SwaggerDocumentName = "Hodler API v1";
-    public const string ApiVersion = "1.0.0";
+    public const string ApiVersion = "1.1.2";
     public const string ApiVersionShort = "v1";
     public const string RedisCache = "cache";
     public const string Title = "Hodler.Api";
