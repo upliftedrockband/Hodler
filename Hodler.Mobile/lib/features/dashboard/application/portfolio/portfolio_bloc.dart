@@ -35,6 +35,15 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<WalletsUpdatedFromHub>(_onWalletsUpdatedFromHub);
   }
 
+  /// The latest summary, when one has been loaded.
+  ///
+  /// Surfaces that only need the live price or the display currency (the
+  /// donation dialog) read this instead of matching every portfolio state.
+  PortfolioSummaryDto? get summary => switch (state) {
+    PortfolioSummaryLoaded(:final portfolioSummary) => portfolioSummary,
+    _ => null,
+  };
+
   Future<void> _onRestoreCachedPortfolio(
     RestoreCachedPortfolio event,
     Emitter<PortfolioState> emit,

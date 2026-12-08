@@ -106,6 +106,93 @@ jobs:
           cache-from: type=gha,scope=server
           cache-to: type=gha,mode=max,scope=server
 
+      # Unit tests cannot catch an entrypoint that drops a hyphenated environment
+      # variable or an image that listens on the wrong port. Start the image with
+      # the exact environment from docker-compose.yaml (including the legacy
+      # ConnectionStrings__hodler-db key) against real Postgres and Redis, then
+      # fail the workflow if it does not answer /health and /api/version in 60s.
+      - name: Smoke test the built image
+        shell: bash
+        env:
+          IMAGE: ${{ env.SERVER_IMAGE }}@${{ steps.build-and-push.outputs.digest }}
+        run: |
+          set -euo pipefail
+
+          network="hodler-smoke-${GITHUB_RUN_ID}"
+          postgres_password="$(openssl rand -hex 16)"
+          cache_password="$(openssl rand -hex 16)"
+          jwt_secret="$(openssl rand -hex 32)"
+
+          cleanup() {
+            docker rm -f hodler-smoke hodler-smoke-postgres hodler-smoke-cache >/dev/null 2>&1 || true
+            docker network rm "$network" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          docker pull "$IMAGE"
+          docker network create "$network"
+
+          docker run -d --name hodler-smoke-postgres --network "$network" \
+            --network-alias postgres \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD="$postgres_password" \
+            -e POSTGRES_DB=hodler-db \
+            postgres:15-alpine
+
+          docker run -d --name hodler-smoke-cache --network "$network" \
+            --network-alias cache \
+            redis:7-alpine redis-server --requirepass "$cache_password"
+
+          for attempt in $(seq 1 60); do
+            if docker exec hodler-smoke-postgres pg_isready -U postgres -d hodler-db >/dev/null 2>&1 \
+               && docker exec hodler-smoke-cache redis-cli -a "$cache_password" ping 2>/dev/null | grep -q PONG; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "::error::Postgres or Redis did not become ready within 60 seconds."
+              docker logs hodler-smoke-postgres || true
+              docker logs hodler-smoke-cache || true
+              exit 1
+            fi
+            sleep 1
+          done
+
+          docker run -d --name hodler-smoke --network "$network" \
+            -e POSTGRES_PASSWORD="$postgres_password" \
+            -e CACHE_PASSWORD="$cache_password" \
+            -e ASPNETCORE_HTTP_PORTS=5469 \
+            -e "ConnectionStrings__hodler-db=Host=postgres;Port=5432;Username=postgres;Password=$postgres_password;Database=hodler-db" \
+            -e "ConnectionStrings__cache=cache:6379,password=$cache_password" \
+            -e Jwt__SecretKey="$jwt_secret" \
+            -e ApiKeyEncryption__Key= \
+            -e Bitcoin__BlockstreamUrl=https://blockstream.info/api \
+            -e Bitcoin__MaxTransactionsPerAddress=2000 \
+            -e Bitcoin__PageRequestIntervalMilliseconds=1000 \
+            -e Bitcoin__PricesSeed__Enabled=true \
+            -p 127.0.0.1:5469:5469 \
+            "$IMAGE"
+
+          healthy=false
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5469/health >/dev/null 2>&1 \
+               && curl -fsS http://127.0.0.1:5469/api/version >/dev/null 2>&1; then
+              healthy=true
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' hodler-smoke 2>/dev/null || echo false)" != "true" ]; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$healthy" != "true" ]; then
+            echo "::error::Hodler container did not become healthy within 60 seconds."
+            docker logs hodler-smoke || true
+            exit 1
+          fi
+
+          curl -fsS http://127.0.0.1:5469/api/version
+
       # GHCR does not implement the OCI 1.1 Referrers API, so cosign would have
       # to store the signature as a `sha256-<digest>.sig` tag inside the image
       # package. Sign offline instead and publish the bundle as a release asset,

@@ -46,6 +46,11 @@ flutter build web --release --base-href "/" --pwa-strategy offline-first
 - Yearly performance and portfolio metrics come from `/api/Portfolio/valueChart` and `/api/Portfolio/summary`. `valueChart` carries a backend-calculated `yearlyPerformance` list (year, fiat delta, percentage change, year-end value, net invested); render that list directly. Never calculate year deltas, percentages, net invested, or value changes from chart points or transaction lists.
 - On-chain wallet transactions are not editable ledger entries. Never route them through `AddTransactionForm` (that would create a manual transaction). Their only editable field is the note: `TransactionService.updateTransactionNote` → `POST /api/Portfolio/transactions/{id}/note`. Swipe-to-delete/edit is disabled only while the source wallet is connected; the details page shows note editing instead. A wallet row whose wallet is unknown (no `source.identifier`) or no longer in the dashboard's connected-wallet set is an orphaned import and stays deletable (swipe-to-delete, or Delete on the details page), so it cannot be stuck in the ledger. Pass the connected wallet ids from the dashboard to `TransactionsPage` for that check; a null set keeps every identified wallet row read-only.
 
+## Support surface
+
+- The voluntary support routes render in exactly two places: the settings `CommunitySupportSection` and the landing `_SupportBlock`. They must stay identical (the coffee / Ko-fi / bitcoin trio built from `SupportServiceButton` and `SupportServiceButtons`), so change them together.
+- The bitcoin button does not leave the app: it opens `showDonateBitcoinDialog`, which shows `AppLinks.bitcoinDonationAddress`, a QR of the full `bitcoin:` payment request and an "Open in wallet" hand-off. The amount presets are fiat (10/25/50) in the display currency and prefill the bitcoin they buy. Inside the app the currency and price come from `PortfolioBloc`'s loaded summary (`currentBitcoinPrice`), with `SettingsBloc`'s `displayCurrency` and USD as fallbacks; the signed-out landing asks `PublicBitcoinPriceService` (the anonymous `/api/Market/bitcoinPrice` route). No price means no preset tiles — never invent a conversion.
+
 ## Localization
 
 - User-facing strings go through `AppLocalizations.of(context)!`.
