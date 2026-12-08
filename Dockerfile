@@ -68,9 +68,6 @@ RUN test -f ./wwwroot/index.html || (echo "ERROR: Flutter web files missing from
 RUN sed -i 's|</head>|<meta name="hodler-embedded" content="true"></head>|' ./wwwroot/index.html \
     && grep -q 'name="hodler-embedded"' ./wwwroot/index.html
 
-COPY entrypoint.sh .
-RUN chmod +x /app/entrypoint.sh
-
 ENV ASPNETCORE_ENVIRONMENT=${ENVIRONMENT} \
     DOTNET_ENVIRONMENT=${ENVIRONMENT}
 
@@ -78,4 +75,5 @@ ENV ASPNETCORE_ENVIRONMENT=${ENVIRONMENT} \
 RUN useradd --no-log-init --system --user-group --home-dir /app appuser
 RUN chown -R appuser:appuser /app
 USER appuser
-ENTRYPOINT ["/app/entrypoint.sh"]
+
+ENTRYPOINT ["dotnet", "Hodler.ApiService.dll"]

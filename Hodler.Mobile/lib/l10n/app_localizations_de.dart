@@ -1362,11 +1362,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get donateSubtitle =>
-      'Wenn Hodler Ihnen beim Verfolgen Ihres Portfolios hilft, können Sie sich mit einem einmaligen Kaffee bedanken.';
+      'Wenn Hodler Ihnen beim Verfolgen Ihres Portfolios hilft, können Sie sich auf die Art bedanken, die Ihnen passt.';
 
   @override
   String get donationLegalNote =>
-      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters.';
+      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Kaffee- und Ko-fi-Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters. Die Bitcoin-Schaltfläche zeigt die On-Chain-Adresse dieser Instanz in einem Dialog an; Hodler verarbeitet keine Zahlung.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2023,6 +2023,42 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get supportBitcoinButton => 'Spenden';
+
+  @override
+  String get supportBitcoinTooltip => 'Bitcoin spenden';
+
+  @override
+  String get donateBitcoinIntro =>
+      'Scannen Sie den QR-Code oder öffnen Sie Ihre Bitcoin-Wallet. Optional können Sie unten einen Betrag vorbefüllen.';
+
+  @override
+  String get donateBitcoinSendWith => 'Mit Bitcoin senden';
+
+  @override
+  String get donateBitcoinOnly => 'NUR BITCOIN · ON-CHAIN';
+
+  @override
+  String get donateBitcoinOpenInWallet => 'In Wallet öffnen';
+
+  @override
+  String get donateBitcoinCopyAddress => 'Adresse kopieren';
+
+  @override
+  String get donateBitcoinPrefillAmount => 'Betrag vorbefüllen (optional)';
+
+  @override
+  String get donateBitcoinBtcAmount => 'BTC-Betrag';
+
+  @override
+  String get donateBitcoinQrLabel => 'QR-Code der Bitcoin-Spendenadresse';
+
+  @override
+  String donateBitcoinPresetBtc(String btc) {
+    return '≈ $btc BTC';
+  }
 
   @override
   String get supportKofiButton => 'Unterstütze mich auf Ko-fi';

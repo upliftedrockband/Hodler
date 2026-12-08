@@ -179,14 +179,17 @@ void main() {
     expect(find.text('Support the project'), findsOneWidget);
     expect(find.text('Buy me a coffee'), findsOneWidget);
     expect(find.text('Support me on Ko-fi'), findsOneWidget);
+    expect(find.text('Donate'), findsOneWidget);
     expect(find.text('Pay by card'), findsNothing);
     expect(find.textContaining('git clone'), findsNothing);
 
-    // Both tip buttons lead with the provider's bundled mark: the panel names
-    // the services, so a bare open-in-new glyph left them unidentifiable.
+    // Every support button leads with its bundled mark: the panel names the
+    // services, so a bare open-in-new glyph left them unidentifiable. The
+    // Bitcoin mark follows its label and carries the word "bitcoin" itself.
     for (final mark in const [
       'assets/images/support/buymeacoffee.png',
       'assets/images/support/kofi.png',
+      'assets/images/support/bitcoin.png',
     ]) {
       expect(
         find.byWidgetPredicate(
@@ -408,10 +411,7 @@ void main() {
 
     expect(find.text('Terms of Use and Disclaimer'), findsOneWidget);
     expect(find.text('Last updated: December 2026'), findsOneWidget);
-    expect(
-      find.textContaining('operated by Assem Hussein'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('operated by Assem Hussein'), findsOneWidget);
     expect(find.text('Scope and provider'), findsWidgets);
     expect(find.text('Limitation of liability'), findsWidgets);
 

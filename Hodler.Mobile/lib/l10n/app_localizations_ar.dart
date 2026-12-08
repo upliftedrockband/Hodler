@@ -1340,11 +1340,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get donateSubtitle =>
-      'إذا كان Hodler يساعدك في متابعة محفظتك، يمكنك شكرنا بقهوة لمرة واحدة.';
+      'إذا كان Hodler يساعدك في متابعة محفظتك، يمكنك شكره بالطريقة التي تناسبك.';
 
   @override
   String get donationLegalNote =>
-      'دعم تطوعي فقط. هذا ليس تبرعًا معفى من الضرائب ولا يمنح الحق في أي سلع أو خدمات. يظل Hodler مجانيًا ويعمل بكامل وظائفه دون دعم. تفتح الأزرار buymeacoffee.com (Buy Me a Coffee، الولايات المتحدة) أو ko-fi.com (Ko-fi) في متصفحك، حيث تنطبق سياسة الخصوصية وشروط ذلك المزود.';
+      'دعم تطوعي فقط. هذا ليس تبرعًا معفى من الضرائب ولا يمنح الحق في أي سلع أو خدمات. يظل Hodler مجانيًا ويعمل بكامل وظائفه دون دعم. تفتح أزرار القهوة وKo-fi مواقع buymeacoffee.com (Buy Me a Coffee، الولايات المتحدة) أو ko-fi.com (Ko-fi) في متصفحك، حيث تنطبق سياسة الخصوصية وشروط ذلك المزود. يعرض زر البيتكوين عنوان السلسلة لهذه النسخة في نافذة حوار؛ ولا يعالج Hodler الدفع.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1985,6 +1985,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get supportBitcoinButton => 'تبرع';
+
+  @override
+  String get supportBitcoinTooltip => 'تبرع بالبيتكوين';
+
+  @override
+  String get donateBitcoinIntro =>
+      'امسح رمز QR أو افتح محفظة البيتكوين. يمكنك اختياريًا تعبئة مبلغ أدناه.';
+
+  @override
+  String get donateBitcoinSendWith => 'أرسل بالبيتكوين';
+
+  @override
+  String get donateBitcoinOnly => 'بيتكوين فقط · على السلسلة';
+
+  @override
+  String get donateBitcoinOpenInWallet => 'افتح في المحفظة';
+
+  @override
+  String get donateBitcoinCopyAddress => 'نسخ العنوان';
+
+  @override
+  String get donateBitcoinPrefillAmount => 'تعبئة مبلغ (اختياري)';
+
+  @override
+  String get donateBitcoinBtcAmount => 'مبلغ BTC';
+
+  @override
+  String get donateBitcoinQrLabel => 'رمز QR لعنوان التبرع بالبيتكوين';
+
+  @override
+  String donateBitcoinPresetBtc(String btc) {
+    return '≈ $btc BTC';
+  }
 
   @override
   String get supportKofiButton => 'ادعمني على Ko-fi';

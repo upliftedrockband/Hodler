@@ -22,6 +22,7 @@ import '../application/privacy_cubit.dart';
 import '../services/biometric/biometric_service.dart';
 import '../services/locale_storage_service.dart';
 import '../services/notification_service.dart';
+import '../services/public_bitcoin_price_service.dart';
 import '../services/server_storage_service.dart';
 import '../services/token_storage_service.dart';
 
@@ -38,6 +39,7 @@ Future<void> registerServices() async {
   registerTransactionServices();
   registerInsightsServices();
   registerSettingsServices();
+  registerMarketServices();
 }
 
 void registerBiometricServices() {
@@ -92,6 +94,14 @@ void registerSettingsServices() {
   );
   getIt.registerFactory<TwoFactorBloc>(
     () => TwoFactorBloc(getIt<TwoFactorService>()),
+  );
+}
+
+/// The landing page is signed out, so its donation presets price themselves
+/// through the anonymous market route instead of a portfolio summary.
+void registerMarketServices() {
+  getIt.registerSingleton<PublicBitcoinPriceService>(
+    PublicBitcoinPriceService(getIt<Dio>()),
   );
 }
 

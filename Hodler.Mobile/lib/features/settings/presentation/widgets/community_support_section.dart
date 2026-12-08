@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/app_links.dart';
+import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/donate_bitcoin_dialog.dart';
 import 'package:hodler/core/widgets/hodler_buttons.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
 import 'package:hodler/core/widgets/support_service_button.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/settings/application/settings_bloc.dart';
+import 'package:hodler/features/settings/application/settings_state.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 /// Community and voluntary support actions shown at the bottom of settings.
@@ -59,15 +65,32 @@ class CommunitySupportSection extends StatelessWidget {
                 label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
               );
+              // Bitcoin stays on this device: the button opens the project's
+              // on-chain address in a dialog instead of a provider website.
+              // The presets follow the portfolio's display currency, so the
+              // dialog opens with the same price the rest of the app shows.
+              final bitcoin = SupportServiceButton.bitcoin(
+                label: l10n.supportBitcoinButton,
+                tooltip: l10n.supportBitcoinTooltip,
+                onPressed: () {
+                  final presets = _donationPresets(context);
+                  showDonateBitcoinDialog(
+                    context,
+                    currency: presets.currency,
+                    bitcoinPrice: presets.price,
+                  );
+                },
+              );
               final support = _CommunityActionCard(
                 icon: Icons.local_cafe_outlined,
                 title: l10n.donateTitle,
                 description: l10n.donateSubtitle,
-                // The same provider pair the landing uses: it fills the card's
+                // The same provider trio the landing uses: it fills the card's
                 // content width instead of leaving a dead column beside it.
                 actions: SupportServiceButtons(
                   coffee: coffee,
                   kofi: kofi,
+                  bitcoin: bitcoin,
                   // The card's own content measure, not the section's: in the
                   // two-column layout this card is only half the width.
                   stacked: SupportServiceButtons.stacksAt(
@@ -139,6 +162,34 @@ class CommunitySupportSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// The currency and, when the dashboard already has it, the live bitcoin
+  /// price that price the donation presets.
+  ///
+  /// The summary is the authority: its `currentBitcoinPrice` is in the display
+  /// currency, so the tiles match the rest of the app without a network call.
+  /// Before the summary loads (or in a tree without providers, such as a widget
+  /// test) the settings selection supplies the currency and the dialog asks the
+  /// public route instead.
+  ({FiatCurrency currency, double? price}) _donationPresets(
+    BuildContext context,
+  ) {
+    final summary = context.read<PortfolioBloc?>()?.summary;
+    final price = summary?.currentBitcoinPrice;
+    if (price != null &&
+        price.fiatCurrency != FiatCurrency.none &&
+        price.amount > 0) {
+      return (currency: price.fiatCurrency, price: price.amount);
+    }
+
+    final settings = context.read<SettingsBloc?>()?.state;
+    return (
+      currency: settings is SettingsLoaded
+          ? settings.displayCurrency
+          : FiatCurrency.usDollar,
+      price: null,
     );
   }
 }

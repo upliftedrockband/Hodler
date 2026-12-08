@@ -1,10 +1,15 @@
 using Hodler.Application.BitcoinNews.Queries.GetBitcoinNews;
+using Hodler.Application.BitcoinPrices.Queries.CurrentBitcoinPrice;
 using Hodler.Application.BitcoinPrices.Queries.MarketSentiment;
 using Hodler.Contracts.BitcoinNews;
 using Hodler.Contracts.BitcoinPrices;
 using Mapster;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using ContractFiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
+using FiatAmountDto = Hodler.Contracts.Shared.FiatAmountDto;
 
 namespace Hodler.ApiService.Market;
 
@@ -14,6 +19,40 @@ namespace Hodler.ApiService.Market;
 [Route("api/[controller]")]
 public class MarketController(IMediator mediator) : ApiController
 {
+    /// <summary>
+    /// Reports the current market price of one bitcoin in the requested currency.
+    /// </summary>
+    /// <remarks>
+    /// Anonymous on purpose: the signed-out landing page prices its fiat donation
+    /// presets with it and has no session to authenticate with. The reading is
+    /// public market data, and the ticker behind it is cached for 20 seconds, so
+    /// the route cannot amplify traffic to the price publisher.
+    /// </remarks>
+    /// <param name="currency">The fiat currency the price should be expressed in.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
+    [HttpGet("bitcoinPrice")]
+    [AllowAnonymous]
+    [EnableRateLimiting(ServiceConstants.RateLimitMarketPrice)]
+    [ProducesResponseType(typeof(FiatAmountDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetCurrentBitcoinPriceAsync(
+        [FromQuery] ContractFiatCurrency currency,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!Enum.IsDefined(currency))
+            return BadRequest("Unsupported fiat currency.");
+
+        var price = await mediator.Send(
+            new CurrentBitcoinPriceQuery(
+                Domain.Shared.Models.FiatCurrency.GetById((int)currency)
+            ),
+            cancellationToken
+        );
+
+        return Ok(price.Adapt<FiatAmountDto>());
+    }
+
     /// <summary>
     /// Reports the Crypto Fear &amp; Greed Index reading the instance has cached.
     /// </summary>

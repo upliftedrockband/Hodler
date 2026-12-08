@@ -214,6 +214,23 @@ builder.Services.AddRateLimiter(options =>
                 }
             )
     );
+
+    // The public price route prices the landing's donation presets for anyone,
+    // session or not. The reading is cached upstream for 20 seconds, so this
+    // budget only needs to keep a single client from hammering the instance.
+    options.AddPolicy(
+        ServiceConstants.RateLimitMarketPrice,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
 });
 
 static string ClientAddress(HttpContext context) =>

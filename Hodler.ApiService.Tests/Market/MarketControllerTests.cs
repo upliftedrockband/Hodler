@@ -1,5 +1,6 @@
 using Hodler.ApiService.Market;
 using Hodler.Application.BitcoinNews.Queries.GetBitcoinNews;
+using Hodler.Application.BitcoinPrices.Queries.CurrentBitcoinPrice;
 using Hodler.Application.BitcoinPrices.Queries.MarketSentiment;
 using Hodler.Contracts.BitcoinNews;
 using Hodler.Contracts.BitcoinPrices;
@@ -7,12 +8,71 @@ using Hodler.Domain.BitcoinNews.Models;
 using Hodler.Domain.BitcoinPrices.Models;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using ContractFiatCurrency = Hodler.Contracts.Shared.FiatCurrency;
+using FiatAmountDto = Hodler.Contracts.Shared.FiatAmountDto;
+using DomainFiatAmount = Hodler.Domain.Shared.Models.FiatAmount;
+using DomainFiatCurrency = Hodler.Domain.Shared.Models.FiatCurrency;
 
 namespace Hodler.ApiService.Tests.Market;
 
 public class MarketControllerTests
 {
     private static readonly DateTimeOffset UpdatedAt = new(2026, 12, 2, 0, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public async Task GetCurrentBitcoinPriceAsync_ReturnsTheTickerInTheRequestedCurrency()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator
+            .Setup(x =>
+                x.Send(It.IsAny<CurrentBitcoinPriceQuery>(), It.IsAny<CancellationToken>())
+            )
+            .ReturnsAsync(new DomainFiatAmount(93456.78m, DomainFiatCurrency.Euro));
+
+        var controller = new MarketController(mediator.Object);
+
+        var result = await controller.GetCurrentBitcoinPriceAsync(
+            ContractFiatCurrency.Euro,
+            CancellationToken.None
+        );
+
+        var dto = Assert.IsType<FiatAmountDto>(
+            Assert.IsType<OkObjectResult>(result).Value
+        );
+        Assert.Equal(93456.78m, dto.Amount);
+        Assert.Equal(ContractFiatCurrency.Euro, dto.FiatCurrency);
+
+        mediator.Verify(x =>
+            x.Send(
+                It.Is<CurrentBitcoinPriceQuery>(query =>
+                    query.FiatCurrency.Id == DomainFiatCurrency.Euro.Id
+                ),
+                It.IsAny<CancellationToken>()
+            )
+        );
+    }
+
+    [Fact]
+    public async Task GetCurrentBitcoinPriceAsync_WhenTheCurrencyIsUnknown_ReturnsBadRequest()
+    {
+        var mediator = new Mock<IMediator>();
+        var controller = new MarketController(mediator.Object);
+
+        var result = await controller.GetCurrentBitcoinPriceAsync(
+            (ContractFiatCurrency)99,
+            CancellationToken.None
+        );
+
+        Assert.IsType<BadRequestObjectResult>(result);
+        mediator.Verify(
+            x =>
+                x.Send(
+                    It.IsAny<CurrentBitcoinPriceQuery>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
+    }
 
     [Fact]
     public async Task GetMarketSentimentAsync_ReturnsTheCachedReading()

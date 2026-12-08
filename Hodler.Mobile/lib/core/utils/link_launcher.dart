@@ -5,13 +5,16 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Opens [url] in the platform browser and shows a localized error if the
 /// link cannot be opened.
-Future<void> openExternalLink(BuildContext context, String url) async {
+Future<void> openExternalLink(BuildContext context, String url) =>
+    openExternalUri(context, Uri.parse(url));
+
+/// Same contract as [openExternalLink] for an already built [uri]. Custom
+/// schemes such as `bitcoin:` are handed to the platform the same way, so a
+/// wallet request opens in the user's wallet instead of an in-app browser.
+Future<void> openExternalUri(BuildContext context, Uri uri) async {
   var launched = false;
   try {
-    launched = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
+    launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {
     launched = false;
   }

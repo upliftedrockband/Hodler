@@ -103,7 +103,8 @@ static void PrintUsage()
           seed    Apply the seed embedded in Hodler.Integration.Repositories to a database.
 
         Options:
-          --connection <string>   Npgsql connection string (or ConnectionStrings__hodler-db).
+          --connection <string>   Npgsql connection string (or ConnectionStrings__HodlerDb;
+                                  the legacy ConnectionStrings__hodler-db is accepted too).
           --from <yyyy-MM-dd>     First day. Defaults to 2010-07-17, the first BTC market price.
           --to <yyyy-MM-dd>       Last day. Defaults to yesterday (UTC).
           --output <path>         Seed file for build/export (default: bitcoin-prices.csv.gz).

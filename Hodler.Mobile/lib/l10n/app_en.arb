@@ -1509,11 +1509,11 @@
   "@donateTitle": {
     "description": "Title of the voluntary donation call to action"
   },
-  "donateSubtitle": "If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.",
+  "donateSubtitle": "If Hodler helps you track your portfolio, you can say thank you in the way that suits you.",
   "@donateSubtitle": {
     "description": "Description of the voluntary donation call to action"
   },
-  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider's privacy policy and terms apply.",
+  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee and Ko-fi buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider's privacy policy and terms apply. The Bitcoin button opens this instance's on-chain address in a dialog; Hodler does not process the payment.",
   "@donationLegalNote": {
     "description": "Legal disclosure shown under the donation action"
   },
@@ -1856,6 +1856,55 @@
   "landingSupportBody": "Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.",
   "supportCoffeeButton": "Buy me a coffee",
   "landingSupportKofi": "Ko-fi",
+  "supportBitcoinButton": "Donate",
+  "@supportBitcoinButton": {
+    "description": "Label on the Bitcoin support button, completed by the Bitcoin word mark"
+  },
+  "supportBitcoinTooltip": "Donate bitcoin",
+  "@supportBitcoinTooltip": {
+    "description": "Full action name for the Bitcoin support button, used as tooltip and semantics label"
+  },
+  "donateBitcoinIntro": "Scan the QR code or open your Bitcoin wallet. You can optionally prefill an amount below.",
+  "@donateBitcoinIntro": {
+    "description": "Introduction in the Bitcoin donation dialog"
+  },
+  "donateBitcoinSendWith": "Send with Bitcoin",
+  "@donateBitcoinSendWith": {
+    "description": "Heading above the wallet hand-off in the Bitcoin donation dialog"
+  },
+  "donateBitcoinOnly": "BITCOIN ONLY · ON-CHAIN",
+  "@donateBitcoinOnly": {
+    "description": "Subheading marking the donation route as on-chain Bitcoin only"
+  },
+  "donateBitcoinOpenInWallet": "Open in wallet",
+  "@donateBitcoinOpenInWallet": {
+    "description": "Button that opens a bitcoin: payment link in the user wallet"
+  },
+  "donateBitcoinCopyAddress": "Copy address",
+  "@donateBitcoinCopyAddress": {
+    "description": "Tooltip of the icon that copies the donation address"
+  },
+  "donateBitcoinPrefillAmount": "Prefill an amount (optional)",
+  "@donateBitcoinPrefillAmount": {
+    "description": "Heading of the optional amount preset section"
+  },
+  "donateBitcoinBtcAmount": "BTC amount",
+  "@donateBitcoinBtcAmount": {
+    "description": "Label of the BTC amount input"
+  },
+  "donateBitcoinQrLabel": "Bitcoin donation address QR code",
+  "@donateBitcoinQrLabel": {
+    "description": "Accessibility label of the donation QR code"
+  },
+  "donateBitcoinPresetBtc": "≈ {btc} BTC",
+  "@donateBitcoinPresetBtc": {
+    "description": "Second line of an amount preset: the bitcoin that fiat amount buys at the current price",
+    "placeholders": {
+      "btc": {
+        "type": "String"
+      }
+    }
+  },
   "supportKofiButton": "Support me on Ko-fi",
   "@supportKofiButton": {
     "description": "Button that opens the Ko-fi page"

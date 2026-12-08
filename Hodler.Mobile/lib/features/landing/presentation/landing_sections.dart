@@ -8,6 +8,7 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/donate_bitcoin_dialog.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/support_service_button.dart';
@@ -1383,6 +1384,11 @@ class _SupportBlock extends StatelessWidget {
               kofi: SupportServiceButton.kofi(
                 label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
+              ),
+              bitcoin: SupportServiceButton.bitcoin(
+                label: l10n.supportBitcoinButton,
+                tooltip: l10n.supportBitcoinTooltip,
+                onPressed: () => showDonateBitcoinDialog(context),
               ),
             ),
           ),
