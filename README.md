@@ -64,8 +64,10 @@ watch-only Bitcoin wallets, reconciled against the chain.
 
 - **Manual ledger** — add, edit and remove buys, sells and transfers, with per-transaction
   notes and explorer links.
-- **Exchange sync** — connect Bitpanda or Kraken accounts and import their trade and ledger
-  history.
+- **Exchange sync** — connect a Bitpanda or Kraken account, or any exchange supported by
+  [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) (Binance, Bybit, Coinbase,
+  KuCoin and others), and import its Bitcoin trade history. Exchanges that require a
+  third credential ask for the passphrase or memo during connection.
 - **Watch-only wallets** — connect a hardware-wallet descriptor, an extended public key or a
   single Bitcoin address. Hodler imports the on-chain history and reconciles it against the
   address balance.
@@ -453,6 +455,8 @@ this repository are chosen to stay inside them.
   `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance to avoid the public rate limit.
 - [Kraken API](https://docs.kraken.com/api/) — ledger and trade history imported when a Kraken
   account is connected.
+- [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) — the exchange-agnostic spot
+  trade history used when any other supported exchange account is connected.
 
 ### Backend libraries
 
