@@ -376,9 +376,13 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         {
             var readable = _apiKeyEncryptionService.TryDecrypt(apiKey.Value, out var value);
             string? secret = null;
+            string? passphrase = null;
 
             if (readable && !string.IsNullOrWhiteSpace(apiKey.Secret))
                 readable = _apiKeyEncryptionService.TryDecrypt(apiKey.Secret, out secret);
+
+            if (readable && !string.IsNullOrWhiteSpace(apiKey.Passphrase))
+                readable = _apiKeyEncryptionService.TryDecrypt(apiKey.Passphrase, out passphrase);
 
             if (!readable)
             {
@@ -393,6 +397,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
             apiKey.Value = value;
             apiKey.Secret = secret;
+            apiKey.Passphrase = passphrase;
         }
 
         return entity.Adapt<User, IUser>();
@@ -456,6 +461,9 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
             if (!string.IsNullOrWhiteSpace(newEntity.Secret))
                 newEntity.Secret = _apiKeyEncryptionService.Encrypt(newEntity.Secret);
+
+            if (!string.IsNullOrWhiteSpace(newEntity.Passphrase))
+                newEntity.Passphrase = _apiKeyEncryptionService.Encrypt(newEntity.Passphrase);
 
             var existingEntity = existingEntities
                 .FirstOrDefault(x => x.ApiKeyId == newEntity.ApiKeyId);

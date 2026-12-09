@@ -1190,6 +1190,24 @@ abstract class AppLocalizations {
   /// **'API Secret'**
   String get apiSecret;
 
+  /// Enter API passphrase label
+  ///
+  /// In en, this message translates to:
+  /// **'Enter passphrase or memo'**
+  String get enterPassphrase;
+
+  /// No description provided for @passphraseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase is required'**
+  String get passphraseRequired;
+
+  /// API passphrase label
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get passphrase;
+
   /// Verifying status
   ///
   /// In en, this message translates to:
@@ -1441,6 +1459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not synced yet'**
   String get notSyncedYet;
+
+  /// Status of a connected exchange whose trade history Hodler cannot import
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported by Hodler'**
+  String get exchangeNotSupported;
 
   /// Confirm wallet disconnect dialog message
   ///
@@ -3323,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingIntegrationsBody.
   ///
   /// In en, this message translates to:
-  /// **'Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.'**
+  /// **'Connect wallets watch-only, add any Bitcoin address, or link an exchange account with read-only API keys. Hodler never asks for a seed phrase, a private key, or a signature.'**
   String get landingIntegrationsBody;
 
   /// No description provided for @landingIntegrationsPrev.
@@ -3629,7 +3653,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingFaqConnectionsA.
   ///
   /// In en, this message translates to:
-  /// **'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.'**
+  /// **'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for a supported exchange. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.'**
   String get landingFaqConnectionsA;
 
   /// No description provided for @landingFaq1Q.

@@ -33,7 +33,8 @@ public class UserSettingsService : IUserSettingsService
         string value,
         UserId userId,
         string? secret,
-        CancellationToken cancellationToken
+        string? passphrase = null,
+        CancellationToken cancellationToken = default
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
@@ -44,7 +45,7 @@ public class UserSettingsService : IUserSettingsService
         if (user == null)
             throw new InvalidOperationException($"User with id {userId} not found.");
 
-        var changed = user.AddApiKey(apiKeyName, value, secret);
+        var changed = user.AddApiKey(apiKeyName, value, secret, passphrase);
 
         if (changed)
             await _userRepository.StoreAsync(user, cancellationToken);

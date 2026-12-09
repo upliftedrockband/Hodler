@@ -21,6 +21,23 @@ assets, derived from `assets/logo/hodler-source.svg` and the SVGs in
 `assets/logo/`. They are distributed under the same AGPL-3.0-only license as the
 application.
 
+## Exchange brand marks
+
+`assets/images/exchanges/` holds one square brand mark per exchange in
+`ExchangeData`, so the connect sheet, the landing rail and the connected-exchange
+card all show the real icon instead of a generated monogram. Each mark remains
+the trademark of its owner and is used only to identify the exchange a
+connection refers to.
+
+- Most marks are the exchange's published icon from the public CoinGecko
+  exchange catalogue (https://www.coingecko.com/en/exchanges), downscaled to a
+  256 px square.
+- BitMEX's mark is the vector from Wikimedia Commons
+  (`File:Bitmex logo.svg`), cropped to the symbol.
+- CoinEx's mark is `File:CoinEx logo no text.png` from Wikimedia Commons.
+- BitMart's mark is the 128 px favicon served by the exchange.
+- Bitpanda and Kraken keep the marks that shipped before the rest of the set.
+
 ## Screenshots
 
 `docs/Screenshots/*.png` and the copies under

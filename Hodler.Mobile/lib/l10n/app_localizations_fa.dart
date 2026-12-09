@@ -575,6 +575,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get apiSecret => 'رمز API';
 
   @override
+  String get enterPassphrase => 'عبارت عبور یا یادداشت را وارد کنید';
+
+  @override
+  String get passphraseRequired => 'عبارت عبور الزامی است';
+
+  @override
+  String get passphrase => 'عبارت عبور';
+
+  @override
   String get verifying => 'در حال تأیید...';
 
   @override
@@ -702,6 +711,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'هنوز همگام‌سازی نشده';
+
+  @override
+  String get exchangeNotSupported => 'توسط هودلر پشتیبانی نمی‌شود';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1754,7 +1766,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'کیف‌پول‌ها را فقط خواندنی وصل کن، هر آدرس بیت‌کوین را اضافه کن یا Kraken یا Bitpanda را متصل کن. Hodler هرگز عبارت بازیابی، کلید خصوصی یا امضا نمی‌خواهد.';
+      'کیف‌پول‌ها را فقط خواندنی وصل کن، هر آدرس بیت‌کوین را اضافه کن یا یک حساب صرافی را با کلیدهای API فقط‌خواندنی متصل کن. Hodler هرگز عبارت بازیابی، کلید خصوصی یا امضا نمی‌خواهد.';
 
   @override
   String get landingIntegrationsPrev => 'یکپارچه‌سازی‌های قبلی';
@@ -1926,7 +1938,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'یک کیف‌پول یا صرافی را انتخاب کن و آنچه در اختیارت می‌گذارد را جای‌گذاری کن: descriptor یا کلید عمومی گستردهٔ کیف‌پول، هر آدرس بیت‌کوین، یا کلیدهای API فقط‌خواندنی برای Kraken یا Bitpanda. Hodler آن را به سرور خودت می‌رساند و سرور موجودی و تاریخچه را از زنجیره یا صرافی می‌خواند.\n\nچیزی که بتواند سکه‌ای خرج کند از Hodler نمی‌گذرد: نه عبارت بازیابی، نه کلید خصوصی، نه امضا. هر زمان خواستی اتصال را حذف کن و کلید صرافی را همان‌جا باطل کن تا از مبدأ قطع شود.';
+      'یک کیف‌پول یا صرافی را انتخاب کن و آنچه در اختیارت می‌گذارد را جای‌گذاری کن: descriptor یا کلید عمومی گستردهٔ کیف‌پول، هر آدرس بیت‌کوین، یا کلیدهای API فقط‌خواندنی برای یک صرافی پشتیبانی‌شده. Hodler آن را به سرور خودت می‌رساند و سرور موجودی و تاریخچه را از زنجیره یا صرافی می‌خواند.\n\nچیزی که بتواند سکه‌ای خرج کند از Hodler نمی‌گذرد: نه عبارت بازیابی، نه کلید خصوصی، نه امضا. هر زمان خواستی اتصال را حذف کن و کلید صرافی را همان‌جا باطل کن تا از مبدأ قطع شود.';
 
   @override
   String get landingFaq1Q => 'آیا باید سرور خودم را اجرا کنم؟';

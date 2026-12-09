@@ -6,6 +6,8 @@ using Hodler.Application.Portfolios.Services.SyncWithExchange;
 using Hodler.Application.Users.Services;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.CryptoExchanges.Models;
+using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
+using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
 using Mapster;
@@ -37,6 +39,24 @@ public static class ServiceCollectionExtensions
         services
             .AddKeyedScoped<IPortfolioSyncService, BitPandaPortfolioSyncService>(CryptoExchangeName.BitPanda)
             .AddKeyedScoped<IPortfolioSyncService, KrakenPortfolioSyncService>(CryptoExchangeName.Kraken);
+
+        // Every other supported CryptoClients-backed exchange shares one generic
+        // sync service. The keyed client is registered by the integration layer.
+        foreach (var exchange in CryptoExchanges.Supported.Where(candidate =>
+                     candidate.UsesCryptoClients && candidate.Name != CryptoExchangeName.Kraken))
+        {
+            services.AddKeyedScoped<IPortfolioSyncService>(
+                exchange.Name,
+                (provider, _) =>
+                    new CryptoExchangePortfolioSyncService(
+                        provider.GetRequiredKeyedService<ISyncTransactionsApiClient>(exchange.Name),
+                        provider.GetRequiredService<IPortfolioQueryService>(),
+                        provider.GetRequiredService<IPortfolioRepository>(),
+                        provider.GetRequiredService<IHistoricalBitcoinPriceProvider>(),
+                        exchange.Name
+                    )
+            );
+        }
 
         return services;
     }

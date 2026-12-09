@@ -6,12 +6,18 @@ import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/bottom_sheet_header.dart';
 import 'package:hodler/core/widgets/connect_wizard_steps.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
+import 'package:hodler/features/exchange/presentation/exchange_logo.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import '../domain/crypto_exchange_names.dart';
 
 class ExchangeConnectionWizard extends StatefulWidget {
-  final Function(CryptoExchangeId exchangeType, String apiKey, String? secret)
+  final Function(
+    CryptoExchangeId exchangeType,
+    String apiKey,
+    String? secret,
+    String? passphrase,
+  )
   onConnect;
 
   const ExchangeConnectionWizard({super.key, required this.onConnect});
@@ -26,12 +32,14 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
   CryptoExchangeId? _selectedExchangeId;
   final _apiKeyController = TextEditingController();
   final _secretController = TextEditingController();
+  final _passphraseController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
     _apiKeyController.dispose();
     _secretController.dispose();
+    _passphraseController.dispose();
     super.dispose();
   }
 
@@ -45,31 +53,40 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
         child: Container(
           decoration: context.glassBottomSheet,
           child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  BottomSheetHeader(
-                    title: _currentStep == 0
-                        ? l10n.chooseExchange
-                        : l10n.enterApiKeys,
-                    closeTooltip: l10n.close,
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                // A bottom sheet spans the window on desktop; the wizard keeps
+                // one readable column (header, steps, grid, action) instead of
+                // stretching its tiles and text fields across the page.
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BottomSheetHeader(
+                        title: _currentStep == 0
+                            ? l10n.chooseExchange
+                            : l10n.enterApiKeys,
+                        closeTooltip: l10n.close,
+                      ),
+                      Gaps.gap8,
+                      ConnectWizardSteps(
+                        currentStep: _currentStep,
+                        labels: [l10n.choose, l10n.configure],
+                      ),
+                      Gaps.gap24,
+                      Flexible(
+                        child: SingleChildScrollView(
+                          child: _currentStep == 0
+                              ? _buildExchangeSelection()
+                              : _buildApiKeyForm(),
+                        ),
+                      ),
+                    ],
                   ),
-                  Gaps.gap8,
-                  ConnectWizardSteps(
-                    currentStep: _currentStep,
-                    labels: [l10n.choose, l10n.configure],
-                  ),
-                  Gaps.gap24,
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: _currentStep == 0
-                          ? _buildExchangeSelection()
-                          : _buildApiKeyForm(),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -82,8 +99,11 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final exchanges = ExchangeData.getAllExchanges();
-    final columns = exchanges.length >= 3 ? 3 : 2;
+    final exchanges = ExchangeData.selectable;
+
+    // Four marks fit across a phone sheet, so the whole catalogue is glanceable
+    // in a few short rows instead of six tall ones.
+    final columns = exchanges.length >= 4 ? 4 : 2;
     final foreground = theme.colorScheme.onSurface;
     final radius = BorderRadius.circular(context.radii.md);
 
@@ -103,9 +123,9 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
           padding: EdgeInsets.zero,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            mainAxisExtent: 124,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            mainAxisExtent: 92,
           ),
           itemCount: exchanges.length,
           itemBuilder: (context, index) {
@@ -130,7 +150,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                   },
                   borderRadius: radius,
                   child: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       borderRadius: radius,
                       border: Border.all(
@@ -146,19 +166,24 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              _ExchangeLogo(
+                              ExchangeLogo(
                                 logoPath: exchange.logoPath,
                                 name: exchange.name,
+                                size: 42,
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                exchange.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  color: foreground,
-                                  fontWeight: FontWeight.w600,
+                              const SizedBox(height: 6),
+                              SizedBox(
+                                width: double.infinity,
+                                child: Text(
+                                  exchange.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: foreground,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0,
+                                  ),
                                 ),
                               ),
                             ],
@@ -169,15 +194,15 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                             top: 0,
                             end: 0,
                             child: Container(
-                              width: 20,
-                              height: 20,
+                              width: 18,
+                              height: 18,
                               decoration: BoxDecoration(
                                 color: theme.colorScheme.primary,
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
                                 Icons.check,
-                                size: 14,
+                                size: 12,
                                 color: theme.colorScheme.onPrimary,
                               ),
                             ),
@@ -227,7 +252,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             Center(
               child: Column(
                 children: [
-                  _ExchangeLogo(
+                  ExchangeLogo(
                     logoPath: exchangeInfo.logoPath,
                     name: exchangeInfo.name,
                     size: 56,
@@ -319,6 +344,34 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
             ),
             Gaps.gap16,
           ],
+          if (exchangeInfo?.requiresPassphrase ?? false) ...[
+            Text(
+              l10n.passphrase,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _passphraseController,
+              decoration: InputDecoration(
+                hintText: l10n.enterPassphrase,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              obscureText: true,
+              validator: (value) {
+                if (exchangeInfo?.requiresPassphrase ?? false) {
+                  if (value == null || value.isEmpty) {
+                    return l10n.passphraseRequired;
+                  }
+                }
+                return null;
+              },
+            ),
+            Gaps.gap16,
+          ],
           Row(
             children: [
               Expanded(
@@ -328,6 +381,7 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
                       _currentStep = 0;
                       _apiKeyController.clear();
                       _secretController.clear();
+                      _passphraseController.clear();
                     });
                   },
                   child: Text(l10n.back),
@@ -353,46 +407,10 @@ class _ExchangeConnectionWizardState extends State<ExchangeConnectionWizard> {
         _selectedExchangeId!,
         _apiKeyController.text,
         _secretController.text.isNotEmpty ? _secretController.text : null,
+        _passphraseController.text.isNotEmpty
+            ? _passphraseController.text
+            : null,
       );
     }
-  }
-}
-
-class _ExchangeLogo extends StatelessWidget {
-  const _ExchangeLogo({
-    required this.logoPath,
-    required this.name,
-    this.size = 48,
-  });
-
-  final String logoPath;
-  final String name;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Container(
-      width: size,
-      height: size,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: isDark
-            ? Border.all(color: Colors.black.withValues(alpha: 0.08))
-            : null,
-      ),
-      child: Image.asset(
-        logoPath,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => Icon(
-          Icons.account_balance,
-          size: size * 0.55,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
   }
 }

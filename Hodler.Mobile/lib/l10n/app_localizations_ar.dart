@@ -575,6 +575,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get apiSecret => 'سر API';
 
   @override
+  String get enterPassphrase => 'أدخل عبارة المرور أو المذكرة';
+
+  @override
+  String get passphraseRequired => 'عبارة المرور مطلوبة';
+
+  @override
+  String get passphrase => 'عبارة المرور';
+
+  @override
   String get verifying => 'جار التحقق...';
 
   @override
@@ -702,6 +711,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'لم تتم المزامنة بعد';
+
+  @override
+  String get exchangeNotSupported => 'غير مدعومة من هودلر';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1751,7 +1763,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'اربط المحافظ للقراءة فقط، وأضف أي عنوان بيتكوين، أو اربط Kraken أو Bitpanda. لا يطلب Hodler أبدًا عبارة استرداد أو مفتاحًا خاصًا أو توقيعًا.';
+      'اربط المحافظ للقراءة فقط، وأضف أي عنوان بيتكوين، أو اربط حساب منصة بمفاتيح API للقراءة فقط. لا يطلب Hodler أبدًا عبارة استرداد أو مفتاحًا خاصًا أو توقيعًا.';
 
   @override
   String get landingIntegrationsPrev => 'التكاملات السابقة';
@@ -1923,7 +1935,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'اختر محفظة أو بورصة، ثم الصق ما تمنحك إياه: وصف المحفظة أو مفتاحها العام الموسع، أو أي عنوان بيتكوين، أو مفاتيح API للقراءة فقط لمنصتي Kraken وBitpanda. يمرر Hodler ذلك إلى خادمك، الذي يقرأ الأرصدة والسجل من السلسلة أو من البورصة.\n\nلا يمر عبر Hodler أي شيء قادر على إنفاق عملة: لا عبارة استرداد، ولا مفتاح خاص، ولا توقيع. احذف أي اتصال وقتما تشاء، وألغِ مفتاح البورصة هناك لقطعه من المصدر.';
+      'اختر محفظة أو بورصة، ثم الصق ما تمنحك إياه: وصف المحفظة أو مفتاحها العام الموسع، أو أي عنوان بيتكوين، أو مفاتيح API للقراءة فقط لمنصة مدعومة. يمرر Hodler ذلك إلى خادمك، الذي يقرأ الأرصدة والسجل من السلسلة أو من البورصة.\n\nلا يمر عبر Hodler أي شيء قادر على إنفاق عملة: لا عبارة استرداد، ولا مفتاح خاص، ولا توقيع. احذف أي اتصال وقتما تشاء، وألغِ مفتاح البورصة هناك لقطعه من المصدر.';
 
   @override
   String get landingFaq1Q => 'هل يجب أن أشغّل خادمي الخاص؟';
