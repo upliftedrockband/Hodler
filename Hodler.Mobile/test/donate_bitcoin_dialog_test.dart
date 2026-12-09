@@ -134,11 +134,7 @@ void main() {
   });
 
   testWidgets('preset tiles follow the display currency', (tester) async {
-    await _openDialog(
-      tester,
-      currency: FiatCurrency.euro,
-      bitcoinPrice: 50000,
-    );
+    await _openDialog(tester, currency: FiatCurrency.euro, bitcoinPrice: 50000);
 
     expect(find.text('€25'), findsOneWidget);
     expect(find.text('≈ 0.00050000 BTC'), findsOneWidget);
@@ -160,6 +156,35 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('a phone opens the form as a bottom sheet', (tester) async {
+    await _openDialog(tester, size: const Size(390, 844), bitcoinPrice: 100000);
+
+    // A phone gets a sheet, not a phone-sized dialog floating in the page.
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Support Hodler'), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('Open in wallet'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('a wide window keeps the centred dialog', (tester) async {
+    await _openDialog(tester);
+
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
+  testWidgets('the sheet closes from its own control', (tester) async {
+    await _openDialog(tester, size: const Size(390, 844));
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(QrImageView), findsNothing);
   });
 
   testWidgets('lays out right to left in Arabic on a phone', (tester) async {

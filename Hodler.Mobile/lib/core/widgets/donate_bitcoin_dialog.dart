@@ -1,21 +1,34 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hodler/core/constants/app_links.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
+import 'package:hodler/core/services/media_query_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/services/public_bitcoin_price_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/bottom_sheet_header.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:qr_flutter/qr_flutter.dart';
+
+/// How the donation form reaches the visitor. A phone gets a sheet, the way
+/// every other task in the app arrives; a wide window keeps the centred dialog
+/// that puts the code and the hand-off side by side.
+enum DonateBitcoinPresentation { dialog, sheet }
 
 /// Opens the on-chain donation form. The button that leads here is a support
 /// route, not a payment integration: Hodler never touches the funds, it only
 /// shows the project's address and hands a `bitcoin:` link to the user's own
 /// wallet.
+///
+/// A compact window gets a modal bottom sheet: the form is long, and a sheet
+/// rises from the thumb's end, dismisses with the drag the user already knows
+/// and never floats a phone-sized card in a page of dead margin.
 ///
 /// [currency] denominates the preset amounts. Pass [bitcoinPrice] when the app
 /// already knows the live price in that currency (the dashboard summary); when
@@ -25,8 +38,23 @@ Future<void> showDonateBitcoinDialog(
   BuildContext context, {
   FiatCurrency currency = FiatCurrency.usDollar,
   double? bitcoinPrice,
-}) {
-  return showDialog<void>(
+}) async {
+  if (MediaQueryService.isCompact(context)) {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (_) => DonateBitcoinDialog(
+        currency: currency,
+        bitcoinPrice: bitcoinPrice,
+        presentation: DonateBitcoinPresentation.sheet,
+      ),
+    );
+    return;
+  }
+
+  await showDialog<void>(
     context: context,
     builder: (_) =>
         DonateBitcoinDialog(currency: currency, bitcoinPrice: bitcoinPrice),
@@ -41,6 +69,7 @@ class DonateBitcoinDialog extends StatefulWidget {
     super.key,
     this.currency = FiatCurrency.usDollar,
     this.bitcoinPrice,
+    this.presentation = DonateBitcoinPresentation.dialog,
   });
 
   static const String address = AppLinks.bitcoinDonationAddress;
@@ -54,6 +83,12 @@ class DonateBitcoinDialog extends StatefulWidget {
 
   /// Price of one bitcoin in [currency], when the caller already has it.
   final double? bitcoinPrice;
+
+  /// The route that is showing this form. The sheet supplies its own chrome
+  /// (drag handle, glass surface, safe area), so the dialog's card, tinted
+  /// header block and 20px page gutters are skipped there in favour of the
+  /// sheet's 16px ones.
+  final DonateBitcoinPresentation presentation;
 
   /// A `bitcoin:` payment request for the project address. Wallets ignore an
   /// empty or zero amount, so the parameter is omitted rather than sent as
@@ -182,6 +217,81 @@ class _DonateBitcoinDialogState extends State<DonateBitcoinDialog> {
         (fiat: fiat, btc: _btcForPreset(fiat)),
     ];
 
+    final details = _buildDetails(
+      context,
+      l10n: l10n,
+      theme: theme,
+      presets: presets,
+      // The sheet has the full phone width to fill, so the code grows into it:
+      // scanning is the reason this surface exists. The dialog keeps the
+      // reference size, where the hand-off sits beside the code.
+      maxQrSize: widget.presentation == DonateBitcoinPresentation.sheet
+          ? 232
+          : 180,
+    );
+
+    if (widget.presentation == DonateBitcoinPresentation.sheet) {
+      return BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          child: Container(
+            decoration: context.glassBottomSheet,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                // Keep the amount field above the keyboard while it is open.
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxHeight),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              BottomSheetHeader(
+                                title: l10n.donateTitle,
+                                closeTooltip: l10n.close,
+                              ),
+                              const SizedBox(height: 2),
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8,
+                                ),
+                                child: Text(
+                                  l10n.donateBitcoinIntro,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    height: 1.5,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+                          child: details,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Dialog(
       backgroundColor: cs.surface,
       surfaceTintColor: Colors.transparent,
@@ -198,97 +308,101 @@ class _DonateBitcoinDialogState extends State<DonateBitcoinDialog> {
               _Header(title: l10n.donateTitle, body: l10n.donateBitcoinIntro),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _PaymentCard(
-                      uri: _walletUri,
-                      address: _shortAddress,
-                      onCopyAddress: _copyAddress,
-                      onOpenWallet: _openInWallet,
-                    ),
-                    SizedBox(height: context.spacing.xl),
-                    Text(
-                      l10n.donateBitcoinPrefillAmount,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (presets.any((preset) => preset.btc != null)) ...[
-                      const SizedBox(height: 10),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final tiles = [
-                            for (final preset in presets)
-                              _PresetTile(
-                                label: _fiatLabel(preset.fiat),
-                                btc: preset.btc!,
-                                selected: _selectedFiat == preset.fiat,
-                                onTap: () => _selectPreset(
-                                  preset.fiat,
-                                  preset.btc!,
-                                ),
-                              ),
-                          ];
-                          // Each tile carries the fiat amount and the BTC it
-                          // buys; below this width both lines no longer fit,
-                          // so the tiles take the full width one under the
-                          // other instead of truncating the amount.
-                          if (constraints.maxWidth < 420) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var i = 0; i < tiles.length; i++) ...[
-                                  if (i > 0) const SizedBox(height: 8),
-                                  tiles[i],
-                                ],
-                              ],
-                            );
-                          }
-                          return IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (var i = 0; i < tiles.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 10),
-                                  Expanded(child: tiles[i]),
-                                ],
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                    const SizedBox(height: 18),
-                    TextField(
-                      controller: _amountController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        TextInputFormatter.withFunction((oldValue, newValue) {
-                          if (!RegExp(
-                            r'^\d*[.,]?\d{0,8}$',
-                          ).hasMatch(newValue.text)) {
-                            return oldValue;
-                          }
-                          return newValue;
-                        }),
-                      ],
-                      onChanged: _onAmountChanged,
-                      decoration: InputDecoration(
-                        labelText: l10n.donateBitcoinBtcAmount,
-                        hintText: '0.00000000',
-                      ),
-                    ),
-                  ],
-                ),
+                child: details,
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildDetails(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required ThemeData theme,
+    required List<({int fiat, double? btc})> presets,
+    required double maxQrSize,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _PaymentCard(
+          uri: _walletUri,
+          address: _shortAddress,
+          maxQrSize: maxQrSize,
+          onCopyAddress: _copyAddress,
+          onOpenWallet: _openInWallet,
+        ),
+        SizedBox(height: context.spacing.xl),
+        Text(
+          l10n.donateBitcoinPrefillAmount,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (presets.any((preset) => preset.btc != null)) ...[
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final tiles = [
+                for (final preset in presets)
+                  _PresetTile(
+                    label: _fiatLabel(preset.fiat),
+                    btc: preset.btc!,
+                    selected: _selectedFiat == preset.fiat,
+                    onTap: () => _selectPreset(preset.fiat, preset.btc!),
+                  ),
+              ];
+              // Each tile carries the fiat amount and the BTC it
+              // buys; below this width both lines no longer fit,
+              // so the tiles take the full width one under the
+              // other instead of truncating the amount.
+              if (constraints.maxWidth < 420) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < tiles.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      tiles[i],
+                    ],
+                  ],
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < tiles.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(child: tiles[i]),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+        const SizedBox(height: 18),
+        TextField(
+          controller: _amountController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            TextInputFormatter.withFunction((oldValue, newValue) {
+              if (!RegExp(r'^\d*[.,]?\d{0,8}$').hasMatch(newValue.text)) {
+                return oldValue;
+              }
+              return newValue;
+            }),
+          ],
+          onChanged: _onAmountChanged,
+          decoration: InputDecoration(
+            labelText: l10n.donateBitcoinBtcAmount,
+            hintText: '0.00000000',
+          ),
+        ),
+      ],
     );
   }
 }
@@ -353,6 +467,7 @@ class _PaymentCard extends StatelessWidget {
   const _PaymentCard({
     required this.uri,
     required this.address,
+    required this.maxQrSize,
     required this.onCopyAddress,
     required this.onOpenWallet,
   });
@@ -361,6 +476,11 @@ class _PaymentCard extends StatelessWidget {
   final String address;
   final VoidCallback onCopyAddress;
   final VoidCallback onOpenWallet;
+
+  /// The largest the code grows on a narrow card. The sheet has the phone's
+  /// own width to fill; the dialog keeps it small enough that the hand-off
+  /// beside it stays in view.
+  final double maxQrSize;
 
   @override
   Widget build(BuildContext context) {
@@ -375,11 +495,14 @@ class _PaymentCard extends StatelessWidget {
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 500;
           // A phone does not have the width for the reference form's two
-          // columns, and a large code would push the wallet hand-off below the
-          // fold; 180px is still ~3px per module for a `bitcoin:` request.
+          // columns, so the code takes the space it is given (232px on a
+          // 390px phone is ~5px per module for a `bitcoin:` request) instead
+          // of floating at a size that asks the user to lean in.
           final qrSize = wide
               ? 216.0
-              : (constraints.maxWidth < 180 ? constraints.maxWidth : 180.0);
+              : (constraints.maxWidth < maxQrSize
+                    ? constraints.maxWidth
+                    : maxQrSize);
           final qr = _QrPlate(uri: uri, size: qrSize);
           final details = _PaymentDetails(
             address: address,
@@ -495,12 +618,7 @@ class _PaymentDetails extends StatelessWidget {
               IconButton(
                 onPressed: onCopyAddress,
                 tooltip: l10n.donateBitcoinCopyAddress,
-                visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 40,
-                  height: 40,
-                ),
                 icon: const Icon(Icons.copy_rounded, size: 18),
               ),
             ],
@@ -543,11 +661,8 @@ class _QrPlate extends StatelessWidget {
           color: AppThemes.textLight,
         ),
         semanticsLabel: l10n.donateBitcoinQrLabel,
-        errorStateBuilder: (_, _) => const Icon(
-          Icons.qr_code,
-          size: 48,
-          color: AppThemes.textLight,
-        ),
+        errorStateBuilder: (_, _) =>
+            const Icon(Icons.qr_code, size: 48, color: AppThemes.textLight),
       ),
     );
   }

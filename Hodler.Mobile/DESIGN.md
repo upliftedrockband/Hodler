@@ -170,6 +170,10 @@ Do not stack a border on a wide soft shadow, and do not add a second shadow voca
 - **Destructive** — `negativeColor(context)` text or a red fill for swipe backgrounds; the label always says what is deleted.
 - **Provider tip buttons** — `SupportServiceButton` (`lib/core/widgets/support_service_button.dart`), created as `.coffee` or `.kofi`, not by picking a color at the call site. Brand fill, black label and mark, 12px radius, 48dp height, trailing `open_in_new`. They are the only controls allowed to use those two fills. They ship as the `SupportServiceButtons` pair, which fills its parent: equal halves while both labels fit on one line, stacked full width when they do not.
 
+### Support sheet
+
+The bitcoin support route (`showDonateBitcoinDialog`, `lib/core/widgets/donate_bitcoin_dialog.dart`) is the only place the support ask collects an on-chain tip, and it never leaves the app. Below 600px of width it opens as a modal bottom sheet: the shared `BottomSheetHeader` drag handle and close, `context.glassBottomSheet`, 16px gutters, safe area and keyboard inset, with the form scrolling under a 90%-height cap. The sheet is the phone's shape for a long form; a screen-height card floating in dead margin is a desktop pattern. The code grows into the sheet's width (up to 232px) because scanning is the reason the surface exists, while the hand-off, address, presets and amount follow it. From 600px the same form opens as a centred 680px-max dialog with the code and the hand-off in two columns; its narrow fallback keeps the 180px code so the details beside it stay in view.
+
 ### Cards / Containers
 
 - `GlassCard` for content that floats over the page background; `institutionalZincCard` for flat panels that need to read as data, not decoration.
