@@ -62,4 +62,122 @@ public class DeploymentEnvironmentTests
         Assert.Null(DeploymentEnvironment.DeriveJwtSecret(null));
         Assert.Null(DeploymentEnvironment.DeriveJwtSecret("  "));
     }
+
+    [Fact]
+    public void ConfigurationKeys_AreShellSafe()
+    {
+        Assert.DoesNotContain('-', ServiceConstants.DatabaseName);
+        Assert.DoesNotContain('-', ServiceConstants.RedisCache);
+        Assert.DoesNotContain('-', DeploymentEnvironment.DatabaseKey);
+        Assert.DoesNotContain('-', DeploymentEnvironment.CacheKey);
+    }
+
+    [Fact]
+    public void Apply_PrefersTheSafeDatabaseKeyAndMirrorsItToTheLegacyKey()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["ConnectionStrings__HodlerDb"] = "Host=safe;Database=hodler",
+            ["ConnectionStrings__hodler-db"] = "Host=legacy;Database=hodler"
+        };
+
+        Apply(environment);
+
+        Assert.Equal("Host=safe;Database=hodler", environment["ConnectionStrings__HodlerDb"]);
+        Assert.Equal("Host=safe;Database=hodler", environment["ConnectionStrings__hodler-db"]);
+    }
+
+    [Fact]
+    public void Apply_HonorsTheLegacyHyphenatedDatabaseKey()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["ConnectionStrings__hodler-db"] = "Host=legacy;Database=hodler"
+        };
+
+        Apply(environment);
+
+        Assert.Equal("Host=legacy;Database=hodler", environment["ConnectionStrings__HodlerDb"]);
+        Assert.Equal("Host=legacy;Database=hodler", environment["ConnectionStrings__hodler-db"]);
+    }
+
+    [Fact]
+    public void Apply_BuildsTheDatabaseConnectionFromPostgresVariables()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["POSTGRES_HOST"] = "db.internal",
+            ["POSTGRES_PORT"] = "6543",
+            ["POSTGRES_USER"] = "alice",
+            ["POSTGRES_PASSWORD"] = "s3cret",
+            ["POSTGRES_DB"] = "portfolio"
+        };
+
+        Apply(environment);
+
+        const string expected =
+            "Host=db.internal;Port=6543;Username=alice;Database=portfolio;Password=s3cret";
+
+        Assert.Equal(expected, environment["ConnectionStrings__HodlerDb"]);
+        Assert.Equal(expected, environment["ConnectionStrings__hodler-db"]);
+    }
+
+    [Fact]
+    public void Apply_PrefersTheDatabaseUrlOverPostgresVariables()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["DATABASE_URL"] = "postgres://bob:p%40ss@db.example.com:5433/hodler",
+            ["POSTGRES_HOST"] = "ignored",
+            ["POSTGRES_DB"] = "ignored"
+        };
+
+        Apply(environment);
+
+        const string expected =
+            "Host=db.example.com;Port=5433;Username=bob;Password=p@ss;Database=hodler";
+
+        Assert.Equal(expected, environment["ConnectionStrings__HodlerDb"]);
+        Assert.Equal(expected, environment["ConnectionStrings__hodler-db"]);
+    }
+
+    [Fact]
+    public void Apply_PrefersTheSafeCacheKeyAndMirrorsItToTheLegacyKey()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["ConnectionStrings__HodlerCache"] = "redis://:safe@cache:6380/1",
+            ["ConnectionStrings__cache"] = "legacy:6379"
+        };
+
+        Apply(environment);
+
+        const string expected =
+            "cache:6380,password=safe,abortConnect=false,defaultDatabase=1";
+
+        Assert.Equal(expected, environment["ConnectionStrings__HodlerCache"]);
+        Assert.Equal(expected, environment["ConnectionStrings__cache"]);
+    }
+
+    [Fact]
+    public void Apply_HonorsTheLegacyCacheKey()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["ConnectionStrings__cache"] = "cache:6379,password=legacy"
+        };
+
+        Apply(environment);
+
+        Assert.Equal("cache:6379,password=legacy", environment["ConnectionStrings__HodlerCache"]);
+        Assert.Equal("cache:6379,password=legacy", environment["ConnectionStrings__cache"]);
+    }
+
+    private static void Apply(Dictionary<string, string?> environment)
+    {
+        DeploymentEnvironment.Apply(
+            key => environment.TryGetValue(key, out var value) ? value : null,
+            (key, value) => environment[key] = value
+        );
+    }
 }

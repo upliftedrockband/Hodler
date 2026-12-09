@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.2+3
+version: 1.1.3+3
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -98,10 +98,11 @@ flutter:
     - assets/images/screenshots/Hodler_Dashboard_Mobile.png
     - assets/images/screenshots/Hodler_PortfolioValueChart_Mobile.png
     - assets/images/screenshots/Hodler_Transactions_Mobile.png
-    - assets/images/exchanges/bitpanda.png
-    - assets/images/exchanges/kraken.png
+    # Official exchange brand marks, one square mark per exchange.
+    - assets/images/exchanges/
     - assets/images/support/buymeacoffee.png
     - assets/images/support/kofi.png
+    - assets/images/support/bitcoin.png
     - assets/images/wallets/bitbox.png
     - assets/images/wallets/coldcard.png
     - assets/images/wallets/ledger.png

@@ -34,11 +34,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pumpPair(
+  Future<void> pumpGroup(
     WidgetTester tester, {
     required double width,
     required bool stacked,
   }) async {
+    tester.view.physicalSize = const Size(1000, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppThemes.darkTheme,
@@ -54,6 +58,7 @@ void main() {
                 kofi: const SupportServiceButton.kofi(
                   label: 'Support me on Ko-fi',
                 ),
+                bitcoin: const SupportServiceButton.bitcoin(label: 'Donate'),
               ),
             ),
           ),
@@ -62,75 +67,79 @@ void main() {
     );
   }
 
-  testWidgets('the tip pair fills its container and splits it evenly', (
+  testWidgets('the support group fills its container and splits it evenly', (
     tester,
   ) async {
-    await pumpPair(tester, width: 600, stacked: false);
+    await pumpGroup(tester, width: 900, stacked: false);
 
     final coffee = tester.getSize(find.byType(SupportServiceButton).at(0));
     final kofi = tester.getSize(find.byType(SupportServiceButton).at(1));
+    final bitcoin = tester.getSize(find.byType(SupportServiceButton).at(2));
 
     expect(tester.takeException(), isNull);
-    expect(coffee.width, 294);
-    expect(kofi.width, 294);
+    expect(coffee.width, 292);
+    expect(kofi.width, 292);
+    expect(bitcoin.width, 292);
     expect(
       tester.getTopLeft(find.byType(SupportServiceButton).at(0)).dy,
-      tester.getTopLeft(find.byType(SupportServiceButton).at(1)).dy,
+      tester.getTopLeft(find.byType(SupportServiceButton).at(2)).dy,
     );
   });
 
-  testWidgets(
-    'the tip pair stacks at full width when the container is narrow',
-    (tester) async {
-      await pumpPair(tester, width: 400, stacked: true);
+  testWidgets('the support group stacks at full width when it is narrow', (
+    tester,
+  ) async {
+    await pumpGroup(tester, width: 400, stacked: true);
 
-      final coffee = tester.getSize(find.byType(SupportServiceButton).at(0));
-      final kofi = tester.getSize(find.byType(SupportServiceButton).at(1));
+    final coffee = tester.getSize(find.byType(SupportServiceButton).at(0));
+    final kofi = tester.getSize(find.byType(SupportServiceButton).at(1));
+    final bitcoin = tester.getSize(find.byType(SupportServiceButton).at(2));
 
-      expect(tester.takeException(), isNull);
-      expect(coffee.width, 400);
-      expect(kofi.width, 400);
-      expect(
+    expect(tester.takeException(), isNull);
+    expect(coffee.width, 400);
+    expect(kofi.width, 400);
+    expect(bitcoin.width, 400);
+    expect(
+      tester.getTopLeft(find.byType(SupportServiceButton).at(1)).dy,
+      greaterThan(
+        tester.getTopLeft(find.byType(SupportServiceButton).at(0)).dy,
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byType(SupportServiceButton).at(2)).dy,
+      greaterThan(
         tester.getTopLeft(find.byType(SupportServiceButton).at(1)).dy,
-        greaterThan(
-          tester.getTopLeft(find.byType(SupportServiceButton).at(0)).dy,
-        ),
-      );
-    },
-  );
+      ),
+    );
+  });
 
-  testWidgets('the settings card stretches the tip pair to its own measure', (
+  testWidgets('the settings card stretches the support group to its measure', (
     tester,
   ) async {
     // Wide enough for the two-column community layout (GitHub beside support),
-    // so the support card is only half the section and the pair stacks.
+    // so the support card is only half the section and the group stacks.
     await pumpSection(tester, width: 1080);
 
     final coffee = tester.getTopLeft(find.byType(SupportServiceButton).at(0));
     final kofi = tester.getTopLeft(find.byType(SupportServiceButton).at(1));
+    final bitcoin = tester.getTopLeft(find.byType(SupportServiceButton).at(2));
     final cardWidth = tester.getSize(find.byType(SupportServiceButton).at(0));
 
     expect(tester.takeException(), isNull);
     expect(kofi.dy, greaterThan(coffee.dy));
+    expect(bitcoin.dy, greaterThan(kofi.dy));
     // Fills the support card's content column, not the buttons' own measure.
     expect(cardWidth.width, greaterThan(400));
     expect(
-      tester.getSize(find.byType(SupportServiceButton).at(1)).width,
+      tester.getSize(find.byType(SupportServiceButton).at(2)).width,
       cardWidth.width,
     );
   });
 
-  testWidgets('the settings card keeps the pair on one line when it fits', (
-    tester,
-  ) async {
-    // Below the two-column threshold the GitHub and support actions stack, so
-    // the support card owns the section width and the pair shares one row.
-    await pumpSection(tester, width: 608, locale: const Locale('de'));
-
-    final coffee = tester.getTopLeft(find.byType(SupportServiceButton).at(0));
-    final kofi = tester.getTopLeft(find.byType(SupportServiceButton).at(1));
-
-    expect(tester.takeException(), isNull);
-    expect(kofi.dy, coffee.dy);
+  test('the support group breaks exactly at its stated width', () {
+    // The settings support card is far narrower than this, so in practice the
+    // group stacks there; the breakpoint matters for the wide landing layout.
+    expect(SupportServiceButtons.stacksAt(879), isTrue);
+    expect(SupportServiceButtons.stacksAt(880), isFalse);
   });
 }

@@ -4,10 +4,12 @@ services:
     container_name: "hodler"
     environment:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_DB: hodler-db
       CACHE_PASSWORD: "${CACHE_PASSWORD}"
-      ASPNETCORE_HTTP_PORTS: "5469"
-      ConnectionStrings__hodler-db: "Host=postgres;Port=5432;Username=postgres;Password=${POSTGRES_PASSWORD};Database=hodler-db"
-      ConnectionStrings__cache: "cache:6379,password=${CACHE_PASSWORD}"
+      ConnectionStrings__HodlerCache: "cache:6379,password=${CACHE_PASSWORD}"
       # JWT signing key and primary exchange-credential key. Required outside
       # Development; the API refuses to start when it is empty.
       Jwt__SecretKey: "${JWT_SECRET_KEY}"
@@ -23,7 +25,7 @@ services:
       # imported on startup. Set to false to skip the import.
       Bitcoin__PricesSeed__Enabled: "${BITCOIN_PRICES_SEED_ENABLED:-true}"
     ports:
-      - "5469:5469"
+      - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy

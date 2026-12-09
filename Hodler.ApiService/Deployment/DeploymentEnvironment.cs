@@ -12,8 +12,14 @@ namespace Hodler.ApiService.Deployment;
 /// </summary>
 public static class DeploymentEnvironment
 {
-    private const string DatabaseKey = "ConnectionStrings__hodler-db";
-    private const string CacheKey = "ConnectionStrings__cache";
+    // The configuration keys intentionally contain no hyphen: /bin/sh (dash on
+    // Debian) silently drops environment variables whose names are not valid
+    // shell identifiers. The legacy keys are still read and written so existing
+    // deployments keep working.
+    internal const string DatabaseKey = "ConnectionStrings__" + ServiceConstants.DatabaseName;
+    internal const string LegacyDatabaseKey = "ConnectionStrings__hodler-db";
+    internal const string CacheKey = "ConnectionStrings__" + ServiceConstants.RedisCache;
+    internal const string LegacyCacheKey = "ConnectionStrings__cache";
 
     private const string JwtSecretInfo = "Hodler.Jwt.SecretKey";
     private const int JwtSecretLength = 32;
@@ -39,24 +45,36 @@ public static class DeploymentEnvironment
     /// environment variables. Existing explicit configuration always wins, so self-hosted
     /// deployments keep behaving exactly as before.
     /// </summary>
-    public static void Apply()
-    {
-        var database = NormalizeDatabaseConnection();
-        var cache = NormalizeCacheConnection();
+    public static void Apply() =>
+        Apply(Environment.GetEnvironmentVariable, Environment.SetEnvironmentVariable);
 
-        ApplyPort();
-        ApplyOptionalAliases();
+    internal static void Apply(Func<string, string?> read, Action<string, string?> write)
+    {
+        var database = NormalizeDatabaseConnection(read);
+        var cache = NormalizeCacheConnection(read);
+
+        ApplyPort(read, write);
+        ApplyOptionalAliases(read, write);
 
         if (!string.IsNullOrWhiteSpace(database))
-            Environment.SetEnvironmentVariable(DatabaseKey, database);
+        {
+            write(DatabaseKey, database);
+            write(LegacyDatabaseKey, database);
+        }
 
         if (!string.IsNullOrWhiteSpace(cache))
-            Environment.SetEnvironmentVariable(CacheKey, cache);
+        {
+            write(CacheKey, cache);
+            write(LegacyCacheKey, cache);
+        }
     }
 
-    private static string? NormalizeDatabaseConnection()
+    internal static string? NormalizeDatabaseConnection(Func<string, string?> read)
     {
-        var configured = Environment.GetEnvironmentVariable(DatabaseKey);
+        var configured = FirstNonEmpty(
+            read(DatabaseKey),
+            read(LegacyDatabaseKey)
+        );
 
         if (!string.IsNullOrWhiteSpace(configured))
             return configured.Contains('=')
@@ -64,44 +82,44 @@ public static class DeploymentEnvironment
                 : NormalizePostgresUrl(configured);
 
         var url = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("DATABASE_URL"),
-            Environment.GetEnvironmentVariable("POSTGRES_URL"),
-            Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+            read("DATABASE_URL"),
+            read("POSTGRES_URL"),
+            read("DATABASE_CONNECTION_STRING")
         );
 
         if (!string.IsNullOrWhiteSpace(url))
             return NormalizePostgresUrl(url);
 
         var host = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("POSTGRES_HOST"),
-            Environment.GetEnvironmentVariable("PGHOST")
+            read("POSTGRES_HOST"),
+            read("PGHOST")
         );
 
         if (string.IsNullOrWhiteSpace(host))
             return null;
 
         var port = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("POSTGRES_PORT"),
-            Environment.GetEnvironmentVariable("PGPORT"),
+            read("POSTGRES_PORT"),
+            read("PGPORT"),
             "5432"
         );
 
         var user = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("POSTGRES_USER"),
-            Environment.GetEnvironmentVariable("POSTGRES_USERNAME"),
-            Environment.GetEnvironmentVariable("PGUSER"),
+            read("POSTGRES_USER"),
+            read("POSTGRES_USERNAME"),
+            read("PGUSER"),
             "postgres"
         );
 
         var password = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("POSTGRES_PASSWORD"),
-            Environment.GetEnvironmentVariable("PGPASSWORD")
+            read("POSTGRES_PASSWORD"),
+            read("PGPASSWORD")
         );
 
         var database = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("POSTGRES_DB"),
-            Environment.GetEnvironmentVariable("POSTGRES_DATABASE"),
-            Environment.GetEnvironmentVariable("PGDATABASE"),
+            read("POSTGRES_DB"),
+            read("POSTGRES_DATABASE"),
+            read("PGDATABASE"),
             "hodler-db"
         );
 
@@ -114,8 +132,7 @@ public static class DeploymentEnvironment
         if (!string.IsNullOrWhiteSpace(password))
             builder.Append(";Password=").Append(password);
 
-        var sslMode = Environment.GetEnvironmentVariable("POSTGRES_SSLMODE")
-                      ?? Environment.GetEnvironmentVariable("PGSSLMODE");
+        var sslMode = read("POSTGRES_SSLMODE") ?? read("PGSSLMODE");
 
         if (!string.IsNullOrWhiteSpace(sslMode))
             builder.Append(";SSL Mode=").Append(sslMode);
@@ -192,33 +209,36 @@ public static class DeploymentEnvironment
         }
     }
 
-    private static string? NormalizeCacheConnection()
+    internal static string? NormalizeCacheConnection(Func<string, string?> read)
     {
-        var configured = Environment.GetEnvironmentVariable(CacheKey);
+        var configured = FirstNonEmpty(
+            read(CacheKey),
+            read(LegacyCacheKey)
+        );
 
         if (!string.IsNullOrWhiteSpace(configured))
             return IsCacheUrl(configured) ? NormalizeRedisUrl(configured) : configured;
 
         var url = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("REDIS_URL"),
-            Environment.GetEnvironmentVariable("CACHE_URL"),
-            Environment.GetEnvironmentVariable("CACHE_CONNECTION_STRING")
+            read("REDIS_URL"),
+            read("CACHE_URL"),
+            read("CACHE_CONNECTION_STRING")
         );
 
         if (!string.IsNullOrWhiteSpace(url))
             return NormalizeRedisUrl(url);
 
         var host = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("CACHE_HOST"),
-            Environment.GetEnvironmentVariable("REDIS_HOST")
+            read("CACHE_HOST"),
+            read("REDIS_HOST")
         );
 
         if (string.IsNullOrWhiteSpace(host))
             return null;
 
         var port = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("CACHE_PORT"),
-            Environment.GetEnvironmentVariable("REDIS_PORT"),
+            read("CACHE_PORT"),
+            read("REDIS_PORT"),
             "6379"
         );
 
@@ -227,28 +247,27 @@ public static class DeploymentEnvironment
             .Append(",abortConnect=false");
 
         var password = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("CACHE_PASSWORD"),
-            Environment.GetEnvironmentVariable("REDIS_PASSWORD")
+            read("CACHE_PASSWORD"),
+            read("REDIS_PASSWORD")
         );
 
         if (!string.IsNullOrWhiteSpace(password))
             builder.Append(",password=").Append(password);
 
         var user = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("CACHE_USER"),
-            Environment.GetEnvironmentVariable("REDIS_USER")
+            read("CACHE_USER"),
+            read("REDIS_USER")
         );
 
         if (!string.IsNullOrWhiteSpace(user) && user != "default")
             builder.Append(",user=").Append(user);
 
-        if (IsTrue(Environment.GetEnvironmentVariable("CACHE_SSL"))
-            || IsTrue(Environment.GetEnvironmentVariable("REDIS_SSL")))
+        if (IsTrue(read("CACHE_SSL")) || IsTrue(read("REDIS_SSL")))
             builder.Append(",ssl=true");
 
         var database = FirstNonEmpty(
-            Environment.GetEnvironmentVariable("CACHE_DATABASE"),
-            Environment.GetEnvironmentVariable("REDIS_DATABASE")
+            read("CACHE_DATABASE"),
+            read("REDIS_DATABASE")
         );
 
         if (!string.IsNullOrWhiteSpace(database))
@@ -299,32 +318,32 @@ public static class DeploymentEnvironment
         return builder.ToString();
     }
 
-    private static void ApplyPort()
+    private static void ApplyPort(Func<string, string?> read, Action<string, string?> write)
     {
-        var port = Environment.GetEnvironmentVariable("PORT");
+        var port = read("PORT");
 
         if (string.IsNullOrWhiteSpace(port)
             || !int.TryParse(port, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
             return;
 
         // An explicit ASPNETCORE_URLS endpoint always wins. Otherwise PORT wins over
-        // ASPNETCORE_HTTP_PORTS because the .NET base image already sets that variable to
-        // 8080; managed platforms (Render, Railway, DigitalOcean) route to the PORT they inject.
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
-            Environment.SetEnvironmentVariable("ASPNETCORE_HTTP_PORTS", port);
+        // ASPNETCORE_HTTP_PORTS because managed platforms (Render, Railway, DigitalOcean)
+        // route to the PORT they inject, while the image itself defaults to 5469.
+        if (string.IsNullOrWhiteSpace(read("ASPNETCORE_URLS")))
+            write("ASPNETCORE_HTTP_PORTS", port);
     }
 
-    private static void ApplyOptionalAliases()
+    private static void ApplyOptionalAliases(Func<string, string?> read, Action<string, string?> write)
     {
         foreach (var (alias, configurationKey) in OptionalAliases)
         {
-            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(configurationKey)))
+            if (!string.IsNullOrWhiteSpace(read(configurationKey)))
                 continue;
 
-            var value = Environment.GetEnvironmentVariable(alias);
+            var value = read(alias);
 
             if (!string.IsNullOrWhiteSpace(value))
-                Environment.SetEnvironmentVariable(configurationKey, value);
+                write(configurationKey, value);
         }
     }
 

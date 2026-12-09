@@ -587,6 +587,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get apiSecret => 'API-Secret';
 
   @override
+  String get enterPassphrase => 'Passphrase oder Memo eingeben';
+
+  @override
+  String get passphraseRequired => 'Passphrase ist erforderlich';
+
+  @override
+  String get passphrase => 'Passphrase';
+
+  @override
   String get verifying => 'Überprüfung...';
 
   @override
@@ -716,6 +725,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'Noch nicht synchronisiert';
+
+  @override
+  String get exchangeNotSupported => 'Von Hodler nicht unterstützt';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1362,11 +1374,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get donateSubtitle =>
-      'Wenn Hodler Ihnen beim Verfolgen Ihres Portfolios hilft, können Sie sich mit einem einmaligen Kaffee bedanken.';
+      'Wenn Hodler Ihnen beim Verfolgen Ihres Portfolios hilft, können Sie sich auf die Art bedanken, die Ihnen passt.';
 
   @override
   String get donationLegalNote =>
-      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters.';
+      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Kaffee- und Ko-fi-Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters. Die Bitcoin-Schaltfläche zeigt die On-Chain-Adresse dieser Instanz in einem Dialog an; Hodler verarbeitet keine Zahlung.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1784,7 +1796,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'Verbinde Wallets nur lesend, füge jede Bitcoin-Adresse hinzu oder verknüpfe Kraken oder Bitpanda. Hodler fragt nie nach Seed-Phrase, privatem Schlüssel oder Signatur.';
+      'Verbinde Wallets nur lesend, füge jede Bitcoin-Adresse hinzu oder verknüpfe ein Börsenkonto mit schreibgeschützten API-Schlüsseln. Hodler fragt nie nach Seed-Phrase, privatem Schlüssel oder Signatur.';
 
   @override
   String get landingIntegrationsPrev => 'Vorherige Integrationen';
@@ -1961,7 +1973,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'Wähle eine Wallet oder Börse und füge ein, was sie dir gibt: den Descriptor oder erweiterten öffentlichen Schlüssel einer Wallet, eine einzelne Bitcoin-Adresse oder schreibgeschützte API-Schlüssel für Kraken oder Bitpanda. Hodler reicht sie an deinen Server weiter, der Kontostände und Verlauf aus der Chain oder von der Börse liest.\n\nNichts, womit sich ein Coin ausgeben lässt, läuft über Hodler: keine Seed-Phrase, kein privater Schlüssel, keine Signatur. Entferne eine Verbindung jederzeit, und widerrufe den Börsenschlüssel dort, um sie an der Quelle zu kappen.';
+      'Wähle eine Wallet oder Börse und füge ein, was sie dir gibt: den Descriptor oder erweiterten öffentlichen Schlüssel einer Wallet, eine einzelne Bitcoin-Adresse oder schreibgeschützte API-Schlüssel für eine unterstützte Börse. Hodler reicht sie an deinen Server weiter, der Kontostände und Verlauf aus der Chain oder von der Börse liest.\n\nNichts, womit sich ein Coin ausgeben lässt, läuft über Hodler: keine Seed-Phrase, kein privater Schlüssel, keine Signatur. Entferne eine Verbindung jederzeit, und widerrufe den Börsenschlüssel dort, um sie an der Quelle zu kappen.';
 
   @override
   String get landingFaq1Q => 'Muss ich meinen eigenen Server betreiben?';
@@ -2023,6 +2035,42 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get supportBitcoinButton => 'Spenden';
+
+  @override
+  String get supportBitcoinTooltip => 'Bitcoin spenden';
+
+  @override
+  String get donateBitcoinIntro =>
+      'Scannen Sie den QR-Code oder öffnen Sie Ihre Bitcoin-Wallet. Optional können Sie unten einen Betrag vorbefüllen.';
+
+  @override
+  String get donateBitcoinSendWith => 'Mit Bitcoin senden';
+
+  @override
+  String get donateBitcoinOnly => 'NUR BITCOIN · ON-CHAIN';
+
+  @override
+  String get donateBitcoinOpenInWallet => 'In Wallet öffnen';
+
+  @override
+  String get donateBitcoinCopyAddress => 'Adresse kopieren';
+
+  @override
+  String get donateBitcoinPrefillAmount => 'Betrag vorbefüllen (optional)';
+
+  @override
+  String get donateBitcoinBtcAmount => 'BTC-Betrag';
+
+  @override
+  String get donateBitcoinQrLabel => 'QR-Code der Bitcoin-Spendenadresse';
+
+  @override
+  String donateBitcoinPresetBtc(String btc) {
+    return '≈ $btc BTC';
+  }
 
   @override
   String get supportKofiButton => 'Unterstütze mich auf Ko-fi';

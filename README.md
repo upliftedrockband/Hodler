@@ -64,8 +64,10 @@ watch-only Bitcoin wallets, reconciled against the chain.
 
 - **Manual ledger** — add, edit and remove buys, sells and transfers, with per-transaction
   notes and explorer links.
-- **Exchange sync** — connect Bitpanda or Kraken accounts and import their trade and ledger
-  history.
+- **Exchange sync** — connect a Bitpanda or Kraken account, or any exchange supported by
+  [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) (Binance, Bybit, Coinbase,
+  KuCoin and others), and import its Bitcoin trade history. Exchanges that require a
+  third credential ask for the passphrase or memo during connection.
 - **Watch-only wallets** — connect a hardware-wallet descriptor, an extended public key or a
   single Bitcoin address. Hodler imports the on-chain history and reconciles it against the
   address balance.
@@ -218,75 +220,6 @@ single-element `addresses` list to the backend, which persists it and syncs its 
 selected server must be reachable before connecting; the address import is performed by the
 backend outbox.
 
-### How the import works
-
-Wallet connections persist every address the client sends. `POST /api/Portfolio/Wallets/connect`
-accepts an `addresses` array (the first entry becomes the wallet's primary address); the API and
-the Flutter models expose `addresses` only. The legacy `Address` column is backfilled into
-`Addresses` and then dropped by the `RemoveBitcoinWalletAddress` migration.
-
-A single watch-only descriptor or extended public key in `addresses` is auto-detected with
-NBitcoin: `wpkh`, `sh(wpkh)`, `pkh` and key-path `tr` descriptors are supported, as are bare
-`xpub`, `zpub` and `ypub` keys (the SLIP-132 prefix selects native or wrapped SegWit).
-Whitespace, Markdown escaping and the descriptor checksum are ignored. The derived primary
-address is stored together with the descriptor in the `Descriptor` column added by the
-`AddBitcoinWalletDescriptor` migration. The background import scans the receive and change
-chains up to the BIP44 gap limit (20 consecutive unused addresses, capped at 100) and persists
-the discovered range, so addresses used after the initial import are picked up on the next sync.
-
-The connect endpoint only persists addresses and enqueues a `BitcoinWalletConnected` domain
-event. The transactional outbox processor runs the Blockstream import after the request commits,
-so connecting returns immediately even for wallets with long histories. Display-currency
-revaluation uses the same queued-event path and also runs off the request thread.
-
-Synchronization walks Blockstream's paginated `txs/chain` endpoint for every address until the
-address' own reported transaction count is reached, includes the mempool page, merges
-transactions shared by multiple addresses, and uses the current time for unconfirmed
-transactions instead of the zero `block_time` value. `BitcoinWallet.SyncAsync` re-imports the
-complete history on every sync and verifies that the net of all received/sent flows equals the
-wallet balance. A mismatch is recorded as a domain failure instead of fabricating an opening
-position; this also repairs wallets truncated by the legacy 25-transaction import.
-
-The public Blockstream API starts throttling after roughly 600 page requests, so extremely busy
-addresses (the genesis address has 67,504 transactions, i.e. ~2,700 pages) cannot be imported
-transaction by transaction. The importer therefore fetches the newest
-`Bitcoin__MaxTransactionsPerAddress` transactions (2,000 by default) and the portfolio aggregates
-the *older* net from the on-chain statistics, so holdings still match the chain exactly. Only a
-complete history is reconciled field by field: if a complete import does not add up to the
-balance the sync fails with `BitcoinWalletHistoryMismatchFailure` instead of storing inconsistent
-data. Point `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance to remove the public rate
-limit and raise the import depth.
-
-`GET /api/Portfolio/Wallets` always returns the 250 most recent transactions plus
-`totalTransactionCount`, so importing a huge address cannot produce multi-megabyte responses.
-Wallet-connect imports are rate-limited per user, and the public configuration endpoint is
-rate-limited per IP.
-
-On-chain transactions are not editable ledger entries. Their only editable field is the note:
-`POST /api/Portfolio/transactions/{transactionId}/note` updates a manual **or** blockchain
-transaction.
-
-## How the numbers are calculated
-
-The backend is the single source of truth for portfolio logic. The client renders what the API
-returns and must not merge, re-aggregate or re-derive financial data.
-
-- `GET /api/Portfolio/transactions` returns the complete ledger: manual/exchange transactions
-  **and** the on-chain transactions of every connected wallet. `netBtc` and `netFiatAmount` from
-  that response are authoritative.
-- Manual `Received`/`Sent` transfer rows are display-only. Wallet on-chain rows affect metrics
-  only when the wallet has `treatTransactionsAsInvestments` enabled; otherwise they are
-  display-only. This prevents double counting when an exchange purchase is also held in a
-  connected wallet.
-- Yearly performance comes from `GET /api/Portfolio/valueChart`. Its `yearlyPerformance` list
-  contains the signed fiat delta, percentage change, year-end value and net invested for each
-  calendar year. The formula is `delta = last spot − first spot of the year`,
-  `percentage = delta / first spot` and `net invested = first spot`; it is deliberately not
-  adjusted for contributions or cost basis.
-- The tax-free amount counts only buys older than the configured exemption period, subtracts
-  every sell with FIFO, and caps the result at current holdings. `TaxFreeFiatAmount` is the fiat
-  value the user could cash out tax-free today, not a gain.
-
 ## Development
 
 ### Prerequisites
@@ -319,7 +252,9 @@ the UI.
 
 `dotnet run` from the repository root does not work because there is no project file there.
 Running `Hodler.ApiService` on its own requires PostgreSQL and Redis plus
-`ConnectionStrings__hodler-db` and `ConnectionStrings__cache`; prefer `Hodler.AppHost`.
+`ConnectionStrings__HodlerDb` and `ConnectionStrings__HodlerCache`; the legacy
+`ConnectionStrings__hodler-db` and `ConnectionStrings__cache` names are still accepted. Prefer
+`Hodler.AppHost`.
 
 Outside Development, startup refuses to run without a JWT signing key. Set `JWT_SECRET_KEY`
 to a random value of at least 32 characters; a database-derived key is only used while
@@ -353,69 +288,6 @@ web build served by the combined Hodler image contains
 passes `--dart-define=HODLER_API_URL=...`; in both cases the client binds to the known API and
 skips server selection.
 
-### Tests
-
-```bash
-# Backend
-dotnet test
-dotnet test Hodler.Domain.Tests --filter FullyQualifiedName~PortfolioSyncTransactionsTests
-
-# Client
-cd Hodler.Mobile && flutter test --concurrency=2
-```
-
-Backend tests are pure xUnit and need no database or containers. Client tests use `flutter_test`
-with hand-written fakes and no mockito/mocktail; keep the suite pinned to `--concurrency=2`,
-because bare `flutter test` starts one engine per core and can freeze mid-run on a
-memory-tight machine (see `Hodler.Mobile/AGENTS.md`). Live proof-of-concept wallet tests are
-opt-in:
-
-```bash
-HODLER_RUN_LIVE_TESTS=1 dotnet test --filter Category=Integration
-```
-
-## Repository layout
-
-This is a monorepo: the backend and the Flutter client live together and are versioned, tested
-and released as one project.
-
-| Path | Contents |
-| --- | --- |
-| `Hodler.Domain/` | Models, aggregates, ports and domain failures. No infrastructure. |
-| `Hodler.Application/` | MediatR commands/queries, services and mappings. |
-| `Hodler.Contracts/` | API request/response DTOs. |
-| `Hodler.Integration.ExternalApis/` | CoinGecko, Bitpanda, Kraken and Blockstream clients. |
-| `Hodler.Integration.Repositories/` | EF Core/PostgreSQL, migrations and the embedded price seed. |
-| `Hodler.ApiService/` | ASP.NET Core API, controllers, SignalR, authentication and DI. |
-| `Hodler.AppHost/` | Aspire orchestration: PostgreSQL, Redis, pgweb, the API and the Flutter web dev server. |
-| `Hodler.ServiceDefaults/` | Shared Aspire service defaults. |
-| `Hodler.Domain.Tests/`, `Hodler.ApiService.Tests/` | xUnit test projects. |
-| `Hodler.Mobile/` | Flutter Android + web client. See `Hodler.Mobile/AGENTS.md`. |
-| `tools/Hodler.PriceHistoryImport/` | One-off tool that builds and imports the historical price seed. |
-| `Dockerfile` | Combined API + Flutter web image. |
-| `docker-compose.yaml` | Self-hosting stack: Hodler, PostgreSQL and Redis. |
-
-## Database and migrations
-
-`HodlerDbInitializer` migrates every DbContext on startup, imports the embedded historical price
-seed and then syncs recent prices. Migration commands live in
-`Hodler.Integration.Repositories/AddMigration`; use per-context output directories and the API as
-the startup project:
-
-```bash
-dotnet ef migrations add <Name> \
-  --project Hodler.Integration.Repositories \
-  --startup-project Hodler.ApiService \
-  --context <DbContext> \
-  --output-dir Migrations/<Context>
-```
-
-The contexts are Portfolio, User, BitcoinPrices and Outbox (`Migrations/Portfolio`,
-`Migrations/User`, `Migrations/BitcoinPrices`, `Migrations/Outbox`). Design-time factories read
-`HODLER_DB_CONNECTION`. `dotnet-ef` is not pinned in a local tool manifest.
-
-All API contexts share one scoped `NpgsqlConnection`, so a command can transact across them.
-Register new contexts through `WebApplicationBuilderExtensions.AddSharedDbContext`.
 
 ## Historical price seed
 
@@ -487,7 +359,7 @@ than a year, run `build` to regenerate that span from the primary sources.
 | `dotnet.yml` | Restores, builds and tests the backend on pushes and pull requests to `main`/`dev`. |
 | `flutter.yml` | Installs Flutter 3.44.7, runs `flutter pub get`, checks the release Android manifest and runs `flutter test` when `Hodler.Mobile/**` changes. |
 | `release-apk.yml` | Builds and publishes the Android APK for client changes on `main`/`dev` and for `v*.*.*` tags. |
-| `docker-publish.yml` | Builds and pushes the combined `hodler` image (API + embedded web client) on `main`/`dev` and `v*.*.*` tags. |
+| `docker-publish.yml` | Builds and pushes the combined `hodler` image (API + embedded web client) on `main`/`dev` and `v*.*.*` tags, then starts it with the compose environment against real Postgres and Redis and fails unless `/health` and `/api/version` answer within 60 seconds. |
 
 Release tags are finalised only after a successful APK build. `main` publishes the next stable
 version, `dev` publishes a `v<version>-dev.<run_number>` prerelease, and existing tags are reused
@@ -583,6 +455,8 @@ this repository are chosen to stay inside them.
   `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance to avoid the public rate limit.
 - [Kraken API](https://docs.kraken.com/api/) — ledger and trade history imported when a Kraken
   account is connected.
+- [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) — the exchange-agnostic spot
+  trade history used when any other supported exchange account is connected.
 
 ### Backend libraries
 

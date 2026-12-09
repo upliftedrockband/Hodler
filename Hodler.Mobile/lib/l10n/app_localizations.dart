@@ -1190,6 +1190,24 @@ abstract class AppLocalizations {
   /// **'API Secret'**
   String get apiSecret;
 
+  /// Enter API passphrase label
+  ///
+  /// In en, this message translates to:
+  /// **'Enter passphrase or memo'**
+  String get enterPassphrase;
+
+  /// No description provided for @passphraseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase is required'**
+  String get passphraseRequired;
+
+  /// API passphrase label
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get passphrase;
+
   /// Verifying status
   ///
   /// In en, this message translates to:
@@ -1441,6 +1459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not synced yet'**
   String get notSyncedYet;
+
+  /// Status of a connected exchange whose trade history Hodler cannot import
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported by Hodler'**
+  String get exchangeNotSupported;
 
   /// Confirm wallet disconnect dialog message
   ///
@@ -2579,13 +2603,13 @@ abstract class AppLocalizations {
   /// Description of the voluntary donation call to action
   ///
   /// In en, this message translates to:
-  /// **'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.'**
+  /// **'If Hodler helps you track your portfolio, you can say thank you in the way that suits you.'**
   String get donateSubtitle;
 
   /// Legal disclosure shown under the donation action
   ///
   /// In en, this message translates to:
-  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply.'**
+  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee and Ko-fi buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
   String get donationLegalNote;
 
   /// Error shown when an external link cannot be opened
@@ -3323,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingIntegrationsBody.
   ///
   /// In en, this message translates to:
-  /// **'Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.'**
+  /// **'Connect wallets watch-only, add any Bitcoin address, or link an exchange account with read-only API keys. Hodler never asks for a seed phrase, a private key, or a signature.'**
   String get landingIntegrationsBody;
 
   /// No description provided for @landingIntegrationsPrev.
@@ -3629,7 +3653,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingFaqConnectionsA.
   ///
   /// In en, this message translates to:
-  /// **'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.'**
+  /// **'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for a supported exchange. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.'**
   String get landingFaqConnectionsA;
 
   /// No description provided for @landingFaq1Q.
@@ -3739,6 +3763,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ko-fi'**
   String get landingSupportKofi;
+
+  /// Label on the Bitcoin support button, completed by the Bitcoin word mark
+  ///
+  /// In en, this message translates to:
+  /// **'Donate'**
+  String get supportBitcoinButton;
+
+  /// Full action name for the Bitcoin support button, used as tooltip and semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'Donate bitcoin'**
+  String get supportBitcoinTooltip;
+
+  /// Introduction in the Bitcoin donation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code or open your Bitcoin wallet. You can optionally prefill an amount below.'**
+  String get donateBitcoinIntro;
+
+  /// Heading above the wallet hand-off in the Bitcoin donation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Send with Bitcoin'**
+  String get donateBitcoinSendWith;
+
+  /// Subheading marking the donation route as on-chain Bitcoin only
+  ///
+  /// In en, this message translates to:
+  /// **'BITCOIN ONLY · ON-CHAIN'**
+  String get donateBitcoinOnly;
+
+  /// Button that opens a bitcoin: payment link in the user wallet
+  ///
+  /// In en, this message translates to:
+  /// **'Open in wallet'**
+  String get donateBitcoinOpenInWallet;
+
+  /// Tooltip of the icon that copies the donation address
+  ///
+  /// In en, this message translates to:
+  /// **'Copy address'**
+  String get donateBitcoinCopyAddress;
+
+  /// Heading of the optional amount preset section
+  ///
+  /// In en, this message translates to:
+  /// **'Prefill an amount (optional)'**
+  String get donateBitcoinPrefillAmount;
+
+  /// Label of the BTC amount input
+  ///
+  /// In en, this message translates to:
+  /// **'BTC amount'**
+  String get donateBitcoinBtcAmount;
+
+  /// Accessibility label of the donation QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Bitcoin donation address QR code'**
+  String get donateBitcoinQrLabel;
+
+  /// Second line of an amount preset: the bitcoin that fiat amount buys at the current price
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {btc} BTC'**
+  String donateBitcoinPresetBtc(String btc);
 
   /// Button that opens the Ko-fi page
   ///

@@ -39,11 +39,11 @@ public class ConnectedExchangesQueryHandler(IServiceScopeFactory serviceScopeFac
 
     private static string? MaskedApiKeyFor(IUser user, CryptoExchangeName exchangeName)
     {
-        if (!Enum.TryParse<ApiKeyName>(exchangeName.ToString(), ignoreCase: false, out var apiKeyName))
+        if (!CryptoExchanges.TryGet(exchangeName, out var exchange))
             return null;
 
         return user.ApiKeys
-            .FirstOrDefault(apiKey => apiKey.ApiKeyName == apiKeyName)
+            .FirstOrDefault(apiKey => apiKey.ApiKeyName == exchange.ApiKeyName)
             ?.MaskedValue;
     }
 }

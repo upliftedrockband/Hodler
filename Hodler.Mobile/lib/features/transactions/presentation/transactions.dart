@@ -300,12 +300,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
       builder: (_) => ExchangeConnectionWizard(
-        onConnect: (exchangeType, apiKey, secret) {
+        onConnect: (exchangeType, apiKey, secret, passphrase) {
           context.read<ExchangeBloc>().add(
             ConnectExchange(
               cryptoExchangeId: exchangeType,
               apiKey: apiKey,
               secret: secret,
+              passphrase: passphrase,
             ),
           );
           Navigator.pop(context);

@@ -590,6 +590,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get apiSecret => 'Secreto API';
 
   @override
+  String get enterPassphrase => 'Introduce la frase de contraseña o el memo';
+
+  @override
+  String get passphraseRequired => 'La frase de contraseña es obligatoria';
+
+  @override
+  String get passphrase => 'Frase de contraseña';
+
+  @override
   String get verifying => 'Verificando...';
 
   @override
@@ -717,6 +726,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'Aún no sincronizado';
+
+  @override
+  String get exchangeNotSupported => 'No compatible con Hodler';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1362,11 +1374,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get donateSubtitle =>
-      'Si Hodler te ayuda a seguir tu cartera, puedes dar las gracias con un café puntual.';
+      'Si Hodler te ayuda a seguir tu cartera, puedes dar las gracias de la forma que prefieras.';
 
   @override
   String get donationLegalNote =>
-      'Apoyo voluntario. No es una donación desgravable y no da derecho a bienes ni servicios. Hodler sigue siendo gratuito y plenamente funcional sin apoyo. Los botones abren buymeacoffee.com (Buy Me a Coffee, EE. UU.) o ko-fi.com (Ko-fi) en tu navegador, donde se aplican la política de privacidad y los términos de ese proveedor.';
+      'Apoyo voluntario. No es una donación desgravable y no da derecho a bienes ni servicios. Hodler sigue siendo gratuito y plenamente funcional sin apoyo. Los botones de café y Ko-fi abren buymeacoffee.com (Buy Me a Coffee, EE. UU.) o ko-fi.com (Ko-fi) en tu navegador, donde se aplican la política de privacidad y los términos de ese proveedor. El botón de Bitcoin muestra la dirección on-chain de esta instancia en un diálogo; Hodler no procesa el pago.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1787,7 +1799,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'Conecta carteras en modo solo lectura, añade cualquier dirección Bitcoin o vincula Kraken o Bitpanda. Hodler nunca pide una frase semilla, una clave privada ni una firma.';
+      'Conecta carteras en modo solo lectura, añade cualquier dirección Bitcoin o vincula una cuenta de exchange con claves API de solo lectura. Hodler nunca pide una frase semilla, una clave privada ni una firma.';
 
   @override
   String get landingIntegrationsPrev => 'Integraciones anteriores';
@@ -1962,7 +1974,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'Elige una cartera o un exchange y pega lo que te da: el descriptor o la clave pública extendida de una cartera, cualquier dirección Bitcoin, o claves API de solo lectura para Kraken o Bitpanda. Hodler lo pasa a tu servidor, que lee saldos e historial de la cadena o del exchange.\n\nNada que pueda gastar una moneda pasa por Hodler: ni frase semilla, ni clave privada, ni firma. Elimina una conexión cuando quieras y revoca allí la clave del exchange para cortarla en origen.';
+      'Elige una cartera o un exchange y pega lo que te da: el descriptor o la clave pública extendida de una cartera, cualquier dirección Bitcoin, o claves API de solo lectura para un exchange compatible. Hodler lo pasa a tu servidor, que lee saldos e historial de la cadena o del exchange.\n\nNada que pueda gastar una moneda pasa por Hodler: ni frase semilla, ni clave privada, ni firma. Elimina una conexión cuando quieras y revoca allí la clave del exchange para cortarla en origen.';
 
   @override
   String get landingFaq1Q => '¿Tengo que ejecutar mi propio servidor?';
@@ -2024,6 +2036,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get supportBitcoinButton => 'Donar';
+
+  @override
+  String get supportBitcoinTooltip => 'Donar bitcoin';
+
+  @override
+  String get donateBitcoinIntro =>
+      'Escanea el código QR o abre tu monedero Bitcoin. Opcionalmente puedes rellenar un importe abajo.';
+
+  @override
+  String get donateBitcoinSendWith => 'Enviar con Bitcoin';
+
+  @override
+  String get donateBitcoinOnly => 'SOLO BITCOIN · ON-CHAIN';
+
+  @override
+  String get donateBitcoinOpenInWallet => 'Abrir en monedero';
+
+  @override
+  String get donateBitcoinCopyAddress => 'Copiar dirección';
+
+  @override
+  String get donateBitcoinPrefillAmount => 'Rellenar un importe (opcional)';
+
+  @override
+  String get donateBitcoinBtcAmount => 'Importe en BTC';
+
+  @override
+  String get donateBitcoinQrLabel =>
+      'Código QR de la dirección de donación Bitcoin';
+
+  @override
+  String donateBitcoinPresetBtc(String btc) {
+    return '≈ $btc BTC';
+  }
 
   @override
   String get supportKofiButton => 'Apóyame en Ko-fi';

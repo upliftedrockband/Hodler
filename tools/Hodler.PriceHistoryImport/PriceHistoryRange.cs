@@ -34,11 +34,12 @@ internal static class PriceHistoryRange
     public static string RequireConnectionString(CommandOptions options)
     {
         var connectionString = options.Get("connection")
+                               ?? Environment.GetEnvironmentVariable("ConnectionStrings__HodlerDb")
                                ?? Environment.GetEnvironmentVariable("ConnectionStrings__hodler-db");
 
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new ArgumentException(
-                "Provide the database with --connection \"<Npgsql connection string>\" or ConnectionStrings__hodler-db."
+                "Provide the database with --connection \"<Npgsql connection string>\", ConnectionStrings__HodlerDb or the legacy ConnectionStrings__hodler-db."
             );
 
         return connectionString;

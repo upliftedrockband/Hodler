@@ -89,6 +89,36 @@ void main() {
     expect(disconnect.queryParameters['removeTransactions'], isTrue);
   });
 
+  test('connecting a passphrase exchange sends the third credential', () async {
+    final adapter = _RecordingAdapter();
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+      ..httpClientAdapter = adapter;
+    final portfolioBloc = PortfolioBloc(PortfolioService(dio));
+    final bloc = ExchangeBloc(dio, portfolioBloc);
+    addTearDown(bloc.close);
+    addTearDown(portfolioBloc.close);
+
+    final connected = bloc.stream.firstWhere((state) => state is ExchangeConnected);
+    bloc.add(
+      const ConnectExchange(
+        cryptoExchangeId: CryptoExchangeId.kucoin,
+        apiKey: 'key',
+        secret: 'secret',
+        passphrase: 'memo',
+      ),
+    );
+    await connected;
+
+    final connect = adapter.requests.firstWhere(
+      (request) => request.path == '/api/UserSettings/apiKey',
+    );
+    final body = connect.data as Map<String, dynamic>;
+    expect(body['apiKeyName'], 'Kucoin');
+    expect(body['apiKeyValue'], 'key');
+    expect(body['secret'], 'secret');
+    expect(body['passphrase'], 'memo');
+  });
+
   test('syncing an exchange uses the extended exchange timeout', () async {
     final adapter = _RecordingAdapter();
     final dio = Dio(

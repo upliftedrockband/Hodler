@@ -7,4 +7,9 @@ public class ApiKey : Entity
     public string ApiKeyName { get; set; } = null!;
     public string Value { get; set; } = null!;
     public string? Secret { get; set; }
+
+    /// <summary>
+    /// Encrypted passphrase/memo for exchanges that require a third credential.
+    /// </summary>
+    public string? Passphrase { get; set; }
 }

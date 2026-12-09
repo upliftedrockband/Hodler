@@ -43,6 +43,11 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         scope: RUN_TIME
         value: Production
+      # App Platform injects PORT for the routing table; this is the matching
+      # default. Avoid env names containing "-", which a shell entrypoint drops.
+      - key: ASPNETCORE_HTTP_PORTS
+        scope: RUN_TIME
+        value: "8080"
       - key: DATABASE_URL
         scope: RUN_TIME
         value: ${hodler-db.DATABASE_URL}

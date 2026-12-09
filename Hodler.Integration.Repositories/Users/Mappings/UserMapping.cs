@@ -65,7 +65,8 @@ public class UserMapping : IRegister
                     Enum<ApiKeyName>.Parse(x.ApiKeyName),
                     x.Value,
                     new UserId(Guid.Parse(x.UserId)),
-                    x.Secret
+                    x.Secret,
+                    x.Passphrase
                 )
             );
 
@@ -77,7 +78,8 @@ public class UserMapping : IRegister
                 UserId = x.UserId.ToString(),
                 ApiKeyName = x.ApiKeyName.GetDescription(),
                 Value = x.Value,
-                Secret = x.Secret
+                Secret = x.Secret,
+                Passphrase = x.Passphrase
             });
     }
 }

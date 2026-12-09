@@ -10,8 +10,15 @@ public class AddApiKeyCommand : IRequest<bool>
     public string Value { get; }
     public UserId UserId { get; }
     public string? Secret { get; }
+    public string? Passphrase { get; }
 
-    public AddApiKeyCommand(ApiKeyName apiKeyName, string value, UserId userId, string? secret)
+    public AddApiKeyCommand(
+        ApiKeyName apiKeyName,
+        string value,
+        UserId userId,
+        string? secret,
+        string? passphrase = null
+    )
     {
         ArgumentException.ThrowIfNullOrEmpty(value);
         ArgumentNullException.ThrowIfNull(userId);
@@ -20,5 +27,6 @@ public class AddApiKeyCommand : IRequest<bool>
         Value = value;
         UserId = userId;
         Secret = secret;
+        Passphrase = passphrase;
     }
 }

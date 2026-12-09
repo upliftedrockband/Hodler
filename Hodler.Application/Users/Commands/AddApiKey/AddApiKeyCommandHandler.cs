@@ -19,6 +19,7 @@ public class AddApiKeyCommandHandler(
         request.Value,
         request.UserId,
         request.Secret,
+        request.Passphrase,
         cancellationToken
     );
 }

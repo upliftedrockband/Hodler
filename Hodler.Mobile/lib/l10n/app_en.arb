@@ -731,6 +731,15 @@
   "@apiSecret": {
     "description": "API secret label"
   },
+  "enterPassphrase": "Enter passphrase or memo",
+  "@enterPassphrase": {
+    "description": "Enter API passphrase label"
+  },
+  "passphraseRequired": "Passphrase is required",
+  "passphrase": "Passphrase",
+  "@passphrase": {
+    "description": "API passphrase label"
+  },
   "verifying": "Verifying...",
   "@verifying": {
     "description": "Verifying status"
@@ -850,6 +859,10 @@
   "notSyncedYet": "Not synced yet",
   "@notSyncedYet": {
     "description": "Not synced yet status"
+  },
+  "exchangeNotSupported": "Not supported by Hodler",
+  "@exchangeNotSupported": {
+    "description": "Status of a connected exchange whose trade history Hodler cannot import"
   },
   "confirmDisconnectWallet": "Are you sure you want to disconnect this wallet?",
   "@confirmDisconnectWallet": {
@@ -1509,11 +1522,11 @@
   "@donateTitle": {
     "description": "Title of the voluntary donation call to action"
   },
-  "donateSubtitle": "If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.",
+  "donateSubtitle": "If Hodler helps you track your portfolio, you can say thank you in the way that suits you.",
   "@donateSubtitle": {
     "description": "Description of the voluntary donation call to action"
   },
-  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider's privacy policy and terms apply.",
+  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee and Ko-fi buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider's privacy policy and terms apply. The Bitcoin button opens this instance's on-chain address in a dialog; Hodler does not process the payment.",
   "@donationLegalNote": {
     "description": "Legal disclosure shown under the donation action"
   },
@@ -1786,7 +1799,7 @@
   "landingTaxFree": "Tax-free",
   "landingWallets": "Wallets",
   "landingIntegrationsTitle": "Bring your own wallets and exchanges.",
-  "landingIntegrationsBody": "Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.",
+  "landingIntegrationsBody": "Connect wallets watch-only, add any Bitcoin address, or link an exchange account with read-only API keys. Hodler never asks for a seed phrase, a private key, or a signature.",
   "landingIntegrationsPrev": "Previous integrations",
   "landingIntegrationsNext": "Next integrations",
   "landingAnyAddress": "Any Bitcoin address",
@@ -1837,7 +1850,7 @@
   "landingLanguageNote": "The whole app follows the language you pick here.",
   "landingFaqTitle": "A few things worth knowing.",
   "landingFaqConnectionsQ": "How do connections work?",
-  "landingFaqConnectionsA": "Choose a wallet or exchange, then paste what it gives you: a wallet's descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.",
+  "landingFaqConnectionsA": "Choose a wallet or exchange, then paste what it gives you: a wallet's descriptor or extended public key, any single Bitcoin address, or read-only API keys for a supported exchange. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.",
   "landingFaq1Q": "Do I have to run my own server?",
   "landingFaq1A": "Hodler needs a Hodler API. You point the app at an instance you operate or trust; there is no account with us, and nothing is sent anywhere else.",
   "landingFaq2Q": "Does Hodler ever see my keys?",
@@ -1856,6 +1869,55 @@
   "landingSupportBody": "Hodler is free and open source, with no ads, no account and no paywall. If it saves you time, a one-off tip keeps the work going. Nothing in the app is locked behind it.",
   "supportCoffeeButton": "Buy me a coffee",
   "landingSupportKofi": "Ko-fi",
+  "supportBitcoinButton": "Donate",
+  "@supportBitcoinButton": {
+    "description": "Label on the Bitcoin support button, completed by the Bitcoin word mark"
+  },
+  "supportBitcoinTooltip": "Donate bitcoin",
+  "@supportBitcoinTooltip": {
+    "description": "Full action name for the Bitcoin support button, used as tooltip and semantics label"
+  },
+  "donateBitcoinIntro": "Scan the QR code or open your Bitcoin wallet. You can optionally prefill an amount below.",
+  "@donateBitcoinIntro": {
+    "description": "Introduction in the Bitcoin donation dialog"
+  },
+  "donateBitcoinSendWith": "Send with Bitcoin",
+  "@donateBitcoinSendWith": {
+    "description": "Heading above the wallet hand-off in the Bitcoin donation dialog"
+  },
+  "donateBitcoinOnly": "BITCOIN ONLY · ON-CHAIN",
+  "@donateBitcoinOnly": {
+    "description": "Subheading marking the donation route as on-chain Bitcoin only"
+  },
+  "donateBitcoinOpenInWallet": "Open in wallet",
+  "@donateBitcoinOpenInWallet": {
+    "description": "Button that opens a bitcoin: payment link in the user wallet"
+  },
+  "donateBitcoinCopyAddress": "Copy address",
+  "@donateBitcoinCopyAddress": {
+    "description": "Tooltip of the icon that copies the donation address"
+  },
+  "donateBitcoinPrefillAmount": "Prefill an amount (optional)",
+  "@donateBitcoinPrefillAmount": {
+    "description": "Heading of the optional amount preset section"
+  },
+  "donateBitcoinBtcAmount": "BTC amount",
+  "@donateBitcoinBtcAmount": {
+    "description": "Label of the BTC amount input"
+  },
+  "donateBitcoinQrLabel": "Bitcoin donation address QR code",
+  "@donateBitcoinQrLabel": {
+    "description": "Accessibility label of the donation QR code"
+  },
+  "donateBitcoinPresetBtc": "≈ {btc} BTC",
+  "@donateBitcoinPresetBtc": {
+    "description": "Second line of an amount preset: the bitcoin that fiat amount buys at the current price",
+    "placeholders": {
+      "btc": {
+        "type": "String"
+      }
+    }
+  },
   "supportKofiButton": "Support me on Ko-fi",
   "@supportKofiButton": {
     "description": "Button that opens the Ko-fi page"

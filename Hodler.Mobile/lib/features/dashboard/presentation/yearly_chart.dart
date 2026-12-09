@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
@@ -7,6 +9,10 @@ import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 class YearlyPerformanceChart extends StatelessWidget {
+  /// Upper bound for a bar so a portfolio with one or two years still reads as
+  /// a slim instrument instead of two full-width slabs.
+  static const double _maxBarWidth = 36;
+
   final List<YearlyPerformanceDto> years;
   final void Function(int year)? onYearTap;
 
@@ -45,6 +51,8 @@ class YearlyPerformanceChart extends StatelessWidget {
     const barAreaH = 224.0;
     const barMinH = 4.0;
     final totalRange = maxPos + maxNeg;
+    final hasGains = maxPos > 0;
+    final hasLosses = maxNeg > 0;
 
     return Container(
       padding: const EdgeInsets.all(28),
@@ -107,14 +115,21 @@ class YearlyPerformanceChart extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           SizedBox(
+            key: const ValueKey('yearly-plot'),
             height: barAreaH,
             child: valuesHidden
                 ? const PrivacyPlaceholder(height: barAreaH)
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       final availH = constraints.maxHeight;
-                      final posRatio = totalRange > 0
-                          ? maxPos / totalRange
+
+                      // A lone gain or loss has no counterpart to scale
+                      // against, so the baseline settles mid-card and the bar
+                      // reads as a measured column instead of a slab spanning
+                      // the whole chart. Mixed years keep their proportional
+                      // split, with headroom on both sides for the readout.
+                      final posRatio = hasGains && hasLosses
+                          ? (maxPos / totalRange).clamp(0.2, 0.8)
                           : 0.5;
                       final posSpace = (availH * posRatio).clamp(
                         barMinH,
@@ -125,6 +140,28 @@ class YearlyPerformanceChart extends StatelessWidget {
                         availH,
                       ); // 1px baseline
 
+                      // Slim, constant-width columns: a portfolio with one or
+                      // two years gets one measured bar centred in its card,
+                      // not a bar stretched across the whole width. The
+                      // proportional width only takes over once a long ledger
+                      // crowds the row.
+                      final slotWidth =
+                          constraints.maxWidth / yearlyData.length;
+                      final barWidth = math.max(
+                        3.0,
+                        math.min(_maxBarWidth, slotWidth * 0.62),
+                      );
+                      // Keep the tap and hover area usable even though the
+                      // painted column stays slim.
+                      final touchWidth = math.max(
+                        barWidth,
+                        math.min(48.0, slotWidth),
+                      );
+                      final barRadius = math.min(
+                        context.radii.sm,
+                        barWidth / 2,
+                      );
+
                       return Column(
                         children: [
                           SizedBox(
@@ -133,19 +170,17 @@ class YearlyPerformanceChart extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: yearlyData.map((y) {
                                 final absVal = y.fiatDelta.abs();
-                                final barH = maxPos > 0
+                                final barH = hasGains
                                     ? (absVal / maxPos * posSpace).clamp(
                                         barMinH,
                                         posSpace,
                                       )
                                     : 0.0;
                                 return Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    child: y.fiatDelta > 0
-                                        ? _Bar(
+                                  child: y.fiatDelta > 0
+                                      ? Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child: _Bar(
                                             key: ValueKey(
                                               'yearly-bar-${y.year}',
                                             ),
@@ -153,13 +188,16 @@ class YearlyPerformanceChart extends StatelessWidget {
                                             percentageChange:
                                                 y.percentageChange,
                                             height: barH,
+                                            width: barWidth,
+                                            touchWidth: touchWidth,
+                                            radius: barRadius,
                                             isPositive: true,
                                             onTap: onYearTap != null
                                                 ? () => onYearTap!(y.year)
                                                 : null,
-                                          )
-                                        : const SizedBox.shrink(),
-                                  ),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(),
                                 );
                               }).toList(),
                             ),
@@ -175,19 +213,17 @@ class YearlyPerformanceChart extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: yearlyData.map((y) {
                                 final absVal = y.fiatDelta.abs();
-                                final barH = maxNeg > 0
+                                final barH = hasLosses
                                     ? (absVal / maxNeg * negSpace).clamp(
                                         barMinH,
                                         negSpace,
                                       )
                                     : 0.0;
                                 return Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 4,
-                                    ),
-                                    child: y.fiatDelta < 0
-                                        ? _Bar(
+                                  child: y.fiatDelta < 0
+                                      ? Align(
+                                          alignment: Alignment.topCenter,
+                                          child: _Bar(
                                             key: ValueKey(
                                               'yearly-bar-${y.year}',
                                             ),
@@ -195,13 +231,16 @@ class YearlyPerformanceChart extends StatelessWidget {
                                             percentageChange:
                                                 y.percentageChange,
                                             height: barH,
+                                            width: barWidth,
+                                            touchWidth: touchWidth,
+                                            radius: barRadius,
                                             isPositive: false,
                                             onTap: onYearTap != null
                                                 ? () => onYearTap!(y.year)
                                                 : null,
-                                          )
-                                        : const SizedBox.shrink(),
-                                  ),
+                                          ),
+                                        )
+                                      : const SizedBox.shrink(),
                                 );
                               }).toList(),
                             ),
@@ -212,22 +251,40 @@ class YearlyPerformanceChart extends StatelessWidget {
                   ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: yearlyData.map((y) {
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    '${y.year}',
-                    style: AppThemes.mono(
-                      11,
-                      Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
+          // The label row needs its width to decide between four- and
+          // two-digit years, but the wide dashboard lays this card out inside
+          // an IntrinsicHeight row. A tight height makes the SizedBox answer
+          // the intrinsic query itself instead of asking the LayoutBuilder,
+          // which would throw "does not support returning intrinsic
+          // dimensions". The height matches the 11sp/1.4 line it holds.
+          SizedBox(
+            height: 16,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Four mono digits need roughly 27px; below that they wrap, so
+                // a long ledger switches to the two-digit year instead.
+                final compact = constraints.maxWidth / yearlyData.length < 30;
+                return Row(
+                  children: yearlyData.map((y) {
+                    return Expanded(
+                      child: Center(
+                        child: Text(
+                          compact
+                              ? (y.year % 100).toString().padLeft(2, '0')
+                              : '${y.year}',
+                          style: AppThemes.mono(
+                            11,
+                            Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -261,6 +318,12 @@ class _Bar extends StatelessWidget {
   final int year;
   final double percentageChange;
   final double height;
+  final double width;
+
+  /// The interactive area, which stays at a usable size even when the painted
+  /// column is slim.
+  final double touchWidth;
+  final double radius;
   final bool isPositive;
   final VoidCallback? onTap;
 
@@ -269,6 +332,9 @@ class _Bar extends StatelessWidget {
     required this.year,
     required this.percentageChange,
     required this.height,
+    required this.width,
+    required this.touchWidth,
+    required this.radius,
     required this.isPositive,
     this.onTap,
   });
@@ -359,19 +425,27 @@ class _Bar extends StatelessWidget {
       ignorePointer: true,
       child: SizedBox(
         height: height,
-        width: double.infinity,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            hoverColor: color.withValues(alpha: 0.3),
-            splashColor: color.withValues(alpha: 0.5),
-            child: Container(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: isPositive
-                    ? const BorderRadius.vertical(top: Radius.circular(4))
-                    : const BorderRadius.vertical(bottom: Radius.circular(4)),
+        width: touchWidth,
+        child: Center(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                hoverColor: color.withValues(alpha: 0.3),
+                splashColor: color.withValues(alpha: 0.5),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: isPositive
+                        ? BorderRadius.vertical(top: Radius.circular(radius))
+                        : BorderRadius.vertical(
+                            bottom: Radius.circular(radius),
+                          ),
+                  ),
+                ),
               ),
             ),
           ),

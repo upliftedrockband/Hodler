@@ -580,6 +580,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiSecret => 'API Secret';
 
   @override
+  String get enterPassphrase => 'Enter passphrase or memo';
+
+  @override
+  String get passphraseRequired => 'Passphrase is required';
+
+  @override
+  String get passphrase => 'Passphrase';
+
+  @override
   String get verifying => 'Verifying...';
 
   @override
@@ -706,6 +715,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'Not synced yet';
+
+  @override
+  String get exchangeNotSupported => 'Not supported by Hodler';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1342,11 +1354,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donateSubtitle =>
-      'If Hodler helps you track your portfolio, you can say thank you with a one-off coffee.';
+      'If Hodler helps you track your portfolio, you can say thank you in the way that suits you.';
 
   @override
   String get donationLegalNote =>
-      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply.';
+      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee and Ko-fi buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1754,7 +1766,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.';
+      'Connect wallets watch-only, add any Bitcoin address, or link an exchange account with read-only API keys. Hodler never asks for a seed phrase, a private key, or a signature.';
 
   @override
   String get landingIntegrationsPrev => 'Previous integrations';
@@ -1928,7 +1940,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.';
+      'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for a supported exchange. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.';
 
   @override
   String get landingFaq1Q => 'Do I have to run my own server?';
@@ -1990,6 +2002,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get supportBitcoinButton => 'Donate';
+
+  @override
+  String get supportBitcoinTooltip => 'Donate bitcoin';
+
+  @override
+  String get donateBitcoinIntro =>
+      'Scan the QR code or open your Bitcoin wallet. You can optionally prefill an amount below.';
+
+  @override
+  String get donateBitcoinSendWith => 'Send with Bitcoin';
+
+  @override
+  String get donateBitcoinOnly => 'BITCOIN ONLY · ON-CHAIN';
+
+  @override
+  String get donateBitcoinOpenInWallet => 'Open in wallet';
+
+  @override
+  String get donateBitcoinCopyAddress => 'Copy address';
+
+  @override
+  String get donateBitcoinPrefillAmount => 'Prefill an amount (optional)';
+
+  @override
+  String get donateBitcoinBtcAmount => 'BTC amount';
+
+  @override
+  String get donateBitcoinQrLabel => 'Bitcoin donation address QR code';
+
+  @override
+  String donateBitcoinPresetBtc(String btc) {
+    return '≈ $btc BTC';
+  }
 
   @override
   String get supportKofiButton => 'Support me on Ko-fi';

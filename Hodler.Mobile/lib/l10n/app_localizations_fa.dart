@@ -575,6 +575,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get apiSecret => 'رمز API';
 
   @override
+  String get enterPassphrase => 'عبارت عبور یا یادداشت را وارد کنید';
+
+  @override
+  String get passphraseRequired => 'عبارت عبور الزامی است';
+
+  @override
+  String get passphrase => 'عبارت عبور';
+
+  @override
   String get verifying => 'در حال تأیید...';
 
   @override
@@ -702,6 +711,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'هنوز همگام‌سازی نشده';
+
+  @override
+  String get exchangeNotSupported => 'توسط هودلر پشتیبانی نمی‌شود';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1339,11 +1351,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get donateSubtitle =>
-      'اگر هودلر در پیگیری پرتفوی شما مفید است، می‌توانید با یک قهوه از ما تشکر کنید.';
+      'اگر هودلر در پیگیری پرتفوی شما مفید است، می‌توانید به روشی که برایتان مناسب است تشکر کنید.';
 
   @override
   String get donationLegalNote =>
-      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. این دکمه‌ها buymeacoffee.com (Buy Me a Coffee، آمریکا) یا ko-fi.com (Ko-fi) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود.';
+      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. دکمه‌های قهوه و Ko-fi سایت‌های buymeacoffee.com (Buy Me a Coffee، آمریکا) یا ko-fi.com (Ko-fi) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود. دکمه بیت‌کوین آدرس روی زنجیره این نسخه را در یک پنجره باز می‌کند؛ هودلر پرداخت را پردازش نمی‌کند.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -1754,7 +1766,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'کیف‌پول‌ها را فقط خواندنی وصل کن، هر آدرس بیت‌کوین را اضافه کن یا Kraken یا Bitpanda را متصل کن. Hodler هرگز عبارت بازیابی، کلید خصوصی یا امضا نمی‌خواهد.';
+      'کیف‌پول‌ها را فقط خواندنی وصل کن، هر آدرس بیت‌کوین را اضافه کن یا یک حساب صرافی را با کلیدهای API فقط‌خواندنی متصل کن. Hodler هرگز عبارت بازیابی، کلید خصوصی یا امضا نمی‌خواهد.';
 
   @override
   String get landingIntegrationsPrev => 'یکپارچه‌سازی‌های قبلی';
@@ -1926,7 +1938,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'یک کیف‌پول یا صرافی را انتخاب کن و آنچه در اختیارت می‌گذارد را جای‌گذاری کن: descriptor یا کلید عمومی گستردهٔ کیف‌پول، هر آدرس بیت‌کوین، یا کلیدهای API فقط‌خواندنی برای Kraken یا Bitpanda. Hodler آن را به سرور خودت می‌رساند و سرور موجودی و تاریخچه را از زنجیره یا صرافی می‌خواند.\n\nچیزی که بتواند سکه‌ای خرج کند از Hodler نمی‌گذرد: نه عبارت بازیابی، نه کلید خصوصی، نه امضا. هر زمان خواستی اتصال را حذف کن و کلید صرافی را همان‌جا باطل کن تا از مبدأ قطع شود.';
+      'یک کیف‌پول یا صرافی را انتخاب کن و آنچه در اختیارت می‌گذارد را جای‌گذاری کن: descriptor یا کلید عمومی گستردهٔ کیف‌پول، هر آدرس بیت‌کوین، یا کلیدهای API فقط‌خواندنی برای یک صرافی پشتیبانی‌شده. Hodler آن را به سرور خودت می‌رساند و سرور موجودی و تاریخچه را از زنجیره یا صرافی می‌خواند.\n\nچیزی که بتواند سکه‌ای خرج کند از Hodler نمی‌گذرد: نه عبارت بازیابی، نه کلید خصوصی، نه امضا. هر زمان خواستی اتصال را حذف کن و کلید صرافی را همان‌جا باطل کن تا از مبدأ قطع شود.';
 
   @override
   String get landingFaq1Q => 'آیا باید سرور خودم را اجرا کنم؟';
@@ -1988,6 +2000,42 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get landingSupportKofi => 'Ko-fi';
+
+  @override
+  String get supportBitcoinButton => 'اهدا';
+
+  @override
+  String get supportBitcoinTooltip => 'اهدا بیت‌کوین';
+
+  @override
+  String get donateBitcoinIntro =>
+      'کد QR را اسکن کنید یا کیف پول بیت‌کوین خود را باز کنید. می‌توانید به‌صورت اختیاری مبلغی را در پایین وارد کنید.';
+
+  @override
+  String get donateBitcoinSendWith => 'ارسال با بیت‌کوین';
+
+  @override
+  String get donateBitcoinOnly => 'فقط بیت‌کوین · روی زنجیره';
+
+  @override
+  String get donateBitcoinOpenInWallet => 'باز کردن در کیف پول';
+
+  @override
+  String get donateBitcoinCopyAddress => 'کپی آدرس';
+
+  @override
+  String get donateBitcoinPrefillAmount => 'پیش‌پر کردن مبلغ (اختیاری)';
+
+  @override
+  String get donateBitcoinBtcAmount => 'مبلغ BTC';
+
+  @override
+  String get donateBitcoinQrLabel => 'کد QR آدرس اهدای بیت‌کوین';
+
+  @override
+  String donateBitcoinPresetBtc(String btc) {
+    return '≈ $btc BTC';
+  }
 
   @override
   String get supportKofiButton => 'از من در Ko-fi حمایت کنید';

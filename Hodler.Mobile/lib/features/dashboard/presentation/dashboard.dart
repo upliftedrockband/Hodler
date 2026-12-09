@@ -562,12 +562,13 @@ class _DashboardPageState extends State<DashboardPage>
       builder: (_) => BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: ExchangeConnectionWizard(
-          onConnect: (exchangeType, apiKey, secret) {
+          onConnect: (exchangeType, apiKey, secret, passphrase) {
             context.read<ExchangeBloc>().add(
               ConnectExchange(
                 cryptoExchangeId: exchangeType,
                 apiKey: apiKey,
                 secret: secret,
+                passphrase: passphrase,
               ),
             );
             Navigator.pop(context);

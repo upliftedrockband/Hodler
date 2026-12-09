@@ -9,6 +9,7 @@ using Hodler.Application.Users.Queries.GetProfile;
 using Hodler.Application.Users.Queries.UserAccountSettings;
 using Hodler.Contracts.Users;
 using Hodler.Contracts.Users.AddApiKey;
+using Hodler.Domain.CryptoExchanges.Failures;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Users.Models;
 using Mapster;
@@ -25,7 +26,7 @@ public class UserSettingsController(IMediator mediator) : ApiController
     /// <summary>
     /// Adds a new API key for the user.
     /// </summary>
-    /// <param name="addApiKeyRequestContract">The request data containing the API key name, API key value, and optional secret key.</param>
+    /// <param name="addApiKeyRequestContract">The request data containing the API key name, API key value, and the optional secret and passphrase.</param>
     /// <param name="cancellationToken">Token to monitor for cancellation requests.</param>
     /// <returns>A task representing the result of the add API key operation. Returns an <see cref="IActionResult"/> indicating success or failure.</returns>
     [HttpPost("apiKey")]
@@ -39,11 +40,28 @@ public class UserSettingsController(IMediator mediator) : ApiController
     {
         try
         {
+            if (!CryptoExchanges.TryParseApiKeyName(addApiKeyRequestContract.ApiKeyName, out var apiKeyName))
+            {
+                return BadRequest($"Unknown exchange '{addApiKeyRequestContract.ApiKeyName}'.");
+            }
+
+            // Unsupported exchanges stay in the catalog so existing credentials
+            // still resolve, but a new credential for one can never import
+            // anything, so refuse it at the door.
+            if (CryptoExchanges.TryGetByApiKeyName(apiKeyName, out var exchange)
+                && !exchange.IsSupported)
+            {
+                return BadRequest(
+                    new CryptoExchangeNotSupportedFailure(exchange.DisplayName).Message
+                );
+            }
+
             var request = new AddApiKeyCommand(
-                Enum.Parse<ApiKeyName>(addApiKeyRequestContract.ApiKeyName),
+                apiKeyName,
                 addApiKeyRequestContract.ApiKeyValue,
                 UserId,
-                addApiKeyRequestContract.Secret
+                addApiKeyRequestContract.Secret,
+                addApiKeyRequestContract.Passphrase
             );
 
             var success = await mediator.Send(request, cancellationToken);

@@ -1,5 +1,6 @@
 ﻿using Hodler.Domain.BitcoinNews.Ports;
 using Hodler.Domain.BitcoinPrices.Ports;
+using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
 using Hodler.Integration.ExternalApis.BitcoinPrices.CurrentBitcoinPrice;
@@ -8,8 +9,12 @@ using Hodler.Integration.ExternalApis.BitcoinPrices.MarketSentiment;
 using Hodler.Integration.ExternalApis.Caching;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.BitPanda;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Kraken;
+using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Shared;
+using Hodler.Domain.Users.Services;
+using CryptoClients.Net.Interfaces;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Hodler.Integration.ExternalApis;
 
@@ -30,6 +35,25 @@ public static class ServiceCollectionExtensions
             )
         );
         services.AddTransient<IKrakenApiClient, KrakenApiClient>();
+
+        // Every supported exchange backed by CryptoClients.Net except Kraken, which
+        // has a dedicated ledger import. The client is keyed by the exchange so the
+        // application layer can resolve the matching portfolio sync service.
+        foreach (var exchange in CryptoExchanges.Supported.Where(candidate =>
+                     candidate.UsesCryptoClients && candidate.Name != CryptoExchangeName.Kraken))
+        {
+            services.AddKeyedTransient<ISyncTransactionsApiClient>(
+                exchange.Name,
+                (provider, _) =>
+                    new SharedCryptoExchangeApiClient(
+                        exchange,
+                        provider.GetRequiredService<IUserSettingsQueryService>(),
+                        provider.GetRequiredService<IExchangeRestClient>(),
+                        provider.GetRequiredService<ILogger<SharedCryptoExchangeApiClient>>()
+                    )
+            );
+        }
+
         services.AddTransient<IHistoricalBitcoinPriceApiClient, CoinGeckoApiClient>();
         services.AddHttpClient(CoinGeckoApiClient.HttpClientName, client =>
             client.DefaultRequestHeaders.UserAgent.ParseAdd(

@@ -96,6 +96,13 @@ internal class HodlerDbInitializer(
                     apiKey.Secret = secret;
                     changed++;
                 }
+
+                if (!string.IsNullOrWhiteSpace(apiKey.Passphrase)
+                    && UpgradeCredential(apiKeyEncryptionService, apiKey.Passphrase, out var passphrase))
+                {
+                    apiKey.Passphrase = passphrase;
+                    changed++;
+                }
             }
 
             if (changed > 0)

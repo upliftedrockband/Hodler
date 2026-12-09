@@ -8,9 +8,11 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/core/widgets/donate_bitcoin_dialog.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
 import 'package:hodler/core/widgets/support_service_button.dart';
+import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/landing/presentation/impressum_page.dart';
 import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
 import 'package:hodler/features/landing/presentation/terms_of_use_page.dart';
@@ -35,18 +37,36 @@ class _IntegrationsSectionState extends State<IntegrationsSection>
   static const _edgeFade = 36.0;
 
   /// The rail drifts at a calm reading pace rather than snapping between
-  /// cards: a full set of nine tiles takes just under a minute to pass.
+  /// cards. The lap is long because it carries every connect option, not just
+  /// the ones with bundled artwork.
   static const _driftSpeed = 30.0;
 
-  static const _items = <_IntegrationItem>[
-    _IntegrationItem('BitBox02', asset: 'assets/images/wallets/bitbox.png'),
-    _IntegrationItem('Coldcard', asset: 'assets/images/wallets/coldcard.png'),
-    _IntegrationItem('Ledger', asset: 'assets/images/wallets/ledger.png'),
-    _IntegrationItem('Trezor', asset: 'assets/images/wallets/trezor.png'),
-    _IntegrationItem('Keystone', asset: 'assets/images/wallets/keystone.png'),
-    _IntegrationItem('Liana', asset: 'assets/images/wallets/liana.png'),
-    _IntegrationItem('Kraken', asset: 'assets/images/exchanges/kraken.png'),
-    _IntegrationItem('Bitpanda', asset: 'assets/images/exchanges/bitpanda.png'),
+  /// The public list of what a visitor can connect: every hardware wallet,
+  /// manual address entry, and every exchange Hodler can import from. Exchanges
+  /// are read from that catalogue instead of repeated here, so a newly
+  /// supported exchange appears on the page without a second edit.
+  static final _items = <_IntegrationItem>[
+    const _IntegrationItem(
+      'BitBox02',
+      asset: 'assets/images/wallets/bitbox.png',
+    ),
+    const _IntegrationItem(
+      'Coldcard',
+      asset: 'assets/images/wallets/coldcard.png',
+    ),
+    const _IntegrationItem('Ledger', asset: 'assets/images/wallets/ledger.png'),
+    const _IntegrationItem('Trezor', asset: 'assets/images/wallets/trezor.png'),
+    const _IntegrationItem(
+      'Keystone',
+      asset: 'assets/images/wallets/keystone.png',
+    ),
+    const _IntegrationItem('Liana', asset: 'assets/images/wallets/liana.png'),
+    const _IntegrationItem.manual(),
+    for (final exchange in ExchangeData.selectable)
+      _IntegrationItem(
+        exchange.name,
+        asset: exchange.logoPath.isEmpty ? null : exchange.logoPath,
+      ),
   ];
 
   final _controller = ScrollController();
@@ -67,7 +87,7 @@ class _IntegrationsSectionState extends State<IntegrationsSection>
   /// Width of one full lap of the rail, including the gap that separates the
   /// last tile of a lap from the first tile of the next one. The loop is
   /// seamless because the track repeats on exactly this period.
-  double get _pitch => (_items.length + 1) * (_tileWidth + _gap);
+  double get _pitch => _items.length * (_tileWidth + _gap);
 
   @override
   void initState() {
@@ -265,10 +285,13 @@ class _IntegrationsSectionState extends State<IntegrationsSection>
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(width: _gap),
-                  _IntegrationTile(item: _items[i], width: tileWidth),
+                  if (_items[i].isManual)
+                    _ManualEntryTile(width: tileWidth)
+                  else
+                    _IntegrationTile(item: _items[i], width: tileWidth),
                 ],
-                const SizedBox(width: _gap),
-                _ManualEntryTile(width: tileWidth),
+                // Closes the lap: the gap after the last tile is what makes the
+                // repeated track line up on exactly [_pitch].
                 const SizedBox(width: _gap),
               ],
             ),
@@ -385,10 +408,17 @@ class _IntegrationsSectionState extends State<IntegrationsSection>
 }
 
 class _IntegrationItem {
-  const _IntegrationItem(this.name, {required this.asset});
+  const _IntegrationItem(this.name, {required this.asset}) : isManual = false;
+
+  const _IntegrationItem.manual() : name = '', asset = null, isManual = true;
 
   final String name;
-  final String asset;
+
+  /// Bundled brand mark. Null falls back to the exchange's initials on the
+  /// same white plate, so an exchange without artwork still has a tile.
+  final String? asset;
+
+  final bool isManual;
 }
 
 class _IntegrationTile extends StatelessWidget {
@@ -410,17 +440,19 @@ class _IntegrationTile extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            padding: const EdgeInsets.all(8),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(11),
             ),
-            child: Image.asset(
-              item.asset,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
-              excludeFromSemantics: true,
-            ),
+            child: item.asset == null
+                ? _ExchangeInitials(name: item.name)
+                : Image.asset(
+                    item.asset!,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                    excludeFromSemantics: true,
+                  ),
           ),
           const SizedBox(height: 10),
           Text(
@@ -435,6 +467,40 @@ class _IntegrationTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Stands in for an exchange without a bundled brand mark: the first two
+/// letters of its name on the same white plate a real mark uses. The accent
+/// ink is the contrast-safe orange for white surfaces, not the fill colour.
+class _ExchangeInitials extends StatelessWidget {
+  const _ExchangeInitials({required this.name});
+
+  final String name;
+
+  String get _initials {
+    final letters = name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+    if (letters.isEmpty) return '?';
+    return letters.length <= 2 ? letters : letters.substring(0, 2);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Center(
+        child: Text(
+          _initials,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: AppThemes.fontFamily,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+            color: AppThemes.primaryOnLight,
+          ),
+        ),
       ),
     );
   }
@@ -1383,6 +1449,11 @@ class _SupportBlock extends StatelessWidget {
               kofi: SupportServiceButton.kofi(
                 label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
+              ),
+              bitcoin: SupportServiceButton.bitcoin(
+                label: l10n.supportBitcoinButton,
+                tooltip: l10n.supportBitcoinTooltip,
+                onPressed: () => showDonateBitcoinDialog(context),
               ),
             ),
           ),
