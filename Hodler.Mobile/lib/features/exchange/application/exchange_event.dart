@@ -17,10 +17,12 @@ class ConnectExchange extends ExchangeEvent {
   final CryptoExchangeId cryptoExchangeId;
   final String apiKey;
   final String? secret;
+  final String? passphrase;
   const ConnectExchange({
     required this.cryptoExchangeId,
     required this.apiKey,
     this.secret,
+    this.passphrase,
   });
 }
 

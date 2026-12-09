@@ -580,6 +580,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiSecret => 'API Secret';
 
   @override
+  String get enterPassphrase => 'Enter passphrase or memo';
+
+  @override
+  String get passphraseRequired => 'Passphrase is required';
+
+  @override
+  String get passphrase => 'Passphrase';
+
+  @override
   String get verifying => 'Verifying...';
 
   @override
@@ -706,6 +715,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'Not synced yet';
+
+  @override
+  String get exchangeNotSupported => 'Not supported by Hodler';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1754,7 +1766,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'Connect wallets watch-only, add any Bitcoin address, or link Kraken or Bitpanda. Hodler never asks for a seed phrase, a private key, or a signature.';
+      'Connect wallets watch-only, add any Bitcoin address, or link an exchange account with read-only API keys. Hodler never asks for a seed phrase, a private key, or a signature.';
 
   @override
   String get landingIntegrationsPrev => 'Previous integrations';
@@ -1928,7 +1940,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for Kraken or Bitpanda. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.';
+      'Choose a wallet or exchange, then paste what it gives you: a wallet\'s descriptor or extended public key, any single Bitcoin address, or read-only API keys for a supported exchange. Hodler passes it to your server, which reads balances and history from the chain or the exchange.\n\nNothing that can spend a coin passes through Hodler: no seed phrase, no private key, no signature. Remove a connection whenever you like, and revoke the exchange key there to cut it off at the source.';
 
   @override
   String get landingFaq1Q => 'Do I have to run my own server?';

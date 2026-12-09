@@ -615,14 +615,21 @@ class _LogoPlate extends StatelessWidget {
     return Container(
       width: 44,
       height: 44,
-      padding: const EdgeInsets.all(7),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: isDark
-            ? Border.all(color: Colors.black.withValues(alpha: 0.08))
-            : null,
+        borderRadius: BorderRadius.circular(11),
       ),
+      // Over the mark, never as the plate's own border: a decoration border
+      // insets its child and exposed a hairline of the white plate around the
+      // marks that reach the plate edge (the exchange picker had the same
+      // seam).
+      foregroundDecoration: isDark
+          ? null
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: theme.colorScheme.outline),
+            ),
       child: asset == null
           ? Icon(
               Icons.keyboard_outlined,
@@ -631,7 +638,7 @@ class _LogoPlate extends StatelessWidget {
             )
           : Image.asset(
               asset,
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
               filterQuality: FilterQuality.medium,
             ),
     );

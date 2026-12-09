@@ -71,6 +71,7 @@ class ExchangeBloc extends Bloc<ExchangeEvent, ExchangeState> {
           'apiKeyName': exchangeInfo?.name ?? 'Exchange',
           'apiKeyValue': event.apiKey,
           'secret': event.secret,
+          'passphrase': event.passphrase,
         },
         options: _exchangeOperationOptions(),
       );

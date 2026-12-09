@@ -8,6 +8,7 @@ import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
 import 'package:hodler/features/exchange/presentation/exchange_details_page.dart';
+import 'package:hodler/features/exchange/presentation/exchange_logo.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,11 +42,17 @@ class _ExchangeCardViewState extends State<ExchangeCardView> {
     final exchangeInfo = ExchangeData.getExchangeById(
       exchange.cryptoExchangeId,
     );
+    // An exchange withdrawn from the picker can still have a stored connection;
+    // it renders and disconnects normally, but its trade history cannot be
+    // imported, so the sync action is replaced by a plain note.
+    final isSupported = exchangeInfo?.isSupported ?? true;
     final connectedSince =
         '${l10n.connected}: ${FormattingService.formatDate(exchange.connectedSince, locale)}';
-    final lastSynced = exchange.lastSynced != null
-        ? '${l10n.lastSynced}: ${FormattingService.formatDateTime(exchange.lastSynced!, locale)}'
-        : l10n.notSyncedYet;
+    final status = isSupported
+        ? exchange.lastSynced != null
+              ? '${l10n.lastSynced}: ${FormattingService.formatDateTime(exchange.lastSynced!, locale)}'
+              : l10n.notSyncedYet
+        : l10n.exchangeNotSupported;
 
     return Dismissible(
       key: Key(exchange.id),
@@ -96,15 +103,9 @@ class _ExchangeCardViewState extends State<ExchangeCardView> {
             child: Row(
               children: [
                 if (exchangeInfo != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.asset(
-                      exchangeInfo.logoPath,
-                      width: 44,
-                      height: 44,
-                      errorBuilder: (context, error, stackTrace) =>
-                          _placeholderIcon(),
-                    ),
+                  ExchangeLogo(
+                    logoPath: exchangeInfo.logoPath,
+                    name: exchangeInfo.name,
                   )
                 else
                   _placeholderIcon(),
@@ -126,7 +127,7 @@ class _ExchangeCardViewState extends State<ExchangeCardView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        lastSynced,
+                        status,
                         style: context.theme.textTheme.bodySmall?.copyWith(
                           fontSize: 11,
                         ),
@@ -134,22 +135,25 @@ class _ExchangeCardViewState extends State<ExchangeCardView> {
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () {
-                    context.read<ExchangeBloc>().add(
-                      SyncExchange(exchange.cryptoExchangeId),
-                    );
-                  },
-                  icon: const Icon(Icons.sync, size: 20),
-                  tooltip: AppLocalizations.of(context)!.syncTransactions,
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppThemes.primary.withValues(alpha: 0.15),
-                    foregroundColor: AppThemes.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                if (isSupported)
+                  IconButton(
+                    onPressed: () {
+                      context.read<ExchangeBloc>().add(
+                        SyncExchange(exchange.cryptoExchangeId),
+                      );
+                    },
+                    icon: const Icon(Icons.sync, size: 20),
+                    tooltip: AppLocalizations.of(context)!.syncTransactions,
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppThemes.primary.withValues(
+                        alpha: 0.15,
+                      ),
+                      foregroundColor: AppThemes.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
-                ),
                 const SizedBox(width: 4),
                 const Icon(
                   Icons.chevron_right,

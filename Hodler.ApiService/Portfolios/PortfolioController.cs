@@ -371,6 +371,9 @@ public class PortfolioController(IMediator mediator) : ApiController
         CancellationToken cancellationToken
     )
     {
+        if (!CryptoExchanges.TryGet(exchangeName, out var exchange) || !exchange.IsSupported)
+            return BadRequest($"Unsupported exchange '{exchangeName}'.");
+
         var request = new SyncWithExchangeCommand(UserId, exchangeName);
         var result = await mediator.Send(request, cancellationToken);
         var dto = result.Adapt<PortfolioTransactionsDto>();

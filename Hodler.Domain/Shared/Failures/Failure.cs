@@ -100,6 +100,11 @@ public class DisplayValue
         if (Value is null)
             return "null";
 
+        // A string is an IEnumerable<char>, so it must be formatted verbatim
+        // instead of being joined character by character.
+        if (Value is string text)
+            return text;
+
         if (Value is IEnumerable enumerable)
         {
             var itemList = new List<string>();

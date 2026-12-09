@@ -17,7 +17,7 @@ namespace Hodler.Integration.Repositories.Migrations.User
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.7")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -37,6 +37,9 @@ namespace Hodler.Integration.Repositories.Migrations.User
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Passphrase")
+                        .HasColumnType("text");
 
                     b.Property<string>("Secret")
                         .HasColumnType("text");

@@ -15,6 +15,7 @@ import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/exchange/application/exchange_event.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/exchange/domain/exchange_dto.dart';
+import 'package:hodler/features/exchange/presentation/exchange_logo.dart';
 import 'package:hodler/features/transactions/application/transaction_bloc.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
 import 'package:hodler/features/transactions/domain/transaction_filter.dart';
@@ -38,6 +39,14 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
   List<TransactionInfoDto> _allExchangeTransactions = [];
 
   String get _srcId => widget.exchange.cryptoExchangeId.index.toString();
+
+  /// An exchange withdrawn from the picker can still have a stored connection;
+  /// it stays readable and removable but cannot import its trade history.
+  bool get _isSupported =>
+      ExchangeData.getExchangeById(
+        widget.exchange.cryptoExchangeId,
+      )?.isSupported ??
+      true;
 
   @override
   void initState() {
@@ -68,16 +77,17 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                 title:
                     '${l10n.exchange} \u00B7 ${widget.exchange.cryptoExchangeId.name}',
                 actions: [
-                  IconButton(
-                    tooltip: l10n.refresh,
-                    icon: const Icon(Icons.refresh),
-                    onPressed: () {
-                      context.read<ExchangeBloc>().add(
-                        SyncExchange(widget.exchange.cryptoExchangeId),
-                      );
-                      context.read<TransactionBloc>().add(LoadTransactions());
-                    },
-                  ),
+                  if (_isSupported)
+                    IconButton(
+                      tooltip: l10n.refresh,
+                      icon: const Icon(Icons.refresh),
+                      onPressed: () {
+                        context.read<ExchangeBloc>().add(
+                          SyncExchange(widget.exchange.cryptoExchangeId),
+                        );
+                        context.read<TransactionBloc>().add(LoadTransactions());
+                      },
+                    ),
                   const PrivacyToggleButton(),
                 ],
               ),
@@ -173,13 +183,24 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
                 spacing.gapXs,
                 Row(
                   children: [
-                    Icon(Icons.sync, size: 12, color: positive),
+                    Icon(
+                      _isSupported ? Icons.sync : Icons.sync_disabled,
+                      size: 12,
+                      color: _isSupported ? positive : cs.onSurfaceVariant,
+                    ),
                     spacing.gapWXs,
                     Text(
-                      ex.lastSynced != null
+                      !_isSupported
+                          ? l10n.exchangeNotSupported
+                          : ex.lastSynced != null
                           ? '${l10n.lastSynced} ${DateFormat('MMM d, yyyy HH:mm').format(ex.lastSynced!)}'
                           : '',
-                      style: AppThemes.mono(11, cs.onSurfaceVariant),
+                      style: _isSupported
+                          ? AppThemes.mono(11, cs.onSurfaceVariant)
+                          : theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 11,
+                              color: cs.onSurfaceVariant,
+                            ),
                     ),
                   ],
                 ),
@@ -217,61 +238,17 @@ class _ExchangeDetailsPageState extends State<ExchangeDetailsPage> {
     );
   }
 
-  /// The exchange's official brand mark on a white plate, matching the
-  /// connection wizard. Unknown exchanges fall back to a monogram tile.
+  /// The exchange's official brand mark, the same widget the connection
+  /// wizard uses. Unknown exchanges fall back to the plate's initials.
   Widget _buildExchangeMark(ExchangeDto exchange) {
-    final theme = context.theme;
     final exchangeInfo = ExchangeData.getExchangeById(
       exchange.cryptoExchangeId,
     );
-    final monogram = _monogram(exchange.name);
-    final plate = BoxDecoration(
-      color: AppThemes.surfaceLight,
-      borderRadius: BorderRadius.circular(context.radii.md),
-      border: Border.all(color: theme.colorScheme.outline),
+    return ExchangeLogo(
+      logoPath: exchangeInfo?.logoPath ?? '',
+      name: exchange.name,
+      size: 64,
     );
-
-    final monogramTile = Container(
-      width: 64,
-      height: 64,
-      decoration: plate,
-      alignment: Alignment.center,
-      child: Text(
-        monogram,
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.bold,
-          color: AppThemes.textLight,
-        ),
-      ),
-    );
-
-    if (exchangeInfo == null) return monogramTile;
-
-    return Container(
-      width: 64,
-      height: 64,
-      padding: EdgeInsets.all(context.spacing.sm),
-      decoration: plate,
-      child: Image.asset(
-        exchangeInfo.logoPath,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => Center(
-          child: Text(
-            monogram,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppThemes.textLight,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _monogram(String name) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return '?';
-    return trimmed.substring(0, trimmed.length < 2 ? 1 : 2).toUpperCase();
   }
 
   Widget _buildMetrics(

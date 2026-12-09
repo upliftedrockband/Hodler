@@ -14,5 +14,5 @@ public interface IUser : IAggregateRoot<IUser>
     void UpdateDisplayName(DisplayName displayName);
     void SetAvatar(byte[]? blob, string? contentType);
     void UpdateUserSettings(UserSettings settings);
-    bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret);
+    bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret, string? passphrase = null);
 }

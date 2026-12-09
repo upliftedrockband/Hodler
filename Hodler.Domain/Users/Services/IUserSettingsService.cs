@@ -15,6 +15,7 @@ public interface IUserSettingsService
         string value,
         UserId userId,
         string? secret,
+        string? passphrase = null,
         CancellationToken cancellationToken = default
     );
 }

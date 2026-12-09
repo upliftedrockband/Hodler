@@ -45,18 +45,32 @@ public class User : AggregateRoot<User>, IUser
         UserSettings = settings;
     }
 
-    public bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret)
+    public bool AddApiKey(ApiKeyName apiKeyName, string value, string? secret, string? passphrase = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
 
-        var changed = false;
+        var existing = ApiKeys.FirstOrDefault(x => x.ApiKeyName == apiKeyName);
 
-        if (ApiKeys.Any(x => x.ApiKeyName == apiKeyName && x.Value == value))
-            return changed;
+        if (existing is not null)
+        {
+            // An exchange has exactly one credential slot. Reconnecting with a
+            // rotated key, secret or passphrase must replace the stored one instead
+            // of adding a second row that GetApiKeyAsync would then ignore.
+            if (existing.Value == value
+                && existing.Secret == secret
+                && existing.Passphrase == passphrase)
+                return false;
 
-        var apiKey = new ApiKey(new ApiKeyId(Guid.NewGuid()), apiKeyName, value, Id, secret);
+            var updated = new ApiKey(existing.ApiKeyId, apiKeyName, value, Id, secret, passphrase);
+            ApiKeys = ApiKeys
+                .Select(x => x.ApiKeyId == existing.ApiKeyId ? updated : x)
+                .ToList();
+
+            return true;
+        }
+
+        var apiKey = new ApiKey(new ApiKeyId(Guid.NewGuid()), apiKeyName, value, Id, secret, passphrase);
         ApiKeys = ApiKeys.Append(apiKey).ToList();
-        changed = true;
-        return changed;
+        return true;
     }
 }

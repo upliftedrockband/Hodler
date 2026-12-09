@@ -98,8 +98,8 @@ flutter:
     - assets/images/screenshots/Hodler_Dashboard_Mobile.png
     - assets/images/screenshots/Hodler_PortfolioValueChart_Mobile.png
     - assets/images/screenshots/Hodler_Transactions_Mobile.png
-    - assets/images/exchanges/bitpanda.png
-    - assets/images/exchanges/kraken.png
+    # Official exchange brand marks, one square mark per exchange.
+    - assets/images/exchanges/
     - assets/images/support/buymeacoffee.png
     - assets/images/support/kofi.png
     - assets/images/support/bitcoin.png

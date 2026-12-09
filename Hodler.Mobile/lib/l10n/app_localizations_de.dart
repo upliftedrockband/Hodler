@@ -587,6 +587,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get apiSecret => 'API-Secret';
 
   @override
+  String get enterPassphrase => 'Passphrase oder Memo eingeben';
+
+  @override
+  String get passphraseRequired => 'Passphrase ist erforderlich';
+
+  @override
+  String get passphrase => 'Passphrase';
+
+  @override
   String get verifying => 'Überprüfung...';
 
   @override
@@ -716,6 +725,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notSyncedYet => 'Noch nicht synchronisiert';
+
+  @override
+  String get exchangeNotSupported => 'Von Hodler nicht unterstützt';
 
   @override
   String get confirmDisconnectWallet =>
@@ -1784,7 +1796,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingIntegrationsBody =>
-      'Verbinde Wallets nur lesend, füge jede Bitcoin-Adresse hinzu oder verknüpfe Kraken oder Bitpanda. Hodler fragt nie nach Seed-Phrase, privatem Schlüssel oder Signatur.';
+      'Verbinde Wallets nur lesend, füge jede Bitcoin-Adresse hinzu oder verknüpfe ein Börsenkonto mit schreibgeschützten API-Schlüsseln. Hodler fragt nie nach Seed-Phrase, privatem Schlüssel oder Signatur.';
 
   @override
   String get landingIntegrationsPrev => 'Vorherige Integrationen';
@@ -1961,7 +1973,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingFaqConnectionsA =>
-      'Wähle eine Wallet oder Börse und füge ein, was sie dir gibt: den Descriptor oder erweiterten öffentlichen Schlüssel einer Wallet, eine einzelne Bitcoin-Adresse oder schreibgeschützte API-Schlüssel für Kraken oder Bitpanda. Hodler reicht sie an deinen Server weiter, der Kontostände und Verlauf aus der Chain oder von der Börse liest.\n\nNichts, womit sich ein Coin ausgeben lässt, läuft über Hodler: keine Seed-Phrase, kein privater Schlüssel, keine Signatur. Entferne eine Verbindung jederzeit, und widerrufe den Börsenschlüssel dort, um sie an der Quelle zu kappen.';
+      'Wähle eine Wallet oder Börse und füge ein, was sie dir gibt: den Descriptor oder erweiterten öffentlichen Schlüssel einer Wallet, eine einzelne Bitcoin-Adresse oder schreibgeschützte API-Schlüssel für eine unterstützte Börse. Hodler reicht sie an deinen Server weiter, der Kontostände und Verlauf aus der Chain oder von der Börse liest.\n\nNichts, womit sich ein Coin ausgeben lässt, läuft über Hodler: keine Seed-Phrase, kein privater Schlüssel, keine Signatur. Entferne eine Verbindung jederzeit, und widerrufe den Börsenschlüssel dort, um sie an der Quelle zu kappen.';
 
   @override
   String get landingFaq1Q => 'Muss ich meinen eigenen Server betreiben?';
