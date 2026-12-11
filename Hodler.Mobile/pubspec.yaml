@@ -89,8 +89,6 @@ flutter:
     - assets/images/no_portfolio_data.png
     # Generated glass-coin artwork for the landing hero's 3D stage.
     - assets/images/landing/hero-3d.png
-    - assets/images/landing/hero-3d-full.jpg
-    - assets/images/landing/hero-3d-rtl.jpg
     # Real app captures for the landing's product previews and device stage.
     # The design docs keep the full-size originals in docs/Screenshots; these
     # are the shipping copies, sized to the slots they paint into. Flutter picks

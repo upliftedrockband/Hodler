@@ -42,8 +42,6 @@ class _Hero3DSceneState extends State<Hero3DScene>
     with SingleTickerProviderStateMixin {
   static const _cycle = Duration(seconds: 18);
   static const _asset = 'assets/images/landing/hero-3d.png';
-  static const _fullLtr = 'assets/images/landing/hero-3d-full.jpg';
-  static const _fullRtl = 'assets/images/landing/hero-3d-rtl.jpg';
 
   late final AnimationController _clock;
   final _pointer = ValueNotifier(Offset.zero);
@@ -116,12 +114,7 @@ class _Hero3DSceneState extends State<Hero3DScene>
         );
         final compact = size.width < 720;
         final rtl = Directionality.of(context) == TextDirection.rtl;
-        final fullBleed =
-            widget.showPanel &&
-            !widget.embedded &&
-            (!rtl || size.width >= 1500);
         final panel = _panelRect(size, rtl);
-        final coinRect = fullBleed ? _coinRect(size, rtl) : panel;
         final listenable = Listenable.merge([_clock, _pointer, ?scroll]);
 
         return MouseRegion(
@@ -149,7 +142,7 @@ class _Hero3DSceneState extends State<Hero3DScene>
                   pointer.dy * 4 + floatY - scrollOffset * 0.02,
                 );
 
-                final panelWidget = widget.embedded || (widget.showPanel && rtl)
+                final panelWidget = widget.embedded || widget.showPanel
                     ? _panel(
                         panel: panel,
                         tiltX: tiltX,
@@ -185,17 +178,6 @@ class _Hero3DSceneState extends State<Hero3DScene>
                           ),
                         ),
                       ),
-                    if (fullBleed)
-                      Positioned.fill(
-                        child: ExcludeSemantics(
-                          child: _fullBleedImage(
-                            asset: rtl ? _fullRtl : _fullLtr,
-                            tiltX: tiltX,
-                            tiltY: tiltY,
-                            drift: drift,
-                          ),
-                        ),
-                      ),
                     ?panelWidget,
                     if (panelWidget != null)
                       Positioned.fromRect(
@@ -213,26 +195,9 @@ class _Hero3DSceneState extends State<Hero3DScene>
                             ),
                           ),
                         ),
-                      )
-                    else if (fullBleed)
-                      Positioned.fromRect(
-                        rect: coinRect,
-                        child: ExcludeSemantics(
-                          child: IgnorePointer(
-                            child: CustomPaint(
-                              painter: _PanelPainter(
-                                time: time,
-                                dust: _dust,
-                                reduceMotion: _reduceMotion,
-                                compact: compact,
-                                embedded: false,
-                              ),
-                            ),
-                          ),
-                        ),
                       ),
                     if (!compact && widget.showChips)
-                      ..._chips(l10n, layout, coinRect, time, size),
+                      ..._chips(l10n, layout, panel, time, size),
                   ],
                 );
               },
@@ -247,49 +212,10 @@ class _Hero3DSceneState extends State<Hero3DScene>
     if (widget.embedded) {
       return Rect.fromLTWH(0, 0, size.width, size.height);
     }
-    final width = math.min(size.width * 0.42, 640.0);
+    final width = math.min(size.width * 0.48, 680.0);
     // The copy is on the inline-start side, so the visual takes the other
     // side: right in LTR, left in RTL.
     return Rect.fromLTWH(rtl ? 0 : size.width - width, 0, width, size.height);
-  }
-
-  Widget _fullBleedImage({
-    required String asset,
-    required double tiltX,
-    required double tiltY,
-    required Offset drift,
-  }) {
-    return ClipRect(
-      child: Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.0012)
-          ..rotateX(tiltX)
-          ..rotateY(tiltY),
-        child: Transform.translate(
-          offset: drift,
-          child: Transform.scale(
-            scale: 1.06,
-            child: Image.asset(
-              asset,
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              filterQuality: FilterQuality.high,
-              excludeFromSemantics: true,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Rect _coinRect(Size size, bool rtl) {
-    final diameter = math.min(size.width * 0.42, size.height * 0.66);
-    return Rect.fromCenter(
-      center: Offset(size.width * (rtl ? 0.17 : 0.62), size.height * 0.5),
-      width: diameter,
-      height: diameter,
-    );
   }
 
   Widget _panel({

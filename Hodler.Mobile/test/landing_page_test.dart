@@ -64,13 +64,22 @@ void main() {
   });
 
   testWidgets('the RTL hero keeps its floating chips in view', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.physicalSize = const Size(2000, 1200);
     tester.view.devicePixelRatio = 1;
     try {
       await pumpLanding(tester, locale: const Locale('ar'));
       final l10n = AppLocalizations.of(
         tester.element(find.byType(LandingPage)),
       )!;
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName.contains('hero-3d'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(l10n.landingYtd), findsOneWidget);
       expect(find.text(l10n.landingAvgCost), findsOneWidget);
       expect(find.text(l10n.landingTaxFree), findsOneWidget);
