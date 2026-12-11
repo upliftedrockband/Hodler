@@ -87,7 +87,8 @@ flutter:
   assets:
     - assets/images/empty_wallet.png
     - assets/images/no_portfolio_data.png
-    - assets/images/landing/bitcoin-horizon.jpg
+    # Generated glass-coin artwork for the landing hero's 3D stage.
+    - assets/images/landing/hero-3d.png
     # Real app captures for the landing's product previews and device stage.
     # The design docs keep the full-size originals in docs/Screenshots; these
     # are the shipping copies, sized to the slots they paint into. Flutter picks

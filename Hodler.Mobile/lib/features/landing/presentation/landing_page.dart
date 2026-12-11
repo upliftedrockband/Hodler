@@ -6,6 +6,8 @@ import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
+import 'package:hodler/features/landing/presentation/landing_hero_3d.dart';
+import 'package:hodler/features/landing/presentation/landing_reveal.dart';
 import 'package:hodler/features/landing/presentation/landing_sections.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -74,6 +76,9 @@ class _LandingPageState extends State<LandingPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    Widget reveal(Widget child) =>
+        LandingReveal(controller: _scrollController, child: child);
+
     return Theme(
       data: AppThemes.darkTheme.copyWith(
         scaffoldBackgroundColor: LandingPalette.bg,
@@ -109,50 +114,71 @@ class _LandingPageState extends State<LandingPage> {
                       ),
                     ],
                   ),
-                  LandingHero(onOpenApp: widget.onOpenApp),
-                  LandingSection(
-                    key: _integrationsKey,
-                    band: true,
-                    bottomHairline: true,
-                    child: IntegrationsSection(
-                      onShowConnections: _showConnections,
+                  LandingHero(
+                    onOpenApp: widget.onOpenApp,
+                    scrollController: _scrollController,
+                  ),
+                  reveal(
+                    LandingSection(
+                      key: _integrationsKey,
+                      band: true,
+                      bottomHairline: true,
+                      child: IntegrationsSection(
+                        onShowConnections: _showConnections,
+                      ),
                     ),
                   ),
-                  LandingSection(
-                    key: _productKey,
-                    child: FeaturesSection(
-                      hidden: _valuesHidden,
-                      onToggleHidden: _toggleHidden,
+                  reveal(
+                    LandingSection(
+                      key: _productKey,
+                      child: FeaturesSection(
+                        hidden: _valuesHidden,
+                        onToggleHidden: _toggleHidden,
+                        controller: _scrollController,
+                      ),
                     ),
                   ),
-                  LandingSection(
-                    key: _privacyKey,
-                    band: true,
-                    child: PrivacySection(onOpenApp: widget.onOpenApp),
-                  ),
-                  LandingSection(
-                    child: LanguagesSection(
-                      onLocaleSelected: widget.onLocaleSelected,
+                  reveal(
+                    LandingSection(
+                      key: _privacyKey,
+                      band: true,
+                      child: PrivacySection(onOpenApp: widget.onOpenApp),
                     ),
                   ),
-                  LandingSection(
-                    key: _faqKey,
-                    topHairline: true,
-                    child: FaqSection(key: _faqSectionKey),
+                  reveal(
+                    LandingSection(
+                      child: LanguagesSection(
+                        onLocaleSelected: widget.onLocaleSelected,
+                      ),
+                    ),
                   ),
-                  LandingSection(
-                    band: true,
-                    topHairline: true,
-                    child: const GithubSection(),
+                  reveal(
+                    LandingSection(
+                      key: _faqKey,
+                      topHairline: true,
+                      child: FaqSection(key: _faqSectionKey),
+                    ),
                   ),
-                  LandingSection(
-                    verticalPadding: LandingLayout.of(context).sectionGap * 1.1,
-                    child: FinalCtaSection(onOpenApp: widget.onOpenApp),
+                  reveal(
+                    LandingSection(
+                      band: true,
+                      topHairline: true,
+                      child: const GithubSection(),
+                    ),
                   ),
-                  LandingSection(
-                    verticalPadding: 34,
-                    topHairline: true,
-                    child: const FooterSection(),
+                  reveal(
+                    LandingSection(
+                      verticalPadding:
+                          LandingLayout.of(context).sectionGap * 1.1,
+                      child: FinalCtaSection(onOpenApp: widget.onOpenApp),
+                    ),
+                  ),
+                  reveal(
+                    LandingSection(
+                      verticalPadding: 34,
+                      topHairline: true,
+                      child: const FooterSection(),
+                    ),
                   ),
                 ],
               ),
@@ -345,14 +371,20 @@ class _LanguageMenu extends StatelessWidget {
 }
 
 class LandingHero extends StatelessWidget {
-  const LandingHero({super.key, required this.onOpenApp});
+  const LandingHero({
+    super.key,
+    required this.onOpenApp,
+    this.scrollController,
+  });
 
   final VoidCallback onOpenApp;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final layout = LandingLayout.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -443,6 +475,20 @@ class LandingHero extends StatelessWidget {
             _TrustItem(icon: Icons.code, label: l10n.landingTrustOpenSource),
           ],
         ),
+        if (layout.compact) ...[
+          const SizedBox(height: 10),
+          // Below the split breakpoint the glass-coin panel gets its own stage
+          // under the copy instead of sitting behind the primary buttons.
+          SizedBox(
+            width: double.infinity,
+            height: 230,
+            child: Hero3DScene(
+              scrollController: scrollController,
+              embedded: true,
+              showChips: false,
+            ),
+          ),
+        ],
       ],
     );
 
@@ -457,39 +503,35 @@ class LandingHero extends StatelessWidget {
       clipBehavior: Clip.hardEdge,
       children: [
         Positioned.fill(
-          child: Image.asset(
-            'assets/images/landing/bitcoin-horizon.jpg',
-            fit: BoxFit.cover,
-            // The coin artwork is never flipped: mirroring it would reverse
-            // the Bitcoin glyph. The foreground columns mirror over it.
-            alignment: Alignment.centerRight,
-            filterQuality: FilterQuality.medium,
-            excludeFromSemantics: true,
+          child: Hero3DScene(
+            scrollController: scrollController,
+            showPanel: !layout.compact,
+            showChips: layout.wide,
           ),
         ),
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                // The scrim follows the copy, not the photograph: in RTL the
-                // text sits on the right and needs the dark side there, while
-                // the artwork itself is never flipped.
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
+                // The scrim follows the copy, not the scene: in RTL the text
+                // sits on the right and needs the dark side there, while the
+                // coin itself is never mirrored.
+                begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+                end: rtl ? Alignment.centerLeft : Alignment.centerRight,
                 colors: !layout.heroSplit
                     ? [
                         LandingPalette.bg,
-                        LandingPalette.bg.withValues(alpha: 0.92),
-                        LandingPalette.bg.withValues(alpha: 0.72),
-                        LandingPalette.bg.withValues(alpha: 0.45),
+                        LandingPalette.bg.withValues(alpha: 0.86),
+                        LandingPalette.bg.withValues(alpha: 0.42),
+                        LandingPalette.bg.withValues(alpha: 0.08),
                       ]
                     : [
                         LandingPalette.bg,
-                        LandingPalette.bg.withValues(alpha: 0.95),
-                        LandingPalette.bg.withValues(alpha: 0.45),
-                        LandingPalette.bg.withValues(alpha: 0.05),
+                        LandingPalette.bg.withValues(alpha: 0.93),
+                        LandingPalette.bg.withValues(alpha: 0.34),
+                        LandingPalette.bg.withValues(alpha: 0),
                       ],
-                stops: const [0, 0.4, 0.7, 1],
+                stops: const [0, 0.36, 0.7, 1],
               ),
             ),
           ),
@@ -506,7 +548,7 @@ class LandingHero extends StatelessWidget {
                   LandingPalette.bg.withValues(alpha: 0.9),
                   LandingPalette.bg,
                 ],
-                stops: const [0, 0.62, 0.9, 1],
+                stops: const [0, 0.72, 0.94, 1],
               ),
             ),
           ),
