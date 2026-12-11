@@ -54,7 +54,7 @@ class LandingLayout {
   double get contentMax => 1200;
 
   double get displaySize =>
-      compact ? (width < 360 ? 38 : 42) : (wide ? 72 : 58);
+      compact ? (width < 420 ? 38 : 42) : (wide ? 72 : 58);
   double get h2Size => compact ? 30 : (wide ? 44 : 36);
   double get h3Size => compact ? 24 : (wide ? 30 : 27);
   double get bodySize => compact ? 15 : 16;
