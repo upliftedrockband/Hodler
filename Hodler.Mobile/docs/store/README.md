@@ -50,11 +50,18 @@ The tablet set repeats the portfolio story and adds the web/PWA view:
 
 ## Design rules
 
-The listing borrows the calm, single-idea shape of the Shelf listing on
-F-Droid: one centered headline, one supporting line, one large device. There
-is no eyebrow, divider, footer, brand lockup or per-screenshot hint text —
-those read as listing chrome rather than product UI. The dark background is
-the app's own near-black world, with one small warm halo behind the handset.
+The listing takes the calm, single-idea shape of the Shelf and GymMane
+listings on F-Droid: one centered headline, one supporting line, one large
+device. There is no eyebrow, divider, footer, brand lockup or per-screenshot
+hint text — those read as listing chrome rather than product UI.
+
+The backdrop is a warm ember night rather than a flat black field: an
+espresso-to-ink gradient, a broad amber wash behind the handset, a dim ember
+in the upper-right for chromatic depth, a faint ledger dot grid, a soft
+vignette and deterministic film grain. The grain also prevents banding on
+8-bit displays. The device gets a warm bloom, a rim light along its top-left
+edge and a deeper shadow so it reads as an object floating in that light, not
+a rectangle pasted on black.
 
 - The captures contain illustrative demo data. The tax-free caption says
   “Not tax advice.” on purpose; keep that if the copy is translated.

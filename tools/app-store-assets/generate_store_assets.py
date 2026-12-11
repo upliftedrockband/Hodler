@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
 MOBILE = ROOT / "Hodler.Mobile"
@@ -32,11 +32,12 @@ LOGO = MOBILE / "assets" / "logo"
 OUT = MOBILE / "docs" / "store"
 FASTLANE = MOBILE / "fastlane" / "metadata" / "android" / "en-US" / "images"
 
-BG = (8, 8, 10)
 ORANGE = (252, 158, 48)
 ORANGE_DEEP = (224, 124, 12)
-TEXT = (241, 245, 249)
-MUTED = (161, 161, 170)
+# Warm-tinted neutrals sit better on the ember backdrop than the app's cool
+# grays, without losing contrast against the near-black base.
+TEXT = (248, 244, 238)
+MUTED = (189, 179, 167)
 
 
 def font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -120,16 +121,22 @@ DUAL_SLIDE = (
 
 def radial_glow(
     size: tuple[int, int],
-    center: tuple[int, int],
-    radius: float,
+    center: tuple[float, float],
+    radii: tuple[float, float],
     color: tuple[int, int, int],
     peak_alpha: float,
+    *,
+    power: float = 2.2,
 ) -> Image.Image:
-    """A smooth, screen-blendable radial wash."""
+    """An elliptical, screen-blendable wash with a soft shoulder."""
     w, h = size
     yy, xx = np.mgrid[0:h, 0:w]
-    dist = np.sqrt((xx - center[0]) ** 2 + (yy - center[1]) ** 2)
-    falloff = np.clip(1.0 - dist / radius, 0.0, 1.0) ** 2.1
+    rx, ry = radii
+    dist = np.sqrt(
+        ((xx - center[0]) / max(rx, 1)) ** 2
+        + ((yy - center[1]) / max(ry, 1)) ** 2
+    )
+    falloff = np.clip(1.0 - dist, 0.0, 1.0) ** power
     alpha = (falloff * peak_alpha * 255).astype(np.uint8)
     layer = np.zeros((h, w, 4), dtype=np.uint8)
     layer[..., 0] = color[0]
@@ -139,27 +146,128 @@ def radial_glow(
     return Image.fromarray(layer, "RGBA")
 
 
+def dot_grid(
+    size: tuple[int, int],
+    spacing: int,
+    color: tuple[int, int, int],
+    alpha: int,
+) -> Image.Image:
+    """A faint engineering grid of 2 px dots, like a quiet ledger page."""
+    w, h = size
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    for y in range(spacing // 2, h, spacing):
+        for x in range(spacing // 2, w, spacing):
+            draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(*color, alpha))
+    return layer
+
+
+def vignette(size: tuple[int, int], strength: float = 0.55) -> Image.Image:
+    """Corner falloff that keeps the eye on the device and the copy."""
+    w, h = size
+    yy, xx = np.mgrid[0:h, 0:w]
+    nx = (xx - w / 2) / (w * 0.62)
+    ny = (yy - h / 2) / (h * 0.66)
+    dist = np.sqrt(nx ** 2 + ny ** 2)
+    edge = np.clip((dist - 0.52) / 0.72, 0.0, 1.0) ** 1.55
+    alpha = (edge * strength * 255).astype(np.uint8)
+    layer = np.zeros((h, w, 4), dtype=np.uint8)
+    layer[..., 0] = 4
+    layer[..., 1] = 3
+    layer[..., 2] = 5
+    layer[..., 3] = alpha
+    return Image.fromarray(layer, "RGBA")
+
+
 def background(width: int, height: int, *, portrait: bool = True) -> Image.Image:
-    """A quiet near-black field with one warm glow behind the device."""
-    top = np.array([12, 12, 15], dtype=np.float32)
-    bottom = np.array([4, 4, 6], dtype=np.float32)
+    """A warm ember night: layered amber light, a quiet dot grid and grain.
+
+    The flat near-black field read as an empty letterbox. This keeps the app's
+    dark world but gives it atmosphere: an espresso-to-ink base, a broad amber
+    wash behind the device, a cool ember in the far corner for depth, then a
+    faint dot grid, vignette and film grain so the gradient never bands.
+    """
+    top = np.array([42, 29, 20], dtype=np.float32)
+    bottom = np.array([10, 8, 10], dtype=np.float32)
     ramp = np.linspace(0, 1, height, dtype=np.float32)[:, None, None]
     base = np.broadcast_to(top, (height, width, 3)) * (1 - ramp) + np.broadcast_to(
         bottom, (height, width, 3)
     ) * ramp
     image = Image.fromarray(base.astype(np.uint8), "RGB").convert("RGBA")
 
+    # Broad amber atmosphere centred behind the handset.
     image = Image.alpha_composite(
         image,
         radial_glow(
             (width, height),
-            (int(width * 0.5), int(height * 0.55)),
-            width * 0.42,
-            (255, 185, 105),
-            0.04 if portrait else 0.035,
+            (width * 0.5, height * 0.60),
+            (width * 0.78, height * 0.42),
+            (255, 142, 48),
+            0.13 if portrait else 0.10,
+            power=2.4,
         ),
     )
-    return image
+    # A shallow sky light warms the title block so the top is not a dead band.
+    image = Image.alpha_composite(
+        image,
+        radial_glow(
+            (width, height),
+            (width * 0.5, -height * 0.10),
+            (width * 0.72, height * 0.34),
+            (255, 184, 116),
+            0.05,
+            power=1.8,
+        ),
+    )
+    # Tight core so the device sits in a pool of light rather than a flat wash.
+    image = Image.alpha_composite(
+        image,
+        radial_glow(
+            (width, height),
+            (width * 0.5, height * 0.64),
+            (width * 0.40, height * 0.24),
+            (255, 178, 92),
+            0.085 if portrait else 0.07,
+            power=2.6,
+        ),
+    )
+    # A dim, cooler ember in the upper-right corner adds chromatic depth.
+    image = Image.alpha_composite(
+        image,
+        radial_glow(
+            (width, height),
+            (width * 1.02, height * 0.04),
+            (width * 0.55, height * 0.34),
+            (124, 52, 44),
+            0.20,
+            power=2.0,
+        ),
+    )
+    # Soft key light from the top-left, as if a window were just out of frame.
+    image = Image.alpha_composite(
+        image,
+        radial_glow(
+            (width, height),
+            (-width * 0.08, -height * 0.04),
+            (width * 0.62, height * 0.40),
+            (255, 216, 170),
+            0.030,
+            power=1.8,
+        ),
+    )
+
+    grid = dot_grid(
+        (width, height), max(26, width // 22), (255, 226, 190), 11
+    )
+    image = Image.alpha_composite(image, grid)
+    image = Image.alpha_composite(image, vignette((width, height)))
+
+    # Deterministic grain. It also hides gradient banding on 8-bit displays.
+    arr = np.asarray(image.convert("RGB"), dtype=np.float32)
+    rng = np.random.default_rng(width * 7919 + height)
+    grain = rng.normal(0.0, 2.4, (height, width, 1)).astype(np.float32)
+    arr = np.clip(arr + grain, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGB").convert("RGBA")
 
 
 def draw_header(
@@ -253,6 +361,17 @@ def device_frame(
 ) -> None:
     """Draw a glass phone/tablet frame and the capture inside it."""
     x, y, w, h = box
+
+    # A warm bloom on the backdrop, as if the handset were catching the light.
+    halo = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(halo).rounded_rectangle(
+        (x - 12, y - 10, x + w + 12, y + h + 16),
+        radius=radius + 18,
+        fill=(255, 148, 56, 58),
+    )
+    halo = halo.filter(ImageFilter.GaussianBlur(42))
+    canvas.alpha_composite(halo)
+
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
     sd.rounded_rectangle(
@@ -265,9 +384,9 @@ def device_frame(
 
     frame = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     fd = ImageDraw.Draw(frame)
-    fd.rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=(20, 20, 24, 255))
+    fd.rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=(23, 21, 22, 255))
     fd.rounded_rectangle(
-        (1, 1, w - 2, h - 2), radius=radius - 1, outline=(64, 64, 70, 255), width=2
+        (1, 1, w - 2, h - 2), radius=radius - 1, outline=(76, 68, 61, 255), width=2
     )
     fd.rounded_rectangle(
         (bezel - 2, bezel - 2, w - bezel + 1, h - bezel + 1),
@@ -312,6 +431,19 @@ def device_frame(
     screen = Image.alpha_composite(screen, sheen)
 
     frame.alpha_composite(screen, (bezel, bezel))
+
+    # Warm rim light along the top-left edge; the rest of the bezel falls away
+    # into the backdrop so the device reads as an object, not a pasted rectangle.
+    rim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle(
+        (1, 1, w - 2, h - 2), radius=radius - 1, outline=(255, 208, 160, 255), width=2
+    )
+    gy, gx = np.mgrid[0:h, 0:w]
+    rim_falloff = np.clip(1.0 - (0.62 * gx / w + 0.92 * gy / h), 0.0, 1.0) ** 1.4
+    rim_alpha = Image.fromarray((rim_falloff * 120).astype(np.uint8), "L")
+    rim.putalpha(ImageChops.multiply(rim.getchannel("A"), rim_alpha))
+    frame.alpha_composite(rim)
+
     canvas.alpha_composite(frame, (x, y))
 
 
