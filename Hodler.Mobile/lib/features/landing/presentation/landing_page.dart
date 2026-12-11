@@ -384,6 +384,7 @@ class LandingHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final layout = LandingLayout.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -515,8 +516,8 @@ class LandingHero extends StatelessWidget {
                 // The scrim follows the copy, not the scene: in RTL the text
                 // sits on the right and needs the dark side there, while the
                 // coin itself is never mirrored.
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
+                begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+                end: rtl ? Alignment.centerLeft : Alignment.centerRight,
                 colors: !layout.heroSplit
                     ? [
                         LandingPalette.bg,

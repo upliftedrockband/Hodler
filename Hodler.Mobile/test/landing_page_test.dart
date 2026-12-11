@@ -64,6 +64,23 @@ void main() {
     expect(find.byType(LandingReveal), findsWidgets);
   });
 
+  testWidgets('the RTL hero keeps its floating chips in view', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    try {
+      await pumpLanding(tester, locale: const Locale('ar'));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(LandingPage)),
+      )!;
+      expect(find.text(l10n.landingYtd), findsOneWidget);
+      expect(find.text(l10n.landingAvgCost), findsOneWidget);
+      expect(find.text(l10n.landingTaxFree), findsOneWidget);
+    } finally {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    }
+  });
+
   testWidgets('shows the offer and opens the app', (tester) async {
     var opened = 0;
     await pumpLanding(tester, onOpenApp: () => opened++);

@@ -113,7 +113,8 @@ class _Hero3DSceneState extends State<Hero3DScene>
           constraints.maxHeight.isFinite ? constraints.maxHeight : 620,
         );
         final compact = size.width < 720;
-        final panel = _panelRect(size);
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        final panel = _panelRect(size, rtl);
         final listenable = Listenable.merge([_clock, _pointer, ?scroll]);
 
         return MouseRegion(
@@ -172,6 +173,7 @@ class _Hero3DSceneState extends State<Hero3DScene>
                                   : size.width * 0.6,
                               dust: _dust,
                               reduceMotion: _reduceMotion,
+                              rtl: rtl,
                             ),
                           ),
                         ),
@@ -206,12 +208,14 @@ class _Hero3DSceneState extends State<Hero3DScene>
     );
   }
 
-  Rect _panelRect(Size size) {
+  Rect _panelRect(Size size, bool rtl) {
     if (widget.embedded) {
       return Rect.fromLTWH(0, 0, size.width, size.height);
     }
     final width = math.min(size.width * 0.48, 680.0);
-    return Rect.fromLTWH(size.width - width, 0, width, size.height);
+    // The copy is on the inline-start side, so the visual takes the other
+    // side: right in LTR, left in RTL.
+    return Rect.fromLTWH(rtl ? 0 : size.width - width, 0, width, size.height);
   }
 
   Widget _panel({
@@ -258,21 +262,22 @@ class _Hero3DSceneState extends State<Hero3DScene>
     }
 
     if (!widget.embedded) {
+      final rtl = Directionality.of(context) == TextDirection.rtl;
       return Positioned.fromRect(
         rect: panel,
         child: Stack(
           fit: StackFit.expand,
           children: [
             image,
-            // The render's left side falls into the page, but this keeps a
-            // hard image edge from appearing over the near-black hero.
-            const DecoratedBox(
+            // The render's copy-facing side falls into the page, but this
+            // keeps a hard image edge from appearing over the near-black hero.
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                  colors: [LandingPalette.bg, Color(0x000A0A0C)],
-                  stops: [0, 0.22],
+                  begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+                  end: rtl ? Alignment.centerLeft : Alignment.centerRight,
+                  colors: const [LandingPalette.bg, Color(0x000A0A0C)],
+                  stops: const [0, 0.22],
                 ),
               ),
             ),
@@ -322,9 +327,9 @@ class _Hero3DSceneState extends State<Hero3DScene>
     Size size,
   ) {
     final chips = <(IconData, String, double, double, double)>[
-      // (Icons.trending_up_rounded, l10n.landingYtd, 0.03, 0.29, 0.0),
-      // (Icons.show_chart_rounded, l10n.landingAvgCost, 0.66, 0.13, 1.8),
-      // (Icons.verified_user_outlined, l10n.landingTaxFree, 0.10, 0.80, 3.1),
+      (Icons.trending_up_rounded, l10n.landingYtd, 0.03, 0.29, 0.0),
+      (Icons.show_chart_rounded, l10n.landingAvgCost, 0.66, 0.13, 1.8),
+      (Icons.verified_user_outlined, l10n.landingTaxFree, 0.10, 0.80, 3.1),
     ];
 
     return [
@@ -418,6 +423,7 @@ class _StagePainter extends CustomPainter {
     required this.glowRadius,
     required this.dust,
     required this.reduceMotion,
+    required this.rtl,
   });
 
   final double time;
@@ -426,6 +432,7 @@ class _StagePainter extends CustomPainter {
   final double glowRadius;
   final List<_Dust> dust;
   final bool reduceMotion;
+  final bool rtl;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -460,7 +467,7 @@ class _StagePainter extends CustomPainter {
 
   void _paintGrid(Canvas canvas, Size size) {
     final horizon = size.height * 0.68;
-    final vx = size.width * 0.62 + pointer.dx * 5;
+    final vx = size.width * (rtl ? 0.38 : 0.62) + pointer.dx * 5;
     for (var index = -9; index <= 9; index++) {
       final x = size.width * 0.5 + index * size.width * 0.14;
       canvas.drawLine(
@@ -509,7 +516,8 @@ class _StagePainter extends CustomPainter {
   bool shouldRepaint(_StagePainter oldDelegate) =>
       oldDelegate.time != time ||
       oldDelegate.pointer != pointer ||
-      oldDelegate.glowCenter != glowCenter;
+      oldDelegate.glowCenter != glowCenter ||
+      oldDelegate.rtl != rtl;
 }
 
 class _PanelPainter extends CustomPainter {
