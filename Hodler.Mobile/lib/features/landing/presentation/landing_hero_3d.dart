@@ -212,7 +212,7 @@ class _Hero3DSceneState extends State<Hero3DScene>
     if (widget.embedded) {
       return Rect.fromLTWH(0, 0, size.width, size.height);
     }
-    final width = math.min(size.width * 0.48, 680.0);
+    final width = math.min(size.width * 0.42, 640.0);
     // The copy is on the inline-start side, so the visual takes the other
     // side: right in LTR, left in RTL.
     return Rect.fromLTWH(rtl ? 0 : size.width - width, 0, width, size.height);
