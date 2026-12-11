@@ -55,8 +55,7 @@ void main() {
         (widget) =>
             widget is Image &&
             widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/landing/hero-3d.jpg',
+            (widget.image as AssetImage).assetName.contains('hero-3d'),
       ),
       findsWidgets,
     );

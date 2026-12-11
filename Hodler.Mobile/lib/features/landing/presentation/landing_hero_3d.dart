@@ -41,7 +41,9 @@ class Hero3DScene extends StatefulWidget {
 class _Hero3DSceneState extends State<Hero3DScene>
     with SingleTickerProviderStateMixin {
   static const _cycle = Duration(seconds: 18);
-  static const _asset = 'assets/images/landing/hero-3d.jpg';
+  static const _asset = 'assets/images/landing/hero-3d.png';
+  static const _fullLtr = 'assets/images/landing/hero-3d-full.jpg';
+  static const _fullRtl = 'assets/images/landing/hero-3d-rtl.jpg';
 
   late final AnimationController _clock;
   final _pointer = ValueNotifier(Offset.zero);
@@ -114,7 +116,12 @@ class _Hero3DSceneState extends State<Hero3DScene>
         );
         final compact = size.width < 720;
         final rtl = Directionality.of(context) == TextDirection.rtl;
+        final fullBleed =
+            widget.showPanel &&
+            !widget.embedded &&
+            (!rtl || size.width >= 1500);
         final panel = _panelRect(size, rtl);
+        final coinRect = fullBleed ? _coinRect(size, rtl) : panel;
         final listenable = Listenable.merge([_clock, _pointer, ?scroll]);
 
         return MouseRegion(
@@ -142,7 +149,7 @@ class _Hero3DSceneState extends State<Hero3DScene>
                   pointer.dy * 4 + floatY - scrollOffset * 0.02,
                 );
 
-                final panelWidget = widget.showPanel
+                final panelWidget = widget.embedded || (widget.showPanel && rtl)
                     ? _panel(
                         panel: panel,
                         tiltX: tiltX,
@@ -178,6 +185,17 @@ class _Hero3DSceneState extends State<Hero3DScene>
                           ),
                         ),
                       ),
+                    if (fullBleed)
+                      Positioned.fill(
+                        child: ExcludeSemantics(
+                          child: _fullBleedImage(
+                            asset: rtl ? _fullRtl : _fullLtr,
+                            tiltX: tiltX,
+                            tiltY: tiltY,
+                            drift: drift,
+                          ),
+                        ),
+                      ),
                     ?panelWidget,
                     if (panelWidget != null)
                       Positioned.fromRect(
@@ -195,9 +213,26 @@ class _Hero3DSceneState extends State<Hero3DScene>
                             ),
                           ),
                         ),
+                      )
+                    else if (fullBleed)
+                      Positioned.fromRect(
+                        rect: coinRect,
+                        child: ExcludeSemantics(
+                          child: IgnorePointer(
+                            child: CustomPaint(
+                              painter: _PanelPainter(
+                                time: time,
+                                dust: _dust,
+                                reduceMotion: _reduceMotion,
+                                compact: compact,
+                                embedded: false,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     if (!compact && widget.showChips)
-                      ..._chips(l10n, layout, panel, time, size),
+                      ..._chips(l10n, layout, coinRect, time, size),
                   ],
                 );
               },
@@ -216,6 +251,45 @@ class _Hero3DSceneState extends State<Hero3DScene>
     // The copy is on the inline-start side, so the visual takes the other
     // side: right in LTR, left in RTL.
     return Rect.fromLTWH(rtl ? 0 : size.width - width, 0, width, size.height);
+  }
+
+  Widget _fullBleedImage({
+    required String asset,
+    required double tiltX,
+    required double tiltY,
+    required Offset drift,
+  }) {
+    return ClipRect(
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.0012)
+          ..rotateX(tiltX)
+          ..rotateY(tiltY),
+        child: Transform.translate(
+          offset: drift,
+          child: Transform.scale(
+            scale: 1.06,
+            child: Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              filterQuality: FilterQuality.high,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Rect _coinRect(Size size, bool rtl) {
+    final diameter = math.min(size.width * 0.42, size.height * 0.66);
+    return Rect.fromCenter(
+      center: Offset(size.width * (rtl ? 0.17 : 0.62), size.height * 0.5),
+      width: diameter,
+      height: diameter,
+    );
   }
 
   Widget _panel({
@@ -247,58 +321,9 @@ class _Hero3DSceneState extends State<Hero3DScene>
         ),
       ),
     );
-    if (!widget.embedded) {
-      // The render has its own dark studio background; feather its sides into
-      // the hero instead of showing a rectangular bitmap edge.
-      image = ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) => const RadialGradient(
-          radius: 0.92,
-          colors: [Colors.white, Colors.white, Colors.transparent],
-          stops: [0, 0.76, 1],
-        ).createShader(rect),
-        child: image,
-      );
-    }
 
     if (!widget.embedded) {
-      final rtl = Directionality.of(context) == TextDirection.rtl;
-      return Positioned.fromRect(
-        rect: panel,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            image,
-            // The render's copy-facing side falls into the page, but this
-            // keeps a hard image edge from appearing over the near-black hero.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
-                  end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-                  colors: const [LandingPalette.bg, Color(0x000A0A0C)],
-                  stops: const [0, 0.22],
-                ),
-              ),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    LandingPalette.bg,
-                    Color(0x000A0A0C),
-                    Color(0x000A0A0C),
-                    LandingPalette.bg,
-                  ],
-                  stops: [0, 0.1, 0.9, 1],
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
+      return Positioned.fromRect(rect: panel, child: image);
     }
 
     return Positioned.fromRect(
@@ -327,19 +352,19 @@ class _Hero3DSceneState extends State<Hero3DScene>
     Size size,
   ) {
     final chips = <(IconData, String, double, double, double)>[
-      (Icons.trending_up_rounded, l10n.landingYtd, 0.03, 0.29, 0.0),
-      (Icons.show_chart_rounded, l10n.landingAvgCost, 0.66, 0.13, 1.8),
-      (Icons.verified_user_outlined, l10n.landingTaxFree, 0.10, 0.80, 3.1),
+      (Icons.trending_up_rounded, l10n.landingYtd, -0.20, -0.34, 0.0),
+      (Icons.show_chart_rounded, l10n.landingAvgCost, 0.30, -0.06, 1.8),
+      (Icons.verified_user_outlined, l10n.landingTaxFree, 0.10, 0.34, 3.1),
     ];
 
     return [
       for (final (icon, label, dx, dy, phase) in chips)
         Positioned(
-          left: (panel.left + panel.width * dx)
+          left: (panel.center.dx + panel.width * dx)
               .clamp(layout.gutter.toDouble(), size.width - 150)
               .toDouble(),
           top:
-              panel.top +
+              panel.center.dy +
               panel.height * dy +
               math.sin(time * math.pi * 2 + phase) * 5,
           child: Transform.rotate(

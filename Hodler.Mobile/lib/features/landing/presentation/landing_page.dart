@@ -475,13 +475,13 @@ class LandingHero extends StatelessWidget {
             _TrustItem(icon: Icons.code, label: l10n.landingTrustOpenSource),
           ],
         ),
-        if (!layout.heroSplit) ...[
+        if (layout.compact) ...[
           const SizedBox(height: 10),
           // Below the split breakpoint the glass-coin panel gets its own stage
           // under the copy instead of sitting behind the primary buttons.
           SizedBox(
             width: double.infinity,
-            height: layout.compact ? 230 : 300,
+            height: 230,
             child: Hero3DScene(
               scrollController: scrollController,
               embedded: true,
@@ -505,8 +505,8 @@ class LandingHero extends StatelessWidget {
         Positioned.fill(
           child: Hero3DScene(
             scrollController: scrollController,
-            showPanel: layout.heroSplit,
-            showChips: layout.heroSplit,
+            showPanel: !layout.compact,
+            showChips: layout.wide,
           ),
         ),
         Positioned.fill(
