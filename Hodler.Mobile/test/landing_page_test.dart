@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/privacy.dart';
+import 'package:hodler/features/landing/presentation/landing_hero_3d.dart';
 import 'package:hodler/features/landing/presentation/landing_page.dart';
+import 'package:hodler/features/landing/presentation/landing_reveal.dart';
 import 'package:hodler/features/landing/presentation/landing_sections.dart';
 import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -34,8 +36,33 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (reduceMotion) {
+      await tester.pumpAndSettle();
+    } else {
+      // The hero is a continuously ticking 3D scene; settle only the first
+      // layout, then let the caller drive its own frames.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+    }
   }
+
+  testWidgets('the hero uses the generated glass-coin stage', (tester) async {
+    await pumpLanding(tester);
+
+    expect(find.byType(Hero3DScene), findsWidgets);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/landing/hero-3d.jpg',
+      ),
+      findsWidgets,
+    );
+    // Chapters below the fold are wrapped in the fade-in reveal.
+    expect(find.byType(LandingReveal), findsWidgets);
+  });
 
   testWidgets('shows the offer and opens the app', (tester) async {
     var opened = 0;

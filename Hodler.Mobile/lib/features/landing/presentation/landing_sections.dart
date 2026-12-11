@@ -18,7 +18,9 @@ import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
 import 'package:hodler/features/landing/presentation/terms_of_use_page.dart';
 import 'package:hodler/features/landing/presentation/landing_devices.dart';
 import 'package:hodler/features/landing/presentation/landing_previews.dart';
+import 'package:hodler/features/landing/presentation/landing_reveal.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
+import 'package:hodler/features/landing/presentation/landing_tilt.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 class IntegrationsSection extends StatefulWidget {
@@ -570,10 +572,12 @@ class FeaturesSection extends StatelessWidget {
     super.key,
     required this.hidden,
     required this.onToggleHidden,
+    this.controller,
   });
 
   final bool hidden;
   final VoidCallback onToggleHidden;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -588,43 +592,56 @@ class FeaturesSection extends StatelessWidget {
       child: Text(l10n.landingFeaturesTitle, style: LandingText.h2(context)),
     );
 
+    Widget reveal(Widget child) => controller == null
+        ? child
+        : LandingReveal(controller: controller!, child: child);
+
     final chapters = <Widget>[
-      _Chapter(
-        copy: _FeatureCopy(
-          title: l10n.landingFeature1Title,
-          body: l10n.landingFeature1Body,
-          points: [
-            l10n.landingFeature1Point1,
-            l10n.landingFeature1Point2,
-            l10n.landingFeature1Point3,
-          ],
+      reveal(
+        _Chapter(
+          copy: _FeatureCopy(
+            title: l10n.landingFeature1Title,
+            body: l10n.landingFeature1Body,
+            points: [
+              l10n.landingFeature1Point1,
+              l10n.landingFeature1Point2,
+              l10n.landingFeature1Point3,
+            ],
+          ),
+          visual: PortfolioSnapshotCard(hidden: hidden),
         ),
-        visual: PortfolioSnapshotCard(hidden: hidden),
       ),
-      _Chapter(
-        reverse: true,
-        copy: _FeatureCopy(
-          title: l10n.landingFeature2Title,
-          body: l10n.landingFeature2Body,
-          points: [
-            l10n.landingFeature2Point1,
-            l10n.landingFeature2Point2,
-            l10n.landingFeature2Point3,
-          ],
+      reveal(
+        _Chapter(
+          reverse: true,
+          copy: _FeatureCopy(
+            title: l10n.landingFeature2Title,
+            body: l10n.landingFeature2Body,
+            points: [
+              l10n.landingFeature2Point1,
+              l10n.landingFeature2Point2,
+              l10n.landingFeature2Point3,
+            ],
+          ),
+          visual: LedgerPreviewCard(hidden: hidden),
         ),
-        visual: LedgerPreviewCard(hidden: hidden),
       ),
-      _Chapter(
-        copy: _FeatureCopy(
-          title: l10n.landingFeature3Title,
-          body: l10n.landingFeature3Body,
-          points: [
-            l10n.landingFeature3Point1,
-            l10n.landingFeature3Point2,
-            l10n.landingFeature3Point3,
-          ],
+      reveal(
+        _Chapter(
+          copy: _FeatureCopy(
+            title: l10n.landingFeature3Title,
+            body: l10n.landingFeature3Body,
+            points: [
+              l10n.landingFeature3Point1,
+              l10n.landingFeature3Point2,
+              l10n.landingFeature3Point3,
+            ],
+          ),
+          visual: TaxPreviewCard(
+            hidden: hidden,
+            onToggleHidden: onToggleHidden,
+          ),
         ),
-        visual: TaxPreviewCard(hidden: hidden, onToggleHidden: onToggleHidden),
       ),
     ];
 
@@ -639,7 +656,7 @@ class FeaturesSection extends StatelessWidget {
           chapters[i],
         ],
         SizedBox(height: layout.sectionGap * 0.8),
-        EverywhereSection(hidden: hidden),
+        reveal(EverywhereSection(hidden: hidden)),
         const SizedBox(height: 18),
         Text(
           l10n.landingIllustrative,
@@ -664,6 +681,7 @@ class _Chapter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layout = LandingLayout.of(context);
+    final tiltedVisual = layout.wide ? LandingTilt(child: visual) : visual;
     if (!layout.wide) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -677,9 +695,9 @@ class _Chapter extends StatelessWidget {
         if (!reverse) ...[
           Expanded(flex: 5, child: copy),
           const SizedBox(width: 64),
-          Expanded(flex: 6, child: visual),
+          Expanded(flex: 6, child: tiltedVisual),
         ] else ...[
-          Expanded(flex: 6, child: visual),
+          Expanded(flex: 6, child: tiltedVisual),
           const SizedBox(width: 64),
           Expanded(flex: 5, child: copy),
         ],
