@@ -63,17 +63,14 @@ watch-only Bitcoin wallets, reconciled against the chain.
 
 - **Manual ledger** — add, edit and remove buys, sells and transfers, with per-transaction
   notes and explorer links.
-- **Exchange sync** — connect a Bitpanda or Kraken account, or any exchange supported by
-  [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) (Binance, Bybit, Coinbase,
-  KuCoin and others), and import its Bitcoin trade history. Exchanges that require a
-  third credential ask for the passphrase or memo during connection.
+- **Exchange sync** — sync a crypto exchange (Kraken, Binance, Bybit, Coinbase,
+  KuCoin and others), and import its Bitcoin trade history. 
 - **Watch-only wallets** — connect a hardware-wallet descriptor, an extended public key or a
   single Bitcoin address. Hodler imports the on-chain history and reconciles it against the
   address balance.
 - **One ledger** — manual transactions and every connected wallet's on-chain transactions are
   returned together by the backend.
-- **Live valuation** — BTC prices over REST and SignalR (`priceCatalogHub`), a value chart,
-  holdings, net invested, profit/loss and ROI.
+- **Live valuation** — BTC prices, a value chart, holdings, net invested, profit/loss and ROI.
 - **Yearly performance** — backend-calculated year-end value, signed fiat delta, percentage
   change and net invested for every year.
 - **Tax awareness** — configurable exemption period and a tax-free amount calculated with FIFO.
@@ -413,8 +410,7 @@ one-off tip is welcome. It stays voluntary and unlocks nothing in the app.
 -->
 
 <p align="center">
-  <a href="https://github.com/sponsors/assemnabill"><img src="https://img.shields.io/badge/GitHub_Sponsors-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="48"></a>
-  <a href="https://www.buymeacoffee.com/upliftedrockband"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>
+  <a href="https://www.buymeacoffee.com/upliftedrockband"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>&nbsp;&nbsp;
   <a href="https://ko-fi.com/upliftedrockband"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="48"></a>
 </p>
 
