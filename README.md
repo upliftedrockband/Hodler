@@ -35,14 +35,13 @@
 <p align="center">
   <img src="docs/images/hero-devices.png" alt="The same Hodler portfolio on a laptop, a tablet and a phone" width="100%">
 </p>
+<p align="center"><sub>Android APK for phones and tablets · the same app as a web/PWA build · your server behind both</sub></p>
 
 <p align="center">
-  <a href="https://github.com/upliftedrockband/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="48"></a>&nbsp;&nbsp;
-  <a href="https://f-droid.org/packages/app.upliftedrockband.hodler/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="48"></a>&nbsp;&nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.upliftedrockband.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
+  <a href="https://github.com/upliftedrockband/Hodler/releases"><img src="https://github.com/machiav3lli/oandbackupx/raw/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="100"></a>&nbsp;&nbsp;
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.upliftedrockband.hodler%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="100"></a>
 </p>
 
-<p align="center"><sub>Android APK for phones and tablets · the same app as a web/PWA build · your server behind both</sub></p>
 
 Hodler pairs an ASP.NET Core 10 backend, which does the accounting and stores everything in
 PostgreSQL, with a Flutter client for Android and the web. Point the client at your server and
@@ -64,17 +63,14 @@ watch-only Bitcoin wallets, reconciled against the chain.
 
 - **Manual ledger** — add, edit and remove buys, sells and transfers, with per-transaction
   notes and explorer links.
-- **Exchange sync** — connect a Bitpanda or Kraken account, or any exchange supported by
-  [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) (Binance, Bybit, Coinbase,
-  KuCoin and others), and import its Bitcoin trade history. Exchanges that require a
-  third credential ask for the passphrase or memo during connection.
+- **Exchange sync** — sync a crypto exchange (Kraken, Binance, Bybit, Coinbase,
+  KuCoin and others), and import its Bitcoin trade history. 
 - **Watch-only wallets** — connect a hardware-wallet descriptor, an extended public key or a
   single Bitcoin address. Hodler imports the on-chain history and reconciles it against the
   address balance.
 - **One ledger** — manual transactions and every connected wallet's on-chain transactions are
   returned together by the backend.
-- **Live valuation** — BTC prices over REST and SignalR (`priceCatalogHub`), a value chart,
-  holdings, net invested, profit/loss and ROI.
+- **Live valuation** — BTC prices, a value chart, holdings, net invested, profit/loss and ROI.
 - **Yearly performance** — backend-calculated year-end value, signed fiat delta, percentage
   change and net invested for every year.
 - **Tax awareness** — configurable exemption period and a tax-free amount calculated with FIFO.
@@ -414,8 +410,7 @@ one-off tip is welcome. It stays voluntary and unlocks nothing in the app.
 -->
 
 <p align="center">
-  <a href="https://github.com/sponsors/assemnabill"><img src="https://img.shields.io/badge/GitHub_Sponsors-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="48"></a>
-  <a href="https://www.buymeacoffee.com/upliftedrockband"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>
+  <a href="https://www.buymeacoffee.com/upliftedrockband"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>&nbsp;&nbsp;<br>
   <a href="https://ko-fi.com/upliftedrockband"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="48"></a>
 </p>
 
