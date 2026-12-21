@@ -36,8 +36,9 @@ The agent has no email account or mail tool, so these have to be sent from your 
 
 ## PikaPods
 
-**First:** submit the suggestion on https://feedback.pikapods.com/ (search for Hodler first),
-then send this email once it has some votes.
+**First:** the suggestion is live at
+https://feedback.pikapods.com/posts/1326/hodler-self-hosted-bitcoin-portfolio-tracker (posted 2026-12-22).
+Share it for votes, then send this email.
 
 **To:** hello@pikapods.com
 **Subject:** App submission: Hodler (self-hosted Bitcoin portfolio tracker)
@@ -46,7 +47,7 @@ then send this email once it has some votes.
 >
 > I maintain Hodler (https://github.com/upliftedrockband/Hodler), an AGPL-3.0, Bitcoin-only
 > portfolio tracker, and I'd like it considered for the PikaPods catalogue. It is suggested on
-> your feedback site here: <feedback link>.
+> your feedback site here: https://feedback.pikapods.com/posts/1326/hodler-self-hosted-bitcoin-portfolio-tracker.
 >
 > It matches your developer requirements: one official multi-arch image
 > (ghcr.io/upliftedrockband/hodler, semver tags), one HTTP port (8080, health check /health),
