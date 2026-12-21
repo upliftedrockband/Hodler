@@ -127,25 +127,26 @@ class CommunitySupportSection extends StatelessWidget {
               );
 
               if (wide) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                // The legal note sits under the shorter GitHub action instead
+                // of at the foot of the card: both columns then end at about
+                // the same height and the support buttons have no dead glass
+                // below them.
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IntrinsicHeight(
-                      child: Row(
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(child: github),
-                          VerticalDivider(
-                            width: 1,
-                            indent: 8,
-                            endIndent: 8,
-                            color: Theme.of(context).dividerColor,
-                          ),
-                          Expanded(child: support),
-                        ],
+                        children: [github, legalNote],
                       ),
                     ),
-                    legalNote,
+                    VerticalDivider(
+                      width: 1,
+                      indent: 8,
+                      endIndent: 8,
+                      color: Theme.of(context).dividerColor,
+                    ),
+                    Expanded(child: support),
                   ],
                 );
               }

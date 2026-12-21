@@ -98,6 +98,31 @@ class _AdministrationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final users = SettingsListItem(
+      icon: Icons.group,
+      title: l10n.adminUsers,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => AdminUsersPage(service: service)),
+      ),
+    );
+    final feeds = BlocBuilder<InstanceSettingsCubit, InstanceSettingsState>(
+      builder: (context, state) {
+        final settings = state.settings;
+        final loadFailed = settings == null && state.error != null;
+        return SettingsSwitchItem(
+          icon: Icons.newspaper,
+          title: l10n.adminMarketFeeds,
+          subtitle: loadFailed
+              ? localizedAdminError(context, state.error!)
+              : l10n.adminMarketFeedsDescription,
+          value: settings?.marketFeedsEnabled ?? false,
+          enabled: settings != null && !state.loading && !state.saving,
+          onChanged: (value) => _setMarketFeeds(context, value),
+        );
+      },
+    );
+
     return Container(
       key: const Key('administrationSection'),
       padding: const EdgeInsets.all(4),
@@ -110,29 +135,31 @@ class _AdministrationCard extends StatelessWidget {
             title: l10n.administration,
           ),
           const Divider(indent: 16, endIndent: 16),
-          SettingsListItem(
-            icon: Icons.group,
-            title: l10n.adminUsers,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AdminUsersPage(service: service),
-              ),
-            ),
-          ),
-          BlocBuilder<InstanceSettingsCubit, InstanceSettingsState>(
-            builder: (context, state) {
-              final settings = state.settings;
-              final loadFailed = settings == null && state.error != null;
-              return SettingsSwitchItem(
-                icon: Icons.newspaper,
-                title: l10n.adminMarketFeeds,
-                subtitle: loadFailed
-                    ? localizedAdminError(context, state.error!)
-                    : l10n.adminMarketFeedsDescription,
-                value: settings?.marketFeedsEnabled ?? false,
-                enabled: settings != null && !state.loading && !state.saving,
-                onChanged: (value) => _setMarketFeeds(context, value),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // The card spans the settings page width on large screens; its
+              // two rows sit side by side there so the card stays a band
+              // instead of a tall stack.
+              if (constraints.maxWidth < 640) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [users, feeds],
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: users),
+                    VerticalDivider(
+                      width: 1,
+                      indent: 8,
+                      endIndent: 8,
+                      color: Theme.of(context).dividerColor,
+                    ),
+                    Expanded(child: feeds),
+                  ],
+                ),
               );
             },
           ),

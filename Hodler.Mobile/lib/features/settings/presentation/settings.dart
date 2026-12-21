@@ -402,25 +402,35 @@ class _SettingsPageState extends State<SettingsPage> {
           );
         }
 
+        // Wide layout: cards are paired into rows whose cards share one height,
+        // so the page never shows a hole under the shorter column. The two
+        // personal pairs hold similar row counts (3 + 3, then 3 + 2); the
+        // instance-wide Administration card spans the full width.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _verticalStack([security, data]),
-                      administration,
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(child: _verticalStack([preferences, support])),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: security),
+                  const SizedBox(width: 16),
+                  Expanded(child: preferences),
+                ],
+              ),
             ),
+            const SizedBox(height: 16),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: data),
+                  const SizedBox(width: 16),
+                  Expanded(child: support),
+                ],
+              ),
+            ),
+            administration,
             const SizedBox(height: 16),
             community,
           ],

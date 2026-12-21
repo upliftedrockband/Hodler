@@ -125,7 +125,7 @@ class InsightsService {
   /// The three closes are fetched concurrently because each is an independent
   /// point lookup, not a series.
   Future<MarketContext> marketContext({
-    required double currentPrice,
+    required double? currentPrice,
     required FiatCurrency currency,
     DateTime? today,
   }) async {

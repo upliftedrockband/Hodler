@@ -161,7 +161,7 @@ class _InsightsPageState extends State<InsightsPage> {
                       InsightsMarketLayout(
                         feedsEnabled: _feedsEnabled,
                         marketCard: MarketContextCard(
-                          currentPrice: _summary?.currentBitcoinPrice.amount,
+                          currentPrice: _currentPrice,
                           currency: _currency,
                           market: _market,
                           history: _priceHistory,
@@ -188,7 +188,7 @@ class _InsightsPageState extends State<InsightsPage> {
                               valuesHidden: valuesHidden,
                             ),
                           SatsConverterCard(
-                            currentPrice: _summary?.currentBitcoinPrice.amount,
+                            currentPrice: _currentPrice,
                             currency: _currency,
                           ),
                         ],
@@ -229,6 +229,13 @@ class _InsightsPageState extends State<InsightsPage> {
 
   FiatCurrency get _currency =>
       _summary?.currentBitcoinPrice.fiatCurrency ?? FiatCurrency.none;
+
+  /// The live price, or null while it is unknown or not positive. A zero price
+  /// would turn every percentage move into -100% instead of "unavailable".
+  double? get _currentPrice {
+    final price = _summary?.currentBitcoinPrice.amount;
+    return price != null && price > 0 ? price : null;
+  }
 
   /// True until the page has a summary to work from and its market data has
   /// been read. The cards keep their skeletons in that window; "unavailable" is
@@ -280,7 +287,7 @@ class _InsightsPageState extends State<InsightsPage> {
 
   Future<void> _fetchHistory(PortfolioSummaryDto summary) async {
     final currency = summary.currentBitcoinPrice.fiatCurrency;
-    final price = summary.currentBitcoinPrice.amount;
+    final price = _currentPrice;
     final today = DateTime.now();
 
     final marketFuture = _service
