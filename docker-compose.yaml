@@ -24,6 +24,10 @@ services:
       # Daily closes of all supported currencies are embedded in the image and
       # imported on startup. Set to false to skip the import.
       Bitcoin__PricesSeed__Enabled: "${BITCOIN_PRICES_SEED_ENABLED:-true}"
+      # Open, FirstUserOnly or Closed. Close sign-up on internet-facing instances.
+      Registration__Mode: "${REGISTRATION_MODE:-Open}"
+      # false disables the optional news and fear-and-greed feeds.
+      Market__ExternalFeedsEnabled: "${MARKET_FEEDS_ENABLED:-true}"
     ports:
       - "8080:8080"
     depends_on:

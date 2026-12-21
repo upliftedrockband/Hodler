@@ -1,0 +1,53 @@
+{
+  "name": "Hodler",
+  "id": "hodler",
+  "available": true,
+  "short_desc": "Self-hosted, watch-only Bitcoin portfolio tracker.",
+  "author": "upliftedrockband",
+  "port": 8487,
+  "categories": [
+    "finance"
+  ],
+  "description": "Hodler builds one ledger from watch-only Bitcoin wallets, exchange history and manual trades, and calculates value, profit and loss, yearly performance and the tax-free amount on your own server.",
+  "tipi_version": 1,
+  "version": "1.2.0",
+  "source": "https://github.com/upliftedrockband/Hodler",
+  "website": "https://github.com/upliftedrockband/Hodler",
+  "exposable": true,
+  "dynamic_config": true,
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
+  "form_fields": [
+    {
+      "type": "random",
+      "label": "Database password",
+      "min": 32,
+      "env_variable": "HODLER_DB_PASSWORD"
+    },
+    {
+      "type": "random",
+      "label": "Session signing key",
+      "min": 64,
+      "env_variable": "HODLER_JWT_SECRET_KEY"
+    },
+    {
+      "type": "random",
+      "label": "Exchange credential encryption key",
+      "min": 64,
+      "env_variable": "HODLER_API_KEY_ENCRYPTION_KEY"
+    },
+    {
+      "type": "url",
+      "label": "Esplora API for wallet history",
+      "hint": "Use your own Esplora server for privacy.",
+      "default": "https://blockstream.info/api",
+      "required": false,
+      "env_variable": "HODLER_ESPLORA_URL"
+    }
+  ],
+  "created_at": 1797855834313,
+  "updated_at": 1797855834313,
+  "min_tipi_version": "4.5.0"
+}

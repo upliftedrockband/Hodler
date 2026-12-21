@@ -1,0 +1,65 @@
+captainVersion: 5
+services:
+    $$cap_appname:
+        caproverExtra:
+            containerHttpPort: '8080'
+        image: ghcr.io/upliftedrockband/hodler:$$cap_HODLER_VERSION
+        environment:
+            POSTGRES_HOST: srv-captain--$$cap_appname-db
+            POSTGRES_PORT: '5432'
+            POSTGRES_USER: hodler
+            POSTGRES_PASSWORD: $$cap_POSTGRES_PASSWORD
+            POSTGRES_DB: hodler
+            JWT_SECRET_KEY: $$cap_JWT_SECRET_KEY
+            API_KEY_ENCRYPTION_KEY: $$cap_API_KEY_ENCRYPTION_KEY
+            REGISTRATION_MODE: FirstUserOnly
+            BITCOIN_BLOCKSTREAM_URL: $$cap_ESPLORA_URL
+        depends_on:
+            - $$cap_appname-db
+    $$cap_appname-db:
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+        image: postgres:16-alpine
+        environment:
+            POSTGRES_USER: hodler
+            POSTGRES_PASSWORD: $$cap_POSTGRES_PASSWORD
+            POSTGRES_DB: hodler
+        volumes:
+            - $$cap_appname-db:/var/lib/postgresql/data
+caproverOneClickApp:
+    instructions:
+        start: |-
+            Hodler is a self-hosted, watch-only Bitcoin portfolio tracker: one ledger for wallets, exchange history and manual trades, with profit and loss, yearly performance and the tax-free amount calculated on your server.
+            The first account you create becomes the owner; sign-up closes afterwards.
+        end: |-
+            Hodler has been deployed. It needs up to a minute on first start to create its database and import the bitcoin price history.
+            Enable HTTPS for $$cap_appname in the CapRover dashboard, then open http://$$cap_appname.$$cap_root_domain and create your account; the first account is the owner.
+    displayName: Hodler
+    isOfficial: true
+    description: Self-hosted, watch-only Bitcoin portfolio tracker with profit and loss, yearly performance and the tax-free amount.
+    documentation: https://github.com/upliftedrockband/Hodler#readme
+    variables:
+        - id: $$cap_HODLER_VERSION
+          label: Hodler version
+          description: Image tag from https://github.com/upliftedrockband/Hodler/pkgs/container/hodler
+          defaultValue: '1.2.0'
+          validRegex: /^[0-9]+\.[0-9]+\.[0-9]+$/
+        - id: $$cap_POSTGRES_PASSWORD
+          label: Database password
+          defaultValue: $$cap_gen_random_hex(32)
+          validRegex: /.{16,}/
+        - id: $$cap_JWT_SECRET_KEY
+          label: Session signing key
+          description: At least 32 characters. Keep it stable; changing it signs everyone out.
+          defaultValue: $$cap_gen_random_hex(64)
+          validRegex: /.{32,}/
+        - id: $$cap_API_KEY_ENCRYPTION_KEY
+          label: Exchange credential encryption key
+          description: At least 32 characters. Keep it stable; stored exchange keys need it.
+          defaultValue: $$cap_gen_random_hex(64)
+          validRegex: /.{32,}/
+        - id: $$cap_ESPLORA_URL
+          label: Esplora API
+          description: Used to read watch-only wallet history. Use your own Esplora server for privacy.
+          defaultValue: https://blockstream.info/api
+          validRegex: /^https?:\/\/.+/

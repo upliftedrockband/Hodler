@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
+  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=111111&logo=dotnet&logoColor=white" alt=".NET 10"></a>
   <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-3.44.7-02569B?style=flat-square&labelColor=111111&logo=flutter&logoColor=white" alt="Flutter 3.44.7"></a>
@@ -91,11 +91,32 @@ watch-only Bitcoin wallets, reconciled against the chain.
 
 ### Self-hosting
 
-- One Docker image contains the API and the compiled web client.
-- PostgreSQL and Redis run alongside it in the provided Compose file.
+- One Docker image (amd64 and arm64) contains the API and the compiled web client.
+- PostgreSQL runs alongside it; Redis is optional (the provided Compose file includes it).
+- Packaged for home servers and self-hosting platforms: see [Install](#install).
 - Background work (wallet imports, display-currency revaluation) goes through a transactional
   outbox, so requests return immediately.
 - Exchange API credentials are encrypted at rest with AES-256-GCM and only ever returned masked.
+
+## Install
+
+Hodler runs on your own hardware or server; there is no hosted public instance. Every package
+limits sign-up to the first account, so whoever opens a fresh install first becomes its owner.
+
+| Where | How |
+| --- | --- |
+| Umbrel | Community app store, see [deploy/umbrel](deploy/umbrel) |
+| StartOS (Start9) | Service package, see [deploy/startos](deploy/startos) |
+| CasaOS / ZimaOS | App store package, see [deploy/casaos](deploy/casaos) |
+| Runtipi | Add the Hodler app store, see [deploy/runtipi](deploy/runtipi) |
+| Cosmos Cloud | Servapp, see [deploy/cosmos](deploy/cosmos) |
+| Dokploy | Template, see [deploy/dokploy](deploy/dokploy) |
+| Coolify | Paste [deploy/coolify/hodler.yaml](deploy/coolify/hodler.yaml) into a Docker Compose resource |
+| CapRover | One-click app, see [deploy/caprover](deploy/caprover) |
+| Zenith, TryDirect | One-click deploy to a managed host ([zenith-compose.yml](zenith-compose.yml), [stacker.yml](stacker.yml)) |
+| Docker Compose | [Quick start](#quick-start-self-hosting) below |
+
+Details for every platform: [docs/deploy/app-stores.md](docs/deploy/app-stores.md).
 
 ## Quick start (self-hosting)
 
@@ -107,7 +128,7 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Open <http://localhost:5469>. The `:dev` image runs with `ASPNETCORE_ENVIRONMENT=Development`
+Open <http://localhost:8080>. The `:dev` image runs with `ASPNETCORE_ENVIRONMENT=Development`
 and exposes Swagger at `/swagger`; the `:latest` and semver images run in Production.
 
 The CI pipeline publishes one image:
@@ -126,13 +147,16 @@ every `v*.*.*` release tag.
 | Variable | Purpose |
 | --- | --- |
 | `POSTGRES_PASSWORD` | Password for the bundled PostgreSQL instance. |
-| `CACHE_PASSWORD` | Password for the bundled Redis instance. |
+| `CACHE_PASSWORD` | Password for the bundled Redis instance. Redis is optional: without a cache connection the API uses an in-memory cache (run a single instance). |
 | `JWT_SECRET_KEY` | **Required outside Development.** JWT signing key and primary exchange-credential key; startup fails when it is empty. Generate one with `openssl rand -hex 32`. |
 | `API_KEY_ENCRYPTION_KEY` | Optional dedicated AES-256-GCM key for exchange credentials. When set it is the primary key; the JWT key is kept only as a decryption fallback. |
 | `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
+| `REGISTRATION_MODE` | `Open` (default), `FirstUserOnly` (only the first account; sign-up then closes) or `Closed`. Use `FirstUserOnly` or `Closed` for anything reachable from the internet. |
+| `MARKET_FEEDS_ENABLED` | `false` stops the optional news and fear-and-greed feeds, so the server only contacts your Esplora and the price sources. |
+| `HODLER_SECRETS_DIR` | Optional. When `JWT_SECRET_KEY`/`API_KEY_ENCRYPTION_KEY` are not set, random keys are created once in this directory (for example a volume at `/data/secrets`) and reused. Back the directory up with the database. |
 
 Cross-origin browser clients are denied by default. The Flutter web client is served by the API
 itself, so same-origin requests need no CORS entry. To allow a separate web origin, list it under
