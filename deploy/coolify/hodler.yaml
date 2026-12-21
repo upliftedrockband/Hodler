@@ -1,0 +1,46 @@
+# documentation: https://github.com/upliftedrockband/Hodler#readme
+# slogan: Self-hosted, watch-only Bitcoin portfolio tracker with profit and loss, yearly performance and the tax-free amount.
+# category: finance
+# tags: bitcoin,finance,portfolio,crypto,privacy
+# logo: svgs/hodler.svg
+# port: 8080
+
+services:
+  hodler:
+    image: ghcr.io/upliftedrockband/hodler:1.2.0
+    environment:
+      - SERVICE_URL_HODLER_8080
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${SERVICE_USER_POSTGRESQL}
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRESQL}
+      - POSTGRES_DB=${POSTGRESQL_DATABASE:-hodler}
+      - JWT_SECRET_KEY=${SERVICE_PASSWORD_64_JWTSECRET}
+      - API_KEY_ENCRYPTION_KEY=${SERVICE_PASSWORD_64_APIKEYENCRYPTION}
+      # The first account becomes the owner; sign-up closes afterwards.
+      - REGISTRATION_MODE=${REGISTRATION_MODE:-FirstUserOnly}
+      - BITCOIN_BLOCKSTREAM_URL=${BITCOIN_BLOCKSTREAM_URL:-https://blockstream.info/api}
+      - MARKET_FEEDS_ENABLED=${MARKET_FEEDS_ENABLED:-true}
+    healthcheck:
+      test: ["CMD", "dotnet", "/app/Hodler.ApiService.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+  postgresql:
+    image: postgres:16-alpine
+    volumes:
+      - hodler-postgresql-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=${SERVICE_USER_POSTGRESQL}
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRESQL}
+      - POSTGRES_DB=${POSTGRESQL_DATABASE:-hodler}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 20s
+      retries: 10

@@ -14,8 +14,11 @@ using User = Hodler.Integration.Repositories.Users.Entities.User;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
 
-internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository, IUserAuthRepository
+internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository, IUserAuthRepository, IUserRegistry
 {
+    // Arbitrary, stable key for the transaction-scoped advisory lock that serializes sign-ups.
+    private const long RegistrationLockKey = 0x486F646C6572; // "Hodler"
+
     private readonly UserDbContext _dbContext;
     private readonly ILogger<UserRepository> _logger;
     private readonly UserManager<User> _userManager;
@@ -39,6 +42,20 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         _twoFactorSettings = twoFactorSettings.Value;
     }
 
+    public Task<bool> AnyUserExistsAsync(CancellationToken cancellationToken) =>
+        _dbContext.Users.AnyAsync(cancellationToken);
+
+    public async Task LockRegistrationAsync(CancellationToken cancellationToken)
+    {
+        // pg_advisory_xact_lock is released when the surrounding command transaction
+        // commits or rolls back, so it never outlives the registration it protects.
+        await _dbContext.Database.ExecuteSqlRawAsync(
+            "SELECT pg_advisory_xact_lock({0})",
+            [RegistrationLockKey],
+            cancellationToken
+        );
+    }
+
     public async Task<AuthUserData> RegisterAsync(
         string email,
         string password,
@@ -48,7 +65,8 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         var user = new User
         {
             UserName = email,
-            Email = email
+            Email = email,
+            CreatedAt = DateTimeOffset.UtcNow,
         };
         var result = await _userManager.CreateAsync(user, password);
 
@@ -71,7 +89,7 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
             throw new RegistrationException(result.Errors.Select(e => e.Description));
         }
 
-        return new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry);
+        return new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry, user.MustChangePassword);
     }
 
     public async Task<AuthUserData?> ValidateCredentialsAsync(
@@ -94,8 +112,56 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         }
 
         return await _userManager.CheckPasswordAsync(user, password)
-            ? new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry)
+            ? new AuthUserData(user.Id, user.Email!, user.DisplayName, user.RefreshTokenHash, user.RefreshTokenExpiry, user.MustChangePassword)
             : null;
+    }
+
+    public async Task<bool> CheckPasswordAsync(
+        string userId,
+        string password,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            // Same work for an unknown id as for a known one.
+            _userManager.PasswordHasher.VerifyHashedPassword(new User(), DummyPasswordHash.Value, password);
+            return false;
+        }
+
+        return await _userManager.CheckPasswordAsync(user, password);
+    }
+
+    public async Task<bool> VerifySecondFactorAsync(
+        string userId,
+        string code,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+        return await VerifyAnyCodeAsync(user, code);
+    }
+
+    public async Task<bool> AnyAdministratorExistsAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var admins = await _userManager.GetUsersInRoleAsync(UserRole.Admin);
+        return admins.Any();
+    }
+
+    public async Task MakeAdministratorAsync(string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await GetUserOrThrowAsync(userId);
+
+        if (!await _userManager.IsInRoleAsync(user, UserRole.Admin))
+        {
+            var result = await _userManager.AddToRoleAsync(user, UserRole.Admin);
+            if (!result.Succeeded)
+                throw new InvalidOperationException("Could not assign the administrator role.");
+        }
     }
 
     // Generated once per process with the same hasher/options Identity uses for

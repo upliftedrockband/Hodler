@@ -40,6 +40,29 @@ class InsightsService {
 
   InsightsService(this._transactionService, this._dio);
 
+  static const String marketFeedsPath = '/api/Market/feeds';
+
+  /// Whether the instance fetches headlines and the fear and greed index at
+  /// all. An administrator (or a node package) can switch the third-party
+  /// feeds off; the page then leaves both cards out instead of showing them
+  /// as permanently unavailable.
+  ///
+  /// Anything but an explicit `false` (an older server without the route, a
+  /// network error) keeps the cards, which then report their own state.
+  Future<bool> marketFeedsEnabled() async {
+    try {
+      final response = await _dio.get(marketFeedsPath);
+      final data = response.data;
+      if (data is Map) {
+        final enabled = data['enabled'] ?? data['Enabled'];
+        if (enabled is bool) return enabled;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// The fear and greed reading the API has cached from alternative.me.
   ///
   /// A failed or empty response comes back unavailable rather than throwing: the
@@ -74,9 +97,8 @@ class InsightsService {
       return articles
           .whereType<Map>()
           .map(
-            (article) => BitcoinNewsArticle.fromJson(
-              Map<String, dynamic>.from(article),
-            ),
+            (article) =>
+                BitcoinNewsArticle.fromJson(Map<String, dynamic>.from(article)),
           )
           .whereType<BitcoinNewsArticle>()
           .toList(growable: false);
@@ -103,7 +125,7 @@ class InsightsService {
   /// The three closes are fetched concurrently because each is an independent
   /// point lookup, not a series.
   Future<MarketContext> marketContext({
-    required double currentPrice,
+    required double? currentPrice,
     required FiatCurrency currency,
     DateTime? today,
   }) async {

@@ -1,4 +1,5 @@
 using Hodler.Domain.Shared.Events;
+using Hodler.Integration.Repositories.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -8,14 +9,17 @@ internal sealed class HodlerTransactionService : ITransactionService
 {
     private readonly NpgsqlConnection _connection;
     private readonly IEnumerable<DbContext> _dbContexts;
+    private readonly OutboxCommitTracker _outboxCommitTracker;
 
     public HodlerTransactionService(
         NpgsqlConnection connection,
-        IEnumerable<DbContext> dbContexts
+        IEnumerable<DbContext> dbContexts,
+        OutboxCommitTracker outboxCommitTracker
     )
     {
         _connection = connection;
         _dbContexts = dbContexts;
+        _outboxCommitTracker = outboxCommitTracker;
     }
 
     public async Task<ITransactionScope> BeginTransactionAsync(CancellationToken cancellationToken = default)
@@ -30,24 +34,34 @@ internal sealed class HodlerTransactionService : ITransactionService
         foreach (var ctx in _dbContexts)
             await ctx.Database.UseTransactionAsync(npgsqlTransaction, cancellationToken);
 
-        return new HodlerTransactionScope(npgsqlTransaction);
+        return new HodlerTransactionScope(npgsqlTransaction, _outboxCommitTracker);
     }
 }
 
 internal sealed class HodlerTransactionScope : ITransactionScope
 {
     private readonly NpgsqlTransaction _transaction;
+    private readonly OutboxCommitTracker _outboxCommitTracker;
 
-    public HodlerTransactionScope(NpgsqlTransaction transaction)
+    public HodlerTransactionScope(NpgsqlTransaction transaction, OutboxCommitTracker outboxCommitTracker)
     {
         _transaction = transaction;
+        _outboxCommitTracker = outboxCommitTracker;
     }
 
-    public Task CommitAsync(CancellationToken cancellationToken) =>
-        _transaction.CommitAsync(cancellationToken);
+    public async Task CommitAsync(CancellationToken cancellationToken)
+    {
+        await _transaction.CommitAsync(cancellationToken);
 
-    public Task RollbackAsync(CancellationToken cancellationToken) =>
-        _transaction.RollbackAsync(cancellationToken);
+        // Queued events are visible to the processor only now; wake it instead of letting it poll.
+        _outboxCommitTracker.Committed();
+    }
+
+    public async Task RollbackAsync(CancellationToken cancellationToken)
+    {
+        await _transaction.RollbackAsync(cancellationToken);
+        _outboxCommitTracker.RolledBack();
+    }
 
     public async ValueTask DisposeAsync() =>
         await _transaction.DisposeAsync();

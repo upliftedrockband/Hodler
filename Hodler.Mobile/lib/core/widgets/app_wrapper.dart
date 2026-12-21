@@ -21,6 +21,7 @@ import '../../features/auth/application/auth_event.dart';
 import '../../features/auth/application/auth_state.dart';
 import '../../features/auth/presentation/biometric_lock_page.dart';
 import '../../features/auth/presentation/login.dart';
+import '../../features/auth/presentation/password_change_required_page.dart';
 import '../../features/auth/presentation/two_factor_challenge_page.dart';
 import '../../features/dashboard/presentation/dashboard.dart';
 
@@ -98,7 +99,9 @@ class _AppWrapperState extends State<AppWrapper> {
         localizedAuthError(context, state.message),
       );
     }
-    if (state is AuthAuthenticated || state is AuthTwoFactorState) {
+    if (state is AuthAuthenticated ||
+        state is AuthTwoFactorState ||
+        state is AuthPasswordChangeState) {
       getIt<NotificationService>().hideCurrentSnackBar(context);
     }
     if (state is AuthUnauthenticated || state is AuthError) {
@@ -177,6 +180,9 @@ class _AppWrapperState extends State<AppWrapper> {
               }
               if (state is AuthTwoFactorState) {
                 return const TwoFactorChallengePage();
+              }
+              if (state is AuthPasswordChangeState) {
+                return const PasswordChangeRequiredPage();
               }
               if (state is AuthAuthenticated) {
                 // An explicit `/home` visit keeps the public page, even with a

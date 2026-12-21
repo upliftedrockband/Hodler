@@ -8,5 +8,6 @@ public sealed record AuthUserData(
     string Email,
     string? DisplayName,
     string? RefreshTokenHash,
-    DateTimeOffset? RefreshTokenExpiry
+    DateTimeOffset? RefreshTokenExpiry,
+    bool MustChangePassword = false
 );

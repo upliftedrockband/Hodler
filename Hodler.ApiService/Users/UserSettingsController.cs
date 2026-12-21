@@ -1,6 +1,7 @@
 using Corz.Extensions.Enumeration;
 using Hodler.Application.Users.Commands.AddApiKey;
 using Hodler.Application.Users.Commands.ChangePassword;
+using Hodler.Application.Users.Commands.DeleteAccount;
 using Hodler.Application.Users.Commands.UpdateProfile;
 using Hodler.Application.Users.Commands.UpdateUserLanguage;
 using Hodler.Application.Users.Commands.UpdateUserTheme;
@@ -9,12 +10,14 @@ using Hodler.Application.Users.Queries.GetProfile;
 using Hodler.Application.Users.Queries.UserAccountSettings;
 using Hodler.Contracts.Users;
 using Hodler.Contracts.Users.AddApiKey;
+using Hodler.Contracts.Users.Authentication;
 using Hodler.Domain.CryptoExchanges.Failures;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.Users.Models;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Hodler.ApiService.Users;
 
@@ -272,6 +275,36 @@ public class UserSettingsController(IMediator mediator) : ApiController
             return result.IsSuccess ? Ok() : BadRequest(result.Failures);
         }
         catch (Exception e) { return HandleException(e); }
+    }
+
+    /// <summary>
+    /// Permanently deletes the signed-in user's account and every piece of its data: portfolio,
+    /// transactions, wallets, exchange connections and credentials, settings and sessions.
+    /// Requires the password, and a second-factor code when two-factor authentication is enabled.
+    /// </summary>
+    [HttpDelete("account")]
+    [EnableRateLimiting(ServiceConstants.RateLimitAccountDelete)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> DeleteAccountAsync(
+        [FromBody] DeleteAccountRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await mediator.Send(
+                new DeleteAccountCommand(UserId, new UserPassword(request.Password), request.TwoFactorCode),
+                cancellationToken
+            );
+
+            return NoContent();
+        }
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
     }
 
     public class UpdateThemeRequest { public string Theme { get; set; } = ""; }

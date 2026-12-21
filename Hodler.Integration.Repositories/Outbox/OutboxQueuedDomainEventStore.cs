@@ -8,6 +8,7 @@ namespace Hodler.Integration.Repositories.Outbox;
 
 internal sealed class OutboxQueuedDomainEventStore(
     OutboxDbContext outboxDbContext,
+    OutboxCommitTracker commitTracker,
     ILogger<OutboxQueuedDomainEventStore> logger
 ) : IQueuedDomainEventStore
 {
@@ -35,6 +36,7 @@ internal sealed class OutboxQueuedDomainEventStore(
         // SaveChangesAsync executes within the currently active shared transaction.
         // The row becomes visible to the background processor only after commit.
         await outboxDbContext.SaveChangesAsync(cancellationToken);
+        commitTracker.MarkPending();
 
         logger.LogDebug(
             "Persisted outbox message {Id} of type {Type}",

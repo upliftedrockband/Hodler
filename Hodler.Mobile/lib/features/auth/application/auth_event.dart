@@ -44,3 +44,19 @@ class VerifyTwoFactorCode extends AuthEvent {
 class CancelTwoFactor extends AuthEvent {
   const CancelTwoFactor();
 }
+
+/// Sends the password the user chose to replace an administrator-issued
+/// temporary password.
+class CompletePasswordChange extends AuthEvent {
+  final String newPassword;
+
+  const CompletePasswordChange({required this.newPassword});
+
+  @override
+  List<Object?> get props => [newPassword];
+}
+
+/// Leaves the required password change and returns to the login form.
+class CancelPasswordChange extends AuthEvent {
+  const CancelPasswordChange();
+}

@@ -13,6 +13,12 @@ public interface IUserAuthRepository
     /// <summary>Validates credentials. Returns null when the email/password is incorrect.</summary>
     Task<AuthUserData?> ValidateCredentialsAsync(string email, string password, CancellationToken cancellationToken);
 
+    /// <summary>Checks a known user's password. Used before destructive self-service actions.</summary>
+    Task<bool> CheckPasswordAsync(string userId, string password, CancellationToken cancellationToken);
+
+    /// <summary>Verifies an authenticator code or a single-use recovery code.</summary>
+    Task<bool> VerifySecondFactorAsync(string userId, string code, CancellationToken cancellationToken);
+
     /// <summary>Finds a user by their identity ID. Returns null when not found.</summary>
     Task<AuthUserData?> FindByIdAsync(string userId, CancellationToken cancellationToken);
 

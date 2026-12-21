@@ -109,13 +109,13 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     {
         ArgumentNullException.ThrowIfNull(currentBitcoinPriceProvider);
 
-        var activeTransactions = NonRemovedTransactions.ToList();
-
-        if (activeTransactions.Count == 0)
-            return PortfolioSummaryInfo.CreateEmpty(displayCurrency);
-
+        // The live price is reported even before the first transaction: a new account still
+        // shows today's bitcoin price on the dashboard and insights.
         var currentBtcPriceInDisplayCurrency = await currentBitcoinPriceProvider
             .GetCurrentBitcoinPriceAsync(displayCurrency, cancellationToken);
+
+        if (!NonRemovedTransactions.Any())
+            return PortfolioSummaryInfo.CreateEmpty(displayCurrency, currentBtcPriceInDisplayCurrency);
 
         return GetSummaryReport(currentBtcPriceInDisplayCurrency, displayCurrency, taxExemptionMinimumHoldingPeriod);
     }
@@ -127,7 +127,7 @@ public class ManualTransactions : ReadOnlyCollection<Transaction>, IManualTransa
     )
     {
         if (!NonRemovedTransactions.Any())
-            return PortfolioSummaryInfo.CreateEmpty(displayCurrency);
+            return PortfolioSummaryInfo.CreateEmpty(displayCurrency, currentBtcPriceInDisplayCurrency);
 
         var activeTransactions = NonRemovedTransactions.ToList();
 

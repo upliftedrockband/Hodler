@@ -36,6 +36,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LogoutEvent>(_onLogoutEvent);
     on<VerifyTwoFactorCode>(_onVerifyTwoFactorCode);
     on<CancelTwoFactor>(_onCancelTwoFactor);
+    on<CompletePasswordChange>(_onCompletePasswordChange);
+    on<CancelPasswordChange>(_onCancelPasswordChange);
   }
 
   Future<void> _onLoginEvent(LoginEvent event, Emitter<AuthState> emit) async {
@@ -46,37 +48,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         data: {"email": event.email, "password": event.password},
       );
       if (response.statusCode == 200) {
-        final data = response.data;
-        final challengeToken = twoFactorReadString(data, const [
-          'twoFactorToken',
-          'TwoFactorToken',
-        ]);
-        final status = twoFactorReadString(data, const ['status', 'Status']);
-        if (challengeToken != null || status == 'twoFactorRequired') {
-          if (challengeToken == null) {
-            return emit(AuthError(message: AuthErrorKeys.twoFactorStartFailed));
-          }
-          // A password login starts a new session; never carry an older
-          // session's tokens into the challenge.
-          await _clearStoredTokensSafely();
-          return emit(
-            AuthTwoFactorRequired(
-              token: challengeToken,
-              email: event.email,
-              methods: twoFactorReadMethods(data),
-            ),
-          );
-        }
-
-        await _saveTokensFromResponse(data);
-        final token = await _tokenStorage?.getAccessToken();
-        return emit(
-          AuthAuthenticated(
-            accountKey:
-                accountKeyFromAccessToken(token) ??
-                accountKeyFromEmail(event.email),
-          ),
-        );
+        return await _emitAuthResult(response.data, event.email, emit);
       }
       return emit(AuthError(message: AuthErrorKeys.loginFailed));
     } on DioException catch (dioError) {
@@ -267,6 +239,141 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onCancelTwoFactor(
     CancelTwoFactor event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _clearStoredTokensSafely();
+    emit(AuthUnauthenticated());
+  }
+
+  /// Applies an `AuthResult` from `/api/Auth/login` or
+  /// `/api/Auth/password/complete`: a password change, a two-factor challenge
+  /// or an authenticated session.
+  Future<void> _emitAuthResult(
+    dynamic data,
+    String? email,
+    Emitter<AuthState> emit,
+  ) async {
+    final status = twoFactorReadString(data, const ['status', 'Status']);
+
+    if (status == passwordChangeRequiredStatus) {
+      final changeToken = twoFactorReadString(data, const [
+        'passwordChangeToken',
+        'PasswordChangeToken',
+      ]);
+      // No session exists until the new password is saved; never keep an
+      // older session's tokens around while the change is pending.
+      await _clearStoredTokensSafely();
+      if (changeToken == null) {
+        return emit(
+          AuthError(message: AuthErrorKeys.passwordChangeStartFailed),
+        );
+      }
+      return emit(AuthPasswordChangeRequired(token: changeToken, email: email));
+    }
+
+    final challengeToken = twoFactorReadString(data, const [
+      'twoFactorToken',
+      'TwoFactorToken',
+    ]);
+    if (challengeToken != null || status == 'twoFactorRequired') {
+      if (challengeToken == null) {
+        return emit(AuthError(message: AuthErrorKeys.twoFactorStartFailed));
+      }
+      // A password login starts a new session; never carry an older
+      // session's tokens into the challenge.
+      await _clearStoredTokensSafely();
+      return emit(
+        AuthTwoFactorRequired(
+          token: challengeToken,
+          email: email,
+          methods: twoFactorReadMethods(data),
+        ),
+      );
+    }
+
+    await _saveTokensFromResponse(data);
+    final token = await _tokenStorage?.getAccessToken();
+    emit(
+      AuthAuthenticated(
+        accountKey:
+            accountKeyFromAccessToken(token) ?? accountKeyFromEmail(email),
+      ),
+    );
+  }
+
+  /// `AuthResult.status` for an account that must replace a temporary
+  /// password before it gets a session.
+  static const passwordChangeRequiredStatus = 'passwordChangeRequired';
+
+  static const passwordCompletePath = '/api/Auth/password/complete';
+
+  Future<void> _onCompletePasswordChange(
+    CompletePasswordChange event,
+    Emitter<AuthState> emit,
+  ) async {
+    final current = state;
+    if (current is! AuthPasswordChangeState ||
+        current is AuthPasswordChangeSubmitting) {
+      return;
+    }
+
+    emit(
+      AuthPasswordChangeSubmitting(token: current.token, email: current.email),
+    );
+    try {
+      final response = await _dio.post(
+        passwordCompletePath,
+        data: {
+          'passwordChangeToken': current.token,
+          'newPassword': event.newPassword,
+        },
+      );
+      if (response.statusCode == 200) {
+        return await _emitAuthResult(response.data, current.email, emit);
+      }
+      emit(
+        AuthPasswordChangeError(
+          token: current.token,
+          email: current.email,
+          messageKey: AuthErrorKeys.passwordChangeFailed,
+        ),
+      );
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      if (status == 401) {
+        // The change token lives ten minutes; once it is gone the user has to
+        // sign in with the temporary password again.
+        await _clearStoredTokensSafely();
+        return emit(AuthError(message: AuthErrorKeys.passwordChangeExpired));
+      }
+      final body = error.response?.data;
+      final serverMessage =
+          status == 400 && body is String && body.trim().isNotEmpty
+          ? body.trim()
+          : null;
+      emit(
+        AuthPasswordChangeError(
+          token: current.token,
+          email: current.email,
+          serverMessage: serverMessage,
+          messageKey: error.getDioErrorMessage(
+            fallback: AuthErrorKeys.passwordChangeFailed,
+          ),
+        ),
+      );
+    } on Exception {
+      emit(
+        AuthPasswordChangeError(
+          token: current.token,
+          email: current.email,
+          messageKey: AuthErrorKeys.unexpected,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onCancelPasswordChange(
+    CancelPasswordChange event,
     Emitter<AuthState> emit,
   ) async {
     await _clearStoredTokensSafely();

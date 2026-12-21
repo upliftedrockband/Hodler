@@ -1,4 +1,5 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using Hodler.ApiService.Deployment;
@@ -75,6 +76,15 @@ public static class WebApplicationBuilderExtensions
         builder.Services.Configure<LoginAttemptSettings>(
             builder.Configuration.GetSection("LoginAttempts")
         );
+        // A typo in Registration:Mode must stop startup rather than silently leave
+        // sign-up open on an instance that was meant to be closed.
+        builder.Services
+            .AddOptions<RegistrationSettings>()
+            .BindConfiguration(RegistrationSettings.SectionName)
+            .Validate(
+                settings => Enum.IsDefined(settings.Mode),
+                "Registration:Mode must be Open, FirstUserOnly or Closed.")
+            .ValidateOnStart();
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
         builder.Services.AddScoped<ITwoFactorChallengeStore, RedisTwoFactorChallengeStore>();
         builder.Services.AddScoped<ILoginAttemptLimiter, RedisLoginAttemptLimiter>();
@@ -280,6 +290,57 @@ public static class WebApplicationBuilderExtensions
         return builder;
     }
 
+    /// <summary>
+    /// Redis when a cache connection is configured, otherwise the process-local cache.
+    /// </summary>
+    /// <remarks>
+    /// Without a cache connection (single-container hosts such as PikaPods, small home servers)
+    /// <see cref="Microsoft.Extensions.Caching.Distributed.IDistributedCache"/> is
+    /// <c>MemoryDistributedCache</c>, which stores entries in an in-process
+    /// <see cref="Microsoft.Extensions.Caching.Memory.MemoryCache"/>: cached external API responses,
+    /// login-attempt counters and 2FA challenges then live in this one process. That is correct for
+    /// a single instance and lost on restart. The Redis registration lives in its own method so the
+    /// Redis client assemblies are never loaded when Redis is not used.
+    /// </remarks>
+    public static WebApplicationBuilder AddHodlerCache(this WebApplicationBuilder builder)
+    {
+        if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString(ServiceConstants.RedisCache)))
+        {
+            builder.Services.AddDistributedMemoryCache();
+            Console.Error.WriteLine(
+                "No Redis connection configured (ConnectionStrings__HodlerCache / REDIS_URL / CACHE_HOST); "
+                + "using the in-memory cache. Run a single API instance in this mode."
+            );
+        }
+        else
+        {
+            AddRedisCache(builder);
+        }
+
+        return builder;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void AddRedisCache(WebApplicationBuilder builder) =>
+        builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
+
+    /// <summary>Swagger UI and document; only called when Swagger is enabled.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static WebApplication UseSwaggerEndpoints(this WebApplication app)
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint(
+                "/swagger/v1/swagger.json",
+                ServiceConstants.SwaggerDocumentName
+            );
+        });
+
+        return app;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static WebApplicationBuilder AddSwagger(this WebApplicationBuilder builder)
     {
         builder.Services

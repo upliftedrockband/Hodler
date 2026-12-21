@@ -46,6 +46,13 @@ public class LoginCommandHandler(
 
         await loginAttemptLimiter.ResetAsync(email, cancellationToken);
 
+        if (user.MustChangePassword)
+        {
+            // A temporary password only unlocks choosing a new one (and then two-factor, if on).
+            var (passwordChangeToken, _) = jwtTokenService.GeneratePasswordChangeToken(user.Id);
+            return LoginResult.PasswordChangeRequired(passwordChangeToken);
+        }
+
         var twoFactor = await userAuthRepository.GetTwoFactorStateAsync(
             user.Id,
             cancellationToken

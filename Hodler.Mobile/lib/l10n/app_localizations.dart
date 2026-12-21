@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Create New Account'**
   String get createNewAccount;
 
+  /// Shown on the login screen instead of the create-account button when the instance does not accept new accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-up is closed on this instance. Ask its owner for an account.'**
+  String get registrationClosedHint;
+
   /// Form validation error message
   ///
   /// In en, this message translates to:
@@ -5419,6 +5425,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Alice pays a shop through a relay using two connected Lightning channels'**
   String get insightsLightningDiagramAria;
+
+  /// Error when a temporary-password sign-in did not return a password change token
+  ///
+  /// In en, this message translates to:
+  /// **'The server asked for a new password but did not start the change. Please sign in again.'**
+  String get authPasswordChangeStartFailed;
+
+  /// Error when the password change token expired (after 10 minutes)
+  ///
+  /// In en, this message translates to:
+  /// **'The time to choose a new password has run out. Sign in with your temporary password again.'**
+  String get authPasswordChangeExpired;
+
+  /// Generic error when saving the new password failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your new password could not be saved. Please try again.'**
+  String get authPasswordChangeFailed;
+
+  /// Title of the page shown after signing in with a temporary password
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get passwordChangeRequiredTitle;
+
+  /// Explains why a new password is required after an administrator issued a temporary one
+  ///
+  /// In en, this message translates to:
+  /// **'You signed in with a temporary password from your administrator. Choose your own password to continue.'**
+  String get passwordChangeRequiredDescription;
+
+  /// Password policy hint under the new password field
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol. It must differ from the temporary password.'**
+  String get passwordPolicyHint;
+
+  /// Button that saves the new password and continues signing in
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get passwordChangeRequiredSubmit;
+
+  /// Settings item that deletes the signed-in account
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// Title of the account deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// Warning in the account deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account and all of its data: portfolio, wallets, transactions, exchange connections and settings. This cannot be undone.'**
+  String get deleteAccountDescription;
+
+  /// Label of the two-factor code field in the account deletion dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator or recovery code'**
+  String get deleteAccountTwoFactorCode;
+
+  /// Label of the two-factor code field when the two-factor status is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator code (if two-factor is on)'**
+  String get deleteAccountTwoFactorCodeOptional;
+
+  /// Destructive button that deletes the account
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deleteAccountConfirm;
+
+  /// Error when the password or two-factor code for account deletion is wrong
+  ///
+  /// In en, this message translates to:
+  /// **'The password or two-factor code is incorrect.'**
+  String get deleteAccountInvalidCredentials;
+
+  /// Generic error when deleting the account failed
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be deleted. Please try again.'**
+  String get deleteAccountFailed;
+
+  /// Confirmation after the account was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and all of its data were deleted.'**
+  String get deleteAccountSuccess;
+
+  /// Settings section visible only to administrators
+  ///
+  /// In en, this message translates to:
+  /// **'Administration'**
+  String get administration;
+
+  /// Administration item and page title listing the instance's users
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminUsers;
+
+  /// Instance switch for headlines and the fear and greed index
+  ///
+  /// In en, this message translates to:
+  /// **'News and fear & greed index'**
+  String get adminMarketFeeds;
+
+  /// Explains the market feeds instance switch
+  ///
+  /// In en, this message translates to:
+  /// **'Shows bitcoin headlines and the market sentiment index from third-party services. Turn off so the server only contacts your Esplora API and the price sources.'**
+  String get adminMarketFeedsDescription;
+
+  /// Error when the server refuses an admin request with 403
+  ///
+  /// In en, this message translates to:
+  /// **'Only administrators can do this.'**
+  String get adminForbidden;
+
+  /// Error when the user list could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The users could not be loaded.'**
+  String get adminLoadUsersFailed;
+
+  /// Generic error when an administration action failed
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved. Please try again.'**
+  String get adminActionFailed;
+
+  /// Error when the instance settings could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The instance settings could not be loaded.'**
+  String get adminLoadSettingsFailed;
+
+  /// Error when the instance settings could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'The instance settings could not be saved.'**
+  String get adminSaveSettingsFailed;
+
+  /// Title of the dialog that shows a temporary password once
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary password'**
+  String get adminTemporaryPasswordTitle;
+
+  /// Note under a temporary password
+  ///
+  /// In en, this message translates to:
+  /// **'This password is shown only once. Share it securely: the user must choose a new password at their first sign-in.'**
+  String get adminTemporaryPasswordNote;
+
+  /// Tooltip of the button that copies a temporary password
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get adminCopyPassword;
+
+  /// Action and dialog title for adding a user
+  ///
+  /// In en, this message translates to:
+  /// **'Add user'**
+  String get adminAddUser;
+
+  /// Explains how adding a user works
+  ///
+  /// In en, this message translates to:
+  /// **'The account gets a temporary password that you hand over. The user chooses their own password at the first sign-in.'**
+  String get adminAddUserDescription;
+
+  /// Switch that makes a new user an administrator
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get adminAdministrator;
+
+  /// Explains the administrator switch
+  ///
+  /// In en, this message translates to:
+  /// **'Can manage users and instance settings.'**
+  String get adminAdministratorDescription;
+
+  /// Button that creates the new user
+  ///
+  /// In en, this message translates to:
+  /// **'Create user'**
+  String get adminCreateUser;
+
+  /// Action that issues a new temporary password
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get adminResetPassword;
+
+  /// Confirmation before resetting a user's password
+  ///
+  /// In en, this message translates to:
+  /// **'Issue a new temporary password for {email}? Their current password stops working and they must choose a new one at the next sign-in.'**
+  String adminResetPasswordConfirm(String email);
+
+  /// Action that deletes another user
+  ///
+  /// In en, this message translates to:
+  /// **'Delete user'**
+  String get adminDeleteUser;
+
+  /// Destructive confirmation before deleting a user
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {email} permanently? All of their data (portfolio, wallets, transactions, exchange connections and settings) is deleted. This cannot be undone.'**
+  String adminDeleteUserConfirm(String email);
+
+  /// Confirmation after a user became an administrator
+  ///
+  /// In en, this message translates to:
+  /// **'The user is now an administrator.'**
+  String get adminRoleGranted;
+
+  /// Confirmation after the administrator role was removed
+  ///
+  /// In en, this message translates to:
+  /// **'The user is no longer an administrator.'**
+  String get adminRoleRemoved;
+
+  /// Confirmation after a user was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'The user and all of their data were deleted.'**
+  String get adminUserDeleted;
+
+  /// Badge marking the signed-in administrator in the user list
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get adminYou;
+
+  /// Badge for administrator accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminBadgeAdmin;
+
+  /// Badge for accounts that still use a temporary password
+  ///
+  /// In en, this message translates to:
+  /// **'Must change password'**
+  String get adminBadgeMustChangePassword;
+
+  /// Badge for accounts with two-factor sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'2FA'**
+  String get adminBadgeTwoFactor;
+
+  /// Tooltip of the per-user actions menu
+  ///
+  /// In en, this message translates to:
+  /// **'User actions'**
+  String get adminUserActions;
+
+  /// Action that grants the administrator role
+  ///
+  /// In en, this message translates to:
+  /// **'Make administrator'**
+  String get adminMakeAdmin;
+
+  /// Action that removes the administrator role
+  ///
+  /// In en, this message translates to:
+  /// **'Remove administrator'**
+  String get adminRemoveAdmin;
 }
 
 class _AppLocalizationsDelegate

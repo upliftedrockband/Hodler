@@ -19,20 +19,27 @@ public class RealTimePortfolioTrackingService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        using var periodicTimer = new PeriodicTimer(UpdateInterval);
+
         try
         {
-            using var periodicTimer = new PeriodicTimer(UpdateInterval);
-
-            while (!stoppingToken.IsCancellationRequested
-                   && await periodicTimer.WaitForNextTickAsync(stoppingToken))
+            while (await periodicTimer.WaitForNextTickAsync(stoppingToken))
             {
-                await BroadcastToAllConnectionsAsync(stoppingToken);
+                // One failed broadcast (database or price source briefly unavailable) must not
+                // end live updates for the rest of the process lifetime.
+                try
+                {
+                    await BroadcastToAllConnectionsAsync(stoppingToken);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
+                {
+                    logger.LogError(ex, "Broadcasting portfolio summaries failed; retrying on the next tick.");
+                }
             }
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            logger.LogError(ex, "Unhandled error in {ServiceName} background service. Retrying after delay.", nameof(RealTimePortfolioTrackingService));
-            await Task.Delay(UpdateInterval, stoppingToken);
+            // Host is stopping.
         }
     }
 

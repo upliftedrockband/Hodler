@@ -220,6 +220,33 @@ void main() {
       expect(find.text('Values hidden'), findsNothing);
       expect(find.textContaining('\$1,050.00'), findsOneWidget);
     });
+
+    testWidgets('an empty portfolio shows no NaN and no return chip', (
+      tester,
+    ) async {
+      const zero = FiatAmountDto(amount: 0, fiatCurrency: FiatCurrency.usDollar);
+      final emptyChart = PortfolioChartLoaded(
+        spots: [
+          ChartSpotDto(
+            date: DateTime.now().subtract(const Duration(days: 1)),
+            portfolioValue: zero,
+          ),
+          ChartSpotDto(date: DateTime.now(), portfolioValue: zero),
+        ],
+        portfolioValueInFiat: zero,
+        fiatReturnOnInvestmentPercentage: 0,
+        yearlyPerformance: const [],
+      );
+      await tester.pumpWidget(
+        _app(PortfolioHeaderCard(data: emptyChart, valuesHidden: false)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('NaN'), findsNothing);
+      expect(find.byIcon(Icons.trending_up_rounded), findsNothing);
+      expect(find.byIcon(Icons.trending_down_rounded), findsNothing);
+      expect(find.textContaining('\$0.00'), findsWidgets);
+    });
   });
 
   group('TransactionRow privacy mode', () {

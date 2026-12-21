@@ -163,3 +163,52 @@ public class SummaryReportTests
             new FiatAmount(fiatAmount, FiatCurrency.UsDollar)
         );
 }
+
+public class EmptyPortfolioSummaryTests
+{
+    private sealed class FixedPriceProvider(FiatAmount price) : Hodler.Domain.BitcoinPrices.Ports.ICurrentBitcoinPriceProvider
+    {
+        public Task<FiatAmount> GetCurrentBitcoinPriceInAmericanDollarsAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(price);
+
+        public Task<Hodler.Domain.BitcoinPrices.Models.IFiatAmountCatalog> GetBitcoinPriceCatalogAsync(CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<FiatAmount> GetCurrentBitcoinPriceAsync(FiatCurrency displayCurrency, CancellationToken cancellationToken = default) =>
+            Task.FromResult(price);
+    }
+
+    [Fact]
+    public async Task EmptyPortfolio_StillReportsTheLiveBitcoinPrice()
+    {
+        var livePrice = new FiatAmount(91_234.50m, FiatCurrency.Euro);
+
+        var summary = await new ManualTransactions([]).GetSummaryReportAsync(
+            new FixedPriceProvider(livePrice),
+            FiatCurrency.Euro,
+            Portfolio.DefaultTaxExemptionMinimumHoldingPeriod,
+            CancellationToken.None
+        );
+
+        Assert.Equal(91_234.50m, summary.CurrentBitcoinPrice.Amount);
+        Assert.Equal(FiatCurrency.Euro, summary.CurrentBitcoinPrice.FiatCurrency);
+        Assert.Equal(0m, summary.PortfolioValue.Amount);
+        Assert.Equal(0m, summary.FiatNetInvested.Amount);
+        Assert.Equal(0d, summary.FiatReturnOnInvestmentPercentage);
+    }
+
+    [Fact]
+    public void EmptyPortfolio_WithKnownPrice_KeepsItInTheSyncOverload()
+    {
+        var livePrice = new FiatAmount(60_000m, FiatCurrency.UsDollar);
+
+        var summary = new ManualTransactions([]).GetSummaryReport(
+            livePrice,
+            FiatCurrency.UsDollar,
+            Portfolio.DefaultTaxExemptionMinimumHoldingPeriod
+        );
+
+        Assert.Equal(60_000m, summary.CurrentBitcoinPrice.Amount);
+        Assert.Equal(0m, summary.PortfolioValue.Amount);
+    }
+}

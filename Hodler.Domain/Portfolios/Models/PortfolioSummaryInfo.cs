@@ -53,22 +53,25 @@ public sealed class PortfolioSummaryInfo
         PortfolioId = portfolioId;
     }
 
-    public static PortfolioSummaryInfo CreateEmpty(FiatCurrency currency)
+    /// <summary>
+    /// Summary of an account that has no transactions yet. The live bitcoin price is still
+    /// reported so the dashboard and insights show today's price instead of zero; everything
+    /// that describes the (empty) holdings stays zero.
+    /// </summary>
+    public static PortfolioSummaryInfo CreateEmpty(FiatCurrency currency, FiatAmount? currentBitcoinPrice = null)
     {
         var fiatAmount = FiatAmount.Zero(currency);
 
-        return currency.IsUsDollar()
-            ? Empty
-            : new PortfolioSummaryInfo(
-                fiatAmount,
-                0,
-                fiatAmount,
-                fiatAmount,
-                fiatAmount,
-                0,
-                fiatAmount,
-                fiatAmount,
-                0
-            );
+        return new PortfolioSummaryInfo(
+            fiatAmount,
+            0,
+            currentBitcoinPrice ?? fiatAmount,
+            fiatAmount,
+            fiatAmount,
+            0,
+            fiatAmount,
+            fiatAmount,
+            0
+        );
     }
 }
