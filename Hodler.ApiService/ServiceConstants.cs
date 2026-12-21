@@ -3,7 +3,7 @@ namespace Hodler.ApiService;
 public static class ServiceConstants
 {
     public const string SwaggerDocumentName = "Hodler API v1";
-    public const string ApiVersion = "1.1.3";
+    public const string ApiVersion = "1.2.0";
     public const string ApiVersionShort = "v1";
     // Configuration keys must be valid shell identifiers. The image no longer
     // starts through a shell, but a hyphenated variable name is still dropped
@@ -16,6 +16,7 @@ public static class ServiceConstants
     public const string RateLimitTwoFactor = "two-factor";
     public const string RateLimitLogin = "login";
     public const string RateLimitRegister = "register";
+    public const string RateLimitRegistrationStatus = "registration-status";
     public const string RateLimitRefresh = "refresh";
     public const string RateLimitPortfolioImport = "portfolio-import";
     public const string RateLimitPortfolioExport = "portfolio-export";

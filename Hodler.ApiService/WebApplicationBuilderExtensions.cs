@@ -75,6 +75,15 @@ public static class WebApplicationBuilderExtensions
         builder.Services.Configure<LoginAttemptSettings>(
             builder.Configuration.GetSection("LoginAttempts")
         );
+        // A typo in Registration:Mode must stop startup rather than silently leave
+        // sign-up open on an instance that was meant to be closed.
+        builder.Services
+            .AddOptions<RegistrationSettings>()
+            .BindConfiguration(RegistrationSettings.SectionName)
+            .Validate(
+                settings => Enum.IsDefined(settings.Mode),
+                "Registration:Mode must be Open, FirstUserOnly or Closed.")
+            .ValidateOnStart();
         builder.Services.AddSingleton<IJwtTokenService, JwtService>();
         builder.Services.AddScoped<ITwoFactorChallengeStore, RedisTwoFactorChallengeStore>();
         builder.Services.AddScoped<ILoginAttemptLimiter, RedisLoginAttemptLimiter>();

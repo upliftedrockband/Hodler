@@ -7,6 +7,7 @@
   "emailHint": "example@mail.com",
   "passwordHint": "********",
   "createNewAccount": "إنشاء حساب جديد",
+  "registrationClosedHint": "التسجيل مغلق في هذه النسخة. اطلب حسابًا من مالكها.",
   "validationErrorInvalid": "للأسف، هذا غير كافٍ..",
   "passwordValidation": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
   "emailValidation": "الرجاء إدخال بريد إلكتروني صالح",

@@ -14,8 +14,11 @@ using User = Hodler.Integration.Repositories.Users.Entities.User;
 
 namespace Hodler.Integration.Repositories.Users.Repositories;
 
-internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository, IUserAuthRepository
+internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository, IUserAuthRepository, IUserRegistry
 {
+    // Arbitrary, stable key for the transaction-scoped advisory lock that serializes sign-ups.
+    private const long RegistrationLockKey = 0x486F646C6572; // "Hodler"
+
     private readonly UserDbContext _dbContext;
     private readonly ILogger<UserRepository> _logger;
     private readonly UserManager<User> _userManager;
@@ -37,6 +40,20 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         _userManager = userManager;
         _apiKeyEncryptionService = apiKeyEncryptionService;
         _twoFactorSettings = twoFactorSettings.Value;
+    }
+
+    public Task<bool> AnyUserExistsAsync(CancellationToken cancellationToken) =>
+        _dbContext.Users.AnyAsync(cancellationToken);
+
+    public async Task LockRegistrationAsync(CancellationToken cancellationToken)
+    {
+        // pg_advisory_xact_lock is released when the surrounding command transaction
+        // commits or rolls back, so it never outlives the registration it protects.
+        await _dbContext.Database.ExecuteSqlRawAsync(
+            "SELECT pg_advisory_xact_lock({0})",
+            [RegistrationLockKey],
+            cancellationToken
+        );
     }
 
     public async Task<AuthUserData> RegisterAsync(

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hodler/core/interceptors/auth_interceptor.dart';
+import 'package:hodler/features/auth/data/registration_status_service.dart';
 import 'package:hodler/features/auth/data/two_factor_service.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/settings/application/two_factor_bloc.dart';
@@ -142,6 +143,9 @@ Future<void> registerAuthServices() async {
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
   getIt.registerSingleton<ServerStorageService>(serverStorageService);
   getIt.registerSingleton<TwoFactorService>(TwoFactorService(getIt<Dio>()));
+  getIt.registerSingleton<RegistrationStatusService>(
+    RegistrationStatusService(getIt<Dio>()),
+  );
   final authBloc = AuthBloc(
     getIt<Dio>(),
     getIt<TokenStorageService>(),

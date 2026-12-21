@@ -30,6 +30,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createNewAccount => 'إنشاء حساب جديد';
 
   @override
+  String get registrationClosedHint =>
+      'التسجيل مغلق في هذه النسخة. اطلب حسابًا من مالكها.';
+
+  @override
   String get validationErrorInvalid => 'للأسف، هذا غير كافٍ..';
 
   @override

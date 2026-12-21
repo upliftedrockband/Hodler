@@ -28,6 +28,10 @@
   "@createNewAccount": {
     "description": "Create account button text"
   },
+  "registrationClosedHint": "Sign-up is closed on this instance. Ask its owner for an account.",
+  "@registrationClosedHint": {
+    "description": "Shown on the login screen instead of the create-account button when the instance does not accept new accounts"
+  },
   "validationErrorInvalid": "Ups, am afraid this is not enough..",
   "@validationErrorInvalid": {
     "description": "Form validation error message"

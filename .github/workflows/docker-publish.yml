@@ -64,6 +64,14 @@ jobs:
           dotnet run --project tools/Hodler.PriceHistoryImport -- refresh \
             --output Hodler.Integration.Repositories/BitcoinPrices/Seed/bitcoin-prices.csv.gz
 
+      # Umbrel, Start9, CasaOS and most home servers run on arm64 (Raspberry Pi,
+      # Umbrel Home is x86). The Flutter and .NET stages build natively for the
+      # runner; QEMU only runs the few RUN steps of the arm64 runtime stage.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -92,7 +100,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           pull: true
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -193,6 +201,46 @@ jobs:
 
           curl -fsS http://127.0.0.1:5469/api/version
 
+          # Packaged installs (app stores, PikaPods, CasaOS) run without Redis, with
+          # sign-up limited to the first account and keys generated into /data.
+          # Start that exact configuration against the same Postgres.
+          docker rm -f hodler-smoke >/dev/null
+          docker volume create "hodler-smoke-data-${GITHUB_RUN_ID}" >/dev/null
+          docker run -d --name hodler-smoke --network "$network" \
+            -e "DATABASE_URL=postgres://postgres:${postgres_password}@postgres:5432/hodler-db" \
+            -e REGISTRATION_MODE=FirstUserOnly \
+            -e HODLER_SECRETS_DIR=/data/secrets \
+            -e MARKET_FEEDS_ENABLED=false \
+            -v "hodler-smoke-data-${GITHUB_RUN_ID}:/data" \
+            -p 127.0.0.1:8080:8080 \
+            "$IMAGE"
+
+          packaged=false
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1; then
+              packaged=true
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' hodler-smoke 2>/dev/null || echo false)" != "true" ]; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$packaged" != "true" ]; then
+            echo "::error::The packaged configuration (no Redis, FirstUserOnly, HODLER_SECRETS_DIR) did not become healthy."
+            docker logs hodler-smoke || true
+            exit 1
+          fi
+
+          status="$(curl -fsS http://127.0.0.1:8080/api/Auth/registration)"
+          echo "$status"
+          echo "$status" | grep -q '"mode":"FirstUserOnly"'
+          docker run --rm -v "hodler-smoke-data-${GITHUB_RUN_ID}:/data" busybox \
+            test -s /data/secrets/jwt-secret-key
+          docker rm -f hodler-smoke >/dev/null
+          docker volume rm "hodler-smoke-data-${GITHUB_RUN_ID}" >/dev/null
+
       # GHCR does not implement the OCI 1.1 Referrers API, so cosign would have
       # to store the signature as a `sha256-<digest>.sig` tag inside the image
       # package. Sign offline instead and publish the bundle as a release asset,
@@ -204,6 +252,26 @@ jobs:
       #     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
       #     --signature hodler-<tag>.sig --certificate hodler-<tag>.pem \
       #     ghcr.io/<owner>/<repo>@<digest>
+      # App-store manifests (Umbrel, CasaOS, Runtipi, ...) pin the multi-arch
+      # index digest, so print it where a release can be copied from.
+      - name: Record the multi-arch image digest
+        shell: bash
+        env:
+          IMAGE: ${{ env.SERVER_IMAGE }}
+          DIGEST: ${{ steps.build-and-push.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Published image"
+            echo
+            echo '```'
+            echo "${IMAGE}@${DIGEST}"
+            echo "${TAGS}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "${IMAGE}@${DIGEST}" > image-digest.txt
+
       - name: Sign release image (offline)
         if: github.ref_type == 'tag'
         shell: bash
@@ -228,4 +296,5 @@ jobs:
           set -euo pipefail
           gh release view "${TAG}" >/dev/null 2>&1 \
             || gh release create "${TAG}" --title "${TAG}" --generate-notes
-          gh release upload "${TAG}" "hodler-${TAG}.sig" "hodler-${TAG}.pem" --clobber
+          cp image-digest.txt "hodler-${TAG}.digest"
+          gh release upload "${TAG}" "hodler-${TAG}.sig" "hodler-${TAG}.pem" "hodler-${TAG}.digest" --clobber

@@ -3,6 +3,7 @@ using Hodler.Application.Users.Commands.Login;
 using Hodler.Application.Users.Commands.Logout;
 using Hodler.Application.Users.Commands.RefreshToken;
 using Hodler.Application.Users.Commands.Register;
+using Hodler.Application.Users.Queries.RegistrationStatus;
 using Hodler.Contracts.Users.Authentication;
 using Hodler.Domain.Users.Models;
 using MediatR;
@@ -42,6 +43,31 @@ public class AuthController(IMediator mediator) : ApiController
                 Status = "authenticated",
                 AccessToken = tokens.AccessToken,
                 RefreshToken = tokens.RefreshToken
+            });
+        }
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
+    }
+
+    /// <summary>
+    /// Reports whether this instance currently accepts new accounts.
+    /// </summary>
+    [HttpGet("registration")]
+    [AllowAnonymous]
+    [EnableRateLimiting(ServiceConstants.RateLimitRegistrationStatus)]
+    [ProducesResponseType(typeof(RegistrationStatusDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> RegistrationStatus(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var status = await mediator.Send(new RegistrationStatusQuery(), cancellationToken);
+
+            return Ok(new RegistrationStatusDto
+            {
+                Mode = status.Mode.ToString(),
+                Open = status.IsOpen
             });
         }
         catch (Exception e)

@@ -34,6 +34,8 @@ public static class DeploymentEnvironment
         ("JWT_SECRET_KEY", "Jwt__SecretKey"),
         ("JWT__SECRET_KEY", "Jwt__SecretKey"),
         ("API_KEY_ENCRYPTION_KEY", "ApiKeyEncryption__Key"),
+        ("REGISTRATION_MODE", "Registration__Mode"),
+        ("MARKET_FEEDS_ENABLED", "Market__ExternalFeedsEnabled"),
         ("BITCOIN_PRICES_SEED_ENABLED", "Bitcoin__PricesSeed__Enabled"),
         ("BITCOIN_BLOCKSTREAM_URL", "Bitcoin__BlockstreamUrl"),
         ("BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS", "Bitcoin__MaxTransactionsPerAddress"),
@@ -55,6 +57,7 @@ public static class DeploymentEnvironment
 
         ApplyPort(read, write);
         ApplyOptionalAliases(read, write);
+        ApplyPersistedSecrets(read, write);
 
         if (!string.IsNullOrWhiteSpace(database))
         {
@@ -345,6 +348,28 @@ public static class DeploymentEnvironment
             if (!string.IsNullOrWhiteSpace(value))
                 write(configurationKey, value);
         }
+    }
+
+    /// <summary>
+    /// When <c>HODLER_SECRETS_DIR</c> (or <c>Secrets__Directory</c>) is set, fills each missing
+    /// signing/encryption secret from a random value kept in that directory. Explicit secrets
+    /// always win and are never written to disk.
+    /// </summary>
+    private static void ApplyPersistedSecrets(Func<string, string?> read, Action<string, string?> write)
+    {
+        var directory = FirstNonEmpty(read("Secrets__Directory"), read("HODLER_SECRETS_DIR"));
+
+        if (string.IsNullOrWhiteSpace(directory))
+            return;
+
+        if (string.IsNullOrWhiteSpace(read("Jwt__SecretKey")))
+            write("Jwt__SecretKey", PersistedSecrets.LoadOrCreate(directory, PersistedSecrets.JwtSecretFileName));
+
+        if (string.IsNullOrWhiteSpace(read("ApiKeyEncryption__Key")))
+            write(
+                "ApiKeyEncryption__Key",
+                PersistedSecrets.LoadOrCreate(directory, PersistedSecrets.ApiKeyEncryptionFileName)
+            );
     }
 
     internal static string? DeriveJwtSecret(string? databaseConnection)

@@ -7,6 +7,7 @@
   "emailHint": "example@mail.com",
   "passwordHint": "********",
   "createNewAccount": "ایجاد حساب جدید",
+  "registrationClosedHint": "ثبت‌نام در این نمونه بسته است. برای دریافت حساب با مالک آن تماس بگیرید.",
   "validationErrorInvalid": "متأسفانه این کافی نیست..",
   "passwordValidation": "رمز عبور باید حداقل ۶ کاراکتر باشد",
   "emailValidation": "لطفاً یک ایمیل معتبر وارد کنید",

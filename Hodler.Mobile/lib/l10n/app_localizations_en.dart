@@ -30,6 +30,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createNewAccount => 'Create New Account';
 
   @override
+  String get registrationClosedHint =>
+      'Sign-up is closed on this instance. Ask its owner for an account.';
+
+  @override
   String get validationErrorInvalid => 'Ups, am afraid this is not enough..';
 
   @override

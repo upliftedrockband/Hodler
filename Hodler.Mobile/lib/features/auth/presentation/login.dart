@@ -14,6 +14,7 @@ import '../../../core/utils/dependency_injection.dart';
 import '../application/auth_bloc.dart';
 import '../application/auth_event.dart';
 import '../application/auth_state.dart';
+import '../data/registration_status_service.dart';
 import 'widgets/credential_fields.dart';
 
 class LoginPage extends StatelessWidget {
@@ -75,7 +76,7 @@ class LoginPage extends StatelessWidget {
                                   ?.copyWith(color: AppThemes.textMutedDark),
                             ),
                             const SizedBox(height: 48),
-                            const _LoginForm(),
+                            const LoginForm(),
                             const SizedBox(height: 24),
                             // A web app served by the Hodler API is already
                             // bound to that server, so changing it would only
@@ -107,16 +108,26 @@ class LoginPage extends StatelessWidget {
   }
 }
 
-class _LoginForm extends StatefulWidget {
-  const _LoginForm();
+class LoginForm extends StatefulWidget {
+  const LoginForm({
+    super.key,
+    this.registrationOpenLoader = loadRegistrationOpen,
+  });
+
+  /// Reports whether the instance accepts new accounts; null means unknown.
+  final Future<bool?> Function() registrationOpenLoader;
 
   @override
-  State<_LoginForm> createState() => _LoginFormState();
+  State<LoginForm> createState() => _LoginFormState();
 }
 
-class _LoginFormState extends State<_LoginForm> {
+class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   bool _isFormValid = false;
+
+  /// Unknown counts as open: the server still refuses a sign-up it does not
+  /// allow, and an older instance without the status route is always open.
+  bool _registrationOpen = true;
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -125,6 +136,13 @@ class _LoginFormState extends State<_LoginForm> {
     super.initState();
     emailController.addListener(_onFieldChanged);
     passwordController.addListener(_onFieldChanged);
+    _loadRegistrationStatus();
+  }
+
+  Future<void> _loadRegistrationStatus() async {
+    final open = await widget.registrationOpenLoader();
+    if (!mounted || open == null || open == _registrationOpen) return;
+    setState(() => _registrationOpen = open);
   }
 
   @override
@@ -187,12 +205,22 @@ class _LoginFormState extends State<_LoginForm> {
                   child: Text(l10n.login),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: _isFormValid && !submitting
-                      ? () => _submit(context, true)
-                      : null,
-                  child: Text(l10n.createNewAccount),
-                ),
+                if (_registrationOpen)
+                  OutlinedButton(
+                    onPressed: _isFormValid && !submitting
+                        ? () => _submit(context, true)
+                        : null,
+                    child: Text(l10n.createNewAccount),
+                  )
+                else
+                  Text(
+                    l10n.registrationClosedHint,
+                    key: const Key('registrationClosedHint'),
+                    textAlign: TextAlign.center,
+                    style: context.theme.textTheme.bodySmall?.copyWith(
+                      color: AppThemes.textMutedDark,
+                    ),
+                  ),
               ],
             ),
           ),

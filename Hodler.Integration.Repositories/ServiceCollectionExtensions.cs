@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserRepository>();
         services.AddScoped<IUserRepository>(sp => sp.GetRequiredService<UserRepository>());
         services.AddScoped<IUserAuthRepository>(sp => sp.GetRequiredService<UserRepository>());
+        services.AddScoped<IUserRegistry>(sp => sp.GetRequiredService<UserRepository>());
 
         // Database Initialization
         services.AddSingleton<HodlerDbInitializer>();

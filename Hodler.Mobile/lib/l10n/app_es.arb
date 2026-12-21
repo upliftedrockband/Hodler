@@ -7,6 +7,7 @@
   "emailHint": "ejemplo@mail.com",
   "passwordHint": "********",
   "createNewAccount": "Crear nueva cuenta",
+  "registrationClosedHint": "El registro está cerrado en esta instancia. Pide una cuenta a su propietario.",
   "validationErrorInvalid": "Ups, me temo que esto no es suficiente..",
   "passwordValidation": "La contraseña debe tener al menos 6 caracteres",
   "emailValidation": "Por favor, introduce un correo electrónico válido",

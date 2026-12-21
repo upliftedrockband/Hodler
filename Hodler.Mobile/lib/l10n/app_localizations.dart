@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Create New Account'**
   String get createNewAccount;
 
+  /// Shown on the login screen instead of the create-account button when the instance does not accept new accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-up is closed on this instance. Ask its owner for an account.'**
+  String get registrationClosedHint;
+
   /// Form validation error message
   ///
   /// In en, this message translates to:

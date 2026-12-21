@@ -30,6 +30,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get createNewAccount => 'ایجاد حساب جدید';
 
   @override
+  String get registrationClosedHint =>
+      'ثبت‌نام در این نمونه بسته است. برای دریافت حساب با مالک آن تماس بگیرید.';
+
+  @override
   String get validationErrorInvalid => 'متأسفانه این کافی نیست..';
 
   @override

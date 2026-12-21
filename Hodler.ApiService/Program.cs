@@ -4,6 +4,7 @@ using Hodler.ApiService.Hubs;
 using Hodler.ApiService.Market;
 using Hodler.Application;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
+using Hodler.Domain.BitcoinNews.Ports;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain;
 using Hodler.Domain.Portfolios.Services;
@@ -14,8 +15,14 @@ using Mapster;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
 using System.Threading.RateLimiting;
+
+// Container health checks: the runtime image has no curl, so templates run the app itself
+// with --healthcheck, which probes /health on the local port and exits without starting a host.
+if (HealthProbe.IsRequested(args))
+    return await HealthProbe.RunAsync(Environment.GetEnvironmentVariable);
 
 // Normalize the connection strings, port and signing secret that managed platforms inject
 // before configuration is read, so every provider sees the same values as a self-hosted setup.
@@ -156,6 +163,21 @@ builder.Services.AddRateLimiter(options =>
             )
     );
 
+    // The login screen asks once per visit whether sign-up is open.
+    options.AddPolicy(
+        ServiceConstants.RateLimitRegistrationStatus,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
     options.AddPolicy(
         ServiceConstants.RateLimitRefresh,
         context =>
@@ -247,7 +269,22 @@ builder.Services
     .AddApiExplorer();
 
 // Hodler Service Infrastructure
-builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
+// Redis is optional. Without a cache connection (single-container hosts such as
+// PikaPods, small home servers) the process-local cache is used instead: every
+// cache entry, login-attempt counter and 2FA challenge then lives in this one
+// process, which is correct for a single instance and lost on restart.
+if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString(ServiceConstants.RedisCache)))
+{
+    builder.Services.AddDistributedMemoryCache();
+    Console.Error.WriteLine(
+        "No Redis connection configured (ConnectionStrings__HodlerCache / REDIS_URL / CACHE_HOST); "
+        + "using the in-memory cache. Run a single API instance in this mode."
+    );
+}
+else
+{
+    builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
+}
 builder.AddAuthentication();
 builder.AddRepositories();
 builder.AddSwagger();
@@ -259,7 +296,17 @@ builder.Services
     .BindConfiguration(BitcoinNewsOptions.SectionName)
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddHostedService<BitcoinNewsRefreshService>();
+
+if (MarketFeeds.AreEnabled(builder.Configuration))
+{
+    builder.Services.AddHostedService<BitcoinNewsRefreshService>();
+}
+else
+{
+    // Market:ExternalFeedsEnabled=false: no RSS publisher or index is ever contacted.
+    builder.Services.Replace(ServiceDescriptor.Singleton<IBitcoinNewsProvider, DisabledBitcoinNewsProvider>());
+    builder.Services.Replace(ServiceDescriptor.Singleton<IMarketSentimentProvider, DisabledMarketSentimentProvider>());
+}
 
 // SignalR
 builder.Services.AddSignalR();
@@ -366,3 +413,4 @@ app.MapFallback("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
 
 app.Run();
+return 0;
