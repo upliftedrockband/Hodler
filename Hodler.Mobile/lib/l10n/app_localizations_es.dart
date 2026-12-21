@@ -3011,4 +3011,167 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get insightsLightningDiagramAria =>
       'Alice paga a una tienda a través de un relay usando dos canales Lightning conectados';
+
+  @override
+  String get authPasswordChangeStartFailed =>
+      'El servidor pidió una contraseña nueva pero no inició el cambio. Vuelve a iniciar sesión.';
+
+  @override
+  String get authPasswordChangeExpired =>
+      'Se acabó el tiempo para elegir una contraseña nueva. Vuelve a iniciar sesión con tu contraseña temporal.';
+
+  @override
+  String get authPasswordChangeFailed =>
+      'No se pudo guardar tu nueva contraseña. Inténtalo de nuevo.';
+
+  @override
+  String get passwordChangeRequiredTitle => 'Elige una contraseña nueva';
+
+  @override
+  String get passwordChangeRequiredDescription =>
+      'Has iniciado sesión con una contraseña temporal de tu administrador. Elige tu propia contraseña para continuar.';
+
+  @override
+  String get passwordPolicyHint =>
+      'Al menos 8 caracteres con una mayúscula, una minúscula, un dígito y un símbolo. Debe ser distinta de la contraseña temporal.';
+
+  @override
+  String get passwordChangeRequiredSubmit => 'Guardar y continuar';
+
+  @override
+  String get deleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountDescription =>
+      'Esto elimina de forma permanente tu cuenta y todos sus datos: cartera, monederos, transacciones, conexiones con exchanges y ajustes. No se puede deshacer.';
+
+  @override
+  String get deleteAccountTwoFactorCode =>
+      'Código del autenticador o de recuperación';
+
+  @override
+  String get deleteAccountTwoFactorCodeOptional =>
+      'Código del autenticador (si tienes doble factor)';
+
+  @override
+  String get deleteAccountConfirm => 'Eliminar definitivamente';
+
+  @override
+  String get deleteAccountInvalidCredentials =>
+      'La contraseña o el código de doble factor no es correcto.';
+
+  @override
+  String get deleteAccountFailed =>
+      'No se pudo eliminar tu cuenta. Inténtalo de nuevo.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Tu cuenta y todos sus datos se han eliminado.';
+
+  @override
+  String get administration => 'Administración';
+
+  @override
+  String get adminUsers => 'Usuarios';
+
+  @override
+  String get adminMarketFeeds => 'Noticias e índice de miedo y codicia';
+
+  @override
+  String get adminMarketFeedsDescription =>
+      'Muestra titulares de bitcoin y el índice de sentimiento del mercado de servicios de terceros. Desactívalo para que el servidor solo contacte con tu API de Esplora y las fuentes de precios.';
+
+  @override
+  String get adminForbidden => 'Solo los administradores pueden hacer esto.';
+
+  @override
+  String get adminLoadUsersFailed => 'No se pudieron cargar los usuarios.';
+
+  @override
+  String get adminActionFailed =>
+      'No se pudo guardar el cambio. Inténtalo de nuevo.';
+
+  @override
+  String get adminLoadSettingsFailed =>
+      'No se pudieron cargar los ajustes de la instancia.';
+
+  @override
+  String get adminSaveSettingsFailed =>
+      'No se pudieron guardar los ajustes de la instancia.';
+
+  @override
+  String get adminTemporaryPasswordTitle => 'Contraseña temporal';
+
+  @override
+  String get adminTemporaryPasswordNote =>
+      'Esta contraseña solo se muestra una vez. Compártela de forma segura: el usuario deberá elegir una nueva al iniciar sesión por primera vez.';
+
+  @override
+  String get adminCopyPassword => 'Copiar contraseña';
+
+  @override
+  String get adminAddUser => 'Añadir usuario';
+
+  @override
+  String get adminAddUserDescription =>
+      'La cuenta recibe una contraseña temporal que tú entregas. El usuario elige su propia contraseña al iniciar sesión por primera vez.';
+
+  @override
+  String get adminAdministrator => 'Administrador';
+
+  @override
+  String get adminAdministratorDescription =>
+      'Puede gestionar usuarios y ajustes de la instancia.';
+
+  @override
+  String get adminCreateUser => 'Crear usuario';
+
+  @override
+  String get adminResetPassword => 'Restablecer contraseña';
+
+  @override
+  String adminResetPasswordConfirm(String email) {
+    return '¿Emitir una nueva contraseña temporal para $email? Su contraseña actual dejará de funcionar y deberá elegir una nueva en el próximo inicio de sesión.';
+  }
+
+  @override
+  String get adminDeleteUser => 'Eliminar usuario';
+
+  @override
+  String adminDeleteUserConfirm(String email) {
+    return '¿Eliminar $email definitivamente? Se eliminarán todos sus datos (cartera, monederos, transacciones, conexiones con exchanges y ajustes). No se puede deshacer.';
+  }
+
+  @override
+  String get adminRoleGranted => 'El usuario ahora es administrador.';
+
+  @override
+  String get adminRoleRemoved => 'El usuario ya no es administrador.';
+
+  @override
+  String get adminUserDeleted => 'Se eliminaron el usuario y todos sus datos.';
+
+  @override
+  String get adminYou => 'Tú';
+
+  @override
+  String get adminBadgeAdmin => 'Admin';
+
+  @override
+  String get adminBadgeMustChangePassword => 'Debe cambiar la contraseña';
+
+  @override
+  String get adminBadgeTwoFactor => '2FA';
+
+  @override
+  String get adminUserActions => 'Acciones del usuario';
+
+  @override
+  String get adminMakeAdmin => 'Hacer administrador';
+
+  @override
+  String get adminRemoveAdmin => 'Quitar administrador';
 }

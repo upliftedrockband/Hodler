@@ -11,6 +11,10 @@ import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/core/widgets/settings_list_item.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
 import 'package:hodler/core/widgets/settings_switch_item.dart';
+import 'package:hodler/features/admin/presentation/administration_section.dart';
+import 'package:hodler/features/auth/data/two_factor_service.dart';
+import 'package:hodler/features/settings/data/account_deletion_service.dart';
+import 'package:hodler/features/settings/presentation/widgets/delete_account_dialog.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 import '../../../core/application/locale_bloc.dart';
@@ -234,6 +238,13 @@ class _SettingsPageState extends State<SettingsPage> {
               (_biometricLoginSupported || _biometricLoginEnabled),
           onChanged: _onBiometricChanged,
         ),
+      SettingsListItem(
+        key: const Key('deleteAccountItem'),
+        icon: Icons.delete_forever,
+        title: l10n.deleteAccount,
+        iconColor: Theme.of(context).colorScheme.error,
+        onTap: _deleteAccount,
+      ),
     ]);
 
     final preferences =
@@ -375,14 +386,20 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        // Only administrators see this card; for everyone else it renders
+        // nothing, so it carries its own top gap instead of a stack separator.
+        const administration = AdministrationSection(topSpacing: 16);
+
         if (constraints.maxWidth < _twoColumnMinWidth) {
-          return _verticalStack([
-            security,
-            preferences,
-            data,
-            support,
-            community,
-          ]);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _verticalStack([security, preferences, data, support]),
+              administration,
+              const SizedBox(height: 16),
+              community,
+            ],
+          );
         }
 
         return Column(
@@ -391,7 +408,15 @@ class _SettingsPageState extends State<SettingsPage> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: _verticalStack([security, data])),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _verticalStack([security, data]),
+                      administration,
+                    ],
+                  ),
+                ),
                 const SizedBox(width: 16),
                 Expanded(child: _verticalStack([preferences, support])),
               ],
@@ -402,6 +427,37 @@ class _SettingsPageState extends State<SettingsPage> {
         );
       },
     );
+  }
+
+  /// Deletes the account after the password (and two-factor code) check,
+  /// then ends the local session like a logout.
+  Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context)!;
+    final authBloc = context.read<AuthBloc>();
+    // The settings route is popped once the session ends, so the confirmation
+    // goes to the app-wide messenger that outlives it.
+    final messenger = ScaffoldMessenger.of(context);
+    final deleted = await showDeleteAccountDialog(
+      context,
+      service: getIt<AccountDeletionService>(),
+      twoFactorEnabledLoader: () async {
+        final status = await getIt<TwoFactorService>().getStatus();
+        return status.fold((value) => value.totpEnabled, (_) => null);
+      },
+    );
+    if (!deleted) return;
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.deleteAccountSuccess,
+          style: const TextStyle(color: AppThemes.onAccent),
+        ),
+        backgroundColor: AppThemes.success,
+        duration: const Duration(seconds: 5),
+      ),
+    );
+    authBloc.add(LogoutEvent());
   }
 
   Widget _verticalStack(List<Widget> children) {
@@ -547,9 +603,7 @@ class _SettingsPageState extends State<SettingsPage> {
         side: BorderSide(color: AppThemes.error.withValues(alpha: 0.3)),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         minimumSize: const Size(148, 0),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Text(
         l10n.logout,

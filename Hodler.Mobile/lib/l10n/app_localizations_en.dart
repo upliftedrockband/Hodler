@@ -2970,4 +2970,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insightsLightningDiagramAria =>
       'Alice pays a shop through a relay using two connected Lightning channels';
+
+  @override
+  String get authPasswordChangeStartFailed =>
+      'The server asked for a new password but did not start the change. Please sign in again.';
+
+  @override
+  String get authPasswordChangeExpired =>
+      'The time to choose a new password has run out. Sign in with your temporary password again.';
+
+  @override
+  String get authPasswordChangeFailed =>
+      'Your new password could not be saved. Please try again.';
+
+  @override
+  String get passwordChangeRequiredTitle => 'Choose a new password';
+
+  @override
+  String get passwordChangeRequiredDescription =>
+      'You signed in with a temporary password from your administrator. Choose your own password to continue.';
+
+  @override
+  String get passwordPolicyHint =>
+      'At least 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol. It must differ from the temporary password.';
+
+  @override
+  String get passwordChangeRequiredSubmit => 'Save and continue';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountDescription =>
+      'This permanently deletes your account and all of its data: portfolio, wallets, transactions, exchange connections and settings. This cannot be undone.';
+
+  @override
+  String get deleteAccountTwoFactorCode => 'Authenticator or recovery code';
+
+  @override
+  String get deleteAccountTwoFactorCodeOptional =>
+      'Authenticator code (if two-factor is on)';
+
+  @override
+  String get deleteAccountConfirm => 'Delete permanently';
+
+  @override
+  String get deleteAccountInvalidCredentials =>
+      'The password or two-factor code is incorrect.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Your account could not be deleted. Please try again.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account and all of its data were deleted.';
+
+  @override
+  String get administration => 'Administration';
+
+  @override
+  String get adminUsers => 'Users';
+
+  @override
+  String get adminMarketFeeds => 'News and fear & greed index';
+
+  @override
+  String get adminMarketFeedsDescription =>
+      'Shows bitcoin headlines and the market sentiment index from third-party services. Turn off so the server only contacts your Esplora API and the price sources.';
+
+  @override
+  String get adminForbidden => 'Only administrators can do this.';
+
+  @override
+  String get adminLoadUsersFailed => 'The users could not be loaded.';
+
+  @override
+  String get adminActionFailed =>
+      'The change could not be saved. Please try again.';
+
+  @override
+  String get adminLoadSettingsFailed =>
+      'The instance settings could not be loaded.';
+
+  @override
+  String get adminSaveSettingsFailed =>
+      'The instance settings could not be saved.';
+
+  @override
+  String get adminTemporaryPasswordTitle => 'Temporary password';
+
+  @override
+  String get adminTemporaryPasswordNote =>
+      'This password is shown only once. Share it securely: the user must choose a new password at their first sign-in.';
+
+  @override
+  String get adminCopyPassword => 'Copy password';
+
+  @override
+  String get adminAddUser => 'Add user';
+
+  @override
+  String get adminAddUserDescription =>
+      'The account gets a temporary password that you hand over. The user chooses their own password at the first sign-in.';
+
+  @override
+  String get adminAdministrator => 'Administrator';
+
+  @override
+  String get adminAdministratorDescription =>
+      'Can manage users and instance settings.';
+
+  @override
+  String get adminCreateUser => 'Create user';
+
+  @override
+  String get adminResetPassword => 'Reset password';
+
+  @override
+  String adminResetPasswordConfirm(String email) {
+    return 'Issue a new temporary password for $email? Their current password stops working and they must choose a new one at the next sign-in.';
+  }
+
+  @override
+  String get adminDeleteUser => 'Delete user';
+
+  @override
+  String adminDeleteUserConfirm(String email) {
+    return 'Delete $email permanently? All of their data (portfolio, wallets, transactions, exchange connections and settings) is deleted. This cannot be undone.';
+  }
+
+  @override
+  String get adminRoleGranted => 'The user is now an administrator.';
+
+  @override
+  String get adminRoleRemoved => 'The user is no longer an administrator.';
+
+  @override
+  String get adminUserDeleted => 'The user and all of their data were deleted.';
+
+  @override
+  String get adminYou => 'You';
+
+  @override
+  String get adminBadgeAdmin => 'Admin';
+
+  @override
+  String get adminBadgeMustChangePassword => 'Must change password';
+
+  @override
+  String get adminBadgeTwoFactor => '2FA';
+
+  @override
+  String get adminUserActions => 'User actions';
+
+  @override
+  String get adminMakeAdmin => 'Make administrator';
+
+  @override
+  String get adminRemoveAdmin => 'Remove administrator';
 }

@@ -2483,5 +2483,205 @@
   "insightsLightningTechnicalChannel2": "HTLC · hop 2",
   "insightsLightningSimpleDiagramNote": "No direct Alice-to-shop channel needed",
   "insightsLightningTechnicalDiagramNote": "Off-chain updates · on-chain enforcement",
-  "insightsLightningDiagramAria": "Alice pays a shop through a relay using two connected Lightning channels"
+  "insightsLightningDiagramAria": "Alice pays a shop through a relay using two connected Lightning channels",
+  "authPasswordChangeStartFailed": "The server asked for a new password but did not start the change. Please sign in again.",
+  "@authPasswordChangeStartFailed": {
+    "description": "Error when a temporary-password sign-in did not return a password change token"
+  },
+  "authPasswordChangeExpired": "The time to choose a new password has run out. Sign in with your temporary password again.",
+  "@authPasswordChangeExpired": {
+    "description": "Error when the password change token expired (after 10 minutes)"
+  },
+  "authPasswordChangeFailed": "Your new password could not be saved. Please try again.",
+  "@authPasswordChangeFailed": {
+    "description": "Generic error when saving the new password failed"
+  },
+  "passwordChangeRequiredTitle": "Choose a new password",
+  "@passwordChangeRequiredTitle": {
+    "description": "Title of the page shown after signing in with a temporary password"
+  },
+  "passwordChangeRequiredDescription": "You signed in with a temporary password from your administrator. Choose your own password to continue.",
+  "@passwordChangeRequiredDescription": {
+    "description": "Explains why a new password is required after an administrator issued a temporary one"
+  },
+  "passwordPolicyHint": "At least 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol. It must differ from the temporary password.",
+  "@passwordPolicyHint": {
+    "description": "Password policy hint under the new password field"
+  },
+  "passwordChangeRequiredSubmit": "Save and continue",
+  "@passwordChangeRequiredSubmit": {
+    "description": "Button that saves the new password and continues signing in"
+  },
+  "deleteAccount": "Delete account",
+  "@deleteAccount": {
+    "description": "Settings item that deletes the signed-in account"
+  },
+  "deleteAccountTitle": "Delete your account?",
+  "@deleteAccountTitle": {
+    "description": "Title of the account deletion dialog"
+  },
+  "deleteAccountDescription": "This permanently deletes your account and all of its data: portfolio, wallets, transactions, exchange connections and settings. This cannot be undone.",
+  "@deleteAccountDescription": {
+    "description": "Warning in the account deletion dialog"
+  },
+  "deleteAccountTwoFactorCode": "Authenticator or recovery code",
+  "@deleteAccountTwoFactorCode": {
+    "description": "Label of the two-factor code field in the account deletion dialog"
+  },
+  "deleteAccountTwoFactorCodeOptional": "Authenticator code (if two-factor is on)",
+  "@deleteAccountTwoFactorCodeOptional": {
+    "description": "Label of the two-factor code field when the two-factor status is unknown"
+  },
+  "deleteAccountConfirm": "Delete permanently",
+  "@deleteAccountConfirm": {
+    "description": "Destructive button that deletes the account"
+  },
+  "deleteAccountInvalidCredentials": "The password or two-factor code is incorrect.",
+  "@deleteAccountInvalidCredentials": {
+    "description": "Error when the password or two-factor code for account deletion is wrong"
+  },
+  "deleteAccountFailed": "Your account could not be deleted. Please try again.",
+  "@deleteAccountFailed": {
+    "description": "Generic error when deleting the account failed"
+  },
+  "deleteAccountSuccess": "Your account and all of its data were deleted.",
+  "@deleteAccountSuccess": {
+    "description": "Confirmation after the account was deleted"
+  },
+  "administration": "Administration",
+  "@administration": {
+    "description": "Settings section visible only to administrators"
+  },
+  "adminUsers": "Users",
+  "@adminUsers": {
+    "description": "Administration item and page title listing the instance's users"
+  },
+  "adminMarketFeeds": "News and fear & greed index",
+  "@adminMarketFeeds": {
+    "description": "Instance switch for headlines and the fear and greed index"
+  },
+  "adminMarketFeedsDescription": "Shows bitcoin headlines and the market sentiment index from third-party services. Turn off so the server only contacts your Esplora API and the price sources.",
+  "@adminMarketFeedsDescription": {
+    "description": "Explains the market feeds instance switch"
+  },
+  "adminForbidden": "Only administrators can do this.",
+  "@adminForbidden": {
+    "description": "Error when the server refuses an admin request with 403"
+  },
+  "adminLoadUsersFailed": "The users could not be loaded.",
+  "@adminLoadUsersFailed": {
+    "description": "Error when the user list could not be loaded"
+  },
+  "adminActionFailed": "The change could not be saved. Please try again.",
+  "@adminActionFailed": {
+    "description": "Generic error when an administration action failed"
+  },
+  "adminLoadSettingsFailed": "The instance settings could not be loaded.",
+  "@adminLoadSettingsFailed": {
+    "description": "Error when the instance settings could not be loaded"
+  },
+  "adminSaveSettingsFailed": "The instance settings could not be saved.",
+  "@adminSaveSettingsFailed": {
+    "description": "Error when the instance settings could not be saved"
+  },
+  "adminTemporaryPasswordTitle": "Temporary password",
+  "@adminTemporaryPasswordTitle": {
+    "description": "Title of the dialog that shows a temporary password once"
+  },
+  "adminTemporaryPasswordNote": "This password is shown only once. Share it securely: the user must choose a new password at their first sign-in.",
+  "@adminTemporaryPasswordNote": {
+    "description": "Note under a temporary password"
+  },
+  "adminCopyPassword": "Copy password",
+  "@adminCopyPassword": {
+    "description": "Tooltip of the button that copies a temporary password"
+  },
+  "adminAddUser": "Add user",
+  "@adminAddUser": {
+    "description": "Action and dialog title for adding a user"
+  },
+  "adminAddUserDescription": "The account gets a temporary password that you hand over. The user chooses their own password at the first sign-in.",
+  "@adminAddUserDescription": {
+    "description": "Explains how adding a user works"
+  },
+  "adminAdministrator": "Administrator",
+  "@adminAdministrator": {
+    "description": "Switch that makes a new user an administrator"
+  },
+  "adminAdministratorDescription": "Can manage users and instance settings.",
+  "@adminAdministratorDescription": {
+    "description": "Explains the administrator switch"
+  },
+  "adminCreateUser": "Create user",
+  "@adminCreateUser": {
+    "description": "Button that creates the new user"
+  },
+  "adminResetPassword": "Reset password",
+  "@adminResetPassword": {
+    "description": "Action that issues a new temporary password"
+  },
+  "adminResetPasswordConfirm": "Issue a new temporary password for {email}? Their current password stops working and they must choose a new one at the next sign-in.",
+  "@adminResetPasswordConfirm": {
+    "description": "Confirmation before resetting a user's password",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alice@example.com"
+      }
+    }
+  },
+  "adminDeleteUser": "Delete user",
+  "@adminDeleteUser": {
+    "description": "Action that deletes another user"
+  },
+  "adminDeleteUserConfirm": "Delete {email} permanently? All of their data (portfolio, wallets, transactions, exchange connections and settings) is deleted. This cannot be undone.",
+  "@adminDeleteUserConfirm": {
+    "description": "Destructive confirmation before deleting a user",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alice@example.com"
+      }
+    }
+  },
+  "adminRoleGranted": "The user is now an administrator.",
+  "@adminRoleGranted": {
+    "description": "Confirmation after a user became an administrator"
+  },
+  "adminRoleRemoved": "The user is no longer an administrator.",
+  "@adminRoleRemoved": {
+    "description": "Confirmation after the administrator role was removed"
+  },
+  "adminUserDeleted": "The user and all of their data were deleted.",
+  "@adminUserDeleted": {
+    "description": "Confirmation after a user was deleted"
+  },
+  "adminYou": "You",
+  "@adminYou": {
+    "description": "Badge marking the signed-in administrator in the user list"
+  },
+  "adminBadgeAdmin": "Admin",
+  "@adminBadgeAdmin": {
+    "description": "Badge for administrator accounts"
+  },
+  "adminBadgeMustChangePassword": "Must change password",
+  "@adminBadgeMustChangePassword": {
+    "description": "Badge for accounts that still use a temporary password"
+  },
+  "adminBadgeTwoFactor": "2FA",
+  "@adminBadgeTwoFactor": {
+    "description": "Badge for accounts with two-factor sign-in"
+  },
+  "adminUserActions": "User actions",
+  "@adminUserActions": {
+    "description": "Tooltip of the per-user actions menu"
+  },
+  "adminMakeAdmin": "Make administrator",
+  "@adminMakeAdmin": {
+    "description": "Action that grants the administrator role"
+  },
+  "adminRemoveAdmin": "Remove administrator",
+  "@adminRemoveAdmin": {
+    "description": "Action that removes the administrator role"
+  }
 }

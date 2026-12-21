@@ -22,6 +22,7 @@ import 'package:hodler/features/insights/presentation/widgets/fear_greed_card.da
 import 'package:hodler/features/insights/presentation/widgets/halving_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/holdings_scenario_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/insights_card.dart';
+import 'package:hodler/features/insights/presentation/widgets/insights_market_layout.dart';
 import 'package:hodler/features/insights/presentation/widgets/lightning_network_section.dart';
 import 'package:hodler/features/insights/presentation/widgets/market_context_card.dart';
 import 'package:hodler/features/insights/presentation/widgets/sats_converter_card.dart';
@@ -63,11 +64,31 @@ class _InsightsPageState extends State<InsightsPage> {
   bool _loadingHistory = false;
   Future<void>? _historyLoad;
 
+  /// False once the instance reports its headline and sentiment feeds are
+  /// switched off; the two cards are then left out of the page.
+  bool _feedsEnabled = true;
+  Future<bool>? _feedsCheck;
+
   @override
   void initState() {
     super.initState();
     _summary = widget.summary;
+    _checkFeeds();
     _loadHistory();
+  }
+
+  /// Asks whether the market feeds are on. It needs no summary, so it starts
+  /// with the page; the sentiment and news reads wait for it.
+  Future<bool> _checkFeeds() {
+    return _feedsCheck = _service
+        .marketFeedsEnabled()
+        .catchError((Object _) => true)
+        .then((enabled) {
+          if (mounted && enabled != _feedsEnabled) {
+            setState(() => _feedsEnabled = enabled);
+          }
+          return enabled;
+        });
   }
 
   @override
@@ -101,9 +122,9 @@ class _InsightsPageState extends State<InsightsPage> {
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               // Start below the bar, then let the content slide under it.
-              padding: glassAppBarInset(context).add(
-                const EdgeInsets.only(top: 8),
-              ),
+              padding: glassAppBarInset(
+                context,
+              ).add(const EdgeInsets.only(top: 8)),
               child: ResponsivePageBody(
                 maxWidth: 1120,
                 child: Padding(
@@ -137,26 +158,24 @@ class _InsightsPageState extends State<InsightsPage> {
                         ),
                       ),
                       SizedBox(height: context.spacing.xl),
-                      InsightsCardRow(
-                        children: [
-                          MarketContextCard(
-                            currentPrice: _summary?.currentBitcoinPrice.amount,
-                            currency: _currency,
-                            market: _market,
-                            history: _priceHistory,
-                            loadHistory: _loadPriceHistory,
-                            loading: _loading,
-                          ),
-                          FearGreedCard(
-                            sentiment: _sentiment,
-                            loading: _loading,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: context.spacing.lg),
-                      BitcoinNewsCard(
-                        articles: _news ?? const [],
-                        loading: _loading,
+                      InsightsMarketLayout(
+                        feedsEnabled: _feedsEnabled,
+                        marketCard: MarketContextCard(
+                          currentPrice: _summary?.currentBitcoinPrice.amount,
+                          currency: _currency,
+                          market: _market,
+                          history: _priceHistory,
+                          loadHistory: _loadPriceHistory,
+                          loading: _loading,
+                        ),
+                        sentimentCard: FearGreedCard(
+                          sentiment: _sentiment,
+                          loading: _loading,
+                        ),
+                        newsCard: BitcoinNewsCard(
+                          articles: _news ?? const [],
+                          loading: _loading,
+                        ),
                       ),
                       SizedBox(height: context.spacing.lg),
                       InsightsCardRow(
@@ -235,6 +254,7 @@ class _InsightsPageState extends State<InsightsPage> {
       _halvingPrices = null;
       _historyLoad = null;
     });
+    _checkFeeds();
     await _loadHistory();
   }
 
@@ -275,12 +295,22 @@ class _InsightsPageState extends State<InsightsPage> {
           currency: currency,
         )
         .catchError((Object _) => <BitcoinPricePoint>[]);
-    final sentimentFuture = _service.marketSentiment().catchError(
-      (Object _) => const MarketSentiment.empty(),
-    );
-    final newsFuture = _service.bitcoinNews().catchError(
-      (Object _) => <BitcoinNewsArticle>[],
-    );
+    // A disabled feed is never asked for: the cards are hidden anyway.
+    final feeds = _feedsCheck ?? Future.value(true);
+    final sentimentFuture = feeds
+        .then(
+          (enabled) => enabled
+              ? _service.marketSentiment()
+              : Future.value(const MarketSentiment.empty()),
+        )
+        .catchError((Object _) => const MarketSentiment.empty());
+    final newsFuture = feeds
+        .then(
+          (enabled) => enabled
+              ? _service.bitcoinNews()
+              : Future.value(const <BitcoinNewsArticle>[]),
+        )
+        .catchError((Object _) => <BitcoinNewsArticle>[]);
     final halvingFuture = _service
         .halvingHistory(currency: currency)
         .catchError((Object _) => <HalvingPrices>[]);

@@ -2965,4 +2965,161 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get insightsLightningDiagramAria =>
       'آلیس از طریق یک رله با دو کانال لایتنینگ متصل به فروشگاهی پرداخت می‌کند';
+
+  @override
+  String get authPasswordChangeStartFailed =>
+      'سرور رمز عبور جدید خواست اما تغییر را آغاز نکرد. لطفاً دوباره وارد شوید.';
+
+  @override
+  String get authPasswordChangeExpired =>
+      'زمان انتخاب رمز عبور جدید به پایان رسید. دوباره با رمز عبور موقت خود وارد شوید.';
+
+  @override
+  String get authPasswordChangeFailed =>
+      'رمز عبور جدید شما ذخیره نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get passwordChangeRequiredTitle => 'رمز عبور جدیدی انتخاب کنید';
+
+  @override
+  String get passwordChangeRequiredDescription =>
+      'با رمز عبور موقتی که مدیر به شما داده وارد شده‌اید. برای ادامه، رمز عبور خودتان را انتخاب کنید.';
+
+  @override
+  String get passwordPolicyHint =>
+      'دست‌کم ۸ نویسه شامل یک حرف بزرگ، یک حرف کوچک، یک رقم و یک نماد. باید با رمز عبور موقت متفاوت باشد.';
+
+  @override
+  String get passwordChangeRequiredSubmit => 'ذخیره و ادامه';
+
+  @override
+  String get deleteAccount => 'حذف حساب';
+
+  @override
+  String get deleteAccountTitle => 'حساب شما حذف شود؟';
+
+  @override
+  String get deleteAccountDescription =>
+      'این کار حساب شما و همهٔ داده‌های آن را برای همیشه حذف می‌کند: سبد دارایی، کیف‌پول‌ها، تراکنش‌ها، اتصال‌های صرافی و تنظیمات. این عمل قابل بازگشت نیست.';
+
+  @override
+  String get deleteAccountTwoFactorCode => 'کد احراز هویت یا کد بازیابی';
+
+  @override
+  String get deleteAccountTwoFactorCodeOptional =>
+      'کد احراز هویت (اگر ورود دومرحله‌ای فعال است)';
+
+  @override
+  String get deleteAccountConfirm => 'حذف دائمی';
+
+  @override
+  String get deleteAccountInvalidCredentials =>
+      'رمز عبور یا کد دومرحله‌ای نادرست است.';
+
+  @override
+  String get deleteAccountFailed => 'حساب شما حذف نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get deleteAccountSuccess => 'حساب شما و همهٔ داده‌های آن حذف شد.';
+
+  @override
+  String get administration => 'مدیریت';
+
+  @override
+  String get adminUsers => 'کاربران';
+
+  @override
+  String get adminMarketFeeds => 'اخبار و شاخص ترس و طمع';
+
+  @override
+  String get adminMarketFeedsDescription =>
+      'سرخط‌های خبری بیت‌کوین و شاخص احساسات بازار را از سرویس‌های شخص ثالث نشان می‌دهد. آن را خاموش کنید تا سرور فقط با API اسپلورا و منابع قیمت شما ارتباط بگیرد.';
+
+  @override
+  String get adminForbidden => 'فقط مدیران می‌توانند این کار را انجام دهند.';
+
+  @override
+  String get adminLoadUsersFailed => 'بارگیری کاربران ممکن نشد.';
+
+  @override
+  String get adminActionFailed => 'تغییر ذخیره نشد. لطفاً دوباره تلاش کنید.';
+
+  @override
+  String get adminLoadSettingsFailed => 'بارگیری تنظیمات نمونه ممکن نشد.';
+
+  @override
+  String get adminSaveSettingsFailed => 'ذخیرهٔ تنظیمات نمونه ممکن نشد.';
+
+  @override
+  String get adminTemporaryPasswordTitle => 'رمز عبور موقت';
+
+  @override
+  String get adminTemporaryPasswordNote =>
+      'این رمز عبور فقط یک بار نمایش داده می‌شود. آن را به‌صورت امن به اشتراک بگذارید: کاربر باید در اولین ورود رمز عبور جدیدی انتخاب کند.';
+
+  @override
+  String get adminCopyPassword => 'کپی رمز عبور';
+
+  @override
+  String get adminAddUser => 'افزودن کاربر';
+
+  @override
+  String get adminAddUserDescription =>
+      'برای حساب یک رمز عبور موقت ساخته می‌شود که شما آن را تحویل می‌دهید. کاربر در اولین ورود رمز عبور خودش را انتخاب می‌کند.';
+
+  @override
+  String get adminAdministrator => 'مدیر';
+
+  @override
+  String get adminAdministratorDescription =>
+      'می‌تواند کاربران و تنظیمات نمونه را مدیریت کند.';
+
+  @override
+  String get adminCreateUser => 'ایجاد کاربر';
+
+  @override
+  String get adminResetPassword => 'بازنشانی رمز عبور';
+
+  @override
+  String adminResetPasswordConfirm(String email) {
+    return 'یک رمز عبور موقت جدید برای $email صادر شود؟ رمز عبور فعلی دیگر کار نمی‌کند و کاربر باید در ورود بعدی رمز جدیدی انتخاب کند.';
+  }
+
+  @override
+  String get adminDeleteUser => 'حذف کاربر';
+
+  @override
+  String adminDeleteUserConfirm(String email) {
+    return '$email برای همیشه حذف شود؟ همهٔ داده‌های این کاربر (سبد دارایی، کیف‌پول‌ها، تراکنش‌ها، اتصال‌های صرافی و تنظیمات) حذف می‌شود. این عمل قابل بازگشت نیست.';
+  }
+
+  @override
+  String get adminRoleGranted => 'این کاربر اکنون مدیر است.';
+
+  @override
+  String get adminRoleRemoved => 'این کاربر دیگر مدیر نیست.';
+
+  @override
+  String get adminUserDeleted => 'کاربر و همهٔ داده‌هایش حذف شد.';
+
+  @override
+  String get adminYou => 'شما';
+
+  @override
+  String get adminBadgeAdmin => 'مدیر';
+
+  @override
+  String get adminBadgeMustChangePassword => 'باید رمز عبور را تغییر دهد';
+
+  @override
+  String get adminBadgeTwoFactor => 'ورود دومرحله‌ای';
+
+  @override
+  String get adminUserActions => 'عملیات کاربر';
+
+  @override
+  String get adminMakeAdmin => 'تبدیل به مدیر';
+
+  @override
+  String get adminRemoveAdmin => 'حذف نقش مدیر';
 }

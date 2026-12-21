@@ -81,6 +81,45 @@ class AuthTwoFactorError extends AuthTwoFactorState {
   List<Object?> get props => [...super.props, messageKey];
 }
 
+/// The account signed in with a temporary password that an administrator
+/// issued. No session exists yet: the user must choose a new password, which
+/// is sent with [token] to `POST /api/Auth/password/complete`.
+abstract class AuthPasswordChangeState extends AuthState {
+  final String token;
+  final String? email;
+
+  const AuthPasswordChangeState({required this.token, this.email});
+
+  @override
+  List<Object?> get props => [token, email];
+}
+
+class AuthPasswordChangeRequired extends AuthPasswordChangeState {
+  const AuthPasswordChangeRequired({required super.token, super.email});
+}
+
+class AuthPasswordChangeSubmitting extends AuthPasswordChangeState {
+  const AuthPasswordChangeSubmitting({required super.token, super.email});
+}
+
+/// The server refused the new password. [serverMessage] is the plain-text
+/// reason the API returned (for example a password policy violation); when it
+/// is absent, [messageKey] is an [AuthErrorKeys] value.
+class AuthPasswordChangeError extends AuthPasswordChangeState {
+  final String? serverMessage;
+  final String messageKey;
+
+  const AuthPasswordChangeError({
+    required super.token,
+    required this.messageKey,
+    this.serverMessage,
+    super.email,
+  });
+
+  @override
+  List<Object?> get props => [...super.props, serverMessage, messageKey];
+}
+
 class AuthError extends AuthState {
   final String message;
   const AuthError({required this.message});

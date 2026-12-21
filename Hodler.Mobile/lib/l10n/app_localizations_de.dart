@@ -3012,4 +3012,169 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get insightsLightningDiagramAria =>
       'Alice bezahlt einen Shop über einen Relay mit zwei verbundenen Lightning-Kanälen';
+
+  @override
+  String get authPasswordChangeStartFailed =>
+      'Der Server verlangt ein neues Passwort, hat die Änderung aber nicht gestartet. Bitte melde dich erneut an.';
+
+  @override
+  String get authPasswordChangeExpired =>
+      'Die Zeit zum Festlegen eines neuen Passworts ist abgelaufen. Melde dich erneut mit deinem temporären Passwort an.';
+
+  @override
+  String get authPasswordChangeFailed =>
+      'Dein neues Passwort konnte nicht gespeichert werden. Bitte versuche es erneut.';
+
+  @override
+  String get passwordChangeRequiredTitle => 'Neues Passwort festlegen';
+
+  @override
+  String get passwordChangeRequiredDescription =>
+      'Du hast dich mit einem temporären Passwort deines Administrators angemeldet. Lege ein eigenes Passwort fest, um fortzufahren.';
+
+  @override
+  String get passwordPolicyHint =>
+      'Mindestens 8 Zeichen mit einem Groß- und einem Kleinbuchstaben, einer Ziffer und einem Sonderzeichen. Es muss sich vom temporären Passwort unterscheiden.';
+
+  @override
+  String get passwordChangeRequiredSubmit => 'Speichern und fortfahren';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountTitle => 'Konto wirklich löschen?';
+
+  @override
+  String get deleteAccountDescription =>
+      'Dadurch werden dein Konto und alle zugehörigen Daten dauerhaft gelöscht: Portfolio, Wallets, Transaktionen, Börsenverbindungen und Einstellungen. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAccountTwoFactorCode =>
+      'Authenticator- oder Wiederherstellungscode';
+
+  @override
+  String get deleteAccountTwoFactorCodeOptional =>
+      'Authenticator-Code (falls Zwei-Faktor aktiv ist)';
+
+  @override
+  String get deleteAccountConfirm => 'Endgültig löschen';
+
+  @override
+  String get deleteAccountInvalidCredentials =>
+      'Das Passwort oder der Zwei-Faktor-Code ist falsch.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut.';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Dein Konto und alle zugehörigen Daten wurden gelöscht.';
+
+  @override
+  String get administration => 'Administration';
+
+  @override
+  String get adminUsers => 'Benutzer';
+
+  @override
+  String get adminMarketFeeds => 'News und Fear-&-Greed-Index';
+
+  @override
+  String get adminMarketFeedsDescription =>
+      'Zeigt Bitcoin-Schlagzeilen und den Marktstimmungsindex von Drittanbietern. Schalte es aus, damit der Server nur deine Esplora-API und die Preisquellen kontaktiert.';
+
+  @override
+  String get adminForbidden => 'Nur Administratoren können das tun.';
+
+  @override
+  String get adminLoadUsersFailed =>
+      'Die Benutzer konnten nicht geladen werden.';
+
+  @override
+  String get adminActionFailed =>
+      'Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.';
+
+  @override
+  String get adminLoadSettingsFailed =>
+      'Die Instanzeinstellungen konnten nicht geladen werden.';
+
+  @override
+  String get adminSaveSettingsFailed =>
+      'Die Instanzeinstellungen konnten nicht gespeichert werden.';
+
+  @override
+  String get adminTemporaryPasswordTitle => 'Temporäres Passwort';
+
+  @override
+  String get adminTemporaryPasswordNote =>
+      'Dieses Passwort wird nur einmal angezeigt. Gib es sicher weiter: Der Benutzer muss bei der ersten Anmeldung ein neues Passwort festlegen.';
+
+  @override
+  String get adminCopyPassword => 'Passwort kopieren';
+
+  @override
+  String get adminAddUser => 'Benutzer hinzufügen';
+
+  @override
+  String get adminAddUserDescription =>
+      'Das Konto erhält ein temporäres Passwort, das du weitergibst. Der Benutzer legt bei der ersten Anmeldung ein eigenes Passwort fest.';
+
+  @override
+  String get adminAdministrator => 'Administrator';
+
+  @override
+  String get adminAdministratorDescription =>
+      'Kann Benutzer und Instanzeinstellungen verwalten.';
+
+  @override
+  String get adminCreateUser => 'Benutzer anlegen';
+
+  @override
+  String get adminResetPassword => 'Passwort zurücksetzen';
+
+  @override
+  String adminResetPasswordConfirm(String email) {
+    return 'Ein neues temporäres Passwort für $email ausstellen? Das aktuelle Passwort funktioniert dann nicht mehr, und bei der nächsten Anmeldung muss ein neues festgelegt werden.';
+  }
+
+  @override
+  String get adminDeleteUser => 'Benutzer löschen';
+
+  @override
+  String adminDeleteUserConfirm(String email) {
+    return '$email endgültig löschen? Alle zugehörigen Daten (Portfolio, Wallets, Transaktionen, Börsenverbindungen und Einstellungen) werden gelöscht. Das kann nicht rückgängig gemacht werden.';
+  }
+
+  @override
+  String get adminRoleGranted => 'Der Benutzer ist jetzt Administrator.';
+
+  @override
+  String get adminRoleRemoved => 'Der Benutzer ist kein Administrator mehr.';
+
+  @override
+  String get adminUserDeleted =>
+      'Der Benutzer und alle zugehörigen Daten wurden gelöscht.';
+
+  @override
+  String get adminYou => 'Du';
+
+  @override
+  String get adminBadgeAdmin => 'Admin';
+
+  @override
+  String get adminBadgeMustChangePassword => 'Muss Passwort ändern';
+
+  @override
+  String get adminBadgeTwoFactor => '2FA';
+
+  @override
+  String get adminUserActions => 'Benutzeraktionen';
+
+  @override
+  String get adminMakeAdmin => 'Zum Administrator machen';
+
+  @override
+  String get adminRemoveAdmin => 'Administratorrechte entziehen';
 }
