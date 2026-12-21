@@ -100,23 +100,12 @@ watch-only Bitcoin wallets, reconciled against the chain.
 
 ## Install
 
-Hodler runs on your own hardware or server; there is no hosted public instance. Every package
-limits sign-up to the first account, so whoever opens a fresh install first becomes its owner.
-
-| Where | How |
-| --- | --- |
-| Umbrel | Add the community store [upliftedrockband/umbrel-app-store](https://github.com/upliftedrockband/umbrel-app-store), see [deploy/umbrel](deploy/umbrel) |
-| StartOS (Start9) | Service package [upliftedrockband/hodler-startos](https://github.com/upliftedrockband/hodler-startos), see [deploy/startos](deploy/startos) |
-| CasaOS / ZimaOS | App store package, see [deploy/casaos](deploy/casaos) |
-| Runtipi | Add the app store [upliftedrockband/hodler-runtipi](https://github.com/upliftedrockband/hodler-runtipi), see [deploy/runtipi](deploy/runtipi) |
-| Cosmos Cloud | Servapp, see [deploy/cosmos](deploy/cosmos) |
-| Dokploy | Template, see [deploy/dokploy](deploy/dokploy) |
-| Coolify | Paste [deploy/coolify/hodler.yaml](deploy/coolify/hodler.yaml) into a Docker Compose resource |
-| CapRover | Third-party one-click repository [upliftedrockband/one-click-apps](https://github.com/upliftedrockband/one-click-apps), see [deploy/caprover](deploy/caprover) |
-| Zenith, TryDirect | One-click deploy to a managed host ([zenith-compose.yml](zenith-compose.yml), [stacker.yml](stacker.yml)) |
-| Docker Compose | [Quick start](#quick-start-self-hosting) below |
-
-Details for every platform: [docs/deploy/app-stores.md](docs/deploy/app-stores.md).
+<p align="center">
+  <strong>Available on</strong><br/><br/>
+  <a href="https://github.com/upliftedrockband/umbrel-app-store"><img src="https://img.shields.io/badge/Umbrel-Community%20App%20Store-F7931A?style=for-the-badge&labelColor=111111&logo=umbrel&logoColor=white" alt="Umbrel Community App Store"></a>
+  <a href="https://github.com/upliftedrockband/hodler-runtipi"><img src="https://img.shields.io/badge/Runtipi-App%20Store-F7931A?style=for-the-badge&labelColor=111111" alt="Runtipi App Store"></a>
+  <a href="https://upliftedrockband.github.io/one-click-apps/"><img src="https://img.shields.io/badge/CapRover-One--Click%20App-F7931A?style=for-the-badge&labelColor=111111&logo=caprover&logoColor=white" alt="CapRover One-Click App"></a>
+</p>
 
 ## Quick start (self-hosting)
 
