@@ -36,7 +36,11 @@ COPY Hodler.Mobile/pubspec.yaml Hodler.Mobile/pubspec.lock ./
 RUN flutter pub get
 
 COPY Hodler.Mobile/ ./
-RUN flutter build web --release --base-href "/" --pwa-strategy offline-first
+# --no-wasm-dry-run: since Flutter 3.29 a JavaScript release build also compiles the
+# whole app with dart2wasm only to check it would compile. That dry run doubles the
+# build's peak memory (2.3 GB -> 1.2 GB without it) and adds time without changing
+# the JavaScript output. Keep it off so small builders can compile the client.
+RUN flutter build web --release --base-href "/" --pwa-strategy offline-first --no-wasm-dry-run
 
 FROM scratch AS web
 COPY --from=flutter-build /src/Hodler.Mobile/build/web/ /web/
