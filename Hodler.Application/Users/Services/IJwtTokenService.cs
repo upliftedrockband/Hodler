@@ -30,6 +30,15 @@ public interface IJwtTokenService
     ClaimsPrincipal? ValidateTwoFactorChallengeToken(string token);
 
     /// <summary>
+    /// Generates a short-lived token proving the account signed in with a temporary password and
+    /// may only choose a new password. It is not an access token.
+    /// </summary>
+    (string Token, DateTimeOffset Expiry) GeneratePasswordChangeToken(string userId);
+
+    /// <summary>Validates a password-change token; null when expired, malformed or another purpose.</summary>
+    ClaimsPrincipal? ValidatePasswordChangeToken(string token);
+
+    /// <summary>
     /// Validates a JWT token (ignoring lifetime) and returns the associated claims principal.
     /// Returns null when the token is structurally invalid or has an invalid signature.
     /// </summary>

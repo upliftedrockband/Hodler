@@ -131,6 +131,30 @@ public class RegisterCommandHandlerTests
         );
     }
 
+    [Fact]
+    public async Task FirstRegistration_BecomesAdministratorBeforeTokensAreIssued()
+    {
+        GivenRegistrationSucceeds();
+        _registry.Setup(x => x.AnyAdministratorExistsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        await CreateSut(RegistrationMode.FirstUserOnly).Handle(Command(), CancellationToken.None);
+
+        var order = new MockSequence();
+        _registry.Verify(x => x.MakeAdministratorAsync("user-1", It.IsAny<CancellationToken>()), Times.Once);
+        _issuer.Verify(x => x.IssueTokensAsync(User, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task RegistrationWithAnExistingAdministrator_DoesNotGrantTheRole()
+    {
+        GivenRegistrationSucceeds();
+        _registry.Setup(x => x.AnyAdministratorExistsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        await CreateSut(RegistrationMode.Open).Handle(Command(), CancellationToken.None);
+
+        _registry.Verify(x => x.MakeAdministratorAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private sealed class FakeTransactionService : ITransactionService
     {
         public Task<ITransactionScope> BeginTransactionAsync(

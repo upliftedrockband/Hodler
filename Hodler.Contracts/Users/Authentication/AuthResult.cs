@@ -6,7 +6,7 @@ namespace Hodler.Contracts.Users.Authentication;
 /// </summary>
 public class AuthResult
 {
-    /// <summary>"authenticated" or "twoFactorRequired".</summary>
+    /// <summary>"authenticated", "twoFactorRequired" or "passwordChangeRequired".</summary>
     public string? Status { get; set; }
 
     /// <summary>The JWT access token, when authentication completed.</summary>
@@ -23,4 +23,10 @@ public class AuthResult
 
     /// <summary>The second-factor methods the client may offer.</summary>
     public string[]? TwoFactorMethods { get; set; }
+
+    /// <summary>
+    /// Set with status "passwordChangeRequired": a short-lived token for
+    /// <c>POST /api/Auth/password/complete</c>. Never accepted as a bearer token.
+    /// </summary>
+    public string? PasswordChangeToken { get; set; }
 }

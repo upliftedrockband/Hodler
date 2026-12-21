@@ -15,3 +15,4 @@ JWT_SECRET_KEY = "${password:64}"
 API_KEY_ENCRYPTION_KEY = "${password:64}"
 # Any Esplora-compatible API; point it at your own mempool/Esplora for privacy.
 BITCOIN_BLOCKSTREAM_URL = "https://blockstream.info/api"
+MARKET_FEEDS_ENABLED = "true"

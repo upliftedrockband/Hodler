@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ApiKey = Hodler.Integration.Repositories.Users.Entities.ApiKey;
+using InstanceSettings = Hodler.Integration.Repositories.Users.Entities.InstanceSettings;
 using User = Hodler.Integration.Repositories.Users.Entities.User;
 using UserSettings = Hodler.Integration.Repositories.Users.Entities.UserSettings;
 
@@ -13,6 +14,7 @@ public class UserDbContext(DbContextOptions<UserDbContext> options) :
 {
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<InstanceSettings> InstanceSettings => Set<InstanceSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,6 +23,12 @@ public class UserDbContext(DbContextOptions<UserDbContext> options) :
         ConfigureUser(modelBuilder.Entity<User>());
         ConfigureUserSettings(modelBuilder.Entity<UserSettings>());
         ConfigureApiKey(modelBuilder.Entity<ApiKey>());
+
+        modelBuilder.Entity<InstanceSettings>(settings =>
+        {
+            settings.ToTable("InstanceSettings");
+            settings.HasKey(x => x.Id);
+        });
     }
 
     private void ConfigureUserSettings(EntityTypeBuilder<UserSettings> modelBuilder)

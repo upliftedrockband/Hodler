@@ -3,6 +3,7 @@ using Hodler.Application.BitcoinPrices.Queries.CurrentBitcoinPrice;
 using Hodler.Application.BitcoinPrices.Queries.MarketSentiment;
 using Hodler.Contracts.BitcoinNews;
 using Hodler.Contracts.BitcoinPrices;
+using Hodler.Contracts.Users.Admin;
 using Mapster;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -51,6 +52,24 @@ public class MarketController(IMediator mediator) : ApiController
         );
 
         return Ok(price.Adapt<FiatAmountDto>());
+    }
+
+    /// <summary>
+    /// Reports whether the optional third-party market feeds (news headlines and the fear and
+    /// greed index) are enabled, so the client can hide those cards when an administrator turned
+    /// them off. Anonymous: it reveals nothing beyond a boolean.
+    /// </summary>
+    [HttpGet("feeds")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(MarketFeedsDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMarketFeedsAsync(CancellationToken cancellationToken)
+    {
+        var enabled = await mediator.Send(
+            new Application.Users.Queries.Admin.GetMarketFeedsQuery(),
+            cancellationToken
+        );
+
+        return Ok(new MarketFeedsDto { Enabled = enabled });
     }
 
     /// <summary>

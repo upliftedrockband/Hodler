@@ -45,6 +45,14 @@
       "default": "https://blockstream.info/api",
       "required": false,
       "env_variable": "HODLER_ESPLORA_URL"
+    },
+    {
+      "type": "boolean",
+      "label": "News and fear & greed feeds",
+      "hint": "Optional third-party feeds. An administrator can also toggle this in Settings.",
+      "default": true,
+      "required": false,
+      "env_variable": "HODLER_MARKET_FEEDS_ENABLED"
     }
   ],
   "created_at": 1797855834313,

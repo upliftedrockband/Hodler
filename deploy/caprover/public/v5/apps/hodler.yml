@@ -14,6 +14,7 @@ services:
             API_KEY_ENCRYPTION_KEY: $$cap_API_KEY_ENCRYPTION_KEY
             REGISTRATION_MODE: FirstUserOnly
             BITCOIN_BLOCKSTREAM_URL: $$cap_ESPLORA_URL
+            MARKET_FEEDS_ENABLED: $$cap_MARKET_FEEDS_ENABLED
         depends_on:
             - $$cap_appname-db
     $$cap_appname-db:
@@ -63,3 +64,8 @@ caproverOneClickApp:
           description: Used to read watch-only wallet history. Use your own Esplora server for privacy.
           defaultValue: https://blockstream.info/api
           validRegex: /^https?:\/\/.+/
+        - id: $$cap_MARKET_FEEDS_ENABLED
+          label: News and fear & greed feeds
+          description: Optional third-party feeds (true/false). An administrator can also toggle this in Settings.
+          defaultValue: 'true'
+          validRegex: /^(true|false)$/

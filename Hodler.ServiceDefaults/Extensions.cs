@@ -19,7 +19,12 @@ public static class Extensions
 {
     public static IHostApplicationBuilder AddServiceDefaults(this IHostApplicationBuilder builder)
     {
-        builder.ConfigureOpenTelemetry();
+        // Telemetry only has a consumer when an OTLP endpoint is configured (the Aspire
+        // dashboard in development, or an operator's collector). Without one, the tracing and
+        // metrics instrumentation would still run on every request and load its assemblies
+        // for nothing, so self-hosted instances skip it entirely.
+        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+            builder.ConfigureOpenTelemetry();
 
         builder.AddDefaultHealthChecks();
 

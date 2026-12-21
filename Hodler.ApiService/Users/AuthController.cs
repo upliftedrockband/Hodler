@@ -1,4 +1,5 @@
 using System.Net.Mail;
+using Hodler.Application.Users.Commands.CompletePasswordChange;
 using Hodler.Application.Users.Commands.Login;
 using Hodler.Application.Users.Commands.Logout;
 using Hodler.Application.Users.Commands.RefreshToken;
@@ -97,20 +98,58 @@ public class AuthController(IMediator mediator) : ApiController
                 cancellationToken
             );
 
-            return Ok(new AuthResult
-            {
-                Status = result.RequiresTwoFactor ? "twoFactorRequired" : "authenticated",
-                AccessToken = result.Tokens?.AccessToken,
-                RefreshToken = result.Tokens?.RefreshToken,
-                TwoFactorToken = result.TwoFactorChallengeToken,
-                TwoFactorMethods = result.RequiresTwoFactor ? result.Methods.ToArray() : null
-            });
+            return Ok(ToAuthResult(result));
         }
         catch (Exception e)
         {
             return HandleException(e);
         }
     }
+
+    /// <summary>
+    /// Completes a forced password change for an account that signed in with a temporary
+    /// password. Returns the same result shapes as login: tokens, or a two-factor challenge
+    /// when the account has second-factor authentication enabled.
+    /// </summary>
+    [HttpPost("password/complete")]
+    [AllowAnonymous]
+    [EnableRateLimiting(ServiceConstants.RateLimitPasswordChange)]
+    [ProducesResponseType(typeof(AuthResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> CompletePasswordChange(
+        [FromBody] CompletePasswordChangeRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            var result = await mediator.Send(
+                new CompletePasswordChangeCommand(request.PasswordChangeToken, new UserPassword(request.NewPassword)),
+                cancellationToken
+            );
+
+            return Ok(ToAuthResult(result));
+        }
+        catch (Exception e)
+        {
+            return HandleException(e);
+        }
+    }
+
+    private static AuthResult ToAuthResult(LoginResult result) => new()
+    {
+        Status = result.RequiresTwoFactor
+            ? "twoFactorRequired"
+            : result.RequiresPasswordChange
+                ? "passwordChangeRequired"
+                : "authenticated",
+        AccessToken = result.Tokens?.AccessToken,
+        RefreshToken = result.Tokens?.RefreshToken,
+        TwoFactorToken = result.TwoFactorChallengeToken,
+        TwoFactorMethods = result.RequiresTwoFactor ? result.Methods.ToArray() : null,
+        PasswordChangeToken = result.PasswordChangeToken
+    };
 
     /// <summary>
     /// Refreshes an expired access token using a valid refresh token.

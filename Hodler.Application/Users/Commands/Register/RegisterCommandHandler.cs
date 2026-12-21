@@ -40,11 +40,19 @@ public class RegisterCommandHandler(
         if (!status.IsOpen)
             throw new RegistrationException([RegistrationClosedMessage]);
 
+        // The first account (or the first one after every administrator was deleted) is the
+        // administrator. Role assignment happens before tokens are issued so the first sign-in
+        // already carries the role.
+        var makeAdministrator = !await userRegistry.AnyAdministratorExistsAsync(cancellationToken);
+
         var user = await userAuthRepository.RegisterAsync(
             request.Email.Address,
             request.Password.Value,
             cancellationToken
         );
+
+        if (makeAdministrator)
+            await userRegistry.MakeAdministratorAsync(user.Id, cancellationToken);
 
         var tokens = await authTokenIssuer.IssueTokensAsync(user, cancellationToken);
 

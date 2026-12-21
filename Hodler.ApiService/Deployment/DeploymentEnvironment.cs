@@ -36,6 +36,7 @@ public static class DeploymentEnvironment
         ("API_KEY_ENCRYPTION_KEY", "ApiKeyEncryption__Key"),
         ("REGISTRATION_MODE", "Registration__Mode"),
         ("MARKET_FEEDS_ENABLED", "Market__ExternalFeedsEnabled"),
+        ("HODLER_ADMIN_EMAIL", "Bootstrap__AdminEmail"),
         ("BITCOIN_PRICES_SEED_ENABLED", "Bitcoin__PricesSeed__Enabled"),
         ("BITCOIN_BLOCKSTREAM_URL", "Bitcoin__BlockstreamUrl"),
         ("BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS", "Bitcoin__MaxTransactionsPerAddress"),

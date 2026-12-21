@@ -21,17 +21,22 @@ namespace Hodler.Integration.Repositories.Outbox;
 public class OutboxMessageProcessor : BackgroundService
 {
     private const int MaxRetryCount = 3;
-    private static readonly TimeSpan PollingInterval = TimeSpan.FromSeconds(2);
+    // Commits that queue events wake the processor through OutboxSignal; the idle poll only
+    // picks up retries of failed messages and rows written by another process.
+    internal static readonly TimeSpan IdlePollingInterval = TimeSpan.FromSeconds(30);
 
     private readonly ILogger<OutboxMessageProcessor> _logger;
     private readonly IServiceProvider _serviceProvider;
+    private readonly OutboxSignal _signal;
 
     public OutboxMessageProcessor(
         IServiceProvider serviceProvider,
+        OutboxSignal signal,
         ILogger<OutboxMessageProcessor> logger
     )
     {
         _serviceProvider = serviceProvider;
+        _signal = signal;
         _logger = logger;
     }
 
@@ -59,7 +64,7 @@ public class OutboxMessageProcessor : BackgroundService
 
             try
             {
-                await Task.Delay(PollingInterval, stoppingToken);
+                await _signal.WaitAsync(IdlePollingInterval, stoppingToken);
             }
             catch (OperationCanceledException)
             {

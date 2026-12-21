@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBitcoinBlockchainService, BitcoinBlockchainService>();
         services.AddScoped<IAuthTokenIssuer, AuthTokenIssuer>();
         services.AddScoped<IRegistrationStatusProvider, RegistrationStatusProvider>();
+        services.AddSingleton<Hodler.Domain.BitcoinPrices.Models.MarketFeedsSwitch>();
         services.AddScoped<IPortfolioBackupEncryptionService, PortfolioBackupEncryptionService>();
 
         services.AddScoped<IHistoricalBitcoinPriceProvider, HistoricalBitcoinPriceProvider>();

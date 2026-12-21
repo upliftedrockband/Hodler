@@ -12,6 +12,7 @@ services:
       API_KEY_ENCRYPTION_KEY: ${HODLER_API_KEY_ENCRYPTION_KEY}
       REGISTRATION_MODE: FirstUserOnly
       BITCOIN_BLOCKSTREAM_URL: ${HODLER_ESPLORA_URL:-https://blockstream.info/api}
+      MARKET_FEEDS_ENABLED: ${HODLER_MARKET_FEEDS_ENABLED:-true}
       TZ: ${TZ}
     healthcheck:
       test: ["CMD", "dotnet", "/app/Hodler.ApiService.dll", "--healthcheck"]

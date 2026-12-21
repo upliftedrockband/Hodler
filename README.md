@@ -154,8 +154,9 @@ every `v*.*.*` release tag.
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
 | `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
-| `REGISTRATION_MODE` | `Open` (default), `FirstUserOnly` (only the first account; sign-up then closes) or `Closed`. Use `FirstUserOnly` or `Closed` for anything reachable from the internet. |
-| `MARKET_FEEDS_ENABLED` | `false` stops the optional news and fear-and-greed feeds, so the server only contacts your Esplora and the price sources. |
+| `REGISTRATION_MODE` | `Open` (default), `FirstUserOnly` (only the first account signs up; it becomes the administrator and sign-up then closes) or `Closed`. Use `FirstUserOnly` or `Closed` for anything reachable from the internet; administrators create further accounts in **Settings → Administration**, where they also switch the optional feeds on or off. |
+| `HODLER_ADMIN_EMAIL` | Optional. On an existing instance that has no administrator, this account is promoted instead of the oldest active one (which is the default). Ignored once an administrator exists. |
+| `MARKET_FEEDS_ENABLED` | Default for the optional news and fear-and-greed feeds (`true`). `false` stops them so the server only contacts your Esplora and the price sources. An administrator can override it at runtime in **Settings → Administration**; the stored choice wins over this default. |
 | `HODLER_SECRETS_DIR` | Optional. When `JWT_SECRET_KEY`/`API_KEY_ENCRYPTION_KEY` are not set, random keys are created once in this directory (for example a volume at `/data/secrets`) and reused. Back the directory up with the database. |
 
 Cross-origin browser clients are denied by default. The Flutter web client is served by the API

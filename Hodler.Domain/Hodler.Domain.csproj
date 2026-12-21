@@ -27,6 +27,10 @@
             <Generator>ResXFileCodeGenerator</Generator>
             <LastGenOutput>failures.en.Designer.cs</LastGenOutput>
         </EmbeddedResource>
+        <EmbeddedResource Update="Users\Failures\failures.en.resx">
+            <Generator>ResXFileCodeGenerator</Generator>
+            <LastGenOutput>failures.en.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
         <EmbeddedResource Update="Portfolios\Failures\failures.en.resx">
             <Generator>ResXFileCodeGenerator</Generator>
             <LastGenOutput>failures.en.Designer.cs</LastGenOutput>

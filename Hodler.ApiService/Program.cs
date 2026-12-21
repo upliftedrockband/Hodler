@@ -4,9 +4,8 @@ using Hodler.ApiService.Hubs;
 using Hodler.ApiService.Market;
 using Hodler.Application;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
-using Hodler.Domain.BitcoinNews.Ports;
-using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Integration.ExternalApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
@@ -15,7 +14,6 @@ using Mapster;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Net;
 using System.Threading.RateLimiting;
 
@@ -179,6 +177,34 @@ builder.Services.AddRateLimiter(options =>
     );
 
     options.AddPolicy(
+        ServiceConstants.RateLimitPasswordChange,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitAccountDelete,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
         ServiceConstants.RateLimitRefresh,
         context =>
             RateLimitPartition.GetFixedWindowLimiter(
@@ -269,25 +295,13 @@ builder.Services
     .AddApiExplorer();
 
 // Hodler Service Infrastructure
-// Redis is optional. Without a cache connection (single-container hosts such as
-// PikaPods, small home servers) the process-local cache is used instead: every
-// cache entry, login-attempt counter and 2FA challenge then lives in this one
-// process, which is correct for a single instance and lost on restart.
-if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString(ServiceConstants.RedisCache)))
-{
-    builder.Services.AddDistributedMemoryCache();
-    Console.Error.WriteLine(
-        "No Redis connection configured (ConnectionStrings__HodlerCache / REDIS_URL / CACHE_HOST); "
-        + "using the in-memory cache. Run a single API instance in this mode."
-    );
-}
-else
-{
-    builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
-}
+builder.AddHodlerCache();
 builder.AddAuthentication();
 builder.AddRepositories();
-builder.AddSwagger();
+var swaggerEnabled = builder.Environment.IsDevelopment()
+                     || builder.Configuration.GetValue("Swagger:Enabled", false);
+if (swaggerEnabled)
+    builder.AddSwagger();
 
 // Bitcoin headlines are read from RSS feeds and cached; the refresh service owns
 // the polling, so a page view never waits on a publisher.
@@ -297,16 +311,7 @@ builder.Services
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-if (MarketFeeds.AreEnabled(builder.Configuration))
-{
-    builder.Services.AddHostedService<BitcoinNewsRefreshService>();
-}
-else
-{
-    // Market:ExternalFeedsEnabled=false: no RSS publisher or index is ever contacted.
-    builder.Services.Replace(ServiceDescriptor.Singleton<IBitcoinNewsProvider, DisabledBitcoinNewsProvider>());
-    builder.Services.Replace(ServiceDescriptor.Singleton<IMarketSentimentProvider, DisabledMarketSentimentProvider>());
-}
+builder.Services.AddHostedService<BitcoinNewsRefreshService>();
 
 // SignalR
 builder.Services.AddSignalR();
@@ -382,17 +387,8 @@ app.UseStaticFiles();
 // Swagger publishes the full route/DTO surface, so it is not exposed by
 // default outside Development. A self-hoster can opt in explicitly with
 // Swagger:Enabled=true (for example while debugging a deployment).
-if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint(
-            "/swagger/v1/swagger.json",
-            ServiceConstants.SwaggerDocumentName
-        );
-    });
-}
+if (swaggerEnabled)
+    app.UseSwaggerEndpoints();
 
 app.UseCors(ServiceConstants.CorsPolicy);
 
