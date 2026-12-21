@@ -105,14 +105,14 @@ limits sign-up to the first account, so whoever opens a fresh install first beco
 
 | Where | How |
 | --- | --- |
-| Umbrel | Community app store, see [deploy/umbrel](deploy/umbrel) |
-| StartOS (Start9) | Service package, see [deploy/startos](deploy/startos) |
+| Umbrel | Add the community store [upliftedrockband/umbrel-app-store](https://github.com/upliftedrockband/umbrel-app-store), see [deploy/umbrel](deploy/umbrel) |
+| StartOS (Start9) | Service package [upliftedrockband/hodler-startos](https://github.com/upliftedrockband/hodler-startos), see [deploy/startos](deploy/startos) |
 | CasaOS / ZimaOS | App store package, see [deploy/casaos](deploy/casaos) |
-| Runtipi | Add the Hodler app store, see [deploy/runtipi](deploy/runtipi) |
+| Runtipi | Add the app store [upliftedrockband/hodler-runtipi](https://github.com/upliftedrockband/hodler-runtipi), see [deploy/runtipi](deploy/runtipi) |
 | Cosmos Cloud | Servapp, see [deploy/cosmos](deploy/cosmos) |
 | Dokploy | Template, see [deploy/dokploy](deploy/dokploy) |
 | Coolify | Paste [deploy/coolify/hodler.yaml](deploy/coolify/hodler.yaml) into a Docker Compose resource |
-| CapRover | One-click app, see [deploy/caprover](deploy/caprover) |
+| CapRover | Third-party one-click repository [upliftedrockband/one-click-apps](https://github.com/upliftedrockband/one-click-apps), see [deploy/caprover](deploy/caprover) |
 | Zenith, TryDirect | One-click deploy to a managed host ([zenith-compose.yml](zenith-compose.yml), [stacker.yml](stacker.yml)) |
 | Docker Compose | [Quick start](#quick-start-self-hosting) below |
 

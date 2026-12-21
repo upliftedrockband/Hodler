@@ -84,6 +84,8 @@ and the email.
 
 ### Umbrel
 
+Public store: <https://github.com/upliftedrockband/umbrel-app-store> (store id `upliftedrockband`).
+
 `deploy/umbrel/hodler` is in the official-store layout (`umbrel-app.yml`, `docker-compose.yml`,
 `exports.sh`, `data/postgres/.gitkeep`) and passes `npm run lint:apps` from getumbrel/umbrel-apps
 once the image is digest-pinned. Notes:
@@ -105,6 +107,8 @@ the `ghcr.io/getumbrel/umbrelos` test container (privileged, host network) or a 
 
 ### StartOS
 
+Public repository: <https://github.com/upliftedrockband/hodler-startos>.
+
 `deploy/startos` is a complete StartOS 0.4 package (start-sdk 5.0.1) and must become its own
 public repository, `hodler-startos`: Start9 forks it into Start9-Community on submission.
 `npm ci && npm run check` type-checks it; `make` builds `.s9pk` files for x86_64 and aarch64
@@ -112,6 +116,8 @@ public repository, `hodler-startos`: Start9 forks it into Start9-Community on su
 to submissions@start9.com with the repository link (`SECURITY.md` names the contact).
 
 ### CasaOS / ZimaOS
+
+Upstream PR: IceWhaleTech/CasaOS-AppStore#1244.
 
 `deploy/casaos/Hodler` is in the v2 app-store format (top-level `name`, `x-casaos.id`
 `io.github.upliftedrockband.hodler`, `version`, category `Finance`) with icon, thumbnail and three
@@ -123,6 +129,8 @@ and a fixed password (it is reachable only inside the app network). Before the P
 
 ### Cosmos Cloud
 
+Upstream PR: azukaar/cosmos-servapps-official#363.
+
 `deploy/cosmos/Hodler` (`cosmos-compose.json`, `description.json`, `icon.png`, `screenshots/`).
 Cosmos only generates 24-character passwords, so keys use `HODLER_SECRETS_DIR` on the
 `{ServiceName}-data` volume. CI checks the repository and that the image really has both
@@ -131,6 +139,8 @@ architectures, so submit after a multi-arch release. Validate with
 
 ### Dokploy
 
+Upstream PR: Dokploy/templates#1633.
+
 `deploy/dokploy/hodler` (`docker-compose.yml` with `expose` only, `template.toml`, `meta.json`,
 `hodler.svg`). Copy the folder to `blueprints/hodler` in a fork of Dokploy/templates (branch
 `canary`), run `node build-scripts/generate-meta.js --check`, and test the PR preview. Dokploy
@@ -138,11 +148,15 @@ closes untested PRs.
 
 ### Runtipi
 
+Public store: <https://github.com/upliftedrockband/hodler-runtipi>.
+
 `deploy/runtipi` is the root of a standalone Runtipi app store (`apps/hodler/config.json` validates
 against the official schema; compose with `x-runtipi` schema 2; random form fields for the
 secrets). Push it as a public repository and add it under Settings → App Stores.
 
 ### CapRover
+
+Public third-party repository: <https://github.com/upliftedrockband/one-click-apps> (catalogue served at <https://upliftedrockband.github.io/one-click-apps/>).
 
 `deploy/caprover/public/v5/apps/hodler.yml` + `public/v5/logos/hodler.png` for a third-party
 repository built from a fork of caprover/one-click-apps (see `deploy/caprover/README.md`).
