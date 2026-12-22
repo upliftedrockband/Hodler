@@ -22,7 +22,9 @@ public class BitcoinWallet : IBitcoinWallet
         WalletAvatar? avatar = null,
         bool treatTransactionsAsInvestments = false,
         WatchOnlyDescriptor? descriptor = null,
-        WalletIcon? brand = null
+        WalletIcon? brand = null,
+        DateTimeOffset? lastSyncFailedAt = null,
+        string? lastSyncFailureCode = null
     )
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -47,6 +49,8 @@ public class BitcoinWallet : IBitcoinWallet
         // The brand mark is captured the first time the wallet is created, when the client sends
         // it as the initial avatar, and survives later custom avatars.
         Brand = brand;
+        LastSyncFailedAt = lastSyncFailedAt;
+        LastSyncFailureCode = lastSyncFailureCode;
     }
 
     public BitcoinWalletId Id { get; }
@@ -56,6 +60,27 @@ public class BitcoinWallet : IBitcoinWallet
     public BlockchainNetwork Network { get; }
     public DateTimeOffset ConnectedDate { get; }
     public DateTimeOffset? LastSynced { get; }
+
+    /// <summary>
+    /// When the most recent sync attempt failed. Compared with <see cref="LastSynced"/> to
+    /// derive <see cref="SyncStatus"/>.
+    /// </summary>
+    public DateTimeOffset? LastSyncFailedAt { get; }
+
+    /// <summary>
+    /// Non-sensitive failure code of the most recent failed attempt (see
+    /// <see cref="BitcoinWalletSyncFailureCodes"/>).
+    /// </summary>
+    public string? LastSyncFailureCode { get; }
+
+    public BitcoinWalletSyncStatus SyncStatus =>
+        LastSyncFailedAt is not null
+        && (LastSynced is null || LastSyncFailedAt > LastSynced)
+            ? BitcoinWalletSyncStatus.Failed
+            : LastSynced is not null
+                ? BitcoinWalletSyncStatus.Synced
+                : BitcoinWalletSyncStatus.Syncing;
+
     public BitcoinAmount Balance { get; }
     public IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
     public WalletAvatar Avatar { get; }
@@ -78,6 +103,27 @@ public class BitcoinWallet : IBitcoinWallet
         CancellationToken cancellationToken = default
     )
     {
+        var fetchResult = await FetchSyncDataAsync(blockchainService, cancellationToken);
+
+        if (!fetchResult.IsSuccess)
+            return new FailureResult<IBitcoinWallet>(fetchResult.Failures);
+
+        return new SuccessResult<IBitcoinWallet>(
+            ApplySync(fetchResult.Value, DateTimeOffset.UtcNow)
+        );
+    }
+
+    /// <summary>
+    /// Fetches the complete history and balance without mutating this wallet. Apply the result
+    /// to a freshly loaded wallet/portfolio afterwards, which keeps concurrent edits safe.
+    /// </summary>
+    public async Task<IResult<BitcoinWalletSyncData>> FetchSyncDataAsync(
+        IBitcoinBlockchainService blockchainService,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(blockchainService);
+
         var addresses = Descriptor is null
             ? Addresses
             : await blockchainService.DiscoverAddressesAsync(Descriptor, cancellationToken);
@@ -103,7 +149,7 @@ public class BitcoinWallet : IBitcoinWallet
         // sync bug still fails loudly instead of being papered over.
         if (history.IsComplete && !MatchesBalance(transactions, newBalance))
         {
-            return new FailureResult<IBitcoinWallet>(
+            return new FailureResult<BitcoinWalletSyncData>(
                 new BitcoinWalletHistoryMismatchFailure(
                     Id,
                     newBalance.Amount,
@@ -112,22 +158,65 @@ public class BitcoinWallet : IBitcoinWallet
             );
         }
 
-        return new SuccessResult<IBitcoinWallet>(
-            new BitcoinWallet(
-                Id,
-                PortfolioId,
+        return new SuccessResult<BitcoinWalletSyncData>(
+            new BitcoinWalletSyncData(
                 addresses,
-                WalletName,
-                Network,
-                ConnectedDate,
                 newBalance,
                 transactions,
-                DateTimeOffset.UtcNow,
-                Avatar,
-                TreatTransactionsAsInvestments,
-                Descriptor,
-                brand: Brand
+                history.IsComplete,
+                history.OnChainTransactionCount
             )
+        );
+    }
+
+    /// <summary>
+    /// Applies fetched history to this wallet and marks the sync as successful.
+    /// </summary>
+    public IBitcoinWallet ApplySync(BitcoinWalletSyncData data, DateTimeOffset syncedAt)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        return new BitcoinWallet(
+            Id,
+            PortfolioId,
+            data.Addresses,
+            WalletName,
+            Network,
+            ConnectedDate,
+            data.Balance,
+            data.Transactions,
+            syncedAt,
+            Avatar,
+            TreatTransactionsAsInvestments,
+            Descriptor,
+            brand: Brand
+        );
+    }
+
+    /// <summary>
+    /// Returns a copy recording a failed sync attempt while keeping the last successful sync
+    /// and history intact.
+    /// </summary>
+    public IBitcoinWallet WithSyncFailure(DateTimeOffset failedAt, string failureCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(failureCode);
+
+        return new BitcoinWallet(
+            Id,
+            PortfolioId,
+            Addresses,
+            WalletName,
+            Network,
+            ConnectedDate,
+            Balance,
+            Transactions,
+            LastSynced,
+            Avatar,
+            TreatTransactionsAsInvestments,
+            Descriptor,
+            brand: Brand,
+            lastSyncFailedAt: failedAt,
+            lastSyncFailureCode: failureCode
         );
     }
 
@@ -165,7 +254,9 @@ public class BitcoinWallet : IBitcoinWallet
             Avatar,
             TreatTransactionsAsInvestments,
             Descriptor,
-            brand: Brand
+            brand: Brand,
+            lastSyncFailedAt: LastSyncFailedAt,
+            lastSyncFailureCode: LastSyncFailureCode
         );
     }
 
@@ -191,7 +282,9 @@ public class BitcoinWallet : IBitcoinWallet
             avatar,
             TreatTransactionsAsInvestments,
             Descriptor,
-            brand: Brand
+            brand: Brand,
+            lastSyncFailedAt: LastSyncFailedAt,
+            lastSyncFailureCode: LastSyncFailureCode
         );
     }
 
@@ -216,7 +309,9 @@ public class BitcoinWallet : IBitcoinWallet
             Avatar,
             TreatTransactionsAsInvestments,
             Descriptor,
-            brand: Brand
+            brand: Brand,
+            lastSyncFailedAt: LastSyncFailedAt,
+            lastSyncFailureCode: LastSyncFailureCode
         );
     }
 

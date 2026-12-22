@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Hodler.ApiService\Hodler.ApiService.csproj" />
     <ProjectReference Include="..\Hodler.Application\Hodler.Application.csproj" />
+    <ProjectReference Include="..\tools\Hodler.PriceHistoryImport\Hodler.PriceHistoryImport.csproj" />
   </ItemGroup>
 
 </Project>

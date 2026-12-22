@@ -88,9 +88,9 @@ public class BitcoinPriceSyncService(
         {
             // The historical prices are still useful; today's point is filled on the next call.
             logger.LogWarning(
-                exception,
-                "Could not resolve the current bitcoin price in {Currency}; today's price stays unfilled",
-                fiatCurrency.Ticker
+                "Could not resolve the current bitcoin price in {Currency}; today's price stays unfilled ({ExceptionType})",
+                fiatCurrency.Ticker,
+                exception.GetType().Name
             );
         }
     }

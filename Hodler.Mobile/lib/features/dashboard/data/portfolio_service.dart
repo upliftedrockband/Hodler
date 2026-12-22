@@ -75,6 +75,22 @@ class PortfolioService {
     }
   }
 
+  /// Queues an asynchronous retry of the wallet's on-chain history import.
+  Future<Either<bool, String>> retryWalletSync(String walletId) async {
+    const errorMessage = 'Failed to retry wallet sync';
+    try {
+      final response = await _dio.post('/api/Portfolio/Wallets/$walletId/sync');
+      if (response.statusCode == 202 ||
+          response.statusCode == 204 ||
+          response.statusCode == 200) {
+        return const Left(true);
+      }
+      return Right(errorMessage);
+    } on Exception {
+      return Right(errorMessage);
+    }
+  }
+
   Future<Either<bool, String>> updateWallet({
     required String walletId,
     required String name,
@@ -122,7 +138,7 @@ class PortfolioService {
         'icon': icon,
         'color': color,
         'treatTransactionsAsInvestments': treatTransactionsAsInvestments,
-        if (brand != null) 'brand': brand,
+        'brand': ?brand,
       },
     );
 

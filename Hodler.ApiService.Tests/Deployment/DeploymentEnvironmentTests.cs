@@ -173,6 +173,19 @@ public class DeploymentEnvironmentTests
         Assert.Equal("cache:6379,password=legacy", environment["ConnectionStrings__cache"]);
     }
 
+    [Fact]
+    public void Apply_MapsTheEsploraUrlAlias()
+    {
+        var environment = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["BITCOIN_ESPLORA_URL"] = "https://mempool.space/api"
+        };
+
+        Apply(environment);
+
+        Assert.Equal("https://mempool.space/api", environment["Bitcoin__EsploraUrl"]);
+    }
+
     private static void Apply(Dictionary<string, string?> environment)
     {
         DeploymentEnvironment.Apply(

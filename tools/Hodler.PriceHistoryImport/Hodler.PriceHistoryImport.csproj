@@ -13,4 +13,10 @@
         <ProjectReference Include="..\..\Hodler.Integration.Repositories\Hodler.Integration.Repositories.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+            <_Parameter1>Hodler.ApiService.Tests</_Parameter1>
+        </AssemblyAttribute>
+    </ItemGroup>
+
 </Project>

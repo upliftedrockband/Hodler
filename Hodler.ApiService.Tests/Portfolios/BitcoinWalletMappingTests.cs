@@ -95,6 +95,31 @@ public class BitcoinWalletMappingTests
         Assert.Equal(timestamps.OrderByDescending(timestamp => timestamp), timestamps);
     }
 
+    [Fact]
+    public void Adapt_ExposesTheDerivedSyncStatus()
+    {
+        var wallet = BitcoinWallet.Create(
+            new PortfolioId(Guid.NewGuid()),
+            BitcoinAddresses.From([AddressA]),
+            new WalletName("Wallet")
+        );
+
+        Assert.Equal(
+            BitcoinWalletSyncStatus.Syncing,
+            wallet.Adapt<BitcoinWalletDto>().SyncStatus
+        );
+        Assert.Equal(
+            BitcoinWalletSyncStatus.Failed,
+            wallet
+                .WithSyncFailure(
+                    DateTimeOffset.UtcNow,
+                    BitcoinWalletSyncFailureCodes.ProviderError
+                )
+                .Adapt<BitcoinWalletDto>()
+                .SyncStatus
+        );
+    }
+
     private static BlockchainTransaction CreateTransaction(
         PortfolioId portfolioId,
         BitcoinWalletId walletId,

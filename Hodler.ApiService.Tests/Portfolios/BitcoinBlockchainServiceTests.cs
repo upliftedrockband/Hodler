@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Hodler.ApiService.Tests.Portfolios;
 
 /// <summary>
-/// Unit coverage for Blockstream pagination, multi-address aggregation and timestamp handling.
+/// Unit coverage for Esplora pagination, multi-address aggregation and timestamp handling.
 /// The live API is covered separately in <see cref="BitcoinBlockchainServiceIntegrationTests"/>.
 /// </summary>
 public class BitcoinBlockchainServiceTests
@@ -51,6 +51,27 @@ public class BitcoinBlockchainServiceTests
             addresses.Select(address => address.Value)
         );
         Assert.Equal(descriptor.PrimaryAddress, addresses.Primary.Value);
+    }
+
+    [Fact]
+    public async Task GetTransactionsAsync_IgnoresExtraFieldsReturnedByMempoolSpace()
+    {
+        var handler = new StubHttpMessageHandler();
+        var transactionJson = CreateTransactionJson("mempool-tx").Replace(
+            "{",
+            "{\"sigops\":4,"
+        );
+        handler.AddAddressStats(AddressA, mempoolTxCount: 1);
+        handler.AddMempool(AddressA, [transactionJson]);
+
+        var history = await CreateService(handler).GetTransactionsAsync(CreateWallet(AddressA));
+
+        var transaction = Assert.Single(history.Transactions);
+        Assert.Equal("mempool-tx", transaction.TransactionHash.Value);
+        Assert.Contains(
+            handler.Requests,
+            request => request.EndsWith($"/address/{AddressA}/txs/mempool")
+        );
     }
 
     [Fact]
@@ -312,7 +333,7 @@ public class BitcoinBlockchainServiceTests
     }
 
     [Fact]
-    public async Task GetTransactionsAsync_WhenBlockstreamIsRateLimited_RetriesThePage()
+    public async Task GetTransactionsAsync_WhenEsploraIsRateLimited_RetriesThePage()
     {
         var chainPath = StubHttpMessageHandler.ChainPathFor(AddressA);
 
@@ -388,7 +409,7 @@ public class BitcoinBlockchainServiceTests
     {
         var httpClient = new HttpClient(handler)
         {
-            BaseAddress = new Uri("https://blockstream.info/api/"),
+            BaseAddress = new Uri("https://mempool.space/api/"),
         };
 
         return new BitcoinBlockchainService(

@@ -64,6 +64,43 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
         return new SuccessResult<IBitcoinWallets>(syncedWallet);
     }
 
+    public IBitcoinWallets ApplySync(
+        BitcoinWalletId walletId,
+        BitcoinWalletSyncData data,
+        DateTimeOffset syncedAt
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+        ArgumentNullException.ThrowIfNull(data);
+
+        return new BitcoinWallets(
+            this
+                .AsValueEnumerable()
+                .Select(wallet =>
+                    wallet.Id == walletId ? wallet.ApplySync(data, syncedAt) : wallet
+                )
+                .ToList()
+        );
+    }
+
+    public IBitcoinWallets WithSyncFailure(
+        BitcoinWalletId walletId,
+        DateTimeOffset failedAt,
+        string failureCode
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+
+        return new BitcoinWallets(
+            this
+                .AsValueEnumerable()
+                .Select(wallet =>
+                    wallet.Id == walletId ? wallet.WithSyncFailure(failedAt, failureCode) : wallet
+                )
+                .ToList()
+        );
+    }
+
     /// <summary>
     /// Re-values every blockchain transaction in <paramref name="newDisplayCurrency"/> by fetching the
     /// Bitcoin price for the whole wallet transaction period in one call.

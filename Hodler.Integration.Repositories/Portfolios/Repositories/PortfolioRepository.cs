@@ -1,10 +1,10 @@
-using System.Diagnostics;
 using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Shared.Events;
+using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Users.Models;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Portfolios.Entities;
@@ -69,10 +69,14 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
         cancellationToken.ThrowIfCancellationRequested();
 
         if (_context.Database.CurrentTransaction is null)
-            _logger.LogWarning
-            (
-                $"No active database transaction found while storing portfolio ({aggregateRoot.Id}). Stack Trace: {new StackTrace()}."
+            _logger.LogWarning(
+                "Storing portfolio {PortfolioId} without an active database transaction.",
+                aggregateRoot.Id
             );
+
+        // Always persist from a clean change tracker so a retry after a concurrency
+        // conflict reads the fresh row (including its xmin) instead of reusing stale state.
+        _context.ChangeTracker.Clear();
 
         try
         {
@@ -105,10 +109,21 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
 
             await _context.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception e)
+        catch (DbUpdateConcurrencyException exception)
         {
-            _logger.LogError(e,
-                $"Error while storing portfolio ({aggregateRoot.Id}). Stack Trace: {new StackTrace(e)}.");
+            _logger.LogWarning(
+                "Concurrent update detected while storing portfolio {PortfolioId}; the caller will reload and retry.",
+                aggregateRoot.Id
+            );
+            throw new ConcurrencyConflictException(exception);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                "Error while storing portfolio {PortfolioId}: {ExceptionType}",
+                aggregateRoot.Id,
+                exception.GetType().Name
+            );
             throw;
         }
     }

@@ -107,21 +107,21 @@ public class HistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider
         catch (DomainException exception)
         {
             _logger.LogError(
-                exception,
-                "Could not synchronize bitcoin prices in {Currency} between {StartDate} and {EndDate}",
+                "Could not synchronize bitcoin prices in {Currency} between {StartDate} and {EndDate} ({ExceptionType})",
                 fiatCurrency.Ticker,
                 startDate,
-                endDate
+                endDate,
+                exception.GetType().Name
             );
         }
         catch (Exception exception)
         {
             _logger.LogWarning(
-                exception,
-                "Could not synchronize bitcoin prices in {Currency} between {StartDate} and {EndDate}",
+                "Could not synchronize bitcoin prices in {Currency} between {StartDate} and {EndDate} ({ExceptionType})",
                 fiatCurrency.Ticker,
                 startDate,
-                endDate
+                endDate,
+                exception.GetType().Name
             );
         }
 

@@ -23,6 +23,7 @@ public class BitcoinWalletMapping : IRegister
             .Map(dest => dest.Balance, src => src.Balance.Amount)
             .Map(dest => dest.ConnectedDate, src => src.ConnectedDate)
             .Map(dest => dest.LastSynced, src => src.LastSynced)
+            .Map(dest => dest.SyncStatus, src => src.SyncStatus)
             .Map(dest => dest.Transactions,
                 src => src.Transactions
                     .OrderByDescending(transaction => transaction.Timestamp)

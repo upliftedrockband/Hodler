@@ -6,6 +6,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_sync_status.dart';
 import 'package:hodler/features/wallets/presentation/wallet_avatar.dart';
 import 'package:hodler/features/wallets/presentation/wallet_details_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
@@ -48,9 +49,19 @@ class WalletCardView extends StatelessWidget {
     final lastSyncedDate = wallet.lastSynced != null
         ? FormattingService.formatDate(wallet.lastSynced!, locale)
         : null;
-    final lastSynced = lastSyncedDate != null
-        ? '${l10n.lastSynced}: $lastSyncedDate'
-        : '${l10n.lastSynced}: ${l10n.notSyncedYet}';
+    final syncLabel = switch (wallet.syncStatus) {
+      BitcoinWalletSyncStatus.failed => l10n.syncFailed,
+      BitcoinWalletSyncStatus.syncing => l10n.syncing,
+      BitcoinWalletSyncStatus.synced =>
+        lastSyncedDate != null
+            ? '${l10n.lastSynced}: $lastSyncedDate'
+            : '${l10n.lastSynced}: ${l10n.notSyncedYet}',
+    };
+    final syncColor = switch (wallet.syncStatus) {
+      BitcoinWalletSyncStatus.failed => AppThemes.errorColor(context),
+      BitcoinWalletSyncStatus.syncing => AppThemes.warningColor(context),
+      BitcoinWalletSyncStatus.synced => null,
+    };
 
     final price = currentBitcoinPrice;
     final fiatValue = price == null || price.amount <= 0
@@ -135,11 +146,15 @@ class WalletCardView extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        lastSynced,
+                        syncLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 11,
+                          color: syncColor,
+                          fontWeight: syncColor != null
+                              ? FontWeight.w600
+                              : null,
                         ),
                       ),
                     ],

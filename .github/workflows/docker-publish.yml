@@ -173,7 +173,7 @@ jobs:
             -e "ConnectionStrings__cache=cache:6379,password=$cache_password" \
             -e Jwt__SecretKey="$jwt_secret" \
             -e ApiKeyEncryption__Key= \
-            -e Bitcoin__BlockstreamUrl=https://blockstream.info/api \
+            -e Bitcoin__EsploraUrl=https://mempool.space/api \
             -e Bitcoin__MaxTransactionsPerAddress=2000 \
             -e Bitcoin__PageRequestIntervalMilliseconds=1000 \
             -e Bitcoin__PricesSeed__Enabled=true \

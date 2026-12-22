@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -23,7 +24,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
+import '../../dashboard/data/portfolio_service.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import '../../dashboard/domain/portfolio/bitcoin_wallet_sync_status.dart';
 import '../../transactions/domain/blockchain_transaction_dto.dart';
 
 class WalletDetailsPage extends StatefulWidget {
@@ -39,8 +42,12 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   TransactionFilter _filter = TransactionFilter.empty;
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
+  BitcoinWalletSyncStatus? _syncStatusOverride;
+  bool _retryingSync = false;
 
   BitcoinWalletDto get wallet => widget.wallet;
+  BitcoinWalletSyncStatus get _syncStatus =>
+      _syncStatusOverride ?? wallet.syncStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -136,16 +143,58 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _badge(
-              AppThemes.positiveColor(context),
-              Icons.circle,
-              l10n.synced,
-              iconSize: 6,
-            ),
+            _statusBadge(l10n),
             _badge(cs.onSurfaceVariant, Icons.visibility, l10n.watchOnly),
           ],
         ),
+        if (_syncStatus == BitcoinWalletSyncStatus.failed) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _retryingSync ? null : _retrySync,
+            icon: const Icon(Icons.refresh, size: 16),
+            label: Text(l10n.retrySync),
+          ),
+        ],
       ],
+    );
+  }
+
+  Widget _statusBadge(AppLocalizations l10n) {
+    switch (_syncStatus) {
+      case BitcoinWalletSyncStatus.syncing:
+        return _badge(
+          AppThemes.warningColor(context),
+          Icons.sync,
+          l10n.syncing,
+          iconSize: 12,
+        );
+      case BitcoinWalletSyncStatus.failed:
+        return _badge(
+          AppThemes.errorColor(context),
+          Icons.error_outline,
+          l10n.syncFailed,
+          iconSize: 12,
+        );
+      case BitcoinWalletSyncStatus.synced:
+        return _badge(
+          AppThemes.positiveColor(context),
+          Icons.circle,
+          l10n.synced,
+          iconSize: 6,
+        );
+    }
+  }
+
+  Future<void> _retrySync() async {
+    setState(() => _retryingSync = true);
+    final result = await getIt<PortfolioService>().retryWalletSync(wallet.id);
+    if (!mounted) return;
+    result.fold(
+      (_) => setState(() {
+        _retryingSync = false;
+        _syncStatusOverride = BitcoinWalletSyncStatus.syncing;
+      }),
+      (_) => setState(() => _retryingSync = false),
     );
   }
 

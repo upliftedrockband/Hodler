@@ -123,7 +123,11 @@ public sealed class BitcoinNewsProvider(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Could not read the {Source} feed at {Url}", feed.Name, feed.Url);
+            logger.LogWarning(
+                "Could not read the {Source} feed ({ExceptionType})",
+                feed.Name,
+                ex.GetType().Name
+            );
             return [];
         }
     }

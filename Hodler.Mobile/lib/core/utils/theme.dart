@@ -79,12 +79,14 @@ class AppThemes {
 
   static const error = Color(0xFFEF4444);
   static const success = Color(0xFF22C55E);
+  static const warning = Color(0xFFFBBF24);
 
   // Contrast-safe variants for text on light surfaces. #EF4444, #22C55E and
   // #FC9E30 are readable on the dark base but fall below 4.5:1 on white.
   static const errorOnLight = Color(0xFFB91C1C);
   static const successOnLight = Color(0xFF15803D);
   static const primaryOnLight = Color(0xFFC2410C);
+  static const warningOnLight = Color(0xFF92400E);
 
   static const fontFamily = 'Inter';
   static const monoFontFamily = 'JetBrainsMono';
@@ -113,6 +115,15 @@ class AppThemes {
 
   static Color negativeColor(BuildContext context) =>
       negativeOn(Theme.of(context).brightness);
+
+  static Color errorColor(BuildContext context) => negativeOn(
+    Theme.of(context).brightness,
+  );
+
+  static Color warningColor(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? warning
+      : warningOnLight;
 
   /// A hairline derived from `colorScheme.outline`, scaled by [factor].
   ///

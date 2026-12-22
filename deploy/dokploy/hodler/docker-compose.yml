@@ -14,7 +14,7 @@ services:
       API_KEY_ENCRYPTION_KEY: ${API_KEY_ENCRYPTION_KEY}
       # The first account becomes the owner; sign-up closes afterwards.
       REGISTRATION_MODE: FirstUserOnly
-      BITCOIN_BLOCKSTREAM_URL: ${BITCOIN_BLOCKSTREAM_URL}
+      BITCOIN_ESPLORA_URL: ${BITCOIN_ESPLORA_URL}
       # Optional third-party news and fear-and-greed feeds (admin can also toggle in Settings).
       MARKET_FEEDS_ENABLED: ${MARKET_FEEDS_ENABLED}
     healthcheck:

@@ -40,7 +40,8 @@ COPY Hodler.Mobile/ ./
 # whole app with dart2wasm only to check it would compile. That dry run doubles the
 # build's peak memory (2.3 GB -> 1.2 GB without it) and adds time without changing
 # the JavaScript output. Keep it off so small builders can compile the client.
-RUN flutter build web --release --base-href "/" --pwa-strategy offline-first --no-wasm-dry-run
+# --no-web-resources-cdn embeds the web resources so the UI makes no gstatic/CDN requests.
+RUN flutter build web --release --base-href "/" --pwa-strategy offline-first --no-wasm-dry-run --no-web-resources-cdn
 
 FROM scratch AS web
 COPY --from=flutter-build /src/Hodler.Mobile/build/web/ /web/

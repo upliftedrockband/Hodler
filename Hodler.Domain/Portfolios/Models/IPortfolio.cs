@@ -117,6 +117,27 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>
+    /// Applies already-fetched blockchain data to the wallet and marks the sync successful.
+    /// </summary>
+    Task<IResult<IPortfolio>> ApplyBitcoinWalletSyncAsync(
+        BitcoinWalletId walletId,
+        BitcoinWalletSyncData data,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        DateTimeOffset syncedAt,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>Records a non-sensitive failure code on the wallet without touching history.</summary>
+    IResult MarkBitcoinWalletSyncFailed(
+        BitcoinWalletId walletId,
+        DateTimeOffset failedAt,
+        string failureCode
+    );
+
+    /// <summary>Queues an asynchronous retry of the wallet's on-chain import.</summary>
+    IResult RequestBitcoinWalletSync(BitcoinWalletId walletId);
+
     bool IsExchangeConnected(CryptoExchangeName exchangeName);
     
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);

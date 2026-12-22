@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Hodler.ApiService.Portfolios;
 using Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 using Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
+using Hodler.Application.Portfolios.Commands.SyncBitcoinWallet;
 using Hodler.Contracts.Portfolios.Wallets;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Shared.Results;
@@ -233,6 +234,32 @@ public class WalletsControllerTests
 
         Assert.IsType<NoContentResult>(result);
         var command = Assert.IsType<DisconnectBitcoinWalletCommand>(sentRequest);
+        Assert.Equal(expectedUserId, command.UserId.Value);
+        Assert.Equal(walletId, command.WalletId.Value);
+    }
+
+    [Fact]
+    public async Task SyncWalletAsync_MapsTheAuthenticatedUserAndWalletIntoTheCommand()
+    {
+        var mediator = new Mock<IMediator>();
+        IRequest<DomainResult>? sentRequest = null;
+        mediator
+            .Setup(x => x.Send(It.IsAny<IRequest<DomainResult>>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<DomainResult>, CancellationToken>(
+                (request, _) => sentRequest = request
+            )
+            .ReturnsAsync(new SuccessResult());
+
+        var controller = CreateController(mediator.Object);
+        var walletId = Guid.NewGuid();
+        var expectedUserId = Guid.Parse(
+            controller.HttpContext.User.FindFirst(JwtRegisteredClaimNames.Sub)!.Value
+        );
+
+        var result = await controller.SyncWalletAsync(walletId);
+
+        Assert.IsType<AcceptedResult>(result);
+        var command = Assert.IsType<SyncBitcoinWalletCommand>(sentRequest);
         Assert.Equal(expectedUserId, command.UserId.Value);
         Assert.Equal(walletId, command.WalletId.Value);
     }

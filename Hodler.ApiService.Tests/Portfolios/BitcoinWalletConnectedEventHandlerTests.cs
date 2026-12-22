@@ -1,4 +1,5 @@
 using Hodler.Application.Portfolios.EventHandler;
+using Hodler.Application.Portfolios.Services;
 using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Events;
@@ -39,14 +40,16 @@ public class BitcoinWalletConnectedEventHandlerTests
         Assert.Same(portfolio, repository.Stored);
         var wallet = Assert.Single(portfolio.BitcoinWallets);
         Assert.Equal(1m, wallet.Balance.Amount);
+        Assert.Equal(BitcoinWalletSyncStatus.Synced, wallet.SyncStatus);
         var transaction = Assert.Single(wallet.Transactions);
         Assert.Equal(TransactionType.Received, transaction.Type);
         Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
-        Assert.Equal([_portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
+        // One push when the import starts (Syncing) and one when it finishes.
+        Assert.Equal([_portfolioId, _portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     [Fact]
-    public async Task HandleAsync_WithMismatchedHistory_ThrowsDomainExceptionAndDoesNotStore()
+    public async Task HandleAsync_WithMismatchedHistory_MarksTheWalletFailedAndThrows()
     {
         var portfolio = CreatePortfolio();
         var repository = new RecordingPortfolioRepository(portfolio);
@@ -61,9 +64,13 @@ public class BitcoinWalletConnectedEventHandlerTests
             () => handler.HandleAsync(new BitcoinWalletConnected(_portfolioId, _walletId))
         );
 
-        Assert.Null(repository.Stored);
+        Assert.NotNull(repository.Stored);
+        var wallet = Assert.Single(portfolio.BitcoinWallets);
+        Assert.Equal(BitcoinWalletSyncStatus.Failed, wallet.SyncStatus);
+        Assert.Equal(BitcoinWalletSyncFailureCodes.HistoryMismatch, wallet.LastSyncFailureCode);
         Assert.Empty(broadcaster.PushedPortfolioIds);
-        Assert.Empty(broadcaster.PushedWalletsUpdatedPortfolioIds);
+        // Start-of-import push plus the failure push.
+        Assert.Equal([_portfolioId, _portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     [Fact]
@@ -77,8 +84,9 @@ public class BitcoinWalletConnectedEventHandlerTests
         await handler.HandleAsync(new BitcoinWalletConnected(_portfolioId, _walletId));
 
         Assert.Same(portfolio, repository.Stored);
+        Assert.Equal(BitcoinWalletSyncStatus.Synced, Assert.Single(portfolio.BitcoinWallets).SyncStatus);
         Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
-        Assert.Equal([_portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
+        Assert.Equal([_portfolioId, _portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
     [Fact]
@@ -120,10 +128,14 @@ public class BitcoinWalletConnectedEventHandlerTests
         IPortfolioSummaryBroadcaster broadcaster
     ) =>
         new(
-            repository,
-            blockchain,
-            new StubHistoricalBitcoinPriceProvider(),
-            broadcaster,
+            new BitcoinWalletSyncRunner(
+                repository,
+                new NoOpTransactionService(),
+                blockchain,
+                new StubHistoricalBitcoinPriceProvider(),
+                broadcaster,
+                NullLogger<BitcoinWalletSyncRunner>.Instance
+            ),
             NullLogger<BitcoinWalletConnectedEventHandler>.Instance
         );
 
@@ -281,6 +293,22 @@ public class BitcoinWalletConnectedEventHandlerTests
         {
             Stored = aggregateRoot;
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class NoOpTransactionService : ITransactionService
+    {
+        public Task<ITransactionScope> BeginTransactionAsync(
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult<ITransactionScope>(new Scope());
+
+        private sealed class Scope : ITransactionScope
+        {
+            public Task CommitAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+            public Task RollbackAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+            public ValueTask DisposeAsync() => ValueTask.CompletedTask;
         }
     }
 

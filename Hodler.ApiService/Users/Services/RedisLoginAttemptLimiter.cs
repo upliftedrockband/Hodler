@@ -40,7 +40,10 @@ public sealed class RedisLoginAttemptLimiter(
         {
             // The controller-level rate limiter still bounds guesses while the cache is
             // unavailable, so fail open instead of locking every account out.
-            logger.LogWarning(exception, "Could not read the login attempt counter for an account.");
+            logger.LogWarning(
+                "Could not read the login attempt counter for an account ({ExceptionType}).",
+                exception.GetType().Name
+            );
             return false;
         }
     }
@@ -75,7 +78,10 @@ public sealed class RedisLoginAttemptLimiter(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Could not record a failed login attempt.");
+            logger.LogWarning(
+                "Could not record a failed login attempt ({ExceptionType}).",
+                exception.GetType().Name
+            );
         }
     }
 
@@ -87,7 +93,10 @@ public sealed class RedisLoginAttemptLimiter(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Could not reset the login attempt counter.");
+            logger.LogWarning(
+                "Could not reset the login attempt counter ({ExceptionType}).",
+                exception.GetType().Name
+            );
         }
     }
 

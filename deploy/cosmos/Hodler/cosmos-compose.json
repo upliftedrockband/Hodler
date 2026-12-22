@@ -5,7 +5,7 @@
             {
                 "name": "esploraUrl",
                 "label": "Esplora API used for wallet history (use your own Esplora server for privacy)",
-                "initialValue": "https://blockstream.info/api",
+                "initialValue": "https://mempool.space/api",
                 "type": "text"
             },
             {
@@ -39,7 +39,7 @@
                 "POSTGRES_DB=hodler",
                 "HODLER_SECRETS_DIR=/data/secrets",
                 "REGISTRATION_MODE=FirstUserOnly",
-                "BITCOIN_BLOCKSTREAM_URL={Context.esploraUrl}",
+                "BITCOIN_ESPLORA_URL={Context.esploraUrl}",
                 "MARKET_FEEDS_ENABLED={Context.marketFeeds}"
             ],
             "labels": {

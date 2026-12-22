@@ -1222,6 +1222,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synced => 'Synced';
 
   @override
+  String get syncing => 'Syncing';
+
+  @override
+  String get syncFailed => 'Sync failed';
+
+  @override
+  String get retrySync => 'Retry sync';
+
+  @override
   String get watchOnly => 'Watch-only';
 
   @override
@@ -2379,14 +2388,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinGecko: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Blockstream (Esplora): looks up on-chain transactions. The addresses you connect are sent to this service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.';
+      'Running a Hodler instance can involve these recipients:\n\n- Hosting provider: hosts this instance and processes data on the operator\'s behalf under Art. 28 GDPR.\n- CoinGecko: fetches Bitcoin market prices. Requests contain no account or portfolio data, but the provider sees the IP address of the server or your device.\n- Esplora API (mempool.space by default): looks up on-chain transactions. The addresses you connect are sent to the configured service, which reveals that this instance is watching them.\n- Connected exchanges: only when you connect one. The API key is used to read balances and trades.\n\nNo data is sold. There is no advertising, no analytics and no tracking.';
 
   @override
   String get privacyDocTransfersTitle => 'Transfers outside the EU/EEA';
 
   @override
   String get privacyDocTransfersBody =>
-      'Some recipients are based in the United States (CoinGecko, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.';
+      'Some recipients may be based outside the EU/EEA (CoinGecko, GitHub, Buy Me a Coffee, Ko-fi and the configured Esplora provider). A transfer takes place when the instance contacts these services or when you open an external link.\n\nWhere required, transfers are based on an adequacy decision such as the EU-US Data Privacy Framework or on standard contractual clauses (Art. 46 GDPR). If neither applies, the transfer is based on Art. 49(1)(b) GDPR, because it is necessary to provide the service you requested.\n\nSelf-hosting keeps more of this inside your own infrastructure: run the API and a self-hosted Esplora instance, and addresses no longer leave your server.';
 
   @override
   String get privacyDocRetentionTitle => 'How long data is kept';

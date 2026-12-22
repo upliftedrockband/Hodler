@@ -5,7 +5,7 @@ export const manifest = setupManifest({
   id: 'hodler',
   title: 'Hodler',
   license: 'AGPL-3.0',
-  packageRepo: 'https://github.com/upliftedrockband/hodler-startos',
+  packageRepo: 'https://github.com/Start9-Community/hodler-startos',
   upstreamRepo: 'https://github.com/upliftedrockband/Hodler',
   marketingUrl: 'https://github.com/upliftedrockband/Hodler',
   donationUrl: 'https://github.com/upliftedrockband/Hodler#support',
@@ -14,13 +14,14 @@ export const manifest = setupManifest({
   images: {
     main: {
       source: {
-        dockerTag: 'ghcr.io/upliftedrockband/hodler:1.2.0@sha256:e01424c46fa5d6b5fd9db8222aa48e350140041833bed28de0afaf87c99300d6',
+        dockerTag: 'ghcr.io/upliftedrockband/hodler:1.2.1',
       },
       arch: ['x86_64', 'aarch64'],
     },
     postgres: {
       source: {
-        dockerTag: 'postgres:16-alpine',
+        dockerTag:
+          'postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93',
       },
       arch: ['x86_64', 'aarch64'],
     },

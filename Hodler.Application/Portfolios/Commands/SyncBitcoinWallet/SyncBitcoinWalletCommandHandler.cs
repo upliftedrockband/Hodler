@@ -1,20 +1,19 @@
 using Hodler.Application.Shared.Commands;
-using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Ports.Repositories;
-using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Results;
 using Microsoft.Extensions.Logging;
 
 namespace Hodler.Application.Portfolios.Commands.SyncBitcoinWallet;
 
+/// <summary>
+/// Queues a retry of the wallet's on-chain import. The actual fetch runs asynchronously through
+/// the outbox processor so the HTTP request stays short and never holds a transaction open.
+/// </summary>
 public class SyncBitcoinWalletCommandHandler(
     IPortfolioRepository portfolioRepository,
-    IBitcoinBlockchainService blockchainService,
-    IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
     ITransactionService transactionService,
-    IPortfolioSummaryBroadcaster portfolioSummaryBroadcaster,
     ILogger<SyncBitcoinWalletCommandHandler> logger
 ) : CommandHandler<SyncBitcoinWalletCommand, IResult>(transactionService, logger)
 {
@@ -28,23 +27,12 @@ public class SyncBitcoinWalletCommandHandler(
         if (portfolio == null)
             return new FailureResult(new NoPortfolioFoundForUserFailure(command.UserId));
 
-        var result = await portfolio.SyncBitcoinWalletAsync(
-            command.WalletId,
-            blockchainService,
-            historicalBitcoinPriceProvider,
-            cancellationToken
-        );
+        var result = portfolio.RequestBitcoinWalletSync(command.WalletId);
 
         if (!result.IsSuccess)
-            return new FailureResult(result.Failures);
+            return result;
 
         await portfolioRepository.StoreAsync(portfolio, cancellationToken);
-
-        await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(
-            portfolio.Id,
-            cancellationToken
-        );
-
         return new SuccessResult();
     }
 }

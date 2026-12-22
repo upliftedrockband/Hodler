@@ -139,9 +139,10 @@ public static class WebApplicationBuilderExtensions
                             .GetRequiredService<ILoggerFactory>()
                             .CreateLogger("JwtBearerEvents");
 
-                        logger.LogWarning(context.Exception,
-                            message: "JWT authentication failed for request {Path}",
-                            context.HttpContext.Request.Path);
+                        logger.LogWarning(
+                            "JWT authentication failed for request {Path}",
+                            context.HttpContext.Request.Path
+                        );
 
                         return Task.CompletedTask;
                     },
@@ -157,8 +158,9 @@ public static class WebApplicationBuilderExtensions
                                 .CreateLogger("JwtBearerEvents");
 
                             logger.LogWarning(
-                                message: "JWT challenge: Error={Error}, Description={Description}",
-                                context.Error, context.ErrorDescription);
+                                "JWT challenge rejected request {Path}",
+                                context.HttpContext.Request.Path
+                            );
                         }
 
                         return Task.CompletedTask;

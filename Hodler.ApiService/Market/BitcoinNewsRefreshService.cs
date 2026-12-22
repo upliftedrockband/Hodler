@@ -53,7 +53,10 @@ public sealed class BitcoinNewsRefreshService(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Could not refresh the Bitcoin news cache");
+            logger.LogWarning(
+                "Could not refresh the Bitcoin news cache ({ExceptionType})",
+                exception.GetType().Name
+            );
         }
     }
 }
