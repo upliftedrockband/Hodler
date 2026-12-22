@@ -1795,15 +1795,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Datos ilustrativos: los reales los aporta tu servidor.';
 
   @override
-  String get landingYtd => 'En el año';
-
-  @override
-  String get landingAvgCost => 'Coste medio';
-
-  @override
-  String get landingTaxFree => 'Sin impuestos';
-
-  @override
   String get landingWallets => 'Carteras';
 
   @override

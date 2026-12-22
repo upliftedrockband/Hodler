@@ -1760,15 +1760,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'بيانات توضيحية — أرقامك الحقيقية تأتي من خادمك.';
 
   @override
-  String get landingYtd => 'منذ بداية العام';
-
-  @override
-  String get landingAvgCost => 'متوسط التكلفة';
-
-  @override
-  String get landingTaxFree => 'معفى من الضرائب';
-
-  @override
   String get landingWallets => 'المحافظ';
 
   @override

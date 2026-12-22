@@ -3338,24 +3338,6 @@ abstract class AppLocalizations {
   /// **'Illustrative data — your server supplies the real numbers.'**
   String get landingIllustrative;
 
-  /// No description provided for @landingYtd.
-  ///
-  /// In en, this message translates to:
-  /// **'YTD'**
-  String get landingYtd;
-
-  /// No description provided for @landingAvgCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg. cost'**
-  String get landingAvgCost;
-
-  /// No description provided for @landingTaxFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Tax-free'**
-  String get landingTaxFree;
-
   /// No description provided for @landingWallets.
   ///
   /// In en, this message translates to:

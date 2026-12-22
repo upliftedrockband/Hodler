@@ -2,31 +2,25 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
-import 'package:hodler/l10n/app_localizations.dart';
 
 /// The landing hero's animated stage.
 ///
 /// The visual is the generated glass-coin render, not a redrawn symbol. The
 /// scene moves around it: a slow 3D tilt and float, two orbiting light rings,
-/// a moving specular sweep, drifting dust and the floating metric chips. The
-/// image is bundled locally, so this still works on a self-hosted instance
-/// with no network access and no WebGL dependency.
+/// a moving specular sweep and drifting dust. The image is bundled locally, so
+/// this still works on a self-hosted instance with no network access and no
+/// WebGL dependency.
 class Hero3DScene extends StatefulWidget {
   const Hero3DScene({
     super.key,
     this.scrollController,
-    this.showChips = false,
     this.showPanel = true,
     this.embedded = false,
   });
 
   /// Optional page scroll, used for a very small depth-parallax offset.
   final ScrollController? scrollController;
-
-  /// Whether the floating metric chips are drawn.
-  final bool showChips;
 
   /// Whether the glass-coin panel is drawn.
   final bool showPanel;
@@ -102,8 +96,6 @@ class _Hero3DSceneState extends State<Hero3DScene>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final layout = LandingLayout.of(context);
     final scroll = widget.scrollController;
 
     return LayoutBuilder(
@@ -196,8 +188,6 @@ class _Hero3DSceneState extends State<Hero3DScene>
                           ),
                         ),
                       ),
-                    if (!compact && widget.showChips)
-                      ..._chips(l10n, layout, panel, time, size),
                   ],
                 );
               },
@@ -266,101 +256,6 @@ class _Hero3DSceneState extends State<Hero3DScene>
         ),
         clipBehavior: Clip.antiAlias,
         child: image,
-      ),
-    );
-  }
-
-  List<Widget> _chips(
-    AppLocalizations l10n,
-    LandingLayout layout,
-    Rect panel,
-    double time,
-    Size size,
-  ) {
-    final chips = <(IconData, String, double, double, double)>[
-      (Icons.trending_up_rounded, l10n.landingYtd, -0.20, -0.34, 0.0),
-      (Icons.show_chart_rounded, l10n.landingAvgCost, 0.30, -0.06, 1.8),
-      (Icons.verified_user_outlined, l10n.landingTaxFree, 0.10, 0.34, 3.1),
-    ];
-
-    return [
-      for (final (icon, label, dx, dy, phase) in chips)
-        Positioned(
-          left: (panel.center.dx + panel.width * dx)
-              .clamp(layout.gutter.toDouble(), size.width - 150)
-              .toDouble(),
-          top:
-              panel.center.dy +
-              panel.height * dy +
-              math.sin(time * math.pi * 2 + phase) * 5,
-          child: Transform.rotate(
-            angle: -0.012,
-            child: _FloatingChip(icon: icon, label: label, opacity: 0.94),
-          ),
-        ),
-    ];
-  }
-}
-
-class _FloatingChip extends StatelessWidget {
-  const _FloatingChip({
-    required this.icon,
-    required this.label,
-    required this.opacity,
-  });
-
-  final IconData icon;
-  final String label;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: opacity.clamp(0.4, 1.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xF21A1A1D), Color(0xD9101013)],
-          ),
-          borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 28,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: LandingPalette.accent.withValues(alpha: 0.12),
-              blurRadius: 22,
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: LandingPalette.accent),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppThemes.fontFamily,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.1,
-                  color: LandingPalette.text.withValues(alpha: 0.94),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

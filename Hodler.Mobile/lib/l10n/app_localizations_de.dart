@@ -1792,15 +1792,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beispieldaten — die echten Zahlen liefert dein Server.';
 
   @override
-  String get landingYtd => 'Seit Jahresbeginn';
-
-  @override
-  String get landingAvgCost => 'Ø Kosten';
-
-  @override
-  String get landingTaxFree => 'Steuerfrei';
-
-  @override
   String get landingWallets => 'Wallets';
 
   @override

@@ -1762,15 +1762,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'داده‌های نمونه — اعداد واقعی از سرور خودت می‌آید.';
 
   @override
-  String get landingYtd => 'از ابتدای سال';
-
-  @override
-  String get landingAvgCost => 'میانگین هزینه';
-
-  @override
-  String get landingTaxFree => 'معاف از مالیات';
-
-  @override
   String get landingWallets => 'کیف‌پول‌ها';
 
   @override
