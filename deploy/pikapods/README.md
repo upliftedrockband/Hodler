@@ -34,7 +34,7 @@ Environment variables:
 | --- | --- | --- |
 | `REGISTRATION_MODE` | `FirstUserOnly` | Required for a public pod. `Closed` is also valid once the owner exists. |
 | `HODLER_SECRETS_DIR` | `/data/secrets` | Hodler generates its JWT and credential-encryption keys there on first start. Alternatively set `JWT_SECRET_KEY` and `API_KEY_ENCRYPTION_KEY` (32+ random characters each). |
-| `BITCOIN_BLOCKSTREAM_URL` | `https://blockstream.info/api` | Optional: any Esplora-compatible API, e.g. the user's own Esplora server. |
+| `BITCOIN_ESPLORA_URL` | `https://mempool.space/api` | Optional: any Esplora-compatible API, e.g. the user's own Esplora server. |
 | `MARKET_FEEDS_ENABLED` | `true` | Optional: `false` disables the news and fear-and-greed feeds. |
 
 The container runs as a non-root user (uid 999); `/data` must be writable by it.

@@ -59,7 +59,10 @@ public class OutboxMessageProcessor : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error processing outbox messages");
+                _logger.LogError(
+                    "Error processing outbox messages ({ExceptionType})",
+                    ex.GetType().Name
+                );
             }
 
             try
@@ -188,12 +191,20 @@ public class OutboxMessageProcessor : BackgroundService
         catch (AggregateDomainException exception)
         {
             // Deterministic failures never change on retry.
-            _logger.LogError(exception, "Outbox message {Id} failed with a domain error", claim.Id);
+            _logger.LogError(
+                "Outbox message {Id} failed with a domain error ({ExceptionType})",
+                claim.Id,
+                exception.GetType().Name
+            );
             await MarkFailedAsync(claim.Id, exception.Message, canRetry: false, cancellationToken);
         }
         catch (DomainException exception)
         {
-            _logger.LogError(exception, "Outbox message {Id} failed with a domain error", claim.Id);
+            _logger.LogError(
+                "Outbox message {Id} failed with a domain error ({ExceptionType})",
+                claim.Id,
+                exception.GetType().Name
+            );
             await MarkFailedAsync(claim.Id, exception.Message, canRetry: false, cancellationToken);
         }
         catch (Exception exception)
@@ -201,14 +212,14 @@ public class OutboxMessageProcessor : BackgroundService
             var canRetry = claim.RetryCount < MaxRetryCount;
 
             _logger.LogError(
-                exception,
-                "Failed to process outbox message {Id} (retry {RetryCount}/{MaxRetry})",
+                "Failed to process outbox message {Id} (retry {RetryCount}/{MaxRetry}, {ExceptionType})",
                 claim.Id,
                 claim.RetryCount,
-                MaxRetryCount
+                MaxRetryCount,
+                exception.GetType().Name
             );
 
-            await MarkFailedAsync(claim.Id, exception.Message, canRetry, cancellationToken);
+            await MarkFailedAsync(claim.Id, exception.GetType().Name, canRetry, cancellationToken);
         }
     }
 

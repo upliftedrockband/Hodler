@@ -30,6 +30,9 @@ public interface IBitcoinWallet
     BlockchainNetwork Network { get; }
     DateTimeOffset ConnectedDate { get; }
     DateTimeOffset? LastSynced { get; }
+    DateTimeOffset? LastSyncFailedAt { get; }
+    string? LastSyncFailureCode { get; }
+    BitcoinWalletSyncStatus SyncStatus { get; }
     BitcoinAmount Balance { get; }
     IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
 
@@ -51,6 +54,19 @@ public interface IBitcoinWallet
         IBitcoinBlockchainService blockchainService,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Fetches the balance and complete history without mutating this wallet, so the result can
+    /// be applied to a freshly loaded aggregate.
+    /// </summary>
+    Task<IResult<BitcoinWalletSyncData>> FetchSyncDataAsync(
+        IBitcoinBlockchainService blockchainService,
+        CancellationToken cancellationToken = default
+    );
+
+    IBitcoinWallet ApplySync(BitcoinWalletSyncData data, DateTimeOffset syncedAt);
+
+    IBitcoinWallet WithSyncFailure(DateTimeOffset failedAt, string failureCode);
 
     IBitcoinWallet WithTransactions(IReadOnlyCollection<BlockchainTransaction> transactions);
 

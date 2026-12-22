@@ -1,3 +1,5 @@
+using Hodler.Domain.Portfolios.Models.BitcoinWallets;
+
 namespace Hodler.Contracts.Portfolios.Wallets;
 
 /// <summary>
@@ -9,6 +11,8 @@ namespace Hodler.Contracts.Portfolios.Wallets;
 /// <param name="Balance">Current on-chain balance.</param>
 /// <param name="ConnectedDate">When the wallet was connected.</param>
 /// <param name="LastSynced">When the history was last imported.</param>
+/// <param name="SyncStatus">Syncing until the first success, Failed when the last failure is newer than the last success, otherwise Synced.</param>
+/// <param name="SyncFailureCode">Non-sensitive code of the latest failed sync, such as invalid_address or history_mismatch.</param>
 /// <param name="Transactions">
 /// The most recent transactions. Busy addresses can hold tens of thousands of transactions, so the
 /// payload is capped; <paramref name="TotalTransactionCount"/> carries the full count.
@@ -28,6 +32,8 @@ public record BitcoinWalletDto(
     decimal Balance,
     DateTimeOffset ConnectedDate,
     DateTimeOffset? LastSynced,
+    BitcoinWalletSyncStatus SyncStatus,
+    string? SyncFailureCode,
     IReadOnlyCollection<BlockchainTransactionDto> Transactions,
     string Icon,
     string Color,

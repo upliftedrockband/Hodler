@@ -63,14 +63,13 @@ void main() {
     expect(find.byType(LandingReveal), findsWidgets);
   });
 
-  testWidgets('the RTL hero keeps its floating chips in view', (tester) async {
+  testWidgets('the RTL hero keeps its glass-coin stage in view', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(2000, 1200);
     tester.view.devicePixelRatio = 1;
     try {
       await pumpLanding(tester, locale: const Locale('ar'));
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(LandingPage)),
-      )!;
       expect(
         find.byWidgetPredicate(
           (widget) =>
@@ -80,9 +79,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text(l10n.landingYtd), findsOneWidget);
-      expect(find.text(l10n.landingAvgCost), findsOneWidget);
-      expect(find.text(l10n.landingTaxFree), findsOneWidget);
+      expect(find.text('منذ بداية العام'), findsNothing);
+      expect(find.text('متوسط التكلفة'), findsNothing);
+      expect(find.text('معفى من الضرائب'), findsNothing);
     } finally {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();

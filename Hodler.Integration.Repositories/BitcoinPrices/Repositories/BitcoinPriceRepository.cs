@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Shared.Models;
@@ -54,10 +53,7 @@ public class BitcoinPriceRepository : IBitcoinPriceRepository
         cancellationToken.ThrowIfCancellationRequested();
 
         if (_dbContext.Database.CurrentTransaction is null)
-            _logger.LogWarning(
-                "No active database transaction found while storing bitcoin prices. Stack Trace: {StackTrace}.",
-                new StackTrace()
-            );
+            _logger.LogWarning("Storing bitcoin prices without an active database transaction.");
 
         try
         {
@@ -95,9 +91,12 @@ public class BitcoinPriceRepository : IBitcoinPriceRepository
                 price.OnAfterStore();
 
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            _logger.LogError(e, "Error occurred while storing bitcoin prices");
+            _logger.LogError(
+                "Error occurred while storing bitcoin prices ({ExceptionType}).",
+                exception.GetType().Name
+            );
         }
     }
 
@@ -116,10 +115,9 @@ public class BitcoinPriceRepository : IBitcoinPriceRepository
         cancellationToken.ThrowIfCancellationRequested();
 
         if (_dbContext.Database.CurrentTransaction is null)
-            _logger.LogWarning
-            (
-                "No active database transaction found while storing portfolio ({AggregateRootDate}). Stack Trace: {StackTrace}.", aggregateRoot.Date,
-                new StackTrace()
+            _logger.LogWarning(
+                "Storing bitcoin price {Date} without an active database transaction.",
+                aggregateRoot.Date
             );
 
         try
@@ -145,12 +143,12 @@ public class BitcoinPriceRepository : IBitcoinPriceRepository
 
             var rows = await _dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            _logger.LogError(e,
-                "Error while storing portfolio ({AggregateRootDate}). Stack Trace: {StackTrace}.",
+            _logger.LogError(
+                "Error while storing bitcoin price {Date} ({ExceptionType}).",
                 aggregateRoot.Date,
-                new StackTrace()
+                exception.GetType().Name
             );
         }
     }

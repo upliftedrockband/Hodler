@@ -18,7 +18,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -57,6 +57,12 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                         .HasColumnType("uuid");
 
                     b.Property<string>("Descriptor")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastSyncFailedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastSyncFailureCode")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("LastSynced")
@@ -307,6 +313,12 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("PortfolioId");
 

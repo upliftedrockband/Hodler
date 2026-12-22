@@ -12,7 +12,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     name: i18n('Web UI'),
     id: 'ui',
     description: i18n(
-      'The Hodler web app and API. Point the Hodler Android app at this address.',
+      'The Hodler web app, and the API the Android app connects to',
     ),
     type: 'ui',
     masked: false,

@@ -14,6 +14,7 @@ import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/loading_indicator.dart';
 import 'package:hodler/core/widgets/promo_card.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_sync_status.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/portfolio_summary_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/yearly_performance_dto.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
@@ -28,6 +29,7 @@ import 'package:hodler/features/insights/presentation/widgets/insights_promo_car
 import 'package:hodler/features/wallets/presentation/all_wallets_page.dart';
 import 'package:hodler/features/wallets/presentation/connected_wallets.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
+import 'package:hodler/features/wallets/domain/wallet_sync_message.dart';
 import 'package:hodler/features/wallets/presentation/wallet_edit_sheet.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -78,6 +80,7 @@ class _DashboardPageState extends State<DashboardPage>
   /// every wallet row for an orphan and unlock deletion.
   bool _walletsResolved = false;
   bool _hubConnected = false;
+  final Set<String> _notifiedFailedWalletIds = {};
 
   bool get _sourcesResolved => _wallets != null && _exchanges != null;
 
@@ -411,10 +414,30 @@ class _DashboardPageState extends State<DashboardPage>
         }
       });
     } else if (state is WalletsLoaded) {
+      final previousStatuses = {
+        for (final wallet in _wallets ?? const <BitcoinWalletDto>[])
+          wallet.id: wallet.syncStatus,
+      };
       setState(() {
         _wallets = state.wallets;
         _walletsResolved = true;
       });
+      final l10n = AppLocalizations.of(context)!;
+      for (final wallet in state.wallets) {
+        if (wallet.syncStatus != BitcoinWalletSyncStatus.failed) {
+          _notifiedFailedWalletIds.remove(wallet.id);
+          continue;
+        }
+        final previous = previousStatuses[wallet.id];
+        if (previous != null &&
+            previous != BitcoinWalletSyncStatus.failed &&
+            _notifiedFailedWalletIds.add(wallet.id)) {
+          notificationService.error(
+            context,
+            walletSyncFailureMessage(l10n, wallet.syncFailureCode),
+          );
+        }
+      }
     } else if (state is WalletsError) {
       setState(() {
         _wallets ??= const [];

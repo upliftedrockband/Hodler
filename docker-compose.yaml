@@ -16,9 +16,9 @@ services:
       # Optional dedicated AES-256-GCM key for exchange API credentials. When
       # set it is the primary key; the JWT key is only a decryption fallback.
       ApiKeyEncryption__Key: "${API_KEY_ENCRYPTION_KEY:-}"
-      # Bitcoin history import. Point BlockstreamUrl at your own Esplora to import
+      # Bitcoin history import. Point EsploraUrl at your own Esplora to import
       # deep histories: the public API rate-limits after roughly 600 page requests.
-      Bitcoin__BlockstreamUrl: "${BITCOIN_BLOCKSTREAM_URL:-https://blockstream.info/api}"
+      Bitcoin__EsploraUrl: "${BITCOIN_ESPLORA_URL:-https://mempool.space/api}"
       Bitcoin__MaxTransactionsPerAddress: "${BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS:-2000}"
       Bitcoin__PageRequestIntervalMilliseconds: "${BITCOIN_PAGE_REQUEST_INTERVAL_MS:-1000}"
       # Daily closes of all supported currencies are embedded in the image and

@@ -26,11 +26,6 @@ public class BitcoinAddressTests
         "BC1P0XLXVLHEMJA6C4DQV22UAPCTQUPFHLXM9H8Z3K2E72Q4K9HCZ7VQZK5JJ0",
         "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
     )]
-    // Sample from the bug report; Bech32 itself is case-insensitive.
-    [InlineData(
-        "bc1p5d7rjq7g6rdk2yhzks9smlqtedJ4g2mS22s32t2",
-        "bc1p5d7rjq7g6rdk2yhzks9smlqtedj4g2ms22s32t2"
-    )]
     public void Constructor_NormalizesCaseInsensitiveBech32ToLowercase(
         string address,
         string expected
@@ -62,6 +57,8 @@ public class BitcoinAddressTests
     [InlineData("not-an-address")]
     [InlineData("tb1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq")] // Testnet
     [InlineData("bc1")]
+    [InlineData("1BoatSLRHtKNngkdXEeobR76b53LETtpy")] // Bad Base58 checksum
+    [InlineData("bc1p5d7rjq7g6rdk2yhzks9smlqtedj4g2ms22s32t2")] // Truncated/invalid bech32m
     public void Constructor_RejectsInvalidAddresses(string address)
     {
         Assert.Throws<ArgumentException>(() => new BitcoinAddress(address));

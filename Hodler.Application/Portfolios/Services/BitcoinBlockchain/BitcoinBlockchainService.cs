@@ -14,8 +14,8 @@ using BitcoinAddress = Hodler.Domain.Portfolios.Models.BitcoinWallets.BitcoinAdd
 namespace Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 
 /// <summary>
-/// Reads Bitcoin wallet balances and complete transaction history from Blockstream's
-/// public Esplora API.
+/// Reads Bitcoin wallet balances and complete transaction history from an
+/// Esplora-compatible REST API (mempool.space by default).
 /// </summary>
 /// <remarks>
 /// Esplora returns at most 25 confirmed transactions per page, so the page count is derived from
@@ -26,15 +26,15 @@ namespace Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 /// </remarks>
 public class BitcoinBlockchainService : IBitcoinBlockchainService
 {
-    private const string DefaultBlockstreamUrl = "https://blockstream.info/api";
+    private const string DefaultEsploraUrl = "https://mempool.space/api";
     private const int TransactionsPerPage = 25;
 
     /// <summary>
-    /// Default number of on-chain transactions imported per wallet. The public Blockstream API
-    /// throttles after roughly 600 page requests, so dust-flooded addresses cannot be imported
+    /// Default number of on-chain transactions imported per wallet. Public Esplora providers
+    /// throttle after roughly 600 page requests, so dust-flooded addresses cannot be imported
     /// individually; the newest transactions are imported and the older net is aggregated from the
-    /// on-chain statistics by the portfolio. Raise it (or point <c>blockstreamUrl</c> at a
-    /// self-hosted Esplora) to import deeper histories.
+    /// on-chain statistics by the portfolio. Raise it (or point <c>esploraUrl</c> at a
+    /// self-hosted mempool/Esplora) to import deeper histories.
     /// </summary>
     public const int DefaultMaxTransactionsPerAddress = 2_000;
 
@@ -42,7 +42,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     private const int ProgressLogIntervalPages = 100;
 
     /// <summary>
-    /// Delay between consecutive page requests. The public Blockstream API answers
+    /// Delay between consecutive page requests. Public Esplora providers answer
     /// <c>429 Too Many Requests</c> when paged faster than roughly one request per second, and a
     /// complete history needs thousands of pages.
     /// </summary>
@@ -51,25 +51,25 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     private readonly IHistoricalBitcoinPriceProvider _historicalBitcoinPriceProvider;
     private readonly HttpClient _httpClient;
     private readonly ILogger<BitcoinBlockchainService> _logger;
-    private readonly string _blockstreamUrl;
+    private readonly string _esploraUrl;
     private readonly int _maxTransactionsPerAddress;
     private readonly TimeSpan _pageRequestInterval;
     private DateTimeOffset _lastPageRequestAt = DateTimeOffset.MinValue;
 
     /// <summary>
-    /// Creates a Blockstream-backed blockchain service.
+    /// Creates an Esplora-backed blockchain service.
     /// </summary>
-    /// <param name="httpClient">HTTP client used for Blockstream calls.</param>
+    /// <param name="httpClient">HTTP client used for Esplora calls.</param>
     /// <param name="logger">Logger for request and pagination diagnostics.</param>
     /// <param name="historicalBitcoinPriceProvider">Historical BTC price provider.</param>
-    /// <param name="blockstreamUrl">Optional Blockstream-compatible API base URL, useful for self-hosting and tests.</param>
+    /// <param name="esploraUrl">Optional Esplora-compatible API base URL, useful for self-hosting and tests.</param>
     /// <param name="maxTransactionsPerAddress">Maximum on-chain transactions imported for one wallet.</param>
     /// <param name="pageRequestIntervalMilliseconds">Minimum delay between page requests; 0 disables throttling.</param>
     public BitcoinBlockchainService(
         HttpClient httpClient,
         ILogger<BitcoinBlockchainService> logger,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
-        string? blockstreamUrl = null,
+        string? esploraUrl = null,
         int maxTransactionsPerAddress = DefaultMaxTransactionsPerAddress,
         int pageRequestIntervalMilliseconds = DefaultPageRequestIntervalMilliseconds
     )
@@ -79,9 +79,9 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         _historicalBitcoinPriceProvider =
             historicalBitcoinPriceProvider
             ?? throw new ArgumentNullException(nameof(historicalBitcoinPriceProvider));
-        _blockstreamUrl = string.IsNullOrWhiteSpace(blockstreamUrl)
-            ? DefaultBlockstreamUrl
-            : blockstreamUrl.TrimEnd('/');
+        _esploraUrl = string.IsNullOrWhiteSpace(esploraUrl)
+            ? DefaultEsploraUrl
+            : esploraUrl.TrimEnd('/');
 
         if (maxTransactionsPerAddress <= 0)
             throw new ArgumentOutOfRangeException(nameof(maxTransactionsPerAddress));
@@ -102,7 +102,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         ArgumentNullException.ThrowIfNull(wallet);
 
         var options = CreateJsonOptions();
-        var transactionsByHash = new Dictionary<string, BlockstreamAddressTransactionsResponse>(
+        var transactionsByHash = new Dictionary<string, EsploraTransaction>(
             StringComparer.Ordinal
         );
         var isComplete = true;
@@ -242,9 +242,8 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         if (hitAddressLimit)
         {
             _logger.LogWarning(
-                "Watch-only descriptor {Descriptor} exceeds the {MaxAddresses}-address import limit; "
+                "A watch-only descriptor exceeds the {MaxAddresses}-address import limit; "
                     + "addresses beyond the limit are not tracked",
-                descriptor.Value,
                 BitcoinAddresses.MaxAddresses
             );
         }
@@ -261,10 +260,9 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
 
         _logger.LogDebug(
             "Discovered {UsedAddressCount} used addresses across {ScannedAddressCount} scanned "
-                + "for watch-only descriptor {Descriptor}",
+                + "for a watch-only descriptor",
             used.Count,
-            scanned.Count,
-            descriptor.Value
+            scanned.Count
         );
 
         return BitcoinAddresses.From(discovered);
@@ -279,16 +277,16 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         var encodedAddress = Uri.EscapeDataString(address.Value);
         var stats = await GetAddressStatsAsync(address, options, cancellationToken);
 
-        // Blockstream answers 404 for an address that never appeared on chain; the chain
+        // Esplora answers 404 for an address that never appeared on chain; the chain
         // page then answers 404 too and pagination finishes with an empty history.
         var chainTransactionCount = stats?.ChainStatistics?.TxCount ?? 0;
         var mempoolTransactionCount = stats?.MempoolStatistics?.TxCount ?? 0;
         var onChainTransactionCount = chainTransactionCount + mempoolTransactionCount;
 
-        var result = new List<BlockstreamAddressTransactionsResponse>();
+        var result = new List<EsploraTransaction>();
 
-        var mempool = await GetJsonAsync<BlockstreamAddressTransactionsResponse[]>(
-            $"{_blockstreamUrl}/address/{encodedAddress}/txs/mempool",
+        var mempool = await GetJsonAsync<EsploraTransaction[]>(
+            $"{_esploraUrl}/address/{encodedAddress}/txs/mempool",
             options,
             cancellationToken
         );
@@ -310,8 +308,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         if (boundedByBudget)
         {
             _logger.LogInformation(
-                "Address {Address} has {TransactionCount} transactions; importing the newest {ImportLimit} and aggregating the rest from the on-chain statistics",
-                address,
+                "Wallet address has {TransactionCount} transactions; importing the newest {ImportLimit} and aggregating the rest from the on-chain statistics",
                 onChainTransactionCount,
                 _maxTransactionsPerAddress
             );
@@ -329,10 +326,10 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             await ThrottlePageRequestAsync(cancellationToken);
 
             var requestUri = lastSeenTxid is null
-                ? $"{_blockstreamUrl}/address/{encodedAddress}/txs/chain"
-                : $"{_blockstreamUrl}/address/{encodedAddress}/txs/chain/{lastSeenTxid}";
+                ? $"{_esploraUrl}/address/{encodedAddress}/txs/chain"
+                : $"{_esploraUrl}/address/{encodedAddress}/txs/chain/{lastSeenTxid}";
 
-            var page = await GetJsonAsync<BlockstreamAddressTransactionsResponse[]>(
+            var page = await GetJsonAsync<EsploraTransaction[]>(
                 requestUri,
                 options,
                 cancellationToken
@@ -350,8 +347,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             if (pageNumber % ProgressLogIntervalPages == 0)
             {
                 _logger.LogInformation(
-                    "Importing address {Address}: {Fetched}/{Expected} transactions after {PageNumber} pages",
-                    address,
+                    "Importing wallet history: {Fetched}/{Expected} transactions after {PageNumber} pages",
                     chainFetched,
                     chainTransactionCount,
                     pageNumber
@@ -372,9 +368,8 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             || (chainTransactionCount > 0 && chainFetched >= chainTransactionCount);
 
         _logger.LogDebug(
-            "Fetched {TransactionCount} transactions for address {Address} (complete: {IsComplete})",
+            "Fetched {TransactionCount} transactions for a wallet address (complete: {IsComplete})",
             result.Count,
-            address,
             isComplete
         );
 
@@ -398,7 +393,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
 
     private async Task<List<BlockchainTransaction>> MapTransactionsAsync(
         IBitcoinWallet wallet,
-        IEnumerable<BlockstreamAddressTransactionsResponse> transactions,
+        IEnumerable<EsploraTransaction> transactions,
         CancellationToken cancellationToken
     )
     {
@@ -586,7 +581,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     }
 
     private static string ResolveFromAddress(
-        BlockstreamAddressTransactionsResponse transaction,
+        EsploraTransaction transaction,
         IReadOnlySet<string> walletAddresses,
         IBitcoinWallet wallet,
         bool isReceived
@@ -611,7 +606,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     }
 
     private static string ResolveToAddress(
-        BlockstreamAddressTransactionsResponse transaction,
+        EsploraTransaction transaction,
         IReadOnlySet<string> walletAddresses,
         IBitcoinWallet wallet,
         bool isReceived
@@ -645,14 +640,14 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             : DateTimeOffset.UtcNow;
     }
 
-    private async Task<BlockstreamAddressResponse?> GetAddressStatsAsync(
+    private async Task<EsploraAddressResponse?> GetAddressStatsAsync(
         BitcoinAddress address,
         JsonSerializerOptions options,
         CancellationToken cancellationToken
     )
     {
-        var requestUri = $"{_blockstreamUrl}/address/{Uri.EscapeDataString(address.Value)}";
-        return await GetJsonAsync<BlockstreamAddressResponse>(requestUri, options, cancellationToken);
+        var requestUri = $"{_esploraUrl}/address/{Uri.EscapeDataString(address.Value)}";
+        return await GetJsonAsync<EsploraAddressResponse>(requestUri, options, cancellationToken);
     }
 
     private async Task<T?> GetJsonAsync<T>(
@@ -678,9 +673,8 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
             var delay = GetRetryDelay(response, attempt);
 
             _logger.LogWarning(
-                "Blockstream returned {StatusCode} for {RequestUri}; retrying in {Delay} (attempt {Attempt}/{MaxAttempts})",
+                "Blockchain API returned {StatusCode}; retrying in {Delay} (attempt {Attempt}/{MaxAttempts})",
                 (int)response.StatusCode,
-                requestUri,
                 delay,
                 attempt,
                 MaxHttpAttempts
@@ -722,7 +716,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         };
     }
 
-    private static long CalculateBalance(BlockstreamBitcoinStatistics? statistics) =>
+    private static long CalculateBalance(EsploraAddressStatistics? statistics) =>
         statistics is null ? 0 : statistics.FundedTxoSum - statistics.SpentTxoSum;
 
     private static JsonSerializerOptions CreateJsonOptions() =>
@@ -733,7 +727,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         };
 
     private sealed record AddressHistory(
-        List<BlockstreamAddressTransactionsResponse> Transactions,
+        List<EsploraTransaction> Transactions,
         bool IsComplete,
         long OnChainTransactionCount
     );

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
+  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.1-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=111111&logo=dotnet&logoColor=white" alt=".NET 10"></a>
   <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-3.44.7-02569B?style=flat-square&labelColor=111111&logo=flutter&logoColor=white" alt="Flutter 3.44.7"></a>
@@ -105,6 +105,11 @@ watch-only Bitcoin wallets, reconciled against the chain.
   <a href="https://github.com/upliftedrockband/umbrel-app-store"><img src="https://img.shields.io/badge/Umbrel-Community%20App%20Store-F7931A?style=for-the-badge&labelColor=111111&logo=umbrel&logoColor=white" alt="Umbrel Community App Store"></a>
 </p>
 
+<p align="center">
+  <strong>Deploy with One Click</strong><br/><br/>
+  <a href="https://zenith.hosting/host/hodler"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith"></a>
+</p>
+
 ## Quick start (self-hosting)
 
 ```bash
@@ -137,9 +142,9 @@ every `v*.*.*` release tag.
 | `CACHE_PASSWORD` | Password for the bundled Redis instance. Redis is optional: without a cache connection the API uses an in-memory cache (run a single instance). |
 | `JWT_SECRET_KEY` | **Required outside Development.** JWT signing key and primary exchange-credential key; startup fails when it is empty. Generate one with `openssl rand -hex 32`. |
 | `API_KEY_ENCRYPTION_KEY` | Optional dedicated AES-256-GCM key for exchange credentials. When set it is the primary key; the JWT key is kept only as a decryption fallback. |
-| `BITCOIN_BLOCKSTREAM_URL` | Esplora endpoint for wallet history. Point it at your own instance to remove the public rate limit. |
+| `BITCOIN_ESPLORA_URL` | Esplora endpoint for wallet history (`https://mempool.space/api` by default). Point it at your own mempool/Esplora instance to keep lookups private and remove the public rate limit; a custom URL wins over local detection. |
 | `BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS` | Newest on-chain transactions imported per address (default `2000`). |
-| `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Blockstream page requests (default `1000`). |
+| `BITCOIN_PAGE_REQUEST_INTERVAL_MS` | Delay between Esplora page requests (default `1000`). |
 | `BITCOIN_PRICES_SEED_ENABLED` | Set to `false` to skip the embedded price seed on startup. |
 | `REGISTRATION_MODE` | `Open` (default), `FirstUserOnly` (only the first account signs up; it becomes the administrator and sign-up then closes) or `Closed`. Use `FirstUserOnly` or `Closed` for anything reachable from the internet; administrators create further accounts in **Settings → Administration**, where they also switch the optional feeds on or off. |
 | `HODLER_ADMIN_EMAIL` | Optional. On an existing instance that has no administrator, this account is promoted instead of the oldest active one (which is the default). Ignored once an administrator exists. |
@@ -457,9 +462,10 @@ this repository are chosen to stay inside them.
   recent 365 days, used by the runtime fallback and when the seed is refreshed.
 - [Bitpanda API](https://developers.bitpanda.com/) — current Bitcoin ticker used for real-time
   portfolio values, and the spot trade history imported when a Bitpanda account is connected.
-- [Blockstream Esplora API](https://github.com/Blockstream/esplora/blob/master/API.md) —
-  on-chain wallet transactions, address balances and fee data for watch-only wallets. Point
-  `Bitcoin__BlockstreamUrl` at a self-hosted Esplora instance to avoid the public rate limit.
+- [Esplora REST API](https://mempool.space/docs/api/rest) —
+  on-chain wallet transactions, address balances and fee data for watch-only wallets
+  (mempool.space by default). Point `Bitcoin__EsploraUrl` at a self-hosted mempool/Esplora
+  instance to avoid the public rate limit and keep wallet lookups on your network.
 - [Kraken API](https://docs.kraken.com/api/) — ledger and trade history imported when a Kraken
   account is connected.
 - [CryptoClients.Net](https://github.com/JKorf/CryptoClients.Net) — the exchange-agnostic spot

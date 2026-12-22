@@ -52,11 +52,11 @@ public abstract class CommandHandler<TRequest, TResponse>(ITransactionService tr
                 }
 
                 logger.LogError(
-                    exception,
-                    message: "Attempt {Attempt} of {MaxRetries} failed while handling {RequestType}.",
+                    message: "Attempt {Attempt} of {MaxRetries} failed while handling {RequestType} ({ExceptionType}).",
                     attempt,
                     MaxRetries,
-                    typeof(TRequest).Name
+                    typeof(TRequest).Name,
+                    exception.GetType().Name
                 );
 
                 throw;

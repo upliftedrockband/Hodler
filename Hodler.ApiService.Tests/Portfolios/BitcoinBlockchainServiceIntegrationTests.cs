@@ -11,14 +11,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Hodler.ApiService.Tests.Portfolios;
 
 /// <summary>
-/// Live proof-of-concept against Blockstream's public API. These tests are opt-in so the
+/// Live proof-of-concept against a public Esplora API (mempool.space by default). These tests are opt-in so the
 /// default CI suite stays offline; run them with <c>HODLER_RUN_LIVE_TESTS=1</c>.
 /// </summary>
 [Trait("Category", "Integration")]
 public class BitcoinBlockchainServiceIntegrationTests
 {
     // BIP84 test-vector address from BIP84; it has 180 confirmed transactions, enough
-    // to require several Blockstream pages.
+    // to require several Esplora pages.
     private const string PaginatedAddress = "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu";
 
     // Same BIP84 account, second address. It has a short history and proves that the
@@ -32,11 +32,11 @@ public class BitcoinBlockchainServiceIntegrationTests
         Environment.GetEnvironmentVariable("HODLER_RUN_LIVE_TESTS") == "1";
 
     /// <summary>
-    /// Esplora endpoint used by the live tests. Point it at another deployment (for example
-    /// mempool.space) when the public Blockstream API is rate-limiting the machine.
+    /// Esplora endpoint used by the live tests. Override it with HODLER_LIVE_ESPLORA_URL when the
+    /// public default is rate-limiting the machine.
     /// </summary>
-    private static string? BlockstreamUrl =>
-        Environment.GetEnvironmentVariable("HODLER_LIVE_BLOCKSTREAM_URL");
+    private static string? EsploraUrl =>
+        Environment.GetEnvironmentVariable("HODLER_LIVE_ESPLORA_URL");
 
     [Fact]
     public async Task GetTransactionsAsync_WithPublicAddress_ReturnsMoreThanOnePage()
@@ -139,7 +139,7 @@ public class BitcoinBlockchainServiceIntegrationTests
             NullLogger<BitcoinBlockchainService>.Instance,
             new StubHistoricalBitcoinPriceProvider(),
             pageRequestIntervalMilliseconds: 0,
-            blockstreamUrl: BlockstreamUrl
+            esploraUrl: EsploraUrl
         );
 
     private static IBitcoinWallet CreateWallet(params string[] addresses) =>

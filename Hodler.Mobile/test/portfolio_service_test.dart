@@ -10,6 +10,7 @@ class _RecordingAdapter implements HttpClientAdapter {
 
   final List<int> statuses;
   final List<Map<String, dynamic>> payloads = [];
+  final List<String> paths = [];
 
   @override
   Future<ResponseBody> fetch(
@@ -17,7 +18,12 @@ class _RecordingAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    payloads.add(Map<String, dynamic>.from(options.data as Map));
+    payloads.add(
+      options.data is Map
+          ? Map<String, dynamic>.from(options.data as Map)
+          : <String, dynamic>{},
+    );
+    paths.add(options.path);
     final status = statuses[payloads.length - 1];
     return ResponseBody.fromString(
       status == 200 ? '' : '{"error":"invalid payload"}',
@@ -177,4 +183,23 @@ void main() {
       expect(adapter.payloads.last['addresses'], ['bc1qfirst']);
     },
   );
+
+  test('retryWalletSync posts to the wallet sync endpoint', () async {
+    final adapter = _RecordingAdapter([202]);
+    final service = _serviceWith(adapter);
+
+    final result = await service.retryWalletSync('wallet-123');
+
+    expect(result.isLeft(), isTrue);
+    expect(adapter.paths.single, '/api/Portfolio/Wallets/wallet-123/sync');
+  });
+
+  test('retryWalletSync reports a failed request', () async {
+    final adapter = _RecordingAdapter([429]);
+    final service = _serviceWith(adapter);
+
+    final result = await service.retryWalletSync('wallet-123');
+
+    expect(result.isRight(), isTrue);
+  });
 }

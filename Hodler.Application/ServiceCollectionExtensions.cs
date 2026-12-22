@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IPortfolioQueryService, PortfolioQueryService>();
         services.AddScoped<IPortfolioCommandService, PortfolioCommandService>();
+        services.AddScoped<BitcoinWalletSyncRunner>();
         services.AddScoped<IBitcoinBlockchainService, BitcoinBlockchainService>();
         services.AddScoped<IAuthTokenIssuer, AuthTokenIssuer>();
         services.AddScoped<IRegistrationStatusProvider, RegistrationStatusProvider>();

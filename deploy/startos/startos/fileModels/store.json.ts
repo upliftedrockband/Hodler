@@ -11,8 +11,6 @@ const shape = z.looseObject({
   apiKeyEncryptionKey: z.string().optional().catch(undefined),
   // Esplora-compatible REST API used to read watch-only wallet history.
   esploraUrl: z.string().catch(defaultEsploraUrl),
-  // Optional third-party news headlines and fear and greed index.
-  marketFeedsEnabled: z.boolean().catch(true),
 })
 
 export const storeJson = FileHelper.json(

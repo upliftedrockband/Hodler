@@ -13,19 +13,32 @@ internal sealed class CachedHttpClient : IDisposable
 {
     private const int MaxAttempts = 5;
     private static readonly TimeSpan MinimumRequestInterval = TimeSpan.FromMilliseconds(350);
+    private static readonly TimeSpan DefaultRequestTimeout = TimeSpan.FromSeconds(30);
 
     private readonly string _cacheDirectory;
     private readonly HttpClient _httpClient;
     private readonly bool _useCache;
+    private readonly TimeSpan _requestTimeout;
+    private readonly Func<int, TimeSpan> _retryDelay;
     private DateTimeOffset _lastRequestAt = DateTimeOffset.MinValue;
 
-    public CachedHttpClient(string cacheDirectory, bool useCache)
+    public CachedHttpClient(
+        string cacheDirectory,
+        bool useCache,
+        HttpMessageHandler? handler = null,
+        TimeSpan? requestTimeout = null,
+        Func<int, TimeSpan>? retryDelay = null
+    )
     {
         _cacheDirectory = cacheDirectory;
         _useCache = useCache;
-        _httpClient = new HttpClient
+        _requestTimeout = requestTimeout ?? DefaultRequestTimeout;
+        _retryDelay = retryDelay ?? DefaultRetryDelay;
+        _httpClient = new HttpClient(handler ?? new HttpClientHandler(), disposeHandler: true)
         {
-            Timeout = TimeSpan.FromSeconds(90)
+            // Each attempt has its own timeout so a slow response can be retried instead of
+            // aborting the whole refresh.
+            Timeout = Timeout.InfiniteTimeSpan,
         };
         _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
             "Hodler-PriceHistoryImport/1.0 (+https://github.com/upliftedrockband/Hodler)"
@@ -36,6 +49,7 @@ internal sealed class CachedHttpClient : IDisposable
     public async Task<string> GetStringAsync(string url, CancellationToken cancellationToken)
     {
         var cacheFile = CacheFile(url);
+        var host = new Uri(url).Host;
 
         if (_useCache && File.Exists(cacheFile))
             return await File.ReadAllTextAsync(cacheFile, cancellationToken);
@@ -44,32 +58,80 @@ internal sealed class CachedHttpClient : IDisposable
         {
             await ThrottleAsync(cancellationToken);
 
-            using var response = await _httpClient.GetAsync(url, cancellationToken);
+            using var attemptCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken
+            );
+            attemptCancellation.CancelAfter(_requestTimeout);
 
-            if (response.IsSuccessStatusCode)
+            HttpResponseMessage? response = null;
+            string? body = null;
+
+            try
             {
-                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                response = await _httpClient.GetAsync(url, attemptCancellation.Token);
 
-                if (_useCache)
-                {
-                    Directory.CreateDirectory(_cacheDirectory);
-                    await File.WriteAllTextAsync(cacheFile, body, cancellationToken);
-                }
-
-                return body;
+                if (response.IsSuccessStatusCode)
+                    body = await response.Content.ReadAsStringAsync(attemptCancellation.Token);
             }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                response?.Dispose();
 
-            if (attempt >= MaxAttempts || !IsTransient(response.StatusCode))
-                throw new HttpRequestException(
-                    $"GET {url} failed with HTTP {(int)response.StatusCode} {response.ReasonPhrase}."
+                if (attempt >= MaxAttempts)
+                    throw new HttpRequestException(
+                        $"GET {url} timed out after {_requestTimeout.TotalSeconds:0}s."
+                    );
+
+                var delay = _retryDelay(attempt);
+                Console.WriteLine(
+                    $"    Timeout from {host}; retrying in {delay.TotalSeconds:0}s (attempt {attempt}/{MaxAttempts})"
                 );
 
-            var delay = GetRetryDelay(response, attempt);
-            Console.WriteLine(
-                $"    HTTP {(int)response.StatusCode} from {new Uri(url).Host}; retrying in {delay.TotalSeconds:0}s (attempt {attempt}/{MaxAttempts})"
-            );
+                await Task.Delay(delay, cancellationToken);
+                continue;
+            }
+            catch (HttpRequestException) when (attempt < MaxAttempts)
+            {
+                response?.Dispose();
 
-            await Task.Delay(delay, cancellationToken);
+                var delay = _retryDelay(attempt);
+                Console.WriteLine(
+                    $"    Request to {host} failed; retrying in {delay.TotalSeconds:0}s (attempt {attempt}/{MaxAttempts})"
+                );
+
+                await Task.Delay(delay, cancellationToken);
+                continue;
+            }
+
+            using (response)
+            {
+                if (response is not null && response.IsSuccessStatusCode)
+                {
+                    if (_useCache)
+                    {
+                        Directory.CreateDirectory(_cacheDirectory);
+                        await File.WriteAllTextAsync(cacheFile, body!, cancellationToken);
+                    }
+
+                    return body!;
+                }
+
+                if (response is not null
+                    && (attempt >= MaxAttempts || !IsTransient(response.StatusCode)))
+                    throw new HttpRequestException(
+                        $"GET {url} failed with HTTP {(int)response.StatusCode} {response.ReasonPhrase}."
+                    );
+
+                if (response is null)
+                    throw new HttpRequestException($"GET {url} failed before a response was received.");
+
+                var delay = GetRetryDelay(response, attempt);
+                Console.WriteLine(
+                    $"    HTTP {(int)response.StatusCode} from {host}; retrying in {delay.TotalSeconds:0}s (attempt {attempt}/{MaxAttempts})"
+                );
+
+                await Task.Delay(delay, cancellationToken);
+            }
         }
     }
 
@@ -112,6 +174,9 @@ internal sealed class CachedHttpClient : IDisposable
         if (retryAfter?.Date is { } date && date > DateTimeOffset.UtcNow)
             return date - DateTimeOffset.UtcNow;
 
-        return TimeSpan.FromSeconds(Math.Pow(2, attempt + 1));
+        return DefaultRetryDelay(attempt);
     }
+
+    private static TimeSpan DefaultRetryDelay(int attempt) =>
+        TimeSpan.FromSeconds(Math.Pow(2, attempt + 1));
 }

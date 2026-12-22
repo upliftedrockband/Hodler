@@ -1,4 +1,5 @@
-using System.Text.RegularExpressions;
+using NBitcoin;
+using NBitcoinAddress = NBitcoin.BitcoinAddress;
 
 namespace Hodler.Domain.Portfolios.Models.BitcoinWallets;
 
@@ -19,14 +20,18 @@ public partial class BitcoinAddress
         if (value.StartsWith("bc1", StringComparison.OrdinalIgnoreCase))
             value = value.ToLowerInvariant();
 
-        if (!BitcoinAddressRegex().IsMatch(value))
-            throw new ArgumentException($"Invalid Bitcoin address format for provided address ({bitcoinAddress}).");
+        try
+        {
+            NBitcoinAddress.Create(value, Network.Main);
+        }
+        catch (Exception exception) when (exception is FormatException or ArgumentException)
+        {
+            // Do not echo the supplied value: it may be a user's address.
+            throw new ArgumentException("Invalid Bitcoin address format.", nameof(bitcoinAddress));
+        }
 
         Value = value;
     }
-
-    [GeneratedRegex("^(?:bc1[a-z0-9]{25,87}|[13][1-9A-HJ-NP-Za-km-z]{25,39})$")]
-    private static partial Regex BitcoinAddressRegex();
 
     public override string ToString() => Value;
 }

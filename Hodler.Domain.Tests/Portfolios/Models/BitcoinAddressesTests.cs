@@ -51,13 +51,12 @@ public class BitcoinAddressesTests
     [Fact]
     public void Constructor_ThrowsWhenTheSetExceedsTheLimit()
     {
-        const string base58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
         var addresses = Enumerable
             .Range(0, BitcoinAddresses.MaxAddresses + 1)
-            .Select(index => new BitcoinAddress(
-                "1BoatSLRHtKNngkdXEeobR76b53LETtpy"
-                + base58[index / base58.Length]
-                + base58[index % base58.Length]
+            .Select(_ => new BitcoinAddress(
+                new NBitcoin.Key().PubKey
+                    .GetAddress(NBitcoin.ScriptPubKeyType.Legacy, NBitcoin.Network.Main)
+                    .ToString()
             ))
             .ToList();
 
@@ -70,11 +69,7 @@ public class BitcoinAddressesTests
         var addresses = new BitcoinAddresses([new BitcoinAddress(AddressA)]);
 
         Assert.True(addresses.ContainsAddress(new BitcoinAddress(AddressA)));
-        Assert.False(
-            addresses.ContainsAddress(
-                new BitcoinAddress(AddressA[..^1] + (AddressA[^1] == 'U' ? 'V' : 'U'))
-            )
-        );
+        Assert.False(addresses.ContainsAddress(new BitcoinAddress(AddressB)));
     }
 
     [Fact]

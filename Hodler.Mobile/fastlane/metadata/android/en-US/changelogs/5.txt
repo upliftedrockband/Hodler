@@ -1,0 +1,1 @@
+Security and reliability update: wallet sync now shows clear failed states with explanations and an inline retry, invalid addresses are rejected, and exchange credentials and logs are better protected. mempool.space is the default Esplora provider with automatic local mempool/Esplora preference, and Zenith one-click deployment is available.

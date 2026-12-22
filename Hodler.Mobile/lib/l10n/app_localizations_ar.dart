@@ -1219,6 +1219,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get synced => 'متزامن';
 
   @override
+  String get syncing => 'جارٍ المزامنة';
+
+  @override
+  String get syncFailed => 'فشلت المزامنة';
+
+  @override
+  String get invalidWalletAddress => 'عنوان محفظة غير صالح';
+
+  @override
+  String get retrySync => 'إعادة محاولة المزامنة';
+
+  @override
+  String get syncFailedGeneric =>
+      'تعذرت مزامنة المحفظة. تحقق من الاتصال بخادم Esplora/mempool وحاول مرة أخرى.';
+
+  @override
+  String get syncFailedProvider =>
+      'تعذر على Hodler مزامنة هذه المحفظة. تحقق من أن العنوان صالح وأن خادم Esplora/mempool متاح، ثم حاول مرة أخرى.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'هذا ليس عنوان بيتكوين صالحًا. أزل هذه المحفظة وأعد توصيلها بالعنوان الصحيح.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'لا تتطابق المعاملات المستوردة مع رصيد المحفظة. حاول المزامنة مرة أخرى.';
+
+  @override
+  String get retryRequestFailed =>
+      'تعذر بدء محاولة مزامنة جديدة. حاول مرة أخرى بعد قليل.';
+
+  @override
   String get watchOnly => 'للمراقبة فقط';
 
   @override
@@ -1749,15 +1781,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get landingIllustrative =>
       'بيانات توضيحية — أرقامك الحقيقية تأتي من خادمك.';
-
-  @override
-  String get landingYtd => 'منذ بداية العام';
-
-  @override
-  String get landingAvgCost => 'متوسط التكلفة';
-
-  @override
-  String get landingTaxFree => 'معفى من الضرائب';
 
   @override
   String get landingWallets => 'المحافظ';
@@ -2374,7 +2397,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'قد يشمل تشغيل نسخة Hodler المستلمين التاليين:\n\n- مزوّد الاستضافة: يستضيف هذه النسخة ويعالج البيانات نيابة عن المشغّل وفقًا للمادة 28 من GDPR.\n- CoinGecko: يجلب أسعار سوق البيتكوين. لا تحتوي الطلبات على بيانات حساب أو محفظة، لكن المزوّد يرى عنوان IP للخادم أو لجهازك.\n- Blockstream (Esplora): يبحث في معاملات الشبكة. تُرسل العناوين التي توصلها إلى هذه الخدمة، مما يكشف أن هذه النسخة تراقبها.\n- البورصات المتصلة: فقط عند توصيل إحداها. يُستخدم مفتاح API لقراءة الأرصدة والصفقات.\n\nلا تُباع أي بيانات. ولا توجد إعلانات أو تحليلات أو تتبّع.';
+      'قد يشمل تشغيل نسخة Hodler المستلمين التاليين:\n\n- مزوّد الاستضافة: يستضيف هذه النسخة ويعالج البيانات نيابة عن المشغّل وفقًا للمادة 28 من GDPR.\n- CoinGecko: يجلب أسعار سوق البيتكوين. لا تحتوي الطلبات على بيانات حساب أو محفظة، لكن المزوّد يرى عنوان IP للخادم أو لجهازك.\n- واجهة Esplora (mempool.space افتراضيًا): تبحث في معاملات الشبكة. تُرسل العناوين التي توصلها إلى الخدمة المضبوطة، مما يكشف أن هذه النسخة تراقبها.\n- البورصات المتصلة: فقط عند توصيل إحداها. يُستخدم مفتاح API لقراءة الأرصدة والصفقات.\n\nلا تُباع أي بيانات. ولا توجد إعلانات أو تحليلات أو تتبّع.';
 
   @override
   String get privacyDocTransfersTitle =>
@@ -2382,7 +2405,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyDocTransfersBody =>
-      'يقع بعض المستلمين في الولايات المتحدة (CoinGecko وBlockstream وGitHub وBuy Me a Coffee وKo-fi). ويحدث النقل عندما تتصل النسخة بهذه الخدمات أو عندما تفتح رابطًا خارجيًا.\n\nوعند الاقتضاء، يستند النقل إلى قرار كفاية مثل إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة، أو إلى البنود التعاقدية القياسية (المادة 46 من GDPR). وإذا لم ينطبق أي منهما، يستند النقل إلى المادة 49(1)(b) من GDPR لأنه ضروري لتقديم الخدمة التي طلبتها.\n\nالاستضافة الذاتية تُبقي مزيدًا من ذلك داخل بنيتك التحتية: شغّل واجهة API ونسخة Esplora خاصة بك، ولن تخرج العناوين من خادمك.';
+      'قد يقع بعض المستلمين خارج الاتحاد الأوروبي/المنطقة الاقتصادية الأوروبية (CoinGecko وGitHub وBuy Me a Coffee وKo-fi ومزوّد Esplora المضبوط). ويحدث النقل عندما تتصل النسخة بهذه الخدمات أو عندما تفتح رابطًا خارجيًا.\n\nوعند الاقتضاء، يستند النقل إلى قرار كفاية مثل إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة، أو إلى البنود التعاقدية القياسية (المادة 46 من GDPR). وإذا لم ينطبق أي منهما، يستند النقل إلى المادة 49(1)(b) من GDPR لأنه ضروري لتقديم الخدمة التي طلبتها.\n\nالاستضافة الذاتية تُبقي مزيدًا من ذلك داخل بنيتك التحتية: شغّل واجهة API ونسخة Esplora خاصة بك، ولن تخرج العناوين من خادمك.';
 
   @override
   String get privacyDocRetentionTitle => 'مدة الاحتفاظ بالبيانات';

@@ -70,8 +70,12 @@ builder.Services
     .AddApplication()
     .AddExternalApis();
 
-// Blockstream (or a self-hosted Esplora) is configurable so deployments can raise the
-// import depth or remove the public API's rate limit.
+// An explicit Esplora URL (or mempool.space by default) is resolved once at startup.
+// A local mempool/Esplora instance is preferred when one answers; the chosen endpoint is
+// used for every request, with no silent fallback between providers.
+var esploraUrl = await EsploraEndpointResolver.ResolveAsync(builder.Configuration);
+builder.Configuration["Bitcoin:EsploraUrl"] = esploraUrl;
+
 builder.Services.AddScoped<IBitcoinBlockchainService>(serviceProvider =>
 {
     var bitcoinSection = serviceProvider.GetRequiredService<IConfiguration>().GetSection("Bitcoin");
@@ -80,7 +84,7 @@ builder.Services.AddScoped<IBitcoinBlockchainService>(serviceProvider =>
         serviceProvider.GetRequiredService<HttpClient>(),
         serviceProvider.GetRequiredService<ILogger<BitcoinBlockchainService>>(),
         serviceProvider.GetRequiredService<IHistoricalBitcoinPriceProvider>(),
-        bitcoinSection["BlockstreamUrl"],
+        esploraUrl,
         bitcoinSection.GetValue(
             "MaxTransactionsPerAddress",
             BitcoinBlockchainService.DefaultMaxTransactionsPerAddress
@@ -108,6 +112,20 @@ builder.Services.AddRateLimiter(options =>
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitWalletSync,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 3,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 }
@@ -298,6 +316,9 @@ builder.Services
 builder.AddHodlerCache();
 builder.AddAuthentication();
 builder.AddRepositories();
+builder.Services
+    .AddHealthChecks()
+    .AddCheck<DatabaseReadinessHealthCheck>("database", tags: ["ready"]);
 var swaggerEnabled = builder.Environment.IsDevelopment()
                      || builder.Configuration.GetValue("Swagger:Enabled", false);
 if (swaggerEnabled)
@@ -341,41 +362,7 @@ app.UseExceptionHandler();
 app.Use(
     async (context, next) =>
     {
-        context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-        context.Response.Headers.Append("X-Frame-Options", "DENY");
-        context.Response.Headers.Append("Referrer-Policy", "no-referrer");
-        context.Response.Headers.Append(
-            "Permissions-Policy",
-            "camera=(), microphone=(), geolocation=()"
-        );
-
-        // The API also serves the Flutter web shell. A CSP limits what an injected
-        // script could load or exfiltrate to, and blocks framing/plugins outright.
-        // Flutter's bootstrap and the optional CanvasKit CDN need inline/eval and
-        // gstatic; everything else stays same-origin.
-        context.Response.Headers.Append(
-            "Content-Security-Policy",
-            "default-src 'self'; base-uri 'self'; form-action 'self'; "
-                + "frame-ancestors 'none'; object-src 'none'; "
-                + "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.gstatic.com; "
-                + "style-src 'self' 'unsafe-inline'; "
-                + "img-src 'self' data: blob:; "
-                + "font-src 'self' data: https://www.gstatic.com; "
-                + "connect-src 'self' https://www.gstatic.com; "
-                + "worker-src 'self' blob:"
-        );
-
-        // Browsers only honour HSTS over HTTPS, so it is safe to send on plain
-        // HTTP as well; this also covers a proxy that does not forward the
-        // original scheme.
-        context.Response.Headers.Append(
-            "Strict-Transport-Security",
-            "max-age=31536000; includeSubDomains"
-        );
-
-        if (context.Request.Path.StartsWithSegments("/api"))
-            context.Response.Headers.Append("Cache-Control", "no-store");
-
+        SecurityHeaders.Apply(context);
         await next();
     }
 );

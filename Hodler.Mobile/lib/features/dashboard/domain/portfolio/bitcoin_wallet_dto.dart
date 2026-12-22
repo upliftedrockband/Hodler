@@ -1,5 +1,7 @@
 import 'package:hodler/features/transactions/domain/blockchain_transaction_dto.dart';
 
+import 'bitcoin_wallet_sync_status.dart';
+
 class BitcoinWalletDto {
   final String id;
   final String walletName;
@@ -7,6 +9,8 @@ class BitcoinWalletDto {
   final double balance;
   final DateTime connectedDate;
   final DateTime? lastSynced;
+  final BitcoinWalletSyncStatus syncStatus;
+  final String? syncFailureCode;
   final List<BlockchainTransactionDto> transactions;
 
   /// Total transactions imported for the wallet. [transactions] only carries the
@@ -27,13 +31,19 @@ class BitcoinWalletDto {
     required this.balance,
     required this.connectedDate,
     this.lastSynced,
+    BitcoinWalletSyncStatus? syncStatus,
+    this.syncFailureCode,
     required this.transactions,
     int? totalTransactionCount,
     required this.icon,
     required this.color,
     this.brand,
     this.treatTransactionsAsInvestments = false,
-  }) : totalTransactionCount = totalTransactionCount ?? transactions.length;
+  }) : totalTransactionCount = totalTransactionCount ?? transactions.length,
+       syncStatus = syncStatus ??
+           (lastSynced != null
+               ? BitcoinWalletSyncStatus.synced
+               : BitcoinWalletSyncStatus.syncing);
   factory BitcoinWalletDto.fromJson(Map<String, dynamic> json) {
     return BitcoinWalletDto(
       id: json['id'] ?? json['Id'] ?? '',
@@ -46,6 +56,16 @@ class BitcoinWalletDto {
       lastSynced: json['lastSynced'] != null
           ? DateTime.parse(json['lastSynced'])
           : null,
+      syncStatus: json['syncStatus'] != null || json['SyncStatus'] != null
+          ? BitcoinWalletSyncStatus.fromJson(
+              json['syncStatus'] ?? json['SyncStatus'],
+            )
+          : (json['lastSynced'] != null
+                ? BitcoinWalletSyncStatus.synced
+                : BitcoinWalletSyncStatus.syncing),
+      syncFailureCode:
+          json['syncFailureCode'] as String? ??
+          json['SyncFailureCode'] as String?,
       transactions: (json['transactions'] ?? json['Transactions'] ?? [])
           .map<BlockchainTransactionDto>(
             (e) => BlockchainTransactionDto.fromJson(e),
@@ -71,6 +91,8 @@ class BitcoinWalletDto {
       'balance': balance,
       'connectedDate': connectedDate.toIso8601String(),
       'lastSynced': lastSynced?.toIso8601String(),
+      'syncStatus': syncStatus.value,
+      'syncFailureCode': syncFailureCode,
       'transactions':
           transactions.map((transaction) => transaction.toJson()).toList(),
       'totalTransactionCount': totalTransactionCount,

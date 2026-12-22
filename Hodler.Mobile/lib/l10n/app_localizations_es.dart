@@ -1242,6 +1242,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String get synced => 'Sincronizado';
 
   @override
+  String get syncing => 'Sincronizando';
+
+  @override
+  String get syncFailed => 'Sincronización fallida';
+
+  @override
+  String get invalidWalletAddress => 'Dirección de cartera no válida';
+
+  @override
+  String get retrySync => 'Reintentar sincronización';
+
+  @override
+  String get syncFailedGeneric =>
+      'No se pudo sincronizar la cartera. Comprueba la conexión con el servidor Esplora/mempool e inténtalo de nuevo.';
+
+  @override
+  String get syncFailedProvider =>
+      'Hodler no pudo sincronizar esta cartera. Comprueba que la dirección sea válida y que el servidor Esplora/mempool esté disponible, e inténtalo de nuevo.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'Esta no es una dirección de Bitcoin válida. Elimina esta cartera y vuelve a conectarla con la dirección correcta.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'Las transacciones importadas no coinciden con el saldo de la cartera. Vuelve a intentar la sincronización.';
+
+  @override
+  String get retryRequestFailed =>
+      'No se pudo iniciar otro intento de sincronización. Inténtalo de nuevo en un momento.';
+
+  @override
   String get watchOnly => 'Solo observación';
 
   @override
@@ -1784,15 +1816,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get landingIllustrative =>
       'Datos ilustrativos: los reales los aporta tu servidor.';
-
-  @override
-  String get landingYtd => 'En el año';
-
-  @override
-  String get landingAvgCost => 'Coste medio';
-
-  @override
-  String get landingTaxFree => 'Sin impuestos';
 
   @override
   String get landingWallets => 'Carteras';
@@ -2417,14 +2440,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinGecko: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- Blockstream (Esplora): consulta transacciones de la cadena. Las direcciones que conectas se envían a este servicio, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
+      'El funcionamiento de una instancia de Hodler puede implicar estos destinatarios:\n\n- Proveedor de alojamiento: aloja esta instancia y trata datos por cuenta del operador según el art. 28 del RGPD.\n- CoinGecko: obtiene precios de mercado de Bitcoin. Las solicitudes no contienen datos de cuenta ni de cartera, pero el proveedor ve la dirección IP del servidor o de tu dispositivo.\n- API de Esplora (mempool.space por defecto): consulta transacciones de la cadena. Las direcciones que conectas se envían al servicio configurado, lo que revela que esta instancia las observa.\n- Exchanges conectados: solo si conectas uno. La clave API se usa para leer saldos y operaciones.\n\nNo se venden datos. No hay publicidad, análisis ni seguimiento.';
 
   @override
   String get privacyDocTransfersTitle => 'Transferencias fuera de la UE/EEE';
 
   @override
   String get privacyDocTransfersBody =>
-      'Algunos destinatarios están en Estados Unidos (CoinGecko, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Hay transferencia cuando la instancia contacta con estos servicios o cuando abres un enlace externo.\n\nCuando es necesario, la transferencia se basa en una decisión de adecuación como el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo (art. 46 del RGPD). Si no se aplica ninguna, se basa en el art. 49.1.b del RGPD, por ser necesaria para prestar el servicio que solicitas.\n\nEl autoalojamiento mantiene más datos en tu propia infraestructura: si ejecutas la API y una instancia propia de Esplora, las direcciones dejan de salir de tu servidor.';
+      'Algunos destinatarios pueden estar fuera de la UE/EEE (CoinGecko, GitHub, Buy Me a Coffee, Ko-fi y el proveedor de Esplora configurado). Hay transferencia cuando la instancia contacta con estos servicios o cuando abres un enlace externo.\n\nCuando es necesario, la transferencia se basa en una decisión de adecuación como el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo (art. 46 del RGPD). Si no se aplica ninguna, se basa en el art. 49.1.b del RGPD, por ser necesaria para prestar el servicio que solicitas.\n\nEl autoalojamiento mantiene más datos en tu propia infraestructura: si ejecutas la API y una instancia propia de Esplora, las direcciones dejan de salir de tu servidor.';
 
   @override
   String get privacyDocRetentionTitle => 'Cuánto tiempo se conservan los datos';

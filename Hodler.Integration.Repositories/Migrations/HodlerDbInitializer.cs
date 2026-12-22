@@ -59,7 +59,10 @@ internal class HodlerDbInitializer(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            logger.LogError(exception, "Instance settings initialization failed");
+            logger.LogError(
+                "Instance settings initialization failed ({ExceptionType})",
+                exception.GetType().Name
+            );
         }
     }
 
@@ -147,7 +150,10 @@ internal class HodlerDbInitializer(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Error occurred while encrypting legacy exchange API credentials");
+            logger.LogError(
+                "Error occurred while encrypting legacy exchange API credentials ({ExceptionType})",
+                e.GetType().Name
+            );
         }
     }
 
@@ -242,7 +248,10 @@ internal class HodlerDbInitializer(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Error occurred while syncing bitcoin prices to database");
+            logger.LogError(
+                "Error occurred while syncing bitcoin prices to database ({ExceptionType})",
+                e.GetType().Name
+            );
         }
     }
 
@@ -264,7 +273,10 @@ internal class HodlerDbInitializer(
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            logger.LogError(e, "Error occurred while seeding historical bitcoin prices");
+            logger.LogError(
+                "Error occurred while seeding historical bitcoin prices ({ExceptionType})",
+                e.GetType().Name
+            );
         }
     }
 }
