@@ -1234,6 +1234,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retrySync => 'Retry sync';
 
   @override
+  String get syncFailedGeneric =>
+      'The wallet could not be synced. Check your Esplora/mempool connection and try again.';
+
+  @override
+  String get syncFailedProvider =>
+      'Hodler could not sync this wallet. Check that the address is valid and the Esplora/mempool server is reachable, then try again.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'This is not a valid Bitcoin address. Remove this wallet and connect it with the correct address.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'The imported transactions do not match the wallet balance. Try syncing again.';
+
+  @override
+  String get retryRequestFailed =>
+      'Could not start a sync retry. Try again shortly.';
+
+  @override
   String get watchOnly => 'Watch-only';
 
   @override

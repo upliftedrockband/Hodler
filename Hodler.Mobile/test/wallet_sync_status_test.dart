@@ -14,7 +14,10 @@ import 'package:hodler/l10n/app_localizations.dart';
 
 const _address = 'bc1qh3z8k2vq7m4x9p6r5t0n2w8c4j7d6s5f9g3h2k';
 
-BitcoinWalletDto _wallet(BitcoinWalletSyncStatus status) => BitcoinWalletDto(
+BitcoinWalletDto _wallet(
+  BitcoinWalletSyncStatus status, {
+  String? failureCode,
+}) => BitcoinWalletDto(
   id: 'w1',
   walletName: 'Coldcard',
   addresses: const [_address],
@@ -24,6 +27,7 @@ BitcoinWalletDto _wallet(BitcoinWalletSyncStatus status) => BitcoinWalletDto(
       ? null
       : DateTime(2026, 11, 27, 9, 41),
   syncStatus: status,
+  syncFailureCode: failureCode,
   transactions: const [],
   totalTransactionCount: 2,
   icon: 'bitcoin',
@@ -49,18 +53,39 @@ void main() {
 
     expect(find.text('Syncing'), findsOneWidget);
     expect(find.text('Sync failed'), findsNothing);
-    expect(find.text('Retry sync'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
+    expect(find.textContaining('could not be synced'), findsNothing);
   });
 
-  testWidgets('shows Sync failed in red and offers a retry action', (
+  testWidgets('shows Sync failed inline with retry and explains the failure', (
     tester,
   ) async {
-    await _pump(tester, _wallet(BitcoinWalletSyncStatus.failed));
+    await _pump(
+      tester,
+      _wallet(
+        BitcoinWalletSyncStatus.failed,
+        failureCode: 'provider_error',
+      ),
+    );
 
     expect(find.text('Sync failed'), findsOneWidget);
-    expect(find.text('Retry sync'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.byTooltip('Retry sync'), findsOneWidget);
+    expect(
+      find.text(
+        'Hodler could not sync this wallet. Check that the address is valid and the Esplora/mempool server is reachable, then try again.',
+      ),
+      findsOneWidget,
+    );
     final label = tester.widget<Text>(find.text('Sync failed'));
     expect(label.style?.color, AppThemes.error);
+    // The retry action is aligned with the status badges, not below them.
+    expect(
+      (tester.getCenter(find.text('Retry')).dy -
+              tester.getCenter(find.text('Sync failed')).dy)
+          .abs(),
+      lessThan(2),
+    );
   });
 
   testWidgets('names an invalid wallet address on failure', (tester) async {
@@ -82,14 +107,20 @@ void main() {
     await _pump(tester, invalid);
 
     expect(find.text('Invalid wallet address'), findsOneWidget);
-    expect(find.text('Retry sync'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(
+      find.text(
+        'This is not a valid Bitcoin address. Remove this wallet and connect it with the correct address.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows Synced after a successful sync', (tester) async {
     await _pump(tester, _wallet(BitcoinWalletSyncStatus.synced));
 
     expect(find.text('Synced'), findsOneWidget);
-    expect(find.text('Retry sync'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
   });
 
   testWidgets('updates when the portfolio bloc receives a new wallet status', (
@@ -107,12 +138,20 @@ void main() {
     await _pump(tester, _wallet(BitcoinWalletSyncStatus.syncing));
     expect(find.text('Syncing'), findsOneWidget);
 
-    service.wallets = [_wallet(BitcoinWalletSyncStatus.failed)];
+    service.wallets = [
+      _wallet(BitcoinWalletSyncStatus.failed, failureCode: 'provider_error'),
+    ];
     bloc.add(const LoadConnectedWallets());
     await tester.pumpAndSettle();
 
     expect(find.text('Sync failed'), findsOneWidget);
-    expect(find.text('Retry sync'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(
+      find.text(
+        'Hodler could not sync this wallet. Check that the address is valid and the Esplora/mempool server is reachable, then try again.',
+      ),
+      findsOneWidget,
+    );
   });
 
   test('wallet DTO reads the numeric status and derives it for old payloads', () {

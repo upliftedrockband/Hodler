@@ -2384,6 +2384,36 @@ abstract class AppLocalizations {
   /// **'Retry sync'**
   String get retrySync;
 
+  /// No description provided for @syncFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The wallet could not be synced. Check your Esplora/mempool connection and try again.'**
+  String get syncFailedGeneric;
+
+  /// No description provided for @syncFailedProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler could not sync this wallet. Check that the address is valid and the Esplora/mempool server is reachable, then try again.'**
+  String get syncFailedProvider;
+
+  /// No description provided for @syncFailedInvalidAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a valid Bitcoin address. Remove this wallet and connect it with the correct address.'**
+  String get syncFailedInvalidAddress;
+
+  /// No description provided for @syncFailedHistoryMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The imported transactions do not match the wallet balance. Try syncing again.'**
+  String get syncFailedHistoryMismatch;
+
+  /// No description provided for @retryRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start a sync retry. Try again shortly.'**
+  String get retryRequestFailed;
+
   /// Watch-only status badge label
   ///
   /// In en, this message translates to:

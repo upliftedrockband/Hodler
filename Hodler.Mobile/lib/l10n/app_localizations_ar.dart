@@ -1231,6 +1231,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retrySync => 'إعادة محاولة المزامنة';
 
   @override
+  String get syncFailedGeneric =>
+      'تعذرت مزامنة المحفظة. تحقق من الاتصال بخادم Esplora/mempool وحاول مرة أخرى.';
+
+  @override
+  String get syncFailedProvider =>
+      'تعذر على Hodler مزامنة هذه المحفظة. تحقق من أن العنوان صالح وأن خادم Esplora/mempool متاح، ثم حاول مرة أخرى.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'هذا ليس عنوان بيتكوين صالحًا. أزل هذه المحفظة وأعد توصيلها بالعنوان الصحيح.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'لا تتطابق المعاملات المستوردة مع رصيد المحفظة. حاول المزامنة مرة أخرى.';
+
+  @override
+  String get retryRequestFailed =>
+      'تعذر بدء محاولة مزامنة جديدة. حاول مرة أخرى بعد قليل.';
+
+  @override
   String get watchOnly => 'للمراقبة فقط';
 
   @override

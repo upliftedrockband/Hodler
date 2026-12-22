@@ -1231,6 +1231,26 @@ class AppLocalizationsFa extends AppLocalizations {
   String get retrySync => 'تلاش دوباره برای همگام‌سازی';
 
   @override
+  String get syncFailedGeneric =>
+      'همگام‌سازی کیف پول انجام نشد. اتصال به سرور Esplora/mempool را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get syncFailedProvider =>
+      'Hodler نتوانست این کیف پول را همگام‌سازی کند. بررسی کنید که نشانی معتبر و سرور Esplora/mempool در دسترس باشد، سپس دوباره تلاش کنید.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'این نشانی بیت‌کوین معتبری نیست. این کیف پول را حذف کنید و آن را با نشانی درست دوباره متصل کنید.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'تراکنش‌های واردشده با موجودی کیف پول مطابقت ندارند. دوباره همگام‌سازی را امتحان کنید.';
+
+  @override
+  String get retryRequestFailed =>
+      'درخواست تلاش دوباره برای همگام‌سازی شروع نشد. کمی بعد دوباره امتحان کنید.';
+
+  @override
   String get watchOnly => 'فقط مشاهده';
 
   @override

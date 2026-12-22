@@ -1254,6 +1254,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get retrySync => 'Reintentar sincronización';
 
   @override
+  String get syncFailedGeneric =>
+      'No se pudo sincronizar la cartera. Comprueba la conexión con el servidor Esplora/mempool e inténtalo de nuevo.';
+
+  @override
+  String get syncFailedProvider =>
+      'Hodler no pudo sincronizar esta cartera. Comprueba que la dirección sea válida y que el servidor Esplora/mempool esté disponible, e inténtalo de nuevo.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'Esta no es una dirección de Bitcoin válida. Elimina esta cartera y vuelve a conectarla con la dirección correcta.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'Las transacciones importadas no coinciden con el saldo de la cartera. Vuelve a intentar la sincronización.';
+
+  @override
+  String get retryRequestFailed =>
+      'No se pudo iniciar otro intento de sincronización. Inténtalo de nuevo en un momento.';
+
+  @override
   String get watchOnly => 'Solo observación';
 
   @override
