@@ -252,7 +252,7 @@ jobs:
       #     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
       #     --signature hodler-<tag>.sig --certificate hodler-<tag>.pem \
       #     ghcr.io/<owner>/<repo>@<digest>
-      # App-store manifests (Umbrel, CasaOS, Runtipi, ...) pin the multi-arch
+      # App-store manifests (Umbrel, CasaOS, Cosmos, ...) pin the multi-arch
       # index digest, so print it where a release can be copied from.
       - name: Record the multi-arch image digest
         shell: bash

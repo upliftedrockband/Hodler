@@ -46,7 +46,7 @@ done
 
 pinned="ghcr.io/${repository}:${version}@${digest}"
 # Only references that already name a concrete version are rewritten; templates that
-# take the version from a variable (CapRover) or document a placeholder are left alone.
+# document a placeholder are left alone.
 reference="ghcr\.io/${repository}:[0-9]+\.[0-9]+\.[0-9]+(@sha256:[0-9a-f]{64})?"
 mapfile -t files < <(
   grep -rlE "${reference}" "${root}/deploy" "${root}/stacker.yml" 2>/dev/null \
@@ -59,13 +59,11 @@ for file in "${files[@]}"; do
 done
 
 # Manifests that carry the app version as plain text next to the image.
-for file in "${root}/deploy/dokploy/hodler/meta.json" "${root}/deploy/runtipi/apps/hodler/config.json"; do
+for file in "${root}/deploy/dokploy/hodler/meta.json"; do
   [[ -f "${file}" ]] && sed -E -i "s#\"version\": \"[0-9]+\.[0-9]+\.[0-9]+\"#\"version\": \"${version}\"#" "${file}"
 done
 sed -E -i "s#^  version: \"[0-9]+\.[0-9]+\.[0-9]+\"#  version: \"${version}\"#" \
   "${root}/deploy/casaos/Hodler/docker-compose.yml" 2>/dev/null || true
-sed -E -i "s#defaultValue: '[0-9]+\.[0-9]+\.[0-9]+'#defaultValue: '${version}'#" \
-  "${root}/deploy/caprover/public/v5/apps/hodler.yml" 2>/dev/null || true
 
 # Manifests that carry the app version separately.
 sed -E -i "s#^version: \"[0-9]+\.[0-9]+\.[0-9]+\"#version: \"${version}\"#" \
