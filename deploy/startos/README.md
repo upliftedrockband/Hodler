@@ -65,13 +65,13 @@ The package keeps one file, `store.json` on the `startos` volume, and passes its
 
 A hand edit survives, and changing any key restarts the containers that use it.
 
-`REGISTRATION_MODE` closes sign-up after the first account. `ForwardedHeaders__KnownProxies__0` limits `X-Forwarded-For` to the StartOS proxy.
+`REGISTRATION_MODE` closes sign-up after the first account. `ForwardedHeaders__KnownProxies__0` limits `X-Forwarded-For` to the StartOS proxy. `Bitcoin__AutoDetectLocalEsplora=false` disables probing local hostnames at startup so only the configured `esploraUrl` is used.
 
 The news and fear-and-greed switch is Hodler's own setting, stored in the database.
 
 ## Dependencies
 
-None. An Esplora server is needed for wallet history, and it can be any URL the server can reach.
+None. An Esplora server is needed for wallet history, and it can be any URL the server can reach. The StartOS **Mempool** service is not compatible (it lacks the paged address-history endpoints Hodler uses).
 
 ## Network Access and Interfaces
 
@@ -97,10 +97,10 @@ Two user-facing actions: one setting and one recovery tool.
 
 ### Configure (`configure`)
 
-- **When to run it:** before adding wallets, to keep their addresses away from public providers; or to change the mempool/Esplora server.
+- **When to run it:** before adding wallets, to keep their addresses away from public providers; or to change the Esplora server.
 - **What it changes:** `esploraUrl` in `store.json`. Wallets already added keep their imported history.
 - **Cost:** both containers restart, a few seconds of downtime.
-- **Repeat safety:** idempotent. The URL is not tested; a wrong one shows up as new wallets that stay at zero with no transactions.
+- **Repeat safety:** idempotent. The URL is not tested; a wrong one shows up as wallets whose sync fails.
 
 ### Reset Administrator Password (`reset-password`)
 
@@ -121,7 +121,7 @@ None. The service never waits on a prompt.
 Two checks, one per container.
 
 - **Database:** runs `pg_isready`. A failure means PostgreSQL is not accepting connections; read the log for the reason.
-- **Web Interface:** requests `/health/ready`, which queries PostgreSQL, with a two-minute grace period. Success means Hodler is serving and its database is migrated and reachable. It says nothing about Esplora, the price sources or an exchange: look in the log when wallets or prices don't update. A failure while **Database** is healthy points to a migration or startup error in the log.
+- **Web Interface:** requests `/api/auth/registration`, which reads the accounts table, with a two-minute grace period. Success means Hodler is serving and its database is migrated and reachable. It says nothing about Esplora, the price sources or an exchange: look in the log when wallets or prices don't update. A failure while **Database** is healthy points to a migration or startup error in the log.
 
 ## Backups and Restore
 
@@ -132,7 +132,9 @@ Restoring brings back accounts, portfolios, wallets, exchange connections and th
 ## Limitations and Differences
 
 1. Sign-up cannot be opened to the public.
-2. The Android app does not trust a user-installed root CA, so it cannot use the server's own HTTPS certificate.
+2. The StartOS **Mempool** service cannot replace Esplora: it lacks the paged address-history endpoints Hodler uses, so wallets with history fail to sync.
+3. Hodler sends a one-year HSTS header for its hostname, and the package cannot turn it off. A browser that trusts the server's certificate will then refuse plain-HTTP access to other services on the same hostname, even on other ports.
+4. The Android app does not trust a user-installed root CA, so it cannot use the server's own HTTPS certificate.
 
 ---
 
@@ -159,6 +161,7 @@ startos_managed_env_vars:
   - API_KEY_ENCRYPTION_KEY
   - REGISTRATION_MODE
   - BITCOIN_ESPLORA_URL
+  - Bitcoin__AutoDetectLocalEsplora
   - ASPNETCORE_HTTP_PORTS
   - ForwardedHeaders__KnownProxies__0
 dependencies: none

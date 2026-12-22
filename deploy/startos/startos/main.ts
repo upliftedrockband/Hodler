@@ -86,6 +86,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           // The first account becomes the owner; sign-up closes afterwards.
           REGISTRATION_MODE: 'FirstUserOnly',
           BITCOIN_ESPLORA_URL: store.esploraUrl,
+          Bitcoin__AutoDetectLocalEsplora: 'false',
           ASPNETCORE_HTTP_PORTS: String(uiPort),
           // Unset, Hodler believes X-Forwarded-For from any service on the server.
           ForwardedHeaders__KnownProxies__0: await sdk.getOsIp(effects),
@@ -99,11 +100,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           starting: 5_000,
           failure: 5_000,
         }),
-        // /health is liveness only; /health/ready also checks PostgreSQL.
+        // Registration status reads the accounts table, so it only succeeds after
+        // the startup migrations have created the schema.
         fn: (signal) =>
           sdk.healthCheck.checkWebUrl(
             effects,
-            `http://127.0.0.1:${uiPort}/health/ready`,
+            `http://127.0.0.1:${uiPort}/api/auth/registration`,
             {
               accept: (r) => r.ok,
               signal,
