@@ -121,7 +121,7 @@ None. The service never waits on a prompt.
 Two checks, one per container.
 
 - **Database:** runs `pg_isready`. A failure means PostgreSQL is not accepting connections; read the log for the reason.
-- **Web Interface:** requests `/api/auth/registration`, which reads the accounts table, with a two-minute grace period. Success means Hodler is serving and its database is migrated and reachable. It says nothing about Esplora, the price sources or an exchange: look in the log when wallets or prices don't update. A failure while **Database** is healthy points to a migration or startup error in the log.
+- **Web Interface:** requests `/api/auth/registration` with a two-minute grace period. Success means Hodler can read its accounts; it does not check that other database migrations have finished or that Esplora, price sources or exchanges are reachable. If this fails while **Database** is healthy, check the Hodler log for a migration or startup error.
 
 ## Backups and Restore
 
