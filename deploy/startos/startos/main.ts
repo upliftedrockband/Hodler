@@ -100,8 +100,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           starting: 5_000,
           failure: 5_000,
         }),
-        // Registration status reads the accounts table, so it only succeeds after
-        // the startup migrations have created the schema.
+        // FirstUserOnly makes this probe require a readable accounts table.
         fn: (signal) =>
           sdk.healthCheck.checkWebUrl(
             effects,
