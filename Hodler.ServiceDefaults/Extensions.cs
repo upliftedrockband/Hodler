@@ -35,6 +35,12 @@ public static class Extensions
             // Turn on resilience by default
             http.AddStandardResilienceHandler(options =>
             {
+                // The defaults (10 s per attempt, 30 s total) are too tight for slow Esplora
+                // pages on large addresses; timing out and retrying the same request makes the
+                // import slower. Leave room for a slow response while keeping retries bounded.
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(20);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(60);
+
                 // HTTP 429 is a quota window, not a transient fault. Retrying it spends the quota
                 // that is already exhausted and multiplies every rate limit into four requests
                 // (and four log entries). The clients that talk to rate limited APIs record the
