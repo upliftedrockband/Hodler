@@ -149,6 +149,10 @@ class PortfolioService {
       }
       return Right(errorMessage);
     } on DioException catch (error) {
+      final serverMessage = error.response?.data;
+      if (serverMessage is String && serverMessage.trim().isNotEmpty) {
+        return Right(serverMessage.trim());
+      }
       // Servers older than the brand-avatar change reject any icon that is not
       // a single grapheme, which would fail the whole connection. Retry once
       // with the plain default icon so the wallet still connects; only a

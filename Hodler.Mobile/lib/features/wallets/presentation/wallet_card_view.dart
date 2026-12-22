@@ -50,7 +50,10 @@ class WalletCardView extends StatelessWidget {
         ? FormattingService.formatDate(wallet.lastSynced!, locale)
         : null;
     final syncLabel = switch (wallet.syncStatus) {
-      BitcoinWalletSyncStatus.failed => l10n.syncFailed,
+      BitcoinWalletSyncStatus.failed =>
+        wallet.syncFailureCode == 'invalid_address'
+            ? l10n.invalidWalletAddress
+            : l10n.syncFailed,
       BitcoinWalletSyncStatus.syncing => l10n.syncing,
       BitcoinWalletSyncStatus.synced =>
         lastSyncedDate != null

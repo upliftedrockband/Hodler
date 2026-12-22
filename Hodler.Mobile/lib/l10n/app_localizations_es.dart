@@ -1248,6 +1248,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncFailed => 'Sincronización fallida';
 
   @override
+  String get invalidWalletAddress => 'Dirección de cartera no válida';
+
+  @override
   String get retrySync => 'Reintentar sincronización';
 
   @override

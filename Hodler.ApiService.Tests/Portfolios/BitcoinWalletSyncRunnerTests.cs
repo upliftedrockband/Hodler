@@ -5,6 +5,7 @@ using Hodler.Domain.Portfolios.Models;
 using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.Transactions;
 using Hodler.Domain.Portfolios.Ports.Repositories;
+using System.Net;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Shared.Exceptions;
@@ -84,6 +85,27 @@ public class BitcoinWalletSyncRunnerTests
         Assert.Empty(wallet.Transactions);
         // Start-of-import push plus the failure push.
         Assert.Equal([_portfolioId, _portfolioId], broadcaster.WalletsUpdated);
+    }
+
+    [Fact]
+    public async Task RunAsync_WhenProviderRejectsTheAddress_RecordsInvalidAddress()
+    {
+        var portfolio = CreatePortfolio();
+        var repository = new SwappingRepository(portfolio);
+        var broadcaster = new RecordingBroadcaster();
+        var runner = CreateRunner(
+            repository,
+            new BadRequestBlockchainService(),
+            broadcaster
+        );
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => runner.RunAsync(_portfolioId, _walletId)
+        );
+
+        var wallet = Assert.Single(portfolio.BitcoinWallets);
+        Assert.Equal(BitcoinWalletSyncStatus.Failed, wallet.SyncStatus);
+        Assert.Equal(BitcoinWalletSyncFailureCodes.InvalidAddress, wallet.LastSyncFailureCode);
     }
 
     private BitcoinWalletSyncRunner CreateRunner(
@@ -196,6 +218,24 @@ public class BitcoinWalletSyncRunnerTests
             BitcoinAddresses walletAddresses,
             CancellationToken cancellationToken = default
         ) => throw new HttpRequestException("provider unreachable");
+    }
+
+    private sealed class BadRequestBlockchainService : IBitcoinBlockchainService
+    {
+        public Task<BitcoinWalletHistory> GetTransactionsAsync(
+            IBitcoinWallet wallet,
+            CancellationToken cancellationToken = default
+        ) => throw new HttpRequestException("bad request", null, HttpStatusCode.BadRequest);
+
+        public Task<BitcoinAddresses> DiscoverAddressesAsync(
+            WatchOnlyDescriptor descriptor,
+            CancellationToken cancellationToken = default
+        ) => throw new HttpRequestException("bad request", null, HttpStatusCode.BadRequest);
+
+        public Task<BitcoinAmount> GetCurrentBalanceAsync(
+            BitcoinAddresses walletAddresses,
+            CancellationToken cancellationToken = default
+        ) => throw new HttpRequestException("bad request", null, HttpStatusCode.BadRequest);
     }
 
     private sealed class SwappingRepository(params IPortfolio[] portfolios) : IPortfolioRepository

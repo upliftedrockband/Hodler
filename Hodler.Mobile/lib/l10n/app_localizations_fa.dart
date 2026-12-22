@@ -1225,6 +1225,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get syncFailed => 'همگام‌سازی ناموفق';
 
   @override
+  String get invalidWalletAddress => 'نشانی کیف پول نامعتبر';
+
+  @override
   String get retrySync => 'تلاش دوباره برای همگام‌سازی';
 
   @override

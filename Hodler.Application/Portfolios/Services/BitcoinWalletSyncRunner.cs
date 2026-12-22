@@ -1,3 +1,4 @@
+using System.Net;
 using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Failures;
 using Hodler.Domain.Portfolios.Models;
@@ -82,19 +83,24 @@ public class BitcoinWalletSyncRunner(
         }
         catch (Exception exception)
         {
-            await MarkFailedAsync(
-                portfolioId,
-                walletId,
-                BitcoinWalletSyncFailureCodes.ProviderError,
-                cancellationToken
-            );
+            var failureCode =
+                exception is HttpRequestException { StatusCode: HttpStatusCode.BadRequest }
+                    ? BitcoinWalletSyncFailureCodes.InvalidAddress
+                    : BitcoinWalletSyncFailureCodes.ProviderError;
+
+            await MarkFailedAsync(portfolioId, walletId, failureCode, cancellationToken);
+
+            var statusCode = exception is HttpRequestException httpException
+                ? (int?)httpException.StatusCode
+                : null;
 
             logger.LogError(
-                "Failed to import wallet {WalletId} in portfolio {PortfolioId}: {FailureCode} ({ExceptionType})",
+                "Failed to import wallet {WalletId} in portfolio {PortfolioId}: {FailureCode} ({ExceptionType}, HTTP {StatusCode})",
                 walletId,
                 portfolioId,
-                BitcoinWalletSyncFailureCodes.ProviderError,
-                exception.GetType().Name
+                failureCode,
+                exception.GetType().Name,
+                statusCode
             );
 
             // Transient provider failures are retried by the outbox processor.

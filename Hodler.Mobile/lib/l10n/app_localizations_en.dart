@@ -1228,6 +1228,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncFailed => 'Sync failed';
 
   @override
+  String get invalidWalletAddress => 'Invalid wallet address';
+
+  @override
   String get retrySync => 'Retry sync';
 
   @override

@@ -2372,6 +2372,12 @@ abstract class AppLocalizations {
   /// **'Sync failed'**
   String get syncFailed;
 
+  /// No description provided for @invalidWalletAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid wallet address'**
+  String get invalidWalletAddress;
+
   /// No description provided for @retrySync.
   ///
   /// In en, this message translates to:

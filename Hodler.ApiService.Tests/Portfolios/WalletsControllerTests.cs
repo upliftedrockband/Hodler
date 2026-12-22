@@ -205,7 +205,8 @@ public class WalletsControllerTests
             new ConnectBitcoinWalletRequest("Wallet", ["not-an-address"], "0", "#2E1065")
         );
 
-        Assert.IsType<BadRequestObjectResult>(result);
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal("Invalid Bitcoin address format.", badRequest.Value);
         mediator.Verify(
             x => x.Send(It.IsAny<IRequest<DomainResult>>(), It.IsAny<CancellationToken>()),
             Times.Never

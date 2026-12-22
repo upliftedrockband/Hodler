@@ -1225,6 +1225,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncFailed => 'فشلت المزامنة';
 
   @override
+  String get invalidWalletAddress => 'عنوان محفظة غير صالح';
+
+  @override
   String get retrySync => 'إعادة محاولة المزامنة';
 
   @override

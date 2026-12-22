@@ -446,6 +446,7 @@
   "synced": "Synchronisiert",
   "syncing": "Wird synchronisiert",
   "syncFailed": "Synchronisierung fehlgeschlagen",
+  "invalidWalletAddress": "Ungültige Wallet-Adresse",
   "retrySync": "Synchronisierung wiederholen",
   "@synced": { "description": "Synced status badge label" },
   "watchOnly": "Nur beobachten",

@@ -14,8 +14,8 @@ namespace Hodler.ApiService.Tests.Portfolios;
 
 public class BitcoinBlockchainServiceLoggingTests
 {
-    private const string Address = "bc1qsensitiveaddress000000000000000000000000";
-    private const string Txid = "sensitive-txid-000000000000000000000000000000000000000000000000";
+    private const string Address = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
+    private const string Txid = "0000000000000000000000000000000000000000000000000000000000000001";
 
     [Fact]
     public async Task WalletCalls_LogNoAddressesTxidsDescriptorsOrRequestUris()

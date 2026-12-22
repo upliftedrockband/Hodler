@@ -63,6 +63,28 @@ void main() {
     expect(label.style?.color, AppThemes.error);
   });
 
+  testWidgets('names an invalid wallet address on failure', (tester) async {
+    final wallet = _wallet(BitcoinWalletSyncStatus.failed);
+    final invalid = BitcoinWalletDto(
+      id: wallet.id,
+      walletName: wallet.walletName,
+      addresses: wallet.addresses,
+      balance: wallet.balance,
+      connectedDate: wallet.connectedDate,
+      lastSynced: wallet.lastSynced,
+      syncStatus: BitcoinWalletSyncStatus.failed,
+      syncFailureCode: 'invalid_address',
+      transactions: const [],
+      totalTransactionCount: 0,
+      icon: wallet.icon,
+      color: wallet.color,
+    );
+    await _pump(tester, invalid);
+
+    expect(find.text('Invalid wallet address'), findsOneWidget);
+    expect(find.text('Retry sync'), findsOneWidget);
+  });
+
   testWidgets('shows Synced after a successful sync', (tester) async {
     await _pump(tester, _wallet(BitcoinWalletSyncStatus.synced));
 

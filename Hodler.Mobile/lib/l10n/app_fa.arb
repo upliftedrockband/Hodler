@@ -444,6 +444,7 @@
   "synced": "همگام‌سازی شده",
   "syncing": "در حال همگام‌سازی",
   "syncFailed": "همگام‌سازی ناموفق",
+  "invalidWalletAddress": "نشانی کیف پول نامعتبر",
   "retrySync": "تلاش دوباره برای همگام‌سازی",
   "@synced": { "description": "Synced status badge label" },
   "watchOnly": "فقط مشاهده",

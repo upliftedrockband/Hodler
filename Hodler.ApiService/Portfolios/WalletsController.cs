@@ -98,6 +98,10 @@ public class WalletsController(IMediator mediator) : ApiController
                 ? Ok()
                 : BadRequest(result.Failures);
         }
+        catch (ArgumentException exception) when (exception.ParamName == "bitcoinAddress")
+        {
+            return BadRequest("Invalid Bitcoin address format.");
+        }
         catch (Exception exception)
         {
             return HandleException(exception);

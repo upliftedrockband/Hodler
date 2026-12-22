@@ -10,6 +10,7 @@ class BitcoinWalletDto {
   final DateTime connectedDate;
   final DateTime? lastSynced;
   final BitcoinWalletSyncStatus syncStatus;
+  final String? syncFailureCode;
   final List<BlockchainTransactionDto> transactions;
 
   /// Total transactions imported for the wallet. [transactions] only carries the
@@ -31,6 +32,7 @@ class BitcoinWalletDto {
     required this.connectedDate,
     this.lastSynced,
     BitcoinWalletSyncStatus? syncStatus,
+    this.syncFailureCode,
     required this.transactions,
     int? totalTransactionCount,
     required this.icon,
@@ -61,6 +63,9 @@ class BitcoinWalletDto {
           : (json['lastSynced'] != null
                 ? BitcoinWalletSyncStatus.synced
                 : BitcoinWalletSyncStatus.syncing),
+      syncFailureCode:
+          json['syncFailureCode'] as String? ??
+          json['SyncFailureCode'] as String?,
       transactions: (json['transactions'] ?? json['Transactions'] ?? [])
           .map<BlockchainTransactionDto>(
             (e) => BlockchainTransactionDto.fromJson(e),
@@ -87,6 +92,7 @@ class BitcoinWalletDto {
       'connectedDate': connectedDate.toIso8601String(),
       'lastSynced': lastSynced?.toIso8601String(),
       'syncStatus': syncStatus.value,
+      'syncFailureCode': syncFailureCode,
       'transactions':
           transactions.map((transaction) => transaction.toJson()).toList(),
       'totalTransactionCount': totalTransactionCount,

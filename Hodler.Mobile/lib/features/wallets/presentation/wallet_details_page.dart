@@ -203,7 +203,9 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         return _badge(
           AppThemes.errorColor(context),
           Icons.error_outline,
-          l10n.syncFailed,
+          wallet.syncFailureCode == 'invalid_address'
+              ? l10n.invalidWalletAddress
+              : l10n.syncFailed,
           iconSize: 12,
         );
       case BitcoinWalletSyncStatus.synced:

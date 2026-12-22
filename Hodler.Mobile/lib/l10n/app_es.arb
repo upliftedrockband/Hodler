@@ -447,6 +447,7 @@
   "synced": "Sincronizado",
   "syncing": "Sincronizando",
   "syncFailed": "Sincronización fallida",
+  "invalidWalletAddress": "Dirección de cartera no válida",
   "retrySync": "Reintentar sincronización",
   "@synced": { "description": "Synced status badge label" },
   "watchOnly": "Solo observación",

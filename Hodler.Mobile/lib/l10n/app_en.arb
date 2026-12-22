@@ -1414,6 +1414,7 @@
   "synced": "Synced",
   "syncing": "Syncing",
   "syncFailed": "Sync failed",
+  "invalidWalletAddress": "Invalid wallet address",
   "retrySync": "Retry sync",
   "@synced": { "description": "Synced status badge label" },
   "watchOnly": "Watch-only",

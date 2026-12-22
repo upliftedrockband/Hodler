@@ -444,6 +444,7 @@
   "synced": "متزامن",
   "syncing": "جارٍ المزامنة",
   "syncFailed": "فشلت المزامنة",
+  "invalidWalletAddress": "عنوان محفظة غير صالح",
   "retrySync": "إعادة محاولة المزامنة",
   "@synced": { "description": "Synced status badge label" },
   "watchOnly": "للمراقبة فقط",

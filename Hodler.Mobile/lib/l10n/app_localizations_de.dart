@@ -1247,6 +1247,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get syncFailed => 'Synchronisierung fehlgeschlagen';
 
   @override
+  String get invalidWalletAddress => 'Ungültige Wallet-Adresse';
+
+  @override
   String get retrySync => 'Synchronisierung wiederholen';
 
   @override

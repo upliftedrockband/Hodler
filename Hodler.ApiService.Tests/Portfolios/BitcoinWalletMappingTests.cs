@@ -108,16 +108,14 @@ public class BitcoinWalletMappingTests
             BitcoinWalletSyncStatus.Syncing,
             wallet.Adapt<BitcoinWalletDto>().SyncStatus
         );
-        Assert.Equal(
-            BitcoinWalletSyncStatus.Failed,
-            wallet
-                .WithSyncFailure(
-                    DateTimeOffset.UtcNow,
-                    BitcoinWalletSyncFailureCodes.ProviderError
-                )
-                .Adapt<BitcoinWalletDto>()
-                .SyncStatus
-        );
+        var failed = wallet
+            .WithSyncFailure(
+                DateTimeOffset.UtcNow,
+                BitcoinWalletSyncFailureCodes.InvalidAddress
+            )
+            .Adapt<BitcoinWalletDto>();
+        Assert.Equal(BitcoinWalletSyncStatus.Failed, failed.SyncStatus);
+        Assert.Equal(BitcoinWalletSyncFailureCodes.InvalidAddress, failed.SyncFailureCode);
     }
 
     private static BlockchainTransaction CreateTransaction(
