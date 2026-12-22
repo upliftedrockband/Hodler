@@ -103,8 +103,6 @@ watch-only Bitcoin wallets, reconciled against the chain.
 <p align="center">
   <strong>Available on</strong><br/><br/>
   <a href="https://github.com/upliftedrockband/umbrel-app-store"><img src="https://img.shields.io/badge/Umbrel-Community%20App%20Store-F7931A?style=for-the-badge&labelColor=111111&logo=umbrel&logoColor=white" alt="Umbrel Community App Store"></a>
-  <a href="https://github.com/upliftedrockband/hodler-runtipi"><img src="https://img.shields.io/badge/Runtipi-App%20Store-F7931A?style=for-the-badge&labelColor=111111" alt="Runtipi App Store"></a>
-  <a href="https://upliftedrockband.github.io/one-click-apps/"><img src="https://img.shields.io/badge/CapRover-One--Click%20App-F7931A?style=for-the-badge&labelColor=111111&logo=caprover&logoColor=white" alt="CapRover One-Click App"></a>
 </p>
 
 ## Quick start (self-hosting)

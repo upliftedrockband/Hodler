@@ -20,7 +20,7 @@ General rules for all posts:
 
 ## r/selfhosted
 
-**Title:** Hodler – a self-hosted, watch-only Bitcoin portfolio tracker (now on Umbrel, Start9, CasaOS, Runtipi, Cosmos, Coolify, Dokploy and CapRover)
+**Title:** Hodler – a self-hosted, watch-only Bitcoin portfolio tracker (now on Umbrel and F-Droid; StartOS, CasaOS, Cosmos and Dokploy in review)
 
 **Flair:** the subreddit's "release"/"new project" flair, if required.
 
