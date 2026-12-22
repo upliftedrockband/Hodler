@@ -24,6 +24,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
+import '../../dashboard/application/portfolio/portfolio_bloc.dart';
+import '../../dashboard/application/portfolio/portfolio_state.dart';
 import '../../dashboard/data/portfolio_service.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_sync_status.dart';
@@ -42,12 +44,41 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   TransactionFilter _filter = TransactionFilter.empty;
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
+  late BitcoinWalletDto _wallet;
   BitcoinWalletSyncStatus? _syncStatusOverride;
   bool _retryingSync = false;
+  StreamSubscription<PortfolioState>? _portfolioSubscription;
 
-  BitcoinWalletDto get wallet => widget.wallet;
+  BitcoinWalletDto get wallet => _wallet;
   BitcoinWalletSyncStatus get _syncStatus =>
       _syncStatusOverride ?? wallet.syncStatus;
+
+  @override
+  void initState() {
+    super.initState();
+    _wallet = widget.wallet;
+    if (getIt.isRegistered<PortfolioBloc>()) {
+      _portfolioSubscription = getIt<PortfolioBloc>().stream.listen((state) {
+        if (state is! WalletsLoaded) return;
+        for (final candidate in state.wallets) {
+          if (candidate.id == _wallet.id) {
+            if (!mounted) return;
+            setState(() {
+              _wallet = candidate;
+              _syncStatusOverride = null;
+            });
+            return;
+          }
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _portfolioSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

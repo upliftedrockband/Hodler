@@ -1,6 +1,12 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
+import 'package:hodler/features/dashboard/application/portfolio/portfolio_event.dart';
+import 'package:hodler/features/dashboard/data/portfolio_service.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
 import 'package:hodler/features/dashboard/domain/portfolio/bitcoin_wallet_sync_status.dart';
 import 'package:hodler/features/wallets/presentation/wallet_details_page.dart';
@@ -64,6 +70,29 @@ void main() {
     expect(find.text('Retry sync'), findsNothing);
   });
 
+  testWidgets('updates when the portfolio bloc receives a new wallet status', (
+    tester,
+  ) async {
+    await getIt.reset();
+    final service = _FakePortfolioService();
+    final bloc = PortfolioBloc(service);
+    getIt.registerSingleton<PortfolioBloc>(bloc);
+    addTearDown(() async {
+      await bloc.close();
+      await getIt.reset();
+    });
+
+    await _pump(tester, _wallet(BitcoinWalletSyncStatus.syncing));
+    expect(find.text('Syncing'), findsOneWidget);
+
+    service.wallets = [_wallet(BitcoinWalletSyncStatus.failed)];
+    bloc.add(const LoadConnectedWallets());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sync failed'), findsOneWidget);
+    expect(find.text('Retry sync'), findsOneWidget);
+  });
+
   test('wallet DTO reads the numeric status and derives it for old payloads', () {
     final failed = BitcoinWalletDto.fromJson({
       'id': 'w1',
@@ -92,4 +121,15 @@ void main() {
     });
     expect(legacy.syncStatus, BitcoinWalletSyncStatus.syncing);
   });
+}
+
+
+class _FakePortfolioService extends PortfolioService {
+  _FakePortfolioService() : super(Dio());
+
+  List<BitcoinWalletDto> wallets = [];
+
+  @override
+  Future<Either<List<BitcoinWalletDto>, String>> getConnectedWallets() async =>
+      Left(wallets);
 }
