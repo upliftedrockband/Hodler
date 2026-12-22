@@ -4,11 +4,14 @@ using Corz.Extensions.DateTime;
 using Hodler.Domain.BitcoinPrices.Services;
 using Hodler.Domain.Shared.Models;
 using Hodler.Domain.Users.Ports;
+using Hodler.Domain.BitcoinPrices.Models;
+using Hodler.Domain.Shared.Ports;
 using Hodler.Integration.Repositories.BitcoinPrices.Context;
 using Hodler.Integration.Repositories.BitcoinPrices.Seed;
 using Hodler.Integration.Repositories.Portfolios.Context;
 using Hodler.Integration.Repositories.Users.Context;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -27,7 +30,37 @@ internal class HodlerDbInitializer(
     {
         await InitializeHodlerDatabaseAsync(cancellationToken);
         await EncryptLegacyApiKeysAsync(cancellationToken);
+        await InitializeInstanceSettingsAsync(cancellationToken);
         await InitializeBitcoinPricesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Applies the stored administrator choices that must be live before the first request and
+    /// bootstraps the administrator role.
+    /// </summary>
+    private async Task InitializeInstanceSettingsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = serviceProvider.CreateScope();
+            var store = scope.ServiceProvider.GetRequiredService<IMarketFeedSettingsStore>();
+            var feedsSwitch = scope.ServiceProvider.GetRequiredService<MarketFeedsSwitch>();
+            var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+            // Administrator's stored choice wins; MARKET_FEEDS_ENABLED is the default until one exists.
+            var stored = await store.GetStoredMarketFeedsEnabledAsync(cancellationToken);
+            feedsSwitch.Set(stored ?? configuration.GetValue("Market:ExternalFeedsEnabled", true));
+
+            var administration = scope.ServiceProvider.GetRequiredService<IUserAdministrationRepository>();
+            await administration.EnsureAdministratorAsync(
+                configuration["Bootstrap:AdminEmail"],
+                cancellationToken
+            );
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "Instance settings initialization failed");
+        }
     }
 
     private async Task InitializeHodlerDatabaseAsync(CancellationToken cancellationToken)

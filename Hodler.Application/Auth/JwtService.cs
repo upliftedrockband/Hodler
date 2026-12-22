@@ -14,6 +14,8 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
     private const int RefreshTokenBytesLength = 64;
     private const string TwoFactorPurposeClaim = "purpose";
     private const string TwoFactorPurposeValue = "2fa";
+    private const string PasswordChangePurposeValue = "password-change";
+    private const int PasswordChangeTokenExpiryMinutes = 10;
 
     private readonly JwtSettings _settings = options.Value;
 
@@ -119,6 +121,63 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
         }
     }
 
+    public (string Token, DateTimeOffset Expiry) GeneratePasswordChangeToken(string userId)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, userId),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(TwoFactorPurposeClaim, PasswordChangePurposeValue),
+            new("amr", "pwd"),
+        };
+
+        var expiry = systemClock.UtcNow.AddMinutes(PasswordChangeTokenExpiryMinutes);
+
+        var token = new JwtSecurityToken(
+            issuer: _settings.Issuer,
+            audience: PasswordChangeAudience,
+            claims: claims,
+            expires: expiry.UtcDateTime,
+            signingCredentials: credentials);
+
+        return (new JwtSecurityTokenHandler().WriteToken(token), expiry);
+    }
+
+    public ClaimsPrincipal? ValidatePasswordChangeToken(string token) =>
+        ValidatePurposeToken(token, PasswordChangeAudience, PasswordChangePurposeValue);
+
+    private ClaimsPrincipal? ValidatePurposeToken(string token, string audience, string purposeValue)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
+
+        var validationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = _settings.Issuer,
+            ValidateAudience = true,
+            ValidAudience = audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = key,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = JwtRegisteredClaimNames.Sub
+        };
+
+        try
+        {
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            var principal = handler.ValidateToken(token, validationParameters, out _);
+            return principal.FindFirst(TwoFactorPurposeClaim)?.Value == purposeValue ? principal : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public ClaimsPrincipal? ValidateAccessToken(string token)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
@@ -151,4 +210,6 @@ public class JwtService(IOptions<JwtSettings> options, ISystemClock systemClock)
     }
 
     private string TwoFactorAudience => $"{_settings.Audience}:2fa";
+
+    private string PasswordChangeAudience => $"{_settings.Audience}:password-change";
 }

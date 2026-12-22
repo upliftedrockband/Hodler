@@ -30,6 +30,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createNewAccount => 'إنشاء حساب جديد';
 
   @override
+  String get registrationClosedHint =>
+      'التسجيل مغلق في هذه النسخة. اطلب حسابًا من مالكها.';
+
+  @override
   String get validationErrorInvalid => 'للأسف، هذا غير كافٍ..';
 
   @override
@@ -2955,4 +2959,161 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get insightsLightningDiagramAria =>
       'تدفع أليس لمتجر عبر وسيط باستخدام قناتي لايتنينغ متصلتين';
+
+  @override
+  String get authPasswordChangeStartFailed =>
+      'طلب الخادم كلمة مرور جديدة لكنه لم يبدأ التغيير. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get authPasswordChangeExpired =>
+      'انتهت مهلة اختيار كلمة مرور جديدة. سجّل الدخول مرة أخرى بكلمة المرور المؤقتة.';
+
+  @override
+  String get authPasswordChangeFailed =>
+      'تعذّر حفظ كلمة المرور الجديدة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get passwordChangeRequiredTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get passwordChangeRequiredDescription =>
+      'سجّلت الدخول بكلمة مرور مؤقتة من المسؤول. اختر كلمة مرور خاصة بك للمتابعة.';
+
+  @override
+  String get passwordPolicyHint =>
+      '8 أحرف على الأقل تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا. ويجب أن تختلف عن كلمة المرور المؤقتة.';
+
+  @override
+  String get passwordChangeRequiredSubmit => 'حفظ ومتابعة';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountDescription =>
+      'سيؤدي هذا إلى حذف حسابك وجميع بياناته نهائيًا: المحفظة الاستثمارية والمحافظ والمعاملات واتصالات المنصات والإعدادات. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteAccountTwoFactorCode => 'رمز المصادقة أو رمز الاسترداد';
+
+  @override
+  String get deleteAccountTwoFactorCodeOptional =>
+      'رمز المصادقة (إذا كانت المصادقة الثنائية مفعّلة)';
+
+  @override
+  String get deleteAccountConfirm => 'حذف نهائي';
+
+  @override
+  String get deleteAccountInvalidCredentials =>
+      'كلمة المرور أو رمز المصادقة الثنائية غير صحيح.';
+
+  @override
+  String get deleteAccountFailed => 'تعذّر حذف حسابك. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get deleteAccountSuccess => 'تم حذف حسابك وجميع بياناته.';
+
+  @override
+  String get administration => 'الإدارة';
+
+  @override
+  String get adminUsers => 'المستخدمون';
+
+  @override
+  String get adminMarketFeeds => 'الأخبار ومؤشر الخوف والطمع';
+
+  @override
+  String get adminMarketFeedsDescription =>
+      'يعرض عناوين أخبار البيتكوين ومؤشر معنويات السوق من خدمات خارجية. أوقفه ليتصل الخادم فقط بواجهة Esplora ومصادر الأسعار.';
+
+  @override
+  String get adminForbidden => 'يمكن للمسؤولين فقط القيام بذلك.';
+
+  @override
+  String get adminLoadUsersFailed => 'تعذّر تحميل المستخدمين.';
+
+  @override
+  String get adminActionFailed => 'تعذّر حفظ التغيير. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get adminLoadSettingsFailed => 'تعذّر تحميل إعدادات الخادم.';
+
+  @override
+  String get adminSaveSettingsFailed => 'تعذّر حفظ إعدادات الخادم.';
+
+  @override
+  String get adminTemporaryPasswordTitle => 'كلمة مرور مؤقتة';
+
+  @override
+  String get adminTemporaryPasswordNote =>
+      'تظهر كلمة المرور هذه مرة واحدة فقط. شاركها بأمان: يجب على المستخدم اختيار كلمة مرور جديدة عند أول تسجيل دخول.';
+
+  @override
+  String get adminCopyPassword => 'نسخ كلمة المرور';
+
+  @override
+  String get adminAddUser => 'إضافة مستخدم';
+
+  @override
+  String get adminAddUserDescription =>
+      'يحصل الحساب على كلمة مرور مؤقتة تسلّمها أنت. يختار المستخدم كلمة مروره الخاصة عند أول تسجيل دخول.';
+
+  @override
+  String get adminAdministrator => 'مسؤول';
+
+  @override
+  String get adminAdministratorDescription =>
+      'يمكنه إدارة المستخدمين وإعدادات الخادم.';
+
+  @override
+  String get adminCreateUser => 'إنشاء مستخدم';
+
+  @override
+  String get adminResetPassword => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String adminResetPasswordConfirm(String email) {
+    return 'هل تريد إصدار كلمة مرور مؤقتة جديدة لـ $email؟ ستتوقف كلمة المرور الحالية عن العمل ويجب اختيار كلمة مرور جديدة عند تسجيل الدخول التالي.';
+  }
+
+  @override
+  String get adminDeleteUser => 'حذف المستخدم';
+
+  @override
+  String adminDeleteUserConfirm(String email) {
+    return 'هل تريد حذف $email نهائيًا؟ ستُحذف جميع بياناته (المحفظة الاستثمارية والمحافظ والمعاملات واتصالات المنصات والإعدادات). لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get adminRoleGranted => 'أصبح المستخدم مسؤولًا الآن.';
+
+  @override
+  String get adminRoleRemoved => 'لم يعد المستخدم مسؤولًا.';
+
+  @override
+  String get adminUserDeleted => 'تم حذف المستخدم وجميع بياناته.';
+
+  @override
+  String get adminYou => 'أنت';
+
+  @override
+  String get adminBadgeAdmin => 'مسؤول';
+
+  @override
+  String get adminBadgeMustChangePassword => 'يجب تغيير كلمة المرور';
+
+  @override
+  String get adminBadgeTwoFactor => 'مصادقة ثنائية';
+
+  @override
+  String get adminUserActions => 'إجراءات المستخدم';
+
+  @override
+  String get adminMakeAdmin => 'جعله مسؤولًا';
+
+  @override
+  String get adminRemoveAdmin => 'إزالة صلاحية المسؤول';
 }

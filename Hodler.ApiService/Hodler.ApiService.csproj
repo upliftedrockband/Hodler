@@ -5,6 +5,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <!-- Hodler serves one household, not thousands of requests per second. Server GC keeps a
+         heap per CPU core (36 MB more on a 2-core box, far more on big hosts); workstation GC
+         without the background GC thread keeps the footprint small and pauses are tiny for
+         a heap this size. DOTNET_gcServer=1 restores server GC at runtime if ever needed. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

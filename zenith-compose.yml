@@ -1,16 +1,21 @@
 # Zenith Compose manifest. Deploy with the Zenith CLI:
 #
+#   zenith check
 #   zenith up
 #   zenith publish --commit <full-40-character-sha>
 #
-# Zenith generates the database and cache passwords once per deployment and
-# injects them into every service. The app normalizes POSTGRES_* / CACHE_* into
-# the connection strings it reads, so no hand-written connection string is
-# required.
+# Zenith builds the root Dockerfile (API + embedded web client) and generates
+# every password and key once per deployment. The app normalizes POSTGRES_*
+# into its connection string, runs without Redis (in-memory cache, one
+# instance) and limits sign-up to the first account: whoever opens a fresh
+# deployment first becomes its owner, and registration closes after that.
 x-zenith:
   catalog:
     name: Hodler
-    description: Self-hosted Bitcoin portfolio tracker with a server-side ledger.
+    description: >-
+      Self-hosted, Bitcoin-only portfolio tracker. One ledger for watch-only
+      wallets, exchange history and manual trades, with profit and loss, yearly
+      performance and the tax-free amount, calculated on your own server.
     authors:
       - upliftedrockband
     tags:
@@ -30,10 +35,15 @@ x-zenith:
       input:
         label: Postgres password
         secret: true
-    CACHE_PASSWORD:
-      generate: '[A-Za-z0-9]{32}'
+    JWT_SECRET_KEY:
+      generate: '[A-Za-z0-9]{64}'
       input:
-        label: Redis password
+        label: Session signing key
+        secret: true
+    API_KEY_ENCRYPTION_KEY:
+      generate: '[A-Za-z0-9]{64}'
+      input:
+        label: Exchange credential encryption key
         secret: true
   storage:
     database:
@@ -43,7 +53,7 @@ x-zenith:
 
 services:
   hodler:
-    image: ghcr.io/upliftedrockband/hodler:latest
+    build: .
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -51,20 +61,12 @@ services:
       POSTGRES_PORT: "5432"
       POSTGRES_USER: postgres
       POSTGRES_DB: hodler-db
-      CACHE_HOST: cache
-      CACHE_PORT: "6379"
+      REGISTRATION_MODE: FirstUserOnly
     depends_on:
       postgres:
         condition: service_healthy
     ports:
       - "8080"
-
-  cache:
-    image: redis:7-alpine
-    restart: unless-stopped
-    command: ["sh", "-c", "exec redis-server --requirepass \"$CACHE_PASSWORD\""]
-    expose:
-      - "6379"
 
   postgres:
     image: postgres:16-alpine

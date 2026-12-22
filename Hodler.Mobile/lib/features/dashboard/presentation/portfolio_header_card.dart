@@ -55,9 +55,17 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
       : _spotsData.last.portfolioValue.amount -
             _spotsData.first.portfolioValue.amount;
 
-  double get roiPercentage => _spotsData.length < 2
-      ? 0.0
-      : portfolioValueDelta / _spotsData.first.portfolioValue.amount * 100;
+  /// Whether there is a positive starting value to measure the return against.
+  /// An empty portfolio starts at zero; dividing by it would print NaN.
+  bool get hasReturnBaseline =>
+      _spotsData.length >= 2 && _spotsData.first.portfolioValue.amount > 0;
+
+  double get roiPercentage {
+    if (!hasReturnBaseline) return 0.0;
+    final percentage =
+        portfolioValueDelta / _spotsData.first.portfolioValue.amount * 100;
+    return percentage.isFinite ? percentage : 0.0;
+  }
 
   @override
   void initState() {
@@ -269,7 +277,7 @@ class _PortfolioHeaderCardState extends State<PortfolioHeaderCard>
                 ),
               ),
             )
-          else
+          else if (hasReturnBaseline)
             AnimatedBuilder(
               animation: _flashController,
               builder: (context, child) {

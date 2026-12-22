@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Google Play listing artwork for Hodler.
+"""Generate the Android listing artwork for Hodler (F-Droid / fastlane metadata).
 
 The script is deterministic: it reads the real app captures from
 ``Hodler.Mobile/docs/Screenshots`` and the bundled Inter fonts, then writes
@@ -9,7 +9,7 @@ Usage:
     python3 tools/app-store-assets/generate_store_assets.py
 
 Outputs land in ``Hodler.Mobile/docs/store`` and the fastlane image folders.
-Google Play limits that matter here:
+Listing limits that matter here (F-Droid renders the fastlane images):
   * phone screenshot: 320-3840 px, aspect between 16:9 and 9:16
   * tablet screenshot: 320-3840 px, aspect between 16:9 and 9:16
   * feature graphic: 1024 x 500 px
@@ -690,8 +690,8 @@ def render_feature_graphic() -> Image.Image:
 
 
 def render_icon() -> Image.Image:
-    # Play asks for a square 512 px icon with no transparency. The mark is
-    # drawn full-bleed orange; Play applies its own corner mask.
+    # Store listings expect a square 512 px icon with no transparency. The mark
+    # is drawn full-bleed orange; the store applies its own corner mask.
     icon = icon_art(1024).resize((512, 512), Image.Resampling.LANCZOS)
     flat = Image.new("RGB", (512, 512), (252, 158, 48))
     flat.paste(icon, (0, 0), icon)

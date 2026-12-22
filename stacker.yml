@@ -1,12 +1,15 @@
 # TryDirect Stacker manifest. Deploy with:
 #
-#   cp .env.example .env   # fill in the database and cache passwords
+#   cp .env.example .env   # fill in POSTGRES_PASSWORD and the two keys
 #   stacker config validate
 #   stacker deploy
 #
 # The published image already embeds the Flutter web client and the daily
-# bitcoin price seed. POSTGRES_PASSWORD and CACHE_PASSWORD must match between
-# the app and the two sidecar services; JWT_SECRET_KEY is generated per install.
+# bitcoin price seed. POSTGRES_PASSWORD must match between the app and the
+# database sidecar; JWT_SECRET_KEY and API_KEY_ENCRYPTION_KEY are generated per
+# install. Hodler runs without Redis here (in-memory cache, one instance), and
+# sign-up is limited to the first account: whoever opens a fresh install first
+# becomes its owner.
 name: hodler
 version: "1.0"
 
@@ -15,14 +18,15 @@ project:
 
 app:
   type: custom
-  image: ghcr.io/upliftedrockband/hodler:latest
+  image: ghcr.io/upliftedrockband/hodler:1.2.0@sha256:e01424c46fa5d6b5fd9db8222aa48e350140041833bed28de0afaf87c99300d6
   ports:
     - "8080:8080"
   environment:
     ASPNETCORE_ENVIRONMENT: Production
     DATABASE_URL: "postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/hodler-db"
-    REDIS_URL: "redis://:${CACHE_PASSWORD}@cache:6379/0"
     JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
+    API_KEY_ENCRYPTION_KEY: "${API_KEY_ENCRYPTION_KEY}"
+    REGISTRATION_MODE: FirstUserOnly
     BITCOIN_PRICES_SEED_ENABLED: "true"
 
 services:
@@ -39,14 +43,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: "10"
-
-  - name: cache
-    image: redis:7-alpine
-    command: sh -c 'exec redis-server --requirepass "$CACHE_PASSWORD"'
-    environment:
-      CACHE_PASSWORD: "${CACHE_PASSWORD}"
-    expose:
-      - "6379"
 
 volumes:
   hodler-db-vol: {}
@@ -73,9 +69,9 @@ monitoring:
 
 env_file: .env
 
-# Marketplace installs mint the signing key; the database and cache passwords
-# are supplied through the installer's environment because the same value must
-# reach the app and its sidecars.
+# Marketplace installs mint the signing and encryption keys; the database password
+# is supplied through the installer's environment because the same value must
+# reach the app and its database.
 config_contract:
   services:
     hodler:
@@ -83,15 +79,14 @@ config_contract:
         JWT_SECRET_KEY:
           mutability: generated
           type: alphanumeric
-          length: 48
+          length: 64
+          required: true
+        API_KEY_ENCRYPTION_KEY:
+          mutability: generated
+          type: alphanumeric
+          length: 64
           required: true
         POSTGRES_PASSWORD:
-          mutability: provided
-          required: true
-          type: alphanumeric
-          display: password
-          min_length: 16
-        CACHE_PASSWORD:
           mutability: provided
           required: true
           type: alphanumeric
@@ -100,14 +95,6 @@ config_contract:
     postgres:
       fields:
         POSTGRES_PASSWORD:
-          mutability: provided
-          required: true
-          type: alphanumeric
-          display: password
-          min_length: 16
-    cache:
-      fields:
-        CACHE_PASSWORD:
           mutability: provided
           required: true
           type: alphanumeric

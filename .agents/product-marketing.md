@@ -165,7 +165,7 @@ The source, the deployment and the limits are public.
 **Value themes:**
 | Theme | Proof |
 |---|---|
-| Self-hosted | AGPL-3.0 source, root Dockerfile, Docker Compose, Render/DO/Railway/Zenith deployment artifacts, PostgreSQL + Redis |
+| Self-hosted | AGPL-3.0 source, root Dockerfile, Docker Compose, Zenith/TryDirect templates and app-store packages (Umbrel, Start9, CasaOS, Cosmos, Dokploy; PikaPods requested), PostgreSQL + Redis |
 | Bitcoin-only | One asset in the domain; no altcoin or token model |
 | Watch-only | Descriptor/xpub/address imports; no signing path; explicit "never asks for a seed phrase" copy |
 | One ledger | Manual + Bitpanda/Kraken + on-chain wallet rows projected by `Portfolio.GetPortfolioInfo()` |

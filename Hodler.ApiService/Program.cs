@@ -4,8 +4,8 @@ using Hodler.ApiService.Hubs;
 using Hodler.ApiService.Market;
 using Hodler.Application;
 using Hodler.Application.Portfolios.Services.BitcoinBlockchain;
-using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain;
+using Hodler.Domain.BitcoinPrices.Ports;
 using Hodler.Domain.Portfolios.Services;
 using Hodler.Integration.ExternalApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
@@ -16,6 +16,11 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using System.Net;
 using System.Threading.RateLimiting;
+
+// Container health checks: the runtime image has no curl, so templates run the app itself
+// with --healthcheck, which probes /health on the local port and exits without starting a host.
+if (HealthProbe.IsRequested(args))
+    return await HealthProbe.RunAsync(Environment.GetEnvironmentVariable);
 
 // Normalize the connection strings, port and signing secret that managed platforms inject
 // before configuration is read, so every provider sees the same values as a self-hosted setup.
@@ -156,6 +161,49 @@ builder.Services.AddRateLimiter(options =>
             )
     );
 
+    // The login screen asks once per visit whether sign-up is open.
+    options.AddPolicy(
+        ServiceConstants.RateLimitRegistrationStatus,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitPasswordChange,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ClientAddress(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
+    options.AddPolicy(
+        ServiceConstants.RateLimitAccountDelete,
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                AuthenticatedKey(context),
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                }
+            )
+    );
+
     options.AddPolicy(
         ServiceConstants.RateLimitRefresh,
         context =>
@@ -247,10 +295,13 @@ builder.Services
     .AddApiExplorer();
 
 // Hodler Service Infrastructure
-builder.AddRedisDistributedCache(ServiceConstants.RedisCache);
+builder.AddHodlerCache();
 builder.AddAuthentication();
 builder.AddRepositories();
-builder.AddSwagger();
+var swaggerEnabled = builder.Environment.IsDevelopment()
+                     || builder.Configuration.GetValue("Swagger:Enabled", false);
+if (swaggerEnabled)
+    builder.AddSwagger();
 
 // Bitcoin headlines are read from RSS feeds and cached; the refresh service owns
 // the polling, so a page view never waits on a publisher.
@@ -259,6 +310,7 @@ builder.Services
     .BindConfiguration(BitcoinNewsOptions.SectionName)
     .ValidateDataAnnotations()
     .ValidateOnStart();
+
 builder.Services.AddHostedService<BitcoinNewsRefreshService>();
 
 // SignalR
@@ -335,17 +387,8 @@ app.UseStaticFiles();
 // Swagger publishes the full route/DTO surface, so it is not exposed by
 // default outside Development. A self-hoster can opt in explicitly with
 // Swagger:Enabled=true (for example while debugging a deployment).
-if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint(
-            "/swagger/v1/swagger.json",
-            ServiceConstants.SwaggerDocumentName
-        );
-    });
-}
+if (swaggerEnabled)
+    app.UseSwaggerEndpoints();
 
 app.UseCors(ServiceConstants.CorsPolicy);
 
@@ -366,3 +409,4 @@ app.MapFallback("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
 
 app.Run();
+return 0;

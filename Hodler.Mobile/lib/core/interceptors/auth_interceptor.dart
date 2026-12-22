@@ -12,6 +12,16 @@ const _authPaths = {
   // A rejected TOTP/recovery code is a normal verification failure, not an
   // expired session; it must not trigger an automatic logout.
   '/api/auth/2fa',
+  // An expired password change token is handled by the change screen itself.
+  '/api/auth/password/complete',
+};
+
+/// Routes whose 401 means "wrong password or code", not an expired session.
+/// Matched exactly, because `/api/usersettings/account` is also the prefix of
+/// `/api/usersettings/accountsettings`, which must keep logging out.
+const _credentialCheckPaths = {
+  // Deleting the account re-checks the password and two-factor code.
+  '/api/usersettings/account',
 };
 
 /// Whether a 401 response should end the local session.
@@ -28,10 +38,14 @@ bool shouldLogoutOnUnauthorized({
   if (_authPaths.any((p) => lowerPath.contains(p))) {
     return false;
   }
+  final route = Uri.tryParse(lowerPath)?.path ?? lowerPath;
+  if (_credentialCheckPaths.any(route.endsWith)) {
+    return false;
+  }
   if (state is AuthUnauthenticated || state is AuthInitial) {
     return false;
   }
-  if (state is AuthTwoFactorState) {
+  if (state is AuthTwoFactorState || state is AuthPasswordChangeState) {
     return false;
   }
   return hadCredentials;

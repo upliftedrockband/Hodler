@@ -39,7 +39,7 @@ class MarketContext {
   /// Returns null when either side is unknown or when [past] is zero, which
   /// would make the ratio meaningless rather than infinite.
   static double? percentChange(double? current, double? past) {
-    if (current == null || past == null || past <= 0) return null;
+    if (current == null || past == null || current <= 0 || past <= 0) return null;
     return (current - past) / past * 100;
   }
 }

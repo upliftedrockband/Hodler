@@ -1,6 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hodler/core/interceptors/auth_interceptor.dart';
+import 'package:hodler/features/admin/application/admin_users_cubit.dart';
+import 'package:hodler/features/admin/application/instance_settings_cubit.dart';
+import 'package:hodler/features/admin/data/admin_service.dart';
+import 'package:hodler/features/auth/data/registration_status_service.dart';
 import 'package:hodler/features/auth/data/two_factor_service.dart';
 import 'package:hodler/features/exchange/application/exchange_bloc.dart';
 import 'package:hodler/features/settings/application/two_factor_bloc.dart';
@@ -13,6 +17,7 @@ import '../../features/dashboard/data/portfolio_service.dart';
 import '../../features/insights/data/insights_service.dart';
 import '../../features/server_selection/application/server_bloc.dart';
 import '../../features/settings/application/settings_bloc.dart';
+import '../../features/settings/data/account_deletion_service.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/settings/data/settings_storage_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
@@ -95,6 +100,22 @@ void registerSettingsServices() {
   getIt.registerFactory<TwoFactorBloc>(
     () => TwoFactorBloc(getIt<TwoFactorService>()),
   );
+  getIt.registerSingleton<AccountDeletionService>(
+    AccountDeletionService(getIt<Dio>()),
+  );
+  registerAdminServices();
+}
+
+/// Administrator-only user management and instance switches. The settings
+/// section that uses them is shown only for tokens with the Admin role.
+void registerAdminServices() {
+  getIt.registerSingleton<AdminService>(AdminService(getIt<Dio>()));
+  getIt.registerFactory<AdminUsersCubit>(
+    () => AdminUsersCubit(getIt<AdminService>()),
+  );
+  getIt.registerFactory<InstanceSettingsCubit>(
+    () => InstanceSettingsCubit(getIt<AdminService>()),
+  );
 }
 
 /// The landing page is signed out, so its donation presets price themselves
@@ -142,6 +163,9 @@ Future<void> registerAuthServices() async {
   getIt.registerSingleton<TokenStorageService>(tokenStorageService);
   getIt.registerSingleton<ServerStorageService>(serverStorageService);
   getIt.registerSingleton<TwoFactorService>(TwoFactorService(getIt<Dio>()));
+  getIt.registerSingleton<RegistrationStatusService>(
+    RegistrationStatusService(getIt<Dio>()),
+  );
   final authBloc = AuthBloc(
     getIt<Dio>(),
     getIt<TokenStorageService>(),

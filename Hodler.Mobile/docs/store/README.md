@@ -1,4 +1,4 @@
-# Google Play listing artwork
+# Android listing artwork (F-Droid / fastlane)
 
 Generated from the real app captures in `Hodler.Mobile/docs/Screenshots` by:
 
@@ -10,8 +10,8 @@ python3 tools/app-store-assets/generate_store_assets.py
 
 The script is deterministic apart from the AI-rendered backdrop in
 `generated/`, and it also mirrors the result into
-`Hodler.Mobile/fastlane/metadata/android/en-US/images/` so `fastlane supply`
-picks the new set up without a second copy step.
+`Hodler.Mobile/fastlane/metadata/android/en-US/images/` so the F-Droid
+build picks the new set up without a second copy step.
 
 ## What ships
 
@@ -29,10 +29,10 @@ Fastlane folders:
 - `featureGraphic.png`
 - `icon.png`
 
-Google Play accepts 2–8 phone screenshots between 320 and 3840 px, an aspect
-ratio between 16:9 and 9:16, a 1024 × 500 feature graphic, and a 512 × 512
-icon without transparency. The tablet set is optional, but having one avoids
-the "designed for phones" presentation on large-screen listings.
+F-Droid reads these from the fastlane metadata: 2–8 phone screenshots between
+320 and 3840 px with an aspect ratio between 16:9 and 9:16, a 1024 × 500
+feature graphic, and a 512 × 512 icon without transparency. The tablet set is
+optional.
 
 ## The story, in order
 

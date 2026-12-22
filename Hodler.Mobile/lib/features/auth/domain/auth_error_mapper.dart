@@ -26,6 +26,12 @@ String localizedAuthError(BuildContext context, String errorKey) {
       return l10n.authRequestCancelled;
     case AuthErrorKeys.tooManyAttempts:
       return l10n.authTooManyAttempts;
+    case AuthErrorKeys.passwordChangeStartFailed:
+      return l10n.authPasswordChangeStartFailed;
+    case AuthErrorKeys.passwordChangeExpired:
+      return l10n.authPasswordChangeExpired;
+    case AuthErrorKeys.passwordChangeFailed:
+      return l10n.authPasswordChangeFailed;
     default:
       return l10n.authUnexpectedError;
   }

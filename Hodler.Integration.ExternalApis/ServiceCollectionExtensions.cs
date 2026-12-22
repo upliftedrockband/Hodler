@@ -1,5 +1,7 @@
 ﻿using Hodler.Domain.BitcoinNews.Ports;
+using Hodler.Domain.BitcoinPrices.Models;
 using Hodler.Domain.BitcoinPrices.Ports;
+using Hodler.Integration.ExternalApis.MarketFeeds;
 using Hodler.Domain.CryptoExchanges.Models;
 using Hodler.Domain.CryptoExchanges.Ports.CryptoExchangeApis;
 using Hodler.Integration.ExternalApis.BitcoinNews;
@@ -11,7 +13,7 @@ using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.BitPanda;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Kraken;
 using Hodler.Integration.ExternalApis.Portfolios.SyncWithExchange.Shared;
 using Hodler.Domain.Users.Services;
-using CryptoClients.Net.Interfaces;
+using Kraken.Net.Interfaces.Clients;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -48,7 +50,7 @@ public static class ServiceCollectionExtensions
                     new SharedCryptoExchangeApiClient(
                         exchange,
                         provider.GetRequiredService<IUserSettingsQueryService>(),
-                        provider.GetRequiredService<IExchangeRestClient>(),
+                        provider.GetRequiredService<LazyCryptoClients>().RestClient,
                         provider.GetRequiredService<ILogger<SharedCryptoExchangeApiClient>>()
                     )
             );
@@ -60,8 +62,15 @@ public static class ServiceCollectionExtensions
                 "Hodler/1.0 (+https://github.com/upliftedrockband/hodler)"
             )
         );
-        services.AddTransient<IMarketSentimentProvider, AlternativeMeMarketSentimentProvider>();
-        services.AddCryptoClients();
+        // Both optional feeds go through a runtime gate: the administrator can switch them off
+        // and on from the settings screen without a restart.
+        services.AddTransient<AlternativeMeMarketSentimentProvider>();
+        services.AddTransient<IMarketSentimentProvider>(provider => new GatedMarketSentimentProvider(
+            provider.GetRequiredService<AlternativeMeMarketSentimentProvider>(),
+            provider.GetRequiredService<MarketFeedsSwitch>()));
+        // Exchange clients are built on the first exchange sync, not at startup (see LazyCryptoClients).
+        services.AddSingleton<LazyCryptoClients>();
+        services.AddTransient<IKrakenRestClient>(provider => provider.GetRequiredService<LazyCryptoClients>().Kraken);
 
         // The news provider holds the refresh gate and the parsed-list cache, so
         // the background refresh and request handlers must share one instance.
@@ -71,9 +80,9 @@ public static class ServiceCollectionExtensions
             )
         );
         services.AddSingleton<BitcoinNewsProvider>();
-        services.AddSingleton<IBitcoinNewsProvider>(
-            provider => provider.GetRequiredService<BitcoinNewsProvider>()
-        );
+        services.AddSingleton<IBitcoinNewsProvider>(provider => new GatedBitcoinNewsProvider(
+            provider.GetRequiredService<BitcoinNewsProvider>(),
+            provider.GetRequiredService<MarketFeedsSwitch>()));
 
         services.AddHttpClient(AlternativeMeMarketSentimentProvider.HttpClientName);
 
