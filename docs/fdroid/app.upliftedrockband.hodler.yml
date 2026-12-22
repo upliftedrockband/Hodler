@@ -38,7 +38,6 @@ Builds:
     srclibs:
       - flutter@3.44.7
     rm:
-      - .do
       - .github
       - .railway
       - Hodler.ApiService
@@ -55,7 +54,6 @@ Builds:
       - tools
       - aspire.config.json
       - docker-compose.yaml
-      - render.yaml
       - stacker.yml
       - zenith-compose.yml
     build:
