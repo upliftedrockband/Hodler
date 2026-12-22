@@ -16,7 +16,7 @@ const dict = {
 
   // actions/configure.ts
   'Esplora API': 9,
-  'Esplora-compatible REST API used to read watch-only wallet history. Use your own mempool or Esplora server to keep wallet lookups private. The public default is mempool.space.': 10,
+  'Esplora-compatible REST API used to read watch-only wallet history. Use your own Esplora server to keep wallet lookups private. The public default is mempool.space. The StartOS Mempool service does not provide the endpoints Hodler needs.': 10,
   'Must be an http:// or https:// URL': 11,
   Configure: 12,
   'Choose the server Hodler asks for wallet history': 13,

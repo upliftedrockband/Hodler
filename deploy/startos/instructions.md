@@ -14,7 +14,7 @@
 1. Start Hodler, open the **Web UI** and choose **Open Hodler**.
 2. Enter an email address and a password, choose **Create New Account**, then **Login**. Do this right away: the first account becomes the administrator, and sign-up then closes. If you never got to create an account and registration is already closed, someone else got there first: uninstall Hodler and install it again.
 3. Decide who looks up your wallets, before you add one. See [Wallet lookups and privacy](#wallet-lookups-and-privacy).
-4. Add a wallet by descriptor, xpub, ypub, zpub or single address, connect an exchange with a read-only API key, or enter transactions by hand. Add wallets one at a time, waiting for each to show its transactions. An extended public key can take a few minutes.
+4. Add a wallet by descriptor, xpub, ypub, zpub or single address, connect an exchange with a read-only API key, or enter transactions by hand. An extended public key can take a few minutes.
 
 Hodler never needs a seed phrase or a private key. Don't paste one anywhere in it.
 
@@ -24,7 +24,7 @@ Hodler never needs a seed phrase or a private key. Don't paste one anywhere in i
 
 To read a wallet's history, Hodler sends its addresses to an Esplora server. The public default is `https://mempool.space/api`, run by mempool.space, which can then see that one server is asking about all of those addresses together.
 
-To avoid that, run the **Configure** action and enter the API URL of your own mempool or Esplora server before you add a wallet. Hodler also probes common local mempool/Esplora endpoints at startup and prefers one when it answers; a custom URL wins.
+To avoid that, run the **Configure** action and enter the API URL of your own Esplora server before you add a wallet. The StartOS **Mempool** service is not compatible with Hodler: it does not provide the paged address-history endpoints Hodler uses, so wallets with history fail to sync.
 
 Hodler also contacts CoinGecko, Bitpanda and blockchain.info for prices, any exchange you connect, and two news sites and alternative.me for headlines and the fear and greed index. None of the price and news requests include your addresses. An administrator can turn the news and the index off in Hodler under **Settings → Administration**.
 
