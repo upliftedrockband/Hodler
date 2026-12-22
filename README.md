@@ -105,6 +105,11 @@ watch-only Bitcoin wallets, reconciled against the chain.
   <a href="https://github.com/upliftedrockband/umbrel-app-store"><img src="https://img.shields.io/badge/Umbrel-Community%20App%20Store-F7931A?style=for-the-badge&labelColor=111111&logo=umbrel&logoColor=white" alt="Umbrel Community App Store"></a>
 </p>
 
+<p align="center">
+  <strong>Deploy with One Click</strong><br/><br/>
+  <a href="https://zenith.hosting/host/hodler"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith"></a>
+</p>
+
 ## Quick start (self-hosting)
 
 ```bash

@@ -57,6 +57,7 @@ Hodler.Mobile/android/key.properties
 .opencode/
 .impeccable/
 .github/prompts/
+.agents/launch/
 
 # ============================================================================
 # OS and miscellaneous
