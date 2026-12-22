@@ -35,11 +35,22 @@ public static class Extensions
             // Turn on resilience by default
             http.AddStandardResilienceHandler(options =>
             {
+                // The defaults (10 s per attempt, 30 s total) are too tight for slow Esplora
+                // pages on large addresses; timing out and retrying the same request makes the
+                // import slower. Leave room for a slow response while keeping retries bounded.
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(20);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(60);
+                // The circuit breaker requires its sampling window to be at least twice the
+                // attempt timeout (default 30 s is no longer enough at 20 s per attempt).
+                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60);
+                // The circuit breaker requires its sampling window to be at least twice the
+                // attempt timeout (default 30 s is no longer enough at 20 s per attempt).
+
                 // HTTP 429 is a quota window, not a transient fault. Retrying it spends the quota
                 // that is already exhausted and multiplies every rate limit into four requests
                 // (and four log entries). The clients that talk to rate limited APIs record the
                 // server reported reset themselves and stop calling upstream in the meantime;
-                // the ones that can recover from a 429 (Blockstream/Esplora) retry with their own
+                // the ones that can recover from a 429 (Esplora) retry with their own
                 // backoff and honour Retry-After.
                 options.Retry.ShouldHandle = arguments =>
                     ValueTask.FromResult(
@@ -113,11 +124,19 @@ public static class Extensions
 
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        // Readiness and liveness are what managed platforms probe (Render, Railway,
-        // DigitalOcean and others), so they must be available in every environment. The
-        // endpoints only expose aggregate health and are already reachable from the
-        // internet on the application port; they reveal no configuration values.
-        app.MapHealthChecks("/health");
+        // Liveness only checks the process. /health stays the lightweight liveness probe;
+        // /health/ready additionally checks PostgreSQL so platforms and packages can wait
+        // until the database is reachable before sending traffic. The endpoints only expose
+        // aggregate health and reveal no configuration values.
+        app.MapHealthChecks("/health", new HealthCheckOptions
+        {
+            Predicate = r => r.Tags.Contains("live")
+        });
+
+        app.MapHealthChecks("/health/ready", new HealthCheckOptions
+        {
+            Predicate = r => r.Tags.Contains("ready")
+        });
 
         // Only health checks tagged with the "live" tag must pass for app to be considered alive.
         app.MapHealthChecks("/alive", new HealthCheckOptions

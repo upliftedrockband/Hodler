@@ -643,24 +643,74 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ArgumentNullException.ThrowIfNull(blockchainService);
         ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
 
+        var wallet = BitcoinWallets.FindById(walletId);
+
+        if (wallet is null)
+            return new FailureResult<IPortfolio>(
+                new BitcoinWalletIsNotConnectedFailure(walletId)
+            );
+
+        var fetchResult = await wallet.FetchSyncDataAsync(blockchainService, cancellationToken);
+
+        if (!fetchResult.IsSuccess)
+            return new FailureResult<IPortfolio>(fetchResult.Failures);
+
+        return await ApplyBitcoinWalletSyncAsync(
+            walletId,
+            fetchResult.Value,
+            historicalBitcoinPriceProvider,
+            DateTimeOffset.UtcNow,
+            cancellationToken
+        );
+    }
+
+    public async Task<IResult<IPortfolio>> ApplyBitcoinWalletSyncAsync(
+        BitcoinWalletId walletId,
+        BitcoinWalletSyncData data,
+        IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
+        DateTimeOffset syncedAt,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(historicalBitcoinPriceProvider);
+
         if (!BitcoinWallets.AlreadyConnected(walletId))
             return new FailureResult<IPortfolio>(
                 new BitcoinWalletIsNotConnectedFailure(walletId)
             );
 
-        var syncResult = await BitcoinWallets.SyncWalletAsync(
-            walletId,
-            blockchainService,
-            cancellationToken
-        );
-
-        if (!syncResult.IsSuccess)
-            return new FailureResult<IPortfolio>(syncResult.Failures);
-
-        BitcoinWallets = syncResult.Value;
+        BitcoinWallets = BitcoinWallets.ApplySync(walletId, data, syncedAt);
         await AlignWalletDisplayCurrencyAsync(historicalBitcoinPriceProvider, cancellationToken);
 
         return new SuccessResult<IPortfolio>(this);
+    }
+
+    public IResult MarkBitcoinWalletSyncFailed(
+        BitcoinWalletId walletId,
+        DateTimeOffset failedAt,
+        string failureCode
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+
+        if (!BitcoinWallets.AlreadyConnected(walletId))
+            return new FailureResult(new BitcoinWalletIsNotConnectedFailure(walletId));
+
+        BitcoinWallets = BitcoinWallets.WithSyncFailure(walletId, failedAt, failureCode);
+        return new SuccessResult();
+    }
+
+    public IResult RequestBitcoinWalletSync(BitcoinWalletId walletId)
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+
+        if (!BitcoinWallets.AlreadyConnected(walletId))
+            return new FailureResult(new BitcoinWalletIsNotConnectedFailure(walletId));
+
+        EnqueueDomainEvent(new BitcoinWalletSyncRequested(Id, walletId));
+        return new SuccessResult();
     }
 
     public bool IsExchangeConnected(CryptoExchangeName exchangeName) => ConnectedExchanges.IsConnected(exchangeName);

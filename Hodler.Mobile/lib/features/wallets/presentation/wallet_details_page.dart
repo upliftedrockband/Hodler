@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/core/application/privacy_cubit.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/formatting_service.dart';
@@ -11,6 +12,7 @@ import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/bottom_sheet_header.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
+import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
 import 'package:hodler/core/widgets/privacy.dart';
 import 'package:hodler/features/transactions/domain/sort_option.dart';
@@ -23,7 +25,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
+import '../../dashboard/application/portfolio/portfolio_bloc.dart';
+import '../../dashboard/application/portfolio/portfolio_state.dart';
+import '../../dashboard/data/portfolio_service.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
+import '../../dashboard/domain/portfolio/bitcoin_wallet_sync_status.dart';
+import '../domain/wallet_sync_message.dart';
 import '../../transactions/domain/blockchain_transaction_dto.dart';
 
 class WalletDetailsPage extends StatefulWidget {
@@ -39,8 +46,41 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   TransactionFilter _filter = TransactionFilter.empty;
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
+  late BitcoinWalletDto _wallet;
+  BitcoinWalletSyncStatus? _syncStatusOverride;
+  bool _retryingSync = false;
+  StreamSubscription<PortfolioState>? _portfolioSubscription;
 
-  BitcoinWalletDto get wallet => widget.wallet;
+  BitcoinWalletDto get wallet => _wallet;
+  BitcoinWalletSyncStatus get _syncStatus =>
+      _syncStatusOverride ?? wallet.syncStatus;
+
+  @override
+  void initState() {
+    super.initState();
+    _wallet = widget.wallet;
+    if (getIt.isRegistered<PortfolioBloc>()) {
+      _portfolioSubscription = getIt<PortfolioBloc>().stream.listen((state) {
+        if (state is! WalletsLoaded) return;
+        for (final candidate in state.wallets) {
+          if (candidate.id == _wallet.id) {
+            if (!mounted) return;
+            setState(() {
+              _wallet = candidate;
+              _syncStatusOverride = null;
+            });
+            return;
+          }
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _portfolioSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,17 +175,140 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _badge(
-              AppThemes.positiveColor(context),
-              Icons.circle,
-              l10n.synced,
-              iconSize: 6,
-            ),
+            _statusBadge(l10n),
+            if (_syncStatus == BitcoinWalletSyncStatus.failed)
+              _retryAction(l10n),
             _badge(cs.onSurfaceVariant, Icons.visibility, l10n.watchOnly),
           ],
         ),
+        if (_syncStatus == BitcoinWalletSyncStatus.failed) ...[
+          const SizedBox(height: 10),
+          _failureBanner(l10n),
+        ],
       ],
+    );
+  }
+
+  Widget _retryAction(AppLocalizations l10n) {
+    final color = AppThemes.primaryTextColor(context);
+    return Tooltip(
+      message: l10n.retrySync,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _retryingSync ? null : _retrySync,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: color.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_retryingSync)
+                  SizedBox(
+                    width: 11,
+                    height: 11,
+                    child: CircularProgressIndicator(strokeWidth: 1.5, color: color),
+                  )
+                else
+                  Icon(Icons.refresh, size: 12, color: color),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.retry,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.8,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _failureBanner(AppLocalizations l10n) {
+    final errorColor = AppThemes.errorColor(context);
+    final cs = context.theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: errorColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: errorColor.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, size: 16, color: errorColor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              walletSyncFailureMessage(l10n, wallet.syncFailureCode),
+              style: context.theme.textTheme.bodySmall?.copyWith(
+                height: 1.4,
+                color: cs.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusBadge(AppLocalizations l10n) {
+    switch (_syncStatus) {
+      case BitcoinWalletSyncStatus.syncing:
+        return _badge(
+          AppThemes.warningColor(context),
+          Icons.sync,
+          l10n.syncing,
+          iconSize: 12,
+        );
+      case BitcoinWalletSyncStatus.failed:
+        return _badge(
+          AppThemes.errorColor(context),
+          Icons.error_outline,
+          wallet.syncFailureCode == 'invalid_address'
+              ? l10n.invalidWalletAddress
+              : l10n.syncFailed,
+          iconSize: 12,
+        );
+      case BitcoinWalletSyncStatus.synced:
+        return _badge(
+          AppThemes.positiveColor(context),
+          Icons.circle,
+          l10n.synced,
+          iconSize: 6,
+        );
+    }
+  }
+
+  Future<void> _retrySync() async {
+    setState(() => _retryingSync = true);
+    final result = await getIt<PortfolioService>().retryWalletSync(wallet.id);
+    if (!mounted) return;
+    result.fold(
+      (_) => setState(() {
+        _retryingSync = false;
+        _syncStatusOverride = BitcoinWalletSyncStatus.syncing;
+      }),
+      (_) {
+        setState(() => _retryingSync = false);
+        getIt<NotificationService>().error(
+          context,
+          AppLocalizations.of(context)!.retryRequestFailed,
+        );
+      },
     );
   }
 

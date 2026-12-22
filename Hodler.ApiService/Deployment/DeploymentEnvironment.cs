@@ -38,7 +38,7 @@ public static class DeploymentEnvironment
         ("MARKET_FEEDS_ENABLED", "Market__ExternalFeedsEnabled"),
         ("HODLER_ADMIN_EMAIL", "Bootstrap__AdminEmail"),
         ("BITCOIN_PRICES_SEED_ENABLED", "Bitcoin__PricesSeed__Enabled"),
-        ("BITCOIN_BLOCKSTREAM_URL", "Bitcoin__BlockstreamUrl"),
+        ("BITCOIN_ESPLORA_URL", "Bitcoin__EsploraUrl"),
         ("BITCOIN_MAX_TRANSACTIONS_PER_ADDRESS", "Bitcoin__MaxTransactionsPerAddress"),
         ("BITCOIN_PAGE_REQUEST_INTERVAL_MS", "Bitcoin__PageRequestIntervalMilliseconds")
     ];

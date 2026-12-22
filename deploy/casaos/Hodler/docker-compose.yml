@@ -40,7 +40,7 @@ services:
       # encryption keys once in the hodler-data volume and reuses them.
       HODLER_SECRETS_DIR: /data/secrets
       REGISTRATION_MODE: FirstUserOnly
-      BITCOIN_BLOCKSTREAM_URL: https://blockstream.info/api
+      BITCOIN_ESPLORA_URL: https://mempool.space/api
       MARKET_FEEDS_ENABLED: "true"
       TZ: $TZ
     volumes:
@@ -74,7 +74,7 @@ services:
           description:
             en_US: Generated signing and encryption keys. Back up together with the database.
       envs:
-        - container: BITCOIN_BLOCKSTREAM_URL
+        - container: BITCOIN_ESPLORA_URL
           description:
             en_US: Esplora API for wallet history. Use your own Esplora server for privacy.
         - container: MARKET_FEEDS_ENABLED

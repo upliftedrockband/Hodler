@@ -162,6 +162,34 @@ public class PortfolioMappingBackwardsCompatibilityTests
         Assert.False(adapted.BitcoinWallets.Single().TreatTransactionsAsInvestments);
     }
 
+    [Fact]
+    public void Adapt_Wallet_RoundTripsTheSyncFailureFields()
+    {
+        // Arrange
+        var config = CreateConfig();
+        var portfolio = CreatePortfolioEntity(FiatCurrency.UsDollar, legacyTransaction: false);
+        var failedAt = new DateTimeOffset(2026, 12, 22, 12, 0, 0, TimeSpan.Zero);
+        var wallet = portfolio.BitcoinWallets.Single();
+        wallet.LastSyncFailedAt = failedAt;
+        wallet.LastSyncFailureCode = BitcoinWalletSyncFailureCodes.ProviderError;
+
+        // Act
+        var adapted = portfolio.Adapt<Hodler.Domain.Portfolios.Models.IPortfolio>(config);
+
+        // Assert
+        var adaptedWallet = Assert.Single(adapted.BitcoinWallets);
+        Assert.Equal(BitcoinWalletSyncStatus.Failed, adaptedWallet.SyncStatus);
+        Assert.Equal(failedAt, adaptedWallet.LastSyncFailedAt);
+        Assert.Equal(
+            BitcoinWalletSyncFailureCodes.ProviderError,
+            adaptedWallet.LastSyncFailureCode
+        );
+
+        var roundTripped = adaptedWallet.Adapt<BitcoinWallet>(config);
+        Assert.Equal(failedAt, roundTripped.LastSyncFailedAt);
+        Assert.Equal(BitcoinWalletSyncFailureCodes.ProviderError, roundTripped.LastSyncFailureCode);
+    }
+
     private static TypeAdapterConfig CreateConfig()
     {
         var config = new TypeAdapterConfig();

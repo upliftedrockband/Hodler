@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Hodler.Application.Auth;
 using Hodler.Domain.Shared.Events;
 using Hodler.Domain.Users.Exceptions;
@@ -476,9 +475,9 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
         cancellationToken.ThrowIfCancellationRequested();
 
         if (_dbContext.Database.CurrentTransaction is null)
-            _logger.LogWarning
-            (
-                $"No active database transaction found while storing user ({aggregateRoot.Id}). Stack Trace: {new StackTrace()}."
+            _logger.LogWarning(
+                "Storing user {UserId} without an active database transaction.",
+                aggregateRoot.Id
             );
 
         try
@@ -504,10 +503,13 @@ internal class UserRepository : AggregateRootRepository<IUser>, IUserRepository,
 
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            _logger.LogError(e,
-                $"Error while storing user ({aggregateRoot.Id}). Stack Trace: {new StackTrace()}.");
+            _logger.LogError(
+                "Error while storing user {UserId} ({ExceptionType}).",
+                aggregateRoot.Id,
+                exception.GetType().Name
+            );
             throw;
         }
     }

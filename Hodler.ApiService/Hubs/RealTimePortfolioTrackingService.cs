@@ -33,7 +33,10 @@ public class RealTimePortfolioTrackingService(
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
                 {
-                    logger.LogError(ex, "Broadcasting portfolio summaries failed; retrying on the next tick.");
+                    logger.LogError(
+                        "Broadcasting portfolio summaries failed ({ExceptionType}); retrying on the next tick.",
+                        ex.GetType().Name
+                    );
                 }
             }
         }
@@ -145,10 +148,10 @@ public class RealTimePortfolioTrackingService(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(
-                ex,
-                "Failed to push portfolio summary to connection {ConnectionId} for portfolio {PortfolioId}",
+                "Failed to push portfolio summary to connection {ConnectionId} for portfolio {PortfolioId} ({ExceptionType})",
                 connectionId,
-                portfolioId);
+                portfolioId,
+                ex.GetType().Name);
         }
     }
 
@@ -166,10 +169,10 @@ public class RealTimePortfolioTrackingService(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(
-                ex,
-                "Failed to push wallets-updated to connection {ConnectionId} for portfolio {PortfolioId}",
+                "Failed to push wallets-updated to connection {ConnectionId} for portfolio {PortfolioId} ({ExceptionType})",
                 connectionId,
-                portfolioId);
+                portfolioId,
+                ex.GetType().Name);
         }
     }
 }

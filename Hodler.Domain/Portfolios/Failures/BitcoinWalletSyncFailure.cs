@@ -6,11 +6,11 @@ namespace Hodler.Domain.Portfolios.Failures;
 public class BitcoinWalletSyncFailure : Failure
 {
     public BitcoinWalletId WalletId { get; }
-    public Exception Error { get; }
+    public string FailureCode { get; }
 
-    public BitcoinWalletSyncFailure(BitcoinWalletId walletId, Exception error)
+    public BitcoinWalletSyncFailure(BitcoinWalletId walletId, string failureCode)
     {
         WalletId = walletId;
-        Error = error;
+        FailureCode = failureCode;
     }
 }

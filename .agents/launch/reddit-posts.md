@@ -36,9 +36,9 @@ General rules for all posts:
 > - One image (`ghcr.io/upliftedrockband/hodler`, amd64 + arm64) with the API and the web UI.
 >   PostgreSQL is the only dependency; Redis is optional.
 > - Sign-up closes after the first account by default in every packaged install.
-> - Point it at your own Esplora server so wallet lookups never leave your network, and switch
->   off the optional news/fear-and-greed feeds if you want zero third-party calls besides prices.
->   (It needs a real Esplora REST API; mempool's Electrum-backed API is not compatible yet.)
+> - Point it at your own mempool or Esplora server so wallet lookups never leave your network,
+>   and switch off the optional news/fear-and-greed feeds if you want zero third-party calls
+>   besides prices.
 > - Android app (F-Droid/GitHub/Obtainium) and a PWA that connect to the same server.
 > - AGPL-3.0, no telemetry, no account with me.
 >
@@ -56,9 +56,8 @@ General rules for all posts:
 **Title:** Hodler on Umbrel – watch-only Bitcoin portfolio tracker that runs on your node
 
 > Hi all, developer here. Hodler is a Bitcoin-only portfolio tracker that runs on your Umbrel, so
-> your portfolio, exchange keys and wallet list stay on your node. Wallet history currently comes
-> from an Esplora API (blockstream.info by default, or your own Esplora); using Umbrel's mempool
-> app directly is on the roadmap.
+> your portfolio, exchange keys and wallet list stay on your node. Wallet history comes from an
+> Esplora API (mempool.space by default, or your own mempool/Esplora instance).
 >
 > - Watch-only wallets (xpub/zpub/descriptor/address), exchange imports and manual trades in one
 >   ledger

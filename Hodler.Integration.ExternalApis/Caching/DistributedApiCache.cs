@@ -79,7 +79,11 @@ public static class DistributedApiCache
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger?.LogWarning(ex, "Failed reading cache entry {CacheKey}; calling the API instead", key);
+            logger?.LogWarning(
+                "Failed reading cache entry {CacheKey}; calling the API instead ({ExceptionType})",
+                key,
+                ex.GetType().Name
+            );
             return default;
         }
     }
@@ -113,7 +117,11 @@ public static class DistributedApiCache
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger?.LogWarning(ex, "Failed writing cache entry {CacheKey}; the API result is still returned", key);
+            logger?.LogWarning(
+                "Failed writing cache entry {CacheKey}; the API result is still returned ({ExceptionType})",
+                key,
+                ex.GetType().Name
+            );
         }
     }
 }

@@ -13,6 +13,18 @@ public interface IBitcoinWallets : IReadOnlyCollection<IBitcoinWallet>
         CancellationToken cancellationToken = default
     );
 
+    IBitcoinWallets ApplySync(
+        BitcoinWalletId walletId,
+        BitcoinWalletSyncData data,
+        DateTimeOffset syncedAt
+    );
+
+    IBitcoinWallets WithSyncFailure(
+        BitcoinWalletId walletId,
+        DateTimeOffset failedAt,
+        string failureCode
+    );
+
     Task<IBitcoinWallets> ChangeDisplayCurrencyAsync(
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         FiatCurrency newDisplayCurrency,

@@ -14,6 +14,10 @@ internal class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
             .ValueGeneratedNever()
             .HasDefaultValueSql(SqlFunctions.NewGuid);
 
+        // PostgreSQL's system xmin column is the row version. EF includes it in UPDATE
+        // WHERE clauses so a stale aggregate cannot overwrite a concurrent edit.
+        builder.Property<uint>("xmin").IsRowVersion();
+
         builder
             .HasMany(x => x.ManualTransactions)
             .WithOne(x => x.Portfolio)

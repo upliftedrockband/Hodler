@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 
-public class BlockstreamBitcoinStatistics
+public class EsploraAddressStatistics
 {
     [JsonPropertyName("funded_txo_count")]
     public long FundedTxoCount { get; set; }

@@ -104,9 +104,9 @@ public sealed class CoinGeckoApiClient(
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             logger.LogWarning(
-                exception,
-                "Could not retrieve historical bitcoin prices from CoinGecko for {Currency}",
-                fiatCurrency.Ticker
+                "Could not retrieve historical bitcoin prices from CoinGecko for {Currency} ({ExceptionType})",
+                fiatCurrency.Ticker,
+                exception.GetType().Name
             );
 
             return [];

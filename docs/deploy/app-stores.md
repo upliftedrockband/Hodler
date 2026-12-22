@@ -26,9 +26,9 @@ app stores and self-hosting platforms. Every package lives under `deploy/<platfo
 - **Pinned image:** manifests reference `ghcr.io/upliftedrockband/hodler:<version>`; after a
   release, `deploy/pin-image.sh <version>` adds the multi-arch index digest everywhere it is
   allowed.
-- **Wallet history** comes from an Esplora REST API (`BITCOIN_BLOCKSTREAM_URL`, blockstream.info
-  by default). mempool's API is not compatible (see `AGENTS.md`), so packages never point at the
-  Umbrel/Start9 mempool apps.
+- **Wallet history** comes from an Esplora REST API (`BITCOIN_ESPLORA_URL`, mempool.space by
+  default). The mempool web app's REST API is Esplora-compatible, so packages can use a local
+  mempool/Esplora instance; the server probes common local endpoints first and a custom URL wins.
 - Icons and screenshots: `deploy/assets/` (regenerate with
   `python3 tools/app-store-assets/generate_selfhosted_assets.py`).
 
@@ -91,7 +91,7 @@ once the image is digest-pinned. Notes:
 - Umbrel's login protects the web app; `/api/*` and `/hub/*` are whitelisted for the Android app
   (Hodler's own login still applies) and `/api/Auth/register` is blacklisted, so only someone
   logged into Umbrel can create the owner account.
-- `BITCOIN_BLOCKSTREAM_URL` and `MARKET_FEEDS_ENABLED` are user-editable (umbrelOS 2.0
+- `BITCOIN_ESPLORA_URL` and `MARKET_FEEDS_ENABLED` are user-editable (umbrelOS 2.0
   `environment`); the administrator can also toggle the feeds in Settings.
 - Port 8487 (unique in the official store as of December 2026).
 

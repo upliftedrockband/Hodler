@@ -1,5 +1,6 @@
 using Hodler.Application.Portfolios.Commands.ConnectBitcoinWallet;
 using Hodler.Application.Portfolios.Commands.DisconnectBitcoinWallet;
+using Hodler.Application.Portfolios.Commands.SyncBitcoinWallet;
 using Hodler.Application.Portfolios.Commands.UpdateBitcoinWallet;
 using Hodler.Application.Portfolios.Queries.ConnectedWallets;
 using Hodler.Contracts.Portfolios.Wallets;
@@ -97,6 +98,10 @@ public class WalletsController(IMediator mediator) : ApiController
                 ? Ok()
                 : BadRequest(result.Failures);
         }
+        catch (ArgumentException exception) when (exception.ParamName == "bitcoinAddress")
+        {
+            return BadRequest("Invalid Bitcoin address format.");
+        }
         catch (Exception exception)
         {
             return HandleException(exception);
@@ -131,6 +136,22 @@ public class WalletsController(IMediator mediator) : ApiController
         {
             return HandleException(exception);
         }
+    }
+
+    [HttpPost("{walletId}/sync")]
+    [EnableRateLimiting(ServiceConstants.RateLimitWalletSync)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> SyncWalletAsync(
+        [FromRoute] Guid walletId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var command = new SyncBitcoinWalletCommand(UserId, new BitcoinWalletId(walletId));
+        var result = await mediator.Send(command, cancellationToken);
+
+        return result.IsSuccess ? Accepted() : BadRequest(result.Failures);
     }
 
     [HttpDelete("disconnect/{walletId}")]

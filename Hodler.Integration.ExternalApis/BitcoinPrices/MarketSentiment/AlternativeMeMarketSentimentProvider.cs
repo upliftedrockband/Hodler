@@ -120,7 +120,10 @@ public sealed class AlternativeMeMarketSentimentProvider(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Could not read the fear and greed index from {Url}", url);
+            logger.LogWarning(
+                "Could not read the fear and greed index ({ExceptionType})",
+                ex.GetType().Name
+            );
             return null;
         }
     }

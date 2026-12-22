@@ -7,7 +7,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
   console.info(i18n('Starting Hodler!'))
 
   const store = await storeJson.read().const(effects)
-  if (!store?.postgresPassword || !store.jwtSecretKey || !store.apiKeyEncryptionKey) {
+  if (
+    !store?.postgresPassword ||
+    !store.jwtSecretKey ||
+    !store.apiKeyEncryptionKey
+  ) {
     throw new Error('Hodler secrets are missing from store.json')
   }
 
@@ -46,12 +50,23 @@ export const main = sdk.setupMain(async ({ effects }) => {
         display: i18n('Database'),
         fn: async (signal) => {
           const { exitCode } = await postgresSub.exec(
-            ['pg_isready', '-U', postgresUser, '-d', postgresDb, '-h', '127.0.0.1'],
+            [
+              'pg_isready',
+              '-U',
+              postgresUser,
+              '-d',
+              postgresDb,
+              '-h',
+              '127.0.0.1',
+            ],
             { abort: signal },
           )
           return exitCode === 0
             ? { result: 'success', message: i18n('PostgreSQL is ready') }
-            : { result: 'starting', message: i18n('Waiting for PostgreSQL to be ready') }
+            : {
+                result: 'starting',
+                message: i18n('Waiting for PostgreSQL to be ready'),
+              }
         },
       },
       requires: [],
@@ -70,19 +85,32 @@ export const main = sdk.setupMain(async ({ effects }) => {
           API_KEY_ENCRYPTION_KEY: store.apiKeyEncryptionKey,
           // The first account becomes the owner; sign-up closes afterwards.
           REGISTRATION_MODE: 'FirstUserOnly',
-          BITCOIN_BLOCKSTREAM_URL: store.esploraUrl,
-          MARKET_FEEDS_ENABLED: String(store.marketFeedsEnabled),
+          BITCOIN_ESPLORA_URL: store.esploraUrl,
           ASPNETCORE_HTTP_PORTS: String(uiPort),
+          // Unset, Hodler believes X-Forwarded-For from any service on the server.
+          ForwardedHeaders__KnownProxies__0: await sdk.getOsIp(effects),
         },
       },
       ready: {
         display: i18n('Web Interface'),
         gracePeriod: 120_000,
-        fn: () =>
-          sdk.healthCheck.checkPortListening(effects, uiPort, {
-            successMessage: i18n('Hodler is ready'),
-            errorMessage: i18n('Hodler is not ready'),
-          }),
+        // Registration status allows 30 requests per minute per address.
+        trigger: sdk.trigger.statusTrigger(30_000, {
+          starting: 5_000,
+          failure: 5_000,
+        }),
+        // /health is liveness only; /health/ready also checks PostgreSQL.
+        fn: (signal) =>
+          sdk.healthCheck.checkWebUrl(
+            effects,
+            `http://127.0.0.1:${uiPort}/health/ready`,
+            {
+              accept: (r) => r.ok,
+              signal,
+              successMessage: i18n('Hodler is ready'),
+              errorMessage: i18n('Hodler is not ready'),
+            },
+          ),
       },
       requires: ['postgres'],
     })

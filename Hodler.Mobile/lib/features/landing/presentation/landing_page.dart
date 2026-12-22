@@ -485,7 +485,6 @@ class LandingHero extends StatelessWidget {
             child: Hero3DScene(
               scrollController: scrollController,
               embedded: true,
-              showChips: false,
             ),
           ),
         ],
@@ -506,7 +505,6 @@ class LandingHero extends StatelessWidget {
           child: Hero3DScene(
             scrollController: scrollController,
             showPanel: !layout.compact,
-            showChips: layout.wide,
           ),
         ),
         Positioned.fill(

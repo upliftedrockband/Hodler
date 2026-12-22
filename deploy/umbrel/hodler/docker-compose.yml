@@ -24,7 +24,7 @@ services:
       JWT_SECRET_KEY: ${APP_HODLER_JWT_SECRET_KEY}
       API_KEY_ENCRYPTION_KEY: ${APP_HODLER_API_KEY_ENCRYPTION_KEY}
       REGISTRATION_MODE: FirstUserOnly
-      BITCOIN_BLOCKSTREAM_URL: ${BITCOIN_BLOCKSTREAM_URL:-https://blockstream.info/api}
+      BITCOIN_ESPLORA_URL: ${BITCOIN_ESPLORA_URL:-https://mempool.space/api}
       MARKET_FEEDS_ENABLED: ${MARKET_FEEDS_ENABLED:-true}
     depends_on:
       postgres:

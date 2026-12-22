@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Hodler.Application.Portfolios.Services.BitcoinBlockchain;
 
-public class BlockstreamAddressTransactionsResponse
+public class EsploraTransaction
 {
     [JsonPropertyName("txid")]
     public string Txid { get; set; } = null!;

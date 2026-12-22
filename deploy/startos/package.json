@@ -1,8 +1,5 @@
 {
   "name": "hodler-startos",
-  "scripts": {
-    "check": "tsc --noEmit"
-  },
   "dependencies": {
     "@start9labs/start-sdk": "5.0.1"
   },

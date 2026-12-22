@@ -1241,6 +1241,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get synced => 'Synchronisiert';
 
   @override
+  String get syncing => 'Wird synchronisiert';
+
+  @override
+  String get syncFailed => 'Synchronisierung fehlgeschlagen';
+
+  @override
+  String get invalidWalletAddress => 'Ungültige Wallet-Adresse';
+
+  @override
+  String get retrySync => 'Synchronisierung wiederholen';
+
+  @override
+  String get syncFailedGeneric =>
+      'Die Wallet konnte nicht synchronisiert werden. Prüfe die Verbindung zum Esplora-/Mempool-Server und versuche es erneut.';
+
+  @override
+  String get syncFailedProvider =>
+      'Hodler konnte diese Wallet nicht synchronisieren. Prüfe, ob die Adresse gültig und der Esplora-/Mempool-Server erreichbar ist, und versuche es erneut.';
+
+  @override
+  String get syncFailedInvalidAddress =>
+      'Das ist keine gültige Bitcoin-Adresse. Entferne diese Wallet und verbinde sie mit der richtigen Adresse.';
+
+  @override
+  String get syncFailedHistoryMismatch =>
+      'Die importierten Transaktionen passen nicht zum Wallet-Guthaben. Versuche erneut zu synchronisieren.';
+
+  @override
+  String get retryRequestFailed =>
+      'Die Synchronisierung konnte nicht erneut gestartet werden. Versuche es gleich noch einmal.';
+
+  @override
   String get watchOnly => 'Nur beobachten';
 
   @override
@@ -1781,15 +1813,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get landingIllustrative =>
       'Beispieldaten — die echten Zahlen liefert dein Server.';
-
-  @override
-  String get landingYtd => 'Seit Jahresbeginn';
-
-  @override
-  String get landingAvgCost => 'Ø Kosten';
-
-  @override
-  String get landingTaxFree => 'Steuerfrei';
 
   @override
   String get landingWallets => 'Wallets';
@@ -2413,7 +2436,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocRecipientsBody =>
-      'Der Betrieb einer Hodler-Instanz kann folgende Empfänger einbeziehen:\n\n- Hosting-Anbieter: hostet diese Instanz und verarbeitet Daten im Auftrag des Betreibers nach Art. 28 DSGVO.\n- CoinGecko: ruft Bitcoin-Marktpreise ab. Die Anfragen enthalten keine Konto- oder Portfoliodaten, der Anbieter sieht jedoch die IP-Adresse des Servers oder Ihres Geräts.\n- Blockstream (Esplora): schlägt On-Chain-Transaktionen nach. Die von Ihnen verbundenen Adressen werden an diesen Dienst übermittelt; dadurch wird sichtbar, dass diese Instanz sie beobachtet.\n- Verbundene Börsen: nur wenn Sie eine verbinden. Der API-Schlüssel wird genutzt, um Guthaben und Trades zu lesen.\n\nEs werden keine Daten verkauft. Es gibt keine Werbung, keine Analyse und kein Tracking.';
+      'Der Betrieb einer Hodler-Instanz kann folgende Empfänger einbeziehen:\n\n- Hosting-Anbieter: hostet diese Instanz und verarbeitet Daten im Auftrag des Betreibers nach Art. 28 DSGVO.\n- CoinGecko: ruft Bitcoin-Marktpreise ab. Die Anfragen enthalten keine Konto- oder Portfoliodaten, der Anbieter sieht jedoch die IP-Adresse des Servers oder Ihres Geräts.\n- Esplora-API (standardmäßig mempool.space): schlägt On-Chain-Transaktionen nach. Die von Ihnen verbundenen Adressen werden an den konfigurierten Dienst übermittelt; dadurch wird sichtbar, dass diese Instanz sie beobachtet.\n- Verbundene Börsen: nur wenn Sie eine verbinden. Der API-Schlüssel wird genutzt, um Guthaben und Trades zu lesen.\n\nEs werden keine Daten verkauft. Es gibt keine Werbung, keine Analyse und kein Tracking.';
 
   @override
   String get privacyDocTransfersTitle =>
@@ -2421,7 +2444,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDocTransfersBody =>
-      'Einige Empfänger sitzen in den Vereinigten Staaten (CoinGecko, Blockstream, GitHub, Buy Me a Coffee, Ko-fi). Eine Übermittlung findet statt, wenn die Instanz diese Dienste aufruft oder Sie einen externen Link öffnen.\n\nSoweit erforderlich, beruht die Übermittlung auf einem Angemessenheitsbeschluss wie dem EU-US Data Privacy Framework oder auf Standardvertragsklauseln (Art. 46 DSGVO). Fehlt beides, stützt sie sich auf Art. 49 Abs. 1 lit. b DSGVO, weil sie zur Erbringung des von Ihnen gewünschten Dienstes erforderlich ist.\n\nSelbst-Hosting hält mehr davon in Ihrer eigenen Infrastruktur: Betreiben Sie die API und eine eigene Esplora-Instanz, verlassen die Adressen Ihren Server nicht mehr.';
+      'Einige Empfänger können außerhalb der EU/des EWR sitzen (CoinGecko, GitHub, Buy Me a Coffee, Ko-fi und der konfigurierte Esplora-Anbieter). Eine Übermittlung findet statt, wenn die Instanz diese Dienste aufruft oder Sie einen externen Link öffnen.\n\nSoweit erforderlich, beruht die Übermittlung auf einem Angemessenheitsbeschluss wie dem EU-US Data Privacy Framework oder auf Standardvertragsklauseln (Art. 46 DSGVO). Fehlt beides, stützt sie sich auf Art. 49 Abs. 1 lit. b DSGVO, weil sie zur Erbringung des von Ihnen gewünschten Dienstes erforderlich ist.\n\nSelbst-Hosting hält mehr davon in Ihrer eigenen Infrastruktur: Betreiben Sie die API und eine eigene Esplora-Instanz, verlassen die Adressen Ihren Server nicht mehr.';
 
   @override
   String get privacyDocRetentionTitle => 'Speicherdauer';

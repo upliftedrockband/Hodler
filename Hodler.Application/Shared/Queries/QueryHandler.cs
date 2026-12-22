@@ -45,11 +45,11 @@ public abstract class QueryHandler<TRequest, TResponse>(ILogger logger)
                 }
 
                 logger.LogError(
-                    ex,
-                    message: "Attempt {Attempt} of {MaxRetries} failed while handling {RequestType}.",
+                    message: "Attempt {Attempt} of {MaxRetries} failed while handling {RequestType} ({ExceptionType}).",
                     attempt,
                     MaxRetries,
-                    typeof(TRequest).Name
+                    typeof(TRequest).Name,
+                    ex.GetType().Name
                 );
 
                 throw;
