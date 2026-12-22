@@ -1,4 +1,6 @@
+using System.IO.Compression;
 using System.Net;
+using System.Text;
 using Hodler.PriceHistoryImport.Sources;
 
 namespace Hodler.ApiService.Tests.Deployment;
@@ -43,6 +45,19 @@ public class EcbFxSourceTests
         Assert.Equal(1, handler.Calls);
     }
 
+    private static byte[] Zip(string body)
+    {
+        using var stream = new MemoryStream();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = archive.CreateEntry("eurofxref-hist.csv");
+            using var writer = new StreamWriter(entry.Open(), Encoding.UTF8);
+            writer.Write(body);
+        }
+
+        return stream.ToArray();
+    }
+
     private sealed class CsvHandler(string body) : HttpMessageHandler
     {
         public int Calls { get; private set; }
@@ -56,7 +71,7 @@ public class EcbFxSourceTests
             return Task.FromResult(
                 new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StringContent(body),
+                    Content = new ByteArrayContent(Zip(body)),
                 }
             );
         }

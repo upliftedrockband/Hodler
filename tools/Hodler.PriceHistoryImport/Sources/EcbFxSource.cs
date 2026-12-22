@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.IO.Compression;
+using System.Text;
 
 namespace Hodler.PriceHistoryImport.Sources;
 
@@ -13,7 +15,7 @@ namespace Hodler.PriceHistoryImport.Sources;
 /// </remarks>
 internal sealed class EcbFxSource(CachedHttpClient httpClient)
 {
-    private const string Url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.csv";
+    private const string Url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip";
 
     private IReadOnlyDictionary<DateOnly, IReadOnlyDictionary<string, decimal>>? _ratesByDate;
 
@@ -46,7 +48,14 @@ internal sealed class EcbFxSource(CachedHttpClient httpClient)
         if (_ratesByDate is not null)
             return _ratesByDate;
 
-        var body = await httpClient.GetStringAsync(Url, cancellationToken);
+        var archiveBytes = await httpClient.GetBytesAsync(Url, cancellationToken);
+        using var archive = new ZipArchive(new MemoryStream(archiveBytes), ZipArchiveMode.Read);
+        var entry =
+            archive.GetEntry("eurofxref-hist.csv")
+            ?? archive.Entries.FirstOrDefault()
+            ?? throw new InvalidOperationException("The ECB reference-rate archive is empty.");
+        using var reader = new StreamReader(entry.Open(), Encoding.UTF8);
+        var body = await reader.ReadToEndAsync(cancellationToken);
         var lines = body.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
         if (lines.Length == 0)

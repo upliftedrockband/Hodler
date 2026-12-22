@@ -48,11 +48,17 @@ internal sealed class CachedHttpClient : IDisposable
 
     public async Task<string> GetStringAsync(string url, CancellationToken cancellationToken)
     {
+        var bytes = await GetBytesAsync(url, cancellationToken);
+        return Encoding.UTF8.GetString(bytes);
+    }
+
+    public async Task<byte[]> GetBytesAsync(string url, CancellationToken cancellationToken)
+    {
         var cacheFile = CacheFile(url);
         var host = new Uri(url).Host;
 
         if (_useCache && File.Exists(cacheFile))
-            return await File.ReadAllTextAsync(cacheFile, cancellationToken);
+            return await File.ReadAllBytesAsync(cacheFile, cancellationToken);
 
         for (var attempt = 1; ; attempt++)
         {
@@ -64,14 +70,14 @@ internal sealed class CachedHttpClient : IDisposable
             attemptCancellation.CancelAfter(_requestTimeout);
 
             HttpResponseMessage? response = null;
-            string? body = null;
+            byte[]? body = null;
 
             try
             {
                 response = await _httpClient.GetAsync(url, attemptCancellation.Token);
 
                 if (response.IsSuccessStatusCode)
-                    body = await response.Content.ReadAsStringAsync(attemptCancellation.Token);
+                    body = await response.Content.ReadAsByteArrayAsync(attemptCancellation.Token);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -110,7 +116,7 @@ internal sealed class CachedHttpClient : IDisposable
                     if (_useCache)
                     {
                         Directory.CreateDirectory(_cacheDirectory);
-                        await File.WriteAllTextAsync(cacheFile, body!, cancellationToken);
+                        await File.WriteAllBytesAsync(cacheFile, body!, cancellationToken);
                     }
 
                     return body!;
