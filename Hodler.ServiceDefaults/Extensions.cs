@@ -40,6 +40,11 @@ public static class Extensions
                 // import slower. Leave room for a slow response while keeping retries bounded.
                 options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(20);
                 options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(60);
+                // The circuit breaker requires its sampling window to be at least twice the
+                // attempt timeout (default 30 s is no longer enough at 20 s per attempt).
+                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60);
+                // The circuit breaker requires its sampling window to be at least twice the
+                // attempt timeout (default 30 s is no longer enough at 20 s per attempt).
 
                 // HTTP 429 is a quota window, not a transient fault. Retrying it spends the quota
                 // that is already exhausted and multiplies every rate limit into four requests
