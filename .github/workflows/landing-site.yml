@@ -1,11 +1,8 @@
 # Publishes the static promotion site: the public landing page without the app
-# behind it (Hodler.Mobile/lib/main_site.dart). One build feeds two hosts:
-#
-#   GitHub Pages   on by default; set the repository variable
-#                  LANDING_PAGES_ENABLED=false to skip it. Settings → Pages →
-#                  Source must be "GitHub Actions".
-#   OVHcloud       www.hodlerapp.eu web hosting, uploaded over FTP(S) or SFTP.
-#                  Skipped until the OVH_FTP_* secrets exist.
+# behind it (Hodler.Mobile/lib/main_site.dart), to the OVHcloud web hosting
+# behind www.hodlerapp.eu over FTP(S) or SFTP. The upload is skipped until the
+# OVH_FTP_* secrets exist; the built site is kept as a workflow artifact either
+# way.
 #
 # Repository secrets (Settings → Secrets and variables → Actions, ideally on
 # the "hodlerapp.eu" environment):
@@ -55,9 +52,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: read
-    outputs:
-      pages: ${{ steps.flags.outputs.pages }}
     defaults:
       run:
         working-directory: Hodler.Mobile
@@ -81,38 +75,6 @@ jobs:
       - name: Build the site
         run: tool/build_landing_site.sh build/landing-site
 
-      - name: Deployment switches
-        id: flags
-        run: echo "pages=${{ vars.LANDING_PAGES_ENABLED != 'false' }}" >> "$GITHUB_OUTPUT"
-
-      - name: Read the GitHub Pages address
-        id: pages
-        if: steps.flags.outputs.pages == 'true'
-        uses: actions/configure-pages@v5
-
-      # A project site lives under /<repository>/ unless Pages has a custom
-      # domain; Flutter resolves every asset against <base href>, so the
-      # Pages copy only needs that one tag rewritten. The canonical link keeps
-      # pointing at the public domain.
-      - name: Prepare the GitHub Pages copy
-        if: steps.flags.outputs.pages == 'true'
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
-        run: |
-          rm -rf build/landing-pages
-          cp -r build/landing-site build/landing-pages
-          rm -f build/landing-pages/.htaccess
-          for page in index.html 404.html; do
-            sed -i "s#<base href=\"/\">#<base href=\"${BASE_PATH}/\">#" "build/landing-pages/$page"
-            grep -q "<base href=\"${BASE_PATH}/\">" "build/landing-pages/$page"
-          done
-
-      - name: Upload the GitHub Pages artifact
-        if: steps.flags.outputs.pages == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: Hodler.Mobile/build/landing-pages
-
       - name: Upload the site
         uses: actions/upload-artifact@v4
         with:
@@ -121,21 +83,6 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
-
-  github-pages:
-    needs: build
-    if: needs.build.outputs.pages == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deploy
-        uses: actions/deploy-pages@v4
 
   ovhcloud:
     needs: build

@@ -7,8 +7,8 @@
 # Environment:
 #   SITE_URL   Canonical address written into the page head and sitemap
 #              (default https://www.hodlerapp.eu/). Must end with "/".
-#   BASE_HREF  <base href> of the build (default "/"). GitHub Pages project
-#              sites need "/<repository>/"; the workflow rewrites a copy.
+#   BASE_HREF  <base href> of the build (default "/"), for hosting under a
+#              sub-path.
 #
 # The output is plain files: no service worker and no web manifest, because
 # the site is a page to read, not an app to install, and an offline cache would
@@ -67,11 +67,6 @@ cat > "$out/sitemap.xml" <<EOF
 </urlset>
 EOF
 
-# GitHub Pages: serve files that start with an underscore as they are, and
-# answer unknown paths with the page itself instead of GitHub's 404.
-touch "$out/.nojekyll"
-cp "$index" "$out/404.html"
-
 # Apache (OVHcloud web hosting): HTTPS only, and revalidate the entry files on
 # every visit because Flutter's output names are not content-hashed.
 cat > "$out/.htaccess" <<'EOF'
@@ -90,7 +85,7 @@ ErrorDocument 404 /index.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
-  <FilesMatch "^(index\.html|404\.html|flutter_bootstrap\.js|flutter\.js|main\.dart\.js|version\.json)$">
+  <FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter\.js|main\.dart\.js|version\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

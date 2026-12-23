@@ -8,7 +8,7 @@ import 'package:hodler/features/landing/presentation/landing_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
 /// The landing page on its own, for the static promotion site
-/// (www.hodlerapp.eu and GitHub Pages).
+/// (www.hodlerapp.eu).
 ///
 /// There is no Hodler API behind this build: no server selection, no auth,
 /// no dependency injection. The page therefore runs without an "Open Hodler"

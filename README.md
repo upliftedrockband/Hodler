@@ -373,7 +373,7 @@ than a year, run `build` to regenerate that span from the primary sources.
 | `dotnet.yml` | Restores, builds and tests the backend on pushes and pull requests to `main`/`dev`. |
 | `flutter.yml` | Installs Flutter 3.44.7, runs `flutter pub get`, checks the release Android manifest and runs `flutter test` when `Hodler.Mobile/**` changes. |
 | `release-apk.yml` | Builds and publishes the Android APK for client changes on `main`/`dev` and for `v*.*.*` tags. |
-| `landing-site.yml` | Builds the landing page alone as a static site (`Hodler.Mobile/lib/main_site.dart`, no "Open Hodler" actions) from `main` and publishes it to GitHub Pages and, once the `OVH_FTP_*` secrets exist, to www.hodlerapp.eu. Setup is described at the top of the workflow. |
+| `landing-site.yml` | Builds the landing page alone as a static site (`Hodler.Mobile/lib/main_site.dart`, no "Open Hodler" actions) from `main` and uploads it to www.hodlerapp.eu (OVHcloud web hosting) once the `OVH_FTP_*` secrets exist. Setup is described at the top of the workflow. |
 | `docker-publish.yml` | Builds and pushes the combined `hodler` image (API + embedded web client) on `main`/`dev` and `v*.*.*` tags, then starts it with the compose environment against real Postgres and Redis and fails unless `/health` and `/api/version` answer within 60 seconds. |
 
 Release tags are finalised only after a successful APK build. `main` publishes the next stable
