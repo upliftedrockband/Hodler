@@ -3896,6 +3896,96 @@ abstract class AppLocalizations {
   /// **'Open Hodler'**
   String get landingFinalCta;
 
+  /// No description provided for @landingGetCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Hodler'**
+  String get landingGetCta;
+
+  /// No description provided for @landingGetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run it your way.'**
+  String get landingGetTitle;
+
+  /// No description provided for @landingGetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the Android app on your phone, start a server in one click, or install Hodler from your home server\'s app store. Every route runs the same open-source code.'**
+  String get landingGetBody;
+
+  /// No description provided for @landingGetMobileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the mobile app'**
+  String get landingGetMobileTitle;
+
+  /// No description provided for @landingGetMobileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The Android app for phones and tablets. Download the APK from GitHub, or let Obtainium install it and keep it updated from the same releases.'**
+  String get landingGetMobileBody;
+
+  /// No description provided for @landingGetDeployTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deploy with one click'**
+  String get landingGetDeployTitle;
+
+  /// No description provided for @landingGetDeployBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A hosting platform starts your own Hodler server with the database and secrets already set up. The instance is yours; the platform only runs the machine.'**
+  String get landingGetDeployBody;
+
+  /// No description provided for @landingGetStoresTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on'**
+  String get landingGetStoresTitle;
+
+  /// No description provided for @landingGetStoresBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Already run a home server? Install Hodler from its community app store and keep the numbers on hardware you own.'**
+  String get landingGetStoresBody;
+
+  /// Small upper line of a store badge above the store name, as in GET IT ON GitHub
+  ///
+  /// In en, this message translates to:
+  /// **'Get it on'**
+  String get landingBadgeGetItOn;
+
+  /// No description provided for @landingBadgeDeployOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Deploy on'**
+  String get landingBadgeDeployOn;
+
+  /// No description provided for @landingBadgeAvailableOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Available on'**
+  String get landingBadgeAvailableOn;
+
+  /// No description provided for @landingBadgeComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get landingBadgeComingSoon;
+
+  /// Link to the PikaPods feedback post where people vote for adding Hodler
+  ///
+  /// In en, this message translates to:
+  /// **'Want Hodler on PikaPods? Vote for it'**
+  String get landingPikaPodsVote;
+
+  /// No description provided for @landingSiteFinalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the app, start your own server, and get your numbers back.'**
+  String get landingSiteFinalBody;
+
   /// No description provided for @landingFooterSource.
   ///
   /// In en, this message translates to:

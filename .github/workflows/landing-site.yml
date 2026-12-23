@@ -1,0 +1,226 @@
+# Publishes the static promotion site: the public landing page without the app
+# behind it (Hodler.Mobile/lib/main_site.dart). One build feeds two hosts:
+#
+#   GitHub Pages   on by default; set the repository variable
+#                  LANDING_PAGES_ENABLED=false to skip it. Settings → Pages →
+#                  Source must be "GitHub Actions".
+#   OVHcloud       www.hodlerapp.eu web hosting, uploaded over FTP(S) or SFTP.
+#                  Skipped until the OVH_FTP_* secrets exist.
+#
+# Repository secrets (Settings → Secrets and variables → Actions, ideally on
+# the "hodlerapp.eu" environment):
+#   OVH_FTP_HOST          e.g. ftp.clusterXXX.hosting.ovh.net
+#   OVH_FTP_USER          the hosting's FTP login
+#   OVH_FTP_PASSWORD      its password
+#   OVH_SSH_KNOWN_HOSTS   optional, SFTP only: `ssh-keyscan -p 22 <host>`
+#                         output. Without it the host key is accepted on
+#                         first use.
+# Repository variables (all optional):
+#   LANDING_SITE_URL      canonical address (default https://www.hodlerapp.eu/)
+#   OVH_FTP_PROTOCOL      ftp (default, TLS when the server offers it) or sftp
+#                         (OVH Pro plans and above)
+#   OVH_FTP_PORT          default 21 for ftp, 22 for sftp
+#   OVH_REMOTE_DIR        folder the domain serves (default www)
+#   OVH_DELETE_STALE      true removes remote files the build no longer has.
+#                         Off by default: check the folder holds nothing else
+#                         first. .well-known/ and .ovhconfig are always kept.
+name: Landing site
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "Hodler.Mobile/lib/**"
+      - "Hodler.Mobile/assets/**"
+      - "Hodler.Mobile/web/**"
+      - "Hodler.Mobile/pubspec.yaml"
+      - "Hodler.Mobile/pubspec.lock"
+      - "Hodler.Mobile/tool/build_landing_site.sh"
+      - ".github/workflows/landing-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel a deploy half way through an upload; queue the next one.
+concurrency:
+  group: landing-site
+  cancel-in-progress: false
+
+env:
+  SITE_URL: ${{ vars.LANDING_SITE_URL || 'https://www.hodlerapp.eu/' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages: ${{ steps.flags.outputs.pages }}
+    defaults:
+      run:
+        working-directory: Hodler.Mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.7"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Test the landing page
+        run: flutter test --concurrency=2 test/landing_page_test.dart test/landing_distribution_test.dart
+
+      - name: Build the site
+        run: tool/build_landing_site.sh build/landing-site
+
+      - name: Deployment switches
+        id: flags
+        run: echo "pages=${{ vars.LANDING_PAGES_ENABLED != 'false' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Read the GitHub Pages address
+        id: pages
+        if: steps.flags.outputs.pages == 'true'
+        uses: actions/configure-pages@v5
+
+      # A project site lives under /<repository>/ unless Pages has a custom
+      # domain; Flutter resolves every asset against <base href>, so the
+      # Pages copy only needs that one tag rewritten. The canonical link keeps
+      # pointing at the public domain.
+      - name: Prepare the GitHub Pages copy
+        if: steps.flags.outputs.pages == 'true'
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          rm -rf build/landing-pages
+          cp -r build/landing-site build/landing-pages
+          rm -f build/landing-pages/.htaccess
+          for page in index.html 404.html; do
+            sed -i "s#<base href=\"/\">#<base href=\"${BASE_PATH}/\">#" "build/landing-pages/$page"
+            grep -q "<base href=\"${BASE_PATH}/\">" "build/landing-pages/$page"
+          done
+
+      - name: Upload the GitHub Pages artifact
+        if: steps.flags.outputs.pages == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: Hodler.Mobile/build/landing-pages
+
+      - name: Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: landing-site
+          path: Hodler.Mobile/build/landing-site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  github-pages:
+    needs: build
+    if: needs.build.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+  ovhcloud:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: hodlerapp.eu
+      url: ${{ vars.LANDING_SITE_URL || 'https://www.hodlerapp.eu/' }}
+    env:
+      FTP_HOST: ${{ secrets.OVH_FTP_HOST }}
+      FTP_USER: ${{ secrets.OVH_FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
+      KNOWN_HOSTS: ${{ secrets.OVH_SSH_KNOWN_HOSTS }}
+      PROTOCOL: ${{ vars.OVH_FTP_PROTOCOL || 'ftp' }}
+      PORT: ${{ vars.OVH_FTP_PORT }}
+      REMOTE_DIR: ${{ vars.OVH_REMOTE_DIR || 'www' }}
+      DELETE_STALE: ${{ vars.OVH_DELETE_STALE || 'false' }}
+    steps:
+      - name: Check the OVHcloud credentials
+        id: creds
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::notice::OVH_FTP_HOST, OVH_FTP_USER and OVH_FTP_PASSWORD are not all set; skipping the www.hodlerapp.eu upload."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+          case "$PROTOCOL" in
+            ftp|sftp) ;;
+            *) echo "::error::OVH_FTP_PROTOCOL must be ftp or sftp, not '$PROTOCOL'."; exit 1 ;;
+          esac
+
+      - name: Download the site
+        if: steps.creds.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: landing-site
+          path: site
+
+      - name: Install lftp
+        if: steps.creds.outputs.ready == 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q lftp
+
+      - name: Upload to OVHcloud
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          test -f site/index.html && test -f site/.htaccess
+
+          port="${PORT:-$([ "$PROTOCOL" = sftp ] && echo 22 || echo 21)}"
+          if [ "$PROTOCOL" = sftp ]; then
+            if [ -n "$KNOWN_HOSTS" ]; then
+              mkdir -p ~/.ssh && chmod 700 ~/.ssh
+              printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+              connect='set sftp:auto-confirm no'
+            else
+              echo "::warning::OVH_SSH_KNOWN_HOSTS is not set; accepting the SFTP host key on first use."
+              connect='set sftp:auto-confirm yes'
+            fi
+          else
+            # Explicit TLS when the server offers it, with a verified
+            # certificate; plain FTP only when it does not.
+            connect='set ftp:ssl-allow true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; set ftp:passive-mode true'
+          fi
+
+          delete=''
+          if [ "$DELETE_STALE" = true ]; then delete='--delete'; fi
+
+          # The password reaches lftp through LFTP_PASSWORD (--env-password),
+          # never on the command line or in the log.
+          lftp -c "
+            set net:max-retries 3; set net:timeout 30; set cmd:fail-exit yes;
+            $connect;
+            open --env-password -u '$FTP_USER' -p $port $PROTOCOL://$FTP_HOST;
+            mirror --reverse --verbose --parallel=4 --no-perms $delete \
+              --exclude-glob .well-known/ --exclude-glob .ovhconfig \
+              site/ '$REMOTE_DIR'
+          "
+
+      - name: Check the live site
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS "${SITE_URL}" | grep -q 'rel="canonical"'; then
+              echo "${SITE_URL} serves the new build."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::${SITE_URL} did not return the new page yet (DNS, TLS or caching may still be settling)."

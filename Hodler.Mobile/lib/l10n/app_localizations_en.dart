@@ -2080,6 +2080,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landingFinalCta => 'Open Hodler';
 
   @override
+  String get landingGetCta => 'Get Hodler';
+
+  @override
+  String get landingGetTitle => 'Run it your way.';
+
+  @override
+  String get landingGetBody =>
+      'Put the Android app on your phone, start a server in one click, or install Hodler from your home server\'s app store. Every route runs the same open-source code.';
+
+  @override
+  String get landingGetMobileTitle => 'Get the mobile app';
+
+  @override
+  String get landingGetMobileBody =>
+      'The Android app for phones and tablets. Download the APK from GitHub, or let Obtainium install it and keep it updated from the same releases.';
+
+  @override
+  String get landingGetDeployTitle => 'Deploy with one click';
+
+  @override
+  String get landingGetDeployBody =>
+      'A hosting platform starts your own Hodler server with the database and secrets already set up. The instance is yours; the platform only runs the machine.';
+
+  @override
+  String get landingGetStoresTitle => 'Available on';
+
+  @override
+  String get landingGetStoresBody =>
+      'Already run a home server? Install Hodler from its community app store and keep the numbers on hardware you own.';
+
+  @override
+  String get landingBadgeGetItOn => 'Get it on';
+
+  @override
+  String get landingBadgeDeployOn => 'Deploy on';
+
+  @override
+  String get landingBadgeAvailableOn => 'Available on';
+
+  @override
+  String get landingBadgeComingSoon => 'Coming soon';
+
+  @override
+  String get landingPikaPodsVote => 'Want Hodler on PikaPods? Vote for it';
+
+  @override
+  String get landingSiteFinalBody =>
+      'Install the app, start your own server, and get your numbers back.';
+
+  @override
   String get landingFooterSource => 'Source';
 
   @override

@@ -13,6 +13,33 @@ class AppLinks {
       'https://buymeacoffee.com/upliftedrockband';
   static const String koFi = 'https://ko-fi.com/upliftedrockband';
 
+  /// Android APKs attached to every GitHub release.
+  static const String githubReleases =
+      'https://github.com/upliftedrockband/Hodler/releases';
+
+  /// Obtainium's web redirect: it opens the app with Hodler's GitHub source
+  /// prefilled, so updates arrive straight from the releases above.
+  static const String obtainium =
+      'https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/'
+      '%7B%22id%22%3A%22app.upliftedrockband.hodler%22%2C%22url%22%3A%22'
+      'https%3A%2F%2Fgithub.com%2Fupliftedrockband%2FHodler%22%2C%22author'
+      '%22%3A%22upliftedrockband%22%2C%22name%22%3A%22Hodler%22%7D';
+
+  /// Hodler's one-click listing in the Zenith catalogue.
+  static const String zenith = 'https://zenith.hosting/host/hodler';
+
+  /// The PikaPods suggestion: PikaPods lists apps once enough people ask.
+  static const String pikaPodsVote =
+      'https://feedback.pikapods.com/posts/1326/hodler-self-hosted-bitcoin-portfolio-tracker';
+
+  /// Hodler's Umbrel community app store (store id `upliftedrockband`).
+  static const String umbrelCommunityStore =
+      'https://github.com/upliftedrockband/umbrel-app-store';
+
+  /// The StartOS package as listed by Start9's community registry.
+  static const String start9Community =
+      'https://github.com/Start9-Community/hodler-startos';
+
   /// Project on-chain donation address. The donation dialog builds its QR code
   /// and "Open in wallet" link from this single value.
   static const String bitcoinDonationAddress =

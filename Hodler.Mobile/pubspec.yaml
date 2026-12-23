@@ -101,6 +101,7 @@ flutter:
     - assets/images/screenshots/Hodler_Transactions_Mobile.png
     # Official exchange brand marks, one square mark per exchange.
     - assets/images/exchanges/
+    - assets/images/distribution/
     - assets/images/support/buymeacoffee.png
     - assets/images/support/kofi.png
     - assets/images/support/bitcoin.png

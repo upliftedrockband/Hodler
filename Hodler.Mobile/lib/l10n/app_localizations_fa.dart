@@ -2078,6 +2078,57 @@ class AppLocalizationsFa extends AppLocalizations {
   String get landingFinalCta => 'باز کردن Hodler';
 
   @override
+  String get landingGetCta => 'دریافت Hodler';
+
+  @override
+  String get landingGetTitle => 'به روش خودت اجرایش کن.';
+
+  @override
+  String get landingGetBody =>
+      'اپ اندروید را روی گوشی نصب کن، با یک کلیک سرور راه بینداز یا Hodler را از فروشگاه برنامه‌های سرور خانگی‌ات نصب کن. همه‌ی این راه‌ها همان کد متن‌باز را اجرا می‌کنند.';
+
+  @override
+  String get landingGetMobileTitle => 'دریافت اپ موبایل';
+
+  @override
+  String get landingGetMobileBody =>
+      'اپ اندروید برای گوشی و تبلت. فایل APK را از GitHub بگیر یا بگذار Obtainium آن را نصب کند و از همان انتشارها به‌روز نگه دارد.';
+
+  @override
+  String get landingGetDeployTitle => 'استقرار با یک کلیک';
+
+  @override
+  String get landingGetDeployBody =>
+      'یک پلتفرم میزبانی سرور Hodler خودت را با پایگاه داده و کلیدهای آماده راه‌اندازی می‌کند. نمونه مال توست؛ پلتفرم فقط ماشین را اداره می‌کند.';
+
+  @override
+  String get landingGetStoresTitle => 'در دسترس در';
+
+  @override
+  String get landingGetStoresBody =>
+      'سرور خانگی داری؟ Hodler را از فروشگاه برنامه‌های انجمنی آن نصب کن و اعدادت را روی سخت‌افزار خودت نگه دار.';
+
+  @override
+  String get landingBadgeGetItOn => 'دریافت از';
+
+  @override
+  String get landingBadgeDeployOn => 'استقرار در';
+
+  @override
+  String get landingBadgeAvailableOn => 'در دسترس در';
+
+  @override
+  String get landingBadgeComingSoon => 'به‌زودی';
+
+  @override
+  String get landingPikaPodsVote =>
+      'Hodler را روی PikaPods می‌خواهی؟ به آن رأی بده';
+
+  @override
+  String get landingSiteFinalBody =>
+      'اپ را نصب کن، سرور خودت را راه بینداز و اعدادت را پس بگیر.';
+
+  @override
   String get landingFooterSource => 'منبع';
 
   @override
