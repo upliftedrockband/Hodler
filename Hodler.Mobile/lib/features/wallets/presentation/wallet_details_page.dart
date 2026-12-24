@@ -26,6 +26,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/models/transaction_source_dto.dart';
 import '../../dashboard/application/portfolio/portfolio_bloc.dart';
+import '../../dashboard/application/portfolio/portfolio_event.dart';
 import '../../dashboard/application/portfolio/portfolio_state.dart';
 import '../../dashboard/data/portfolio_service.dart';
 import '../../dashboard/domain/portfolio/bitcoin_wallet_dto.dart';
@@ -47,13 +48,11 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
   SortOption _sortOption = SortOption.date;
   SortOrder _sortOrder = SortOrder.descending;
   late BitcoinWalletDto _wallet;
-  BitcoinWalletSyncStatus? _syncStatusOverride;
   bool _retryingSync = false;
   StreamSubscription<PortfolioState>? _portfolioSubscription;
 
   BitcoinWalletDto get wallet => _wallet;
-  BitcoinWalletSyncStatus get _syncStatus =>
-      _syncStatusOverride ?? wallet.syncStatus;
+  BitcoinWalletSyncStatus get _syncStatus => wallet.syncStatus;
 
   @override
   void initState() {
@@ -65,10 +64,7 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
         for (final candidate in state.wallets) {
           if (candidate.id == _wallet.id) {
             if (!mounted) return;
-            setState(() {
-              _wallet = candidate;
-              _syncStatusOverride = null;
-            });
+            setState(() => _wallet = candidate);
             return;
           }
         }
@@ -298,10 +294,14 @@ class _WalletDetailsPageState extends State<WalletDetailsPage> {
     final result = await getIt<PortfolioService>().retryWalletSync(wallet.id);
     if (!mounted) return;
     result.fold(
-      (_) => setState(() {
-        _retryingSync = false;
-        _syncStatusOverride = BitcoinWalletSyncStatus.syncing;
-      }),
+      (_) {
+        setState(() => _retryingSync = false);
+        // The retry endpoint persisted Syncing before returning. Reload the wallet list so this
+        // screen renders the backend state instead of synthesizing a local status override.
+        if (getIt.isRegistered<PortfolioBloc>()) {
+          getIt<PortfolioBloc>().add(const LoadConnectedWallets());
+        }
+      },
       (_) {
         setState(() => _retryingSync = false);
         getIt<NotificationService>().error(

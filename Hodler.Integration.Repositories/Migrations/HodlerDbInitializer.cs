@@ -25,10 +25,12 @@ internal class HodlerDbInitializer(
 {
     private const string ActivitySourceName = "Migrations";
     private readonly ActivitySource _activitySource = new(ActivitySourceName);
+    private readonly DateTimeOffset _startedAt = DateTimeOffset.UtcNow;
 
     protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         await InitializeHodlerDatabaseAsync(cancellationToken);
+        await ClearStalePendingSyncRequestsAsync(cancellationToken);
         await EncryptLegacyApiKeysAsync(cancellationToken);
         await InitializeInstanceSettingsAsync(cancellationToken);
         await InitializeBitcoinPricesAsync(cancellationToken);
@@ -99,6 +101,47 @@ internal class HodlerDbInitializer(
         }
 
         logger.LogInformation("Hodler Database initialization completed after ({ElapsedMilliseconds}ms)", sw.ElapsedMilliseconds);
+    }
+
+    /// <summary>
+    /// A pending sync marker is process-local work. After a crash or restart, any surviving
+    /// outbox request will mark the wallet pending again when the runner starts; clearing the
+    /// markers here prevents a retired outbox row from leaving a wallet stuck in Syncing.
+    /// </summary>
+    private async Task ClearStalePendingSyncRequestsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = serviceProvider.CreateScope();
+            var portfolioDbContext = scope.ServiceProvider.GetRequiredService<PortfolioDbContext>();
+
+            var cleared = await portfolioDbContext
+                .BitcoinWallets.Where(wallet =>
+                    wallet.SyncRequestedAt != null && wallet.SyncRequestedAt < _startedAt
+                )
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(
+                        wallet => wallet.SyncRequestedAt,
+                        (DateTimeOffset?)null
+                    ),
+                    cancellationToken
+                );
+
+            if (cleared > 0)
+            {
+                logger.LogInformation(
+                    "Cleared {Count} stale pending wallet sync marker(s) from the previous process.",
+                    cleared
+                );
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(
+                "Failed to clear stale wallet sync markers ({ExceptionType})",
+                exception.GetType().Name
+            );
+        }
     }
 
     /// <summary>

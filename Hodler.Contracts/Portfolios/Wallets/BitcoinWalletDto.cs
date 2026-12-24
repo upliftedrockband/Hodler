@@ -11,7 +11,7 @@ namespace Hodler.Contracts.Portfolios.Wallets;
 /// <param name="Balance">Current on-chain balance.</param>
 /// <param name="ConnectedDate">When the wallet was connected.</param>
 /// <param name="LastSynced">When the history was last imported.</param>
-/// <param name="SyncStatus">Syncing until the first success, Failed when the last failure is newer than the last success, otherwise Synced.</param>
+/// <param name="SyncStatus">Syncing while a request is pending or until the first success, Failed when the last failure is newer than the last success, otherwise Synced.</param>
 /// <param name="SyncFailureCode">Non-sensitive code of the latest failed sync, such as invalid_address or history_mismatch.</param>
 /// <param name="Transactions">
 /// The most recent transactions. Busy addresses can hold tens of thousands of transactions, so the

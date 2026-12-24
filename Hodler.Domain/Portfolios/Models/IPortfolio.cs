@@ -138,6 +138,9 @@ public interface IPortfolio : IAggregateRoot<IPortfolio>
     /// <summary>Queues an asynchronous retry of the wallet's on-chain import.</summary>
     IResult RequestBitcoinWalletSync(BitcoinWalletId walletId);
 
+    /// <summary>Marks a wallet as syncing while its queued import runs.</summary>
+    IResult MarkBitcoinWalletSyncStarted(BitcoinWalletId walletId, DateTimeOffset requestedAt);
+
     bool IsExchangeConnected(CryptoExchangeName exchangeName);
     
     IPortfolio ConnectExchange(CryptoExchangeName exchangeName);

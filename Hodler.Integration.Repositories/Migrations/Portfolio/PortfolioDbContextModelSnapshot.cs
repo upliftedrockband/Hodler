@@ -74,6 +74,9 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid>("PortfolioId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("SyncRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("TreatTransactionsAsInvestments")
                         .HasColumnType("boolean");
 
@@ -96,11 +99,11 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
             modelBuilder.Entity("Hodler.Integration.Repositories.Portfolios.Entities.BlockchainTransaction", b =>
                 {
-                    b.Property<string>("TransactionHash")
-                        .HasColumnType("text");
-
                     b.Property<Guid>("BitcoinWalletId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("TransactionHash")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("BtcAmount")
                         .HasColumnType("numeric");
@@ -169,9 +172,7 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uuid");
 
-                    b.HasKey("TransactionHash");
-
-                    b.HasIndex("BitcoinWalletId");
+                    b.HasKey("BitcoinWalletId", "TransactionHash");
 
                     b.HasIndex("PortfolioId");
 

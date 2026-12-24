@@ -279,6 +279,11 @@ public class PortfolioDisplayCurrencyChangedEventHandlerTests
             PushedWalletsUpdatedPortfolioIds.Add(portfolioId);
             return Task.CompletedTask;
         }
+
+        public Task PushPortfolioChartUpdatedAsync(
+            PortfolioId portfolioId,
+            CancellationToken cancellationToken = default
+        ) => Task.CompletedTask;
     }
 
     private sealed class RecordingPortfolioRepository(IPortfolio? portfolio) : IPortfolioRepository
