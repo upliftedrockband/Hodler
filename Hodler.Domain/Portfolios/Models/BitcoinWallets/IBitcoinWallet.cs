@@ -32,6 +32,13 @@ public interface IBitcoinWallet
     DateTimeOffset? LastSynced { get; }
     DateTimeOffset? LastSyncFailedAt { get; }
     string? LastSyncFailureCode { get; }
+
+    /// <summary>
+    /// When a sync was requested and has not produced a result yet. While set, the wallet is
+    /// <see cref="BitcoinWalletSyncStatus.Syncing"/> regardless of the previous result.
+    /// </summary>
+    DateTimeOffset? SyncRequestedAt { get; }
+
     BitcoinWalletSyncStatus SyncStatus { get; }
     BitcoinAmount Balance { get; }
     IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
@@ -65,6 +72,8 @@ public interface IBitcoinWallet
     );
 
     IBitcoinWallet ApplySync(BitcoinWalletSyncData data, DateTimeOffset syncedAt);
+
+    IBitcoinWallet WithSyncRequested(DateTimeOffset requestedAt);
 
     IBitcoinWallet WithSyncFailure(DateTimeOffset failedAt, string failureCode);
 

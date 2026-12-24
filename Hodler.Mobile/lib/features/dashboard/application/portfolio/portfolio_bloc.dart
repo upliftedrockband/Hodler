@@ -33,6 +33,7 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     on<ConnectToPortfolioSummaryHub>(_onConnectToPortfolioSummaryHub);
     on<PortfolioSummaryUpdatedFromHub>(_onPortfolioSummaryUpdatedFromHub);
     on<WalletsUpdatedFromHub>(_onWalletsUpdatedFromHub);
+    on<PortfolioChartUpdatedFromHub>(_onPortfolioChartUpdatedFromHub);
   }
 
   /// The latest summary, when one has been loaded.
@@ -219,6 +220,10 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
         add(const WalletsUpdatedFromHub());
       });
 
+      _summaryHubConnection!.on('PortfolioChartUpdated', (_) {
+        add(const PortfolioChartUpdatedFromHub());
+      });
+
       await _summaryHubConnection!.start();
     } catch (_) {
       _summaryHubConnection = null;
@@ -238,6 +243,13 @@ class PortfolioBloc extends Bloc<PortfolioEvent, PortfolioState> {
     Emitter<PortfolioState> emit,
   ) {
     add(const LoadConnectedWallets());
+  }
+
+  void _onPortfolioChartUpdatedFromHub(
+    PortfolioChartUpdatedFromHub event,
+    Emitter<PortfolioState> emit,
+  ) {
+    add(const LoadPortfolioChart());
   }
 
   void reloadPortfolio() {

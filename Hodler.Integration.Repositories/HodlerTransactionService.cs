@@ -34,7 +34,11 @@ internal sealed class HodlerTransactionService : ITransactionService
         foreach (var ctx in _dbContexts)
             await ctx.Database.UseTransactionAsync(npgsqlTransaction, cancellationToken);
 
-        return new HodlerTransactionScope(npgsqlTransaction, _outboxCommitTracker);
+        return new HodlerTransactionScope(
+            npgsqlTransaction,
+            _outboxCommitTracker,
+            _dbContexts
+        );
     }
 }
 
@@ -42,11 +46,17 @@ internal sealed class HodlerTransactionScope : ITransactionScope
 {
     private readonly NpgsqlTransaction _transaction;
     private readonly OutboxCommitTracker _outboxCommitTracker;
+    private readonly IEnumerable<DbContext> _dbContexts;
 
-    public HodlerTransactionScope(NpgsqlTransaction transaction, OutboxCommitTracker outboxCommitTracker)
+    public HodlerTransactionScope(
+        NpgsqlTransaction transaction,
+        OutboxCommitTracker outboxCommitTracker,
+        IEnumerable<DbContext> dbContexts
+    )
     {
         _transaction = transaction;
         _outboxCommitTracker = outboxCommitTracker;
+        _dbContexts = dbContexts;
     }
 
     public async Task CommitAsync(CancellationToken cancellationToken)
@@ -63,6 +73,16 @@ internal sealed class HodlerTransactionScope : ITransactionScope
         _outboxCommitTracker.RolledBack();
     }
 
-    public async ValueTask DisposeAsync() =>
+    public async ValueTask DisposeAsync()
+    {
+        // Contexts share one connection and keep the transaction reference passed to
+        // UseTransactionAsync until it is explicitly cleared. Without this, a query outside a
+        // later transaction (for example the price lookup during a wallet import after the
+        // start-marker transaction) tries to enlist in the completed NpgsqlTransaction and
+        // Npgsql throws "Transaction is already completed".
+        foreach (var ctx in _dbContexts)
+            await ctx.Database.UseTransactionAsync(null, CancellationToken.None);
+
         await _transaction.DisposeAsync();
+    }
 }

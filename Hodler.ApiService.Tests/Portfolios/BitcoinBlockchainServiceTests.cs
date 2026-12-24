@@ -265,6 +265,76 @@ public class BitcoinBlockchainServiceTests
     }
 
     [Fact]
+    public async Task GetTransactionsAsync_WhenAddressHasNoActivity_SkipsMempoolAndChainRequests()
+    {
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(AddressA, chainTxCount: 0, mempoolTxCount: 0);
+
+        var history = await CreateService(handler).GetTransactionsAsync(CreateWallet(AddressA));
+
+        Assert.True(history.IsComplete);
+        Assert.Empty(history.Transactions);
+        Assert.Equal(
+            [StubHttpMessageHandler.AddressPathFor(AddressA)],
+            handler.Requests
+        );
+    }
+
+    [Fact]
+    public async Task Sync_ReusesAddressStatsAcrossDiscoveryBalanceAndHistory()
+    {
+        var descriptor = WatchOnlyDescriptor.Parse(Xpub);
+        var usedAddress = descriptor.DeriveAddress(0, 1);
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(usedAddress, chainTxCount: 1);
+        handler.AddMempool(usedAddress, []);
+        handler.AddChainPage(usedAddress, null, [CreateTransactionJson("used-tx")]);
+
+        var service = CreateService(handler);
+        var addresses = await service.DiscoverAddressesAsync(descriptor);
+        await service.GetCurrentBalanceAsync(addresses);
+        await service.GetTransactionsAsync(
+            new BitcoinWallet(
+                new BitcoinWalletId(Guid.NewGuid()),
+                new PortfolioId(Guid.NewGuid()),
+                addresses,
+                new WalletName("Wallet"),
+                BlockchainNetwork.BitcoinMainnet,
+                DateTimeOffset.UtcNow,
+                BitcoinAmount.Zero,
+                []
+            )
+        );
+
+        Assert.Equal(
+            1,
+            handler.Requests.Count(request =>
+                request == StubHttpMessageHandler.AddressPathFor(usedAddress)
+            )
+        );
+    }
+
+    [Fact]
+    public async Task GetCurrentBalanceAsync_WhenResponseBodyStalls_TimesOutRetriesAndSucceeds()
+    {
+        var handler = new StubHttpMessageHandler();
+        handler.AddAddressStats(AddressA, chainFunded: 10_000);
+        handler.StallNextResponseBody();
+
+        var service = CreateService(
+            handler,
+            requestTimeout: TimeSpan.FromMilliseconds(50)
+        );
+
+        var balance = await service.GetCurrentBalanceAsync(
+            BitcoinAddresses.From([AddressA])
+        );
+
+        Assert.Equal(BitcoinAmount.FromSatoshis(10_000), balance);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact]
     public async Task GetTransactionsAsync_ImportsEveryPageReportedByTheAddress()
     {
         // 10,100 transactions = 404 Esplora pages, above the legacy 400-page ceiling.
@@ -404,7 +474,8 @@ public class BitcoinBlockchainServiceTests
     private static BitcoinBlockchainService CreateService(
         StubHttpMessageHandler handler,
         IHistoricalBitcoinPriceProvider? priceProvider = null,
-        int maxTransactionsPerAddress = BitcoinBlockchainService.DefaultMaxTransactionsPerAddress
+        int maxTransactionsPerAddress = BitcoinBlockchainService.DefaultMaxTransactionsPerAddress,
+        TimeSpan? requestTimeout = null
     )
     {
         var httpClient = new HttpClient(handler)
@@ -417,7 +488,8 @@ public class BitcoinBlockchainServiceTests
             NullLogger<BitcoinBlockchainService>.Instance,
             priceProvider ?? new StubHistoricalBitcoinPriceProvider(),
             maxTransactionsPerAddress: maxTransactionsPerAddress,
-            pageRequestIntervalMilliseconds: 0
+            pageRequestIntervalMilliseconds: 0,
+            requestTimeout: requestTimeout
         );
     }
 
@@ -490,10 +562,13 @@ public class BitcoinBlockchainServiceTests
     {
         private readonly Dictionary<string, string> _responses = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> _transientFailures = new(StringComparer.OrdinalIgnoreCase);
+        private bool _stallNextResponseBody;
 
         public List<string> Requests { get; } = [];
 
         public void AddTransientFailures(string path, int count) => _transientFailures[path] = count;
+
+        public void StallNextResponseBody() => _stallNextResponseBody = true;
 
         public void AddMempool(string address, IEnumerable<string> transactions) =>
             _responses[MempoolPath(address)] = $"[{string.Join(",", transactions)}]";
@@ -549,6 +624,17 @@ public class BitcoinBlockchainServiceTests
             var path = request.RequestUri!.PathAndQuery;
             Requests.Add(path);
 
+            if (_stallNextResponseBody)
+            {
+                _stallNextResponseBody = false;
+                return Task.FromResult(
+                    new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StreamContent(new StallingStream()),
+                    }
+                );
+            }
+
             if (_transientFailures.TryGetValue(path, out var remaining) && remaining > 0)
             {
                 _transientFailures[path] = remaining - 1;
@@ -572,6 +658,8 @@ public class BitcoinBlockchainServiceTests
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
         }
 
+        public static string AddressPathFor(string address) => AddressPath(address);
+
         private static string AddressPath(string address) =>
             $"/api/address/{Uri.EscapeDataString(address)}";
 
@@ -584,6 +672,52 @@ public class BitcoinBlockchainServiceTests
             lastSeenTxid is null
                 ? $"{AddressPath(address)}/txs/chain"
                 : $"{AddressPath(address)}/txs/chain/{lastSeenTxid}";
+    }
+
+    private sealed class StallingStream : Stream
+    {
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+
+        public override async ValueTask<int> ReadAsync(
+            Memory<byte> buffer,
+            CancellationToken cancellationToken = default
+        )
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+
+        public override async Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken
+        )
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+
+        public override void Flush() { }
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
     }
 
     private sealed class MissingHistoricalBitcoinPriceProvider : IHistoricalBitcoinPriceProvider

@@ -19,6 +19,11 @@ public interface IBitcoinWallets : IReadOnlyCollection<IBitcoinWallet>
         DateTimeOffset syncedAt
     );
 
+    IBitcoinWallets WithSyncRequested(
+        BitcoinWalletId walletId,
+        DateTimeOffset requestedAt
+    );
+
     IBitcoinWallets WithSyncFailure(
         BitcoinWalletId walletId,
         DateTimeOffset failedAt,

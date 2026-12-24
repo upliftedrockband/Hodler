@@ -110,3 +110,11 @@ class WalletsUpdatedFromHub extends PortfolioEvent {
   @override
   List<Object?> get props => [];
 }
+
+/// The backend says a wallet whose transactions count as investments changed, so the value
+/// chart and yearly performance must be fetched again.
+class PortfolioChartUpdatedFromHub extends PortfolioEvent {
+  const PortfolioChartUpdatedFromHub();
+  @override
+  List<Object?> get props => [];
+}

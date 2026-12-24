@@ -280,6 +280,27 @@ public class RealTimePortfolioTrackingServiceTests
     }
 
     [Fact]
+    public async Task PushPortfolioChartUpdatedAsync_OnlyPushesConnectionsTrackingThatPortfolio()
+    {
+        var changedPortfolio = new PortfolioId(Guid.NewGuid());
+        var otherPortfolio = new PortfolioId(Guid.NewGuid());
+        var (sut, clientProxy, _, _) = Create(
+        [
+            ("conn-changed", changedPortfolio),
+            ("conn-other", otherPortfolio)
+        ]);
+
+        await sut.PushPortfolioChartUpdatedAsync(changedPortfolio);
+
+        clientProxy.Verify(
+            c => c.SendCoreAsync(
+                "PortfolioChartUpdated",
+                It.Is<object?[]>(args => args.Length == 0),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
     public async Task BroadcastToAllConnectionsAsync_WhenOperationCanceled_PropagatesException()
     {
         // Arrange

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -65,6 +66,8 @@ class _FakeCache implements PortfolioCacheService {
 }
 
 class _DashboardAdapter implements HttpClientAdapter {
+  int chartRequests = 0;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -73,7 +76,11 @@ class _DashboardAdapter implements HttpClientAdapter {
   ) async {
     final body = switch (options.path) {
       '/api/Portfolio/summary' => jsonEncode(_summaryJson()),
-      '/api/Portfolio/valueChart' => jsonEncode(_chartJson()),
+      '/api/Portfolio/valueChart' => jsonEncode(
+        chartRequests++ == 0
+            ? _chartJson()
+            : _chartJson(portfolioValue: 30000, yearlyDelta: 9000),
+      ),
       '/api/Portfolio/Wallets' => jsonEncode({
           'wallets': [_walletJson()],
         }),
@@ -109,7 +116,10 @@ Map<String, dynamic> _summaryJson() => {
       'taxFreeFiatAmountPercentage': 4.2,
     };
 
-Map<String, dynamic> _chartJson() => {
+Map<String, dynamic> _chartJson({
+  double portfolioValue = 25000,
+  double yearlyDelta = 5000,
+}) => {
       'spots': [
         {
           'date': '2026-01-01T00:00:00.000Z',
@@ -117,11 +127,20 @@ Map<String, dynamic> _chartJson() => {
         },
         {
           'date': '2026-02-01T00:00:00.000Z',
-          'portfolioValue': _fiat(25000),
+          'portfolioValue': _fiat(portfolioValue),
         },
       ],
-      'portfolioValueInFiat': _fiat(25000),
+      'portfolioValueInFiat': _fiat(portfolioValue),
       'fiatReturnOnInvestmentPercentage': 12.5,
+      'yearlyPerformance': [
+        {
+          'year': 2026,
+          'fiatDelta': yearlyDelta,
+          'percentageChange': 25.0,
+          'yearEndValue': _fiat(portfolioValue),
+          'fiatNetInvested': _fiat(20000),
+        },
+      ],
     };
 
 Map<String, dynamic> _walletJson() => {
@@ -178,6 +197,35 @@ void main() {
         'Cold storage',
       ),
     );
+  });
+
+  test('chart-updated hub event reloads spots and yearly performance', () async {
+    final adapter = _DashboardAdapter();
+    final bloc = PortfolioBloc(_serviceWith(adapter));
+    addTearDown(bloc.close);
+
+    var loaded = 0;
+    final first = Completer<void>();
+    final second = Completer<void>();
+    final states = <PortfolioChartLoaded>[];
+    final subscription = bloc.stream.listen((state) {
+      if (state is! PortfolioChartLoaded) return;
+      states.add(state);
+      loaded++;
+      if (loaded == 1) first.complete();
+      if (loaded == 2) second.complete();
+    });
+    addTearDown(subscription.cancel);
+
+    bloc.add(const LoadPortfolioChart());
+    await first.future;
+    bloc.add(const PortfolioChartUpdatedFromHub());
+    await second.future;
+
+    expect(adapter.chartRequests, 2);
+    final refreshed = states.last;
+    expect(refreshed.spots.last.portfolioValue.amount, 30000);
+    expect(refreshed.yearlyPerformance.single.fiatDelta, 9000);
   });
 
   test('successful loads write the snapshot back to the cache', () async {

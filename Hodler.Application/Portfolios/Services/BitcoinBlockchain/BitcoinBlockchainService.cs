@@ -42,6 +42,13 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     private const int ProgressLogIntervalPages = 100;
 
     /// <summary>
+    /// Upper bound for one HTTP exchange including reading the response body. The resilience
+    /// handler's total timeout stops at the response headers, so a provider that stalls mid-body
+    /// could otherwise hold the single outbox worker until HttpClient's default timeout expires.
+    /// </summary>
+    internal static readonly TimeSpan DefaultRequestTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>
     /// Delay between consecutive page requests. Public Esplora providers answer
     /// <c>429 Too Many Requests</c> when paged faster than roughly one request per second, and a
     /// complete history needs thousands of pages.
@@ -53,7 +60,10 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     private readonly ILogger<BitcoinBlockchainService> _logger;
     private readonly string _esploraUrl;
     private readonly int _maxTransactionsPerAddress;
+    private readonly TimeSpan _requestTimeout;
     private readonly TimeSpan _pageRequestInterval;
+    private readonly Dictionary<string, EsploraAddressResponse?> _addressStatsByAddress =
+        new(StringComparer.Ordinal);
     private DateTimeOffset _lastPageRequestAt = DateTimeOffset.MinValue;
 
     /// <summary>
@@ -65,13 +75,15 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     /// <param name="esploraUrl">Optional Esplora-compatible API base URL, useful for self-hosting and tests.</param>
     /// <param name="maxTransactionsPerAddress">Maximum on-chain transactions imported for one wallet.</param>
     /// <param name="pageRequestIntervalMilliseconds">Minimum delay between page requests; 0 disables throttling.</param>
+    /// <param name="requestTimeout">Maximum time for one request including its response body.</param>
     public BitcoinBlockchainService(
         HttpClient httpClient,
         ILogger<BitcoinBlockchainService> logger,
         IHistoricalBitcoinPriceProvider historicalBitcoinPriceProvider,
         string? esploraUrl = null,
         int maxTransactionsPerAddress = DefaultMaxTransactionsPerAddress,
-        int pageRequestIntervalMilliseconds = DefaultPageRequestIntervalMilliseconds
+        int pageRequestIntervalMilliseconds = DefaultPageRequestIntervalMilliseconds,
+        TimeSpan? requestTimeout = null
     )
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
@@ -89,7 +101,12 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         if (pageRequestIntervalMilliseconds < 0)
             throw new ArgumentOutOfRangeException(nameof(pageRequestIntervalMilliseconds));
 
+        var effectiveRequestTimeout = requestTimeout ?? DefaultRequestTimeout;
+        if (effectiveRequestTimeout <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(requestTimeout));
+
         _maxTransactionsPerAddress = maxTransactionsPerAddress;
+        _requestTimeout = effectiveRequestTimeout;
         _pageRequestInterval = TimeSpan.FromMilliseconds(pageRequestIntervalMilliseconds);
     }
 
@@ -277,30 +294,51 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         var encodedAddress = Uri.EscapeDataString(address.Value);
         var stats = await GetAddressStatsAsync(address, options, cancellationToken);
 
-        // Esplora answers 404 for an address that never appeared on chain; the chain
-        // page then answers 404 too and pagination finishes with an empty history.
+        // A known address with no chain or mempool activity needs no extra calls. A null stats
+        // response (404) is left to the pagination path below so providers that omit an
+        // unindexed address' stats still get a chance to return its mempool history.
+        if (
+            stats is not null
+            && (stats.ChainStatistics?.TxCount ?? 0) == 0
+            && (stats.MempoolStatistics?.TxCount ?? 0) == 0
+        )
+        {
+            _logger.LogDebug(
+                "Fetched {TransactionCount} transactions for a wallet address (complete: {IsComplete})",
+                0,
+                true
+            );
+
+            return new AddressHistory([], true, 0);
+        }
+
         var chainTransactionCount = stats?.ChainStatistics?.TxCount ?? 0;
         var mempoolTransactionCount = stats?.MempoolStatistics?.TxCount ?? 0;
         var onChainTransactionCount = chainTransactionCount + mempoolTransactionCount;
 
         var result = new List<EsploraTransaction>();
 
-        var mempool = await GetJsonAsync<EsploraTransaction[]>(
-            $"{_esploraUrl}/address/{encodedAddress}/txs/mempool",
-            options,
-            cancellationToken
-        );
+        if (mempoolTransactionCount > 0 || stats is null)
+        {
+            var mempool = await GetJsonAsync<EsploraTransaction[]>(
+                $"{_esploraUrl}/address/{encodedAddress}/txs/mempool",
+                options,
+                cancellationToken
+            );
 
-        if (mempool is { Length: > 0 })
-            result.AddRange(mempool);
+            if (mempool is { Length: > 0 })
+                result.AddRange(mempool);
+        }
 
         // Esplora caps a page at 25 transactions. The page count is derived from the address'
         // own transaction count, and bounded by the import budget so dust-flooded addresses
         // stay inside the provider's rate limit. Without a reported count, page until the chain
         // runs out instead of assuming a single page.
-        var rawRequiredPages = chainTransactionCount == 0
-            ? int.MaxValue
-            : (int)Math.Ceiling(chainTransactionCount / (double)TransactionsPerPage);
+        var rawRequiredPages = stats is not null
+            ? chainTransactionCount == 0
+                ? 0
+                : (int)Math.Ceiling(chainTransactionCount / (double)TransactionsPerPage)
+            : int.MaxValue;
         var pageBudget = Math.Max(1, _maxTransactionsPerAddress / TransactionsPerPage);
         var pagesToFetch = Math.Min(rawRequiredPages, pageBudget);
         var boundedByBudget = rawRequiredPages > pageBudget;
@@ -317,7 +355,7 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         string? lastSeenTxid = null;
         long chainFetched = 0;
         var pageNumber = 0;
-        var reachedEndOfChain = false;
+        var reachedEndOfChain = pagesToFetch == 0;
 
         while (pageNumber < pagesToFetch)
         {
@@ -646,8 +684,21 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
         CancellationToken cancellationToken
     )
     {
+        // Discovery, balance and history ask for the same address statistics during one wallet
+        // import. The service is scoped to that import, so memoizing the response removes two
+        // redundant HTTP calls per address without carrying stale data between syncs.
+        if (_addressStatsByAddress.TryGetValue(address.Value, out var cached))
+            return cached;
+
         var requestUri = $"{_esploraUrl}/address/{Uri.EscapeDataString(address.Value)}";
-        return await GetJsonAsync<EsploraAddressResponse>(requestUri, options, cancellationToken);
+        var stats = await GetJsonAsync<EsploraAddressResponse>(
+            requestUri,
+            options,
+            cancellationToken
+        );
+
+        _addressStatsByAddress[address.Value] = stats;
+        return stats;
     }
 
     private async Task<T?> GetJsonAsync<T>(
@@ -658,31 +709,75 @@ public class BitcoinBlockchainService : IBitcoinBlockchainService
     {
         for (var attempt = 1; ; attempt++)
         {
-            using var response = await _httpClient.GetAsync(requestUri, cancellationToken);
-
-            if (response.StatusCode == HttpStatusCode.NotFound)
-                return default;
-
-            if (attempt >= MaxHttpAttempts || !IsTransient(response.StatusCode))
-            {
-                response.EnsureSuccessStatusCode();
-
-                return await response.Content.ReadFromJsonAsync<T>(options, cancellationToken);
-            }
-
-            var delay = GetRetryDelay(response, attempt);
-
-            _logger.LogWarning(
-                "Blockchain API returned {StatusCode}; retrying in {Delay} (attempt {Attempt}/{MaxAttempts})",
-                (int)response.StatusCode,
-                delay,
-                attempt,
-                MaxHttpAttempts
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken
             );
+            timeoutCts.CancelAfter(_requestTimeout);
 
-            await Task.Delay(delay, cancellationToken);
+            try
+            {
+                using var response = await _httpClient.GetAsync(
+                    requestUri,
+                    HttpCompletionOption.ResponseHeadersRead,
+                    timeoutCts.Token
+                );
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    return default;
+
+                if (attempt >= MaxHttpAttempts || !IsTransient(response.StatusCode))
+                {
+                    response.EnsureSuccessStatusCode();
+
+                    return await response.Content.ReadFromJsonAsync<T>(
+                        options,
+                        timeoutCts.Token
+                    );
+                }
+
+                var delay = GetRetryDelay(response, attempt);
+
+                _logger.LogWarning(
+                    "Blockchain API returned {StatusCode}; retrying in {Delay} (attempt {Attempt}/{MaxAttempts})",
+                    (int)response.StatusCode,
+                    delay,
+                    attempt,
+                    MaxHttpAttempts
+                );
+
+                await Task.Delay(delay, cancellationToken);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                var exception = new TimeoutException(
+                    $"The blockchain provider did not complete the request within {_requestTimeout}."
+                );
+
+                if (attempt >= MaxHttpAttempts)
+                    throw exception;
+
+                var delay = GetTimeoutRetryDelay(attempt);
+
+                _logger.LogWarning(
+                    "Blockchain API request timed out after {Timeout}; retrying in {Delay} (attempt {Attempt}/{MaxAttempts})",
+                    _requestTimeout,
+                    delay,
+                    attempt,
+                    MaxHttpAttempts
+                );
+
+                await Task.Delay(delay, cancellationToken);
+            }
         }
     }
+
+    private static TimeSpan GetTimeoutRetryDelay(int attempt) =>
+        attempt switch
+        {
+            1 => TimeSpan.FromSeconds(2),
+            2 => TimeSpan.FromSeconds(8),
+            _ => TimeSpan.FromSeconds(20),
+        };
 
     private static bool IsTransient(HttpStatusCode statusCode) =>
         statusCode

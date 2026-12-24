@@ -245,6 +245,25 @@ class LandingSection extends StatelessWidget {
   }
 }
 
+/// The landing's one primary action, shared by the nav, the hero and the
+/// closing section so the three always agree.
+@immutable
+class LandingPrimaryAction {
+  const LandingPrimaryAction({
+    required this.label,
+    required this.shortLabel,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+
+  /// Used in the nav on a compact window.
+  final String shortLabel;
+  final IconData icon;
+  final VoidCallback onPressed;
+}
+
 enum LandingButtonVariant { primary, secondary, ghost }
 
 class LandingButton extends StatelessWidget {

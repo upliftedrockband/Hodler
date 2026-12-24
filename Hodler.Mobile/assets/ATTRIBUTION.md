@@ -38,6 +38,25 @@ connection refers to.
 - BitMart's mark is the 128 px favicon served by the exchange.
 - Bitpanda and Kraken keep the marks that shipped before the rest of the set.
 
+## Distribution marks
+
+`assets/images/distribution/` holds one 160 px square mark per place Hodler can
+be obtained from, shown by the landing page's "Get Hodler" section. Each mark
+remains the trademark of its owner and is used only to identify the store,
+host or app store a badge links to. Nothing is fetched at runtime.
+
+- GitHub and F-Droid: the GitHub mark from Simple Icons (CC0,
+  https://simpleicons.org) in white on GitHub's dark plate; the F-Droid logo
+  from https://gitlab.com/fdroid/artwork on a white plate.
+- Obtainium: `assets/graphics/icon.svg` from
+  https://github.com/ImranR98/Obtainium, trimmed onto a white plate.
+- Zapstore, Zenith, TryDirect, PikaPods, Umbrel, Start9 and Dokploy: each
+  organisation's GitHub avatar (`github.com/<org>.png`); TryDirect and PikaPods
+  are placed on a white plate.
+- CasaOS: the symbol cut from IceWhaleTech's published CasaOS banner
+  (https://github.com/IceWhaleTech/logo), in white on a navy plate.
+- Cosmos Cloud: the favicon served by https://cosmos-cloud.io on a black plate.
+
 ## Screenshots
 
 `docs/Screenshots/*.png` and the copies under

@@ -1935,6 +1935,27 @@
   "landingFinalTitle": "See Bitcoin more clearly.",
   "landingFinalBody": "Open Hodler, point it at your server, and get your numbers back.",
   "landingFinalCta": "Open Hodler",
+  "landingGetCta": "Get Hodler",
+  "landingGetTitle": "Run it your way.",
+  "landingGetBody": "Put the Android app on your phone, start a server in one click, or install Hodler from your home server's app store. Every route runs the same open-source code.",
+  "landingGetMobileTitle": "Get the mobile app",
+  "landingGetMobileBody": "The Android app for phones and tablets. Download the APK from GitHub, or let Obtainium install it and keep it updated from the same releases.",
+  "landingGetDeployTitle": "Deploy with one click",
+  "landingGetDeployBody": "A hosting platform starts your own Hodler server with the database and secrets already set up. The instance is yours; the platform only runs the machine.",
+  "landingGetStoresTitle": "Available on",
+  "landingGetStoresBody": "Already run a home server? Install Hodler from its community app store and keep the numbers on hardware you own.",
+  "landingBadgeGetItOn": "Get it on",
+  "@landingBadgeGetItOn": {
+    "description": "Small upper line of a store badge above the store name, as in GET IT ON GitHub"
+  },
+  "landingBadgeDeployOn": "Deploy on",
+  "landingBadgeAvailableOn": "Available on",
+  "landingBadgeComingSoon": "Coming soon",
+  "landingPikaPodsVote": "Want Hodler on PikaPods? Vote for it",
+  "@landingPikaPodsVote": {
+    "description": "Link to the PikaPods feedback post where people vote for adding Hodler"
+  },
+  "landingSiteFinalBody": "Install the app, start your own server, and get your numbers back.",
   "landingFooterSource": "Source",
   "landingFooterBitcoinOnly": "Bitcoin only.",
   "landingFooterImpressum": "Impressum",

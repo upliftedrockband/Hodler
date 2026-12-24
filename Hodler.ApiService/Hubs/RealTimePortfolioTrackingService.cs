@@ -116,6 +116,33 @@ public class RealTimePortfolioTrackingService(
         await Task.WhenAll(tasks);
     }
 
+    /// <summary>
+    /// Notifies the clients tracking a portfolio that the value chart inputs changed, leaving
+    /// clients tracking other portfolios untouched. Only sent for successful syncs of wallets
+    /// whose transactions count as investments.
+    /// </summary>
+    public async Task PushPortfolioChartUpdatedAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(portfolioId);
+
+        var connections = connectedPortfolioTracker
+            .GetConnections()
+            .Where(c => c.Value.Value == portfolioId.Value)
+            .ToList();
+
+        if (connections.Count == 0)
+            return;
+
+        var tasks = connections
+            .Select(c => PushPortfolioChartUpdatedToConnectionAsync(c.Key, portfolioId, cancellationToken))
+            .ToList();
+
+        await Task.WhenAll(tasks);
+    }
+
     private async Task<IFiatAmountCatalog> GetPriceCatalogAsync(CancellationToken cancellationToken)
     {
         await using var priceScope = serviceScopeFactory.CreateAsyncScope();
@@ -170,6 +197,27 @@ public class RealTimePortfolioTrackingService(
         {
             logger.LogWarning(
                 "Failed to push wallets-updated to connection {ConnectionId} for portfolio {PortfolioId} ({ExceptionType})",
+                connectionId,
+                portfolioId,
+                ex.GetType().Name);
+        }
+    }
+
+    private async Task PushPortfolioChartUpdatedToConnectionAsync(
+        string connectionId,
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            await hubContext.Clients.Client(connectionId)
+                .SendAsync("PortfolioChartUpdated", cancellationToken: cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(
+                "Failed to push chart-updated to connection {ConnectionId} for portfolio {PortfolioId} ({ExceptionType})",
                 connectionId,
                 portfolioId,
                 ex.GetType().Name);

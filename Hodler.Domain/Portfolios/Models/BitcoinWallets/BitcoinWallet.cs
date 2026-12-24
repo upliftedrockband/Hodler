@@ -24,7 +24,8 @@ public class BitcoinWallet : IBitcoinWallet
         WatchOnlyDescriptor? descriptor = null,
         WalletIcon? brand = null,
         DateTimeOffset? lastSyncFailedAt = null,
-        string? lastSyncFailureCode = null
+        string? lastSyncFailureCode = null,
+        DateTimeOffset? syncRequestedAt = null
     )
     {
         ArgumentNullException.ThrowIfNull(id);
@@ -51,6 +52,7 @@ public class BitcoinWallet : IBitcoinWallet
         Brand = brand;
         LastSyncFailedAt = lastSyncFailedAt;
         LastSyncFailureCode = lastSyncFailureCode;
+        SyncRequestedAt = syncRequestedAt;
     }
 
     public BitcoinWalletId Id { get; }
@@ -73,13 +75,21 @@ public class BitcoinWallet : IBitcoinWallet
     /// </summary>
     public string? LastSyncFailureCode { get; }
 
+    /// <summary>
+    /// When a sync was requested and has not produced a result yet. While set, the wallet shows
+    /// Syncing even if the previous attempt failed.
+    /// </summary>
+    public DateTimeOffset? SyncRequestedAt { get; }
+
     public BitcoinWalletSyncStatus SyncStatus =>
-        LastSyncFailedAt is not null
-        && (LastSynced is null || LastSyncFailedAt > LastSynced)
-            ? BitcoinWalletSyncStatus.Failed
-            : LastSynced is not null
-                ? BitcoinWalletSyncStatus.Synced
-                : BitcoinWalletSyncStatus.Syncing;
+        SyncRequestedAt is not null
+            ? BitcoinWalletSyncStatus.Syncing
+            : LastSyncFailedAt is not null
+                && (LastSynced is null || LastSyncFailedAt > LastSynced)
+                ? BitcoinWalletSyncStatus.Failed
+                : LastSynced is not null
+                    ? BitcoinWalletSyncStatus.Synced
+                    : BitcoinWalletSyncStatus.Syncing;
 
     public BitcoinAmount Balance { get; }
     public IReadOnlyCollection<BlockchainTransaction> Transactions { get; }
@@ -194,6 +204,30 @@ public class BitcoinWallet : IBitcoinWallet
     }
 
     /// <summary>
+    /// Returns a copy recording that a sync is pending or in progress while keeping the previous
+    /// result and history intact.
+    /// </summary>
+    public IBitcoinWallet WithSyncRequested(DateTimeOffset requestedAt) =>
+        new BitcoinWallet(
+            Id,
+            PortfolioId,
+            Addresses,
+            WalletName,
+            Network,
+            ConnectedDate,
+            Balance,
+            Transactions,
+            LastSynced,
+            Avatar,
+            TreatTransactionsAsInvestments,
+            Descriptor,
+            brand: Brand,
+            lastSyncFailedAt: LastSyncFailedAt,
+            lastSyncFailureCode: LastSyncFailureCode,
+            syncRequestedAt: requestedAt
+        );
+
+    /// <summary>
     /// Returns a copy recording a failed sync attempt while keeping the last successful sync
     /// and history intact.
     /// </summary>
@@ -256,7 +290,8 @@ public class BitcoinWallet : IBitcoinWallet
             Descriptor,
             brand: Brand,
             lastSyncFailedAt: LastSyncFailedAt,
-            lastSyncFailureCode: LastSyncFailureCode
+            lastSyncFailureCode: LastSyncFailureCode,
+            syncRequestedAt: SyncRequestedAt
         );
     }
 
@@ -284,7 +319,8 @@ public class BitcoinWallet : IBitcoinWallet
             Descriptor,
             brand: Brand,
             lastSyncFailedAt: LastSyncFailedAt,
-            lastSyncFailureCode: LastSyncFailureCode
+            lastSyncFailureCode: LastSyncFailureCode,
+            syncRequestedAt: SyncRequestedAt
         );
     }
 
@@ -311,7 +347,8 @@ public class BitcoinWallet : IBitcoinWallet
             Descriptor,
             brand: Brand,
             lastSyncFailedAt: LastSyncFailedAt,
-            lastSyncFailureCode: LastSyncFailureCode
+            lastSyncFailureCode: LastSyncFailureCode,
+            syncRequestedAt: SyncRequestedAt
         );
     }
 

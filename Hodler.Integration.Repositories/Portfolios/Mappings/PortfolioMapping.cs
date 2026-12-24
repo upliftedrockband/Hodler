@@ -124,7 +124,8 @@ public class PortfolioMapping : IRegister
             .Map(dest => dest.Brand, src => src.Brand == null ? null : src.Brand.Value)
             .Map(dest => dest.TreatTransactionsAsInvestments, src => src.TreatTransactionsAsInvestments)
             .Map(dest => dest.LastSyncFailedAt, src => src.LastSyncFailedAt)
-            .Map(dest => dest.LastSyncFailureCode, src => src.LastSyncFailureCode);
+            .Map(dest => dest.LastSyncFailureCode, src => src.LastSyncFailureCode)
+            .Map(dest => dest.SyncRequestedAt, src => src.SyncRequestedAt);
 
         config
             .NewConfig<Domain.Portfolios.Models.BitcoinWallets.BlockchainTransaction, BlockchainTransaction>()
@@ -207,7 +208,8 @@ public class PortfolioMapping : IRegister
                 : WatchOnlyDescriptor.Parse(wallet.Descriptor),
             string.IsNullOrWhiteSpace(wallet.Brand) ? null : new WalletIcon(wallet.Brand),
             lastSyncFailedAt: wallet.LastSyncFailedAt,
-            lastSyncFailureCode: wallet.LastSyncFailureCode
+            lastSyncFailureCode: wallet.LastSyncFailureCode,
+            syncRequestedAt: wallet.SyncRequestedAt
         );
     }
 

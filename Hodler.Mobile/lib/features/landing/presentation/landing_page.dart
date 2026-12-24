@@ -6,6 +6,7 @@ import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
+import 'package:hodler/features/landing/presentation/landing_distribution.dart';
 import 'package:hodler/features/landing/presentation/landing_hero_3d.dart';
 import 'package:hodler/features/landing/presentation/landing_reveal.dart';
 import 'package:hodler/features/landing/presentation/landing_sections.dart';
@@ -18,6 +19,11 @@ import 'package:hodler/l10n/app_localizations.dart';
 /// visitors without a session. It is a Persuade surface: its job is to make the
 /// offer legible, show the product at work, and lead into the app. The visual
 /// world is the app's own dark glass system, not a separate marketing theme.
+///
+/// The same page is also published on its own as the static promotion site
+/// (`lib/main_site.dart`). That build has no app behind it, so it passes a
+/// null [onOpenApp]: every "Open Hodler" action becomes "Get Hodler" and
+/// scrolls to the distribution section instead of leaving for a login.
 class LandingPage extends StatefulWidget {
   const LandingPage({
     super.key,
@@ -25,7 +31,8 @@ class LandingPage extends StatefulWidget {
     required this.onLocaleSelected,
   });
 
-  final VoidCallback onOpenApp;
+  /// Leaves the landing for the app. Null on the static site.
+  final VoidCallback? onOpenApp;
   final ValueChanged<String> onLocaleSelected;
 
   @override
@@ -37,6 +44,7 @@ class _LandingPageState extends State<LandingPage> {
   final _productKey = GlobalKey();
   final _integrationsKey = GlobalKey();
   final _privacyKey = GlobalKey();
+  final _getKey = GlobalKey();
   final _faqKey = GlobalKey();
   final _faqSectionKey = GlobalKey<FaqSectionState>();
 
@@ -72,9 +80,30 @@ class _LandingPageState extends State<LandingPage> {
     _scrollTo(_faqKey);
   }
 
+  /// The page's primary action: open the app when there is one behind the
+  /// page, otherwise lead to the ways of getting Hodler.
+  LandingPrimaryAction _primaryAction(AppLocalizations l10n) {
+    final openApp = widget.onOpenApp;
+    if (openApp != null) {
+      return LandingPrimaryAction(
+        label: l10n.landingOpenApp,
+        shortLabel: l10n.landingOpenAppShort,
+        icon: Icons.arrow_forward,
+        onPressed: openApp,
+      );
+    }
+    return LandingPrimaryAction(
+      label: l10n.landingGetCta,
+      shortLabel: l10n.landingGetCta,
+      icon: Icons.arrow_downward,
+      onPressed: () => _scrollTo(_getKey),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final primary = _primaryAction(l10n);
 
     Widget reveal(Widget child) =>
         LandingReveal(controller: _scrollController, child: child);
@@ -93,7 +122,7 @@ class _LandingPageState extends State<LandingPage> {
               child: Column(
                 children: [
                   _LandingNav(
-                    onOpenApp: widget.onOpenApp,
+                    primary: primary,
                     onLocaleSelected: widget.onLocaleSelected,
                     destinations: [
                       _NavDestination(
@@ -115,7 +144,7 @@ class _LandingPageState extends State<LandingPage> {
                     ],
                   ),
                   LandingHero(
-                    onOpenApp: widget.onOpenApp,
+                    primary: primary,
                     scrollController: _scrollController,
                   ),
                   reveal(
@@ -147,6 +176,13 @@ class _LandingPageState extends State<LandingPage> {
                   ),
                   reveal(
                     LandingSection(
+                      key: _getKey,
+                      child: const DistributionSection(),
+                    ),
+                  ),
+                  reveal(
+                    LandingSection(
+                      topHairline: true,
                       child: LanguagesSection(
                         onLocaleSelected: widget.onLocaleSelected,
                       ),
@@ -170,7 +206,15 @@ class _LandingPageState extends State<LandingPage> {
                     LandingSection(
                       verticalPadding:
                           LandingLayout.of(context).sectionGap * 1.1,
-                      child: FinalCtaSection(onOpenApp: widget.onOpenApp),
+                      child: FinalCtaSection(
+                        action: primary,
+                        body: widget.onOpenApp == null
+                            ? l10n.landingSiteFinalBody
+                            : l10n.landingFinalBody,
+                        label: widget.onOpenApp == null
+                            ? l10n.landingGetCta
+                            : l10n.landingFinalCta,
+                      ),
                     ),
                   ),
                   reveal(
@@ -200,17 +244,16 @@ class _NavDestination {
 class _LandingNav extends StatelessWidget {
   const _LandingNav({
     required this.destinations,
-    required this.onOpenApp,
+    required this.primary,
     required this.onLocaleSelected,
   });
 
   final List<_NavDestination> destinations;
-  final VoidCallback onOpenApp;
+  final LandingPrimaryAction primary;
   final ValueChanged<String> onLocaleSelected;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final layout = LandingLayout.of(context);
 
     return Container(
@@ -253,11 +296,9 @@ class _LandingNav extends StatelessWidget {
                   const SizedBox(width: 10),
                 ],
                 LandingButton(
-                  label: layout.compact
-                      ? l10n.landingOpenAppShort
-                      : l10n.landingOpenApp,
-                  icon: Icons.arrow_forward,
-                  onPressed: onOpenApp,
+                  label: layout.compact ? primary.shortLabel : primary.label,
+                  icon: primary.icon,
+                  onPressed: primary.onPressed,
                 ),
               ],
             ),
@@ -373,11 +414,11 @@ class _LanguageMenu extends StatelessWidget {
 class LandingHero extends StatelessWidget {
   const LandingHero({
     super.key,
-    required this.onOpenApp,
+    required this.primary,
     this.scrollController,
   });
 
-  final VoidCallback onOpenApp;
+  final LandingPrimaryAction primary;
   final ScrollController? scrollController;
 
   @override
@@ -426,9 +467,9 @@ class LandingHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               LandingButton(
-                label: l10n.landingOpenApp,
-                icon: Icons.arrow_forward,
-                onPressed: onOpenApp,
+                label: primary.label,
+                icon: primary.icon,
+                onPressed: primary.onPressed,
               ),
               const SizedBox(height: 10),
               LandingButton(
@@ -446,9 +487,9 @@ class LandingHero extends StatelessWidget {
             runSpacing: 12,
             children: [
               LandingButton(
-                label: l10n.landingOpenApp,
-                icon: Icons.arrow_forward,
-                onPressed: onOpenApp,
+                label: primary.label,
+                icon: primary.icon,
+                onPressed: primary.onPressed,
               ),
               LandingButton(
                 label: l10n.landingViewGithub,

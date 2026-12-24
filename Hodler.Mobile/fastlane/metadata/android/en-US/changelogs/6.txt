@@ -1,0 +1,1 @@
+More reliable wallet sync: clearer sync status, rate-limited retries that never queue twice, and the portfolio chart refreshes when a wallet that counts as an investment finishes syncing. The web landing page now lists where to get Hodler: the Android app, one-click deploys and self-hosted app stores.

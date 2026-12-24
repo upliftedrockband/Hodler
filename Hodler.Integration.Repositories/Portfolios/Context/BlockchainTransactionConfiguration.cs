@@ -8,7 +8,10 @@ public class BlockchainTransactionConfiguration : IEntityTypeConfiguration<Block
 {
     public void Configure(EntityTypeBuilder<BlockchainTransaction> builder)
     {
-        builder.HasKey(x => x.TransactionHash);
+        // The same on-chain transaction can belong to wallets in different portfolios (for
+        // example the same address imported twice, or a self-transfer between two connected
+        // wallets), so the hash is only unique within a wallet.
+        builder.HasKey(x => new { x.BitcoinWalletId, x.TransactionHash });
 
         builder
             .Property(x => x.TransactionId)
