@@ -2075,6 +2075,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landingFinalCta => 'افتح Hodler';
 
   @override
+  String get landingGetCta => 'احصل على Hodler';
+
+  @override
+  String get landingGetTitle => 'شغّله بطريقتك.';
+
+  @override
+  String get landingGetBody =>
+      'ثبّت تطبيق أندرويد على هاتفك، أو شغّل خادمًا بنقرة واحدة، أو ثبّت Hodler من متجر تطبيقات خادمك المنزلي. كل الطرق تشغّل الشيفرة المفتوحة المصدر نفسها.';
+
+  @override
+  String get landingGetMobileTitle => 'احصل على تطبيق الجوال';
+
+  @override
+  String get landingGetMobileBody =>
+      'تطبيق أندرويد للهواتف والأجهزة اللوحية. نزّل ملف APK من GitHub، أو دع Obtainium يثبّته ويحدّثه من الإصدارات نفسها.';
+
+  @override
+  String get landingGetDeployTitle => 'انشر بنقرة واحدة';
+
+  @override
+  String get landingGetDeployBody =>
+      'تشغّل منصة استضافة خادم Hodler الخاص بك مع قاعدة البيانات والمفاتيح جاهزة. النسخة ملكك؛ والمنصة تدير الجهاز فقط.';
+
+  @override
+  String get landingGetStoresTitle => 'متوفر على';
+
+  @override
+  String get landingGetStoresBody =>
+      'هل لديك خادم منزلي؟ ثبّت Hodler من متجر تطبيقاته المجتمعي واحتفظ بأرقامك على أجهزة تملكها.';
+
+  @override
+  String get landingBadgeGetItOn => 'احصل عليه من';
+
+  @override
+  String get landingBadgeDeployOn => 'انشره على';
+
+  @override
+  String get landingBadgeAvailableOn => 'متوفر على';
+
+  @override
+  String get landingBadgeComingSoon => 'قريبًا';
+
+  @override
+  String get landingPikaPodsVote => 'تريد Hodler على PikaPods؟ صوّت له';
+
+  @override
+  String get landingSiteFinalBody =>
+      'ثبّت التطبيق، وشغّل خادمك الخاص، واستعد أرقامك.';
+
+  @override
   String get landingFooterSource => 'المصدر';
 
   @override

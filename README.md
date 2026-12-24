@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.1-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
+  <a href="https://github.com/upliftedrockband/Hodler/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.2-F7931A?style=flat-square&labelColor=111111&logo=github&logoColor=white" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&labelColor=111111&logo=dotnet&logoColor=white" alt=".NET 10"></a>
   <a href="https://flutter.dev/"><img src="https://img.shields.io/badge/Flutter-3.44.7-02569B?style=flat-square&labelColor=111111&logo=flutter&logoColor=white" alt="Flutter 3.44.7"></a>
@@ -103,6 +103,7 @@ watch-only Bitcoin wallets, reconciled against the chain.
 <p align="center">
   <strong>Available on</strong><br/><br/>
   <a href="https://github.com/upliftedrockband/umbrel-app-store"><img src="https://img.shields.io/badge/Umbrel-Community%20App%20Store-F7931A?style=for-the-badge&labelColor=111111&logo=umbrel&logoColor=white" alt="Umbrel Community App Store"></a>
+  <a href="https://github.com/Start9-Community/hodler-startos"><img src="https://img.shields.io/badge/Start9-Community%20Registry-F7931A?style=for-the-badge&labelColor=111111" alt="Start9 Community Registry"></a>
 </p>
 
 <p align="center">
@@ -372,6 +373,7 @@ than a year, run `build` to regenerate that span from the primary sources.
 | `dotnet.yml` | Restores, builds and tests the backend on pushes and pull requests to `main`/`dev`. |
 | `flutter.yml` | Installs Flutter 3.44.7, runs `flutter pub get`, checks the release Android manifest and runs `flutter test` when `Hodler.Mobile/**` changes. |
 | `release-apk.yml` | Builds and publishes the Android APK for client changes on `main`/`dev` and for `v*.*.*` tags. |
+| `landing-site.yml` | Builds the landing page alone as a static site (`Hodler.Mobile/lib/main_site.dart`, no "Open Hodler" actions) from `main` and uploads it to www.hodlerapp.eu (OVHcloud web hosting) once the `OVH_FTP_*` secrets exist. Setup is described at the top of the workflow. |
 | `docker-publish.yml` | Builds and pushes the combined `hodler` image (API + embedded web client) on `main`/`dev` and `v*.*.*` tags, then starts it with the compose environment against real Postgres and Redis and fails unless `/health` and `/api/version` answer within 60 seconds. |
 
 Release tags are finalised only after a successful APK build. `main` publishes the next stable

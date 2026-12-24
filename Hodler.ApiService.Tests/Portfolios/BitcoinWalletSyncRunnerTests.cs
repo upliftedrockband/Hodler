@@ -42,6 +42,23 @@ public class BitcoinWalletSyncRunnerTests
         var synced = fresh.BitcoinWallets.FindById(_walletId)!;
         Assert.Equal(BitcoinWalletSyncStatus.Synced, synced.SyncStatus);
         Assert.Single(synced.Transactions);
+        Assert.Empty(broadcaster.SummaryUpdated);
+        Assert.Empty(broadcaster.ChartUpdated);
+    }
+
+    [Fact]
+    public async Task RunAsync_WithInvestmentWallet_PushesSummaryAndChartAfterSuccess()
+    {
+        var portfolio = CreatePortfolio(treatTransactionsAsInvestments: true);
+        var repository = new SwappingRepository(portfolio);
+        var broadcaster = new RecordingBroadcaster();
+        var runner = CreateRunner(repository, new StubBlockchainService(), broadcaster);
+
+        await runner.RunAsync(_portfolioId, _walletId);
+
+        Assert.Equal([_portfolioId], broadcaster.SummaryUpdated);
+        Assert.Equal([_portfolioId], broadcaster.ChartUpdated);
+        Assert.Equal([_portfolioId, _portfolioId], broadcaster.WalletsUpdated);
     }
 
     [Fact]
@@ -82,8 +99,28 @@ public class BitcoinWalletSyncRunnerTests
         Assert.Equal(BitcoinWalletSyncStatus.Failed, wallet.SyncStatus);
         Assert.Equal(BitcoinWalletSyncFailureCodes.ProviderError, wallet.LastSyncFailureCode);
         Assert.Null(wallet.LastSynced);
+        Assert.Null(wallet.SyncRequestedAt);
         Assert.Empty(wallet.Transactions);
         // Start-of-import push plus the failure push.
+        Assert.Equal([_portfolioId, _portfolioId], broadcaster.WalletsUpdated);
+    }
+
+    [Fact]
+    public async Task RunAsync_WhenStoringTheImportFails_MarksFailedAndClearsPending()
+    {
+        var portfolio = CreatePortfolio();
+        var repository = new FailingStoreRepository(portfolio);
+        var broadcaster = new RecordingBroadcaster();
+        var runner = CreateRunner(repository, new StubBlockchainService(), broadcaster);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => runner.RunAsync(_portfolioId, _walletId)
+        );
+
+        var wallet = Assert.Single(portfolio.BitcoinWallets);
+        Assert.Equal(BitcoinWalletSyncStatus.Failed, wallet.SyncStatus);
+        Assert.Equal(BitcoinWalletSyncFailureCodes.ProviderError, wallet.LastSyncFailureCode);
+        Assert.Null(wallet.SyncRequestedAt);
         Assert.Equal([_portfolioId, _portfolioId], broadcaster.WalletsUpdated);
     }
 
@@ -122,7 +159,7 @@ public class BitcoinWalletSyncRunnerTests
             NullLogger<BitcoinWalletSyncRunner>.Instance
         );
 
-    private Portfolio CreatePortfolio()
+    private Portfolio CreatePortfolio(bool treatTransactionsAsInvestments = false)
     {
         var wallet = new BitcoinWallet(
             _walletId,
@@ -132,7 +169,9 @@ public class BitcoinWalletSyncRunnerTests
             BlockchainNetwork.BitcoinMainnet,
             DateTimeOffset.UtcNow,
             BitcoinAmount.Zero,
-            []
+            [],
+            treatTransactionsAsInvestments: treatTransactionsAsInvestments,
+            syncRequestedAt: DateTimeOffset.UtcNow
         );
 
         return new Portfolio(
@@ -277,9 +316,34 @@ public class BitcoinWalletSyncRunnerTests
         }
     }
 
+    private sealed class FailingStoreRepository(IPortfolio portfolio) : IPortfolioRepository
+    {
+        private int _storeCalls;
+
+        public Task<IPortfolio?> FindByAsync(
+            UserId userId,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult<IPortfolio?>(portfolio);
+
+        public Task<IPortfolio?> FindByAsync(
+            PortfolioId portfolioId,
+            CancellationToken cancellationToken = default
+        ) => Task.FromResult<IPortfolio?>(portfolio);
+
+        public Task StoreAsync(IPortfolio aggregateRoot, CancellationToken cancellationToken)
+        {
+            _storeCalls++;
+            return _storeCalls == 1
+                ? throw new InvalidOperationException("storage failure")
+                : Task.CompletedTask;
+        }
+    }
+
     private sealed class RecordingBroadcaster : IPortfolioSummaryBroadcaster
     {
         public List<PortfolioId> WalletsUpdated { get; } = [];
+        public List<PortfolioId> SummaryUpdated { get; } = [];
+        public List<PortfolioId> ChartUpdated { get; } = [];
 
         public Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
@@ -287,7 +351,11 @@ public class BitcoinWalletSyncRunnerTests
         public Task PushPortfolioSummaryAsync(
             PortfolioId portfolioId,
             CancellationToken cancellationToken = default
-        ) => Task.CompletedTask;
+        )
+        {
+            SummaryUpdated.Add(portfolioId);
+            return Task.CompletedTask;
+        }
 
         public Task PushWalletsUpdatedAsync(
             PortfolioId portfolioId,
@@ -295,6 +363,15 @@ public class BitcoinWalletSyncRunnerTests
         )
         {
             WalletsUpdated.Add(portfolioId);
+            return Task.CompletedTask;
+        }
+
+        public Task PushPortfolioChartUpdatedAsync(
+            PortfolioId portfolioId,
+            CancellationToken cancellationToken = default
+        )
+        {
+            ChartUpdated.Add(portfolioId);
             return Task.CompletedTask;
         }
     }

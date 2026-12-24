@@ -827,7 +827,9 @@ class _LegalTextLink extends StatelessWidget {
 class PrivacySection extends StatelessWidget {
   const PrivacySection({super.key, required this.onOpenApp});
 
-  final VoidCallback onOpenApp;
+  /// Null on the static site, which has no app to open: the source link then
+  /// stands alone.
+  final VoidCallback? onOpenApp;
 
   @override
   Widget build(BuildContext context) {
@@ -854,11 +856,12 @@ class PrivacySection extends StatelessWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            LandingButton(
-              label: l10n.landingOpenApp,
-              icon: Icons.arrow_forward,
-              onPressed: onOpenApp,
-            ),
+            if (onOpenApp != null)
+              LandingButton(
+                label: l10n.landingOpenApp,
+                icon: Icons.arrow_forward,
+                onPressed: onOpenApp,
+              ),
             LandingButton(
               label: l10n.landingReadSource,
               icon: Icons.arrow_outward,
@@ -1482,9 +1485,18 @@ class _SupportBlock extends StatelessWidget {
 }
 
 class FinalCtaSection extends StatelessWidget {
-  const FinalCtaSection({super.key, required this.onOpenApp});
+  const FinalCtaSection({
+    super.key,
+    required this.action,
+    required this.label,
+    required this.body,
+  });
 
-  final VoidCallback onOpenApp;
+  /// The page's primary action; its own label is replaced by [label], the
+  /// closing section's wording.
+  final LandingPrimaryAction action;
+  final String label;
+  final String body;
 
   @override
   Widget build(BuildContext context) {
@@ -1521,15 +1533,15 @@ class FinalCtaSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  l10n.landingFinalBody,
+                  body,
                   textAlign: TextAlign.center,
                   style: LandingText.lead(context),
                 ),
                 const SizedBox(height: 30),
                 LandingButton(
-                  label: l10n.landingFinalCta,
-                  icon: Icons.arrow_forward,
-                  onPressed: onOpenApp,
+                  label: label,
+                  icon: action.icon,
+                  onPressed: action.onPressed,
                 ),
                 const SizedBox(height: 14),
                 Text(

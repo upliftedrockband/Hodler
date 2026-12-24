@@ -154,6 +154,42 @@ void main() {
     );
   });
 
+  testWidgets(
+    'retry reloads the backend status and shows Syncing without a local override',
+    (tester) async {
+      await getIt.reset();
+      final service = _FakePortfolioService()
+        ..wallets = [
+          _wallet(BitcoinWalletSyncStatus.failed, failureCode: 'provider_error'),
+        ];
+      final bloc = PortfolioBloc(service);
+      getIt
+        ..registerSingleton<PortfolioService>(service)
+        ..registerSingleton<PortfolioBloc>(bloc);
+      addTearDown(() async {
+        await bloc.close();
+        await getIt.reset();
+      });
+      service.walletsAfterRetry = [
+        _wallet(BitcoinWalletSyncStatus.syncing),
+      ];
+
+      await _pump(
+        tester,
+        _wallet(BitcoinWalletSyncStatus.failed, failureCode: 'provider_error'),
+      );
+      expect(find.text('Sync failed'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Retry sync'));
+      await tester.pumpAndSettle();
+
+      expect(service.retryCalls, 1);
+      expect(find.text('Syncing'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.textContaining('could not be synced'), findsNothing);
+    },
+  );
+
   test('wallet DTO reads the numeric status and derives it for old payloads', () {
     final failed = BitcoinWalletDto.fromJson({
       'id': 'w1',
@@ -189,8 +225,17 @@ class _FakePortfolioService extends PortfolioService {
   _FakePortfolioService() : super(Dio());
 
   List<BitcoinWalletDto> wallets = [];
+  List<BitcoinWalletDto>? walletsAfterRetry;
+  int retryCalls = 0;
 
   @override
   Future<Either<List<BitcoinWalletDto>, String>> getConnectedWallets() async =>
       Left(wallets);
+
+  @override
+  Future<Either<bool, String>> retryWalletSync(String walletId) async {
+    retryCalls++;
+    if (walletsAfterRetry != null) wallets = walletsAfterRetry!;
+    return const Left(true);
+  }
 }

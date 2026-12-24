@@ -12,6 +12,7 @@ public class BitcoinWallet : Entity
     public DateTimeOffset? LastSynced { get; set; }
     public DateTimeOffset? LastSyncFailedAt { get; set; }
     public string? LastSyncFailureCode { get; set; }
+    public DateTimeOffset? SyncRequestedAt { get; set; }
     public decimal Balance { get; set; }
     public bool TreatTransactionsAsInvestments { get; set; }
     public string AvatarIcon { get; set; } = null!;

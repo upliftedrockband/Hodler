@@ -83,6 +83,23 @@ public class BitcoinWallets : ReadOnlyCollection<IBitcoinWallet>, IBitcoinWallet
         );
     }
 
+    public IBitcoinWallets WithSyncRequested(
+        BitcoinWalletId walletId,
+        DateTimeOffset requestedAt
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+
+        return new BitcoinWallets(
+            this
+                .AsValueEnumerable()
+                .Select(wallet =>
+                    wallet.Id == walletId ? wallet.WithSyncRequested(requestedAt) : wallet
+                )
+                .ToList()
+        );
+    }
+
     public IBitcoinWallets WithSyncFailure(
         BitcoinWalletId walletId,
         DateTimeOffset failedAt,

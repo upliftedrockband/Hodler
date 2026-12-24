@@ -24,4 +24,13 @@ public interface IPortfolioSummaryBroadcaster
         PortfolioId portfolioId,
         CancellationToken cancellationToken = default
     );
+
+    /// <summary>
+    /// Notifies clients tracking a portfolio that a synced wallet which counts as investments
+    /// changed, so they reload the value chart and its yearly performance.
+    /// </summary>
+    Task PushPortfolioChartUpdatedAsync(
+        PortfolioId portfolioId,
+        CancellationToken cancellationToken = default
+    );
 }

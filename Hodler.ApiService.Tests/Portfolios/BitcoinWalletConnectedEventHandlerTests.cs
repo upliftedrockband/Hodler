@@ -43,8 +43,30 @@ public class BitcoinWalletConnectedEventHandlerTests
         Assert.Equal(BitcoinWalletSyncStatus.Synced, wallet.SyncStatus);
         var transaction = Assert.Single(wallet.Transactions);
         Assert.Equal(TransactionType.Received, transaction.Type);
-        Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
+        // Display-only wallet transactions do not change the summary or chart.
+        Assert.Empty(broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedChartUpdatedPortfolioIds);
         // One push when the import starts (Syncing) and one when it finishes.
+        Assert.Equal([_portfolioId, _portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WithInvestmentWallet_BroadcastsSummaryAndChartRefresh()
+    {
+        var portfolio = CreatePortfolio(treatTransactionsAsInvestments: true);
+        var repository = new RecordingPortfolioRepository(portfolio);
+        var broadcaster = new RecordingPortfolioSummaryBroadcaster();
+        var blockchain = new StubBlockchainService(
+            balance: 1m,
+            CreateTransaction(_walletId, _portfolioId, TransactionType.Received, 1m)
+        );
+        var handler = CreateHandler(repository, blockchain, broadcaster);
+
+        await handler.HandleAsync(new BitcoinWalletConnected(_portfolioId, _walletId));
+
+        Assert.Equal(BitcoinWalletSyncStatus.Synced, Assert.Single(portfolio.BitcoinWallets).SyncStatus);
+        Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
+        Assert.Equal([_portfolioId], broadcaster.PushedChartUpdatedPortfolioIds);
         Assert.Equal([_portfolioId, _portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
@@ -85,7 +107,8 @@ public class BitcoinWalletConnectedEventHandlerTests
 
         Assert.Same(portfolio, repository.Stored);
         Assert.Equal(BitcoinWalletSyncStatus.Synced, Assert.Single(portfolio.BitcoinWallets).SyncStatus);
-        Assert.Equal([_portfolioId], broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedPortfolioIds);
+        Assert.Empty(broadcaster.PushedChartUpdatedPortfolioIds);
         Assert.Equal([_portfolioId, _portfolioId], broadcaster.PushedWalletsUpdatedPortfolioIds);
     }
 
@@ -139,7 +162,7 @@ public class BitcoinWalletConnectedEventHandlerTests
             NullLogger<BitcoinWalletConnectedEventHandler>.Instance
         );
 
-    private Portfolio CreatePortfolio()
+    private Portfolio CreatePortfolio(bool treatTransactionsAsInvestments = false)
     {
         var wallet = new BitcoinWallet(
             _walletId,
@@ -149,7 +172,8 @@ public class BitcoinWalletConnectedEventHandlerTests
             BlockchainNetwork.BitcoinMainnet,
             DateTimeOffset.UtcNow,
             BitcoinAmount.Zero,
-            []
+            [],
+            treatTransactionsAsInvestments: treatTransactionsAsInvestments
         );
 
         return new Portfolio(
@@ -318,6 +342,8 @@ public class BitcoinWalletConnectedEventHandlerTests
 
         public List<PortfolioId> PushedWalletsUpdatedPortfolioIds { get; } = [];
 
+        public List<PortfolioId> PushedChartUpdatedPortfolioIds { get; } = [];
+
         public Task BroadcastToAllConnectionsAsync(CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
@@ -336,6 +362,15 @@ public class BitcoinWalletConnectedEventHandlerTests
         )
         {
             PushedWalletsUpdatedPortfolioIds.Add(portfolioId);
+            return Task.CompletedTask;
+        }
+
+        public Task PushPortfolioChartUpdatedAsync(
+            PortfolioId portfolioId,
+            CancellationToken cancellationToken = default
+        )
+        {
+            PushedChartUpdatedPortfolioIds.Add(portfolioId);
             return Task.CompletedTask;
         }
     }

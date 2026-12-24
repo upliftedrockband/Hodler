@@ -67,9 +67,22 @@ public class BitcoinWalletSyncRunner(
             return;
         }
 
-        // Tell connected clients that the import started; wallets without a successful sync
-        // yet show the Syncing state until the first result arrives.
-        await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(portfolioId, cancellationToken);
+        // Persist the pending marker before telling clients the import started, so a reload
+        // during the fetch cannot overwrite Syncing with the previous failed result. Requests
+        // queued by the command or connect flow already carry it; outbox retries may not.
+        if (wallet.SyncRequestedAt is null)
+        {
+            var started = await MarkStartedAsync(portfolioId, walletId, cancellationToken);
+            if (!started)
+                return;
+        }
+        else
+        {
+            await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(
+                portfolioId,
+                cancellationToken
+            );
+        }
 
         IResult<BitcoinWalletSyncData> fetchResult;
 
@@ -135,12 +148,41 @@ public class BitcoinWalletSyncRunner(
             return;
         }
 
-        var applyResult = await ApplyWithRetryAsync(
-            portfolioId,
-            walletId,
-            fetchResult.Value,
-            cancellationToken
-        );
+        IResult applyResult;
+
+        try
+        {
+            applyResult = await ApplyWithRetryAsync(
+                portfolioId,
+                walletId,
+                fetchResult.Value,
+                cancellationToken
+            );
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            // The fetch succeeded, so a failure here is usually a storage/infrastructure error.
+            // Record it instead of leaving the pending marker stuck in Syncing.
+            await MarkFailedAsync(
+                portfolioId,
+                walletId,
+                BitcoinWalletSyncFailureCodes.ProviderError,
+                cancellationToken
+            );
+
+            logger.LogError(
+                "Failed to store imported history for wallet {WalletId} in portfolio {PortfolioId} ({ExceptionType})",
+                walletId,
+                portfolioId,
+                exception.GetType().Name
+            );
+
+            throw;
+        }
 
         if (!applyResult.IsSuccess)
         {
@@ -193,17 +235,101 @@ public class BitcoinWalletSyncRunner(
                 await portfolioRepository.StoreAsync(portfolio, cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
 
+                var affectsPortfolio =
+                    portfolio.BitcoinWallets.FindById(walletId)?.TreatTransactionsAsInvestments
+                    == true;
+
                 await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(
                     portfolioId,
                     cancellationToken
                 );
 
-                await portfolioSummaryBroadcaster.PushPortfolioSummaryAsync(
+                if (affectsPortfolio)
+                {
+                    await portfolioSummaryBroadcaster.PushPortfolioSummaryAsync(
+                        portfolioId,
+                        cancellationToken
+                    );
+                    await portfolioSummaryBroadcaster.PushPortfolioChartUpdatedAsync(
+                        portfolioId,
+                        cancellationToken
+                    );
+                }
+
+                return new SuccessResult();
+            }
+            catch (ConcurrencyConflictException) when (attempt < MaxConcurrencyAttempts)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                await Task.Delay(TimeSpan.FromMilliseconds(50 * attempt), cancellationToken);
+            }
+        }
+
+        throw new ConcurrencyConflictException();
+    }
+
+    /// <summary>
+    /// Persists the pending state and pushes the start-of-import update. The outbox can retry a
+    /// request after an earlier transient failure cleared the marker, so the runner restores it.
+    /// </summary>
+    private async Task<bool> MarkStartedAsync(
+        PortfolioId portfolioId,
+        BitcoinWalletId walletId,
+        CancellationToken cancellationToken
+    )
+    {
+        for (var attempt = 1; attempt <= MaxConcurrencyAttempts; attempt++)
+        {
+            await using var transaction = await transactionService.BeginTransactionAsync(
+                cancellationToken
+            );
+
+            try
+            {
+                var portfolio = await portfolioRepository.FindByAsync(portfolioId, cancellationToken);
+
+                if (portfolio is null)
+                {
+                    logger.LogWarning(
+                        "Portfolio {PortfolioId} not found while starting sync for wallet {WalletId}",
+                        portfolioId,
+                        walletId
+                    );
+                    return false;
+                }
+
+                var wallet = portfolio.BitcoinWallets.FindById(walletId);
+                if (wallet is null)
+                {
+                    logger.LogInformation(
+                        "Wallet {WalletId} is no longer connected in portfolio {PortfolioId}",
+                        walletId,
+                        portfolioId
+                    );
+                    return false;
+                }
+
+                if (wallet.SyncRequestedAt is null)
+                {
+                    var result = portfolio.MarkBitcoinWalletSyncStarted(
+                        walletId,
+                        DateTimeOffset.UtcNow
+                    );
+
+                    if (!result.IsSuccess)
+                        return false;
+
+                    await portfolioRepository.StoreAsync(portfolio, cancellationToken);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+
+                await portfolioSummaryBroadcaster.PushWalletsUpdatedAsync(
                     portfolioId,
                     cancellationToken
                 );
 
-                return new SuccessResult();
+                return true;
             }
             catch (ConcurrencyConflictException) when (attempt < MaxConcurrencyAttempts)
             {

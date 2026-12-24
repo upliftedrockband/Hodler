@@ -573,15 +573,17 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         if (duplicateAddress is not null)
             return new FailureResult(new BitcoinWalletAlreadyExistsFailure(duplicateAddress));
 
-        var newWallet = BitcoinWallet.Create(
-            Id,
-            addresses,
-            walletName,
-            avatar,
-            treatTransactionsAsInvestments,
-            descriptor,
-            brand
-        );
+        var newWallet = BitcoinWallet
+            .Create(
+                Id,
+                addresses,
+                walletName,
+                avatar,
+                treatTransactionsAsInvestments,
+                descriptor,
+                brand
+            )
+            .WithSyncRequested(DateTimeOffset.UtcNow);
 
         BitcoinWallets = new BitcoinWalletsCollection(
             BitcoinWallets.Append(newWallet).ToList()
@@ -706,10 +708,34 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     {
         ArgumentNullException.ThrowIfNull(walletId);
 
+        var wallet = BitcoinWallets.FindById(walletId);
+        if (wallet is null)
+            return new FailureResult(new BitcoinWalletIsNotConnectedFailure(walletId));
+
+        // The sync endpoint is idempotent while a request is pending, so double taps or two
+        // devices cannot queue duplicate imports for the same wallet.
+        if (wallet.SyncRequestedAt is not null)
+            return new SuccessResult();
+
+        var result = MarkBitcoinWalletSyncStarted(walletId, DateTimeOffset.UtcNow);
+        if (!result.IsSuccess)
+            return result;
+
+        EnqueueDomainEvent(new BitcoinWalletSyncRequested(Id, walletId));
+        return new SuccessResult();
+    }
+
+    public IResult MarkBitcoinWalletSyncStarted(
+        BitcoinWalletId walletId,
+        DateTimeOffset requestedAt
+    )
+    {
+        ArgumentNullException.ThrowIfNull(walletId);
+
         if (!BitcoinWallets.AlreadyConnected(walletId))
             return new FailureResult(new BitcoinWalletIsNotConnectedFailure(walletId));
 
-        EnqueueDomainEvent(new BitcoinWalletSyncRequested(Id, walletId));
+        BitcoinWallets = BitcoinWallets.WithSyncRequested(walletId, requestedAt);
         return new SuccessResult();
     }
 
