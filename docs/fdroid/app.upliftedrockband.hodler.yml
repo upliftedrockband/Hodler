@@ -30,9 +30,9 @@ RepoType: git
 Repo: https://github.com/upliftedrockband/Hodler.git
 
 Builds:
-  - versionName: 1.2.1
-    versionCode: 5
-    commit: 1fedf5f58d44428656ad56196d303581168f2c6b
+  - versionName: 1.2.2
+    versionCode: 6
+    commit: bc3cbcb16c21fbf3ab9cb15fe6831a02f7d538f0
     subdir: Hodler.Mobile
     output: build/app/outputs/flutter-apk/app-release.apk
     srclibs:
@@ -87,5 +87,5 @@ MaintainerNotes: |-
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
 UpdateCheckData: Hodler.Mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.2.1
-CurrentVersionCode: 5
+CurrentVersion: 1.2.2
+CurrentVersionCode: 6

@@ -1,18 +1,18 @@
 import { VersionInfo, IMPOSSIBLE } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.2.1:0',
+  version: '1.2.2:0',
   releaseNotes: {
     en_US:
-      'Wallet sync failures are now shown with a retry and explanation, and wallets no longer disappear when added during another import. Invalid addresses are rejected. The default Esplora provider is now mempool.space. Installs upgraded from 1.2.0 keep their saved Blockstream Esplora URL. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.1',
+      'More reliable wallet sync: clearer sync status, retries are rate-limited and never queue twice, and the portfolio chart refreshes when a wallet that counts as an investment finishes syncing. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
     es_ES:
-      'Los errores de sincronización de carteras ahora se muestran con reintento y explicación, y las carteras ya no desaparecen al añadirse durante otra importación. Las direcciones no válidas se rechazan. El proveedor Esplora predeterminado ahora es mempool.space. Las instalaciones actualizadas desde 1.2.0 conservan su URL de Blockstream Esplora guardada. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.1',
+      'Sincronización de carteras más fiable: estado de sincronización más claro, los reintentos tienen límite de frecuencia y nunca se duplican, y el gráfico de la cartera se actualiza cuando termina de sincronizarse una cartera que cuenta como inversión. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
     de_DE:
-      'Fehler bei der Wallet-Synchronisierung werden jetzt mit Wiederholen-Option und Erklärung angezeigt, und Wallets verschwinden nicht mehr, wenn sie während eines anderen Imports hinzugefügt werden. Ungültige Adressen werden abgelehnt. Der Standard-Esplora-Anbieter ist jetzt mempool.space. Installationen, die von 1.2.0 aktualisiert wurden, behalten ihre gespeicherte Blockstream-Esplora-URL. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.1',
+      'Zuverlässigere Wallet-Synchronisierung: klarerer Synchronisierungsstatus, Wiederholungsversuche sind ratenbegrenzt und werden nie doppelt eingereiht, und das Portfolio-Diagramm wird aktualisiert, wenn eine als Investition zählende Wallet die Synchronisierung abschließt. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
     pl_PL:
-      'Błędy synchronizacji portfeli są teraz wyświetlane z możliwością ponowienia i wyjaśnieniem, a portfele nie znikają już, gdy zostaną dodane podczas innego importu. Nieprawidłowe adresy są odrzucane. Domyślnym dostawcą Esplora jest teraz mempool.space. Instalacje zaktualizowane z 1.2.0 zachowują zapisany adres Blockstream Esplora. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.1',
+      'Niezawodniejsza synchronizacja portfeli: czytelniejszy status synchronizacji, ponowienia mają limit częstotliwości i nigdy nie trafiają do kolejki dwukrotnie, a wykres portfela odświeża się po zakończeniu synchronizacji portfela liczonego jako inwestycja. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
     fr_FR:
-      "Les échecs de synchronisation des portefeuilles sont désormais affichés avec une action Réessayer et une explication, et les portefeuilles ne disparaissent plus lorsqu'ils sont ajoutés pendant un autre import. Les adresses invalides sont rejetées. Le fournisseur Esplora par défaut est désormais mempool.space. Les installations mises à jour depuis 1.2.0 conservent leur URL Blockstream Esplora enregistrée. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.1",
+      "Synchronisation des portefeuilles plus fiable : statut de synchronisation plus clair, les nouvelles tentatives sont limitées en fréquence et ne sont jamais mises en file d'attente deux fois, et le graphique du portefeuille est actualisé lorsqu'un portefeuille compté comme investissement termine sa synchronisation. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2",
   },
   migrations: {
     up: async ({ effects }) => {},
