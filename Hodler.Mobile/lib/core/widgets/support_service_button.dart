@@ -40,6 +40,20 @@ class SupportServiceButton extends StatelessWidget {
        showOpenInNew = true,
        tooltip = null;
 
+  /// Patreon, in the provider's `#FF424D`.
+  const SupportServiceButton.patreon({
+    super.key,
+    required this.label,
+    this.onPressed,
+  }) : mark = 'assets/images/support/patreon.png',
+       background = patreonBackground,
+       foreground = AppThemes.onAccent,
+       markWidth = 19,
+       markHeight = 19,
+       markTrailing = false,
+       showOpenInNew = true,
+       tooltip = null;
+
   /// Bitcoin, on bitcoin.org's dark green. The bundled mark is the publisher's
   /// "bitcoin" word mark (orange coin plus white lettering), so it follows the
   /// label instead of leading it and the label itself is just "Donate".
@@ -58,6 +72,7 @@ class SupportServiceButton extends StatelessWidget {
 
   static const Color coffeeBackground = Color(0xFFFFDD00);
   static const Color kofiBackground = Color(0xFF72A4F2);
+  static const Color patreonBackground = Color(0xFFFF424D);
   static const Color bitcoinBackground = Color(0xFF17402F);
 
   /// Black on the two light fills; never the theme's `onPrimary`.
@@ -148,34 +163,47 @@ class SupportServiceButtons extends StatelessWidget {
     super.key,
     required this.coffee,
     required this.kofi,
+    required this.patreon,
     required this.bitcoin,
     required this.stacked,
   });
 
-  /// Below this container width the labels stop fitting side by side and the
-  /// buttons stack. It accommodates the longest shipped translation ("Unterstütze
-  /// mich auf Ko-fi" and the Farsi label) on one line in a third of the row.
-  static const double sideBySideMinWidth = 880;
+  /// Below this container width the buttons stop fitting in two columns and
+  /// stack in one. It leaves each column wide enough for the longest shipped
+  /// translation ("Unterstütze mich auf Ko-fi" and the Farsi label) on one line.
+  static const double sideBySideMinWidth = 660;
 
-  /// Whether a container of [availableWidth] is too narrow for one line.
+  /// Whether a container of [availableWidth] is too narrow for two columns.
   static bool stacksAt(double availableWidth) =>
       availableWidth < sideBySideMinWidth;
 
   final SupportServiceButton coffee;
   final SupportServiceButton kofi;
+  final SupportServiceButton patreon;
   final SupportServiceButton bitcoin;
   final bool stacked;
 
   @override
   Widget build(BuildContext context) {
     if (!stacked) {
-      return Row(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: coffee),
-          const SizedBox(width: 12),
-          Expanded(child: kofi),
-          const SizedBox(width: 12),
-          Expanded(child: bitcoin),
+          Row(
+            children: [
+              Expanded(child: coffee),
+              const SizedBox(width: 12),
+              Expanded(child: kofi),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: patreon),
+              const SizedBox(width: 12),
+              Expanded(child: bitcoin),
+            ],
+          ),
         ],
       );
     }
@@ -185,6 +213,8 @@ class SupportServiceButtons extends StatelessWidget {
         coffee,
         const SizedBox(height: 12),
         kofi,
+        const SizedBox(height: 12),
+        patreon,
         const SizedBox(height: 12),
         bitcoin,
       ],

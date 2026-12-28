@@ -8,6 +8,10 @@ import 'package:hodler/l10n/app_localizations.dart';
 /// Whether a distribution channel can be used today or is still on its way.
 enum DistributionStatus { available, planned }
 
+/// What tapping an available badge does: the row's default action (for example
+/// "Deploy on") or voting for a listing that is not live yet.
+enum DistributionAction { standard, vote }
+
 /// One place Hodler can be obtained from: an Android source, a one-click host
 /// or a self-hosted app store.
 ///
@@ -21,6 +25,7 @@ class DistributionChannel {
     required this.asset,
     this.url,
     this.status = DistributionStatus.available,
+    this.action = DistributionAction.standard,
   }) : assert(
          status == DistributionStatus.planned || url != null,
          'An available channel needs a destination.',
@@ -28,12 +33,14 @@ class DistributionChannel {
 
   const DistributionChannel.planned({required this.name, required this.asset})
     : url = null,
-      status = DistributionStatus.planned;
+      status = DistributionStatus.planned,
+      action = DistributionAction.standard;
 
   final String name;
   final String asset;
   final String? url;
   final DistributionStatus status;
+  final DistributionAction action;
 
   bool get isAvailable => status == DistributionStatus.available;
 }
@@ -67,11 +74,16 @@ class DistributionCatalog {
       asset: '$_dir/zenith.png',
       url: AppLinks.zenith,
     ),
+    DistributionChannel(
+      name: 'PikaPods',
+      asset: '$_dir/pikapods.png',
+      url: AppLinks.pikaPodsVote,
+      action: DistributionAction.vote,
+    ),
     DistributionChannel.planned(
       name: 'TryDirect',
       asset: '$_dir/trydirect.png',
     ),
-    DistributionChannel.planned(name: 'PikaPods', asset: '$_dir/pikapods.png'),
   ];
 
   static const appStores = <DistributionChannel>[
@@ -132,10 +144,6 @@ class DistributionSection extends StatelessWidget {
           body: l10n.landingGetDeployBody,
           badgeLabel: l10n.landingBadgeDeployOn,
           channels: DistributionCatalog.oneClick,
-          footer: _InlineLink(
-            label: l10n.landingPikaPodsVote,
-            url: AppLinks.pikaPodsVote,
-          ),
         ),
         const LandingRule(),
         _DistributionRow(
@@ -155,14 +163,12 @@ class _DistributionRow extends StatelessWidget {
     required this.body,
     required this.badgeLabel,
     required this.channels,
-    this.footer,
   });
 
   final String title;
   final String body;
   final String badgeLabel;
   final List<DistributionChannel> channels;
-  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +194,6 @@ class _DistributionRow extends StatelessWidget {
             style: LandingText.body(context).copyWith(fontSize: 14.5),
           ),
         ),
-        if (footer != null) ...[const SizedBox(height: 8), footer!],
       ],
     );
 
@@ -313,6 +318,12 @@ class _DistributionBadgeState extends State<DistributionBadge> {
     final channel = widget.channel;
     final available = channel.isAvailable;
     final active = available && (_hovered || _focused);
+    final actionLabel = channel.action == DistributionAction.vote
+        ? l10n.landingBadgeVoteFor
+        : widget.label;
+    final badgeLabel = available
+        ? actionLabel
+        : l10n.landingBadgeComingSoon;
 
     Widget mark = ClipRRect(
       borderRadius: BorderRadius.circular(10),
@@ -342,8 +353,7 @@ class _DistributionBadgeState extends State<DistributionBadge> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                (available ? widget.label : l10n.landingBadgeComingSoon)
-                    .toUpperCase(),
+                badgeLabel.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: LandingText.label.copyWith(
@@ -425,7 +435,7 @@ class _DistributionBadgeState extends State<DistributionBadge> {
       container: true,
       link: true,
       button: true,
-      label: '${widget.label} ${channel.name}',
+      label: '$actionLabel ${channel.name}',
       child: ExcludeSemantics(
         child: Material(
           type: MaterialType.transparency,
@@ -440,60 +450,6 @@ class _DistributionBadgeState extends State<DistributionBadge> {
             child: body,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A quiet outbound text link that sits inside a row's copy column.
-class _InlineLink extends StatelessWidget {
-  const _InlineLink({required this.label, required this.url});
-
-  final String label;
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: () => openExternalLink(context, url),
-      style: ButtonStyle(
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.focused)
-              ? LandingPalette.text
-              : LandingPalette.text.withValues(alpha: 0.82),
-        ),
-        overlayColor: WidgetStatePropertyAll(
-          Colors.white.withValues(alpha: 0.05),
-        ),
-        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        ),
-        textStyle: const WidgetStatePropertyAll(
-          TextStyle(
-            fontFamily: AppThemes.fontFamily,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
-            height: 1.35,
-            decoration: TextDecoration.underline,
-            decorationColor: LandingPalette.hairlineStrong,
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: Text(label)),
-          const SizedBox(width: 7),
-          const Icon(
-            Icons.arrow_outward,
-            size: 15,
-            color: LandingPalette.accent,
-          ),
-        ],
       ),
     );
   }

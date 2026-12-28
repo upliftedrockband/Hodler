@@ -2669,7 +2669,7 @@ abstract class AppLocalizations {
   /// Legal disclosure shown under the donation action
   ///
   /// In en, this message translates to:
-  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee and Ko-fi buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
+  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi and Patreon buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi) or patreon.com (Patreon) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
   String get donationLegalNote;
 
   /// Error shown when an external link cannot be opened
@@ -3878,6 +3878,12 @@ abstract class AppLocalizations {
   /// **'Support me on Ko-fi'**
   String get supportKofiButton;
 
+  /// Button that opens the Patreon page
+  ///
+  /// In en, this message translates to:
+  /// **'Support me on Patreon'**
+  String get supportPatreonButton;
+
   /// No description provided for @landingFinalTitle.
   ///
   /// In en, this message translates to:
@@ -3974,11 +3980,11 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get landingBadgeComingSoon;
 
-  /// Link to the PikaPods feedback post where people vote for adding Hodler
+  /// Small upper line of a badge whose tap opens a page to vote for a listing, as in VOTE FOR PikaPods
   ///
   /// In en, this message translates to:
-  /// **'Want Hodler on PikaPods? Vote for it'**
-  String get landingPikaPodsVote;
+  /// **'Vote for'**
+  String get landingBadgeVoteFor;
 
   /// No description provided for @landingSiteFinalBody.
   ///

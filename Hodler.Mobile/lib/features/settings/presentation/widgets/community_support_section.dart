@@ -65,6 +65,10 @@ class CommunitySupportSection extends StatelessWidget {
                 label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
               );
+              final patreon = SupportServiceButton.patreon(
+                label: l10n.supportPatreonButton,
+                onPressed: () => openExternalLink(context, AppLinks.patreon),
+              );
               // Bitcoin stays on this device: the button opens the project's
               // on-chain address in a dialog instead of a provider website.
               // The presets follow the portfolio's display currency, so the
@@ -85,11 +89,12 @@ class CommunitySupportSection extends StatelessWidget {
                 icon: Icons.local_cafe_outlined,
                 title: l10n.donateTitle,
                 description: l10n.donateSubtitle,
-                // The same provider trio the landing uses: it fills the card's
-                // content width instead of leaving a dead column beside it.
+                // The same provider buttons the landing uses: they fill the
+                // card's content width instead of leaving a dead column beside it.
                 actions: SupportServiceButtons(
                   coffee: coffee,
                   kofi: kofi,
+                  patreon: patreon,
                   bitcoin: bitcoin,
                   // The card's own content measure, not the section's: in the
                   // two-column layout this card is only half the width.

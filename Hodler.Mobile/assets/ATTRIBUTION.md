@@ -38,6 +38,13 @@ connection refers to.
 - BitMart's mark is the 128 px favicon served by the exchange.
 - Bitpanda and Kraken keep the marks that shipped before the rest of the set.
 
+## Support service marks
+
+`assets/images/support/` holds the marks shown on the voluntary support buttons
+for Buy Me a Coffee, Ko-fi, Patreon and Bitcoin. Each mark remains the trademark
+of its owner and is used only to identify the service the button opens. The
+Patreon mark is from Simple Icons (CC0, https://simpleicons.org).
+
 ## Distribution marks
 
 `assets/images/distribution/` holds one 160 px square mark per place Hodler can

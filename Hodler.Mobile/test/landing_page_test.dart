@@ -230,6 +230,7 @@ void main() {
     expect(find.text('Support the project'), findsOneWidget);
     expect(find.text('Buy me a coffee'), findsOneWidget);
     expect(find.text('Support me on Ko-fi'), findsOneWidget);
+    expect(find.text('Support me on Patreon'), findsOneWidget);
     expect(find.text('Donate'), findsOneWidget);
     expect(find.text('Pay by card'), findsNothing);
     expect(find.textContaining('git clone'), findsNothing);
@@ -240,6 +241,7 @@ void main() {
     for (final mark in const [
       'assets/images/support/buymeacoffee.png',
       'assets/images/support/kofi.png',
+      'assets/images/support/patreon.png',
       'assets/images/support/bitcoin.png',
     ]) {
       expect(

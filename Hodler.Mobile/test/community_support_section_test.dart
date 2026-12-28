@@ -58,6 +58,9 @@ void main() {
                 kofi: const SupportServiceButton.kofi(
                   label: 'Support me on Ko-fi',
                 ),
+                patreon: const SupportServiceButton.patreon(
+                  label: 'Support me on Patreon',
+                ),
                 bitcoin: const SupportServiceButton.bitcoin(label: 'Donate'),
               ),
             ),
@@ -67,22 +70,29 @@ void main() {
     );
   }
 
-  testWidgets('the support group fills its container and splits it evenly', (
+  testWidgets('the support group fills its container in two even columns', (
     tester,
   ) async {
     await pumpGroup(tester, width: 900, stacked: false);
 
-    final coffee = tester.getSize(find.byType(SupportServiceButton).at(0));
-    final kofi = tester.getSize(find.byType(SupportServiceButton).at(1));
-    final bitcoin = tester.getSize(find.byType(SupportServiceButton).at(2));
-
-    expect(tester.takeException(), isNull);
-    expect(coffee.width, 292);
-    expect(kofi.width, 292);
-    expect(bitcoin.width, 292);
+    for (var i = 0; i < 4; i++) {
+      final button = tester.getSize(find.byType(SupportServiceButton).at(i));
+      expect(tester.takeException(), isNull);
+      expect(button.width, 444, reason: 'button $i');
+    }
     expect(
       tester.getTopLeft(find.byType(SupportServiceButton).at(0)).dy,
+      tester.getTopLeft(find.byType(SupportServiceButton).at(1)).dy,
+    );
+    expect(
       tester.getTopLeft(find.byType(SupportServiceButton).at(2)).dy,
+      tester.getTopLeft(find.byType(SupportServiceButton).at(3)).dy,
+    );
+    expect(
+      tester.getTopLeft(find.byType(SupportServiceButton).at(2)).dy,
+      greaterThan(
+        tester.getTopLeft(find.byType(SupportServiceButton).at(0)).dy,
+      ),
     );
   });
 
@@ -91,26 +101,21 @@ void main() {
   ) async {
     await pumpGroup(tester, width: 400, stacked: true);
 
-    final coffee = tester.getSize(find.byType(SupportServiceButton).at(0));
-    final kofi = tester.getSize(find.byType(SupportServiceButton).at(1));
-    final bitcoin = tester.getSize(find.byType(SupportServiceButton).at(2));
-
     expect(tester.takeException(), isNull);
-    expect(coffee.width, 400);
-    expect(kofi.width, 400);
-    expect(bitcoin.width, 400);
-    expect(
-      tester.getTopLeft(find.byType(SupportServiceButton).at(1)).dy,
-      greaterThan(
-        tester.getTopLeft(find.byType(SupportServiceButton).at(0)).dy,
-      ),
-    );
-    expect(
-      tester.getTopLeft(find.byType(SupportServiceButton).at(2)).dy,
-      greaterThan(
-        tester.getTopLeft(find.byType(SupportServiceButton).at(1)).dy,
-      ),
-    );
+    for (var i = 0; i < 4; i++) {
+      final button = tester.getSize(find.byType(SupportServiceButton).at(i));
+      expect(button.width, 400, reason: 'button $i');
+      if (i > 0) {
+        expect(
+          tester.getTopLeft(find.byType(SupportServiceButton).at(i)).dy,
+          greaterThan(
+            tester
+                .getTopLeft(find.byType(SupportServiceButton).at(i - 1))
+                .dy,
+          ),
+        );
+      }
+    }
   });
 
   testWidgets('the settings card stretches the support group to its measure', (
@@ -120,26 +125,29 @@ void main() {
     // so the support card is only half the section and the group stacks.
     await pumpSection(tester, width: 1080);
 
-    final coffee = tester.getTopLeft(find.byType(SupportServiceButton).at(0));
-    final kofi = tester.getTopLeft(find.byType(SupportServiceButton).at(1));
-    final bitcoin = tester.getTopLeft(find.byType(SupportServiceButton).at(2));
     final cardWidth = tester.getSize(find.byType(SupportServiceButton).at(0));
 
     expect(tester.takeException(), isNull);
-    expect(kofi.dy, greaterThan(coffee.dy));
-    expect(bitcoin.dy, greaterThan(kofi.dy));
+    for (var i = 1; i < 4; i++) {
+      expect(
+        tester.getTopLeft(find.byType(SupportServiceButton).at(i)).dy,
+        greaterThan(
+          tester.getTopLeft(find.byType(SupportServiceButton).at(i - 1)).dy,
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(SupportServiceButton).at(i)).width,
+        cardWidth.width,
+      );
+    }
     // Fills the support card's content column, not the buttons' own measure.
     expect(cardWidth.width, greaterThan(400));
-    expect(
-      tester.getSize(find.byType(SupportServiceButton).at(2)).width,
-      cardWidth.width,
-    );
   });
 
   test('the support group breaks exactly at its stated width', () {
     // The settings support card is far narrower than this, so in practice the
     // group stacks there; the breakpoint matters for the wide landing layout.
-    expect(SupportServiceButtons.stacksAt(879), isTrue);
-    expect(SupportServiceButtons.stacksAt(880), isFalse);
+    expect(SupportServiceButtons.stacksAt(659), isTrue);
+    expect(SupportServiceButtons.stacksAt(660), isFalse);
   });
 }

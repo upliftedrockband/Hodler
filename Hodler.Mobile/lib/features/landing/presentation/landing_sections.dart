@@ -1471,6 +1471,10 @@ class _SupportBlock extends StatelessWidget {
                 label: l10n.supportKofiButton,
                 onPressed: () => openExternalLink(context, AppLinks.koFi),
               ),
+              patreon: SupportServiceButton.patreon(
+                label: l10n.supportPatreonButton,
+                onPressed: () => openExternalLink(context, AppLinks.patreon),
+              ),
               bitcoin: SupportServiceButton.bitcoin(
                 label: l10n.supportBitcoinButton,
                 tooltip: l10n.supportBitcoinTooltip,

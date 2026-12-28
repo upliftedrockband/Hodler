@@ -8,7 +8,7 @@
 **What it does:** Hodler is a self-hosted, Bitcoin-only portfolio tracker. One server-owned ledger combines manual transactions, exchange history and watch-only wallet imports, then calculates live value, profit and loss, average cost, yearly performance and the tax-free amount. The Android app and the web/PWA client are the same Flutter product pointed at the user's own Hodler API.
 **Product category:** Self-hosted Bitcoin portfolio tracker. The shelf is "privacy-first crypto portfolio software" rather than "exchange app" or "tax filing suite".
 **Product type:** Open-source software (AGPL-3.0) with a hosted-by-you backend and two clients (Android APK, web/PWA). Free; the only cost is the machine the server runs on.
-**Business model:** No subscription, no ads, no telemetry, no paywall. The project is sustained by voluntary support (Buy Me a Coffee, Ko-fi, bitcoin) and self-hosting.
+**Business model:** No subscription, no ads, no telemetry, no paywall. The project is sustained by voluntary support (Buy Me a Coffee, Ko-fi, Patreon, bitcoin) and self-hosting.
 
 ## Target Audience
 **Target companies:** Not a B2B product. The buyer is an individual Bitcoin holder. A secondary audience is a small group, family office or privacy-minded club that can operate one shared instance.

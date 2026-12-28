@@ -1391,7 +1391,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get donationLegalNote =>
-      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. دکمه‌های قهوه و Ko-fi سایت‌های buymeacoffee.com (Buy Me a Coffee، آمریکا) یا ko-fi.com (Ko-fi) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود. دکمه بیت‌کوین آدرس روی زنجیره این نسخه را در یک پنجره باز می‌کند؛ هودلر پرداخت را پردازش نمی‌کند.';
+      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. دکمه‌های قهوه، Ko-fi و Patreon سایت‌های buymeacoffee.com (Buy Me a Coffee، آمریکا)، ko-fi.com (Ko-fi) یا patreon.com (Patreon) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود. دکمه بیت‌کوین آدرس روی زنجیره این نسخه را در یک پنجره باز می‌کند؛ هودلر پرداخت را پردازش نمی‌کند.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2068,6 +2068,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get supportKofiButton => 'از من در Ko-fi حمایت کنید';
 
   @override
+  String get supportPatreonButton => 'از من در Patreon حمایت کنید';
+
+  @override
   String get landingFinalTitle => 'بیت‌کوین را روشن‌تر ببین.';
 
   @override
@@ -2121,8 +2124,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get landingBadgeComingSoon => 'به‌زودی';
 
   @override
-  String get landingPikaPodsVote =>
-      'Hodler را روی PikaPods می‌خواهی؟ به آن رأی بده';
+  String get landingBadgeVoteFor => 'به آن رأی بده';
 
   @override
   String get landingSiteFinalBody =>
