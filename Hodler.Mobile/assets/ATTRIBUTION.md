@@ -41,9 +41,10 @@ connection refers to.
 ## Support service marks
 
 `assets/images/support/` holds the marks shown on the voluntary support buttons
-for Buy Me a Coffee, Ko-fi, Patreon and Bitcoin. Each mark remains the trademark
-of its owner and is used only to identify the service the button opens. The
-Patreon mark is from Simple Icons (CC0, https://simpleicons.org).
+for Buy Me a Coffee, Ko-fi, Patreon, Liberapay and Bitcoin. Each mark remains the
+trademark of its owner and is used only to identify the service the button
+opens. The Patreon and Liberapay marks are from Simple Icons (CC0,
+https://simpleicons.org).
 
 ## Distribution marks
 

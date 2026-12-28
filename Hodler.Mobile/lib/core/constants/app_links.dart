@@ -13,6 +13,7 @@ class AppLinks {
       'https://buymeacoffee.com/upliftedrockband';
   static const String koFi = 'https://ko-fi.com/upliftedrockband';
   static const String patreon = 'https://patreon.com/uplifted_rockband';
+  static const String liberapay = 'https://liberapay.com/uplifted-rockband';
 
   /// Android APKs attached to every GitHub release.
   static const String githubReleases =
@@ -38,7 +39,8 @@ class AppLinks {
       'https://github.com/upliftedrockband/umbrel-app-store';
 
   /// The Start9 Community Registry, where the StartOS package is listed.
-  static const String start9Community = 'https://community-registry.start9.com/';
+  static const String start9Community =
+      'https://community-registry.start9.com/';
 
   /// Project on-chain donation address. The donation dialog builds its QR code
   /// and "Open in wallet" link from this single value.

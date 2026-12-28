@@ -51,7 +51,7 @@ flutter build web --release --base-href "/" --pwa-strategy offline-first
 
 ## Support surface
 
-- The voluntary support routes render in exactly two places: the settings `CommunitySupportSection` and the landing `_SupportBlock`. They must stay identical (the coffee / Ko-fi / Patreon / bitcoin quartet built from `SupportServiceButton` and `SupportServiceButtons`), so change them together.
+- The voluntary support routes render in exactly two places: the settings `CommunitySupportSection` and the landing `_SupportBlock`. They must stay identical: both show a single "Ways to support" trigger that opens the shared `showSupportOptionsDialog` (a sheet on compact windows, a dialog otherwise), keeping the coffee / Ko-fi / Patreon / Liberapay / bitcoin buttons out of the page body. Change them together.
 - The bitcoin button does not leave the app: it opens `showDonateBitcoinDialog`, which shows `AppLinks.bitcoinDonationAddress`, a QR of the full `bitcoin:` payment request and an "Open in wallet" hand-off. On a compact window (< 600px) the form arrives as a modal bottom sheet with the shared sheet header; from 600px it stays the centred dialog. The amount presets are fiat (10/25/50) in the display currency and prefill the bitcoin they buy. Inside the app the currency and price come from `PortfolioBloc`'s loaded summary (`currentBitcoinPrice`), with `SettingsBloc`'s `displayCurrency` and USD as fallbacks; the signed-out landing asks `PublicBitcoinPriceService` (the anonymous `/api/Market/bitcoinPrice` route). No price means no preset tiles — never invent a conversion.
 
 ## Localization

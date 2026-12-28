@@ -1539,7 +1539,7 @@
   "@donateSubtitle": {
     "description": "Description of the voluntary donation call to action"
   },
-  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi and Patreon buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi) or patreon.com (Patreon) in your browser, where that provider's privacy policy and terms apply. The Bitcoin button opens this instance's on-chain address in a dialog; Hodler does not process the payment.",
+  "donationLegalNote": "Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi, Patreon and Liberapay buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi), patreon.com (Patreon) or liberapay.com (Liberapay) in your browser, where that provider's privacy policy and terms apply. The Bitcoin button opens this instance's on-chain address in a dialog; Hodler does not process the payment.",
   "@donationLegalNote": {
     "description": "Legal disclosure shown under the donation action"
   },
@@ -1935,6 +1935,14 @@
   "supportPatreonButton": "Support me on Patreon",
   "@supportPatreonButton": {
     "description": "Button that opens the Patreon page"
+  },
+  "supportLiberapayButton": "Support me on Liberapay",
+  "@supportLiberapayButton": {
+    "description": "Button that opens the Liberapay page"
+  },
+  "supportWaysButton": "Ways to support",
+  "@supportWaysButton": {
+    "description": "Trigger that opens the dialog listing the voluntary support routes"
   },
   "landingFinalTitle": "See Bitcoin more clearly.",
   "landingFinalBody": "Open Hodler, point it at your server, and get your numbers back.",

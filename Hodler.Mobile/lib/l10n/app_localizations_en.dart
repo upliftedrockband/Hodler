@@ -1394,7 +1394,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get donationLegalNote =>
-      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi and Patreon buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi) or patreon.com (Patreon) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.';
+      'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi, Patreon and Liberapay buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi), patreon.com (Patreon) or liberapay.com (Liberapay) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2071,6 +2071,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportPatreonButton => 'Support me on Patreon';
+
+  @override
+  String get supportLiberapayButton => 'Support me on Liberapay';
+
+  @override
+  String get supportWaysButton => 'Ways to support';
 
   @override
   String get landingFinalTitle => 'See Bitcoin more clearly.';

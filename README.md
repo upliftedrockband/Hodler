@@ -171,6 +171,7 @@ voluntary support keeps the work going and unlocks nothing in the app.
 - [Buy Me a Coffee](https://buymeacoffee.com/upliftedrockband)
 - [Ko-fi](https://ko-fi.com/upliftedrockband)
 - [Patreon](https://patreon.com/uplifted_rockband)
+- [Liberapay](https://liberapay.com/uplifted-rockband)
 - Bitcoin on-chain: `bc1qs7khfzcj04z6664xdp7mkn9vn9vdkvkltd6sua`
 
 ## License

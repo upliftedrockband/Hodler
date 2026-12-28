@@ -2669,7 +2669,7 @@ abstract class AppLocalizations {
   /// Legal disclosure shown under the donation action
   ///
   /// In en, this message translates to:
-  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi and Patreon buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi) or patreon.com (Patreon) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
+  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi, Patreon and Liberapay buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi), patreon.com (Patreon) or liberapay.com (Liberapay) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
   String get donationLegalNote;
 
   /// Error shown when an external link cannot be opened
@@ -3883,6 +3883,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support me on Patreon'**
   String get supportPatreonButton;
+
+  /// Button that opens the Liberapay page
+  ///
+  /// In en, this message translates to:
+  /// **'Support me on Liberapay'**
+  String get supportLiberapayButton;
+
+  /// Trigger that opens the dialog listing the voluntary support routes
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to support'**
+  String get supportWaysButton;
 
   /// No description provided for @landingFinalTitle.
   ///
