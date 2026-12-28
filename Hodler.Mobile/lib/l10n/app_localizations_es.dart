@@ -3247,4 +3247,91 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminRemoveAdmin => 'Quitar administrador';
+
+  @override
+  String get desktopStartingTitle => 'Iniciando Hodler';
+
+  @override
+  String get desktopStartingBody =>
+      'Configurando el servidor local y la base de datos. El primer inicio puede tardar un momento.';
+
+  @override
+  String get desktopStagePreparing => 'Preparando…';
+
+  @override
+  String get desktopStageInitializingDatabase =>
+      'Inicializando la base de datos local…';
+
+  @override
+  String get desktopStageStartingDatabase =>
+      'Iniciando la base de datos local…';
+
+  @override
+  String get desktopStageStartingApi => 'Iniciando el servidor de Hodler…';
+
+  @override
+  String get desktopStageWaitingForServer =>
+      'Esperando a que el servidor esté listo…';
+
+  @override
+  String get desktopStageStopping => 'Deteniendo el servidor local…';
+
+  @override
+  String get desktopStartupFailedTitle => 'Hodler no pudo iniciarse';
+
+  @override
+  String get desktopStartupFailedBody => 'El servidor local no se inició.';
+
+  @override
+  String get desktopLogsLabel => 'Los registros se guardan en:';
+
+  @override
+  String get desktopRetry => 'Reintentar';
+
+  @override
+  String get desktopQuit => 'Salir';
+
+  @override
+  String get desktopUpdateAvailable => 'Actualización disponible';
+
+  @override
+  String desktopUpdateAvailableWithVersion(String version) {
+    return 'Hodler $version está disponible.';
+  }
+
+  @override
+  String get desktopUpdateUpgrade => 'Actualizar';
+
+  @override
+  String get desktopUpdateDownloading => 'Descargando actualización…';
+
+  @override
+  String get desktopUpdateInstalling => 'Instalando actualización…';
+
+  @override
+  String get desktopUpdateRestarting =>
+      'Hodler se reiniciará para terminar la actualización.';
+
+  @override
+  String get desktopUpdateFailed =>
+      'No se pudo instalar la actualización. Reinténtalo o descárgala desde GitHub Releases.';
+
+  @override
+  String get desktopUpdateRetry => 'Reintentar';
+
+  @override
+  String get desktopCheckForUpdates => 'Buscar actualizaciones';
+
+  @override
+  String get desktopUpToDate => 'Hodler está actualizado';
+
+  @override
+  String get desktopCheckingForUpdates => 'Buscando actualizaciones…';
+
+  @override
+  String get desktopUpdatesDescription =>
+      'Hodler busca actualizaciones de escritorio en GitHub Releases.';
+
+  @override
+  String get updates => 'Actualizaciones';
 }

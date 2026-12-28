@@ -33,7 +33,11 @@ void main() async {
 }
 
 class HodlerApp extends StatelessWidget {
-  const HodlerApp({super.key});
+  const HodlerApp({super.key, this.builder});
+
+  /// Optional top-level wrapper supplied by desktop builds for the global
+  /// update banner.
+  final TransitionBuilder? builder;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +97,7 @@ class HodlerApp extends StatelessWidget {
                     _ => ThemeMode.dark,
                   };
                   return MaterialApp(
+                    builder: builder,
                     // The initial route comes from the browser path
                     // (`/home` opens the landing page, `/` the app).
                     routes: {

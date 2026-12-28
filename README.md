@@ -111,6 +111,22 @@ watch-only Bitcoin wallets, reconciled against the chain.
   <a href="https://zenith.hosting/host/hodler"><img src="https://cdn.zenith.hosting/buttons/deploy-with-zenith.svg" alt="Deploy with Zenith"></a>
 </p>
 
+### Desktop (Windows, Linux, macOS)
+
+Native desktop apps are published with each GitHub release in two editions:
+
+- **All-in-One** — bundles the Hodler server and a private local PostgreSQL
+  database, with no Docker or server setup. Use it on a laptop.
+- **Desktop Client** — the app alone, for connecting to a Hodler server you
+  already host.
+
+Download from [GitHub Releases](https://github.com/upliftedrockband/Hodler/releases):
+Windows x64 and ARM64 (installer), Linux x64 (`.deb` and AppImage), and macOS
+Apple Silicon and Intel (`.dmg`). Desktop builds check for updates from GitHub
+Releases and offer an in-app upgrade; data lives in the per-user app-data
+directory and survives upgrades. Build and release details are in
+[`docs/deploy/desktop.md`](docs/deploy/desktop.md).
+
 ## Quick start (self-hosting)
 
 ```bash

@@ -44,6 +44,7 @@ dependencies:
   flutter_spinkit: ^5.2.2
   equatable: ^2.0.8
   flutter_bloc: ^9.1.1
+  crypto: ^3.0.7
   signalr_netcore: ^1.4.4
   flutter_secure_storage: ^10.1.0
   jwt_decoder: 2.0.1
