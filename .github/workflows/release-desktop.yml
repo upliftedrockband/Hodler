@@ -20,6 +20,7 @@ env:
 jobs:
   build:
     name: ${{ matrix.os }}-${{ matrix.arch }} ${{ matrix.variant }}
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-') }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -164,6 +165,7 @@ jobs:
   publish:
     name: Publish Release Assets
     needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Download all packages
