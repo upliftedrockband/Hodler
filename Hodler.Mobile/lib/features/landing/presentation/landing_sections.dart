@@ -8,10 +8,9 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/models/supported_locale.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/core/widgets/donate_bitcoin_dialog.dart';
 import 'package:hodler/core/widgets/flag_icon.dart';
 import 'package:hodler/core/widgets/hodler_logo.dart';
-import 'package:hodler/core/widgets/support_service_button.dart';
+import 'package:hodler/core/widgets/support_options_dialog.dart';
 import 'package:hodler/features/exchange/domain/exchange_data.dart';
 import 'package:hodler/features/landing/presentation/impressum_page.dart';
 import 'package:hodler/features/landing/presentation/privacy_policy_page.dart';
@@ -1459,24 +1458,11 @@ class _SupportBlock extends StatelessWidget {
             ).copyWith(fontSize: 14, height: 1.6),
           ),
           const SizedBox(height: 22),
-          LayoutBuilder(
-            builder: (context, constraints) => SupportServiceButtons(
-              stacked: SupportServiceButtons.stacksAt(constraints.maxWidth),
-              coffee: SupportServiceButton.coffee(
-                label: l10n.supportCoffeeButton,
-                onPressed: () =>
-                    openExternalLink(context, AppLinks.buyMeACoffee),
-              ),
-              kofi: SupportServiceButton.kofi(
-                label: l10n.supportKofiButton,
-                onPressed: () => openExternalLink(context, AppLinks.koFi),
-              ),
-              bitcoin: SupportServiceButton.bitcoin(
-                label: l10n.supportBitcoinButton,
-                tooltip: l10n.supportBitcoinTooltip,
-                onPressed: () => showDonateBitcoinDialog(context),
-              ),
-            ),
+          LandingButton(
+            label: l10n.supportWaysButton,
+            icon: Icons.favorite_border,
+            variant: LandingButtonVariant.secondary,
+            onPressed: () => showSupportOptionsDialog(context),
           ),
         ],
       ),

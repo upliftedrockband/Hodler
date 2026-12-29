@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/privacy.dart';
+import 'package:hodler/core/widgets/support_options_dialog.dart';
+import 'package:hodler/core/widgets/support_service_button.dart';
 import 'package:hodler/features/landing/presentation/landing_hero_3d.dart';
 import 'package:hodler/features/landing/presentation/landing_page.dart';
 import 'package:hodler/features/landing/presentation/landing_reveal.dart';
@@ -218,21 +220,36 @@ void main() {
     expect(selected, 'de');
   });
 
-  testWidgets('lists every voluntary support route', (tester) async {
+  testWidgets('opens every voluntary support route from one trigger', (
+    tester,
+  ) async {
     await pumpLanding(tester);
 
     await tester.ensureVisible(find.text('Support the project'));
     await tester.pumpAndSettle();
 
-    // The source band carries the only ask, and it stays a footnote: no extra
-    // primary call to action appears. The card route is gone, and so is the
-    // clone-command widget it used to sit beside.
+    // The source band carries the only ask, and it stays a footnote: a single
+    // trigger replaces the row of provider buttons, so no extra primary call
+    // to action or inline brand wall appears.
     expect(find.text('Support the project'), findsOneWidget);
-    expect(find.text('Buy me a coffee'), findsOneWidget);
-    expect(find.text('Support me on Ko-fi'), findsOneWidget);
-    expect(find.text('Donate'), findsOneWidget);
+    expect(find.text('Ways to support'), findsOneWidget);
+    expect(find.byType(SupportServiceButton), findsNothing);
+    expect(find.text('Buy me a coffee'), findsNothing);
     expect(find.text('Pay by card'), findsNothing);
     expect(find.textContaining('git clone'), findsNothing);
+
+    await tester.ensureVisible(find.text('Ways to support'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ways to support'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SupportOptionsDialog), findsOneWidget);
+    expect(find.text('Buy me a coffee'), findsOneWidget);
+    expect(find.text('Support me on Ko-fi'), findsOneWidget);
+    expect(find.text('Support me on Patreon'), findsOneWidget);
+    expect(find.text('Support me on Liberapay'), findsOneWidget);
+    expect(find.text('Donate'), findsOneWidget);
+    expect(find.textContaining('liberapay.com'), findsOneWidget);
 
     // Every support button leads with its bundled mark: the panel names the
     // services, so a bare open-in-new glyph left them unidentifiable. The
@@ -240,6 +257,8 @@ void main() {
     for (final mark in const [
       'assets/images/support/buymeacoffee.png',
       'assets/images/support/kofi.png',
+      'assets/images/support/patreon.png',
+      'assets/images/support/liberapay.png',
       'assets/images/support/bitcoin.png',
     ]) {
       expect(

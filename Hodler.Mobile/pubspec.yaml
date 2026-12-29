@@ -104,6 +104,8 @@ flutter:
     - assets/images/distribution/
     - assets/images/support/buymeacoffee.png
     - assets/images/support/kofi.png
+    - assets/images/support/patreon.png
+    - assets/images/support/liberapay.png
     - assets/images/support/bitcoin.png
     - assets/images/wallets/bitbox.png
     - assets/images/wallets/coldcard.png
