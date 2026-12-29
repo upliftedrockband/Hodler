@@ -61,12 +61,12 @@ jobs:
               dist/*.deb
               dist/*.AppImage
           - os: macos
-            runner: macos-15
+            runner: macos-26
             arch: arm64
             variant: aio
             upload_path: dist/*.dmg
           - os: macos
-            runner: macos-15
+            runner: macos-26
             arch: arm64
             variant: client
             upload_path: dist/*.dmg
