@@ -150,6 +150,10 @@ jobs:
             Write-Error "Expected an arm64 Dart SDK but got: $dartVer"
             exit 1
           }
+          # The flutter_tools snapshot was built with the x64 Dart VM; rebuild
+          # it with the arm64 VM before precaching the ARM64 Windows engine.
+          Remove-Item -Force "$flutterRoot\bin\cache\flutter_tools.snapshot" -ErrorAction SilentlyContinue
+          Remove-Item -Force "$flutterRoot\bin\cache\flutter_tools.stamp" -ErrorAction SilentlyContinue
           & "$flutterRoot\bin\flutter.bat" precache --windows
           $engineDir = "$flutterRoot\bin\cache\artifacts\engine"
           if (-not (Test-Path "$engineDir\windows-arm64-release")) {
