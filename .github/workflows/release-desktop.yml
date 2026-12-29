@@ -47,14 +47,14 @@ jobs:
             variant: client
             upload_path: dist/*.exe
           - os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             arch: x64
             variant: aio
             upload_path: |
               dist/*.deb
               dist/*.AppImage
           - os: linux
-            runner: ubuntu-22.04
+            runner: ubuntu-24.04
             arch: x64
             variant: client
             upload_path: |
