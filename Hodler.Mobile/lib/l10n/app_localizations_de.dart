@@ -1414,7 +1414,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get donationLegalNote =>
-      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Kaffee- und Ko-fi-Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters. Die Bitcoin-Schaltfläche zeigt die On-Chain-Adresse dieser Instanz in einem Dialog an; Hodler verarbeitet keine Zahlung.';
+      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Kaffee-, Ko-fi-, Patreon- und Liberapay-Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi), patreon.com (Patreon) oder liberapay.com (Liberapay) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters. Die Bitcoin-Schaltfläche zeigt die On-Chain-Adresse dieser Instanz in einem Dialog an; Hodler verarbeitet keine Zahlung.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2103,6 +2103,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get supportKofiButton => 'Unterstütze mich auf Ko-fi';
 
   @override
+  String get supportPatreonButton => 'Unterstütze mich auf Patreon';
+
+  @override
+  String get supportLiberapayButton => 'Unterstütze mich auf Liberapay';
+
+  @override
+  String get supportWaysButton => 'Wege zur Unterstützung';
+
+  @override
   String get landingFinalTitle => 'Bitcoin klarer sehen.';
 
   @override
@@ -2156,7 +2165,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get landingBadgeComingSoon => 'Demnächst';
 
   @override
-  String get landingPikaPodsVote => 'Hodler auf PikaPods? Stimm dafür ab';
+  String get landingBadgeVoteFor => 'Abstimmen für';
 
   @override
   String get landingSiteFinalBody =>

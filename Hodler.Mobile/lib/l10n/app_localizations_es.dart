@@ -1414,7 +1414,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get donationLegalNote =>
-      'Apoyo voluntario. No es una donación desgravable y no da derecho a bienes ni servicios. Hodler sigue siendo gratuito y plenamente funcional sin apoyo. Los botones de café y Ko-fi abren buymeacoffee.com (Buy Me a Coffee, EE. UU.) o ko-fi.com (Ko-fi) en tu navegador, donde se aplican la política de privacidad y los términos de ese proveedor. El botón de Bitcoin muestra la dirección on-chain de esta instancia en un diálogo; Hodler no procesa el pago.';
+      'Apoyo voluntario. No es una donación desgravable y no da derecho a bienes ni servicios. Hodler sigue siendo gratuito y plenamente funcional sin apoyo. Los botones de café, Ko-fi, Patreon y Liberapay abren buymeacoffee.com (Buy Me a Coffee, EE. UU.), ko-fi.com (Ko-fi), patreon.com (Patreon) o liberapay.com (Liberapay) en tu navegador, donde se aplican la política de privacidad y los términos de ese proveedor. El botón de Bitcoin muestra la dirección on-chain de esta instancia en un diálogo; Hodler no procesa el pago.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2105,6 +2105,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get supportKofiButton => 'Apóyame en Ko-fi';
 
   @override
+  String get supportPatreonButton => 'Apóyame en Patreon';
+
+  @override
+  String get supportLiberapayButton => 'Apóyame en Liberapay';
+
+  @override
+  String get supportWaysButton => 'Formas de apoyar';
+
+  @override
   String get landingFinalTitle => 'Ve Bitcoin con más claridad.';
 
   @override
@@ -2158,7 +2167,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get landingBadgeComingSoon => 'Próximamente';
 
   @override
-  String get landingPikaPodsVote => '¿Quieres Hodler en PikaPods? Vota por él';
+  String get landingBadgeVoteFor => 'Vota por';
 
   @override
   String get landingSiteFinalBody =>
