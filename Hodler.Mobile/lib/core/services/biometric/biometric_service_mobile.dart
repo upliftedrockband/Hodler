@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:local_auth/local_auth.dart';
 
@@ -30,7 +31,7 @@ class MobileBiometricService implements BiometricService {
        _supportChecker = supportChecker;
 
   @override
-  bool get isAvailableOnPlatform => true;
+  bool get isAvailableOnPlatform => Platform.isAndroid || Platform.isIOS;
 
   @override
   Future<bool> isSupported() async {

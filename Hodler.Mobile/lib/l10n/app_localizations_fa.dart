@@ -3204,4 +3204,90 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get adminRemoveAdmin => 'حذف نقش مدیر';
+
+  @override
+  String get desktopStartingTitle => 'در حال شروع Hodler';
+
+  @override
+  String get desktopStartingBody =>
+      'در حال راه‌اندازی سرور محلی و پایگاه داده. اجرای اول ممکن است کمی طول بکشد.';
+
+  @override
+  String get desktopStagePreparing => 'در حال آماده‌سازی…';
+
+  @override
+  String get desktopStageInitializingDatabase =>
+      'در حال مقداردهی اولیه پایگاه داده محلی…';
+
+  @override
+  String get desktopStageStartingDatabase =>
+      'در حال راه‌اندازی پایگاه داده محلی…';
+
+  @override
+  String get desktopStageStartingApi => 'در حال راه‌اندازی سرور Hodler…';
+
+  @override
+  String get desktopStageWaitingForServer => 'در انتظار آماده شدن سرور…';
+
+  @override
+  String get desktopStageStopping => 'در حال توقف سرور محلی…';
+
+  @override
+  String get desktopStartupFailedTitle => 'Hodler نتوانست شروع شود';
+
+  @override
+  String get desktopStartupFailedBody => 'سرور محلی راه‌اندازی نشد.';
+
+  @override
+  String get desktopLogsLabel => 'گزارش‌ها در این مسیر ذخیره می‌شوند:';
+
+  @override
+  String get desktopRetry => 'تلاش دوباره';
+
+  @override
+  String get desktopQuit => 'خروج';
+
+  @override
+  String get desktopUpdateAvailable => 'به‌روزرسانی موجود است';
+
+  @override
+  String desktopUpdateAvailableWithVersion(String version) {
+    return 'Hodler $version موجود است.';
+  }
+
+  @override
+  String get desktopUpdateUpgrade => 'ارتقا';
+
+  @override
+  String get desktopUpdateDownloading => 'در حال دانلود به‌روزرسانی…';
+
+  @override
+  String get desktopUpdateInstalling => 'در حال نصب به‌روزرسانی…';
+
+  @override
+  String get desktopUpdateRestarting =>
+      'Hodler برای تکمیل به‌روزرسانی دوباره راه‌اندازی می‌شود.';
+
+  @override
+  String get desktopUpdateFailed =>
+      'نصب به‌روزرسانی ممکن نشد. دوباره تلاش کنید یا آن را از انتشارهای GitHub دانلود کنید.';
+
+  @override
+  String get desktopUpdateRetry => 'تلاش دوباره';
+
+  @override
+  String get desktopCheckForUpdates => 'بررسی به‌روزرسانی‌ها';
+
+  @override
+  String get desktopUpToDate => 'Hodler به‌روز است';
+
+  @override
+  String get desktopCheckingForUpdates => 'در حال بررسی به‌روزرسانی‌ها…';
+
+  @override
+  String get desktopUpdatesDescription =>
+      'Hodler نسخه‌های GitHub را برای به‌روزرسانی‌های دسکتاپ بررسی می‌کند.';
+
+  @override
+  String get updates => 'به‌روزرسانی‌ها';
 }

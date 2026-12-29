@@ -5851,6 +5851,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove administrator'**
   String get adminRemoveAdmin;
+
+  /// No description provided for @desktopStartingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Hodler'**
+  String get desktopStartingTitle;
+
+  /// No description provided for @desktopStartingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up the local server and database. The first launch can take a moment.'**
+  String get desktopStartingBody;
+
+  /// No description provided for @desktopStagePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get desktopStagePreparing;
+
+  /// No description provided for @desktopStageInitializingDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Initializing the local database…'**
+  String get desktopStageInitializingDatabase;
+
+  /// No description provided for @desktopStageStartingDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the local database…'**
+  String get desktopStageStartingDatabase;
+
+  /// No description provided for @desktopStageStartingApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the Hodler server…'**
+  String get desktopStageStartingApi;
+
+  /// No description provided for @desktopStageWaitingForServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server to be ready…'**
+  String get desktopStageWaitingForServer;
+
+  /// No description provided for @desktopStageStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping the local server…'**
+  String get desktopStageStopping;
+
+  /// No description provided for @desktopStartupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler could not start'**
+  String get desktopStartupFailedTitle;
+
+  /// No description provided for @desktopStartupFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The local server did not start.'**
+  String get desktopStartupFailedBody;
+
+  /// No description provided for @desktopLogsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs are saved in:'**
+  String get desktopLogsLabel;
+
+  /// No description provided for @desktopRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get desktopRetry;
+
+  /// No description provided for @desktopQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get desktopQuit;
+
+  /// No description provided for @desktopUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get desktopUpdateAvailable;
+
+  /// Banner text naming the new desktop version
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler {version} is available.'**
+  String desktopUpdateAvailableWithVersion(String version);
+
+  /// No description provided for @desktopUpdateUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get desktopUpdateUpgrade;
+
+  /// No description provided for @desktopUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update…'**
+  String get desktopUpdateDownloading;
+
+  /// No description provided for @desktopUpdateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing update…'**
+  String get desktopUpdateInstalling;
+
+  /// No description provided for @desktopUpdateRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler will restart to finish the update.'**
+  String get desktopUpdateRestarting;
+
+  /// No description provided for @desktopUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update could not be installed. Try again or download it from GitHub Releases.'**
+  String get desktopUpdateFailed;
+
+  /// No description provided for @desktopUpdateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get desktopUpdateRetry;
+
+  /// No description provided for @desktopCheckForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get desktopCheckForUpdates;
+
+  /// No description provided for @desktopUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is up to date'**
+  String get desktopUpToDate;
+
+  /// No description provided for @desktopCheckingForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get desktopCheckingForUpdates;
+
+  /// No description provided for @desktopUpdatesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler checks GitHub Releases for desktop updates.'**
+  String get desktopUpdatesDescription;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
 }
 
 class _AppLocalizationsDelegate

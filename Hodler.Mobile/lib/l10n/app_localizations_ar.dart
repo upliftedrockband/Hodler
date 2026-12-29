@@ -3198,4 +3198,89 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminRemoveAdmin => 'إزالة صلاحية المسؤول';
+
+  @override
+  String get desktopStartingTitle => 'بدء تشغيل Hodler';
+
+  @override
+  String get desktopStartingBody =>
+      'جارٍ إعداد الخادم المحلي وقاعدة البيانات. قد يستغرق التشغيل الأول لحظة.';
+
+  @override
+  String get desktopStagePreparing => 'جارٍ التحضير…';
+
+  @override
+  String get desktopStageInitializingDatabase =>
+      'جارٍ تهيئة قاعدة البيانات المحلية…';
+
+  @override
+  String get desktopStageStartingDatabase =>
+      'جارٍ تشغيل قاعدة البيانات المحلية…';
+
+  @override
+  String get desktopStageStartingApi => 'جارٍ تشغيل خادم Hodler…';
+
+  @override
+  String get desktopStageWaitingForServer => 'في انتظار جاهزية الخادم…';
+
+  @override
+  String get desktopStageStopping => 'جارٍ إيقاف الخادم المحلي…';
+
+  @override
+  String get desktopStartupFailedTitle => 'تعذر بدء تشغيل Hodler';
+
+  @override
+  String get desktopStartupFailedBody => 'لم يبدأ الخادم المحلي.';
+
+  @override
+  String get desktopLogsLabel => 'تُحفظ السجلات في:';
+
+  @override
+  String get desktopRetry => 'إعادة المحاولة';
+
+  @override
+  String get desktopQuit => 'إنهاء';
+
+  @override
+  String get desktopUpdateAvailable => 'يتوفر تحديث';
+
+  @override
+  String desktopUpdateAvailableWithVersion(String version) {
+    return 'يتوفر Hodler $version.';
+  }
+
+  @override
+  String get desktopUpdateUpgrade => 'ترقية';
+
+  @override
+  String get desktopUpdateDownloading => 'جارٍ تنزيل التحديث…';
+
+  @override
+  String get desktopUpdateInstalling => 'جارٍ تثبيت التحديث…';
+
+  @override
+  String get desktopUpdateRestarting => 'سيُعاد تشغيل Hodler لإكمال التحديث.';
+
+  @override
+  String get desktopUpdateFailed =>
+      'تعذر تثبيت التحديث. أعد المحاولة أو نزّله من إصدارات GitHub.';
+
+  @override
+  String get desktopUpdateRetry => 'إعادة المحاولة';
+
+  @override
+  String get desktopCheckForUpdates => 'التحقق من التحديثات';
+
+  @override
+  String get desktopUpToDate => 'Hodler محدّث';
+
+  @override
+  String get desktopCheckingForUpdates => 'جارٍ التحقق من التحديثات…';
+
+  @override
+  String get desktopUpdatesDescription =>
+      'يتحقق Hodler من إصدارات GitHub بحثًا عن تحديثات سطح المكتب.';
+
+  @override
+  String get updates => 'التحديثات';
 }

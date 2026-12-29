@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hodler/core/desktop/desktop_update_gate.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/biometric/biometric_service.dart';
 import 'package:hodler/core/services/notification_service.dart';
@@ -383,6 +384,7 @@ class _SettingsPageState extends State<SettingsPage> {
     ]);
 
     const community = CommunitySupportSection();
+    final desktopUpdates = buildDesktopUpdateSettingsSection();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -396,6 +398,10 @@ class _SettingsPageState extends State<SettingsPage> {
             children: [
               _verticalStack([security, preferences, data, support]),
               administration,
+              if (desktopUpdates != null) ...[
+                const SizedBox(height: 16),
+                desktopUpdates,
+              ],
               const SizedBox(height: 16),
               community,
             ],
@@ -430,6 +436,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
             ),
+            if (desktopUpdates != null) ...[
+              const SizedBox(height: 16),
+              desktopUpdates,
+            ],
             administration,
             const SizedBox(height: 16),
             community,

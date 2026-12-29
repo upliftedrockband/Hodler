@@ -2722,5 +2722,39 @@
   "adminRemoveAdmin": "Remove administrator",
   "@adminRemoveAdmin": {
     "description": "Action that removes the administrator role"
-  }
+  },
+  "desktopStartingTitle": "Starting Hodler",
+  "desktopStartingBody": "Setting up the local server and database. The first launch can take a moment.",
+  "desktopStagePreparing": "Preparing…",
+  "desktopStageInitializingDatabase": "Initializing the local database…",
+  "desktopStageStartingDatabase": "Starting the local database…",
+  "desktopStageStartingApi": "Starting the Hodler server…",
+  "desktopStageWaitingForServer": "Waiting for the server to be ready…",
+  "desktopStageStopping": "Stopping the local server…",
+  "desktopStartupFailedTitle": "Hodler could not start",
+  "desktopStartupFailedBody": "The local server did not start.",
+  "desktopLogsLabel": "Logs are saved in:",
+  "desktopRetry": "Try again",
+  "desktopQuit": "Quit",
+  "desktopUpdateAvailable": "Update available",
+  "desktopUpdateAvailableWithVersion": "Hodler {version} is available.",
+  "@desktopUpdateAvailableWithVersion": {
+    "description": "Banner text naming the new desktop version",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopUpdateUpgrade": "Upgrade",
+  "desktopUpdateDownloading": "Downloading update…",
+  "desktopUpdateInstalling": "Installing update…",
+  "desktopUpdateRestarting": "Hodler will restart to finish the update.",
+  "desktopUpdateFailed": "The update could not be installed. Try again or download it from GitHub Releases.",
+  "desktopUpdateRetry": "Retry",
+  "desktopCheckForUpdates": "Check for updates",
+  "desktopUpToDate": "Hodler is up to date",
+  "desktopCheckingForUpdates": "Checking for updates…",
+  "desktopUpdatesDescription": "Hodler checks GitHub Releases for desktop updates.",
+  "updates": "Updates"
 }
