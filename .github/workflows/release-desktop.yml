@@ -139,6 +139,9 @@ jobs:
           # arm64 Dart SDK + windows-arm64 engine that `flutter build windows`
           # uses to select the ARM64 target.
           $flutterRoot = "${{ steps.flutter_arm64_sdk.outputs.CACHE-PATH }}"
+          if (-not (Test-Path "$flutterRoot\bin\internal\update_dart_sdk.ps1")) {
+            $flutterRoot = Join-Path $flutterRoot "flutter"
+          }
           Remove-Item -Force "$flutterRoot\bin\cache\engine-dart-sdk.stamp" -ErrorAction SilentlyContinue
           & "$flutterRoot\bin\internal\update_dart_sdk.ps1"
           $dartVer = & "$flutterRoot\bin\dart.bat" --version 2>&1 | Out-String
