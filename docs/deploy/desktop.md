@@ -82,7 +82,11 @@ powershell -File tools/desktop/package_windows.ps1 -Variant aio -Arch x64
 ```
 
 Packages write to `build/desktop-<os>/` by default; set `DESKTOP_OUT_DIR` to
-override. The All-in-One scripts stage:
+override. Linux packages are built on Ubuntu 24.04 so the bundled PostgreSQL
+libraries (glibc 2.36+) match modern distributions; older distributions need a
+compatible build.
+
+The All-in-One scripts stage:
 
 1. the Flutter desktop bundle (`lib/main_desktop.dart`, with
    `--dart-define=HODLER_DESKTOP_VARIANT=all_in_one`),
