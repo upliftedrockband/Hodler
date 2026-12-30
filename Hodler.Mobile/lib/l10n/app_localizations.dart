@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Password must be at least 6 characters long'**
   String get passwordValidation;
 
+  /// Password policy shown on the registration form
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters, including an uppercase letter, a lowercase letter, a digit and a symbol.'**
+  String get passwordPolicyRequirements;
+
   /// Email validation message
   ///
   /// In en, this message translates to:
@@ -2669,7 +2675,7 @@ abstract class AppLocalizations {
   /// Legal disclosure shown under the donation action
   ///
   /// In en, this message translates to:
-  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee and Ko-fi buttons open buymeacoffee.com (Buy Me a Coffee, USA) or ko-fi.com (Ko-fi) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
+  /// **'Voluntary support only. This is not a tax-deductible donation and gives no right to goods or services. Hodler remains free and fully functional without support. The coffee, Ko-fi, Patreon and Liberapay buttons open buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi), patreon.com (Patreon) or liberapay.com (Liberapay) in your browser, where that provider\'s privacy policy and terms apply. The Bitcoin button opens this instance\'s on-chain address in a dialog; Hodler does not process the payment.'**
   String get donationLegalNote;
 
   /// Error shown when an external link cannot be opened
@@ -3878,6 +3884,24 @@ abstract class AppLocalizations {
   /// **'Support me on Ko-fi'**
   String get supportKofiButton;
 
+  /// Button that opens the Patreon page
+  ///
+  /// In en, this message translates to:
+  /// **'Support me on Patreon'**
+  String get supportPatreonButton;
+
+  /// Button that opens the Liberapay page
+  ///
+  /// In en, this message translates to:
+  /// **'Support me on Liberapay'**
+  String get supportLiberapayButton;
+
+  /// Trigger that opens the dialog listing the voluntary support routes
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to support'**
+  String get supportWaysButton;
+
   /// No description provided for @landingFinalTitle.
   ///
   /// In en, this message translates to:
@@ -3974,11 +3998,11 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get landingBadgeComingSoon;
 
-  /// Link to the PikaPods feedback post where people vote for adding Hodler
+  /// Small upper line of a badge whose tap opens a page to vote for a listing, as in VOTE FOR PikaPods
   ///
   /// In en, this message translates to:
-  /// **'Want Hodler on PikaPods? Vote for it'**
-  String get landingPikaPodsVote;
+  /// **'Vote for'**
+  String get landingBadgeVoteFor;
 
   /// No description provided for @landingSiteFinalBody.
   ///
@@ -5833,6 +5857,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove administrator'**
   String get adminRemoveAdmin;
+
+  /// No description provided for @desktopStartingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting Hodler'**
+  String get desktopStartingTitle;
+
+  /// No description provided for @desktopStartingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up the local server and database. The first launch can take a moment.'**
+  String get desktopStartingBody;
+
+  /// No description provided for @desktopStagePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get desktopStagePreparing;
+
+  /// No description provided for @desktopStageInitializingDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Initializing the local database…'**
+  String get desktopStageInitializingDatabase;
+
+  /// No description provided for @desktopStageStartingDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the local database…'**
+  String get desktopStageStartingDatabase;
+
+  /// No description provided for @desktopStageStartingApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the Hodler server…'**
+  String get desktopStageStartingApi;
+
+  /// No description provided for @desktopStageWaitingForServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the server to be ready…'**
+  String get desktopStageWaitingForServer;
+
+  /// No description provided for @desktopStageStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping the local server…'**
+  String get desktopStageStopping;
+
+  /// No description provided for @desktopStartupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler could not start'**
+  String get desktopStartupFailedTitle;
+
+  /// No description provided for @desktopStartupFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The local server did not start.'**
+  String get desktopStartupFailedBody;
+
+  /// No description provided for @desktopLogsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs are saved in:'**
+  String get desktopLogsLabel;
+
+  /// No description provided for @desktopRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get desktopRetry;
+
+  /// No description provided for @desktopQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get desktopQuit;
+
+  /// No description provided for @desktopUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get desktopUpdateAvailable;
+
+  /// Banner text naming the new desktop version
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler {version} is available.'**
+  String desktopUpdateAvailableWithVersion(String version);
+
+  /// No description provided for @desktopUpdateUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade'**
+  String get desktopUpdateUpgrade;
+
+  /// No description provided for @desktopUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update…'**
+  String get desktopUpdateDownloading;
+
+  /// No description provided for @desktopUpdateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing update…'**
+  String get desktopUpdateInstalling;
+
+  /// No description provided for @desktopUpdateRestarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler will restart to finish the update.'**
+  String get desktopUpdateRestarting;
+
+  /// No description provided for @desktopUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update could not be installed. Try again or download it from GitHub Releases.'**
+  String get desktopUpdateFailed;
+
+  /// No description provided for @desktopUpdateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get desktopUpdateRetry;
+
+  /// No description provided for @desktopCheckForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get desktopCheckForUpdates;
+
+  /// No description provided for @desktopUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler is up to date'**
+  String get desktopUpToDate;
+
+  /// No description provided for @desktopCheckingForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get desktopCheckingForUpdates;
+
+  /// No description provided for @desktopUpdatesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler checks GitHub Releases for desktop updates.'**
+  String get desktopUpdatesDescription;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
 }
 
 class _AppLocalizationsDelegate

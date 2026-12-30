@@ -524,6 +524,7 @@ class _WhitepaperDiagramPainter extends CustomPainter {
         style: TextStyle(
           color: color ?? text,
           fontFamily: AppThemes.monoFontFamily,
+          fontFamilyFallback: AppThemes.fontFamilyFallback,
           fontSize: size,
           height: 1,
         ),

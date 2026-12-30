@@ -40,6 +40,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get passwordValidation => 'رمز عبور باید حداقل ۶ کاراکتر باشد';
 
   @override
+  String get passwordPolicyRequirements =>
+      'دست‌کم ۸ نویسه شامل یک حرف بزرگ، یک حرف کوچک، یک رقم و یک نماد استفاده کنید.';
+
+  @override
   String get emailValidation => 'لطفاً یک ایمیل معتبر وارد کنید';
 
   @override
@@ -1391,7 +1395,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get donationLegalNote =>
-      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. دکمه‌های قهوه و Ko-fi سایت‌های buymeacoffee.com (Buy Me a Coffee، آمریکا) یا ko-fi.com (Ko-fi) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود. دکمه بیت‌کوین آدرس روی زنجیره این نسخه را در یک پنجره باز می‌کند؛ هودلر پرداخت را پردازش نمی‌کند.';
+      'فقط حمایت داوطلبانه. این یک کمک مالی قابل کسر از مالیات نیست و هیچ حق دریافت کالا یا خدماتی ایجاد نمی‌کند. هودلر بدون حمایت نیز رایگان و کاملاً کارآمد می‌ماند. دکمه‌های قهوه، Ko-fi، Patreon و Liberapay سایت‌های buymeacoffee.com (Buy Me a Coffee، آمریکا)، ko-fi.com (Ko-fi)، patreon.com (Patreon) یا liberapay.com (Liberapay) را در مرورگر شما باز می‌کنند؛ سیاست حفظ حریم خصوصی و شرایط آن ارائه‌دهنده در آنجا اعمال می‌شود. دکمه بیت‌کوین آدرس روی زنجیره این نسخه را در یک پنجره باز می‌کند؛ هودلر پرداخت را پردازش نمی‌کند.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2068,6 +2072,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get supportKofiButton => 'از من در Ko-fi حمایت کنید';
 
   @override
+  String get supportPatreonButton => 'از من در Patreon حمایت کنید';
+
+  @override
+  String get supportLiberapayButton => 'از من در Liberapay حمایت کنید';
+
+  @override
+  String get supportWaysButton => 'راه‌های حمایت';
+
+  @override
   String get landingFinalTitle => 'بیت‌کوین را روشن‌تر ببین.';
 
   @override
@@ -2121,8 +2134,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get landingBadgeComingSoon => 'به‌زودی';
 
   @override
-  String get landingPikaPodsVote =>
-      'Hodler را روی PikaPods می‌خواهی؟ به آن رأی بده';
+  String get landingBadgeVoteFor => 'به آن رأی بده';
 
   @override
   String get landingSiteFinalBody =>
@@ -3196,4 +3208,90 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get adminRemoveAdmin => 'حذف نقش مدیر';
+
+  @override
+  String get desktopStartingTitle => 'در حال شروع Hodler';
+
+  @override
+  String get desktopStartingBody =>
+      'در حال راه‌اندازی سرور محلی و پایگاه داده. اجرای اول ممکن است کمی طول بکشد.';
+
+  @override
+  String get desktopStagePreparing => 'در حال آماده‌سازی…';
+
+  @override
+  String get desktopStageInitializingDatabase =>
+      'در حال مقداردهی اولیه پایگاه داده محلی…';
+
+  @override
+  String get desktopStageStartingDatabase =>
+      'در حال راه‌اندازی پایگاه داده محلی…';
+
+  @override
+  String get desktopStageStartingApi => 'در حال راه‌اندازی سرور Hodler…';
+
+  @override
+  String get desktopStageWaitingForServer => 'در انتظار آماده شدن سرور…';
+
+  @override
+  String get desktopStageStopping => 'در حال توقف سرور محلی…';
+
+  @override
+  String get desktopStartupFailedTitle => 'Hodler نتوانست شروع شود';
+
+  @override
+  String get desktopStartupFailedBody => 'سرور محلی راه‌اندازی نشد.';
+
+  @override
+  String get desktopLogsLabel => 'گزارش‌ها در این مسیر ذخیره می‌شوند:';
+
+  @override
+  String get desktopRetry => 'تلاش دوباره';
+
+  @override
+  String get desktopQuit => 'خروج';
+
+  @override
+  String get desktopUpdateAvailable => 'به‌روزرسانی موجود است';
+
+  @override
+  String desktopUpdateAvailableWithVersion(String version) {
+    return 'Hodler $version موجود است.';
+  }
+
+  @override
+  String get desktopUpdateUpgrade => 'ارتقا';
+
+  @override
+  String get desktopUpdateDownloading => 'در حال دانلود به‌روزرسانی…';
+
+  @override
+  String get desktopUpdateInstalling => 'در حال نصب به‌روزرسانی…';
+
+  @override
+  String get desktopUpdateRestarting =>
+      'Hodler برای تکمیل به‌روزرسانی دوباره راه‌اندازی می‌شود.';
+
+  @override
+  String get desktopUpdateFailed =>
+      'نصب به‌روزرسانی ممکن نشد. دوباره تلاش کنید یا آن را از انتشارهای GitHub دانلود کنید.';
+
+  @override
+  String get desktopUpdateRetry => 'تلاش دوباره';
+
+  @override
+  String get desktopCheckForUpdates => 'بررسی به‌روزرسانی‌ها';
+
+  @override
+  String get desktopUpToDate => 'Hodler به‌روز است';
+
+  @override
+  String get desktopCheckingForUpdates => 'در حال بررسی به‌روزرسانی‌ها…';
+
+  @override
+  String get desktopUpdatesDescription =>
+      'Hodler نسخه‌های GitHub را برای به‌روزرسانی‌های دسکتاپ بررسی می‌کند.';
+
+  @override
+  String get updates => 'به‌روزرسانی‌ها';
 }

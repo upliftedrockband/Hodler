@@ -49,7 +49,7 @@ app stores and self-hosting platforms. Every package lives under `deploy/<platfo
 | TryDirect | `stacker.yml` | Marketplace submission | 75% of paid template sales |
 | PikaPods | `deploy/pikapods/README.md` | Feedback-site suggestion + votes, then email | 20% of pod revenue |
 | Umbrel | `deploy/umbrel/hodler` | Community store first; official PR once people rely on it | – |
-| StartOS | `deploy/startos` (its own repo) | Email submissions@start9.com | – |
+| StartOS | `deploy/startos` (its own repo) | [Start9 Community Registry](https://community-registry.start9.com/); issues on `Start9-Community/hodler-startos` | – |
 | CasaOS / ZimaOS | `deploy/casaos/Hodler` | PR to IceWhaleTech/CasaOS-AppStore | – |
 | Cosmos Cloud | `deploy/cosmos/Hodler` | PR to azukaar/cosmos-servapps-official | – |
 | Dokploy | `deploy/dokploy/hodler` | PR to Dokploy/templates (`canary`) | – |
@@ -102,13 +102,16 @@ the `ghcr.io/getumbrel/umbrelos` test container (privileged, host network) or a 
 
 ### StartOS
 
-Public repository: <https://github.com/upliftedrockband/hodler-startos>.
+Public repository: <https://github.com/Start9-Community/hodler-startos>. Hodler is listed in the
+[Start9 Community Registry](https://community-registry.start9.com/).
 
-`deploy/startos` is a complete StartOS 0.4 package (start-sdk 5.0.1) and must become its own
-public repository, `hodler-startos`: Start9 forks it into Start9-Community on submission.
-`npm ci && npm run check` type-checks it; `make` builds `.s9pk` files for x86_64 and aarch64
-(needs `start-cli` and a workspace); `make install` sideloads to a StartOS host. Submit by email
-to submissions@start9.com with the repository link (`SECURITY.md` names the contact).
+`deploy/startos` is a complete StartOS 0.4 package (start-sdk 5.0.1), mirrored in the
+`Start9-Community/hodler-startos` repository. `npm ci && npm run check` type-checks it; `make`
+builds `.s9pk` files for x86_64 and aarch64 (needs `start-cli` and a workspace); `make install`
+sideloads to a StartOS host. A merge to `main` publishes to the community beta. Request a
+production promotion with a GitHub issue on
+<https://github.com/Start9-Community/hodler-startos/issues>; Start9 no longer takes email
+submissions (`SECURITY.md` names the security contact).
 
 ### CasaOS / ZimaOS
 

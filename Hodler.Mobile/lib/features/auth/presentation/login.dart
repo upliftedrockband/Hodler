@@ -15,6 +15,7 @@ import '../application/auth_bloc.dart';
 import '../application/auth_event.dart';
 import '../application/auth_state.dart';
 import '../data/registration_status_service.dart';
+import '../domain/password_policy.dart';
 import 'widgets/credential_fields.dart';
 
 class LoginPage extends StatelessWidget {
@@ -124,6 +125,8 @@ class LoginForm extends StatefulWidget {
 class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   bool _isFormValid = false;
+  bool _isRegistrationValid = false;
+  bool _validatingRegistration = false;
 
   /// Unknown counts as open: the server still refuses a sign-up it does not
   /// allow, and an older instance without the status route is always open.
@@ -156,11 +159,16 @@ class _LoginFormState extends State<LoginForm> {
 
   void _onFieldChanged() {
     final l10n = AppLocalizations.of(context)!;
+    final emailValid = validateEmail(emailController.text, l10n) == null;
     final valid =
-        validateEmail(emailController.text, l10n) == null &&
-        validatePassword(passwordController.text, l10n) == null;
-    if (valid != _isFormValid) {
-      setState(() => _isFormValid = valid);
+        emailValid && validatePassword(passwordController.text, l10n) == null;
+    final registrationValid =
+        emailValid && PasswordPolicy.isSatisfied(passwordController.text);
+    if (valid != _isFormValid || registrationValid != _isRegistrationValid) {
+      setState(() {
+        _isFormValid = valid;
+        _isRegistrationValid = registrationValid;
+      });
     }
   }
 
@@ -194,9 +202,21 @@ class _LoginFormState extends State<LoginForm> {
                   emailHint: l10n.emailHint,
                   passwordHint: l10n.passwordHint,
                   emailValidator: (value) => validateEmail(value, l10n),
-                  passwordValidator: (value) => validatePassword(value, l10n),
+                  passwordValidator: (value) => _validatingRegistration
+                      ? validateRegistrationPassword(value, l10n)
+                      : validatePassword(value, l10n),
                   onSubmitted: () => _submit(context, false),
                 ),
+                if (_registrationOpen) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.passwordPolicyRequirements,
+                    key: const Key('registrationPasswordPolicy'),
+                    style: context.theme.textTheme.bodySmall?.copyWith(
+                      color: AppThemes.textMutedDark,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _isFormValid && !submitting
@@ -207,7 +227,7 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: 12),
                 if (_registrationOpen)
                   OutlinedButton(
-                    onPressed: _isFormValid && !submitting
+                    onPressed: _isRegistrationValid && !submitting
                         ? () => _submit(context, true)
                         : null,
                     child: Text(l10n.createNewAccount),
@@ -233,6 +253,7 @@ class _LoginFormState extends State<LoginForm> {
     if (context.read<AuthBloc>().state is AuthSubmitting) {
       return;
     }
+    _validatingRegistration = isRegister;
     if (_formKey.currentState!.validate()) {
       final email = emailController.text;
       final password = passwordController.text;
@@ -249,6 +270,13 @@ class _LoginFormState extends State<LoginForm> {
       return l10n.passwordValidation;
     }
     return null;
+  }
+
+  String? validateRegistrationPassword(String? value, AppLocalizations l10n) {
+    if (value != null && PasswordPolicy.isSatisfied(value)) {
+      return null;
+    }
+    return l10n.passwordPolicyRequirements;
   }
 
   String? validateEmail(String? value, AppLocalizations l10n) {

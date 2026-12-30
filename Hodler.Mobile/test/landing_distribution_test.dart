@@ -67,16 +67,32 @@ void main() {
       );
       expect(
         names(DistributionCatalog.oneClick, DistributionStatus.available),
-        ['Zenith'],
+        ['Zenith', 'PikaPods'],
       );
       expect(
         names(DistributionCatalog.oneClick, DistributionStatus.planned),
-        ['TryDirect', 'PikaPods'],
+        ['TryDirect'],
       );
       expect(
         names(DistributionCatalog.appStores, DistributionStatus.available),
         ['Umbrel', 'Start9'],
       );
+    });
+
+    test('links the live listings and the PikaPods vote', () {
+      final start9 = DistributionCatalog.appStores.firstWhere(
+        (channel) => channel.name == 'Start9',
+      );
+      final pikaPods = DistributionCatalog.oneClick.firstWhere(
+        (channel) => channel.name == 'PikaPods',
+      );
+
+      expect(AppLinks.start9Community, 'https://community-registry.start9.com/');
+      expect(start9.url, AppLinks.start9Community);
+      expect(pikaPods.isAvailable, isTrue);
+      expect(pikaPods.action, DistributionAction.vote);
+      expect(pikaPods.url, AppLinks.pikaPodsVote);
+      expect(AppLinks.pikaPodsVote, contains('feedback.pikapods.com/posts/1326'));
     });
   });
 
@@ -137,22 +153,22 @@ void main() {
   ) async {
     await pumpLanding(tester);
 
-    expect(find.text('COMING SOON'), findsNWidgets(7));
-    for (final name in ['F-Droid', 'Zapstore', 'TryDirect', 'PikaPods']) {
+    expect(find.text('COMING SOON'), findsNWidgets(6));
+    for (final name in ['F-Droid', 'Zapstore', 'TryDirect']) {
       expect(
         find.descendant(of: badgeFor(name), matching: find.byType(InkWell)),
         findsNothing,
         reason: name,
       );
     }
-    expect(
-      find.descendant(of: badgeFor('Zenith'), matching: find.byType(InkWell)),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Want Hodler on PikaPods? Vote for it'),
-      findsOneWidget,
-    );
+    for (final name in ['Zenith', 'PikaPods']) {
+      expect(
+        find.descendant(of: badgeFor(name), matching: find.byType(InkWell)),
+        findsOneWidget,
+        reason: name,
+      );
+    }
+    expect(find.text('VOTE FOR'), findsOneWidget);
     expect(AppLinks.pikaPodsVote, contains('feedback.pikapods.com/posts/1326'));
   });
 

@@ -96,7 +96,7 @@ class _AppWrapperState extends State<AppWrapper> {
       notificationService.hideCurrentSnackBar(context);
       notificationService.error(
         context,
-        localizedAuthError(context, state.message),
+        state.serverMessage ?? localizedAuthError(context, state.message),
       );
     }
     if (state is AuthAuthenticated ||

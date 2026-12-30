@@ -1,0 +1,239 @@
+name: Release Desktop
+
+# Builds the Windows, Linux and macOS desktop releases (All-in-One and client
+# editions) and attaches them to the GitHub Release for the tag.
+on:
+  push:
+    tags: [ "v*.*.*" ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach (e.g. v1.2.2)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: ${{ matrix.os }}-${{ matrix.arch }} ${{ matrix.variant }}
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-') }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows
+            runner: windows-latest
+            arch: x64
+            variant: aio
+            upload_path: dist/*.exe
+          - os: windows
+            runner: windows-latest
+            arch: x64
+            variant: client
+            upload_path: dist/*.exe
+          - os: windows
+            runner: windows-11-arm
+            arch: arm64
+            variant: aio
+            upload_path: dist/*.exe
+          - os: windows
+            runner: windows-11-arm
+            arch: arm64
+            variant: client
+            upload_path: dist/*.exe
+          - os: linux
+            runner: ubuntu-24.04
+            arch: x64
+            variant: aio
+            upload_path: |
+              dist/*.deb
+              dist/*.AppImage
+          - os: linux
+            runner: ubuntu-24.04
+            arch: x64
+            variant: client
+            upload_path: |
+              dist/*.deb
+              dist/*.AppImage
+          - os: macos
+            runner: macos-26
+            arch: arm64
+            variant: aio
+            upload_path: dist/*.dmg
+          - os: macos
+            runner: macos-26
+            arch: arm64
+            variant: client
+            upload_path: dist/*.dmg
+          - os: macos
+            runner: macos-15-intel
+            arch: x64
+            variant: aio
+            upload_path: dist/*.dmg
+          - os: macos
+            runner: macos-15-intel
+            arch: x64
+            variant: client
+            upload_path: dist/*.dmg
+
+    env:
+      DESKTOP_OUT_DIR: ${{ github.workspace }}/dist
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+
+      - name: Verify tag matches pubspec version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\)+\([0-9][0-9]*\)$/\1 \2/p' Hodler.Mobile/pubspec.yaml | head -n 1)
+          if [ -z "$VERSION" ]; then
+            echo "::error::Hodler.Mobile/pubspec.yaml must contain version: X.Y.Z+N."
+            exit 1
+          fi
+          read -r PUB_VERSION PUB_CODE <<< "$VERSION"
+          if [ "v$PUB_VERSION" != "$RELEASE_TAG" ]; then
+            echo "::error::Tag $RELEASE_TAG does not match pubspec version $PUB_VERSION."
+            exit 1
+          fi
+          echo "Building $RELEASE_TAG ($PUB_VERSION+$PUB_CODE) for ${{ matrix.os }}-${{ matrix.arch }} ${{ matrix.variant }}"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Set up Flutter
+        if: ${{ !(matrix.os == 'windows' && matrix.arch == 'arm64') }}
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.7"
+          channel: stable
+          cache: true
+
+      - name: Set up Flutter (x64 SDK for Windows ARM64)
+        if: ${{ matrix.os == 'windows' && matrix.arch == 'arm64' }}
+        id: flutter_arm64_sdk
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.7"
+          channel: stable
+          architecture: x64
+          cache: true
+
+      - name: Fetch native ARM64 Dart SDK and Windows engine
+        if: ${{ matrix.os == 'windows' && matrix.arch == 'arm64' }}
+        shell: pwsh
+        run: |
+          # Flutter's release manifest only publishes the x64 Windows SDK, so
+          # subosito installs that on both architectures. On an ARM64 host,
+          # clear the x64 Dart SDK stamp and re-bootstrap to pull the native
+          # arm64 Dart SDK + windows-arm64 engine that `flutter build windows`
+          # uses to select the ARM64 target.
+          $flutterRoot = "${{ steps.flutter_arm64_sdk.outputs.CACHE-PATH }}"
+          if (-not (Test-Path "$flutterRoot\bin\internal\update_dart_sdk.ps1")) {
+            $flutterRoot = Join-Path $flutterRoot "flutter"
+          }
+          Remove-Item -Force "$flutterRoot\bin\cache\engine-dart-sdk.stamp" -ErrorAction SilentlyContinue
+          & "$flutterRoot\bin\internal\update_dart_sdk.ps1"
+          $dartVer = & "$flutterRoot\bin\dart.bat" --version 2>&1 | Out-String
+          Write-Host $dartVer
+          if ($dartVer -notmatch "windows_arm64") {
+            Write-Error "Expected an arm64 Dart SDK but got: $dartVer"
+            exit 1
+          }
+          # The flutter_tools snapshot was built with the x64 Dart VM; rebuild
+          # it with the arm64 VM before precaching the ARM64 Windows engine.
+          Remove-Item -Force "$flutterRoot\bin\cache\flutter_tools.snapshot" -ErrorAction SilentlyContinue
+          Remove-Item -Force "$flutterRoot\bin\cache\flutter_tools.stamp" -ErrorAction SilentlyContinue
+          & "$flutterRoot\bin\flutter.bat" precache --windows
+          $engineDir = "$flutterRoot\bin\cache\artifacts\engine"
+          if (-not (Test-Path "$engineDir\windows-arm64-release")) {
+            Write-Error "Expected windows-arm64-release engine artifacts, found:"
+            Get-ChildItem $engineDir -Directory | Select-Object -ExpandProperty Name | Write-Host
+            exit 1
+          }
+
+      - name: Install Linux toolchain
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config libgtk-3-dev \
+            libsecret-1-dev liblzma-dev dpkg-dev
+
+      - name: Install Inno Setup
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Package Linux
+        if: matrix.os == 'linux'
+        run: |
+          tools/desktop/package_linux.sh "${{ matrix.variant }}" "${{ matrix.arch }}"
+
+      - name: Package Windows
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          ./tools/desktop/package_windows.ps1 -Variant "${{ matrix.variant }}" -Arch "${{ matrix.arch }}"
+
+      - name: Package macOS
+        if: matrix.os == 'macos'
+        run: |
+          tools/desktop/package_macos.sh "${{ matrix.variant }}" "${{ matrix.arch }}"
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.variant }}
+          path: ${{ matrix.upload_path }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish Release Assets
+    needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum hodler-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          files: |
+            dist/hodler-*
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true

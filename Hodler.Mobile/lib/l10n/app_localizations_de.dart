@@ -41,6 +41,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Passwort muss mindestens 6 Zeichen lang sein';
 
   @override
+  String get passwordPolicyRequirements =>
+      'Mindestens 8 Zeichen, darunter ein Großbuchstabe, ein Kleinbuchstabe, eine Ziffer und ein Sonderzeichen.';
+
+  @override
   String get emailValidation => 'Bitte geben Sie eine gültige E-Mail ein';
 
   @override
@@ -1414,7 +1418,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get donationLegalNote =>
-      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Kaffee- und Ko-fi-Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA) oder ko-fi.com (Ko-fi) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters. Die Bitcoin-Schaltfläche zeigt die On-Chain-Adresse dieser Instanz in einem Dialog an; Hodler verarbeitet keine Zahlung.';
+      'Freiwillige Unterstützung. Es handelt sich nicht um eine steuerlich absetzbare Spende, und es entsteht kein Anspruch auf Waren oder Dienstleistungen. Hodler bleibt auch ohne Unterstützung kostenlos und voll funktionsfähig. Die Kaffee-, Ko-fi-, Patreon- und Liberapay-Schaltflächen öffnen buymeacoffee.com (Buy Me a Coffee, USA), ko-fi.com (Ko-fi), patreon.com (Patreon) oder liberapay.com (Liberapay) im Browser; dort gelten die Datenschutzerklärung und die Nutzungsbedingungen des jeweiligen Anbieters. Die Bitcoin-Schaltfläche zeigt die On-Chain-Adresse dieser Instanz in einem Dialog an; Hodler verarbeitet keine Zahlung.';
 
   @override
   String get externalLinkOpenFailed =>
@@ -2103,6 +2107,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get supportKofiButton => 'Unterstütze mich auf Ko-fi';
 
   @override
+  String get supportPatreonButton => 'Unterstütze mich auf Patreon';
+
+  @override
+  String get supportLiberapayButton => 'Unterstütze mich auf Liberapay';
+
+  @override
+  String get supportWaysButton => 'Wege zur Unterstützung';
+
+  @override
   String get landingFinalTitle => 'Bitcoin klarer sehen.';
 
   @override
@@ -2156,7 +2169,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get landingBadgeComingSoon => 'Demnächst';
 
   @override
-  String get landingPikaPodsVote => 'Hodler auf PikaPods? Stimm dafür ab';
+  String get landingBadgeVoteFor => 'Abstimmen für';
 
   @override
   String get landingSiteFinalBody =>
@@ -3250,4 +3263,92 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminRemoveAdmin => 'Administratorrechte entziehen';
+
+  @override
+  String get desktopStartingTitle => 'Hodler wird gestartet';
+
+  @override
+  String get desktopStartingBody =>
+      'Lokaler Server und Datenbank werden eingerichtet. Der erste Start kann einen Moment dauern.';
+
+  @override
+  String get desktopStagePreparing => 'Vorbereitung…';
+
+  @override
+  String get desktopStageInitializingDatabase =>
+      'Lokale Datenbank wird initialisiert…';
+
+  @override
+  String get desktopStageStartingDatabase => 'Lokale Datenbank wird gestartet…';
+
+  @override
+  String get desktopStageStartingApi => 'Hodler-Server wird gestartet…';
+
+  @override
+  String get desktopStageWaitingForServer =>
+      'Warten auf die Bereitschaft des Servers…';
+
+  @override
+  String get desktopStageStopping => 'Lokaler Server wird beendet…';
+
+  @override
+  String get desktopStartupFailedTitle =>
+      'Hodler konnte nicht gestartet werden';
+
+  @override
+  String get desktopStartupFailedBody =>
+      'Der lokale Server wurde nicht gestartet.';
+
+  @override
+  String get desktopLogsLabel => 'Protokolle werden gespeichert in:';
+
+  @override
+  String get desktopRetry => 'Erneut versuchen';
+
+  @override
+  String get desktopQuit => 'Beenden';
+
+  @override
+  String get desktopUpdateAvailable => 'Update verfügbar';
+
+  @override
+  String desktopUpdateAvailableWithVersion(String version) {
+    return 'Hodler $version ist verfügbar.';
+  }
+
+  @override
+  String get desktopUpdateUpgrade => 'Aktualisieren';
+
+  @override
+  String get desktopUpdateDownloading => 'Update wird heruntergeladen…';
+
+  @override
+  String get desktopUpdateInstalling => 'Update wird installiert…';
+
+  @override
+  String get desktopUpdateRestarting =>
+      'Hodler startet neu, um das Update abzuschließen.';
+
+  @override
+  String get desktopUpdateFailed =>
+      'Das Update konnte nicht installiert werden. Versuche es erneut oder lade es von GitHub Releases herunter.';
+
+  @override
+  String get desktopUpdateRetry => 'Erneut versuchen';
+
+  @override
+  String get desktopCheckForUpdates => 'Nach Updates suchen';
+
+  @override
+  String get desktopUpToDate => 'Hodler ist aktuell';
+
+  @override
+  String get desktopCheckingForUpdates => 'Suche nach Updates…';
+
+  @override
+  String get desktopUpdatesDescription =>
+      'Hodler prüft GitHub Releases auf Desktop-Updates.';
+
+  @override
+  String get updates => 'Updates';
 }

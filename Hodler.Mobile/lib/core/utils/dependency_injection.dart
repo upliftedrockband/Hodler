@@ -21,6 +21,7 @@ import '../../features/settings/data/account_deletion_service.dart';
 import '../../features/settings/data/settings_service.dart';
 import '../../features/settings/data/settings_storage_service.dart';
 import '../../features/transactions/data/transaction_service.dart';
+import '../utils/embedded_server.dart';
 import '../application/locale_bloc.dart';
 import '../application/network_bloc.dart';
 import '../application/privacy_cubit.dart';
@@ -147,7 +148,8 @@ void registerServerServices() {
 
 Future<void> registerAuthServices() async {
   final serverStorageService = ServerStorageServiceImpl();
-  final serverUri = await serverStorageService.getServerUri();
+  final serverUri =
+      embeddedServerUriOrNull() ?? await serverStorageService.getServerUri();
   final tokenStorageService = TokenStorageServiceImpl();
   var baseOptions = BaseOptions(
     baseUrl: serverUri ?? '',

@@ -5,10 +5,9 @@ import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
-import 'package:hodler/core/widgets/donate_bitcoin_dialog.dart';
 import 'package:hodler/core/widgets/hodler_buttons.dart';
 import 'package:hodler/core/widgets/settings_section_header.dart';
-import 'package:hodler/core/widgets/support_service_button.dart';
+import 'package:hodler/core/widgets/support_options_dialog.dart';
 import 'package:hodler/features/dashboard/application/portfolio/portfolio_bloc.dart';
 import 'package:hodler/features/settings/application/settings_bloc.dart';
 import 'package:hodler/features/settings/application/settings_state.dart';
@@ -53,52 +52,24 @@ class CommunitySupportSection extends StatelessWidget {
                       openExternalLink(context, AppLinks.githubRepository),
                 ),
               );
-              // The same two provider buttons the public landing page uses,
-              // in their own brand fills, so a visitor who already saw the tip
-              // options recognises them here.
-              final coffee = SupportServiceButton.coffee(
-                label: l10n.supportCoffeeButton,
-                onPressed: () =>
-                    openExternalLink(context, AppLinks.buyMeACoffee),
-              );
-              final kofi = SupportServiceButton.kofi(
-                label: l10n.supportKofiButton,
-                onPressed: () => openExternalLink(context, AppLinks.koFi),
-              );
-              // Bitcoin stays on this device: the button opens the project's
-              // on-chain address in a dialog instead of a provider website.
-              // The presets follow the portfolio's display currency, so the
-              // dialog opens with the same price the rest of the app shows.
-              final bitcoin = SupportServiceButton.bitcoin(
-                label: l10n.supportBitcoinButton,
-                tooltip: l10n.supportBitcoinTooltip,
-                onPressed: () {
-                  final presets = _donationPresets(context);
-                  showDonateBitcoinDialog(
-                    context,
-                    currency: presets.currency,
-                    bitcoinPrice: presets.price,
-                  );
-                },
-              );
               final support = _CommunityActionCard(
                 icon: Icons.local_cafe_outlined,
                 title: l10n.donateTitle,
                 description: l10n.donateSubtitle,
-                // The same provider trio the landing uses: it fills the card's
-                // content width instead of leaving a dead column beside it.
-                actions: SupportServiceButtons(
-                  coffee: coffee,
-                  kofi: kofi,
-                  bitcoin: bitcoin,
-                  // The card's own content measure, not the section's: in the
-                  // two-column layout this card is only half the width.
-                  stacked: SupportServiceButtons.stacksAt(
-                    (wide
-                            ? (constraints.maxWidth - 1) / 2
-                            : constraints.maxWidth) -
-                        _CommunityActionCard.horizontalPadding * 2,
-                  ),
+                // One compact trigger keeps the card from listing five brand
+                // buttons inline; the chooser carries the routes and the
+                // Bitcoin form's currency/price presets.
+                actions: SecondaryButton(
+                  label: l10n.supportWaysButton,
+                  icon: Icons.favorite_border,
+                  onPressed: () {
+                    final presets = _donationPresets(context);
+                    showSupportOptionsDialog(
+                      context,
+                      currency: presets.currency,
+                      bitcoinPrice: presets.price,
+                    );
+                  },
                 ),
               );
 

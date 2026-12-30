@@ -245,6 +245,7 @@ class _RoutingPainter extends CustomPainter {
         style: TextStyle(
           color: color,
           fontFamily: AppThemes.monoFontFamily,
+          fontFamilyFallback: AppThemes.fontFamilyFallback,
           fontSize: size * scale,
           height: 1,
         ),
