@@ -41,6 +41,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Passwort muss mindestens 6 Zeichen lang sein';
 
   @override
+  String get passwordPolicyRequirements =>
+      'Mindestens 8 Zeichen, darunter ein Großbuchstabe, ein Kleinbuchstabe, eine Ziffer und ein Sonderzeichen.';
+
+  @override
   String get emailValidation => 'Bitte geben Sie eine gültige E-Mail ein';
 
   @override

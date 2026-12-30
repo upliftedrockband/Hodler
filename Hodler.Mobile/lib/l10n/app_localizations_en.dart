@@ -41,6 +41,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password must be at least 6 characters long';
 
   @override
+  String get passwordPolicyRequirements =>
+      'Use at least 8 characters, including an uppercase letter, a lowercase letter, a digit and a symbol.';
+
+  @override
   String get emailValidation => 'Please enter a valid email';
 
   @override

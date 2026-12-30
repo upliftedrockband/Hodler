@@ -10,6 +10,7 @@
   "registrationClosedHint": "Die Registrierung ist auf dieser Instanz geschlossen. Bitte den Betreiber um ein Konto.",
   "validationErrorInvalid": "Ups, das reicht leider nicht..",
   "passwordValidation": "Passwort muss mindestens 6 Zeichen lang sein",
+  "passwordPolicyRequirements": "Mindestens 8 Zeichen, darunter ein Großbuchstabe, ein Kleinbuchstabe, eine Ziffer und ein Sonderzeichen.",
   "emailValidation": "Bitte geben Sie eine gültige E-Mail ein",
   "loading": "Lädt...",
   "settings": "Einstellungen",

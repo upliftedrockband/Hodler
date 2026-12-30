@@ -88,6 +88,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           message: dioError.getDioErrorMessage(
             fallback: AuthErrorKeys.registrationFailed,
           ),
+          serverMessage: dioError.badRequestMessage,
         ),
       );
     } on Exception {
@@ -346,11 +347,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         await _clearStoredTokensSafely();
         return emit(AuthError(message: AuthErrorKeys.passwordChangeExpired));
       }
-      final body = error.response?.data;
-      final serverMessage =
-          status == 400 && body is String && body.trim().isNotEmpty
-          ? body.trim()
-          : null;
+      final serverMessage = error.badRequestMessage;
       emit(
         AuthPasswordChangeError(
           token: current.token,

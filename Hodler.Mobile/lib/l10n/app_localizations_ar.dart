@@ -40,6 +40,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordValidation => 'يجب أن تكون كلمة المرور 6 أحرف على الأقل';
 
   @override
+  String get passwordPolicyRequirements =>
+      'استخدم 8 أحرف على الأقل، تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا.';
+
+  @override
   String get emailValidation => 'الرجاء إدخال بريد إلكتروني صالح';
 
   @override

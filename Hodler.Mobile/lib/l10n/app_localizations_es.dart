@@ -42,6 +42,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La contraseña debe tener al menos 6 caracteres';
 
   @override
+  String get passwordPolicyRequirements =>
+      'Usa al menos 8 caracteres, incluyendo una mayúscula, una minúscula, un número y un símbolo.';
+
+  @override
   String get emailValidation =>
       'Por favor, introduce un correo electrónico válido';
 

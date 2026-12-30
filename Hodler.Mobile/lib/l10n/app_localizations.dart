@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Password must be at least 6 characters long'**
   String get passwordValidation;
 
+  /// Password policy shown on the registration form
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters, including an uppercase letter, a lowercase letter, a digit and a symbol.'**
+  String get passwordPolicyRequirements;
+
   /// Email validation message
   ///
   /// In en, this message translates to:

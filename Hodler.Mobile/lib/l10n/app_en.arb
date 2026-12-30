@@ -40,6 +40,10 @@
   "@passwordValidation": {
     "description": "Password validation message"
   },
+  "passwordPolicyRequirements": "Use at least 8 characters, including an uppercase letter, a lowercase letter, a digit and a symbol.",
+  "@passwordPolicyRequirements": {
+    "description": "Password policy shown on the registration form"
+  },
   "emailValidation": "Please enter a valid email",
   "@emailValidation": {
     "description": "Email validation message"

@@ -40,6 +40,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get passwordValidation => 'رمز عبور باید حداقل ۶ کاراکتر باشد';
 
   @override
+  String get passwordPolicyRequirements =>
+      'دست‌کم ۸ نویسه شامل یک حرف بزرگ، یک حرف کوچک، یک رقم و یک نماد استفاده کنید.';
+
+  @override
   String get emailValidation => 'لطفاً یک ایمیل معتبر وارد کنید';
 
   @override

@@ -10,6 +10,7 @@
   "registrationClosedHint": "El registro está cerrado en esta instancia. Pide una cuenta a su propietario.",
   "validationErrorInvalid": "Ups, me temo que esto no es suficiente..",
   "passwordValidation": "La contraseña debe tener al menos 6 caracteres",
+  "passwordPolicyRequirements": "Usa al menos 8 caracteres, incluyendo una mayúscula, una minúscula, un número y un símbolo.",
   "emailValidation": "Por favor, introduce un correo electrónico válido",
   "loading": "Cargando...",
   "settings": "Configuración",

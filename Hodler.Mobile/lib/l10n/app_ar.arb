@@ -10,6 +10,7 @@
   "registrationClosedHint": "التسجيل مغلق في هذه النسخة. اطلب حسابًا من مالكها.",
   "validationErrorInvalid": "للأسف، هذا غير كافٍ..",
   "passwordValidation": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+  "passwordPolicyRequirements": "استخدم 8 أحرف على الأقل، تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا.",
   "emailValidation": "الرجاء إدخال بريد إلكتروني صالح",
   "loading": "جار التحميل...",
   "settings": "الإعدادات",

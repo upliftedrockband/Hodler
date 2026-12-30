@@ -63,7 +63,10 @@ void main() {
       final open = await _serviceWith(adapter).isRegistrationOpen();
 
       expect(open, isFalse);
-      expect(adapter.requests.single.path, RegistrationStatusService.statusPath);
+      expect(
+        adapter.requests.single.path,
+        RegistrationStatusService.statusPath,
+      );
     });
 
     test('returns null when the instance has no status route', () async {
@@ -103,6 +106,38 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Create New Account'), findsOneWidget);
+    });
+
+    testWidgets('requires the server password policy before sign-up', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_form(() async => true));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('registrationPasswordPolicy')),
+        findsOneWidget,
+      );
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'new@example.com');
+      await tester.enterText(fields.at(1), 'weakpass');
+      await tester.pump();
+
+      OutlinedButton registerButton() => tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Create New Account'),
+      );
+      expect(registerButton().onPressed, isNull);
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Login'))
+            .onPressed,
+        isNotNull,
+      );
+
+      await tester.enterText(fields.at(1), 'Str0ng!Pass');
+      await tester.pump();
+
+      expect(registerButton().onPressed, isNotNull);
     });
   });
 }

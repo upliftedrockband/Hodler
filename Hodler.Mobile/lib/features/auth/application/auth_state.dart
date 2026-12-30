@@ -122,7 +122,14 @@ class AuthPasswordChangeError extends AuthPasswordChangeState {
 
 class AuthError extends AuthState {
   final String message;
-  const AuthError({required this.message});
+
+  /// The plain-text reason returned by the API for a rejected request (for
+  /// example a password policy violation or closed registration). When it is
+  /// present, the UI shows it instead of the generic [message] key.
+  final String? serverMessage;
+
+  const AuthError({required this.message, this.serverMessage});
+
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, serverMessage];
 }
