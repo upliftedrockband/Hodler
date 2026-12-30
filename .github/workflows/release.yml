@@ -63,10 +63,21 @@ jobs:
     needs: [ desktop, apk, docker ]
     runs-on: ubuntu-latest
     steps:
-      - name: Download all release artifacts
+      # Download only release artifacts. The Docker build can also leave an
+      # internal buildx cache artifact (*.dockerbuild) in the run, and a
+      # blanket download fails on it.
+      - name: Download desktop artifacts
         uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: desktop-*
+          merge-multiple: true
+
+      - name: Download APK and Docker signature artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: release-*
           merge-multiple: true
 
       - name: Verify complete release asset set
