@@ -91,6 +91,11 @@ class AppThemes {
   static const fontFamily = 'Inter';
   static const monoFontFamily = 'JetBrainsMono';
 
+  /// Bundled fallback for scripts Inter does not cover (Arabic and Persian).
+  /// Set on both themes, so every text style inherits it; the web build cannot
+  /// download Flutter's own Noto fallback because the CSP only allows 'self'.
+  static const fontFamilyFallback = ['NotoSansArabic'];
+
   /// Foreground for the Bitcoin-orange accent surfaces. White on #FC9E30 is
   /// 2.08:1; black is 10.07:1.
   static const onAccent = Colors.black;
@@ -148,6 +153,7 @@ class AppThemes {
           {FontWeight? fontWeight, double? height, double? letterSpacing}) =>
       TextStyle(
         fontFamily: monoFontFamily,
+        fontFamilyFallback: fontFamilyFallback,
         fontSize: fontSize,
         color: color,
         fontWeight: fontWeight,
@@ -264,6 +270,7 @@ class AppThemes {
     primaryColor: primary,
     scaffoldBackgroundColor: bgDark,
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     colorScheme: ColorScheme.dark(
       primary: primary,
       secondary: secondary,
@@ -299,6 +306,7 @@ class AppThemes {
       actionsPadding: EdgeInsetsDirectional.only(end: 12),
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
         color: textDark,
         fontSize: 18,
         fontWeight: FontWeight.w700,
@@ -348,6 +356,7 @@ class AppThemes {
         ),
         textStyle: const TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontWeight: FontWeight.w600,
           fontSize: 15,
         ),
@@ -378,6 +387,7 @@ class AppThemes {
     primaryColor: primary,
     scaffoldBackgroundColor: bgLight,
     fontFamily: fontFamily,
+    fontFamilyFallback: fontFamilyFallback,
     colorScheme: ColorScheme.light(
       primary: primary,
       secondary: primaryDark,
@@ -410,6 +420,7 @@ class AppThemes {
       actionsPadding: EdgeInsetsDirectional.only(end: 12),
       titleTextStyle: TextStyle(
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
         color: textLight,
         fontSize: 18,
         fontWeight: FontWeight.w700,
@@ -461,6 +472,7 @@ class AppThemes {
         ),
         textStyle: const TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontWeight: FontWeight.w600,
           fontSize: 15,
         ),
