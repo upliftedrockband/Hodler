@@ -80,10 +80,11 @@ Release rules:
 1. Bump `version: X.Y.Z+N` and add
    `fastlane/metadata/android/en-US/changelogs/N.txt`.
 2. Merge to `dev`, test, then merge to `main`.
-3. The release workflow tags `main` as `vX.Y.Z` and builds the APK with the
-   pubspec version and version code.
-4. The workflow fails if `vX.Y.Z` already points at another commit. Bump the
-   version instead of reusing it.
+3. Push the `vX.Y.Z` tag on the release commit. The `Release` workflow builds
+   the APK with the pubspec version and version code together with the desktop
+   and Docker assets and publishes one complete GitHub Release.
+4. Every release needs a new tag and version; never reuse a version that has
+   already shipped.
 
 `dev` builds keep their existing `vX.Y.Z-dev.<run number>` tag and use the run
 number as version code, so development builds stay newer than the current stable

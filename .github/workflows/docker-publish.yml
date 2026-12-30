@@ -3,8 +3,7 @@ name: Docker Publish
 on:
   push:
     branches: [ "main", "dev" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
@@ -286,15 +285,22 @@ jobs:
             --output-certificate "hodler-${TAG}.pem" \
             "${IMAGE}@${DIGEST}"
 
-      - name: Attach signature to the GitHub Release
+      - name: Stage release signature bundle
         if: github.ref_type == 'tag'
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          gh release view "${TAG}" >/dev/null 2>&1 \
-            || gh release create "${TAG}" --title "${TAG}" --generate-notes
           cp image-digest.txt "hodler-${TAG}.digest"
-          gh release upload "${TAG}" "hodler-${TAG}.sig" "hodler-${TAG}.pem" "hodler-${TAG}.digest" --clobber
+
+      - name: Upload release signature bundle artifact
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-docker
+          path: |
+            hodler-${{ github.ref_name }}.sig
+            hodler-${{ github.ref_name }}.pem
+            hodler-${{ github.ref_name }}.digest
+          if-no-files-found: error

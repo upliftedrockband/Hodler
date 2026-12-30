@@ -3,12 +3,11 @@ name: Release Desktop
 # Builds the Windows, Linux and macOS desktop releases (All-in-One and client
 # editions) and attaches them to the GitHub Release for the tag.
 on:
-  push:
-    tags: [ "v*.*.*" ]
+  workflow_call:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build and attach (e.g. v1.2.2)"
+        description: "Existing release tag to rebuild desktop assets for (e.g. v1.2.4)"
         required: true
 
 permissions:
@@ -206,12 +205,28 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Tag releases are published by Release workflow after it verifies APK,
+  # container signature and every desktop package. A manual dispatch only
+  # attaches freshly rebuilt desktop assets to an existing release.
   publish:
-    name: Publish Release Assets
+    name: Publish Manual Desktop Rebuild
     needs: build
-    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-') }}
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Require an existing release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ env.RELEASE_TAG }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG does not exist. Push the tag so Release workflow can publish all platforms together."
+            exit 1
+          fi
+
       - name: Download all packages
         uses: actions/download-artifact@v4
         with:
@@ -222,7 +237,7 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          sha256sum hodler-* > SHA256SUMS.txt
+          sha256sum hodler-aio-* hodler-client-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish to GitHub Release

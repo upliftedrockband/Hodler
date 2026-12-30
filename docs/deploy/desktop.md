@@ -126,8 +126,14 @@ signature once certificates are configured.
 
 ## CI
 
-`.github/workflows/release-desktop.yml` builds the matrix of both editions on
-Windows x64/ARM64, Linux x64 and macOS arm64/x64, runs the All-in-One smoke
-test against real bundled PostgreSQL + API, packages each asset, and attaches
-all packages plus `SHA256SUMS.txt` to the GitHub Release for the `v*.*.*` tag
-(or a tag supplied through `workflow_dispatch`).
+A stable `v*.*.*` tag triggers `.github/workflows/release.yml`, which calls the
+desktop, APK and Docker release workflows together. `release-desktop.yml`
+builds the matrix of both editions on Windows x64/ARM64, Linux x64 and macOS
+arm64/x64, runs the All-in-One smoke test against real bundled PostgreSQL + API
+and packages each asset. The final publish job downloads every artifact,
+verifies the complete platform/asset set, generates `SHA256SUMS.txt`, uploads
+the assets to a draft GitHub Release and only then publishes it, so an
+incomplete release can never go live.
+
+A manual `Release Desktop` dispatch rebuilds desktop packages for an **existing**
+release only (it refuses to create a new partial release).
