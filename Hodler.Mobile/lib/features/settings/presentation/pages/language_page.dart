@@ -15,6 +15,19 @@ import '../../application/settings_bloc.dart';
 import '../../application/settings_event.dart';
 import '../../application/settings_state.dart';
 
+/// The "language updated" confirmation in the newly selected language. The
+/// page's own [AppLocalizations] still reflects the previous locale when the
+/// change succeeds, so the message would otherwise arrive in the old language.
+/// Unknown codes fall back to the default locale.
+String languageUpdatedMessage(String languageCode) {
+  final locale = AppLocalizations.supportedLocales.any(
+    (l) => l.languageCode == languageCode,
+  )
+      ? Locale(languageCode)
+      : Locale(SupportedLocale.defaultLocale.code);
+  return lookupAppLocalizations(locale).languageUpdated;
+}
+
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
 
@@ -65,7 +78,12 @@ class _LanguagePageState extends State<LanguagePage> {
             context.read<LocaleBloc>().add(
               ChangeLocale(languageCode: state.languageCode),
             );
-            notificationService.success(context, l10n.languageUpdated);
+            // `l10n` still belongs to the previous locale here, so confirm the
+            // switch in the language the user just picked.
+            notificationService.success(
+              context,
+              languageUpdatedMessage(state.languageCode),
+            );
             Navigator.pop(context);
           } else if (state is SettingsError) {
             notificationService.error(

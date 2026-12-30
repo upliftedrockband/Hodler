@@ -120,7 +120,7 @@ The palette, type and shape all live in `lib/core/utils/theme.dart` and `lib/cor
 
 ## Typography
 
-Inter for everything, JetBrains Mono for quantities that must align (BTC amounts, fees, hashes). Both are bundled under `assets/fonts` and declared in `pubspec.yaml`; nothing is fetched at runtime.
+Inter for everything, JetBrains Mono for quantities that must align (BTC amounts, fees, hashes). Both are bundled under `assets/fonts` and declared in `pubspec.yaml`; nothing is fetched at runtime. Noto Sans Arabic (400–700) is bundled as the fallback for Arabic and Persian, which Inter does not cover.
 
 ### Hierarchy
 

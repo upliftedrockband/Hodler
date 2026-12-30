@@ -16,6 +16,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-A42E2B?style=flat-square&labelColor=111111" alt="AGPL-3.0"></a>
 </p>
 
+https://github.com/user-attachments/assets/739c430b-e3f3-4009-b77d-b7ff2e664599
+
 <p align="center">
   <img src="docs/images/hero-devices.png" alt="The same Hodler portfolio on a laptop, a tablet and a phone" width="100%">
 </p>
