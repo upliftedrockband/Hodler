@@ -3659,7 +3659,7 @@ abstract class AppLocalizations {
   /// No description provided for @landingLanguagesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ten currencies. Five languages. One Bitcoin.'**
+  /// **'Twelve currencies. Five languages. One Bitcoin.'**
   String get landingLanguagesTitle;
 
   /// No description provided for @landingLanguagesBody.

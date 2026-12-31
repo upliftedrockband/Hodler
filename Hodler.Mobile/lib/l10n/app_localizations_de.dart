@@ -1980,7 +1980,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landingLanguagesTitle =>
-      'Zehn Währungen. Fünf Sprachen. Ein Bitcoin.';
+      'Zwölf Währungen. Fünf Sprachen. Ein Bitcoin.';
 
   @override
   String get landingLanguagesBody =>
