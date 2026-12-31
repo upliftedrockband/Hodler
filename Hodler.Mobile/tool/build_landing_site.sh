@@ -67,8 +67,9 @@ cat > "$out/sitemap.xml" <<EOF
 </urlset>
 EOF
 
-# Apache (OVHcloud web hosting): HTTPS only, and revalidate the entry files on
-# every visit because Flutter's output names are not content-hashed.
+# Apache (OVHcloud web hosting): the apex redirects to www, HTTPS only, and
+# revalidate the entry files on every visit because Flutter's output names are
+# not content-hashed.
 cat > "$out/.htaccess" <<'EOF'
 Options -Indexes
 DirectoryIndex index.html
@@ -76,6 +77,8 @@ ErrorDocument 404 /index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^hodlerapp\.eu$ [NC]
+  RewriteRule ^ https://www.hodlerapp.eu%{REQUEST_URI} [L,R=301]
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
