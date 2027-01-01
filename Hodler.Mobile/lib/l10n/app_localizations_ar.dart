@@ -1952,7 +1952,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landingReadSource => 'اقرأ الكود';
 
   @override
-  String get landingLanguagesTitle => 'عشر عملات. خمس لغات. بيتكوين واحد.';
+  String get landingLanguagesTitle => 'اثنتا عشرة عملة. خمس لغات. بيتكوين واحد.';
 
   @override
   String get landingLanguagesBody =>

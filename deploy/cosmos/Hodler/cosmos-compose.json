@@ -29,7 +29,7 @@
     "services": {
         "{ServiceName}": {
             "container_name": "{ServiceName}",
-            "image": "ghcr.io/upliftedrockband/hodler:1.2.0@sha256:e01424c46fa5d6b5fd9db8222aa48e350140041833bed28de0afaf87c99300d6",
+            "image": "ghcr.io/upliftedrockband/hodler:1.2.2@sha256:99df8bf028e2631d01cbcb8dc292dfea6f8edf2dd95b6c703cc0407831c2a681",
             "restart": "unless-stopped",
             "environment": [
                 "POSTGRES_HOST={ServiceName}-postgres",

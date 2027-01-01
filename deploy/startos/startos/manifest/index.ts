@@ -14,7 +14,8 @@ export const manifest = setupManifest({
   images: {
     main: {
       source: {
-        dockerTag: 'ghcr.io/upliftedrockband/hodler:1.2.1',
+        dockerTag:
+          'ghcr.io/upliftedrockband/hodler:1.2.2@sha256:99df8bf028e2631d01cbcb8dc292dfea6f8edf2dd95b6c703cc0407831c2a681',
       },
       arch: ['x86_64', 'aarch64'],
     },

@@ -9,7 +9,7 @@ export const inputSpec = InputSpec.of({
   esploraUrl: Value.text({
     name: i18n('Esplora API'),
     description: i18n(
-      'Esplora-compatible REST API used to read watch-only wallet history. Use your own mempool or Esplora server to keep wallet lookups private. The public default is mempool.space.',
+      'Esplora-compatible REST API used to read watch-only wallet history. Use your own Esplora server to keep wallet lookups private. The public default is mempool.space. The StartOS Mempool service does not provide the endpoints Hodler needs.',
     ),
     required: true,
     default: defaultEsploraUrl,

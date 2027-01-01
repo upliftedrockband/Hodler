@@ -1955,7 +1955,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get landingReadSource => 'کد منبع را بخوان';
 
   @override
-  String get landingLanguagesTitle => 'ده ارز. پنج زبان. یک بیت‌کوین.';
+  String get landingLanguagesTitle => 'دوازده ارز. پنج زبان. یک بیت‌کوین.';
 
   @override
   String get landingLanguagesBody =>

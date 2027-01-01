@@ -30,6 +30,6 @@ docker buildx imagetools inspect <image>:<version> --format '{{.Manifest.Digest}
 ```
 
 - **Hodler:** drop the leading `v` from the release tag and pin the multi-arch digest at
-  `images.main.source.dockerTag`. Since 1.2.1 the image builds the web client with
-  `--no-web-resources-cdn`, so no wrapper Dockerfile or gstatic patch is needed.
+  `images.main.source.dockerTag`. The upstream image builds the web client with
+  `--no-web-resources-cdn`, so the package pins it directly without a wrapper Dockerfile.
 - **PostgreSQL:** use the exact `16.x-alpine` tag.

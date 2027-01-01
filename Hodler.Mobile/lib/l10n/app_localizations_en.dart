@@ -1956,7 +1956,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get landingLanguagesTitle =>
-      'Ten currencies. Five languages. One Bitcoin.';
+      'Twelve currencies. Five languages. One Bitcoin.';
 
   @override
   String get landingLanguagesBody =>
