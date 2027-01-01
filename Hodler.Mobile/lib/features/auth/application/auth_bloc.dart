@@ -411,6 +411,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  /// Refreshes the access token, sharing one in-flight refresh between
+  /// callers. Used by [AuthInterceptor] to retry an expired request.
+  Future<bool> refreshAccessToken() => _refreshTokenInternal();
+
   Future<bool> _refreshTokenInternal() async {
     final currentCompleter = _refreshCompleter;
     if (currentCompleter != null && !currentCompleter.isCompleted) {

@@ -14,6 +14,8 @@ const _authPaths = {
   '/api/auth/2fa',
   // An expired password change token is handled by the change screen itself.
   '/api/auth/password/complete',
+  // A failed refresh is handled by the caller that awaited it.
+  '/api/auth/refresh',
 };
 
 /// Routes whose 401 means "wrong password or code", not an expired session.
@@ -51,14 +53,31 @@ bool shouldLogoutOnUnauthorized({
   return hadCredentials;
 }
 
+const _retriedKey = 'hodler.auth.retried';
+
 class AuthInterceptor extends Interceptor {
   final TokenStorageService tokenStorage;
+  final Dio? dio;
   AuthBloc? authBloc;
+  Future<bool>? _refreshInFlight;
 
-  AuthInterceptor({required this.tokenStorage});
+  AuthInterceptor({required this.tokenStorage, this.dio});
 
   void setAuthBloc(AuthBloc bloc) {
     authBloc = bloc;
+  }
+
+  /// Refreshes the access token once for every concurrent 401.
+  Future<bool> _refreshAccessToken(AuthBloc bloc) {
+    final pending = _refreshInFlight;
+    if (pending != null) return pending;
+    final future = bloc.refreshAccessToken();
+    _refreshInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_refreshInFlight, future)) {
+        _refreshInFlight = null;
+      }
+    });
   }
 
   @override
@@ -78,16 +97,38 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    if (err.response?.statusCode == 401 &&
-        shouldLogoutOnUnauthorized(
-          path: err.requestOptions.path,
-          state: authBloc?.state,
-          hadCredentials: err.requestOptions.headers.containsKey(
-            'Authorization',
-          ),
+    final bloc = authBloc;
+    final options = err.requestOptions;
+    if (bloc == null ||
+        err.response?.statusCode != 401 ||
+        !shouldLogoutOnUnauthorized(
+          path: options.path,
+          state: bloc.state,
+          hadCredentials: options.headers.containsKey('Authorization'),
         )) {
-      authBloc?.add(LogoutEvent());
+      return handler.next(err);
     }
-    return handler.next(err);
+
+    if (options.extra[_retriedKey] == true) {
+      bloc.add(LogoutEvent());
+      return handler.next(err);
+    }
+
+    final refreshed = await _refreshAccessToken(bloc);
+    final token = refreshed ? await tokenStorage.getAccessToken() : null;
+    final client = dio;
+    if (!refreshed || token == null || token.isEmpty || client == null) {
+      bloc.add(LogoutEvent());
+      return handler.next(err);
+    }
+
+    options.headers['Authorization'] = 'Bearer $token';
+    options.extra[_retriedKey] = true;
+    try {
+      final response = await client.fetch(options);
+      return handler.resolve(response);
+    } on DioException catch (retryError) {
+      return handler.next(retryError);
+    }
   }
 }
