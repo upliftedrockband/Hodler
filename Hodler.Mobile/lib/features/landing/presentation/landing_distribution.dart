@@ -98,7 +98,6 @@ class DistributionCatalog {
       url: AppLinks.start9Community,
     ),
     DistributionChannel.planned(name: 'CasaOS', asset: '$_dir/casaos.png'),
-    DistributionChannel.planned(name: 'Dokploy', asset: '$_dir/dokploy.png'),
     DistributionChannel.planned(
       name: 'Cosmos Cloud',
       asset: '$_dir/cosmos.png',

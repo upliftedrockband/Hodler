@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the icons and gallery images used by the self-hosting app stores.
 
-Umbrel, Start9, CasaOS, Cosmos, Dokploy, Zenith, TryDirect and PikaPods all ask for some mix of a square icon (SVG, PNG or JPEG)
+Umbrel, Start9, CasaOS, Cosmos, Zenith, TryDirect and PikaPods all ask for some mix of a square icon (SVG, PNG or JPEG)
 and a few wide screenshots. Everything here is derived from files already in the
 repository, so the output is deterministic:
 
@@ -18,7 +18,7 @@ Outputs land in ``deploy/assets``:
 =========================  ===========  =====================================
 File                       Size         Used by
 =========================  ===========  =====================================
-icon.svg                   vector       Umbrel, Dokploy, Cosmos
+icon.svg                   vector       Umbrel, Cosmos
 icon-256.png               256 x 256    CasaOS, Start9
 icon-512.png               512 x 512    Zenith, PikaPods, TryDirect
 gallery/1.jpg .. 3.jpg     1440 x 900   Umbrel gallery, screenshots elsewhere

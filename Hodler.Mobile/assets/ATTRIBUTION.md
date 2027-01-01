@@ -52,7 +52,7 @@ host or app store a badge links to. Nothing is fetched at runtime.
   from https://gitlab.com/fdroid/artwork on a white plate.
 - Obtainium: `assets/graphics/icon.svg` from
   https://github.com/ImranR98/Obtainium, trimmed onto a white plate.
-- Zapstore, Zenith, TryDirect, PikaPods, Umbrel, Start9 and Dokploy: each
+- Zapstore, Zenith, TryDirect, PikaPods, Umbrel and Start9: each
   organisation's GitHub avatar (`github.com/<org>.png`); TryDirect and PikaPods
   are placed on a white plate.
 - CasaOS: the symbol cut from IceWhaleTech's published CasaOS banner
