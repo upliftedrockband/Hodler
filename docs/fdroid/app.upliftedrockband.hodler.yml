@@ -66,7 +66,8 @@ Builds:
       - stacker.yml
       - zenith-compose.yml
     prebuild:
-      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p' ../.github/workflows/release-apk.yml | head -n 1)
+      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p'
+        ../.github/workflows/release-apk.yml | head -n 1)
       - '[[ $flutterVersion ]]'
       - git -C $$flutter$$ checkout -f "$flutterVersion"
       - export repo=/home/runner/work/Hodler/Hodler
@@ -129,7 +130,8 @@ Builds:
       - stacker.yml
       - zenith-compose.yml
     prebuild:
-      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p' ../.github/workflows/release-apk.yml | head -n 1)
+      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p'
+        ../.github/workflows/release-apk.yml | head -n 1)
       - '[[ $flutterVersion ]]'
       - git -C $$flutter$$ checkout -f "$flutterVersion"
       - export repo=/home/runner/work/Hodler/Hodler
@@ -192,7 +194,8 @@ Builds:
       - stacker.yml
       - zenith-compose.yml
     prebuild:
-      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p' ../.github/workflows/release-apk.yml | head -n 1)
+      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p'
+        ../.github/workflows/release-apk.yml | head -n 1)
       - '[[ $flutterVersion ]]'
       - git -C $$flutter$$ checkout -f "$flutterVersion"
       - export repo=/home/runner/work/Hodler/Hodler
