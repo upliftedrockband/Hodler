@@ -66,7 +66,7 @@ class TransactionInfoDto implements TransactionDetails {
     return TransactionInfoDto(
       id: json['id'] as String? ?? '',
       timestamp:
-          DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.tryParse(json['timestamp'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
       btcAmount: (json['btcAmount'] as num?)?.toDouble() ?? 0,
       fiatAmount: FiatAmountDto.fromJson(
@@ -95,7 +95,7 @@ class TransactionInfoDto implements TransactionDetails {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'timestamp': timestamp.toIso8601String(),
+      'timestamp': timestamp.toUtc().toIso8601String(),
       'btcAmount': btcAmount,
       'fiatAmount': fiatAmount.toJson(),
       'marketPrice': marketPrice.toJson(),
