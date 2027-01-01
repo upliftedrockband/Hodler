@@ -2119,6 +2119,64 @@ class AppLocalizationsAr extends AppLocalizations {
       'هل لديك خادم منزلي؟ ثبّت Hodler من متجر تطبيقاته المجتمعي واحتفظ بأرقامك على أجهزة تملكها.';
 
   @override
+  String get landingDesktopTitle => 'احصل على تطبيق سطح المكتب';
+
+  @override
+  String get landingDesktopBody =>
+      'مثبّتات لنظامي Windows وmacOS وLinux. تتضمن نسخة All-in-One خادمها المحلي وقاعدة بياناتها؛ يتصل Client بخادم تشغّله بالفعل.';
+
+  @override
+  String landingDesktopLatestVersion(String version) {
+    return 'أحدث إصدار $version';
+  }
+
+  @override
+  String get landingDesktopLatestRelease => 'أحدث إصدار على GitHub';
+
+  @override
+  String get landingDesktopWindows => 'Windows';
+
+  @override
+  String get landingDesktopMacos => 'macOS';
+
+  @override
+  String get landingDesktopLinux => 'Linux';
+
+  @override
+  String get landingDesktopAllInOneTitle => 'All-in-One';
+
+  @override
+  String get landingDesktopRecommended => 'موصى به';
+
+  @override
+  String get landingDesktopAllInOneBody =>
+      'تطبيق Hodler لسطح المكتب مع خادمه المحلي وقاعدة بيانات PostgreSQL الخاصة به. يبقى ملفك على هذا الجهاز.';
+
+  @override
+  String get landingDesktopClientTitle => 'عميل سطح المكتب';
+
+  @override
+  String get landingDesktopClientBody =>
+      'تطبيق سطح المكتب فقط. صله بخادم Hodler تشغّله بالفعل.';
+
+  @override
+  String get landingDesktopArchX64 => 'x64';
+
+  @override
+  String get landingDesktopArchArm64 => 'ARM64';
+
+  @override
+  String landingDesktopDownload(String format) {
+    return 'تنزيل $format';
+  }
+
+  @override
+  String get landingDesktopChecksums => 'مجاميع SHA256';
+
+  @override
+  String get landingDesktopAllReleases => 'جميع الإصدارات';
+
+  @override
   String get landingBadgeGetItOn => 'احصل عليه من';
 
   @override

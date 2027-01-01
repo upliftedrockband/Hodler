@@ -2157,6 +2157,64 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du betreibst schon einen Homeserver? Installiere Hodler aus seinem Community-App-Store und behalte deine Zahlen auf deiner eigenen Hardware.';
 
   @override
+  String get landingDesktopTitle => 'Die Desktop-App holen';
+
+  @override
+  String get landingDesktopBody =>
+      'Installationsdateien für Windows, macOS und Linux. Die All-in-One-Ausgabe enthält ihren eigenen lokalen Server und ihre Datenbank; der Client verbindet sich mit einem Server, den du bereits betreibst.';
+
+  @override
+  String landingDesktopLatestVersion(String version) {
+    return 'Neueste Version $version';
+  }
+
+  @override
+  String get landingDesktopLatestRelease => 'Neueste Version auf GitHub';
+
+  @override
+  String get landingDesktopWindows => 'Windows';
+
+  @override
+  String get landingDesktopMacos => 'macOS';
+
+  @override
+  String get landingDesktopLinux => 'Linux';
+
+  @override
+  String get landingDesktopAllInOneTitle => 'All-in-One';
+
+  @override
+  String get landingDesktopRecommended => 'Empfohlen';
+
+  @override
+  String get landingDesktopAllInOneBody =>
+      'Hodler Desktop mit eigenem lokalen Server und PostgreSQL-Datenbank. Dein Portfolio bleibt auf diesem Computer.';
+
+  @override
+  String get landingDesktopClientTitle => 'Desktop-Client';
+
+  @override
+  String get landingDesktopClientBody =>
+      'Nur die Desktop-App. Verbinde sie mit einem Hodler-Server, den du bereits betreibst.';
+
+  @override
+  String get landingDesktopArchX64 => 'x64';
+
+  @override
+  String get landingDesktopArchArm64 => 'ARM64';
+
+  @override
+  String landingDesktopDownload(String format) {
+    return '$format herunterladen';
+  }
+
+  @override
+  String get landingDesktopChecksums => 'SHA256-Prüfsummen';
+
+  @override
+  String get landingDesktopAllReleases => 'Alle Versionen';
+
+  @override
   String get landingBadgeGetItOn => 'Erhältlich bei';
 
   @override
