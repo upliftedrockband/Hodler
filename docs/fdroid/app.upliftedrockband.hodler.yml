@@ -79,10 +79,10 @@ MaintainerNotes: |-
   so the two channels cannot update each other; switching channels requires a
   reinstall.
 
-  Assets: the landing hero photo is by Norman Wozny on Unsplash under the
-  Unsplash License (not CC0). Source and attribution are recorded in
-  Hodler.Mobile/assets/ATTRIBUTION.md. Inter and JetBrains Mono are OFL-1.1 and
-  their license texts ship in Hodler.Mobile/assets/fonts.
+  Assets: the landing hero (assets/images/landing/hero-3d.png) is an original
+  generated glass-coin render made for Hodler under AGPL-3.0-only; its origin
+  is recorded in Hodler.Mobile/assets/ATTRIBUTION.md. Inter and JetBrains Mono
+  are OFL-1.1 and their license texts ship in Hodler.Mobile/assets/fonts.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$

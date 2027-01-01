@@ -180,15 +180,13 @@ matches Flutter's default `ndkVersion` 28.2.13676358. The recipe removes the
 
 ## 6. Assets and licensing
 
-- `Hodler.Mobile/assets/ATTRIBUTION.md` records the hero photograph's author,
-  source, license and modifications.
+- `Hodler.Mobile/assets/ATTRIBUTION.md` records the origin, license and changes
+  of the landing hero artwork and the bundled brand marks.
 - `Hodler.Mobile/THIRD_PARTY_NOTICES.md` covers fonts, Flutter/Dart packages,
   artwork and brand marks.
-- The hero photo is under the **Unsplash License**, not CC0/PD. The license
-  permits free commercial and non-commercial use in applications, but it is not
-  an FSF-approved license. If F-Droid asks for a stricter asset license, replace
-  it with a CC0/public-domain image or an original render and update the
-  attribution file.
+- The landing hero is `assets/images/landing/hero-3d.png`, an original
+  generated glass-coin render made for Hodler and distributed under
+  AGPL-3.0-only; no third-party stock photograph is bundled.
 
 ## 7. After publication
 
