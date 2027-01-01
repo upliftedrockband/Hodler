@@ -32,8 +32,8 @@ web, image_picker, world_flags, qr_flutter, local_auth, package_info_plus.
 - The Hodler mark, wordmark, launcher icon, splash artwork, interface graphics
   and screenshots are original project assets, distributed under
   AGPL-3.0-only.
-- The landing hero photograph is by Norman Wozny on Unsplash and is used under
-  the Unsplash License. Source, author and modifications are recorded in
+- The landing hero artwork (`hero-3d.png`) is an original generated
+  glass-coin render made for Hodler; its origin and changes are recorded in
   `Hodler.Mobile/assets/ATTRIBUTION.md`.
 - Flag graphics come from the `world_flags` package assets; see that package's
   license.

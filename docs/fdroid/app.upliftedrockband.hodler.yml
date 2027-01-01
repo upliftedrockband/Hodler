@@ -5,12 +5,14 @@
 # metadata/app.upliftedrockband.hodler.yml in fdroiddata; its AutoUpdateMode
 # keeps it current from the vX.Y.Z tags in this repository.
 #
-# Verified locally with fdroidserver 2.4.6:
+# Based on templates/build-flutter.yml with the srclibs Flutter workflow and
+# split-per-ABI builds. Verified locally with fdroidserver 2.4.6:
 #   fdroid lint app.upliftedrockband.hodler
 #   fdroid checkupdates app.upliftedrockband.hodler
 #
-# `commit:` must name the tagged release commit that contains
-# Hodler.Mobile/fastlane and the matching pubspec version.
+# `commit:` must name a commit that contains Hodler.Mobile/fastlane, the
+# matching pubspec version and the split-per-ABI versionCode override in
+# Hodler.Mobile/android/app/build.gradle.
 #
 # See docs/deploy/f-droid.md for the release and submission process.
 
@@ -30,15 +32,18 @@ RepoType: git
 Repo: https://github.com/upliftedrockband/Hodler.git
 
 Builds:
-  - versionName: 1.2.2
-    versionCode: 6
-    commit: bc3cbcb16c21fbf3ab9cb15fe6831a02f7d538f0
+  - versionName: 1.2.5
+    versionCode: 91
+    commit: 1b66e42c288fc2b120803de57ea9f3b1dc465e09
     subdir: Hodler.Mobile
-    output: build/app/outputs/flutter-apk/app-release.apk
+    sudo:
+      - mkdir -p /home/runner/work/Hodler
+      - rm -rf /home/runner/work/Hodler/Hodler
+      - chown -R vagrant /home/runner/work/Hodler
+    output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
     srclibs:
-      - flutter@3.44.7
+      - flutter@stable
     rm:
-      - .github
       - .railway
       - Hodler.ApiService
       - Hodler.ApiService.Tests
@@ -50,42 +55,208 @@ Builds:
       - Hodler.Integration.ExternalApis
       - Hodler.Integration.Repositories
       - Hodler.ServiceDefaults
+      - Hodler.Mobile/linux
+      - Hodler.Mobile/macos
+      - Hodler.Mobile/web
+      - Hodler.Mobile/windows
       - docs
       - tools
       - aspire.config.json
       - docker-compose.yaml
       - stacker.yml
       - zenith-compose.yml
-    build:
+    prebuild:
+      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p' ../.github/workflows/release-apk.yml | head -n 1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f "$flutterVersion"
+      - export repo=/home/runner/work/Hodler/Hodler
+      - cd ../..
+      - mv app.upliftedrockband.hodler $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter config --no-analytics
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
-      - $$flutter$$/bin/flutter build apk --release
+      - popd
+      - popd
+      - mv $repo app.upliftedrockband.hodler
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/runner/work/Hodler/Hodler
+      - cd ../..
+      - mv app.upliftedrockband.hodler $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd Hodler.Mobile
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-arm"
+      - popd
+      - popd
+      - mv $repo app.upliftedrockband.hodler
+    ndk: r28c
+
+  - versionName: 1.2.5
+    versionCode: 92
+    commit: 1b66e42c288fc2b120803de57ea9f3b1dc465e09
+    subdir: Hodler.Mobile
+    sudo:
+      - mkdir -p /home/runner/work/Hodler
+      - rm -rf /home/runner/work/Hodler/Hodler
+      - chown -R vagrant /home/runner/work/Hodler
+    output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - .railway
+      - Hodler.ApiService
+      - Hodler.ApiService.Tests
+      - Hodler.AppHost
+      - Hodler.Application
+      - Hodler.Contracts
+      - Hodler.Domain
+      - Hodler.Domain.Tests
+      - Hodler.Integration.ExternalApis
+      - Hodler.Integration.Repositories
+      - Hodler.ServiceDefaults
+      - Hodler.Mobile/linux
+      - Hodler.Mobile/macos
+      - Hodler.Mobile/web
+      - Hodler.Mobile/windows
+      - docs
+      - tools
+      - aspire.config.json
+      - docker-compose.yaml
+      - stacker.yml
+      - zenith-compose.yml
+    prebuild:
+      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p' ../.github/workflows/release-apk.yml | head -n 1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f "$flutterVersion"
+      - export repo=/home/runner/work/Hodler/Hodler
+      - cd ../..
+      - mv app.upliftedrockband.hodler $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd Hodler.Mobile
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - popd
+      - mv $repo app.upliftedrockband.hodler
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/runner/work/Hodler/Hodler
+      - cd ../..
+      - mv app.upliftedrockband.hodler $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd Hodler.Mobile
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-arm64"
+      - popd
+      - popd
+      - mv $repo app.upliftedrockband.hodler
+    ndk: r28c
+
+  - versionName: 1.2.5
+    versionCode: 93
+    commit: 1b66e42c288fc2b120803de57ea9f3b1dc465e09
+    subdir: Hodler.Mobile
+    sudo:
+      - mkdir -p /home/runner/work/Hodler
+      - rm -rf /home/runner/work/Hodler/Hodler
+      - chown -R vagrant /home/runner/work/Hodler
+    output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    srclibs:
+      - flutter@stable
+    rm:
+      - .railway
+      - Hodler.ApiService
+      - Hodler.ApiService.Tests
+      - Hodler.AppHost
+      - Hodler.Application
+      - Hodler.Contracts
+      - Hodler.Domain
+      - Hodler.Domain.Tests
+      - Hodler.Integration.ExternalApis
+      - Hodler.Integration.Repositories
+      - Hodler.ServiceDefaults
+      - Hodler.Mobile/linux
+      - Hodler.Mobile/macos
+      - Hodler.Mobile/web
+      - Hodler.Mobile/windows
+      - docs
+      - tools
+      - aspire.config.json
+      - docker-compose.yaml
+      - stacker.yml
+      - zenith-compose.yml
+    prebuild:
+      - flutterVersion=$(sed -nE 's/.*flutter-version:[[:space:]]*"([^"]+)".*/\1/p' ../.github/workflows/release-apk.yml | head -n 1)
+      - '[[ $flutterVersion ]]'
+      - git -C $$flutter$$ checkout -f "$flutterVersion"
+      - export repo=/home/runner/work/Hodler/Hodler
+      - cd ../..
+      - mv app.upliftedrockband.hodler $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd Hodler.Mobile
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get --enforce-lockfile
+      - popd
+      - popd
+      - mv $repo app.upliftedrockband.hodler
+    scandelete:
+      - .pub-cache
+    build:
+      - export repo=/home/runner/work/Hodler/Hodler
+      - cd ../..
+      - mv app.upliftedrockband.hodler $repo
+      - pushd $repo
+      - export PUB_CACHE=$(pwd)/.pub-cache
+      - pushd Hodler.Mobile
+      - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-x64"
+      - popd
+      - popd
+      - mv $repo app.upliftedrockband.hodler
     ndk: r28c
 
 MaintainerNotes: |-
-  Monorepo: only Hodler.Mobile is built; the .NET backend and the deployment
-  files are removed before the scanner runs. The Android app is a client for a
-  user-supplied, self-hostable Hodler server and ships no default backend.
+  Monorepo: only Hodler.Mobile is built; the .NET backend, desktop/web
+  platform folders and deployment files are removed before the scanner runs.
+  The Android app is a client for a user-supplied, self-hostable Hodler server
+  and ships no default backend.
 
-  Toolchain: Flutter 3.44.7 via srclibs, NDK r28c (Flutter's default
-  ndkVersion 28.2.13676358), Gradle wrapper 8.11.1 / AGP 8.9.1. The buildserver's
-  default JDK 21 is sufficient; no extra packages are installed.
+  Template: follows templates/build-flutter.yml with Flutter from srclibs
+  rather than a submodule. The prebuild step extracts the Flutter version from
+  .github/workflows/release-apk.yml (currently 3.44.7) and checks out that
+  revision in the flutter@stable srclib, then runs pub get with the pub cache
+  inside the checked-out repo so the scanner sees it. NDK r28c (Flutter's
+  default ndkVersion 28.2.13676358); Gradle wrapper 8.11.1 / AGP 8.9.1. The
+  buildserver's default JDK 21 is sufficient; no extra packages are installed.
 
   Versioning: Hodler.Mobile/pubspec.yaml holds "version: X.Y.Z+N", where N is
-  the Android versionCode. UpdateCheckData reads it. Stable tags are vX.Y.Z;
-  -dev.N tags are prereleases and excluded by the tag regex.
+  the base Android versionCode. Split-per-ABI builds use
+  versionCode = N * 10 + ABI code (armeabi-v7a=1, arm64-v8a=2, x86_64=3), so
+  1.2.5+9 produces 91, 92 and 93; VercodeOperation applies the same mapping.
+  UpdateCheckData reads the base N. Stable tags are vX.Y.Z; -dev.N tags are
+  prereleases and excluded by the tag regex.
 
   Signing: F-Droid signs the APK. GitHub Releases use a separate release key,
   so the two channels cannot update each other; switching channels requires a
   reinstall.
 
-  Assets: the landing hero photo is by Norman Wozny on Unsplash under the
-  Unsplash License (not CC0). Source and attribution are recorded in
-  Hodler.Mobile/assets/ATTRIBUTION.md. Inter and JetBrains Mono are OFL-1.1 and
-  their license texts ship in Hodler.Mobile/assets/fonts.
+  Assets: the landing hero (assets/images/landing/hero-3d.png) is an original
+  generated glass-coin render made for Hodler under AGPL-3.0-only; its origin
+  is recorded in Hodler.Mobile/assets/ATTRIBUTION.md. Inter and JetBrains Mono
+  are OFL-1.1 and their license texts ship in Hodler.Mobile/assets/fonts.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
 UpdateCheckData: Hodler.Mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.2.2
-CurrentVersionCode: 6
+CurrentVersion: 1.2.5
+CurrentVersionCode: 93

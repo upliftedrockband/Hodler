@@ -1,17 +1,16 @@
 # .github/workflows/release-apk.yml
 name: Release APK
 
-# Builds an APK for every client change merged into main or dev, and for
-# manually pushed v*.*.* tags.
+# Builds an APK for every client change merged into dev, and is called by
+# release.yml for stable v*.*.* tags so the APK ships together with the desktop
+# and Docker assets in one complete GitHub Release.
 #
 # Branch builds are versioned from Hodler.Mobile/pubspec.yaml:
-#   main -> v<version>                    (stable; +N is the Android version code)
-#   dev  -> v<version>-dev.<run number>   (prerelease)
+#   dev -> v<version>-dev.<run number>   (prerelease)
 #
-# A stable build fails when its version is already tagged at another commit, so
-# every release needs its pubspec version bumped first. F-Droid builds the same
-# stable tags and reads the same pubspec, so both stores agree on versionName
-# and versionCode.
+# Stable releases need their pubspec version bumped first and are created only
+# by pushing a v*.*.* tag; F-Droid reads the same tag and pubspec, so both
+# stores agree on versionName and versionCode.
 #
 # Release APKs are signed with the permanent key in the ANDROID_KEYSTORE_*
 # secrets. The workflow refuses to publish a debug-signed build. F-Droid builds
@@ -23,11 +22,11 @@ name: Release APK
 # behind.
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ dev ]
     paths:
       - "Hodler.Mobile/**"
       - ".github/workflows/release-apk.yml"
-    tags: [ "v*.*.*" ]
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
@@ -78,15 +77,6 @@ jobs:
                 exit 1
                 ;;
             esac
-          elif [ "$REF_NAME" = "main" ]; then
-            TAG="v$PUBSPEC_VERSION"
-            # Reuse a tag only when it already points at this commit; otherwise
-            # the release would rebuild a version that has already shipped.
-            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null \
-               && [ "$(git rev-list -n1 "$TAG")" != "$(git rev-parse HEAD)" ]; then
-              echo "::error::Tag $TAG already points at another commit; bump version in Hodler.Mobile/pubspec.yaml."
-              exit 1
-            fi
           else
             TAG="v$PUBSPEC_VERSION-dev.$RUN_NUMBER"
           fi
@@ -181,7 +171,16 @@ jobs:
       - name: Rename APK
         run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/hodler-${{ steps.version.outputs.tag }}.apk
 
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: Hodler.Mobile/build/app/outputs/flutter-apk/hodler-${{ steps.version.outputs.tag }}.apk
+          if-no-files-found: error
+
+      # Stable tags are published as one complete release by release.yml.
       - name: Create GitHub Release
+        if: ${{ github.ref_type != 'tag' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}

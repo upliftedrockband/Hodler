@@ -108,12 +108,15 @@ void main() {
       expect(find.text('Create New Account'), findsOneWidget);
     });
 
-    testWidgets('requires the server password policy before sign-up', (
+    testWidgets('explains the server password policy on sign-up', (
       tester,
     ) async {
       await tester.pumpWidget(_form(() async => true));
       await tester.pumpAndSettle();
 
+      const policy =
+          'Use at least 8 characters, including an uppercase letter, '
+          'a lowercase letter, a digit and a symbol.';
       expect(
         find.byKey(const Key('registrationPasswordPolicy')),
         findsOneWidget,
@@ -123,10 +126,13 @@ void main() {
       await tester.enterText(fields.at(1), 'weakpass');
       await tester.pump();
 
-      OutlinedButton registerButton() => tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Create New Account'),
+      final registerFinder = find.widgetWithText(
+        OutlinedButton,
+        'Create New Account',
       );
-      expect(registerButton().onPressed, isNull);
+      OutlinedButton registerButton() =>
+          tester.widget<OutlinedButton>(registerFinder);
+      expect(registerButton().onPressed, isNotNull);
       expect(
         tester
             .widget<FilledButton>(find.widgetWithText(FilledButton, 'Login'))
@@ -134,9 +140,16 @@ void main() {
         isNotNull,
       );
 
-      await tester.enterText(fields.at(1), 'Str0ng!Pass');
-      await tester.pump();
+      await tester.tap(registerFinder);
+      await tester.pumpAndSettle();
 
+      // The persistent hint plus the validation error under the field.
+      expect(find.text(policy), findsNWidgets(2));
+
+      await tester.enterText(fields.at(1), 'Str0ng!Pass');
+      await tester.pumpAndSettle();
+
+      expect(find.text(policy), findsOneWidget);
       expect(registerButton().onPressed, isNotNull);
     });
   });

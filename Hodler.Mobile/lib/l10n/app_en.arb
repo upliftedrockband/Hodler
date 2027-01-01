@@ -628,6 +628,18 @@
   "@transactionDeleted": {
     "description": "Transaction deleted notification"
   },
+  "exportTransactions": "Export",
+  "@exportTransactions": {
+    "description": "Button that exports the transaction ledger as a CSV report"
+  },
+  "transactionsExportSuccess": "Transactions exported successfully",
+  "@transactionsExportSuccess": {
+    "description": "Notification shown after a CSV export is saved"
+  },
+  "transactionsExportError": "Failed to export transactions",
+  "@transactionsExportError": {
+    "description": "Notification shown when the CSV export could not be saved"
+  },
   "pleaseSelectTransactionType": "Please select a transaction type",
   "@pleaseSelectTransactionType": {
     "description": "Validation for transaction type"
@@ -1960,6 +1972,42 @@
   "landingGetDeployBody": "A hosting platform starts your own Hodler server with the database and secrets already set up. The instance is yours; the platform only runs the machine.",
   "landingGetStoresTitle": "Available on",
   "landingGetStoresBody": "Already run a home server? Install Hodler from its community app store and keep the numbers on hardware you own.",
+  "landingDesktopTitle": "Get the desktop app",
+  "landingDesktopBody": "Installers for Windows, macOS and Linux. The All-in-One edition includes its own local server and database; the Client connects to a server you already run.",
+  "landingDesktopLatestVersion": "Latest release {version}",
+  "@landingDesktopLatestVersion": {
+    "description": "Version badge showing the latest GitHub desktop release tag",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "landingDesktopLatestRelease": "Latest release on GitHub",
+  "@landingDesktopLatestRelease": {
+    "description": "Fallback version badge when no release tag was injected at build time"
+  },
+  "landingDesktopWindows": "Windows",
+  "landingDesktopMacos": "macOS",
+  "landingDesktopLinux": "Linux",
+  "landingDesktopAllInOneTitle": "All-in-One",
+  "landingDesktopRecommended": "Recommended",
+  "landingDesktopAllInOneBody": "Hodler desktop plus its own local server and PostgreSQL database. Your portfolio stays on this computer.",
+  "landingDesktopClientTitle": "Desktop Client",
+  "landingDesktopClientBody": "Just the desktop app. Connect it to a Hodler server you already run.",
+  "landingDesktopArchX64": "x64",
+  "landingDesktopArchArm64": "ARM64",
+  "landingDesktopDownload": "Download {format}",
+  "@landingDesktopDownload": {
+    "description": "Download button label; {format} is the installer extension or package type",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "landingDesktopChecksums": "SHA256 checksums",
+  "landingDesktopAllReleases": "All releases",
   "landingBadgeGetItOn": "Get it on",
   "@landingBadgeGetItOn": {
     "description": "Small upper line of a store badge above the store name, as in GET IT ON GitHub"

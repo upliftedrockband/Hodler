@@ -32,7 +32,10 @@ void main() {
 
       Material appBarMaterial() => tester.widget<Material>(
         find
-            .descendant(of: find.byType(AppBar), matching: find.byType(Material))
+            .descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(Material),
+            )
             .first,
       );
 
@@ -46,6 +49,23 @@ void main() {
       expect(material.elevation, 0);
       expect(material.surfaceTintColor, Colors.transparent);
     });
+
+    test(
+      '${entry.key}: status bar icons contrast with the theme background',
+      () {
+        final overlay = entry.value.appBarTheme.systemOverlayStyle;
+        final expected = entry.key == 'light'
+            ? Brightness.dark
+            : Brightness.light;
+
+        expect(overlay, isNotNull);
+        expect(overlay!.statusBarIconBrightness, expected);
+        expect(
+          overlay.statusBarBrightness,
+          entry.key == 'light' ? Brightness.light : Brightness.dark,
+        );
+      },
+    );
   }
 
   testWidgets('the shared bar frosts what passes behind it', (tester) async {
@@ -83,8 +103,9 @@ void main() {
     expect(tester.getSize(surface).height, kToolbarHeight);
     expect(tester.getSize(surface).width, greaterThan(0));
 
-    final tint = (tester.widget<DecoratedBox>(surface).decoration as BoxDecoration)
-        .color!;
+    final tint =
+        (tester.widget<DecoratedBox>(surface).decoration as BoxDecoration)
+            .color!;
     expect(tint.a, greaterThan(0.7));
   });
 }

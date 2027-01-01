@@ -1034,6 +1034,24 @@ abstract class AppLocalizations {
   /// **'Transaction deleted successfully'**
   String get transactionDeleted;
 
+  /// Button that exports the transaction ledger as a CSV report
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTransactions;
+
+  /// Notification shown after a CSV export is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions exported successfully'**
+  String get transactionsExportSuccess;
+
+  /// Notification shown when the CSV export could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export transactions'**
+  String get transactionsExportError;
+
   /// Validation for transaction type
   ///
   /// In en, this message translates to:
@@ -3973,6 +3991,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already run a home server? Install Hodler from its community app store and keep the numbers on hardware you own.'**
   String get landingGetStoresBody;
+
+  /// No description provided for @landingDesktopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the desktop app'**
+  String get landingDesktopTitle;
+
+  /// No description provided for @landingDesktopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Installers for Windows, macOS and Linux. The All-in-One edition includes its own local server and database; the Client connects to a server you already run.'**
+  String get landingDesktopBody;
+
+  /// Version badge showing the latest GitHub desktop release tag
+  ///
+  /// In en, this message translates to:
+  /// **'Latest release {version}'**
+  String landingDesktopLatestVersion(String version);
+
+  /// Fallback version badge when no release tag was injected at build time
+  ///
+  /// In en, this message translates to:
+  /// **'Latest release on GitHub'**
+  String get landingDesktopLatestRelease;
+
+  /// No description provided for @landingDesktopWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows'**
+  String get landingDesktopWindows;
+
+  /// No description provided for @landingDesktopMacos.
+  ///
+  /// In en, this message translates to:
+  /// **'macOS'**
+  String get landingDesktopMacos;
+
+  /// No description provided for @landingDesktopLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux'**
+  String get landingDesktopLinux;
+
+  /// No description provided for @landingDesktopAllInOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All-in-One'**
+  String get landingDesktopAllInOneTitle;
+
+  /// No description provided for @landingDesktopRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get landingDesktopRecommended;
+
+  /// No description provided for @landingDesktopAllInOneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hodler desktop plus its own local server and PostgreSQL database. Your portfolio stays on this computer.'**
+  String get landingDesktopAllInOneBody;
+
+  /// No description provided for @landingDesktopClientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop Client'**
+  String get landingDesktopClientTitle;
+
+  /// No description provided for @landingDesktopClientBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the desktop app. Connect it to a Hodler server you already run.'**
+  String get landingDesktopClientBody;
+
+  /// No description provided for @landingDesktopArchX64.
+  ///
+  /// In en, this message translates to:
+  /// **'x64'**
+  String get landingDesktopArchX64;
+
+  /// No description provided for @landingDesktopArchArm64.
+  ///
+  /// In en, this message translates to:
+  /// **'ARM64'**
+  String get landingDesktopArchArm64;
+
+  /// Download button label; {format} is the installer extension or package type
+  ///
+  /// In en, this message translates to:
+  /// **'Download {format}'**
+  String landingDesktopDownload(String format);
+
+  /// No description provided for @landingDesktopChecksums.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA256 checksums'**
+  String get landingDesktopChecksums;
+
+  /// No description provided for @landingDesktopAllReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'All releases'**
+  String get landingDesktopAllReleases;
 
   /// Small upper line of a store badge above the store name, as in GET IT ON GitHub
   ///

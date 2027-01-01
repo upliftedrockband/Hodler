@@ -224,7 +224,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     final price = _marketPriceCache[key];
     if (price == null) return false;
 
-    final btcAmount = double.tryParse(_bitcoinAmountController.text);
+    final btcAmount = parseDecimalAmount(_bitcoinAmountController.text);
     final canFillFiatAmount =
         !_fiatAmountManuallyEdited &&
         _selectedSourceType == TransactionSourceType.cryptoExchange &&
@@ -249,7 +249,7 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     _marketPriceDebounce?.cancel();
     if (_applyCachedMarketPrice(_currentMarketPriceKey)) return;
 
-    final btcAmount = double.tryParse(_bitcoinAmountController.text);
+    final btcAmount = parseDecimalAmount(_bitcoinAmountController.text);
     final shouldLookUpPrice =
         _selectedSourceType == TransactionSourceType.cryptoExchange &&
         btcAmount != null &&
@@ -271,12 +271,12 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     setState(() {
       _isFormValid =
           _bitcoinAmountController.text.isNotEmpty &&
-          double.tryParse(_bitcoinAmountController.text) != null &&
+          parseDecimalAmount(_bitcoinAmountController.text) != null &&
           (_selectedSourceType != null) &&
           (_selectedTransactionType != null) &&
           (_selectedSourceType == TransactionSourceType.cryptoExchange
               ? _fiatAmountController.text.isNotEmpty &&
-                    double.tryParse(_fiatAmountController.text) != null
+                    parseDecimalAmount(_fiatAmountController.text) != null
               : true);
     });
   }
@@ -672,10 +672,10 @@ class _AddTransactionFormState extends State<AddTransactionForm> {
     final fiatAmount = isWalletTransaction
         ? const FiatAmountDto(amount: 0, fiatCurrency: FiatCurrency.usDollar)
         : FiatAmountDto(
-            amount: double.parse(_fiatAmountController.text),
+            amount: parseDecimalAmount(_fiatAmountController.text)!,
             fiatCurrency: _fiatCurrencyField.selectedFiatCurrency,
           );
-    final bitcoinAmount = double.parse(_bitcoinAmountController.text);
+    final bitcoinAmount = parseDecimalAmount(_bitcoinAmountController.text)!;
     final note = _notesController.text.trim().isEmpty
         ? null
         : _notesController.text.trim();

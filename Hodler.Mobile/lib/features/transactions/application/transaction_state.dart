@@ -57,6 +57,12 @@ class TransactionUpdated extends TransactionState {}
 
 class TransactionDeleted extends TransactionState {}
 
+class TransactionsExported extends TransactionState {
+  final Uint8List bytes;
+
+  TransactionsExported(this.bytes);
+}
+
 class TransactionError extends TransactionState {
   final String message;
   TransactionError(this.message);

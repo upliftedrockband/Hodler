@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/application/privacy_cubit.dart';
@@ -5,6 +7,7 @@ import 'package:hodler/core/models/fiat_amount_dto.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
+import 'package:hodler/core/utils/file_saver.dart';
 import 'package:hodler/core/utils/theme.dart';
 import 'package:hodler/core/widgets/hodler_app_bar.dart';
 import 'package:hodler/core/widgets/metrics_grid.dart';
@@ -17,6 +20,7 @@ import 'package:hodler/features/transactions/presentation/empty_transactions_vie
 import 'package:hodler/features/transactions/presentation/widgets/transactions_section.dart';
 import 'package:hodler/features/wallets/presentation/wallet_connection_form.dart';
 import 'package:hodler/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/widgets/loading_indicator.dart';
 import '../application/transaction_bloc.dart';
@@ -44,6 +48,7 @@ class _TransactionsPageState extends State<TransactionsPage> {
   List<TransactionInfoDto> _transactions = [];
   List<TransactionInfoDto> _allTransactions = [];
   bool _isLoading = false;
+  bool _isExporting = false;
   bool _hasActiveFilter = false;
   TransactionFilter _currentFilter = TransactionFilter.empty;
   SortOption _sortOption = SortOption.date;
@@ -81,7 +86,13 @@ class _TransactionsPageState extends State<TransactionsPage> {
                     localizedTransactionError(l10n, state.message),
                   );
                 }
-                setState(() => _isLoading = false);
+                setState(() {
+                  _isLoading = false;
+                  _isExporting = false;
+                });
+              } else if (state is TransactionsExported) {
+                setState(() => _isExporting = false);
+                _handleExportCompleted(context, state.bytes, l10n);
               } else if (state is TransactionsLoaded) {
                 setState(() {
                   _isLoading = false;
@@ -117,7 +128,14 @@ class _TransactionsPageState extends State<TransactionsPage> {
               key: scaffoldKey,
               appBar: HodlerAppBar(
                 title: l10n.transactions,
-                actions: const [PrivacyToggleButton()],
+                actions: [
+                  IconButton(
+                    tooltip: l10n.exportTransactions,
+                    onPressed: _isExporting ? null : _exportTransactions,
+                    icon: const Icon(Icons.download_rounded),
+                  ),
+                  const PrivacyToggleButton(),
+                ],
               ),
               body: SafeArea(
                 child: RefreshIndicator(
@@ -271,6 +289,32 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ],
       ),
     );
+  }
+
+  void _exportTransactions() {
+    if (_isExporting) return;
+    setState(() => _isExporting = true);
+    context.read<TransactionBloc>().add(const ExportTransactions());
+  }
+
+  Future<void> _handleExportCompleted(
+    BuildContext context,
+    Uint8List bytes,
+    AppLocalizations l10n,
+  ) async {
+    final timestamp = DateFormat('yyyyMMdd-HHmmss').format(DateTime.now());
+    final fileName = 'portfolio-export-$timestamp.csv';
+    final saved = await saveFileBytes(
+      bytes: bytes,
+      fileName: fileName,
+      dialogTitle: l10n.exportTransactions,
+    );
+    if (!context.mounted) return;
+    if (saved == true) {
+      notificationService.success(context, l10n.transactionsExportSuccess);
+    } else if (saved == false) {
+      notificationService.error(context, l10n.transactionsExportError);
+    }
   }
 
   String _formatNetBtc(double value) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hodler/core/constants/app_links.dart';
 import 'package:hodler/core/utils/link_launcher.dart';
 import 'package:hodler/core/utils/theme.dart';
+import 'package:hodler/features/landing/presentation/landing_desktop_downloads.dart';
 import 'package:hodler/features/landing/presentation/landing_style.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
@@ -98,7 +99,6 @@ class DistributionCatalog {
       url: AppLinks.start9Community,
     ),
     DistributionChannel.planned(name: 'CasaOS', asset: '$_dir/casaos.png'),
-    DistributionChannel.planned(name: 'Dokploy', asset: '$_dir/dokploy.png'),
     DistributionChannel.planned(
       name: 'Cosmos Cloud',
       asset: '$_dir/cosmos.png',
@@ -106,11 +106,11 @@ class DistributionCatalog {
   ];
 }
 
-/// "Get Hodler": every route to a running Hodler, as three ruled rows — the
-/// Android app, one-click hosts and self-hosted app stores. Each row keeps its
-/// explanation in the left column and its badges on the right, the same 4/7
-/// split the FAQ uses, so the section reads as part of the page's editorial
-/// rhythm rather than a grid of equal cards.
+/// "Get Hodler": every route to a running Hodler, as four ruled rows — the
+/// desktop app, the Android app, one-click hosts and self-hosted app stores.
+/// Each row keeps its explanation in the left column and its downloads or
+/// badges on the right, the same 4/7 split the FAQ uses, so the section reads
+/// as part of the page's editorial rhythm rather than a grid of equal cards.
 class DistributionSection extends StatelessWidget {
   const DistributionSection({super.key});
 
@@ -132,6 +132,8 @@ class DistributionSection extends StatelessWidget {
           child: Text(l10n.landingGetBody, style: LandingText.lead(context)),
         ),
         SizedBox(height: layout.compact ? 8 : 16),
+        const DesktopDownloadsSection(),
+        const LandingRule(),
         _DistributionRow(
           title: l10n.landingGetMobileTitle,
           body: l10n.landingGetMobileBody,

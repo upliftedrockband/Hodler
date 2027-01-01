@@ -11,6 +11,8 @@ String localizedTransactionError(AppLocalizations l10n, String message) {
       return l10n.transactionSaveTimedOut;
     case TransactionErrorKeys.failed:
       return l10n.transactionSaveFailed;
+    case TransactionErrorKeys.exportFailed:
+      return l10n.transactionsExportError;
     default:
       return message;
   }

@@ -1,0 +1,157 @@
+name: Release
+
+# Stable vX.Y.Z tags publish one complete GitHub Release containing every
+# platform (desktop AIO/client for Windows, Linux and macOS, the signed APK,
+# the signed container image bundle and SHA256SUMS.txt). The build workflows
+# only upload workflow artifacts when called from here; this workflow verifies
+# the complete asset set before it creates and publishes the release, so a
+# failed platform can never leave a partial release behind.
+on:
+  push:
+    tags: [ "v*.*.*" ]
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare Release
+    runs-on: ubuntu-latest
+    outputs:
+      stable: ${{ steps.check.outputs.stable }}
+    steps:
+      - name: Check stable tag
+        id: check
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping prerelease tag $GITHUB_REF_NAME; prerelease APK builds are handled by Release APK."
+          else
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  desktop:
+    name: Desktop
+    needs: prepare
+    if: ${{ needs.prepare.outputs.stable == 'true' }}
+    uses: ./.github/workflows/release-desktop.yml
+    secrets: inherit
+
+  apk:
+    name: Android APK
+    needs: prepare
+    if: ${{ needs.prepare.outputs.stable == 'true' }}
+    uses: ./.github/workflows/release-apk.yml
+    secrets: inherit
+
+  docker:
+    name: Docker Image
+    needs: prepare
+    if: ${{ needs.prepare.outputs.stable == 'true' }}
+    uses: ./.github/workflows/docker-publish.yml
+    secrets: inherit
+
+  publish:
+    name: Publish Release Assets
+    needs: [ desktop, apk, docker ]
+    runs-on: ubuntu-latest
+    steps:
+      # Download only release artifacts. The Docker build can also leave an
+      # internal buildx cache artifact (*.dockerbuild) in the run, and a
+      # blanket download fails on it.
+      - name: Download desktop artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: desktop-*
+          merge-multiple: true
+
+      - name: Download APK and Docker signature artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
+
+      - name: Verify complete release asset set
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd dist
+          expected=(
+            "hodler-aio-linux-x64.AppImage"
+            "hodler-aio-linux-x64.deb"
+            "hodler-aio-macos-arm64.dmg"
+            "hodler-aio-macos-x64.dmg"
+            "hodler-aio-windows-arm64-setup.exe"
+            "hodler-aio-windows-x64-setup.exe"
+            "hodler-client-linux-x64.AppImage"
+            "hodler-client-linux-x64.deb"
+            "hodler-client-macos-arm64.dmg"
+            "hodler-client-macos-x64.dmg"
+            "hodler-client-windows-arm64-setup.exe"
+            "hodler-client-windows-x64-setup.exe"
+            "hodler-${TAG}.apk"
+            "hodler-${TAG}.sig"
+            "hodler-${TAG}.pem"
+            "hodler-${TAG}.digest"
+          )
+          missing=0
+          for file in "${expected[@]}"; do
+            if [ ! -s "$file" ]; then
+              echo "::error::Missing release asset: $file"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::Refusing to publish an incomplete release."
+            exit 1
+          fi
+          echo "All $((${#expected[@]})) release assets are present:"
+          printf '  %s\n' "${expected[@]}"
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd dist
+          shopt -s nullglob
+          files=(hodler-aio-* hodler-client-*)
+          if [ "${#files[@]}" -ne 12 ]; then
+            echo "::error::Expected 12 desktop packages, found ${#files[@]}."
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create draft release with all assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Hodler ${{ github.ref_name }}
+          files: |
+            dist/hodler-*
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release edit "$TAG" --draft=false --latest --prerelease=false

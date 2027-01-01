@@ -84,5 +84,20 @@ ditto "$APP" "$DMG_STAGE/$EDITION_NAME.app"
 ln -s /Applications "$DMG_STAGE/Applications"
 DMG_OUT="$DIST/hodler-$VARIANT-macos-$ARCH.dmg"
 rm -f "$DMG_OUT"
-hdiutil create -volname "$EDITION_NAME" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT"
+# hdiutil occasionally fails with "Resource busy" on hosted macOS runners.
+# Clean up the volume/helper left by a failed attempt and retry.
+attempt=0
+until hdiutil create -volname "$EDITION_NAME" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_OUT"; do
+  attempt=$((attempt + 1))
+  if [ "$attempt" -ge 5 ]; then
+    echo "hdiutil create failed after $attempt attempts" >&2
+    exit 1
+  fi
+  echo "hdiutil create failed (attempt $attempt); cleaning up and retrying" >&2
+  rm -f "$DMG_OUT"
+  hdiutil detach "/Volumes/$EDITION_NAME" -force >/dev/null 2>&1 || true
+  pkill -9 -f diskimages-helper >/dev/null 2>&1 || true
+  sync || true
+  sleep 5
+done
 echo "built $DMG_OUT"

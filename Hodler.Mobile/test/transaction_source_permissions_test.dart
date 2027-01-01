@@ -178,6 +178,51 @@ void main() {
       expect(find.text('Delete'), findsNothing);
     });
 
+    testWidgets('manual rows hide on-chain details and verification', (
+      tester,
+    ) async {
+      await pumpDetails(tester, _transaction());
+
+      expect(find.text('ON-CHAIN'), findsNothing);
+      expect(find.text('Tx hash'), findsNothing);
+      expect(find.text('View on explorer'), findsNothing);
+      expect(find.text('Verified against source ledger'), findsNothing);
+    });
+
+    testWidgets('exchange rows hide on-chain details and verification', (
+      tester,
+    ) async {
+      await pumpDetails(
+        tester,
+        _transaction(
+          source: TransactionSourceDto(
+            identifier: 'exchange-1',
+            name: 'Kraken',
+            type: TransactionSourceType.cryptoExchange,
+          ),
+        ),
+      );
+
+      expect(find.text('ON-CHAIN'), findsNothing);
+      expect(find.text('View on explorer'), findsNothing);
+      expect(find.text('Verified against source ledger'), findsNothing);
+    });
+
+    testWidgets('wallet rows keep on-chain details and verification', (
+      tester,
+    ) async {
+      await pumpDetails(
+        tester,
+        _transaction(source: _walletSource(identifier: 'wallet-1')),
+        wallets: {'wallet-1'},
+      );
+
+      expect(find.text('ON-CHAIN'), findsOneWidget);
+      expect(find.text('Tx hash'), findsOneWidget);
+      expect(find.text('View on explorer'), findsOneWidget);
+      expect(find.text('Verified against source ledger'), findsOneWidget);
+    });
+
     testWidgets('orphaned wallet rows offer deletion', (tester) async {
       await pumpDetails(
         tester,

@@ -495,6 +495,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get transactionDeleted => 'تراکنش با موفقیت حذف شد';
 
   @override
+  String get exportTransactions => 'خروجی';
+
+  @override
+  String get transactionsExportSuccess =>
+      'خروجی گرفتن از تراکنش‌ها با موفقیت انجام شد';
+
+  @override
+  String get transactionsExportError => 'خروجی گرفتن از تراکنش‌ها ناموفق بود';
+
+  @override
   String get pleaseSelectTransactionType => 'لطفاً نوع تراکنش را انتخاب کنید';
 
   @override
@@ -2120,6 +2130,64 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get landingGetStoresBody =>
       'سرور خانگی داری؟ Hodler را از فروشگاه برنامه‌های انجمنی آن نصب کن و اعدادت را روی سخت‌افزار خودت نگه دار.';
+
+  @override
+  String get landingDesktopTitle => 'اپ دسکتاپ را دریافت کنید';
+
+  @override
+  String get landingDesktopBody =>
+      'نصب‌کننده‌ها برای Windows، macOS و Linux. نسخه All-in-One سرور محلی و پایگاه داده خودش را دارد؛ Client به سروری که از قبل اجرا می‌کنید وصل می‌شود.';
+
+  @override
+  String landingDesktopLatestVersion(String version) {
+    return 'آخرین نسخه $version';
+  }
+
+  @override
+  String get landingDesktopLatestRelease => 'آخرین نسخه در GitHub';
+
+  @override
+  String get landingDesktopWindows => 'Windows';
+
+  @override
+  String get landingDesktopMacos => 'macOS';
+
+  @override
+  String get landingDesktopLinux => 'Linux';
+
+  @override
+  String get landingDesktopAllInOneTitle => 'All-in-One';
+
+  @override
+  String get landingDesktopRecommended => 'پیشنهادی';
+
+  @override
+  String get landingDesktopAllInOneBody =>
+      'اپ دسکتاپ Hodler همراه با سرور محلی و پایگاه داده PostgreSQL خودش. پرتفوی شما روی همین رایانه می‌ماند.';
+
+  @override
+  String get landingDesktopClientTitle => 'کلاینت دسکتاپ';
+
+  @override
+  String get landingDesktopClientBody =>
+      'فقط اپ دسکتاپ. آن را به سرور Hodler که از قبل اجرا می‌کنید وصل کنید.';
+
+  @override
+  String get landingDesktopArchX64 => 'x64';
+
+  @override
+  String get landingDesktopArchArm64 => 'ARM64';
+
+  @override
+  String landingDesktopDownload(String format) {
+    return 'دریافت $format';
+  }
+
+  @override
+  String get landingDesktopChecksums => 'چک‌سام‌های SHA256';
+
+  @override
+  String get landingDesktopAllReleases => 'همه نسخه‌ها';
 
   @override
   String get landingBadgeGetItOn => 'دریافت از';

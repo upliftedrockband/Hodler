@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -25,6 +26,26 @@ class TransactionService {
       return Right(errorMessage);
     } on Exception {
       return Right(errorMessage);
+    }
+  }
+
+  /// Exports the transaction ledger as a plain-text CSV report for use in
+  /// other applications. CSV exports are not restorable backups.
+  Future<Either<Uint8List, String>> exportTransactionsCsv() async {
+    try {
+      final response = await _dio.post(
+        '/api/Portfolio/export',
+        data: {'format': 'csv', 'acknowledgePlaintext': true},
+        options: Options(responseType: ResponseType.bytes),
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        if (data is Uint8List) return Left(data);
+        if (data is List<int>) return Left(Uint8List.fromList(data));
+      }
+      return const Right(TransactionErrorKeys.exportFailed);
+    } catch (_) {
+      return const Right(TransactionErrorKeys.exportFailed);
     }
   }
 

@@ -125,7 +125,6 @@ class LoginForm extends StatefulWidget {
 class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   bool _isFormValid = false;
-  bool _isRegistrationValid = false;
   bool _validatingRegistration = false;
 
   /// Unknown counts as open: the server still refuses a sign-up it does not
@@ -159,16 +158,11 @@ class _LoginFormState extends State<LoginForm> {
 
   void _onFieldChanged() {
     final l10n = AppLocalizations.of(context)!;
-    final emailValid = validateEmail(emailController.text, l10n) == null;
     final valid =
-        emailValid && validatePassword(passwordController.text, l10n) == null;
-    final registrationValid =
-        emailValid && PasswordPolicy.isSatisfied(passwordController.text);
-    if (valid != _isFormValid || registrationValid != _isRegistrationValid) {
-      setState(() {
-        _isFormValid = valid;
-        _isRegistrationValid = registrationValid;
-      });
+        validateEmail(emailController.text, l10n) == null &&
+        validatePassword(passwordController.text, l10n) == null;
+    if (valid != _isFormValid) {
+      setState(() => _isFormValid = valid);
     }
   }
 
@@ -227,7 +221,7 @@ class _LoginFormState extends State<LoginForm> {
                 const SizedBox(height: 12),
                 if (_registrationOpen)
                   OutlinedButton(
-                    onPressed: _isRegistrationValid && !submitting
+                    onPressed: _isFormValid && !submitting
                         ? () => _submit(context, true)
                         : null,
                     child: Text(l10n.createNewAccount),

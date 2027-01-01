@@ -117,12 +117,11 @@ class SettingsService {
 
   Future<Either<Uint8List, String>> exportPortfolio({
     String? encryptionKey,
-    String format = 'json',
     bool acknowledgePlaintext = false,
   }) async {
     try {
       final body = <String, dynamic>{
-        'format': format,
+        'format': 'json',
         'acknowledgePlaintext': acknowledgePlaintext,
       };
       if (encryptionKey != null) body['encryptionKey'] = encryptionKey;
