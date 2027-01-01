@@ -246,6 +246,54 @@ void main() {
     },
   );
 
+  testWidgets('a decimal comma is accepted and submitted as a number', (
+    tester,
+  ) async {
+    final service = _PendingTransactionService();
+    final bloc = TransactionBloc(service);
+    addTearDown(bloc.close);
+
+    await _pumpForm(tester, bloc);
+
+    await tester.enterText(_moneyField(0), '0,5');
+    await tester.enterText(_moneyField(1), '12000,50');
+    await tester.tap(find.text('Buy'));
+    await tester.pumpAndSettle();
+
+    final submit = find.widgetWithText(ElevatedButton, 'Add Transaction');
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ElevatedButton>(submit).onPressed, isNotNull);
+    expect(find.text('Please enter a valid number'), findsNothing);
+
+    await tester.tap(submit);
+    await tester.pump();
+
+    expect(service.capturedRequest?.bitcoinAmount, 0.5);
+    expect(service.capturedRequest?.fiatAmount.amount, 12000.5);
+
+    service.completer.complete(const Left(true));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('an invalid amount shows inline validation feedback', (
+    tester,
+  ) async {
+    final service = _PendingTransactionService();
+    final bloc = TransactionBloc(service);
+    addTearDown(bloc.close);
+
+    await _pumpForm(tester, bloc);
+
+    await tester.enterText(_moneyField(0), '0,5,1');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Please enter a valid number'), findsOneWidget);
+    final submit = find.widgetWithText(ElevatedButton, 'Add Transaction');
+    await tester.ensureVisible(submit);
+    expect(tester.widget<ElevatedButton>(submit).onPressed, isNull);
+  });
+
   testWidgets('a fiat amount typed by the user is not overwritten', (
     tester,
   ) async {

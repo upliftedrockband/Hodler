@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 
+/// Parses a money or bitcoin amount typed with either a dot or a comma as
+/// the decimal separator. Returns null for empty or non-numeric input.
+double? parseDecimalAmount(String? input) {
+  if (input == null) return null;
+  final normalized = input.trim().replaceAll(',', '.');
+  if (normalized.isEmpty) return null;
+  final value = double.tryParse(normalized);
+  if (value == null || !value.isFinite) return null;
+  return value;
+}
+
 class MoneyInputField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;
@@ -24,6 +35,7 @@ class MoneyInputField extends StatelessWidget {
         onChanged: onChanged,
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           labelText: labelText,
@@ -35,7 +47,7 @@ class MoneyInputField extends StatelessWidget {
                 if (value == null || value.isEmpty) {
                   return validationMessage;
                 }
-                if (double.tryParse(value) == null) {
+                if (parseDecimalAmount(value) == null) {
                   return l10n.pleaseEnterValidNumber;
                 }
                 return null;
