@@ -215,7 +215,7 @@ desktop/web platform directories before the scanner runs, then builds only
 - `apksigner verify --print-certs` on each APK.
 - `aapt2 dump badging ...` reports `app.upliftedrockband.hodler`,
   `versionName='1.2.6'`, and `versionCode='10'` for the universal APK or
-  `versionCode='91'`/`'92'`/`'93'` for the three split APKs respectively.
+  `versionCode='101'`/`'102'`/`'103'` for the three split APKs respectively.
 - Install on an Android 15/16 device, sign in to a self-hosted instance, open
   the dashboard, transactions, yearly performance and insights screens.
 - After the F-Droid build, install from the F-Droid client and repeat the smoke
