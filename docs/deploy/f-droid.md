@@ -69,7 +69,7 @@ storeFile=/absolute/path/to/hodler-release.jks
 `Hodler.Mobile/pubspec.yaml` is the single source of truth for the base version:
 
 ```yaml
-version: 1.2.5+9
+version: 1.2.6+10
 #        ^^^^^ ^
 #        |     base Android versionCode N (must increase on every release)
 #        versionName
@@ -86,15 +86,15 @@ default `*1000 + ABI` scheme with:
 | `app-x86_64-release.apk` | `android-x64` | `N * 10 + 3` |
 | universal `app-release.apk` | no ABI filter | `N` (unchanged) |
 
-With `1.2.5+9` the split builds get version codes `91`, `92` and `93`; a
-universal APK keeps `9`.
+With `1.2.6+10` the split builds get version codes `101`, `102` and `103`; a
+universal APK keeps `10`.
 
 Release rules:
 
 1. Bump `version: X.Y.Z+N` and add one changelog per split version code:
    `fastlane/metadata/android/en-US/changelogs/<N*10+1>.txt`,
-   `<N*10+2>.txt` and `<N*10+3>.txt` (for base `9`: `91.txt`, `92.txt`,
-   `93.txt`; reuse the same text for all three).
+   `<N*10+2>.txt` and `<N*10+3>.txt` (for base `10`: `101.txt`, `102.txt`,
+   `103.txt`; reuse the same text for all three).
 2. Merge to `dev`, test, then merge to `main`.
 3. Push the `vX.Y.Z` tag on the release commit. The `Release` workflow builds
    the APK with the pubspec version and version code together with the desktop
@@ -135,14 +135,14 @@ Hodler.Mobile/fastlane/metadata/android/en-US/
 │   ├── icon.png                     # 512×512
 │   ├── featureGraphic.png           # 1024×500
 │   └── phoneScreenshots/1..4.png
-├── changelogs/91.txt                # armeabi-v7a split versionCode
-├── changelogs/92.txt                # arm64-v8a split versionCode
-└── changelogs/93.txt                # x86_64 split versionCode
+├── changelogs/101.txt                # armeabi-v7a split versionCode
+├── changelogs/102.txt                # arm64-v8a split versionCode
+└── changelogs/103.txt                # x86_64 split versionCode
 ```
 
 - Changelog files are named after the versionCode F-Droid actually builds. With
   the split scheme that is three files per release, `N*10+1`, `N*10+2` and
-  `N*10+3` (currently `91`, `92`, `93` for `1.2.5+9`). Duplicate the same text
+  `N*10+3` (currently `101`, `102`, `103` for `1.2.6+10`). Duplicate the same text
   into all three; F-Droid reads the file matching each split build's code.
 - Text limits: title 50, short description 80 (no trailing period), full
   description 4000, changelog 500 characters.
@@ -179,10 +179,10 @@ pubspec version and the Gradle split versionCode override), then:
 
    `checkupdates` normalizes the file (blank lines, key order, `AutoName`,
    unquoted `CurrentVersion`) and expands `VercodeOperation` to the three split
-   version codes `91`, `92`, `93`; commit its output rather than reverting it.
-   The recipe must stay ordered lowest code first (`91` arm, `92` arm64, `93`
+   version codes `101`, `102`, `103`; commit its output rather than reverting it.
+   The recipe must stay ordered lowest code first (`101` arm, `102` arm64, `103`
    x64) because `checkupdates` clones the last builds in code order. The
-   reference recipe was checked for `1.2.5` / `93`.
+   reference recipe was checked for `1.2.6` / `103`.
 
 4. Commit as `New App: app.upliftedrockband.hodler` and open a merge request.
    The first submission is
@@ -208,14 +208,14 @@ desktop/web platform directories before the scanner runs, then builds only
 ## 5. Verify a release
 
 - Universal build: `flutter build apk --release` with `key.properties` present
-  produces `app-release.apk` with the base versionCode `N` (`9` for `1.2.5+9`).
+  produces `app-release.apk` with the base versionCode `N` (`10` for `1.2.6+10`).
 - Split builds: `flutter build apk --release --split-per-abi` produces
   `app-armeabi-v7a-release.apk`, `app-arm64-v8a-release.apk` and
   `app-x86_64-release.apk`.
 - `apksigner verify --print-certs` on each APK.
 - `aapt2 dump badging ...` reports `app.upliftedrockband.hodler`,
-  `versionName='1.2.5'`, and `versionCode='9'` for the universal APK or
-  `versionCode='91'`/`'92'`/`'93'` for the three split APKs respectively.
+  `versionName='1.2.6'`, and `versionCode='10'` for the universal APK or
+  `versionCode='101'`/`'102'`/`'103'` for the three split APKs respectively.
 - Install on an Android 15/16 device, sign in to a self-hosted instance, open
   the dashboard, transactions, yearly performance and insights screens.
 - After the F-Droid build, install from the F-Droid client and repeat the smoke

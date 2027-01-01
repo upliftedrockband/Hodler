@@ -32,9 +32,9 @@ RepoType: git
 Repo: https://github.com/upliftedrockband/Hodler.git
 
 Builds:
-  - versionName: 1.2.5
-    versionCode: 91
-    commit: 1b66e42c288fc2b120803de57ea9f3b1dc465e09
+  - versionName: 1.2.6
+    versionCode: 101
+    commit: 29325871c4dfbbdf0c3c2968f64f8adb241dd583
     subdir: Hodler.Mobile
     sudo:
       - mkdir -p /home/runner/work/Hodler
@@ -95,9 +95,9 @@ Builds:
       - mv $repo app.upliftedrockband.hodler
     ndk: r28c
 
-  - versionName: 1.2.5
-    versionCode: 92
-    commit: 1b66e42c288fc2b120803de57ea9f3b1dc465e09
+  - versionName: 1.2.6
+    versionCode: 102
+    commit: 29325871c4dfbbdf0c3c2968f64f8adb241dd583
     subdir: Hodler.Mobile
     sudo:
       - mkdir -p /home/runner/work/Hodler
@@ -158,9 +158,9 @@ Builds:
       - mv $repo app.upliftedrockband.hodler
     ndk: r28c
 
-  - versionName: 1.2.5
-    versionCode: 93
-    commit: 1b66e42c288fc2b120803de57ea9f3b1dc465e09
+  - versionName: 1.2.6
+    versionCode: 103
+    commit: 29325871c4dfbbdf0c3c2968f64f8adb241dd583
     subdir: Hodler.Mobile
     sudo:
       - mkdir -p /home/runner/work/Hodler
@@ -238,7 +238,7 @@ MaintainerNotes: |-
   Versioning: Hodler.Mobile/pubspec.yaml holds "version: X.Y.Z+N", where N is
   the base Android versionCode. Split-per-ABI builds use
   versionCode = N * 10 + ABI code (armeabi-v7a=1, arm64-v8a=2, x86_64=3), so
-  1.2.5+9 produces 91, 92 and 93; VercodeOperation applies the same mapping.
+  1.2.6+10 produces 101, 102 and 103; VercodeOperation applies the same mapping.
   UpdateCheckData reads the base N. Stable tags are vX.Y.Z; -dev.N tags are
   prereleases and excluded by the tag regex.
 
@@ -258,5 +258,5 @@ VercodeOperation:
   - '%c * 10 + 2'
   - '%c * 10 + 3'
 UpdateCheckData: Hodler.Mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: 1.2.5
-CurrentVersionCode: 93
+CurrentVersion: 1.2.6
+CurrentVersionCode: 103
