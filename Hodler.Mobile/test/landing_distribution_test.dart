@@ -153,7 +153,7 @@ void main() {
   ) async {
     await pumpLanding(tester);
 
-    expect(find.text('COMING SOON'), findsNWidgets(6));
+    expect(find.text('COMING SOON'), findsNWidgets(5));
     for (final name in ['F-Droid', 'Zapstore', 'TryDirect']) {
       expect(
         find.descendant(of: badgeFor(name), matching: find.byType(InkWell)),

@@ -1,0 +1,1 @@
+Desktop apps join the Android client: Windows, macOS and Linux in All-in-One and Client editions, with checksums and an in-app updater. Registration now enforces and explains the password policy, and the sign-up button stays clickable so errors show inline. Arabic and Persian render correctly on the web build, and language changes are confirmed in the newly selected language.

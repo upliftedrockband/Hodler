@@ -2,12 +2,18 @@ import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hodler/core/services/notification_service.dart';
+import 'package:hodler/core/utils/dependency_injection.dart';
 import 'package:hodler/features/settings/application/settings_bloc.dart';
 import 'package:hodler/features/settings/application/settings_event.dart';
 import 'package:hodler/features/settings/application/settings_state.dart';
 import 'package:hodler/features/settings/data/settings_service.dart';
 import 'package:hodler/features/settings/data/settings_storage_service.dart';
+import 'package:hodler/features/settings/presentation/pages/backup_portfolio_page.dart';
+import 'package:hodler/l10n/app_localizations.dart';
 
 class FakeSettingsStorage implements SettingsStorageService {
   CachedSettings? settings;
@@ -38,7 +44,6 @@ class MockSettingsService extends SettingsService {
   @override
   Future<Either<Uint8List, String>> exportPortfolio({
     String? encryptionKey,
-    String format = 'json',
     bool acknowledgePlaintext = false,
   }) async {
     if (shouldSucceed) {
@@ -157,6 +162,36 @@ void main() {
       bloc.add(RestorePortfolio(fileBytes: Uint8List.fromList([1, 2, 3])));
       await bloc.close();
     });
+  });
+
+  testWidgets('backup page is JSON-only and no longer offers CSV', (
+    tester,
+  ) async {
+    getIt.registerSingleton<NotificationService>(NotificationService());
+    addTearDown(getIt.reset);
+
+    final bloc = SettingsBloc(
+      settingsService: MockSettingsService(),
+      settingsStorage: FakeSettingsStorage(),
+    );
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(
+      BlocProvider<SettingsBloc>.value(
+        value: bloc,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const BackupPortfolioPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SegmentedButton<String>), findsNothing);
+    expect(find.text('CSV'), findsNothing);
+    expect(find.text('Backup Portfolio'), findsWidgets);
   });
 
   group('SettingsErrorKeys', () {

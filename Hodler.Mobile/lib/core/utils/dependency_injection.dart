@@ -158,7 +158,10 @@ Future<void> registerAuthServices() async {
     headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
   );
   final dio = Dio(baseOptions);
-  final authInterceptor = AuthInterceptor(tokenStorage: tokenStorageService);
+  final authInterceptor = AuthInterceptor(
+    tokenStorage: tokenStorageService,
+    dio: dio,
+  );
   dio.interceptors.add(authInterceptor);
   getIt.registerSingleton<Dio>(dio);
   getIt.registerSingleton<AuthInterceptor>(authInterceptor);

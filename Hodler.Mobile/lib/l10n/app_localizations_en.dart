@@ -500,6 +500,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDeleted => 'Transaction deleted successfully';
 
   @override
+  String get exportTransactions => 'Export';
+
+  @override
+  String get transactionsExportSuccess => 'Transactions exported successfully';
+
+  @override
+  String get transactionsExportError => 'Failed to export transactions';
+
+  @override
   String get pleaseSelectTransactionType => 'Please select a transaction type';
 
   @override
@@ -2122,6 +2131,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get landingGetStoresBody =>
       'Already run a home server? Install Hodler from its community app store and keep the numbers on hardware you own.';
+
+  @override
+  String get landingDesktopTitle => 'Get the desktop app';
+
+  @override
+  String get landingDesktopBody =>
+      'Installers for Windows, macOS and Linux. The All-in-One edition includes its own local server and database; the Client connects to a server you already run.';
+
+  @override
+  String landingDesktopLatestVersion(String version) {
+    return 'Latest release $version';
+  }
+
+  @override
+  String get landingDesktopLatestRelease => 'Latest release on GitHub';
+
+  @override
+  String get landingDesktopWindows => 'Windows';
+
+  @override
+  String get landingDesktopMacos => 'macOS';
+
+  @override
+  String get landingDesktopLinux => 'Linux';
+
+  @override
+  String get landingDesktopAllInOneTitle => 'All-in-One';
+
+  @override
+  String get landingDesktopRecommended => 'Recommended';
+
+  @override
+  String get landingDesktopAllInOneBody =>
+      'Hodler desktop plus its own local server and PostgreSQL database. Your portfolio stays on this computer.';
+
+  @override
+  String get landingDesktopClientTitle => 'Desktop Client';
+
+  @override
+  String get landingDesktopClientBody =>
+      'Just the desktop app. Connect it to a Hodler server you already run.';
+
+  @override
+  String get landingDesktopArchX64 => 'x64';
+
+  @override
+  String get landingDesktopArchArm64 => 'ARM64';
+
+  @override
+  String landingDesktopDownload(String format) {
+    return 'Download $format';
+  }
+
+  @override
+  String get landingDesktopChecksums => 'SHA256 checksums';
+
+  @override
+  String get landingDesktopAllReleases => 'All releases';
 
   @override
   String get landingBadgeGetItOn => 'Get it on';

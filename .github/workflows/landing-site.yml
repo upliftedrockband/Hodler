@@ -1,8 +1,9 @@
 # Publishes the static promotion site: the public landing page without the app
 # behind it (Hodler.Mobile/lib/main_site.dart), to the OVHcloud web hosting
-# behind www.hodlerapp.eu over FTP(S) or SFTP. The upload is skipped until the
-# OVH_FTP_* secrets exist; the built site is kept as a workflow artifact either
-# way.
+# behind www.hodlerapp.eu over FTP(S) or SFTP. Runs on pushes to main and when
+# a GitHub release is published (the latest release tag feeds the desktop
+# download section). The upload is skipped until the OVH_FTP_* secrets exist;
+# the built site is kept as a workflow artifact either way.
 #
 # Repository secrets (Settings → Secrets and variables → Actions, ideally on
 # the "hodlerapp.eu" environment):
@@ -34,6 +35,8 @@ on:
       - "Hodler.Mobile/pubspec.lock"
       - "Hodler.Mobile/tool/build_landing_site.sh"
       - ".github/workflows/landing-site.yml"
+  release:
+    types: [ published ]
   workflow_dispatch:
 
 permissions:
@@ -58,6 +61,22 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A release event checks out its tag; the promotion site always
+          # tracks main so newer landing changes are never rolled back.
+          ref: main
+
+      - name: Resolve latest desktop release
+        id: desktop_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          if [ -n "$tag" ]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No published GitHub release found; desktop links fall back to releases/latest."
+          fi
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -70,9 +89,11 @@ jobs:
         run: flutter pub get
 
       - name: Test the landing page
-        run: flutter test --concurrency=2 test/landing_page_test.dart test/landing_distribution_test.dart
+        run: flutter test --concurrency=2 test/landing_page_test.dart test/landing_distribution_test.dart test/landing_desktop_downloads_test.dart
 
       - name: Build the site
+        env:
+          LATEST_DESKTOP_TAG: ${{ steps.desktop_release.outputs.tag }}
         run: tool/build_landing_site.sh build/landing-site
 
       - name: Upload the site

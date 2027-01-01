@@ -19,6 +19,7 @@ import 'package:hodler/features/server_selection/presentation/server_selection_p
 import '../../features/auth/application/auth_bloc.dart';
 import '../../features/auth/application/auth_event.dart';
 import '../../features/auth/application/auth_state.dart';
+import '../../features/auth/presentation/auth_offline_page.dart';
 import '../../features/auth/presentation/biometric_lock_page.dart';
 import '../../features/auth/presentation/login.dart';
 import '../../features/auth/presentation/password_change_required_page.dart';
@@ -101,7 +102,8 @@ class _AppWrapperState extends State<AppWrapper> {
     }
     if (state is AuthAuthenticated ||
         state is AuthTwoFactorState ||
-        state is AuthPasswordChangeState) {
+        state is AuthPasswordChangeState ||
+        state is AuthConnectionFailure) {
       getIt<NotificationService>().hideCurrentSnackBar(context);
     }
     if (state is AuthUnauthenticated || state is AuthError) {
@@ -183,6 +185,12 @@ class _AppWrapperState extends State<AppWrapper> {
               }
               if (state is AuthPasswordChangeState) {
                 return const PasswordChangeRequiredPage();
+              }
+              if (state is AuthConnectionFailure) {
+                if (_landingAvailable && _showLanding) {
+                  return _buildLanding();
+                }
+                return AuthOfflinePage(messageKey: state.messageKey);
               }
               if (state is AuthAuthenticated) {
                 // An explicit `/home` visit keeps the public page, even with a

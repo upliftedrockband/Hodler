@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 
 class GlassCard extends StatelessWidget {
@@ -292,6 +293,7 @@ class AppThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       // Material 3 paints `surfaceTint` (the orange primary) over an app bar
       // once its page scrolls under it. The bar is transparent, so that tint
       // *is* the bar's colour: a page turned brown-orange the moment it
@@ -409,6 +411,7 @@ class AppThemes {
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      systemOverlayStyle: SystemUiOverlayStyle.dark,
       // Same reason as the dark theme: no orange tint over a transparent bar
       // when the page scrolls, so the glass surface stays the background.
       surfaceTintColor: Colors.transparent,

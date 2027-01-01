@@ -9,6 +9,10 @@
 #              (default https://www.hodlerapp.eu/). Must end with "/".
 #   BASE_HREF  <base href> of the build (default "/"), for hosting under a
 #              sub-path.
+#   LATEST_DESKTOP_TAG
+#              Latest stable GitHub release tag (e.g. v1.2.5), injected into
+#              the desktop download section. Empty falls back to the
+#              releases/latest redirect.
 #
 # The output is plain files: no service worker and no web manifest, because
 # the site is a page to read, not an app to install, and an offline cache would
@@ -21,6 +25,7 @@ out="${1:-build/landing-site}"
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 site_url="${SITE_URL:-https://www.hodlerapp.eu/}"
 base_href="${BASE_HREF:-/}"
+latest_desktop_tag="${LATEST_DESKTOP_TAG:-}"
 
 [[ "$site_url" == */ ]] || { echo "SITE_URL must end with /" >&2; exit 1; }
 
@@ -28,6 +33,7 @@ rm -rf "$out"
 flutter build web --release \
   --target lib/main_site.dart \
   --base-href "$base_href" \
+  --dart-define=HODLER_LATEST_DESKTOP_TAG="$latest_desktop_tag" \
   --pwa-strategy none \
   --no-web-resources-cdn \
   --no-wasm-dry-run \

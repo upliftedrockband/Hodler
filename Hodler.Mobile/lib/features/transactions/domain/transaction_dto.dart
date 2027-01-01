@@ -22,14 +22,16 @@ class AddTransactionRequestDto {
 
   factory AddTransactionRequestDto.fromJson(Map<String, dynamic> json) {
     return AddTransactionRequestDto(
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      timestamp: DateTime.parse(json['timestamp'] as String).toLocal(),
       bitcoinAmount: json['bitcoinAmount'].toDouble(),
-      fiatAmount:
-          FiatAmountDto.fromJson(json['fiatAmount'] as Map<String, dynamic>),
+      fiatAmount: FiatAmountDto.fromJson(
+        json['fiatAmount'] as Map<String, dynamic>,
+      ),
       type: TransactionTypeExtension.fromValue(json['type'] as String),
       transactionSource: json['transactionSource'] != null
           ? TransactionSourceDto.fromJson(
-              json['transactionSource'] as Map<String, dynamic>)
+              json['transactionSource'] as Map<String, dynamic>,
+            )
           : null,
       note: json['note'] as String?,
     );
@@ -37,7 +39,7 @@ class AddTransactionRequestDto {
 
   Map<String, dynamic> toJson() {
     return {
-      'timestamp': timestamp.toIso8601String(),
+      'timestamp': timestamp.toUtc().toIso8601String(),
       'bitcoinAmount': bitcoinAmount,
       'fiatAmount': fiatAmount.toJson(),
       'type': type.toJson(),
@@ -67,14 +69,16 @@ class ModifyTransactionRequestDto {
 
   factory ModifyTransactionRequestDto.fromJson(Map<String, dynamic> json) {
     return ModifyTransactionRequestDto(
-      timestamp: DateTime.parse(json['timestamp'] as String),
+      timestamp: DateTime.parse(json['timestamp'] as String).toLocal(),
       bitcoinAmount: json['bitcoinAmount'].toDouble(),
-      fiatAmount:
-          FiatAmountDto.fromJson(json['fiatAmount'] as Map<String, dynamic>),
+      fiatAmount: FiatAmountDto.fromJson(
+        json['fiatAmount'] as Map<String, dynamic>,
+      ),
       type: TransactionTypeExtension.fromValue(json['type'] as String),
       transactionSource: json['transactionSource'] != null
           ? TransactionSourceDto.fromJson(
-              json['transactionSource'] as Map<String, dynamic>)
+              json['transactionSource'] as Map<String, dynamic>,
+            )
           : null,
       note: json['note'] as String?,
     );
@@ -82,7 +86,7 @@ class ModifyTransactionRequestDto {
 
   Map<String, dynamic> toJson() {
     return {
-      'timestamp': timestamp.toIso8601String(),
+      'timestamp': timestamp.toUtc().toIso8601String(),
       'bitcoinAmount': bitcoinAmount,
       'fiatAmount': fiatAmount.toJson(),
       'type': type.toJson(),

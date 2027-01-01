@@ -1,18 +1,12 @@
 # Asset attribution
 
-## Landing hero photograph
+## Landing hero artwork
 
-- **Asset:** `assets/images/landing/bitcoin-horizon.jpg`
-- **Title:** "a bitcoin sitting on top of a pile of gold coins"
-- **Author:** Norman Wozny
-- **Source:** https://unsplash.com/photos/a-bitcoin-sitting-on-top-of-a-pile-of-gold-coins-piiqiVnhJkM
-- **License:** Unsplash License — https://unsplash.com/license
-- **Changes:** resized to 2400 px wide and recompressed (JPEG quality 82, progressive) for the app bundle. The composition is unchanged.
-- **Accessed:** 2026-12-06
-
-The Unsplash License permits free commercial and non-commercial use, including
-in applications, without attribution. Attribution is included here anyway, and
-the source URL and license are recorded so the asset can be reviewed.
+- **Asset:** `assets/images/landing/hero-3d.png`
+- **Origin:** an original generated glass-coin render made for the Hodler landing page; it is not derived from a third-party photograph or stock asset.
+- **Created:** 2026-12-11
+- **License:** AGPL-3.0-only, the same license as the application.
+- **Changes:** background removed to a transparent coin cutout; the coin and composition are unchanged.
 
 ## Icons and wordmarks
 
@@ -58,7 +52,7 @@ host or app store a badge links to. Nothing is fetched at runtime.
   from https://gitlab.com/fdroid/artwork on a white plate.
 - Obtainium: `assets/graphics/icon.svg` from
   https://github.com/ImranR98/Obtainium, trimmed onto a white plate.
-- Zapstore, Zenith, TryDirect, PikaPods, Umbrel, Start9 and Dokploy: each
+- Zapstore, Zenith, TryDirect, PikaPods, Umbrel and Start9: each
   organisation's GitHub avatar (`github.com/<org>.png`); TryDirect and PikaPods
   are placed on a white plate.
 - CasaOS: the symbol cut from IceWhaleTech's published CasaOS banner
