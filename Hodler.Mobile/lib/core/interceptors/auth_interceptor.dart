@@ -59,7 +59,7 @@ class AuthInterceptor extends Interceptor {
   final TokenStorageService tokenStorage;
   final Dio? dio;
   AuthBloc? authBloc;
-  Future<bool>? _refreshInFlight;
+  Future<TokenRefreshResult>? _refreshInFlight;
 
   AuthInterceptor({required this.tokenStorage, this.dio});
 
@@ -68,7 +68,7 @@ class AuthInterceptor extends Interceptor {
   }
 
   /// Refreshes the access token once for every concurrent 401.
-  Future<bool> _refreshAccessToken(AuthBloc bloc) {
+  Future<TokenRefreshResult> _refreshAccessToken(AuthBloc bloc) {
     final pending = _refreshInFlight;
     if (pending != null) return pending;
     final future = bloc.refreshAccessToken();
@@ -114,10 +114,20 @@ class AuthInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    final refreshed = await _refreshAccessToken(bloc);
-    final token = refreshed ? await tokenStorage.getAccessToken() : null;
+    final refresh = await _refreshAccessToken(bloc);
+    if (refresh.outcome == TokenRefreshOutcome.unreachable) {
+      // A network failure is not proof that the session is invalid; keep the
+      // stored tokens so the next request can retry the refresh.
+      return handler.next(err);
+    }
+    final token = refresh.outcome == TokenRefreshOutcome.success
+        ? await tokenStorage.getAccessToken()
+        : null;
     final client = dio;
-    if (!refreshed || token == null || token.isEmpty || client == null) {
+    if (refresh.outcome != TokenRefreshOutcome.success ||
+        token == null ||
+        token.isEmpty ||
+        client == null) {
       bloc.add(LogoutEvent());
       return handler.next(err);
     }

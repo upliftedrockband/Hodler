@@ -20,7 +20,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final TokenStorageService? _tokenStorage;
   final BiometricService? _biometricService;
   final TwoFactorService? _twoFactorService;
-  Completer<bool>? _refreshCompleter;
+  Completer<TokenRefreshResult>? _refreshCompleter;
   static const _tokenRefreshThresholdSeconds = 60;
 
   AuthBloc(
@@ -107,9 +107,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return emit(AuthUnauthenticated());
       }
       if (await _shouldRefreshToken()) {
-        final refreshed = await _refreshTokenInternal();
-        if (!refreshed) {
-          return emit(AuthUnauthenticated());
+        final refresh = await _refreshTokenInternal();
+        switch (refresh.outcome) {
+          case TokenRefreshOutcome.success:
+            break;
+          case TokenRefreshOutcome.unreachable:
+            return emit(
+              AuthConnectionFailure(
+                messageKey: refresh.messageKey ?? AuthErrorKeys.connection,
+              ),
+            );
+          case TokenRefreshOutcome.unauthorized:
+            await _clearStoredTokensSafely();
+            return emit(AuthUnauthenticated());
         }
       }
       final response = await _dio.get('/api/UserSettings/accountSettings');
@@ -125,8 +135,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         );
       }
       return emit(AuthUnauthenticated());
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 401) {
+        await _clearStoredTokensSafely();
+        return emit(AuthUnauthenticated());
+      }
+      return emit(
+        AuthConnectionFailure(
+          messageKey: error.getDioErrorMessage(
+            fallback: AuthErrorKeys.connection,
+          ),
+        ),
+      );
     } on Exception {
-      return emit(AuthUnauthenticated());
+      return emit(
+        const AuthConnectionFailure(messageKey: AuthErrorKeys.unexpected),
+      );
     }
   }
 
@@ -135,12 +159,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     try {
-      final refreshed = await _refreshTokenInternal();
-      if (!refreshed) {
-        return emit(AuthUnauthenticated());
+      final refresh = await _refreshTokenInternal();
+      switch (refresh.outcome) {
+        case TokenRefreshOutcome.success:
+          return;
+        case TokenRefreshOutcome.unreachable:
+          return emit(
+            AuthConnectionFailure(
+              messageKey: refresh.messageKey ?? AuthErrorKeys.connection,
+            ),
+          );
+        case TokenRefreshOutcome.unauthorized:
+          await _clearStoredTokensSafely();
+          return emit(AuthUnauthenticated());
       }
     } on Exception {
-      return emit(AuthUnauthenticated());
+      return emit(
+        const AuthConnectionFailure(messageKey: AuthErrorKeys.unexpected),
+      );
     }
   }
 
@@ -413,21 +449,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   /// Refreshes the access token, sharing one in-flight refresh between
   /// callers. Used by [AuthInterceptor] to retry an expired request.
-  Future<bool> refreshAccessToken() => _refreshTokenInternal();
+  Future<TokenRefreshResult> refreshAccessToken() => _refreshTokenInternal();
 
-  Future<bool> _refreshTokenInternal() async {
+  Future<TokenRefreshResult> _refreshTokenInternal() async {
     final currentCompleter = _refreshCompleter;
     if (currentCompleter != null && !currentCompleter.isCompleted) {
       return await currentCompleter.future;
     }
-    final newCompleter = Completer<bool>();
+    final newCompleter = Completer<TokenRefreshResult>();
     _refreshCompleter = newCompleter;
     try {
       final refreshToken = await _tokenStorage?.getRefreshToken();
       final accessToken = await _tokenStorage?.getAccessToken();
       if (refreshToken == null || refreshToken.isEmpty) {
-        _safeCompleteRefresh(newCompleter, false);
-        return false;
+        return _safeCompleteRefresh(
+          newCompleter,
+          const TokenRefreshResult.unauthorized(),
+        );
       }
       final response = await _dio.post(
         '/api/Auth/refresh',
@@ -435,20 +473,64 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
       if (response.statusCode == 200) {
         await _saveTokensFromResponse(response.data);
-        _safeCompleteRefresh(newCompleter, true);
-        return true;
+        return _safeCompleteRefresh(
+          newCompleter,
+          const TokenRefreshResult.success(),
+        );
       }
-      _safeCompleteRefresh(newCompleter, false);
-      return false;
-    } catch (e) {
-      _safeCompleteRefresh(newCompleter, false);
-      return false;
+      return _safeCompleteRefresh(
+        newCompleter,
+        const TokenRefreshResult.unauthorized(),
+      );
+    } on DioException catch (error) {
+      final status = error.response?.statusCode;
+      if (status == 400 || status == 401 || status == 403) {
+        return _safeCompleteRefresh(
+          newCompleter,
+          const TokenRefreshResult.unauthorized(),
+        );
+      }
+      return _safeCompleteRefresh(
+        newCompleter,
+        TokenRefreshResult.unreachable(
+          error.getDioErrorMessage(fallback: AuthErrorKeys.connection),
+        ),
+      );
+    } catch (_) {
+      return _safeCompleteRefresh(
+        newCompleter,
+        const TokenRefreshResult.unreachable(AuthErrorKeys.unexpected),
+      );
     }
   }
 
-  void _safeCompleteRefresh(Completer<bool> completer, bool value) {
+  TokenRefreshResult _safeCompleteRefresh(
+    Completer<TokenRefreshResult> completer,
+    TokenRefreshResult value,
+  ) {
     if (!completer.isCompleted) {
       completer.complete(value);
     }
+    return value;
   }
+}
+
+enum TokenRefreshOutcome { success, unauthorized, unreachable }
+
+class TokenRefreshResult {
+  final TokenRefreshOutcome outcome;
+
+  /// An [AuthErrorKeys] value when [outcome] is [TokenRefreshOutcome.unreachable].
+  final String? messageKey;
+
+  const TokenRefreshResult._(this.outcome, this.messageKey);
+
+  const TokenRefreshResult.success()
+    : this._(TokenRefreshOutcome.success, null);
+
+  const TokenRefreshResult.unauthorized()
+    : this._(TokenRefreshOutcome.unauthorized, null);
+
+  const TokenRefreshResult.unreachable(String messageKey)
+    : this._(TokenRefreshOutcome.unreachable, messageKey);
 }

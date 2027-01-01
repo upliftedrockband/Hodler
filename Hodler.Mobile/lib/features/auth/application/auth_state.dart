@@ -36,6 +36,19 @@ class AuthAuthenticated extends AuthState {
 
 class AuthUnauthenticated extends AuthState {}
 
+/// The stored session could not be verified because the server was
+/// unreachable or timed out. Tokens are kept so a retry can restore the
+/// session without signing in again.
+class AuthConnectionFailure extends AuthState {
+  /// An [AuthErrorKeys] value explaining the failure.
+  final String messageKey;
+
+  const AuthConnectionFailure({required this.messageKey});
+
+  @override
+  List<Object?> get props => [messageKey];
+}
+
 abstract class AuthTwoFactorState extends AuthState {
   final String token;
   final String? email;
