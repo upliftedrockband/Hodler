@@ -1,18 +1,18 @@
 import { VersionInfo, IMPOSSIBLE } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.2.2:0',
+  version: '1.2.6:0',
   releaseNotes: {
     en_US:
-      'More reliable wallet sync: clearer sync status, retries are rate-limited and never queue twice, and the portfolio chart refreshes when a wallet that counts as an investment finishes syncing. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
+      'Sessions no longer end after 15 minutes, restoring a backup brings back removed transactions, transaction times keep their time zone, decimal commas are accepted, and transactions can be exported as CSV from the transactions page. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.6',
     es_ES:
-      'Sincronización de carteras más fiable: estado de sincronización más claro, los reintentos tienen límite de frecuencia y nunca se duplican, y el gráfico de la cartera se actualiza cuando termina de sincronizarse una cartera que cuenta como inversión. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
+      'Las sesiones ya no terminan a los 15 minutos, restaurar una copia recupera las transacciones eliminadas, las horas de las transacciones conservan su zona horaria, se aceptan comas decimales y las transacciones se pueden exportar a CSV desde la página de transacciones. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.6',
     de_DE:
-      'Zuverlässigere Wallet-Synchronisierung: klarerer Synchronisierungsstatus, Wiederholungsversuche sind ratenbegrenzt und werden nie doppelt eingereiht, und das Portfolio-Diagramm wird aktualisiert, wenn eine als Investition zählende Wallet die Synchronisierung abschließt. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
+      'Sitzungen enden nicht mehr nach 15 Minuten, das Wiederherstellen einer Sicherung bringt entfernte Transaktionen zurück, Transaktionszeiten behalten ihre Zeitzone, Dezimalkommas werden akzeptiert und Transaktionen lassen sich auf der Transaktionsseite als CSV exportieren. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.6',
     pl_PL:
-      'Niezawodniejsza synchronizacja portfeli: czytelniejszy status synchronizacji, ponowienia mają limit częstotliwości i nigdy nie trafiają do kolejki dwukrotnie, a wykres portfela odświeża się po zakończeniu synchronizacji portfela liczonego jako inwestycja. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2',
+      'Sesje nie kończą się już po 15 minutach, przywracanie kopii zapasowej przywraca usunięte transakcje, czasy transakcji zachowują strefę czasową, akceptowane są przecinki dziesiętne, a transakcje można wyeksportować do CSV na stronie transakcji. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.6',
     fr_FR:
-      "Synchronisation des portefeuilles plus fiable : statut de synchronisation plus clair, les nouvelles tentatives sont limitées en fréquence et ne sont jamais mises en file d'attente deux fois, et le graphique du portefeuille est actualisé lorsqu'un portefeuille compté comme investissement termine sa synchronisation. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.2",
+      "Les sessions ne se terminent plus après 15 minutes, la restauration d'une sauvegarde rétablit les transactions supprimées, les heures des transactions conservent leur fuseau horaire, les virgules décimales sont acceptées et les transactions peuvent être exportées en CSV depuis la page des transactions. https://github.com/upliftedrockband/Hodler/releases/tag/v1.2.6",
   },
   migrations: {
     up: async ({ effects }) => {},
