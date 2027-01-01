@@ -495,6 +495,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionDeleted => 'تم حذف المعاملة بنجاح';
 
   @override
+  String get exportTransactions => 'تصدير';
+
+  @override
+  String get transactionsExportSuccess => 'تم تصدير المعاملات بنجاح';
+
+  @override
+  String get transactionsExportError => 'فشل تصدير المعاملات';
+
+  @override
   String get pleaseSelectTransactionType => 'الرجاء تحديد نوع المعاملة';
 
   @override

@@ -508,6 +508,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transactionDeleted => 'Transacción eliminada exitosamente';
 
   @override
+  String get exportTransactions => 'Exportar';
+
+  @override
+  String get transactionsExportSuccess =>
+      'Transacciones exportadas correctamente';
+
+  @override
+  String get transactionsExportError => 'Error al exportar las transacciones';
+
+  @override
   String get pleaseSelectTransactionType =>
       'Por favor selecciona un tipo de transacción';
 

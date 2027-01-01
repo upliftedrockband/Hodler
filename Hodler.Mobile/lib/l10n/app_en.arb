@@ -628,6 +628,18 @@
   "@transactionDeleted": {
     "description": "Transaction deleted notification"
   },
+  "exportTransactions": "Export",
+  "@exportTransactions": {
+    "description": "Button that exports the transaction ledger as a CSV report"
+  },
+  "transactionsExportSuccess": "Transactions exported successfully",
+  "@transactionsExportSuccess": {
+    "description": "Notification shown after a CSV export is saved"
+  },
+  "transactionsExportError": "Failed to export transactions",
+  "@transactionsExportError": {
+    "description": "Notification shown when the CSV export could not be saved"
+  },
   "pleaseSelectTransactionType": "Please select a transaction type",
   "@pleaseSelectTransactionType": {
     "description": "Validation for transaction type"

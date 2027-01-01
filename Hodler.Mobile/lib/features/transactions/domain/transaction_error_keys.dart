@@ -10,4 +10,7 @@ class TransactionErrorKeys {
 
   /// The request could not be delivered, or the server rejected it.
   static const failed = 'transactionSaveFailed';
+
+  /// The CSV export could not be generated or downloaded.
+  static const exportFailed = 'transactionsExportFailed';
 }

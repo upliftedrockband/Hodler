@@ -54,3 +54,7 @@ class SortTransactions extends TransactionEvent {
 
   SortTransactions(this.option, this.order);
 }
+
+class ExportTransactions extends TransactionEvent {
+  const ExportTransactions();
+}

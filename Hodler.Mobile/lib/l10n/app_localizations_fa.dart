@@ -495,6 +495,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get transactionDeleted => 'تراکنش با موفقیت حذف شد';
 
   @override
+  String get exportTransactions => 'خروجی';
+
+  @override
+  String get transactionsExportSuccess =>
+      'خروجی گرفتن از تراکنش‌ها با موفقیت انجام شد';
+
+  @override
+  String get transactionsExportError => 'خروجی گرفتن از تراکنش‌ها ناموفق بود';
+
+  @override
   String get pleaseSelectTransactionType => 'لطفاً نوع تراکنش را انتخاب کنید';
 
   @override

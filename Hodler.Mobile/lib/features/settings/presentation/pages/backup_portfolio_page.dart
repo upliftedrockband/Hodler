@@ -1,13 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/constants/ui_constants.dart';
 import 'package:hodler/core/services/notification_service.dart';
 import 'package:hodler/core/theme/app_theme_extensions.dart';
 import 'package:hodler/core/utils/dependency_injection.dart';
-import 'package:hodler/core/utils/file_downloader.dart';
+import 'package:hodler/core/utils/file_saver.dart';
 import 'package:hodler/core/widgets/responsive_page.dart';
 import 'package:hodler/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -26,7 +25,6 @@ class BackupPortfolioPage extends StatefulWidget {
 
 class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
   final _encryptionKeyController = TextEditingController();
-  String _selectedFormat = 'json';
 
   @override
   void dispose() {
@@ -38,7 +36,6 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final notificationService = getIt<NotificationService>();
-    final isJson = _selectedFormat == 'json';
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.backupPortfolio)),
@@ -63,11 +60,7 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
               children: [
                 _buildInfoSection(context),
                 Gaps.gap24,
-                _buildFormatSelector(context),
-                if (isJson) ...[
-                  Gaps.gap24,
-                  _buildEncryptionKeyField(context),
-                ],
+                _buildEncryptionKeyField(context),
                 Gaps.gap24,
                 _buildBackupButton(context),
               ],
@@ -75,19 +68,6 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildFormatSelector(BuildContext context) {
-    return SegmentedButton<String>(
-      segments: const [
-        ButtonSegment(value: 'json', label: Text('JSON')),
-        ButtonSegment(value: 'csv', label: Text('CSV')),
-      ],
-      selected: {_selectedFormat},
-      onSelectionChanged: (selected) {
-        setState(() => _selectedFormat = selected.first);
-      },
     );
   }
 
@@ -195,31 +175,18 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
     NotificationService notificationService,
   ) async {
     final timestamp = DateFormat('yyyyMMdd-HHmmss').format(DateTime.now());
-    final ext = _selectedFormat == 'csv' ? 'csv' : 'json';
-    final fileName = 'portfolio-backup-$timestamp.$ext';
-
-    try {
-      downloadFile(bytes, fileName);
-      if (context.mounted) {
-        notificationService.success(context, l10n.portfolioBackupSuccess);
-        Navigator.pop(context);
-      }
-    } catch (_) {
-      try {
-        final outputFile = await FilePicker.platform.saveFile(
-          dialogTitle: l10n.backupPortfolio,
-          fileName: fileName,
-          bytes: bytes,
-        );
-        if (outputFile != null && context.mounted) {
-          notificationService.success(context, l10n.portfolioBackupSuccess);
-          Navigator.pop(context);
-        }
-      } catch (_) {
-        if (context.mounted) {
-          notificationService.error(context, l10n.portfolioBackupError);
-        }
-      }
+    final fileName = 'portfolio-backup-$timestamp.json';
+    final saved = await saveFileBytes(
+      bytes: bytes,
+      fileName: fileName,
+      dialogTitle: l10n.backupPortfolio,
+    );
+    if (!context.mounted) return;
+    if (saved == true) {
+      notificationService.success(context, l10n.portfolioBackupSuccess);
+      Navigator.pop(context);
+    } else if (saved == false) {
+      notificationService.error(context, l10n.portfolioBackupError);
     }
   }
 
@@ -253,7 +220,6 @@ class _BackupPortfolioPageState extends State<BackupPortfolioPage> {
     context.read<SettingsBloc>().add(
           BackupPortfolio(
             encryptionKey: hasKey ? encryptionKey : null,
-            format: _selectedFormat,
             acknowledgePlaintext: !hasKey,
           ),
         );

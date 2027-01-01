@@ -1034,6 +1034,24 @@ abstract class AppLocalizations {
   /// **'Transaction deleted successfully'**
   String get transactionDeleted;
 
+  /// Button that exports the transaction ledger as a CSV report
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTransactions;
+
+  /// Notification shown after a CSV export is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions exported successfully'**
+  String get transactionsExportSuccess;
+
+  /// Notification shown when the CSV export could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export transactions'**
+  String get transactionsExportError;
+
   /// Validation for transaction type
   ///
   /// In en, this message translates to:

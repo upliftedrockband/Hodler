@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hodler/core/models/fiat_currency.dart';
 import 'package:hodler/features/transactions/domain/transaction_error_keys.dart';
@@ -30,6 +32,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
     on<UpdateTransactionNote>(_onUpdateTransactionNote);
     on<DeleteTransaction>(_onDeleteTransaction);
     on<SortTransactions>(_onSortTransactions);
+    on<ExportTransactions>(_onExportTransactions);
   }
 
   Future<void> _onLoadTransactions(
@@ -238,6 +241,21 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
       add(LoadTransactions(forceReload: true));
     } catch (e) {
       emit(TransactionError(e.toString()));
+    }
+  }
+
+  Future<void> _onExportTransactions(
+    ExportTransactions event,
+    Emitter<TransactionState> emit,
+  ) async {
+    try {
+      final result = await _transactionService.exportTransactionsCsv();
+      result.fold(
+        (bytes) => emit(TransactionsExported(bytes)),
+        (error) => emit(TransactionError(error)),
+      );
+    } catch (_) {
+      emit(TransactionError(TransactionErrorKeys.exportFailed));
     }
   }
 
