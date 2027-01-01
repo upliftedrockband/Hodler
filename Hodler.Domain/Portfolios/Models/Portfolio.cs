@@ -411,10 +411,30 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
     {
         ArgumentNullException.ThrowIfNull(transaction);
 
-        if (ManualTransactions.AlreadyExists(transaction))
-            return new SuccessResult();
+        var restoredTransactions = ManualTransactions.ToList();
+        var index = restoredTransactions.FindIndex(
+            existing => CreateRestoreKey(existing).Equals(CreateRestoreKey(transaction))
+        );
 
-        ManualTransactions = new ManualTransactions(ManualTransactions.Append(transaction));
+        if (index >= 0)
+        {
+            if (!restoredTransactions[index].IsRemoved)
+                return new SuccessResult();
+
+            restoredTransactions[index] = transaction with
+            {
+                IsRemoved = false
+            };
+            ManualTransactions = new ManualTransactions(restoredTransactions);
+            return new SuccessResult();
+        }
+
+        ManualTransactions = new ManualTransactions(
+            ManualTransactions.Append(transaction with
+            {
+                IsRemoved = false
+            })
+        );
 
         return new SuccessResult();
     }
@@ -424,19 +444,38 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         ArgumentNullException.ThrowIfNull(transactions);
 
         var restoredTransactions = ManualTransactions.ToList();
-        var existingTransactions = restoredTransactions
-            .Select(CreateRestoreKey)
-            .ToHashSet();
+        var indexByKey = new Dictionary<RestoreKey, int>();
+        for (var index = 0; index < restoredTransactions.Count; index++)
+        {
+            indexByKey[CreateRestoreKey(restoredTransactions[index])] = index;
+        }
+
         var changed = false;
 
         foreach (var transaction in transactions)
         {
             ArgumentNullException.ThrowIfNull(transaction);
 
-            if (!existingTransactions.Add(CreateRestoreKey(transaction)))
-                continue;
+            var key = CreateRestoreKey(transaction);
+            if (indexByKey.TryGetValue(key, out var existingIndex))
+            {
+                if (!restoredTransactions[existingIndex].IsRemoved)
+                    continue;
 
-            restoredTransactions.Add(transaction);
+                restoredTransactions[existingIndex] = transaction with
+                {
+                    IsRemoved = false
+                };
+                changed = true;
+                continue;
+            }
+
+            var restored = transaction with
+            {
+                IsRemoved = false
+            };
+            indexByKey[key] = restoredTransactions.Count;
+            restoredTransactions.Add(restored);
             changed = true;
         }
 
@@ -1000,7 +1039,7 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         return new FiatAmount(netBtcOnDate * btcPriceOnDate.Price, btcPriceOnDate.Currency);
     }
 
-    private static (
+    private readonly record struct RestoreKey(
         DateTimeOffset Timestamp,
         FiatAmount FiatAmountInUsd,
         decimal BtcAmount,
@@ -1008,8 +1047,10 @@ public class Portfolio : AggregateRoot<Portfolio>, IPortfolio
         TransactionSourceType SourceType,
         string? SourceIdentifier,
         string? SourceName
-    ) CreateRestoreKey(Transaction transaction) =>
-        (
+    );
+
+    private static RestoreKey CreateRestoreKey(Transaction transaction) =>
+        new(
             transaction.Timestamp,
             transaction.FiatAmountInUsd,
             transaction.BtcAmount.Amount,

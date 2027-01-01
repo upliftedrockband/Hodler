@@ -71,11 +71,65 @@ public class PortfolioRestoreTransactionsTests
         Assert.Equal(olderTransaction.Id, transactions[1].Id);
     }
 
+    [Fact]
+    public void RestoreTransactions_UnremovesMatchingRemovedTransactions()
+    {
+        // Arrange
+        var deletedTransaction = CreateTransaction(
+            id: Guid.NewGuid(),
+            timestamp: new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero),
+            fiatAmountInUsd: 1000m,
+            btcAmount: 0.5m
+        );
+        var backupTransaction = CreateTransaction(
+            id: deletedTransaction.Id.Value,
+            timestamp: deletedTransaction.Timestamp,
+            fiatAmountInUsd: deletedTransaction.FiatAmountInUsd.Amount,
+            btcAmount: deletedTransaction.BtcAmount.Amount,
+            note: "Restored from backup"
+        );
+        var portfolio = new Portfolio(_portfolioId, new ManualTransactions([deletedTransaction]), _userId);
+        portfolio.RemoveTransaction(deletedTransaction.Id);
+        Assert.Empty(portfolio.ManualTransactions.NonRemovedTransactions);
+
+        // Act
+        portfolio.RestoreTransactions([backupTransaction]);
+
+        // Assert
+        var active = Assert.Single(portfolio.ManualTransactions.NonRemovedTransactions);
+        Assert.Equal(backupTransaction.Id, active.Id);
+        Assert.Equal("Restored from backup", active.Note);
+        Assert.False(active.IsRemoved);
+    }
+
+    [Fact]
+    public void RestoreTransaction_UnremovesMatchingRemovedTransactions()
+    {
+        // Arrange
+        var deletedTransaction = CreateTransaction(
+            id: Guid.NewGuid(),
+            timestamp: new DateTimeOffset(2025, 1, 1, 10, 0, 0, TimeSpan.Zero),
+            fiatAmountInUsd: 1000m,
+            btcAmount: 0.5m
+        );
+        var portfolio = new Portfolio(_portfolioId, new ManualTransactions([deletedTransaction]), _userId);
+        portfolio.RemoveTransaction(deletedTransaction.Id);
+
+        // Act
+        portfolio.RestoreTransaction(deletedTransaction);
+
+        // Assert
+        var active = Assert.Single(portfolio.ManualTransactions.NonRemovedTransactions);
+        Assert.Equal(deletedTransaction.Id, active.Id);
+        Assert.False(active.IsRemoved);
+    }
+
     private Transaction CreateTransaction(
         Guid id,
         DateTimeOffset timestamp,
         decimal fiatAmountInUsd,
-        decimal btcAmount
+        decimal btcAmount,
+        string? note = null
     ) =>
         Transaction.Restore(
             _portfolioId,
@@ -85,6 +139,7 @@ public class PortfolioRestoreTransactionsTests
             new BitcoinAmount(btcAmount),
             timestamp,
             new FiatAmount(50000m, FiatCurrency.UsDollar),
-            TransactionSource.FromExchange(CryptoExchangeName.BitPanda)
+            TransactionSource.FromExchange(CryptoExchangeName.BitPanda),
+            note: note
         );
 }
