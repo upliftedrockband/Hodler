@@ -66,19 +66,35 @@ storeFile=/absolute/path/to/hodler-release.jks
 
 ## 2. Version contract
 
-`Hodler.Mobile/pubspec.yaml` is the single source of truth:
+`Hodler.Mobile/pubspec.yaml` is the single source of truth for the base version:
 
 ```yaml
-version: 1.1.0+2
-#        ^     ^
-#        |     Android versionCode (must increase on every release)
+version: 1.2.5+9
+#        ^^^^^ ^
+#        |     base Android versionCode N (must increase on every release)
 #        versionName
 ```
 
+F-Droid builds **split-per-ABI** APKs, which need a distinct versionCode per
+architecture. `Hodler.Mobile/android/app/build.gradle` overrides Flutter's
+default `*1000 + ABI` scheme with:
+
+| APK | Gradle `--target-platform` | Version code |
+| --- | --- | --- |
+| `app-armeabi-v7a-release.apk` | `android-arm` | `N * 10 + 1` |
+| `app-arm64-v8a-release.apk` | `android-arm64` | `N * 10 + 2` |
+| `app-x86_64-release.apk` | `android-x64` | `N * 10 + 3` |
+| universal `app-release.apk` | no ABI filter | `N` (unchanged) |
+
+With `1.2.5+9` the split builds get version codes `91`, `92` and `93`; a
+universal APK keeps `9`.
+
 Release rules:
 
-1. Bump `version: X.Y.Z+N` and add
-   `fastlane/metadata/android/en-US/changelogs/N.txt`.
+1. Bump `version: X.Y.Z+N` and add one changelog per split version code:
+   `fastlane/metadata/android/en-US/changelogs/<N*10+1>.txt`,
+   `<N*10+2>.txt` and `<N*10+3>.txt` (for base `9`: `91.txt`, `92.txt`,
+   `93.txt`; reuse the same text for all three).
 2. Merge to `dev`, test, then merge to `main`.
 3. Push the `vX.Y.Z` tag on the release commit. The `Release` workflow builds
    the APK with the pubspec version and version code together with the desktop
@@ -87,14 +103,19 @@ Release rules:
    already shipped.
 
 `dev` builds keep their existing `vX.Y.Z-dev.<run number>` tag and use the run
-number as version code, so development builds stay newer than the current stable
-build on the same device. F-Droid ignores those tags.
+number as version code for universal APKs, so development builds stay newer
+than the current stable build on the same device. F-Droid ignores those tags.
 
-F-Droid's update check reads `Hodler.Mobile/pubspec.yaml`:
+F-Droid's update check reads the base `N` from `Hodler.Mobile/pubspec.yaml` and
+applies the same mapping through `VercodeOperation`:
 
 ```yaml
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
 UpdateCheckData: Hodler.Mobile/pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+VercodeOperation:
+  - '%c * 10 + 1'
+  - '%c * 10 + 2'
+  - '%c * 10 + 3'
 ```
 
 Old tags `v1.0.0` and `v1.0.1` point at the pre-rename code. Starting at
@@ -114,9 +135,15 @@ Hodler.Mobile/fastlane/metadata/android/en-US/
 │   ├── icon.png                     # 512×512
 │   ├── featureGraphic.png           # 1024×500
 │   └── phoneScreenshots/1..4.png
-└── changelogs/2.txt                 # named after the versionCode
+├── changelogs/91.txt                # armeabi-v7a split versionCode
+├── changelogs/92.txt                # arm64-v8a split versionCode
+└── changelogs/93.txt                # x86_64 split versionCode
 ```
 
+- Changelog files are named after the versionCode F-Droid actually builds. With
+  the split scheme that is three files per release, `N*10+1`, `N*10+2` and
+  `N*10+3` (currently `91`, `92`, `93` for `1.2.5+9`). Duplicate the same text
+  into all three; F-Droid reads the file matching each split build's code.
 - Text limits: title 50, short description 80 (no trailing period), full
   description 4000, changelog 500 characters.
 - The icon and feature graphic are generated from `assets/logo/`; the phone
@@ -130,8 +157,12 @@ Hodler.Mobile/fastlane/metadata/android/en-US/
 ## 4. Submit to fdroiddata
 
 The ready-to-edit metadata lives at
-`docs/fdroid/app.upliftedrockband.hodler.yml`. Replace `commit:` with the full
-SHA of the tagged release (the commit must contain the Fastlane metadata), then:
+`docs/fdroid/app.upliftedrockband.hodler.yml`. It follows F-Droid's
+`templates/build-flutter.yml` and has three `Builds` entries, one per ABI
+(`armeabi-v7a`, `arm64-v8a`, `x86_64`) at version codes `N*10+1`, `N*10+2` and
+`N*10+3`. Replace the `commit:` in every build entry with the full SHA of the
+tagged release (the commit must contain the Fastlane metadata, the matching
+pubspec version and the Gradle split versionCode override), then:
 
 1. Fork <https://gitlab.com/fdroid/fdroiddata> and clone it.
 2. Copy `docs/fdroid/app.upliftedrockband.hodler.yml` to
@@ -147,9 +178,11 @@ SHA of the tagged release (the commit must contain the Fastlane metadata), then:
    ```
 
    `checkupdates` normalizes the file (blank lines, key order, `AutoName`,
-   unquoted `CurrentVersion`); commit its output rather than reverting it.
-   `lint` and `checkupdates` were clean for `1.1.0` / `2` with fdroidserver
-   2.4.6, and `checkupdates` kept `CurrentVersion` at `1.1.0`.
+   unquoted `CurrentVersion`) and expands `VercodeOperation` to the three split
+   version codes `91`, `92`, `93`; commit its output rather than reverting it.
+   The recipe must stay ordered lowest code first (`91` arm, `92` arm64, `93`
+   x64) because `checkupdates` clones the last builds in code order. The
+   reference recipe was checked for `1.2.5` / `93`.
 
 4. Commit as `New App: app.upliftedrockband.hodler` and open a merge request.
    The first submission is
@@ -161,18 +194,28 @@ SHA of the tagged release (the commit must contain the Fastlane metadata), then:
 6. After merge, watch <https://monitor.f-droid.org/> for the build. The listing
    normally appears 24–48 hours after a successful build.
 
-The recipe pins Flutter `3.44.7` through `srclibs` and relies on the
-buildserver's default JDK 21 (Debian trixie). Gradle 8.11.1 / AGP 8.9.1 reject
-JDK 25, so never point it at the JDK shipped with Android Studio. `ndk: r28c`
-matches Flutter's default `ndkVersion` 28.2.13676358. The recipe removes the
-.NET backend before the scanner runs; only `Hodler.Mobile` is built.
+The recipe follows the Flutter template's srclibs workflow: `srclibs:
+flutter@stable` with `prebuild` extracting `flutter-version` from
+`.github/workflows/release-apk.yml` (currently `3.44.7`) and checking out that
+revision before `pub get`. It relies on the buildserver's default JDK 21
+(Debian trixie). Gradle 8.11.1 / AGP 8.9.1 reject JDK 25, so never point it at
+the JDK shipped with Android Studio. `ndk: r28c` matches Flutter's default
+`ndkVersion` 28.2.13676358. The recipe removes the .NET backend and unused
+desktop/web platform directories before the scanner runs, then builds only
+`Hodler.Mobile` for the selected ABI with `--split-per-abi
+--target-platform=...` and publishes the matching `app-<abi>-release.apk`.
 
-## 5. Verify the first release
+## 5. Verify a release
 
-- `flutter build apk --release` with `key.properties` present.
-- `apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk`.
+- Universal build: `flutter build apk --release` with `key.properties` present
+  produces `app-release.apk` with the base versionCode `N` (`9` for `1.2.5+9`).
+- Split builds: `flutter build apk --release --split-per-abi` produces
+  `app-armeabi-v7a-release.apk`, `app-arm64-v8a-release.apk` and
+  `app-x86_64-release.apk`.
+- `apksigner verify --print-certs` on each APK.
 - `aapt2 dump badging ...` reports `app.upliftedrockband.hodler`,
-  `versionCode='2'`, `versionName='1.1.0'`.
+  `versionName='1.2.5'`, and `versionCode='9'` for the universal APK or
+  `versionCode='91'`/`'92'`/`'93'` for the three split APKs respectively.
 - Install on an Android 15/16 device, sign in to a self-hosted instance, open
   the dashboard, transactions, yearly performance and insights screens.
 - After the F-Droid build, install from the F-Droid client and repeat the smoke
@@ -193,5 +236,6 @@ matches Flutter's default `ndkVersion` 28.2.13676358. The recipe removes the
 - Point the README badge at the live F-Droid page (it currently targets the app
   ID before publication).
 - Document that F-Droid and GitHub Releases are separate signing channels.
-- Keep `changelogs/N.txt` and the pubspec version in step for every release;
-  `AutoUpdateMode: Version` will open the next build automatically.
+- Keep the split changelog files (`changelogs/N*10+1.txt`, `N*10+2.txt`,
+  `N*10+3.txt`) and the pubspec version in step for every release;
+  `AutoUpdateMode: Version` will open the next builds automatically.
