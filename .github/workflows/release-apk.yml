@@ -13,8 +13,10 @@ name: Release APK
 # stores agree on versionName and versionCode.
 #
 # Release APKs are signed with the permanent key in the ANDROID_KEYSTORE_*
-# secrets. The workflow refuses to publish a debug-signed build. F-Droid builds
-# without those secrets; fdroidserver re-signs its own APK.
+# secrets. The workflow refuses to publish a debug-signed build. Stable tags
+# also build the split-per-ABI APKs that F-Droid verifies against its own
+# rebuild; PUB_CACHE matches the F-Droid recipe's path so those builds can be
+# reproduced byte for byte before signing.
 #
 # The tag/release is created with GITHUB_TOKEN, and events triggered by
 # GITHUB_TOKEN do not start new workflow runs, so this does not loop. The
@@ -43,6 +45,12 @@ defaults:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      build_number: ${{ steps.version.outputs.build_number }}
+    env:
+      PUB_CACHE: ${{ github.workspace }}/Hodler.Mobile/.pub-cache
     steps:
       - uses: actions/checkout@v4
         with:
@@ -190,3 +198,117 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ steps.version.outputs.prerelease }}
           make_latest: ${{ steps.version.outputs.prerelease == 'false' && 'true' || 'false' }}
+
+  split-apks:
+    name: Split APK (${{ matrix.abi }})
+    needs: build-and-release
+    if: ${{ github.ref_type == 'tag' && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: armeabi-v7a
+            platform: android-arm
+            output: app-armeabi-v7a-release.apk
+            abi_code: 1
+          - abi: arm64-v8a
+            platform: android-arm64
+            output: app-arm64-v8a-release.apk
+            abi_code: 2
+          - abi: x86_64
+            platform: android-x64
+            output: app-x86_64-release.apk
+            abi_code: 3
+    env:
+      PUB_CACHE: ${{ github.workspace }}/Hodler.Mobile/.pub-cache
+      EXPECTED_CERT_SHA256: 0221148ac8c14d8c84353b2cad8a2fa2590831dfbcae902e5cf8168a3985caa5
+    defaults:
+      run:
+        working-directory: Hodler.Mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.7"
+          channel: stable
+          cache: true
+
+      - name: Point Flutter at JDK 21
+        run: flutter config --jdk-dir "$JAVA_HOME"
+
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not configured; refusing to publish a debug-signed APK."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=$PWD/android/app/release.jks
+          EOF
+          chmod 600 android/key.properties android/app/release.jks
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Keep this command identical to the F-Droid recipe: F-Droid compares its
+      # own rebuild of each ABI against this APK before publishing it.
+      - name: Build split APK
+        run: flutter build apk --release --split-per-abi --target-platform="${{ matrix.platform }}"
+
+      - name: Verify split APK version and signer
+        env:
+          BUILD_NUMBER: ${{ needs.build-and-release.outputs.build_number }}
+          VERSION: ${{ needs.build-and-release.outputs.version }}
+          ABI_CODE: ${{ matrix.abi_code }}
+          APK: build/app/outputs/flutter-apk/${{ matrix.output }}
+        run: |
+          set -euo pipefail
+          test -s "$APK"
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          BADGING=$("$AAPT2" dump badging "$APK" | head -n 1)
+          echo "$BADGING"
+          EXPECTED_CODE=$((BUILD_NUMBER * 10 + ABI_CODE))
+          grep -q "versionCode='$EXPECTED_CODE'" <<< "$BADGING" \
+            || { echo "::error::Split APK versionCode does not match $EXPECTED_CODE."; exit 1; }
+          grep -q "versionName='$VERSION'" <<< "$BADGING" \
+            || { echo "::error::Split APK versionName does not match $VERSION."; exit 1; }
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          SIGNER=$("$APKSIGNER" verify --print-certs "$APK" \
+            | sed -n 's/^.*certificate SHA-256 digest: //p' | head -n 1)
+          if [ "$SIGNER" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Split APK signer $SIGNER does not match $EXPECTED_CERT_SHA256."
+            exit 1
+          fi
+
+      - name: Rename split APK
+        run: mv "build/app/outputs/flutter-apk/${{ matrix.output }}" "build/app/outputs/flutter-apk/hodler-${{ needs.build-and-release.outputs.tag }}-${{ matrix.abi }}.apk"
+
+      - name: Upload split APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk-split-${{ matrix.abi }}
+          path: Hodler.Mobile/build/app/outputs/flutter-apk/hodler-${{ needs.build-and-release.outputs.tag }}-${{ matrix.abi }}.apk
+          if-no-files-found: error

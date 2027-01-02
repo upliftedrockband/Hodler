@@ -9,8 +9,10 @@ plugins {
 
 // Release builds are signed with the project's permanent release key when
 // android/key.properties exists (CI writes it from repository secrets).
-// F-Droid builds without that file; fdroidserver re-signs the APK with its own
-// key, so the debug fallback only has to keep the output path stable.
+// F-Droid builds without that file so fdroidserver can compare its unsigned
+// rebuild with the GitHub split APK; the debug fallback only keeps the output
+// path stable, and fdroidserver publishes the upstream signature after the
+// reproducible-build check passes.
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -56,7 +58,8 @@ android {
     buildTypes {
         release {
             // Keep the debug fallback for local `flutter run --release` and
-            // F-Droid builds, which re-sign the APK themselves.
+            // F-Droid rebuild verification; F-Droid publishes the upstream
+            // APK once the unsigned rebuild matches it.
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.release
             } else {
