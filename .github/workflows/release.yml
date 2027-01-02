@@ -155,3 +155,14 @@ jobs:
         run: |
           set -euo pipefail
           gh release edit "$TAG" --draft=false --latest --prerelease=false
+
+  # Publishing with GITHUB_TOKEN suppresses the release:published event, so
+  # the landing workflow is called directly once the release exists to bake
+  # the new tag into the desktop download links.
+  landing:
+    name: Landing Site
+    needs: publish
+    uses: ./.github/workflows/landing-site.yml
+    with:
+      release_tag: ${{ github.ref_name }}
+    secrets: inherit
