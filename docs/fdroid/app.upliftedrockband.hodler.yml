@@ -41,6 +41,7 @@ Builds:
       - rm -rf /home/runner/work/Hodler/Hodler
       - chown -R vagrant /home/runner/work/Hodler
     output: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+    binary: https://github.com/upliftedrockband/Hodler/releases/download/v%v/hodler-v%v-armeabi-v7a.apk
     srclibs:
       - flutter@stable
     rm:
@@ -105,6 +106,7 @@ Builds:
       - rm -rf /home/runner/work/Hodler/Hodler
       - chown -R vagrant /home/runner/work/Hodler
     output: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+    binary: https://github.com/upliftedrockband/Hodler/releases/download/v%v/hodler-v%v-arm64-v8a.apk
     srclibs:
       - flutter@stable
     rm:
@@ -169,6 +171,7 @@ Builds:
       - rm -rf /home/runner/work/Hodler/Hodler
       - chown -R vagrant /home/runner/work/Hodler
     output: build/app/outputs/flutter-apk/app-x86_64-release.apk
+    binary: https://github.com/upliftedrockband/Hodler/releases/download/v%v/hodler-v%v-x86_64.apk
     srclibs:
       - flutter@stable
     rm:
@@ -224,6 +227,8 @@ Builds:
       - mv $repo app.upliftedrockband.hodler
     ndk: r28c
 
+AllowedAPKSigningKeys: 0221148ac8c14d8c84353b2cad8a2fa2590831dfbcae902e5cf8168a3985caa5
+
 MaintainerNotes: |-
   Monorepo: only Hodler.Mobile is built; the .NET backend, desktop/web
   platform folders and deployment files are removed before the scanner runs.
@@ -246,9 +251,12 @@ MaintainerNotes: |-
   UpdateCheckData reads the base N. Stable tags are vX.Y.Z; -dev.N tags are
   prereleases and excluded by the tag regex.
 
-  Signing: F-Droid signs the APK. GitHub Releases use a separate release key,
-  so the two channels cannot update each other; switching channels requires a
-  reinstall.
+  Signing: reproducible builds. Each Build entry points at the matching
+  developer-signed split APK on GitHub Releases via binary, and
+  AllowedAPKSigningKeys pins the release certificate (SHA-256). F-Droid
+  verifies its own rebuild against the upstream APK and publishes the
+  upstream signature; keep the release key backed up offline, because losing
+  it prevents updates on both channels.
 
   Assets: the landing hero (assets/images/landing/hero-3d.png) is an original
   generated glass-coin render made for Hodler under AGPL-3.0-only; its origin
