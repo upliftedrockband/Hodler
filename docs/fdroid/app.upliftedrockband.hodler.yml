@@ -74,7 +74,7 @@ Builds:
       - cd ../..
       - mv app.upliftedrockband.hodler $repo
       - pushd $repo
-      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export PUB_CACHE=$(pwd)/Hodler.Mobile/.pub-cache
       - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter config --no-analytics
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
@@ -82,13 +82,13 @@ Builds:
       - popd
       - mv $repo app.upliftedrockband.hodler
     scandelete:
-      - .pub-cache
+      - Hodler.Mobile/.pub-cache
     build:
       - export repo=/home/runner/work/Hodler/Hodler
       - cd ../..
       - mv app.upliftedrockband.hodler $repo
       - pushd $repo
-      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export PUB_CACHE=$(pwd)/Hodler.Mobile/.pub-cache
       - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-arm"
       - popd
@@ -138,7 +138,7 @@ Builds:
       - cd ../..
       - mv app.upliftedrockband.hodler $repo
       - pushd $repo
-      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export PUB_CACHE=$(pwd)/Hodler.Mobile/.pub-cache
       - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter config --no-analytics
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
@@ -146,13 +146,13 @@ Builds:
       - popd
       - mv $repo app.upliftedrockband.hodler
     scandelete:
-      - .pub-cache
+      - Hodler.Mobile/.pub-cache
     build:
       - export repo=/home/runner/work/Hodler/Hodler
       - cd ../..
       - mv app.upliftedrockband.hodler $repo
       - pushd $repo
-      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export PUB_CACHE=$(pwd)/Hodler.Mobile/.pub-cache
       - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-arm64"
       - popd
@@ -202,7 +202,7 @@ Builds:
       - cd ../..
       - mv app.upliftedrockband.hodler $repo
       - pushd $repo
-      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export PUB_CACHE=$(pwd)/Hodler.Mobile/.pub-cache
       - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter config --no-analytics
       - $$flutter$$/bin/flutter pub get --enforce-lockfile
@@ -210,13 +210,13 @@ Builds:
       - popd
       - mv $repo app.upliftedrockband.hodler
     scandelete:
-      - .pub-cache
+      - Hodler.Mobile/.pub-cache
     build:
       - export repo=/home/runner/work/Hodler/Hodler
       - cd ../..
       - mv app.upliftedrockband.hodler $repo
       - pushd $repo
-      - export PUB_CACHE=$(pwd)/.pub-cache
+      - export PUB_CACHE=$(pwd)/Hodler.Mobile/.pub-cache
       - pushd Hodler.Mobile
       - $$flutter$$/bin/flutter build apk --release --split-per-abi --target-platform="android-x64"
       - popd
@@ -234,7 +234,8 @@ MaintainerNotes: |-
   rather than a submodule. The prebuild step extracts the Flutter version from
   .github/workflows/release-apk.yml (currently 3.44.7) and checks out that
   revision in the flutter@stable srclib, then runs pub get with the pub cache
-  inside the checked-out repo so the scanner sees it. NDK r28c (Flutter's
+  inside Hodler.Mobile so the scanner finds the app's pubspec.lock in its
+  parent directory and keeps the plugins' pubspec files. NDK r28c (Flutter's
   default ndkVersion 28.2.13676358); Gradle wrapper 8.11.1 / AGP 8.9.1. The
   buildserver's default JDK 21 is sufficient; no extra packages are installed.
 

@@ -205,6 +205,13 @@ desktop/web platform directories before the scanner runs, then builds only
 `Hodler.Mobile` for the selected ABI with `--split-per-abi
 --target-platform=...` and publishes the matching `app-<abi>-release.apk`.
 
+The pub cache lives at `Hodler.Mobile/.pub-cache` (and `scandelete` points at
+that path), not at the monorepo root. The scanner only accepts a dependency's
+`pubspec.yaml` when an ancestor directory contains `pubspec.lock`; with the
+cache outside `Hodler.Mobile` it deleted the plugins' pubspec files, and
+Flutter then built an APK with no plugin registrations. Keep the cache inside
+the app directory so the scanner finds `Hodler.Mobile/pubspec.lock`.
+
 ## 5. Verify a release
 
 - Universal build: `flutter build apk --release` with `key.properties` present
