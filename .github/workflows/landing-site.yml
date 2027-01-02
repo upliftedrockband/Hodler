@@ -1,9 +1,12 @@
 # Publishes the static promotion site: the public landing page without the app
 # behind it (Hodler.Mobile/lib/main_site.dart), to the OVHcloud web hosting
-# behind www.hodlerapp.eu over FTP(S) or SFTP. Runs on pushes to main and when
-# a GitHub release is published (the latest release tag feeds the desktop
-# download section). The upload is skipped until the OVH_FTP_* secrets exist;
-# the built site is kept as a workflow artifact either way.
+# behind www.hodlerapp.eu over FTP(S) or SFTP. Runs on pushes to main, when a
+# GitHub release is published, and when release.yml calls it after publishing
+# (the release tag feeds the desktop download section). release.yml publishes
+# with GITHUB_TOKEN, so GitHub suppresses the separate release:published event;
+# the explicit workflow_call job is what refreshes the site after a release.
+# The upload is skipped until the OVH_FTP_* secrets exist; the built site is
+# kept as a workflow artifact either way.
 #
 # Repository secrets (Settings → Secrets and variables → Actions, ideally on
 # the "hodlerapp.eu" environment):
@@ -38,6 +41,17 @@ on:
   release:
     types: [ published ]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to link (default: latest published release)"
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      release_tag:
+        description: "Release tag to link (default: latest published release)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -66,12 +80,17 @@ jobs:
           # tracks main so newer landing changes are never rolled back.
           ref: main
 
-      - name: Resolve latest desktop release
+      - name: Resolve desktop release
         id: desktop_release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
         run: |
-          tag="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          if [ -n "$RELEASE_TAG" ]; then
+            tag="$(gh release view "$RELEASE_TAG" --json tagName --jq .tagName 2>/dev/null || true)"
+          else
+            tag="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          fi
           if [ -n "$tag" ]; then
             echo "tag=$tag" >> "$GITHUB_OUTPUT"
           else
