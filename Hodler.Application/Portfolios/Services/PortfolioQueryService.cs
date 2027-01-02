@@ -5,6 +5,7 @@ using Hodler.Domain.Portfolios.Models.BitcoinWallets;
 using Hodler.Domain.Portfolios.Models.ConnectedExchanges;
 using Hodler.Domain.Portfolios.Ports.Repositories;
 using Hodler.Domain.Portfolios.Services;
+using Hodler.Domain.Shared.Exceptions;
 using Hodler.Domain.Users.Models;
 using Microsoft.Extensions.Internal;
 
@@ -120,9 +121,22 @@ internal class PortfolioQueryService : IPortfolioQueryService
             return portfolio;
 
         portfolio = Portfolio.CreateNew(userId);
-        await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
 
-        return portfolio;
+        try
+        {
+            await _portfolioRepository.StoreAsync(portfolio, cancellationToken);
+            return portfolio;
+        }
+        catch (DuplicatePortfolioException)
+        {
+            // Another request created the user's portfolio concurrently; use the
+            // committed row instead of surfacing a conflict on first sign-in.
+            var existing = await _portfolioRepository.FindByAsync(userId, cancellationToken);
+            if (existing is not null)
+                return existing;
+
+            throw;
+        }
     }
 
     public async Task<IPortfolio?> FindPortfolioAsync(
