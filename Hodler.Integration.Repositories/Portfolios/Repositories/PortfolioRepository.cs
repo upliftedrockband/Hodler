@@ -11,6 +11,7 @@ using Hodler.Integration.Repositories.Portfolios.Entities;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 using BitcoinWallet = Hodler.Integration.Repositories.Portfolios.Entities.BitcoinWallet;
 using BlockchainTransaction = Hodler.Integration.Repositories.Portfolios.Entities.BlockchainTransaction;
 using Portfolio = Hodler.Integration.Repositories.Portfolios.Entities.Portfolio;
@@ -84,7 +85,7 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
                 .Include(x => x.ManualTransactions)
                 .Include(x => x.BitcoinWallets)
                 .Include(x => x.ConnectedExchanges)
-                .FirstOrDefaultAsync(t => t.UserId == aggregateRoot.UserId.ToString(), cancellationToken);
+                .FirstOrDefaultAsync(t => t.PortfolioId == aggregateRoot.Id.Value, cancellationToken);
 
             var entity = aggregateRoot.Adapt<IPortfolio, Portfolio>();
             var entityChanger = Guid.Parse(entity.UserId);
@@ -97,9 +98,12 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
             }
             else
             {
-                entity.UpdatedAt = changeTimeStamp;
-                entity.UpdatedBy = entityChanger;
-                _context.Entry(existingDbEntity).CurrentValues.SetValues(entity);
+                // Update only mutable fields; copying the whole adapted entity could
+                // try to change the primary key or audit metadata.
+                existingDbEntity.DisplayCurrency = entity.DisplayCurrency;
+                existingDbEntity.TaxExemptionMinimumHoldingPeriod = entity.TaxExemptionMinimumHoldingPeriod;
+                existingDbEntity.UpdatedAt = changeTimeStamp;
+                existingDbEntity.UpdatedBy = entityChanger;
                 _context.Entry(existingDbEntity).State = EntityState.Modified;
             }
 
@@ -117,6 +121,20 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
             );
             throw new ConcurrencyConflictException(exception);
         }
+        catch (DbUpdateException exception) when (IsDuplicatePortfolioViolation(exception))
+        {
+            _context.ChangeTracker.Clear();
+            _logger.LogWarning(
+                "Portfolio insert conflicted with an existing portfolio for the same user; reloading."
+            );
+
+            // A failed statement aborts an outer PostgreSQL transaction, so a
+            // command handler must roll back and retry instead of reloading here.
+            if (_context.Database.CurrentTransaction is not null)
+                throw new ConcurrencyConflictException(exception);
+
+            throw new DuplicatePortfolioException(exception);
+        }
         catch (Exception exception)
         {
             _logger.LogError(
@@ -127,6 +145,13 @@ internal class PortfolioRepository : AggregateRootRepository<IPortfolio>, IPortf
             throw;
         }
     }
+
+    private static bool IsDuplicatePortfolioViolation(DbUpdateException exception) =>
+        exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: PortfolioConfiguration.UserIdIndexName
+        };
 
     private async Task ChangeBitcoinWallets(IPortfolio aggregateRoot, Portfolio entity, CancellationToken cancellationToken)
     {

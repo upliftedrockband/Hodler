@@ -6,6 +6,8 @@ namespace Hodler.Integration.Repositories.Portfolios.Context;
 
 internal class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
 {
+    internal const string UserIdIndexName = "IX_Portfolios_UserId";
+
     public void Configure(EntityTypeBuilder<Portfolio> builder)
     {
 
@@ -13,6 +15,11 @@ internal class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
             .Property(x => x.PortfolioId)
             .ValueGeneratedNever()
             .HasDefaultValueSql(SqlFunctions.NewGuid);
+
+        builder
+            .HasIndex(x => x.UserId)
+            .HasDatabaseName(UserIdIndexName)
+            .IsUnique();
 
         // PostgreSQL's system xmin column is the row version. EF includes it in UPDATE
         // WHERE clauses so a stale aggregate cannot overwrite a concurrent edit.

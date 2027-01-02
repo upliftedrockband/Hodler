@@ -323,6 +323,10 @@ namespace Hodler.Integration.Repositories.Migrations.Portfolio
 
                     b.HasKey("PortfolioId");
 
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Portfolios_UserId");
+
                     b.ToTable("Portfolios");
                 });
 
